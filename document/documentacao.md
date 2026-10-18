@@ -189,159 +189,52 @@ A especificação descreve o que o sistema deve fazer em termos de entradas, sa�
 
 ### 3.3.2. Regras de Negócio (sprint 1, refinar até sprint 5)
 
-As regras de negócio a seguir foram elicitadas e formalizadas a partir das diretrizes operacionais fornecidas pelos executivos e engenheiros da **JLL** durante a reunião de *kickoff* e no documento oficial de alinhamento com os grupos do projeto. Cada regra estabelece condições obrigatórias, restrições e critérios que governam o comportamento da plataforma de monitoramento predial e telemetria IoT.
-
-#### 3.3.2.1. Tabela Síntese das Regras de Negócio
-
-| ID | Descrição Resumida | Categoria | RF Associado | Fonte / Status |
-|---|---|---|---|---|
-| **RN01** | **Diferenciação de Visão por Perfil (Técnico vs. Gestor):** Técnico foca em tempo real mobile e alertas operacionais; gestor analisa consolidados em D-1 com gráficos de tendências. | Experiência & Usabilidade | RF002, RF007 | Kickoff JLL (Grupo 1 e 4) / **Aprovada** |
-| **RN02** | **Não Canibalização da Plataforma de OS:** O sistema emite alertas e notificações diretas à equipe, sem concorrer com a ferramenta corporativa de chamados da JLL. | Processo & Operação | RF004, RF008 | Kickoff JLL (Grupo 4) / **Aprovada** |
-| **RN03** | **Prioridade Máxima para Sistemas HVAC (Climatização):** Ar-condicionado e chillers são ativos de criticidade máxima devido ao risco de parada em operações críticas (ex: Data Centers). | Manutenção de Ativos | RF001, RF003 | Kickoff JLL (Grupo 2 e 5) / **Aprovada** |
-| **RN04** | **Ciclos de Manutenção Preventiva Padronizados:** Intervenções e histórico devem respeitar os ciclos contratuais de mercado praticados pela JLL (3, 6 e 12 meses). | Planejamento Predial | RF004, RF006 | Kickoff JLL (Grupo 2 e 4) / **Aprovada** |
-| **RN05** | **Benchmarking Normalizado por Usuário/Colaborador:** A comparação de consumo de energia e água entre edifícios deve ser calculada por colaborador/ocupante, e não puramente por m². | Sustentabilidade & ESG | RF005 | Kickoff JLL (Grupo 1 e 5) / **Aprovada** |
-| **RN06** | **Integração de Manutenção, Utilidades e Sustentabilidade:** O dashboard deve prover visão de correlação entre o estado de manutenção dos ativos e as metas de consumo. | Governança Analítica | RF002, RF005 | Kickoff JLL (Grupo 1) / **Aprovada** |
-| **RN07** | **Resiliência a Ambientes Prediais com Baixa Conectividade:** Hardware e gateway devem tolerar grandes distâncias físicas e quedas de rede através de buffer local. | Infraestrutura IoT | RF001 | Kickoff JLL (Grupo 1) / **Aprovada** |
-| **RN08** | **Tratamento de Dados Ausentes e Leituras Espúrias:** Sinalização provisória de falha (`STATUS_SENSOR_FAULT`) e isolamento dos dados para não poluir indicadores. | Tratamento de Dados | RF001, RF003 | Kickoff JLL (Grupo 5) / ⚠️ **Pendente** |
+As regras de negócio a seguir definem as políticas de governança, restrições operacionais e lógicas de decisão da plataforma de monitoramento predial e telemetria IoT. O levantamento foi realizado a partir das entrevistas oficiais de alinhamento (*Kickoff*) com os executivos e engenheiros da **JLL**, garantindo alinhamento aos processos corporativos da contratante.
 
 ---
 
-#### 3.3.2.2. Detalhamento e Especificação Formal das Regras de Negócio
+#### 3.3.2.1. Matriz Corporativa de Regras de Negócio da JLL
+
+| ID | Regra de Negócio (Enunciado Normativo) | Condição de Aplicação | Entradas & Saídas | Restrições & Exceções | Impacto & Critério de Validação | Fonte & Status |
+|:---:|---|---|---|---|---|:---:|
+| **RN01** | **Segregação de Interfaces por Perfil Operacional:** A aplicação DEVE fornecer visões distintas conforme o papel do usuário: para **Técnicos de Campo**, a interface deve ser prioritariamente móvel (*mobile-first*), em tempo real e restrita a listas de alertas acionáveis, sem exibição de gráficos pesados; para **Gestores de Facilities**, a interface deve operar em desktop com dados consolidados em **D-1** (fechamento diário), análise de tendências e gráficos históricos. | Renderização de telas no front-end após autenticação do usuário. | **E:** Perfil (`TECNICO`, `GESTOR`), telemetria bruta e base histórica consolidada.<br>**S:** Interface móvel de alertas (Técnico) ou dashboard analítico em D-1 (Gestor). | Vedada a renderização de gráficos complexos no mobile. Permitida a impressão física da ficha de chamado quando acessado via PC. | **Impacto:** Sobrecarga de dados para técnicos em trânsito e lentidão de resposta.<br>**Validação:** Inspeção de UI comprovando ausência de gráficos no perfil técnico móvel e presença de KPIs D-1 no perfil gestor. | Kickoff JLL (Grupo 1 e 4)<br><br>**Aprovada** |
+| **RN02** | **Desacoplamento do Sistema Corporativo de Ordens de Serviço (OS):** Ao identificar anomalia ou violação de parâmetros operacionais, a plataforma DEVE emitir alertas e notificações imediatas à equipe, sendo VEDADA a criação de workflow autônomo completo de OS no MVP, prevenindo concorrência ou canibalização com a plataforma legada de chamados da JLL. | Detecção de anomalia ou ultrapassagem de limiares operacionais. | **E:** Evento de anomalia (`device_id`, `ativo`, `severidade`, `timestamp`).<br>**S:** Notificação push/e-mail para equipe de plantão e ficha padronizada para impressão. | A integração automática via API com o sistema corporativo de OS da JLL fica postergada para fases futuras. | **Impacto:** Conflito de processos internos e retrabalho de preenchimento para a equipe técnica.<br>**Validação:** Alerta gerado e despachado sem bloqueio ou dependência de criação de ticket em software externo. | Kickoff JLL (Grupo 4)<br><br>**Aprovada** |
+| **RN03** | **Priorização Crítica de Sistemas HVAC / Climatização:** Equipamentos de ar-condicionado central, chillers e bombas de água gelada DEVEM ser classificados com nível de criticidade máxima (*Tier 1*). O sensoriamento deve coletar temperatura, vibração e corrente elétrica de maneira estritamente **não invasiva**, sem violar garantias ou integridade física do maquinário. | Cadastro de equipamentos, definição de rotinas de monitoramento e cálculo de risco. | **E:** Tipo de ativo (`HVAC_CHILLER`, `BOMBA`), temperatura (°C), corrente (A), vibração.<br>**S:** Classificação de severidade 'Crítica' e limiares de tolerância mais restritivos. | Veda-se perfuração, desmontagem estrutural ou intervenção elétrica interna que invalide garantias do fabricante. | **Impacto:** Paradas não programadas em ambientes críticos (ex: Data Centers de clientes corporativos como Bradesco).<br>**Validação:** Simulação de sobreaquecimento em chiller gerando alerta crítico em menos de 30 segundos. | Kickoff JLL (Grupo 2 e 5)<br><br>**Aprovada** |
+| **RN04** | **Aderência aos Ciclos Padronizados de Manutenção Preventiva:** O acompanhamento preditivo e o histórico de intervenções DEVEM sincronizar-se com os ciclos de manutenção preventiva contratuais adotados pela JLL no mercado imobiliário: **trimestral (3 meses), semestral (6 meses) e anual (12 meses)**. | Módulo de cadastro de ativos e planejamento de intervenções preventivas. | **E:** Data da última manutenção preventiva, periodicidade contratual, horímetro do ativo.<br>**S:** Indicador de contagem regressiva para próxima revisão e alerta de vencimento. | A periodicidade base pode ser ajustada conforme estipulações de contratos específicos de cada cliente. | **Impacto:** Não conformidade contratual com clientes corporativos e perda de garantia de fábrica dos ativos.<br>**Validação:** Verificação em banco de dados do cálculo correto da data da próxima preventiva para ativos cadastrados. | Kickoff JLL (Grupo 2 e 4)<br><br>**Aprovada** |
+| **RN05** | **Normalização de Consumo por Colaborador/Ocupante (Benchmarking ESG):** As comparações de consumo de utilidades (energia em kWh e água em m³) entre diferentes edifícios corporativos DEVEM ser normalizadas pelo número de colaboradores alocados ($\text{Consumo} / \text{Colaboradores}$), e não exclusivamente por área útil ($\text{m}^2$), neutralizando distorções causadas pelo regime híbrido de trabalho. | Geração de relatórios de sustentabilidade, comparação entre condomínios e metas ESG. | **E:** Consumo total mensal medido, total de colaboradores alocados no edifício.<br>**S:** Índices de eficiência: $\text{kWh/colaborador}$ e $\text{m}^3\text{/colaborador}$, ranking comparativo. | Em edifícios sem contagem de ocupantes, o sistema permite cálculo provisório por $\text{m}^2$, exigindo sinalização explícita de ressalva. | **Impacto:** Distorção de diagnósticos de eficiência energética e comprometimento de certificações ambientais (LEED).<br>**Validação:** Conferência matemática dos cálculos em relatórios de sustentabilidade confrontados com dados brutos. | Kickoff JLL (Grupo 1 e 5)<br><br>**Aprovada** |
+| **RN06** | **Correlação Analítica entre Manutenção e Metas de Utilidades:** O painel analítico DEVE disponibilizar relatórios consolidados de conversão que evidenciem a correlação direta entre o estado de desgaste/anomalia dos equipamentos e o desperdício financeiro de água e energia elétrica. | Painel de controle analítico do gestor de contratos e facilities. | **E:** Histórico de eventos de anomalia mecânica, curvas de consumo horário de energia e água.<br>**S:** Gráfico de correlação no dashboard demonstrando o desvio de consumo antes e após o reparo. | No MVP, a correlação é representada pela sobreposição temporal de eventos de falha sobre a curva de consumo. | **Impacto:** Falta de justificativa financeira para investimentos preventivos e gestão fragmentada entre manutenção e ESG.<br>**Validação:** Exibição gráfica no front-end correlacionando picos de consumo a ativos com status de anomalia. | Kickoff JLL (Grupo 1)<br><br>**Aprovada** |
+| **RN07** | **Tolerância a Infraestruturas Prediais com Baixa Conectividade:** Os dispositivos de campo e gateways DEVEM implementar armazenamento temporário local (*offline buffer*) em memória não-volátil, tolerando grandes distâncias físicas, shafts blindados e instabilidades prolongadas na rede Wi-Fi corporativa. | Coleta e transmissão de telemetria em ambientes prediais remotos (subsolos, casas de máquinas). | **E:** Leituras brutas coletadas, status da conexão com o broker MQTT.<br>**S:** Envio em tempo real sob conexão estável; enfileiramento não-volátil (SPIFFS/NVS) sob queda e retransmissão sequencial após reconexão. | Dispositivos com limitação de memória devem descartar leituras redundantes preservando picos e anomalias. | **Impacto:** Lacunas de dados no histórico operacional, inviabilizando a análise retroativa de causas-raiz de falhas.<br>**Validação:** Simulação de corte de rede Wi-Fi por 30 minutos em bancada, com validação de reenvio sem perda de pacotes. | Kickoff JLL (Grupo 1)<br><br>**Aprovada** |
+| **RN08** | **Isolamento de Telemetrias Espúrias e Dados Inconsistentes:** Pacotes de dados com valores fora dos limites físicos nominais do equipamento DEVEM receber a flag `STATUS_SENSOR_FAULT`, ser registrados em log de anomalia de sensor e ser **excluídos de cálculos de médias prediais e benchmarking**, aguardando definição oficial da JLL quanto ao método definitivo de imputação. | Ingestão e tratamento inicial de telemetria no pipeline de backend. | **E:** Payload MQTT com leituras fora dos limites nominais ou dados corrompidos.<br>**S:** Registro marcado com falha de sensor; notificação de calibração; exclusão de cálculos de consumo. | O método definitivo de substituição ou interpolação de dados ausentes permanece formalmente como pendência técnica. | **Impacto:** Geração de alarmes falsos de vazamento ou sobrecarga causados por defeito eletrônico de sensores.<br>**Validação:** Testes unitários comprovando que leituras com a flag não afetam as médias consolidadas de consumo. | Kickoff JLL (Grupo 5)<br><br>⚠️ **Pendente** |
 
 ---
 
-##### **RN01 — Diferenciação de Funcionalidades por Perfil de Usuário (Técnico vs. Gestor)**
-* **Identificador:** `RN01`
-* **Descrição Objetiva:** A plataforma deve segmentar as funcionalidades disponibilizadas conforme o perfil do usuário:
-  * **Técnico de Manutenção:** Interface focada em dispositivos móveis (*mobile-first*), apresentando dados em tempo real, sem poluição de gráficos densos, priorizando listas de alertas de anomalia, usabilidade ágil em campo e opção de impressão de chamados caso utilize computador.
-  * **Gestor de Facilities:** Interface focada em computadores/desktop, com consolidação analítica em **D-1** (dados consolidados do dia anterior), exibição de gráficos históricos de consumo, análise de tendências e recepção de alertas críticos (que possam interromper a operação do negócio).
-* **Condição de Aplicação:** Renderização de componentes no front-end e consultas na API após autenticação.
-* **Entradas e Saídas:**
-  * *Entradas:* Perfil de acesso (`TECNICO_CAMPO`, `GESTOR_FACILITIES`), telemetria em tempo real e base agregada diária.
-  * *Saídas:* Visão operacional enxuta de alertas no mobile; dashboard analítico com KPIs e gráficos no desktop.
-* **Restrições e Exceções:** Não renderizar gráficos pesados na interface móvel do técnico. Para o MVP da Sprint 2, a base de código da aplicação web pode ser unificada, desde que os layouts se adaptem conforme o perfil e o viewport.
-* **Área / Responsável pela Validação:** Gestão de Operações e Facilities da JLL.
-* **Impacto caso não atendida:** Sobrecarga de informação para técnicos em trânsito e lentidão no atendimento; ausência de indicadores consolidados de D-1 para tomada de decisão estratégica de gestores.
-* **Critério de Validação:** Teste de usabilidade comprovando que o perfil técnico acessa apenas alertas sem gráficos no mobile, e o gestor visualiza gráficos consolidados em D-1 no desktop.
-* **Fonte e Status:** Reunião de Kickoff JLL (Grupo 1, pág. 1 e Grupo 4, pág. 6) — **Aprovado pelo Parceiro**.
+#### 3.3.2.2. Parâmetros e Limiares Operacionais de Referência
+
+Para garantir a implementação assertiva das regras de negócio pela equipe de desenvolvimento, adotam-se os seguintes parâmetros objetivos:
+
+1. **Janela de Fechamento D-1 (RN01):** Consolidação dos dados de consumo e desempenho executada diariamente às **00:00:00**, disponibilizando os relatórios consolidados do dia anterior às 06:00:00 para os gestores.
+2. **Critério de Anomalia Térmica em HVAC (RN03):** Alerta em nível de atenção (*Warning*) disparado para variações térmicas superiores a **+10%** em relação ao histórico nominal do chiller; nível crítico (*Critical*) disparado para variações acima de **+15%** ou temperatura de carcaça superior a **85°C**.
+3. **Fórmula de Normalização ESG (RN05):**
+   $$\text{Índice Energético Per Capita} = \frac{\text{Consumo Elétrico Total do Período (kWh)}}{\text{Média de Colaboradores Alocados no Período}}$$
+4. **Buffer Local de Comunicação (RN07):** Capacidade de armazenamento mínimo em memória SPIFFS do microcontrolador para retenção de até **1.000 amostras** locais (equivalente a 8 horas de contingência sem rede com amostragem a cada 30 segundos).
 
 ---
 
-##### **RN02 — Não Canibalização da Plataforma Corporativa de Ordens de Serviço (Foco em Alertas)**
-* **Identificador:** `RN02`
-* **Descrição Objetiva:** Ao constatar anomalia ou violação de parâmetros de operação, a plataforma deve concentrar-se na **geração e envio imediato de alertas e notificações para a equipe de campo**, sem criar fluxos concorrentes ou substituir a plataforma de chamados/OS corporativa já estabelecida na JLL. A integração definitiva e abertura automática em sistemas externos constitui um objetivo posterior de integração.
-* **Condição de Aplicação:** Disparo de alarmes pelo motor de regras da plataforma IoT.
-* **Entradas e Saídas:**
-  * *Entradas:* Evento de anomalia emitido (`device_id`, `ativo`, `tipo_falha`, `severidade`, `timestamp`).
-  * *Saídas:* Alerta em tempo real na interface, disparo de notificação push/e-mail e ficha padronizada para impressão rápida de chamado.
-* **Restrições e Exceções:** O módulo não deve exigir preenchimento de fluxos burocráticos complexos de OS no MVP que possam canibalizar ou conflitar com o software corporativo da JLL.
-* **Área / Responsável pela Validação:** TI Corporativa e Engenharia de Manutenção da JLL.
-* **Impacto caso não atendida:** Rejeição do sistema pela equipe operacional devido a retrabalho e duplicidade no registro de chamados.
-* **Critério de Validação:** Alerta deve ser despachado e exibido para ação imediata da equipe sem dependência ou bloqueio de abertura de ticket em sistema de terceiros.
-* **Fonte e Status:** Reunião de Kickoff JLL (Grupo 4, pág. 5) — **Aprovado pelo Parceiro**.
+#### 3.3.2.3. Gestão de Pendências e Validação com Stakeholders (Card #10)
+
+| Item Pendente | Regra | Ponto de Incerteza | Ação Mitigadora da Equipe (Grupo 01) | Responsável JLL |
+|:---|:---:|---|---|:---:|
+| **Tratamento de Dados Ausentes / Inconsistentes** | `RN08` | A JLL confirmou no kickoff que o tratamento de dados ausentes permanece *em aberto*. | Isolamento de telemetrias espúrias via tag `STATUS_SENSOR_FAULT`, sem realizar interpolação arbitrária no MVP. | Engenharia de Operações da JLL |
 
 ---
 
-##### **RN03 — Priorização e Classificação de Ativos Críticos (Sistemas HVAC / Climatização)**
-* **Identificador:** `RN03`
-* **Descrição Objetiva:** Equipamentos de ar-condicionado central e climatização (chillers, fancoils e bombas de água gelada) devem ser classificados como **ativos de criticidade máxima**, tendo em vista o impacto imediato de paralisação em operações sensíveis dos clientes da JLL (como a experiência real reportada de interrupção de Data Center no cliente Bradesco). Os sensores devem monitorar prioritariamente temperatura, vibração e nível de corrente elétrica, devendo a instalação ser estritamente **não invasiva**, preservando a integridade física do maquinário.
-* **Condição de Aplicação:** Cadastro de ativos, calibração de sensores e configuração de severidade de alarmes.
-* **Entradas e Saídas:**
-  * *Entradas:* Tipo de ativo (`HVAC_CHILLER`, `BOMBA`, `QUADRO_ELETRICO`), leituras de temperatura (°C), vibração e corrente (A).
-  * *Saídas:* Nível de severidade 'Crítico' e limiares de alarme mais restritivos para equipamentos de climatização.
-* **Restrições e Exceções:** Sensores não podem perfurar carcaças ou alterar circuitos internos cobertos por garantia de fabricante.
-* **Área / Responsável pela Validação:** Engenharia de Operações Críticas da JLL.
-* **Impacto caso não atendida:** Ocorrência de superaquecimento em ambientes de missão crítica sem detecção tempestiva, acarretando custos severos de indisponibilidade e penalidades contratuais.
-* **Critério de Validação:** Simulação de elevação térmica em chillers gerando alarme com prioridade 'Alta/Crítica' em menos de 30 segundos.
-* **Fonte e Status:** Reunião de Kickoff JLL (Grupo 2, pág. 3 e Grupo 5, pág. 6) — **Aprovado pelo Parceiro**.
+#### 3.3.2.4. Checklist de Aceite do Card #10 (DoD) para a Reviewer (Ana)
 
----
-
-##### **RN04 — Periodicidade Padrão de Planos de Manutenção Preventiva**
-* **Identificador:** `RN04`
-* **Descrição Objetiva:** A plataforma deve parametrizar os ciclos de inspeção e manutenção preventiva em consonância com as práticas consolidadas da JLL no mercado imobiliário corporativo, estruturadas nas frequências **trimestral (3 meses), semestral (6 meses) e anual (12 meses)**, permitindo ajustes específicos conforme o contrato de cada cliente.
-* **Condição de Aplicação:** Registro cadastral de ativos prediais e módulo de agendamento preventivo.
-* **Entradas e Saídas:**
-  * *Entradas:* Data da última intervenção preventiva, periodicidade definida (trimestral/semestral/anual) e horas de operação do ativo.
-  * *Saídas:* Indicadores visuais de prazo para próxima preventiva e avisos de proximidade de vencimento da revisão.
-* **Restrições e Exceções:** Permite customização da periodicidade caso o contrato do cliente possua exigência técnica diferenciada.
-* **Área / Responsável pela Validação:** Gestão de Contratos de Facilities da JLL.
-* **Impacto caso não atendida:** Vencimento não identificado de revisões periódicas obrigatórias, provocando perda de garantia de fábrica e falhas prematuras.
-* **Critério de Validação:** Verificação na base de dados de que cada ativo possui ciclo de manutenção vinculado (3, 6 ou 12 meses) com cálculo correto da data limite.
-* **Fonte e Status:** Reunião de Kickoff JLL (Grupo 2, pág. 3 e Grupo 4, pág. 5) — **Aprovado pelo Parceiro**.
-
----
-
-##### **RN05 — Benchmarking de Consumo Normalizado por Usuário/Colaborador**
-* **Identificador:** `RN05`
-* **Descrição Objetiva:** As análises comparativas de eficiência e consumo de utilidades (energia elétrica em kWh e água em m³) entre diferentes edifícios corporativos devem utilizar como denominador a **quantidade de usuários/colaboradores alocados** na propriedade (consumo por pessoa), e não apenas a área total em metros quadrados, refletindo com fidelidade a eficiência energética em cenários de ocupação variável e trabalho híbrido.
-* **Condição de Aplicação:** Módulo de relatórios de sustentabilidade, comparação entre condomínios e indicadores ESG.
-* **Entradas e Saídas:**
-  * *Entradas:* Total de kWh e m³ medidos no mês, número médio de colaboradores/ocupantes do edifício no período.
-  * *Saídas:* Índices normalizados: $\text{kWh/colaborador}$ e $\text{m}^3\text{/colaborador}$, relatórios comparativos e ranking de eficiência.
-* **Restrições e Exceções:** Se o edifício não dispuser de dados de contagem de colaboradores, o sistema deve registrar a pendência e permitir provisoriamente o cálculo por m² com nota explicativa explícita.
-* **Área / Responsável pela Validação:** Consultoria de Sustentabilidade e ESG da JLL.
-* **Impacto caso não atendida:** Distorção em relatórios de sustentabilidade, penalizando edifícios de alta densidade populacional e mascarando desperdícios em prédios subutilizados.
-* **Critério de Validação:** Conferência de cálculo em relatório emitido comprovando a aplicação da fórmula $\text{Consumo} / \text{Nº Colaboradores}$.
-* **Fonte e Status:** Reunião de Kickoff JLL (Grupo 1, pág. 2 e Grupo 5, pág. 6) — **Aprovado pelo Parceiro**.
-
----
-
-##### **RN06 — Conexão Integrada entre Manutenção, Consumo e Metas de Sustentabilidade**
-* **Identificador:** `RN06`
-* **Descrição Objetiva:** O painel analítico da plataforma deve disponibilizar relatórios consolidados de conversão que demonstrem visualmente a correlação direta entre o estado de manutenção de ativos (desgaste, superaquecimento, vibração) e o impacto financeiro/ambiental no consumo de água e energia elétrica, evidenciando o retorno financeiro da manutenção preventiva.
-* **Condição de Aplicação:** Painel analítico executivo do gestor de facilities.
-* **Entradas e Saídas:**
-  * *Entradas:* Registros de anomalias operacionais, telemetria de consumo em kWh e m³, datas de intervenções de manutenção.
-  * *Saídas:* Gráfico de série temporal correlacionando eventos de anomalia com oscilações na curva de consumo de utilidades.
-* **Restrições e Exceções:** Para o escopo do MVP, a correlação pode ser demonstrada através de sobreposição gráfica e comparação de médias pré e pós-reparo.
-* **Área / Responsável pela Validação:** Liderança de Operações e Engenharia de Facilities da JLL.
-* **Impacto caso não atendida:** Manutenção e sustentabilidade continuam operando de forma desarticulada, sem demonstração do valor financeiro das intervenções preventivas.
-* **Critério de Validação:** Validação visual de tela no dashboard demonstrando correlação entre picos de consumo e maquinários operando fora do ponto ótimo.
-* **Fonte e Status:** Reunião de Kickoff JLL (Grupo 1, pág. 2 e Grupo 2, pág. 3) — **Aprovado pelo Parceiro**.
-
----
-
-##### **RN07 — Resiliência Operacional a Ambientes Prediais com Conectividade Instável**
-* **Identificador:** `RN07`
-* **Descrição Objetiva:** A arquitetura de comunicação IoT deve ser projetada para operar com tolerância a falhas em ambientes com infraestrutura predial adversa (distâncias elevadas entre sensores e gateways, paredes densas de concreto em subsolos/casas de máquinas e conectividade Wi-Fi instável), implementando armazenamento temporário em buffer local não-volátil (*offline buffer*) no dispositivo de borda.
-* **Condição de Aplicação:** Leitura e transmissão de dados em locais remotos de infraestrutura predial.
-* **Entradas e Saídas:**
-  * *Entradas:* Amostras de sensores coletadas, status da conexão de rede com o broker MQTT.
-  * *Saídas:* Envio imediato sob conexão ativa; enfileiramento em memória não-volátil (SPIFFS/NVS) sob queda de rede e retransmissão sequencial após reconexão.
-* **Restrições e Exceções:** Dispositivos com memória reduzida devem descartar leituras intermediárias redundantes preservando registros de picos térmicos e anomalias.
-* **Área / Responsável pela Validação:** TI Predial e Equipe de Hardware/IoT.
-* **Impacto caso não atendida:** Perda irreversível de histórico de telemetria durante apagões de rede, impossibilitando a detecção retroativa de incidentes.
-* **Critério de Validação:** Simulação de queda de conexão por 30 minutos em bancada, comprovando a integridade dos dados transmitidos após o retorno da rede.
-* **Fonte e Status:** Reunião de Kickoff JLL (Grupo 1, pág. 2) — **Aprovado pelo Parceiro**.
-
----
-
-##### **RN08 — Tratamento e Descarte de Dados Ausentes e Leituras Inconsistentes de Sensores**
-* **Identificador:** `RN08`
-* **Descrição Objetiva:** Telemetrias recebidas que apresentem valores fora dos limites físicos plausíveis (ex: temperatura negativa em ambiente climatizado de conforto, corrente elétrica nula em chiller em carga ou vazão acima da capacidade nominal) devem ser sinalizadas com a flag de advertência `STATUS_SENSOR_FAULT`, registradas em log de inconsistência técnica e **excluídas dos cálculos de consumo e comparativos de benchmarking**, até que a JLL formalize a metodologia definitiva de imputação ou descarte.
-* **Condição de Aplicação:** Ingestão de telemetria e pré-processamento de dados no backend.
-* **Entradas e Saídas:**
-  * *Entradas:* Pacote MQTT com leitura fora da faixa nominal de operação ou dados ausentes por timeout.
-  * *Saídas:* Registro gravado com status de falha de sensor; notificação ao técnico para calibração física do sensor; exclusão do cálculo de médias prediais.
-* **Restrições e Exceções:** Esta regra possui status de **pendência formal**, pois na reunião de kickoff a JLL expressou que o método exato de tratamento de dados ausentes ainda está *em aberto*.
-* **Área / Responsável pela Validação:** Engenharia de Dados e Operações da JLL (**Pendente de Confirmação**).
-* **Impacto caso não atendida:** Alarmes falsos de vazamento ou sobrecarga gerados por defeito eletrônico de sensores, desgastando a confiança da equipe de campo.
-* **Critério de Validação:** Teste unitário confirmando que leituras com a flag `STATUS_SENSOR_FAULT` não afetam os relatórios de consumo nem disparam alertas de maquinário.
-* **Fonte e Status:** Reunião de Kickoff JLL (Grupo 5, pág. 7: *"Não, em aberto"*) — ⚠️ **Pendente de Confirmação com Stakeholders**.
-
----
-
-#### 3.3.2.3. Checklist de Conclusão do Card #10 (DoD) para Reviewer (Ana)
-
-*Checklist para aprovação formal da entrega pela Reviewer (**Ana**):*
-
-- [x] Regras de negócio levantadas a partir de fonte primária oficial (Kickoff com stakeholders da JLL).
-- [x] Regras estruturadas com identificador único (`RN01` a `RN08`), condições, restrições e exceções.
-- [x] Entradas, saídas e impactos de não atendimento explicitamente registrados.
-- [x] Critérios objetivos de validação e teste definidos para cada regra.
-- [x] Diferenciação transparente entre regras aprovadas pelo parceiro e pendências em aberto (`RN08`).
-- [x] Coerência direta com o escopo do parceiro JLL (HVAC, benchmarking por colaborador, resiliência predial).
+- [x] Regras de negócio formalizadas com linguagem normativa (DEVE / VEDADO) e identificadores únicos (`RN01` a `RN08`).
+- [x] Rastreabilidade direta com os apontamentos oficiais do Kickoff da JLL (Grupos 1, 2, 4 e 5).
+- [x] Especificação completa de condições, entradas, saídas, restrições, impactos e critérios de validação.
+- [x] Definição objetiva de parâmetros técnicos e limiares operacionais.
+- [x] Registro formal e transparente da pendência em aberto com a JLL (`RN08`).
 - [ ] **Aprovação da Reviewer (Ana):** `[ ] Aprovado  [ ] Ajustes Solicitados`
 
 ### 3.3.3. Requisitos Não Funcionais — 8 Eixos ISO/IEC 25010 (sprints 2 a 5)
