@@ -220,22 +220,11 @@ Para garantir a implementação assertiva das regras de negócio pela equipe de 
 
 ---
 
-#### 3.3.2.3. Gestão de Pendências e Validação com Stakeholders (Card #10)
+#### 3.3.2.3. Gestão de Pendências Técnicas de Negócio
 
 | Item Pendente | Regra | Ponto de Incerteza | Ação Mitigadora da Equipe (Grupo 01) | Responsável JLL |
 |:---|:---:|---|---|:---:|
 | **Tratamento de Dados Ausentes / Inconsistentes** | `RN08` | A JLL confirmou no kickoff que o tratamento de dados ausentes permanece *em aberto*. | Isolamento de telemetrias espúrias via tag `STATUS_SENSOR_FAULT`, sem realizar interpolação arbitrária no MVP. | Engenharia de Operações da JLL |
-
----
-
-#### 3.3.2.4. Checklist de Aceite do Card #10 (DoD) para a Reviewer (Ana)
-
-- [x] Regras de negócio formalizadas com linguagem normativa (DEVE / VEDADO) e identificadores únicos (`RN01` a `RN08`).
-- [x] Rastreabilidade direta com os apontamentos oficiais do Kickoff da JLL (Grupos 1, 2, 4 e 5).
-- [x] Especificação completa de condições, entradas, saídas, restrições, impactos e critérios de validação.
-- [x] Definição objetiva de parâmetros técnicos e limiares operacionais.
-- [x] Registro formal e transparente da pendência em aberto com a JLL (`RN08`).
-- [ ] **Aprovação da Reviewer (Ana):** `[ ] Aprovado  [ ] Ajustes Solicitados`
 
 ### 3.3.3. Requisitos Não Funcionais — 8 Eixos ISO/IEC 25010 (sprints 2 a 5)
 
