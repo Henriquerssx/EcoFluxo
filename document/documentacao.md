@@ -116,6 +116,15 @@ _O Canvas da proposta de valor deve ser feito considerando a solução que você
 
 &ensp; Os riscos foram classificados conforme sua probabilidade de ocorrência, utilizando os níveis de 10% (muito baixa), 30% (baixa), 50% (moderada), 70% (alta) e 90% (muito alta), e seu impacto, dividido em muito baixo, baixo, moderado, alto e muito alto. As classificações representam estimativas iniciais baseadas nas características do projeto e deverão ser revisadas conforme o andamento das sprints.
 
+<div align="center">
+<p>Figura 4 – Matriz de Risco.</p>
+<img src="../assets/matriz_de_risco.png">
+<p>Fonte: Material produzido pelos autores (2026).</p>
+</div>
+
+
+#### 3.1.5.1. Ameaças
+
 **A1 – Atraso na disponibilização dos dados reais da JLL**
 
 - **Probabilidade:** 70% (Alta)
@@ -244,31 +253,32 @@ _O Canvas da proposta de valor deve ser feito considerando a solução que você
 
 **Plano de ação:** Configurar mecanismos de backup, restringir operações destrutivas e verificar a possibilidade de recuperação dos dados armazenados.
 
+
 #### 3.1.5.2. Oportunidades
 
-**O1 – Identificação de oportunidades de economia de água e energia**
+**O1 – Disponibilização antecipada de dados reais e documentação técnica pela JLL**
 
 - **Probabilidade:** 70% (Alta)
 - **Impacto:** Muito alto
 
-**Descrição:** A análise dos dados de consumo poderá identificar padrões de desperdício e comportamentos anormais, contribuindo para a eficiência operacional e a sustentabilidade das instalações monitoradas.
+**Descrição:** A disponibilização antecipada de dados reais dos sensores e de documentação técnica pela JLL poderá permitir que a equipe inicie mais cedo a análise das informações, a definição das estruturas de armazenamento e os testes das funcionalidades de monitoramento.
 
-**Justificativa:** A probabilidade foi considerada alta porque o acompanhamento do consumo está entre as principais funcionalidades previstas. O impacto é muito alto pelo potencial de apoiar ações de economia de recursos.
+**Justificativa:** A probabilidade foi estimada como alta considerando a possibilidade de colaboração da empresa parceira durante o desenvolvimento. O impacto é muito alto, pois o acesso antecipado às informações pode reduzir incertezas técnicas, evitar retrabalho e facilitar a validação do MVP.
 
-**Plano de ação:** Desenvolver indicadores de consumo e visualizações que facilitem a identificação de padrões e desvios.
+**Plano de ação:** Manter comunicação frequente com a JLL, organizar antecipadamente as solicitações de dados e documentação e priorizar a análise dos materiais assim que forem disponibilizados.
 
 ---
 
-**O2 – Melhoria na tomada de decisões dos gestores**
+**O2 – Antecipação da integração entre frontend, backend e banco de dados**
 
 - **Probabilidade:** 70% (Alta)
 - **Impacto:** Alto
 
-**Descrição:** A centralização das informações operacionais em dashboards poderá facilitar a análise das condições dos equipamentos e apoiar decisões relacionadas à manutenção e ao consumo de recursos.
+**Descrição:** A conclusão antecipada de componentes essenciais da aplicação poderá permitir que a equipe realize a integração entre frontend, backend e Supabase antes do prazo inicialmente previsto, disponibilizando mais tempo para testes e ajustes.
 
-**Justificativa:** A probabilidade é alta por estar diretamente relacionada aos objetivos da solução. O impacto é alto, pois melhora o acesso às informações utilizadas na gestão de facilities.
+**Justificativa:** A probabilidade foi considerada alta devido à possibilidade de desenvolver componentes em paralelo e estabelecer contratos de integração desde as primeiras sprints. O impacto é alto, pois a antecipação poderá reduzir problemas de compatibilidade e contribuir para a qualidade da entrega.
 
-**Plano de ação:** Desenvolver dashboards com indicadores relevantes e validar sua apresentação com a JLL.
+**Plano de ação:** Definir contratos de API, estabelecer entregas intermediárias, organizar atividades paralelas e realizar testes de integração assim que os primeiros componentes estiverem disponíveis.
 
 ---
 
@@ -277,11 +287,11 @@ _O Canvas da proposta de valor deve ser feito considerando a solução que você
 - **Probabilidade:** 50% (Moderada)
 - **Impacto:** Muito alto
 
-**Descrição:** A realização de demonstrações e a obtenção de devolutivas antecipadas da JLL poderão permitir a identificação de problemas e oportunidades de melhoria antes da entrega final.
+**Descrição:** A possibilidade de apresentar versões parciais da plataforma aos representantes da JLL antes das entregas previstas poderá permitir a identificação antecipada de problemas de usabilidade, inconsistências nos requisitos e oportunidades de melhoria.
 
-**Justificativa:** A probabilidade é moderada, pois depende da disponibilidade dos representantes da empresa parceira. O impacto é muito alto porque a validação antecipada pode evitar retrabalho e melhorar a adequação da solução às necessidades reais.
+**Justificativa:** A probabilidade foi considerada moderada, pois depende da disponibilidade da empresa parceira para participar das validações. O impacto é muito alto, porque as devolutivas antecipadas podem evitar retrabalho e melhorar a adequação do MVP às necessidades dos usuários.
 
-**Plano de ação:** Organizar demonstrações incrementais, registrar as devolutivas e priorizar os ajustes necessários.
+**Plano de ação:** Preparar demonstrações incrementais, organizar os pontos que precisam de validação, registrar as devolutivas recebidas e priorizar as melhorias identificadas.
 
 ---
 
@@ -290,24 +300,24 @@ _O Canvas da proposta de valor deve ser feito considerando a solução que você
 - **Probabilidade:** 50% (Moderada)
 - **Impacto:** Alto
 
-**Descrição:** A colaboração entre os responsáveis pelas diferentes frentes do projeto poderá melhorar a qualidade do desenvolvimento, facilitar a integração e reduzir a dependência de conhecimentos individuais.
+**Descrição:** A troca de conhecimentos entre os integrantes responsáveis pelas diferentes frentes do projeto poderá facilitar a resolução de problemas técnicos, melhorar a integração dos componentes e aumentar a autonomia da equipe durante o desenvolvimento.
 
-**Justificativa:** A probabilidade é moderada porque depende da organização e da participação da equipe. O impacto é alto, pois contribui para a continuidade das atividades e a qualidade das entregas.
+**Justificativa:** A probabilidade foi considerada moderada porque depende da disponibilidade e da participação dos integrantes nas atividades colaborativas. O impacto é alto, pois o compartilhamento de conhecimento pode reduzir a dependência de pessoas específicas e contribuir para a continuidade das entregas.
 
-**Plano de ação:** Realizar revisões de código, documentar decisões técnicas e promover momentos de compartilhamento de conhecimento.
+**Plano de ação:** Promover revisões de código, sessões de programação em dupla, documentação compartilhada e encontros para apresentação das soluções desenvolvidas.
 
 ---
 
-**O5 – Expansão futura da plataforma para outros equipamentos**
+**O5 – Reutilização de componentes e soluções técnicas já desenvolvidas**
 
 - **Probabilidade:** 30% (Baixa)
 - **Impacto:** Alto
 
-**Descrição:** O desenvolvimento de uma arquitetura modular poderá permitir que a solução seja adaptada futuramente para monitorar novos sensores, equipamentos e instalações da JLL.
+**Descrição:** A identificação de componentes, estruturas de código ou soluções técnicas previamente desenvolvidas e compatíveis com os requisitos do projeto poderá acelerar a implementação de funcionalidades, reduzindo o tempo necessário para determinadas atividades.
 
-**Justificativa:** A probabilidade foi considerada baixa no período acadêmico, pois a expansão está além do escopo inicial do MVP. O impacto é alto devido ao potencial de reaproveitamento e evolução da solução.
+**Justificativa:** A probabilidade foi considerada baixa devido à necessidade de verificar a existência, a compatibilidade e a adequação das soluções disponíveis. O impacto é alto, pois a reutilização poderá reduzir o esforço de desenvolvimento e disponibilizar mais tempo para testes e melhorias do MVP.
 
-**Plano de ação:** Desenvolver componentes modulares, padronizar estruturas de dados e documentar os pontos de integração para facilitar futuras adaptações.
+**Plano de ação:** Avaliar componentes existentes, identificar possibilidades de reutilização, verificar sua compatibilidade com a arquitetura definida e documentar as adaptações realizadas.
 
 #### 3.1.5.3. Monitoramento e Atualização dos Riscos
 
