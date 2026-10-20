@@ -36,3 +36,10 @@
 *.exe
 *.out
 *.app
+
+#outros
+.claude/
+GEMINI.md
+CLAUDE.md
+pendentes/
+contexto/
