@@ -108,13 +108,13 @@ _O Canvas da proposta de valor deve ser feito considerando a solução que você
 
 ### 3.1.5. Matriz de Riscos 	
 
-A Matriz de Riscos da Plataforma IoT para Gestão de Facilities tem como objetivo identificar e avaliar ameaças e oportunidades que possam influenciar o desenvolvimento do protótipo acadêmico realizado pelo Inteli em parceria com a JLL.
+&ensp; A Matriz de Riscos da Plataforma IoT para Gestão de Facilities tem como objetivo identificar e avaliar ameaças e oportunidades que possam influenciar o desenvolvimento do protótipo acadêmico realizado pelo Inteli em parceria com a JLL.
 
-A elaboração da matriz considera as diretrizes da ISO 31000:2018, que apresenta princípios e orientações para identificação, análise, avaliação e tratamento de riscos, bem como as boas práticas de gerenciamento de riscos em projetos apresentadas pelo Project Management Institute (ISO, 2018; PMI, 2024) [1] [2].
+&ensp; A elaboração da matriz considera as diretrizes da ISO 31000:2018, que apresenta princípios e orientações para identificação, análise, avaliação e tratamento de riscos, bem como as boas práticas de gerenciamento de riscos em projetos apresentadas pelo Project Management Institute (ISO, 2018; PMI, 2024)[<sup>1</sup>](#r1) [<sup>2</sup>](#r2).
 
-Foram considerados riscos relacionados à qualidade dos dados, integração dos sistemas, segurança da informação, infraestrutura tecnológica, organização da equipe e cumprimento dos prazos. Também foram identificadas oportunidades relacionadas à eficiência operacional, sustentabilidade, validação da solução e colaboração entre os integrantes.
+&ensp; Foram considerados riscos relacionados à qualidade dos dados, integração dos sistemas, segurança da informação, infraestrutura tecnológica, organização da equipe e cumprimento dos prazos. Também foram identificadas oportunidades relacionadas à eficiência operacional, sustentabilidade, validação da solução e colaboração entre os integrantes.
 
-Os riscos foram classificados conforme sua probabilidade de ocorrência, utilizando os níveis de 10% (muito baixa), 30% (baixa), 50% (moderada), 70% (alta) e 90% (muito alta), e seu impacto, dividido em muito baixo, baixo, moderado, alto e muito alto. As classificações representam estimativas iniciais baseadas nas características do projeto e deverão ser revisadas conforme o andamento das sprints.
+&ensp; Os riscos foram classificados conforme sua probabilidade de ocorrência, utilizando os níveis de 10% (muito baixa), 30% (baixa), 50% (moderada), 70% (alta) e 90% (muito alta), e seu impacto, dividido em muito baixo, baixo, moderado, alto e muito alto. As classificações representam estimativas iniciais baseadas nas características do projeto e deverão ser revisadas conforme o andamento das sprints.
 
 **A1 – Atraso na disponibilização dos dados reais da JLL**
 
@@ -212,7 +212,7 @@ Os riscos foram classificados conforme sua probabilidade de ocorrência, utiliza
 - **Probabilidade:** 30% (Baixa)
 - **Impacto:** Muito alto
 
-**Descrição:** Configurações inadequadas de autenticação, armazenamento de tokens JWT ou permissões do Supabase podem permitir acessos não autorizados às informações operacionais fornecidas pela JLL. Caso essas informações estejam associadas a pessoas identificadas ou identificáveis, também deverão ser observadas as medidas de segurança previstas no artigo 46 da LGPD (BRASIL, 2018) [3].
+**Descrição:** Configurações inadequadas de autenticação, armazenamento de tokens JWT ou permissões do Supabase podem permitir acessos não autorizados às informações operacionais fornecidas pela JLL. Caso essas informações estejam associadas a pessoas identificadas ou identificáveis, também deverão ser observadas as medidas de segurança previstas no artigo 46 da LGPD (BRASIL, 2018)[<sup>3</sup>](#r3).
 
 **Justificativa:** A probabilidade foi estimada como baixa considerando os mecanismos de segurança planejados. O impacto é muito alto devido à necessidade de preservar a confidencialidade dos dados reais da empresa parceira.
 
@@ -308,6 +308,16 @@ Os riscos foram classificados conforme sua probabilidade de ocorrência, utiliza
 **Justificativa:** A probabilidade foi considerada baixa no período acadêmico, pois a expansão está além do escopo inicial do MVP. O impacto é alto devido ao potencial de reaproveitamento e evolução da solução.
 
 **Plano de ação:** Desenvolver componentes modulares, padronizar estruturas de dados e documentar os pontos de integração para facilitar futuras adaptações.
+
+#### 3.1.5.3. Monitoramento e Atualização dos Riscos
+
+&ensp; O acompanhamento dos riscos será realizado ao longo das sprints, considerando a evolução das funcionalidades, o cumprimento dos prazos e as devolutivas recebidas da JLL.
+
+&ensp; Durante os alinhamentos da equipe, os riscos identificados poderão ser reavaliados quanto à probabilidade e ao impacto, permitindo atualizar suas classificações e definir novas ações quando necessário.
+
+&ensp; Os riscos relacionados à integração dos sistemas, à qualidade dos dados, à segurança da informação e ao cumprimento dos prazos terão atenção especial, devido à sua influência direta na entrega e na qualidade do MVP.
+
+&ensp; O monitoramento também permitirá identificar novas oportunidades e acompanhar os resultados das medidas adotadas, contribuindo para uma gestão preventiva durante o desenvolvimento do projeto.
 
 ### 3.1.6. Política de Privacidade de acordo com a LGPD (sprint 1)	
 
