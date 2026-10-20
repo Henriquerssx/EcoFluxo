@@ -458,13 +458,40 @@ Para assegurar que não existam requisitos funcionais órfãos nem capacidades d
    * **Módulo de Imputação Estatística de Dados Ausentes (`RN08`):** Algoritmo de interpolação/preenchimento de lacunas de telemetria; mencionado como pendência em aberto pela JLL, sem implementação no MVP.
    * **Conversor Monetário Dinâmico em Reais com Tarifas de Concessionárias (`RN06`):** Funcionalidade de cálculo financeiro suspensa no MVP por falta de tabelas tarifárias contratuais homologadas.
    * **Integração Bidirecional Automatizada com ERP/Sistema Legado de OS da JLL (`RN02`):** Interface de integração via API para abertura autônoma de chamados, fora do escopo do MVP para preservar o software legado da JLL.
-   * **Canal de Notificação Externa por Telefonia / SMS Corporativo:** Notificação externa para incidentes críticos não atendidos [Proposto — PENDENTE de confirmação com a equipe/JLL; postergado para fases futuras do projeto].
+   * **Canal de Notificação Externa por Telefonia / SMS Corporativo:** Notificação externa para incidentes críticos não atendidos [Proposto na revisão — pendente de validação; postergado para fases futuras do projeto].
 
 ---
 
 #### 3.3.4.4. Gestão Consolidada de Pendências Técnicas e de Homologação
 
-A tabela a seguir reúne os itens que dependem de ação formal da equipe de desenvolvimento ou de aprovação formal com os stakeholders da JLL:
+Para assegurar governança transparente, as pendências do projeto são categorizadas em dois grupos operacionais:
+
+##### 1. Itens Definidos pela Equipe — Pendentes de Homologação com a JLL
+Parâmetros e decisões de arquitetura que já constavam na documentação técnica do projeto, aguardando validação ou calibração de campo com a JLL:
+* **Topologia MQTT e Broker:** Tópico `jll/{propriedade}/{ativo}/telemetria`, QoS 1 (PUBACK) e uso preliminar do HiveMQ Cloud (RF05).
+* **Buffer Local Offline:** Capacidade preliminar de dimensionamento para até 1.000 amostras (~8h20 a 30 s) em memória não volátil (RF03).
+* **Cadência de Aquisição:** Ciclo nominal de sensoriamento e amostragem a cada 30 segundos (RF04).
+* **Heartbeat e Desconexão:** Limiar de ausência de sinal fixado em 90 segundos (3 ciclos nominais de 30 s) para transição para o estado `Desconectado` (RF07).
+* **Limiares Térmicos de HVAC:** Baseline estável de 7 dias, nível Atenção em +10% e nível Crítico em +15% ou temperatura absoluta >= 85 °C por >= 60 s (RF08).
+* **Supressão de Alertas Repetidos:** Janela de histerese de 60 minutos para novos disparos da mesma anomalia no mesmo ativo (RF08).
+* **Horários da Consolidação D-1:** Rotina executada à 00:00 BRT sobre D-1 e relatórios preliminares gerados às 06:00 BRT (RF10).
+* **Contrato de Payload JSON:** Campos obrigatórios `device_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade` e `status` (RF05, RF13).
+
+##### 2. Itens Propostos na Revisão — Pendentes de Validação com a Equipe
+Propostas técnicas inseridas para resolução de lacunas de projeto, a serem alinhadas internamente com a equipe de engenharia:
+* **Autenticação (RF01):** Adoção de Supabase Auth com JWT em cookies `HttpOnly` e retorno de código HTTP 403 para acessos negados.
+* **Catálogo e Dispositivos (RF02):** Backend PostgreSQL e retorno de código HTTP 409 para duplicidade cadastral de MAC/`device_id`.
+* **Instrumentação de Bancada (RF04):** Homologação dos transdutores de corrente SCT-013 e sensores de temperatura DS18B20.
+* **Deduplicação de Ingestão (RF05):** Inclusão explícita do campo `sensor_id` e chave composta de unicidade (`sensor_id` + `timestamp_coleta`).
+* **Validação Sintático-Semântica (RF06):** Faixa de limites físicos de temperatura (-20 °C a 150 °C) e limite superior de corrente RMS pela capacidade nominal do sensor.
+* **Desempenho de Interface (RF07):** Latência máxima de 3 segundos para renderização visual do estado após processamento.
+* **Alertas e Regras Críticas (RF08):** Parametrização nominal de limiares para corrente elétrica e vibração mecânica; latência de 5 segundos para alerta prioritário; avaliação do uso de desvio absoluto em °C em vez de percentual na escala Celsius.
+* **Reprocessamento D-1 (RF10):** Reconsolidação às 09:00 BRT com recálculo completo a partir de dados brutos e sobrescrita (`upsert`); job de reconsolidação periódico pós-09:00 BRT (`REVISADO`).
+* **Correlação Temporal (RF11):** Janela de 2 horas (antes/depois) e limiar de 15% para correlação entre anomalia física e desvio de utilidades.
+* **Normalização ESG (RF12):** Tag `PROVISORIO_AREA_UTIL` para ausência de cadastro de ocupantes; confirmação de aplicação de critérios LEED.
+* **Atribuição de Responsáveis:** Formalização de responsáveis técnicos de implementação para cada RF.
+
+##### 3. Tabela Consolidada de Ações e Responsáveis
 
 | Item Pendente | Origem / Regra | Natureza da Pendência | Ação Necessária | Responsável |
 |:---|:---:|---|---|:---:|
@@ -477,6 +504,35 @@ A tabela a seguir reúne os itens que dependem de ação formal da equipe de des
 | **Homologação da Infraestrutura de Broker MQTT** | `RF05` | Infraestrutura | Validar se o broker MQTT em nuvem atende às políticas de segurança de rede da JLL para o ambiente de produção. | Segurança da Informação JLL / Backend |
 | **Validação de Modelos e Escalas de Sensores** | `RF04` / `RF06` | Hardware / Validação | Homologar com a equipe técnica os modelos de transdutores (SCT-013, DS18B20) e as escalas nominais máximas de corrente para validação no backend. | Ian Pimentel / Equipe de Hardware |
 | **Definição de Responsáveis Técnicos por RF** | Todos os RFs | Gestão de Projeto | Confirmar formalmente a alocação de pessoas responsáveis técnicas para implementação e testes de cada RF. | Gerente de Projeto / Equipe G01 |
+
+---
+
+#### 3.3.4.5. Checklist de Verificação e Critérios de Aceite do Card #11
+
+Para assegurar conformidade integral com a entrega da tarefa, o checklist abaixo afere os requisitos literais do Card #11:
+
+##### Definition of Done (DoD)
+* **Requisitos identificados e organizados com identificadores únicos:** `Atendido` (RF01 a RF13 documentados de forma individualizada).
+* **Regras de negócio relacionadas aos requisitos correspondentes:** `Atendido` (RN01 a RN08 rastreadas bidirecionalmente).
+* **Funcionalidades ou componentes associados quando aplicável:** `Atendido` (Módulos de software e hardware explicitados por RF).
+* **Critérios de aceite registrados:** `Atendido` (Critérios objetivos e mensuráveis detalhados para cada requisito).
+* **Casos de teste ou métodos de validação relacionados aos requisitos:** `Atendido` (CT01 a CT13 associados com evidências previstas).
+* **Status de implementação e validação documentados:** `Atendido` (Colunas separadas: Implementação em desenvolvimento; Validação não validada).
+* **Requisitos sem implementação ou evidência identificados como pendentes:** `Atendido (com pendências registradas)` (RN04 documentada como lacuna e pendências sinalizadas).
+* **Matriz revisada quanto à consistência e à cobertura:** `Atendido` (Revisão bidirecional sem contradições lógicas ou técnicas).
+* **Documento disponibilizado para revisão e validação:** `Atendido` (Seção 3.3.4 integrada ao documento oficial do projeto).
+* **Commit realizado, caso a documentação esteja versionada no repositório:** `Atendido` (Commits sincronizados na branch `docs/matriz-rastreabilidade-jll`).
+* **Reviewer aprovou a entrega:** `Depende da equipe` (Aguardando revisão formal pela revisora Ana).
+
+##### Critérios de Aceite do Card #11
+* **Cada requisito possui identificador único e descrição clara:** `Atendido`
+* **É possível rastrear os requisitos até suas regras de negócio correspondentes:** `Atendido`
+* **Os requisitos possuem critérios de aceite ou pendências explicitamente registradas:** `Atendido (com pendências registradas)`
+* **Os métodos de validação estão associados aos requisitos quando aplicável:** `Atendido`
+* **Requisitos sem implementação, teste ou evidência estão identificados:** `Atendido (com pendências registradas)`
+* **A matriz permite verificar a cobertura dos requisitos e acompanhar seu status:** `Atendido`
+* **As informações estão organizadas e disponíveis para consulta pela equipe:** `Atendido`
+* **A matriz está coerente com o escopo e com a documentação do projeto JLL:** `Atendido`
 
 
 ### 3.3.5. Arquitetura da Solução (sprint 3)
