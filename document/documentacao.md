@@ -227,7 +227,45 @@ _Nesta seção, detalhe os resultados obtidos com a implementação, de acordo c
 
 ### 3.4.1.Protótipo Inicial do Projeto usando o Simulador Wokwi (sprint 1)
 
-_Preencha aqui o link para o protótipo inicial no Wokwi_
+Antes da construção do circuito no simulador, a equipe definiu o cenário de uso, as entradas, as saídas, os estados e as regras de comportamento do protótipo. Essa definição orienta a implementação do firmware e serve de base para os casos de teste do protótipo. Por estar restrito a botões e LEDs, o protótipo representa uma fatia reduzida do MVP descrito nas seções 3.3.1 e 3.3.2, preservando a lógica de negócio e simplificando apenas a aquisição dos sinais.
+
+Nessa seção as regras específicas do protótipo são identificadas pelo prefixo **RP** (Regra do Protótipo). As entradas usam o prefixo **E** e as saídas, o prefixo **S**.
+
+#### 3.4.1.1. Cenário de Uso
+
+O protótipo simula um **circuito IoT instalado em um edifício corporativo gerenciado pela JLL**, responsável por monitorar dois pontos que cobrem os dois eixos do MVP:
+
+* **Eixo de manutenção: unidade de HVAC (`HVAC-01`):** *fan coil* ou *chiller* equipado com sensores de vibração e de temperatura. Por pertencer à climatização central, o ativo é classificado como *Tier 1*, conforme a RN03.
+* **Eixo de utilidades e sustentabilidade: hidrômetro predial (`AGUA-01`):** medidor com saída pulsada instalado na tubulação de entrada de água do edifício.
+
+No dispositivo real, esses sensores enviariam leituras a um gateway. No Wokwi, **os botões simulam os eventos dos sensores e as ações do técnico**, **os LEDs representam a sinalização local de status do ativo** e o **Serial Monitor representa as notificações e o histórico de eventos** que seriam enviados à plataforma.
+
+Com isso, o protótipo cobre o monitoramento em tempo real do estado dos ativos (RF07), a detecção de anomalias com notificação (RF08), o isolamento de falhas de sensoriamento (RF06), a coleta de consumo de utilidades (RF04), a base para normalização e comparação entre propriedades (RF12) e o histórico exportável em formato CSV (RF13).
+
+**Plataforma:** ESP32 DevKit V1 no simulador Wokwi, o mesmo tipo de microcontrolador previsto para os nós IoT reais.
+
+#### 3.4.1.2. Entradas (Botões)
+
+| ID | Componente | GPIO | Simula | Comportamento |
+|:---:|:---|:---:|:---|:---|
+| **E01** | `BTN_VIBRACAO` | 13 | Vibração acima do limite operacional | Alternância: o 1º toque ativa a anomalia e o 2º toque a normaliza |
+| **E02** | `BTN_TEMPERATURA` | 14 | Temperatura acima do limite operacional | Alternância, como em E01 |
+| **E03** | `BTN_RECONHECER` | 27 | Técnico reconhece o alerta (*acknowledgment*, ACK) | Pulso único |
+| **E04** | `BTN_FALHA_SENSOR` | 26 | Perda de comunicação ou de leitura do nó (afeta HVAC e água) | Alternância: ativa e restaura a comunicação |
+| **E05** | `BTN_PULSO_AGUA` | 4 | Um pulso do hidrômetro, equivalente a 10 L | Pulso único; cada toque soma 10 L ao totalizador |
+
+Todos os botões utilizam `INPUT_PULLUP` (pressionado = `LOW`), com *debounce* de 50 ms e detecção de borda de descida, de forma que manter o botão pressionado gera um único evento.
+
+#### 3.4.1.3. Saídas (LEDs e Serial Monitor)
+
+| ID | Componente | GPIO | Significado |
+|:---:|:---|:---:|:---|
+| **S01** | `LED_VERDE` | 25 | Ativo operando normalmente |
+| **S02** | `LED_AMARELO` | 33 | Alerta: uma anomalia detectada |
+| **S03** | `LED_VERMELHO` | 32 | Crítico (aceso fixo) ou falha de sensor (piscando rápido) |
+| **S04** | `LED_AZUL` | 23 | Comunicação: piscando a 1 Hz indica envio de dados (*heartbeat*); apagado indica ausência de comunicação |
+| **S05** | Serial Monitor | — | Notificações e log de eventos em formato CSV |
+| **S06** | `LED_AGUA` (branco) | 19 | Água: pisca curto a cada pulso; aceso fixo indica consumo alto; piscando rápido indica suspeita de vazamento |
 
 _Abaixo você deve registrar diversas situações de teste, indicando exemplos de leitura (entrada) e escrita (saída) apresentadas pelo seu sistema no simulador. Estes registros serão utilizados para testar seus componentes, portanto, descreva várias situações, incluindo não apenas casos de sucesso, mas também de possíveis falhas nas leituras de entradas e saídas. <br>
 Siga as nomenclaturas e convenções já utilizadas anteriormente, e não se esqueça dos alinhamentos de negócios e experiência do usuário para pensar em situações representativas. Inclua figuras do simulador e descreva os testes realizados para ilustrar o funcionamento do protótipo simulado. A tabela a seguir serve como exemplo._
