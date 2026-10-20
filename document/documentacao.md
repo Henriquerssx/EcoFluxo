@@ -173,6 +173,79 @@ Essa abordagem tem uma limitação que precisa ficar explícita. Protopersonas n
 
 Por fim, as personas são tratadas como documentos vivos. Elas representam dados, e dados mudam, de modo que um artefato rígido ou difícil de atualizar tende a ficar desatualizado e a cair em desuso [10]. As personas serão revisadas ao longo das próximas sprints sempre que houver contato com usuários reais, *feedback* da JLL, testes de usabilidade ou uso do protótipo que confirme, ajuste ou descarte alguma das hipóteses.
 
+#### Persona 1: Marcos Vaz, Consultor de Sustentabilidade
+
+**Nome:** Marcos Vaz
+
+**Cargo e local de atuação:** &ensp;Consultor de Sustentabilidade na equipe de Sustentabilidade e ESG da JLL. Atua em escritório, analisando o portfólio de vários edifícios, e responde ao Gerente de Sustentabilidade e ESG [8].
+
+**Idade:** 38 anos.
+
+**Escolaridade e formação:** &ensp;Graduação em Engenharia Civil e pós-graduação em Construção Sustentável. A ocupação de referência costuma exigir bacharelado ou mestrado para novos contratados [8].
+
+**Tempo de experiência:** &ensp;14 anos de carreira, dos quais 8 em sustentabilidade de edifícios (ESG predial). A ocupação de referência pertence à Job Zone 4, que pressupõe vários anos de experiência [8].
+
+**Biografia curta:** &ensp;Engenheiro civil com 14 anos de carreira, dos quais 8 dedicados à sustentabilidade em edifícios. Atua no escritório, acompanhando o consumo de energia e água de vários edifícios do portfólio. Elabora relatórios, apoia metas de descarbonização e subsidia certificações como o LEED. Hoje reúne esses dados de forma manual, descentralizada e fragmentada.
+
+**Citação representativa:**
+
+> "Preciso comparar os edifícios com a mesma régua e conseguir comprovar cada número que levo para um relatório ou uma certificação."
+
+**Responsabilidades e tarefas recorrentes** [8]:
+
+- monitorar indicadores de consumo de energia e água;
+- comparar o desempenho entre edifícios do portfólio (*benchmarking*);
+- exportar séries históricas e elaborar relatórios e apresentações;
+- apoiar metas de descarbonização e certificações como o LEED;
+- avaliar iniciativas de sustentabilidade por custo, viabilidade técnica e aceitação;
+- pesquisar questões regulatórias, técnicas e de mercado relacionadas à sustentabilidade;
+- criar e manter planos e documentos de projetos de sustentabilidade;
+- ministrar treinamentos sobre sustentabilidade aos colaboradores.
+
+**Contexto de trabalho:** &ensp;Ambiente interno climatizado, com trabalho predominantemente sentado e jornada regular de 40 horas semanais. Usa e-mail, telefone e conversas presenciais todos os dias, e coordena outras pessoas sem ser seu supervisor. A precisão das informações é muito importante, pois erros têm consequências relevantes [8].
+
+**Ferramentas que usa hoje:** &ensp;Excel, Power BI, Tableau, SQL, Outlook, Word, PowerPoint e SharePoint [8].
+
+**Competência digital (DigComp 3.0)** [9]:
+
+| Área | Nível | Justificativa |
+|:---|:---:|:---|
+| 1. Busca, avaliação e gestão de informação | Avançado | Obtém informações de diversas fontes e analisa dados de consumo para embasar decisões, com ferramentas de análise como Power BI, Tableau e SQL. |
+| 2. Comunicação e colaboração | Avançado | Mantém contato constante com pares, gestores e público externo e coordena outras pessoas ao longo dos projetos. |
+| 3. Criação de conteúdo | Avançado | Produz relatórios, apresentações e indicadores que precisam ser consistentes e comprováveis. |
+| 4. Segurança, bem-estar e uso responsável | Intermediário | Trabalha com dados corporativos sob perfil de acesso próprio (RF01), sem atuação especializada em segurança da informação. |
+| 5. Identificação e resolução de problemas | Avançado | Avalia iniciativas, investiga desvios de consumo e decide com autonomia sobre as ações de sustentabilidade. |
+
+**Objetivos:**
+
+- Quando fechar a apuração do mês, quero indicadores de energia e água normalizados por ocupante e por área, para comparar os edifícios na mesma base.
+- Quando preparar um relatório ou uma auditoria de certificação, quero exportar séries históricas padronizadas em formato `.csv`, para analisá-las em ferramentas de BI e comprovar os números apresentados.
+- Quando um edifício apresentar consumo fora do esperado, quero ver as anomalias dos equipamentos sobre a curva de consumo, para dimensionar o desvio físico de energia e água.
+- Quando apresentar resultados, quero saber a completude e a validade dos dados, para não levar números distorcidos a clientes e investidores.
+
+**Dores e frustrações** (seções 1.1 a 1.3):
+
+- apuração do consumo de utilidades manual, descentralizada e fragmentada;
+- dificuldade de comparar o desempenho entre edifícios (*benchmarking*);
+- dificuldade de comprovar a conformidade com critérios de certificações como o LEED;
+- ausência de medições contínuas, que torna os desperdícios de água e energia invisíveis;
+- dificuldade de comprovar métricas ambientais exigidas por clientes e investidores;
+- uso de ferramentas isoladas e fragmentadas de múltiplos fornecedores.
+
+**Necessidades em relação à solução:**
+
+| Necessidade | RF | RN |
+|:---|:---:|:---:|
+| Acesso por perfil próprio de Consultor de Sustentabilidade. | `RF01` | `RN01` |
+| Dados de desempenho, consumo e indicadores ESG consolidados em D-1, disponibilizados às 06:00 BRT. | `RF10` | `RN01` |
+| Indicadores de energia e água normalizados por ocupante e por área, com benchmarking restrito a edifícios de mesma base métrica. | `RF12` | `RN05` |
+| Eventos de anomalia sobrepostos à curva de consumo, expressos em impacto físico (kWh e m³). | `RF11` | `RN06` |
+| Exportação de séries históricas, indicadores consolidados e histórico de anomalias em `.csv`. | `RF13` | N/A |
+| Exclusão das leituras com `STATUS_SENSOR_FAULT` dos cálculos de consumo e benchmarking. | `RF06` | `RN08` |
+| Sinalização de completude dos dados (`DADOS_PARCIAIS`, `DADOS_INSUFICIENTES`) e de métrica provisória (`PROVISORIO_AREA_UTIL`). | `RF12` | `RN05` (seção 3.3.2.5) |
+
+**Hipóteses a validar:** &ensp;Por ser uma protopersona, as características de Marcos Vaz são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários, e devem ser validadas com profissionais da JLL que ocupam este papel [3].
+
 #### Referências da seção
 
 [1] DYKES, Taylor. **Personas make users memorable**. Fremont: Nielsen Norman Group, 3 out. 2025. Disponível em: https://www.nngroup.com/articles/persona/. Acesso em: 19 out. 2026.
