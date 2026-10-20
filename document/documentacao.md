@@ -117,11 +117,10 @@ _O Canvas da proposta de valor deve ser feito considerando a solução que você
 &ensp; Os riscos foram classificados conforme sua probabilidade de ocorrência, utilizando os níveis de 10% (muito baixa), 30% (baixa), 50% (moderada), 70% (alta) e 90% (muito alta), e seu impacto, dividido em muito baixo, baixo, moderado, alto e muito alto. As classificações representam estimativas iniciais baseadas nas características do projeto e deverão ser revisadas conforme o andamento das sprints.
 
 <div align="center">
-<p>Figura 4 – Matriz de Risco.</p>
-<img src="../assets/matriz_De_risco.png">
+<p>Figura X – Matriz de Risco.</p>
+<img src="../assets/matriz_de_risco.png">
 <p>Fonte: Material produzido pelos autores (2026).</p>
 </div>
-
 
 #### 3.1.5.1. Ameaças
 
