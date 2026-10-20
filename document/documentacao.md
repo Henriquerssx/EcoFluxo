@@ -90,7 +90,17 @@ _Link para os templates de negócios: https://drive.google.com/drive/folders/1lT
 
 &nbsp;&nbsp;&nbsp;&nbsp;**Tendências.** Três tendências principais orientam a evolução do setor. A primeira é a **digitalização da operação predial com IoT e inteligência artificial**: segundo a pesquisa *Global Real Estate Technology Survey* 2025 da JLL, realizada com mais de 1.500 executivos em 16 mercados, 92% das empresas ocupantes de imóveis já conduzem projetos-piloto de IA, mas apenas 5% atingiram todos os objetivos propostos, sendo a qualidade dos dados e a infraestrutura tecnológica as principais barreiras apontadas (JLL, 2025) [<sup>9</sup>](#r9). A segunda é a **descarbonização e a pressão por critérios ESG**: o setor de edificações e construção responde por 32% do consumo global de energia e 34% das emissões globais de CO₂ (UNEP, 2025) [<sup>10</sup>](#r10), o que leva clientes e investidores a exigirem medição contínua de consumo e comprovação de metas ambientais e de certificações como o LEED, a partir de indicadores como o EUI (*Energy Use Intensity*) e o WUI (*Water Use Intensity*) (INTELI, 2026) [<sup>8</sup>](#r8). A terceira é a **transição da manutenção preventiva para a preditiva e a especialização dos serviços**, com os grandes *players* ampliando a oferta para nichos de alta criticidade operacional, como *data centers* e engenharia (CBRE, 2026) [<sup>4</sup>](#r4) e (COLLIERS, 2026) [<sup>6</sup>](#r6). Essas tendências convergem para a proposta deste projeto, que busca gerar dados confiáveis de operação e consumo para apoiar a JLL na gestão preditiva e no atendimento às exigências de sustentabilidade de seus clientes.
 
-_A análise de 5 forças deve ser feita considerando também o parceiro, o aluno deve preencher o template disponibilizado. No link a seguir há indicações de como avaliar as 5 forças: https://rockcontent.com/br/blog/5-forcas-de-porter/_
+#### 3.1.1.1. Análise das 5 Forças de Porter
+
+&nbsp;&nbsp;&nbsp;&nbsp;Para entender o ambiente competitivo em que a JLL está inserida, a equipe aplicou o modelo das Cinco Forças de Porter. Segundo Porter (2008) [<sup>11</sup>](#r11), a rentabilidade de um setor não depende apenas da disputa entre concorrentes diretos, mas também do poder de barganha de clientes e fornecedores, da ameaça de novos entrantes e da ameaça de produtos ou serviços substitutos. A análise a seguir considera o segmento de gestão integrada de *facilities* para clientes corporativos, no qual a JLL atua com sua operação de *Workplace Management*, e classifica a intensidade de cada força como baixa, média ou alta. Além de dados públicos do setor, a análise usa informações compartilhadas pela própria JLL em reunião com a equipe do projeto. Para cada força, também é indicado como a plataforma IoT proposta pode ajudar a JLL a se posicionar. A Figura 1 resume a análise.
+
+<div align="center">
+<sub>Figura 1 – Análise das 5 Forças de Porter da JLL</sub><br>
+<img src="../assets/negocios/5-forcas-porter.png" width="100%"><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;De forma geral, a JLL atua em um setor com rivalidade alta e clientes com grande poder de negociação, no qual poucas empresas disputam os mesmos contratos e o custo final para o cliente pesa muito na decisão. A escala da JLL, as barreiras de entrada e o custo de internalizar a gestão predial protegem sua posição, mas a dependência de parceiros de tecnologia e o surgimento de novas empresas focadas nos dados dos edifícios são pontos de atenção. Por isso, ter uma plataforma própria de monitoramento é uma forma de a JLL responder a várias dessas forças ao mesmo tempo.
 
 ### 3.1.2. Análise SWOT (sprint 1)	
 
@@ -579,3 +589,5 @@ Disponível em: LINK DO SITE. Acesso em: Dia Mês Ano_
 <a id="r9"></a>[9] JONES LANG LASALLE INCORPORATED (JLL). Real estate's AI reality check: 90% of companies piloting, only 5% achieved all AI goals. Chicago: JLL, 28 out. 2025. Disponível em: https://www.jll.com/en-ca/newsroom/real-estates-ai-reality-check-companies-piloting-only-achieved-all-ai-goals. Acesso em: 20 out. 2026.
 
 <a id="r10"></a>[10] UNITED NATIONS ENVIRONMENT PROGRAMME (UNEP); GLOBAL ALLIANCE FOR BUILDINGS AND CONSTRUCTION (GLOBALABC). Global Status Report for Buildings and Construction 2024/2025: Not just another brick in the wall. Nairobi: UNEP, 2025. Disponível em: https://www.unep.org/resources/report/global-status-report-buildings-and-construction-20242025. Acesso em: 20 out. 2026.
+
+<a id="r11"></a>[11] PORTER, Michael E. The Five Competitive Forces That Shape Strategy. Harvard Business Review, Boston, v. 86, n. 1, p. 78-93, jan. 2008. Disponível em: https://hbr.org/2008/01/the-five-competitive-forces-that-shape-strategy. Acesso em: 20 out. 2026.
