@@ -433,49 +433,15 @@ _BOM (Bill of Material) pode ser definido como uma lista completa de materiais, 
 
 ### 3.2.1. Personas (sprint 1)	
 
-Uma persona é uma representação fictícia, porém realista, de um usuário típico ou de um público-alvo da solução [1]. Ela condensa, em um único personagem, os objetivos, as necessidades, os comportamentos e as dificuldades de um grupo de usuários, derivados de informações reais sobre esse público [2]. A personificação é deliberada, já que equipes de projeto se lembram de um indivíduo concreto com mais facilidade do que de estatísticas ou de descrições genéricas de perfil, e isso as ajuda a resistir à tentação de projetar para todos ao mesmo tempo [1].
+Uma persona é uma representação fictícia, porém realista, de um grupo de usuários da solução [<sup>12</sup>](#r12), construída a partir de informações reais sobre esse público [<sup>13</sup>](#r13). Neste projeto, as personas orientam a priorização dos requisitos funcionais e das regras de negócio (seções 3.3.1 e 3.3.2) e sustentam a rastreabilidade entre persona, requisito e teste na Matriz de Rastreabilidade (seção 3.3.4). Foram definidas três personas, do nível estratégico ao operacional: Consultor de Sustentabilidade, Coordenador de *Facilities* e Técnico de Manutenção.
 
-No contexto deste projeto, as personas cumprem três funções. A primeira é criar um vocabulário comum entre a equipe de desenvolvimento e a JLL, de modo que o nome de uma persona sintetize um conjunto de necessidades, contextos de uso e critérios de decisão. A segunda é orientar a priorização dos requisitos funcionais e das regras de negócio (seções 3.3.1 e 3.3.2), mostrando qual público é atendido por cada funcionalidade e com qual nível de detalhe a informação precisa chegar a ele. A terceira é sustentar a rastreabilidade entre persona, requisito, regra de negócio e evidência de teste, registrada na Matriz de Rastreabilidade (seção 3.3.4).
+As três são protopersonas: registram o conhecimento disponível e as inferências da equipe, sem pesquisa direta com usuários [<sup>14</sup>](#r14). Para reduzir a parte especulativa, partem do Termo de Abertura do Projeto do Inteli (TAPI) [<sup>8</sup>](#r8), da reunião de *kickoff* com a JLL e de dois frameworks. O O*NET OnLine, base ocupacional do Departamento do Trabalho dos Estados Unidos [<sup>15</sup>](#r15), fornece tarefas, contexto de trabalho, tecnologias e formação típica das ocupações mais próximas, adaptados ao contexto brasileiro: *Facilities Managers* (11-3013.00) [<sup>16</sup>](#r16) e *First-Line Supervisors of Mechanics, Installers, and Repairers* (49-1011.00) [<sup>17</sup>](#r17) para o Coordenador de *Facilities*, *Heating, Air Conditioning, and Refrigeration Mechanics and Installers* (49-9021.00) [<sup>18</sup>](#r18) e *Maintenance and Repair Workers, General* (49-9071.00) [<sup>19</sup>](#r19) para o Técnico de Manutenção e *Sustainability Specialists* (13-1199.05) [<sup>20</sup>](#r20) para o Consultor de Sustentabilidade. O DigComp 3.0, quadro de competência digital da Comissão Europeia [<sup>21</sup>](#r21), serve para estimar o nível de cada persona em suas cinco áreas e orientar a complexidade de cada interface.
 
-A plataforma IoT de gestão predial atende públicos com responsabilidades, rotinas e horizontes de decisão distintos dentro da operação de *facilities*. Por isso, foram definidas três personas principais, organizadas do nível estratégico ao operacional:
+Como nada disso foi validado com usuários reais, as personas são hipóteses de trabalho [<sup>14</sup>](#r14). Cada ficha termina com as suposições mais arriscadas e a forma de validá-las, e as fichas serão revisadas a cada sprint, à medida que houver contato com usuários, *feedback* da JLL ou testes de usabilidade [<sup>22</sup>](#r22).
 
-1. **Consultor de Sustentabilidade:** responde pela agenda ESG do portfólio. Analisa indicadores de intensidade de consumo de energia e água normalizados por área e por ocupante, compara o desempenho entre edifícios (*benchmarking*) e usa séries históricas exportadas para elaborar relatórios, apoiar metas de descarbonização e subsidiar certificações como o LEED.
-2. **Coordenador de *Facilities*:** faz a ponte entre a gestão e o campo. Monitora o estado dos ativos críticos e o consumo de utilidades no dia a dia, prioriza alertas, planeja manutenções e distribui as demandas entre as equipes técnicas.
-3. **Técnico de Manutenção:** atua diretamente nos equipamentos (HVAC, *chillers*, bombas e quadros elétricos). Recebe os alertas de anomalia, executa as intervenções em campo e registra o diagnóstico e as ações realizadas, muitas vezes em deslocamento e por meio de dispositivos móveis.
+<!-- Ficha da persona Coordenadora de Facilities -->
 
-Cada persona apresentada a seguir reúne apenas os atributos que influenciam decisões de projeto: contexto profissional, objetivos, tarefas recorrentes, dores e necessidades em relação à solução, além de uma citação representativa. Detalhes sem efeito sobre o produto foram omitidos de propósito [1]. As personas também não substituem testes com usuários reais. Elas apoiam a tomada de decisão até que essas validações aconteçam.
-
-As personas deste projeto são protopersonas, também chamadas de personas *lightweight*. Esse tipo de persona registra o conhecimento disponível e as melhores inferências da equipe sobre o público-alvo, sem pesquisa direta com usuários [3]. Como não foi possível entrevistar ou observar profissionais da JLL que ocupam esses papéis, a equipe fez uma pesquisa aprofundada para reduzir a parte especulativa. Foram consultados o material e as informações fornecidos pela parceira, descrições de cargos e atribuições do mercado de *facilities management*, normas e práticas de manutenção de sistemas prediais e conteúdos públicos sobre a rotina desses profissionais. A partir disso, a equipe deduziu objetivos, tarefas, dores e necessidades plausíveis para cada perfil.
-
-Para que essas inferências partam de referências reconhecidas, e não apenas da percepção da equipe, a construção das personas se apoia em dois frameworks. O primeiro é o O*NET OnLine, base de dados ocupacional mantida pelo Departamento do Trabalho dos Estados Unidos. Ela descreve mais de mil ocupações em termos de tarefas, habilidades, conhecimentos, atividades, contexto de trabalho e tecnologias utilizadas [4]. A equipe usa essa base para levantar as tarefas recorrentes e as condições de trabalho de cada persona a partir das ocupações mais próximas: *First-Line Supervisors of Mechanics, Installers, and Repairers* (49-1011.00) [5] para o Coordenador de *Facilities*, *Heating, Air Conditioning, and Refrigeration Mechanics and Installers* (49-9021.00) [6] e *Maintenance and Repair Workers, General* (49-9071.00) [7] para o Técnico de Manutenção e *Sustainability Specialists* (13-1199.05) [8] para o Consultor de Sustentabilidade. Como a base descreve o mercado norte-americano, as informações são adaptadas ao contexto da operação da JLL no Brasil.
-
-O segundo é o DigComp 3.0, quinta edição do Quadro Europeu de Competência Digital, publicada pelo Centro Comum de Investigação (JRC) da Comissão Europeia. O quadro organiza a competência digital em 21 competências distribuídas em cinco áreas: busca, avaliação e gestão de informação; comunicação e colaboração; criação de conteúdo; segurança, bem-estar e uso responsável; e identificação e resolução de problemas. Cada competência é descrita em quatro níveis de proficiência (básico, intermediário, avançado e altamente avançado), definidos pela demanda cognitiva, pela complexidade da tarefa e pelo grau de autonomia [9]. A equipe usa o DigComp para estimar o nível de competência digital de cada persona. Essa estimativa orienta decisões de interface, como o grau de complexidade aceitável em cada tela, a quantidade de informação exibida e o canal mais adequado para cada público, por exemplo a fila de trabalho móvel do técnico em campo ou os *dashboards* e a exportação de dados usados pelo consultor.
-
-Essa abordagem tem uma limitação que precisa ficar explícita. Protopersonas não validadas podem conter imprecisões e reforçar suposições equivocadas da própria equipe [3]. Por isso, as características descritas a seguir devem ser lidas como hipóteses de trabalho, e não como fatos comprovados. Ainda assim, elas tornam explícitas as premissas que orientam o projeto, o que dá à equipe uma direção comum e uma lista clara do que precisa ser validado.
-
-Por fim, as personas são tratadas como documentos vivos. Elas representam dados, e dados mudam, de modo que um artefato rígido ou difícil de atualizar tende a ficar desatualizado e a cair em desuso [10]. As personas serão revisadas ao longo das próximas sprints sempre que houver contato com usuários reais, *feedback* da JLL, testes de usabilidade ou uso do protótipo que confirme, ajuste ou descarte alguma das hipóteses.
-
-#### Referências da seção
-
-[1] DYKES, Taylor. **Personas make users memorable**. Fremont: Nielsen Norman Group, 3 out. 2025. Disponível em: https://www.nngroup.com/articles/persona/. Acesso em: 19 out. 2026.
-
-[2] FLAHERTY, Kim. **Personas 101**. Fremont: Nielsen Norman Group, 18 mar. 2024. 1 vídeo (4 min). Disponível em: https://www.nngroup.com/videos/personas-101/. Acesso em: 19 out. 2026.
-
-[3] LAUBHEIMER, Page. **3 persona types**: lightweight, qualitative, and statistical. Fremont: Nielsen Norman Group, 21 jun. 2020. Disponível em: https://www.nngroup.com/articles/persona-types/. Acesso em: 19 out. 2026.
-
-[4] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **O*NET OnLine**. Washington, DC, 2026. Disponível em: https://www.onetonline.org/. Acesso em: 20 out. 2026.
-
-[5] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-1011.00 - First-Line Supervisors of Mechanics, Installers, and Repairers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-1011.00. Acesso em: 20 out. 2026.
-
-[6] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-9021.00 - Heating, Air Conditioning, and Refrigeration Mechanics and Installers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-9021.00. Acesso em: 20 out. 2026.
-
-[7] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-9071.00 - Maintenance and Repair Workers, General**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-9071.00. Acesso em: 20 out. 2026.
-
-[8] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **13-1199.05 - Sustainability Specialists**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/13-1199.05. Acesso em: 20 out. 2026.
-
-[9] EUROPEAN COMMISSION. Joint Research Centre. **DigComp 3.0**. Brussels: European Commission, [2025]. Disponível em: https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en. Acesso em: 20 out. 2026.
-
-[10] BROWN, Maddie. **Personas are living documents**: design them to evolve. Fremont: Nielsen Norman Group, 7 ago. 2024. 1 vídeo (3 min). Disponível em: https://www.nngroup.com/videos/personas-are-living-documents/. Acesso em: 19 out. 2026.
+<!-- Ficha da persona Técnico de Manutenção Predial -->
 
 ### 3.2.2. Jornada do Usuário e Storyboard (sprint 2)	
 
@@ -687,3 +653,25 @@ Disponível em: LINK DO SITE. Acesso em: Dia Mês Ano_
 <a id="r10"></a>[10] UNITED NATIONS ENVIRONMENT PROGRAMME (UNEP); GLOBAL ALLIANCE FOR BUILDINGS AND CONSTRUCTION (GLOBALABC). Global Status Report for Buildings and Construction 2024/2025: Not just another brick in the wall. Nairobi: UNEP, 2025. Disponível em: https://www.unep.org/resources/report/global-status-report-buildings-and-construction-20242025. Acesso em: 20 out. 2026.
 
 <a id="r11"></a>[11] PORTER, Michael E. The Five Competitive Forces That Shape Strategy. Harvard Business Review, Boston, v. 86, n. 1, p. 78-93, jan. 2008. Disponível em: https://hbr.org/2008/01/the-five-competitive-forces-that-shape-strategy. Acesso em: 20 out. 2026.
+
+<a id="r12"></a>[12] DYKES, Taylor. **Personas make users memorable**. Fremont: Nielsen Norman Group, 3 out. 2025. Disponível em: https://www.nngroup.com/articles/persona/. Acesso em: 19 out. 2026.
+
+<a id="r13"></a>[13] FLAHERTY, Kim. **Personas 101**. Fremont: Nielsen Norman Group, 18 mar. 2024. 1 vídeo (4 min). Disponível em: https://www.nngroup.com/videos/personas-101/. Acesso em: 19 out. 2026.
+
+<a id="r14"></a>[14] LAUBHEIMER, Page. **3 persona types**: lightweight, qualitative, and statistical. Fremont: Nielsen Norman Group, 21 jun. 2020. Disponível em: https://www.nngroup.com/articles/persona-types/. Acesso em: 19 out. 2026.
+
+<a id="r15"></a>[15] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **O*NET OnLine**. Washington, DC, 2026. Disponível em: https://www.onetonline.org/. Acesso em: 20 out. 2026.
+
+<a id="r16"></a>[16] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **11-3013.00 - Facilities Managers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/11-3013.00. Acesso em: 20 out. 2026.
+
+<a id="r17"></a>[17] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-1011.00 - First-Line Supervisors of Mechanics, Installers, and Repairers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-1011.00. Acesso em: 20 out. 2026.
+
+<a id="r18"></a>[18] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-9021.00 - Heating, Air Conditioning, and Refrigeration Mechanics and Installers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-9021.00. Acesso em: 20 out. 2026.
+
+<a id="r19"></a>[19] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-9071.00 - Maintenance and Repair Workers, General**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-9071.00. Acesso em: 20 out. 2026.
+
+<a id="r20"></a>[20] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **13-1199.05 - Sustainability Specialists**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/13-1199.05. Acesso em: 20 out. 2026.
+
+<a id="r21"></a>[21] EUROPEAN COMMISSION. Joint Research Centre. **DigComp 3.0**. Brussels: European Commission, [2025]. Disponível em: https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en. Acesso em: 20 out. 2026.
+
+<a id="r22"></a>[22] BROWN, Maddie. **Personas are living documents**: design them to evolve. Fremont: Nielsen Norman Group, 7 ago. 2024. 1 vídeo (3 min). Disponível em: https://www.nngroup.com/videos/personas-are-living-documents/. Acesso em: 19 out. 2026.
