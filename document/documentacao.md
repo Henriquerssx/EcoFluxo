@@ -118,7 +118,7 @@ _O Canvas da proposta de valor deve ser feito considerando a solução que você
 
 <div align="center">
 <p>Figura 4 – Matriz de Risco.</p>
-<img src="../assets/matriz_de_risco.png">
+<img src="../assets/matriz_De_risco.png">
 <p>Fonte: Material produzido pelos autores (2026).</p>
 </div>
 
