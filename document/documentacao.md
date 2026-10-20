@@ -84,6 +84,8 @@ _Link para os templates de negócios: https://drive.google.com/drive/folders/1lT
 
 &nbsp;&nbsp;&nbsp;&nbsp;A JLL atua no setor de serviços imobiliários comerciais (*Commercial Real Estate Services*), com foco no segmento de gestão integrada de propriedades e *facilities* (*Integrated Facilities Management*) para clientes corporativos. Trata-se de um setor global, intensivo em mão de obra especializada e cada vez mais dependente de dados e tecnologia, no qual poucas empresas multinacionais disputam contratos de grandes portfólios corporativos.
 
+&nbsp;&nbsp;&nbsp;&nbsp;**Concorrência.** O mercado é liderado por um grupo restrito de consultorias globais, todas com operação no Brasil, que competem diretamente com a JLL pelos mesmos clientes corporativos. A **CBRE Group**, maior empresa do setor, registrou receita de US$ 40,6 bilhões em 2025, dos quais US$ 23,2 bilhões vieram do segmento *Building Operations & Experience*, que reúne gestão de *facilities* e de propriedades e cresceu 14,9% impulsionado por serviços para *data centers* e pela aquisição da operadora de escritórios flexíveis Industrious (CBRE, 2026) [<sup>4</sup>](#r4). A **Cushman & Wakefield** faturou US$ 10,3 bilhões em 2025 (alta de 9%), com US$ 3,6 bilhões provenientes do segmento *Services*, que concentra a prestação de serviços de *facilities* (CUSHMAN & WAKEFIELD, 2026) [<sup>5</sup>](#r5). Já a **Colliers** alcançou receita de US$ 5,6 bilhões (alta de 15%) e diferencia-se por uma estratégia diversificada que combina serviços imobiliários, engenharia (reforçada pela aquisição da Ayesa Engineering, por cerca de US$ 700 milhões) e gestão de investimentos, com US$ 108 bilhões em ativos sob gestão (COLLIERS, 2026) [<sup>6</sup>](#r6). Nesse cenário, a JLL é a segunda maior entre essas empresas, com receita de US$ 26,1 bilhões em 2025 (JLL, 2026) [<sup>7</sup>](#r7), e disputa espaço com esses concorrentes por meio da escala de sua operação de *Workplace Management*, que gerencia 264 mil *sites* e 2,7 bilhões de pés quadrados com 53 mil profissionais de *facilities* e 20 mil especialistas em engenharia e tecnologia (INTELI, 2026) [<sup>8</sup>](#r8).
+
 _A análise de 5 forças deve ser feita considerando também o parceiro, o aluno deve preencher o template disponibilizado. No link a seguir há indicações de como avaliar as 5 forças: https://rockcontent.com/br/blog/5-forcas-de-porter/_
 
 ### 3.1.2. Análise SWOT (sprint 1)	
@@ -517,3 +519,13 @@ Disponível em: LINK DO SITE. Acesso em: Dia Mês Ano_
 <a id="r2"></a>[2] AUTORIDADE NACIONAL DE PROTEÇÃO DE DADOS (ANPD). Guia Orientativo: Cookies e Proteção de Dados Pessoais. Brasília: ANPD, 2022. Disponível em: https://www.gov.br/anpd/.
 
 <a id="r3"></a>[3] AUTORIDADE NACIONAL DE PROTEÇÃO DE DADOS (ANPD). Guia Orientativo para Definições dos Agentes de Tratamento de Dados Pessoais e do Encarregado. Brasília: ANPD, 2022. Disponível em: https://www.gov.br/anpd/.
+
+<a id="r4"></a>[4] CBRE GROUP, INC. CBRE Group, Inc. Reports Financial Results for Q4 and Full Year 2025. Dallas: CBRE, 12 fev. 2026. Disponível em: https://ir.cbre.com/press-releases/detail/261. Acesso em: 20 out. 2026.
+
+<a id="r5"></a>[5] CUSHMAN & WAKEFIELD. Cushman & Wakefield Reports Financial Results for the Fourth Quarter and Full Year 2025. Chicago: Cushman & Wakefield, 19 fev. 2026. Disponível em: https://www.businesswire.com/news/home/20260218210611/en/Cushman-Wakefield-Reports-Financial-Results-for-the-Fourth-Quarter-and-Full-Year-2025. Acesso em: 20 out. 2026.
+
+<a id="r6"></a>[6] COLLIERS INTERNATIONAL GROUP INC. Colliers Reports Fourth Quarter and Full Year 2025 Results. Toronto: Colliers, 13 fev. 2026. Disponível em: https://www.sec.gov/Archives/edgar/data/913353/000117184326000803/exh_991.htm. Acesso em: 20 out. 2026.
+
+<a id="r7"></a>[7] JONES LANG LASALLE INCORPORATED (JLL). JLL Reports 2025 Financial Results for Fourth Quarter and Full Year. Chicago: JLL, 18 fev. 2026. Disponível em: https://ir.jll.com/news-releases/press-release-details/2026/JLL-Reports-2025-Financial-Results-for-Fourth-Quarter-and-Full-Year/default.aspx. Acesso em: 20 out. 2026.
+
+<a id="r8"></a>[8] INSTITUTO DE TECNOLOGIA E LIDERANÇA (INTELI). TAPI – Projeto Parceiro JLL: 1AMD4 – Solução para IoT. São Paulo: Inteli, 2026. Documento interno.
