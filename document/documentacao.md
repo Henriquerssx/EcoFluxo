@@ -433,33 +433,17 @@ _BOM (Bill of Material) pode ser definido como uma lista completa de materiais, 
 
 ### 3.2.1. Personas (sprint 1)	
 
-Uma persona é uma representação fictícia, porém realista, de um usuário típico ou de um público-alvo da solução [1]. Ela condensa, em um único personagem, os objetivos, as necessidades, os comportamentos e as dificuldades de um grupo de usuários, derivados de informações reais sobre esse público [2]. A personificação é deliberada, já que equipes de projeto se lembram de um indivíduo concreto com mais facilidade do que de estatísticas ou de descrições genéricas de perfil, e isso as ajuda a resistir à tentação de projetar para todos ao mesmo tempo [1].
+Uma persona é uma representação fictícia, porém realista, de um grupo de usuários da solução [<sup>12</sup>](#r12), construída a partir de informações reais sobre esse público [<sup>13</sup>](#r13). Neste projeto, as personas orientam a priorização dos requisitos funcionais e das regras de negócio (seções 3.3.1 e 3.3.2) e sustentam a rastreabilidade entre persona, requisito e teste na Matriz de Rastreabilidade (seção 3.3.4). Foram definidas três personas, do nível estratégico ao operacional: Consultor de Sustentabilidade, Coordenador de *Facilities* e Técnico de Manutenção.
 
-No contexto deste projeto, as personas cumprem três funções. A primeira é criar um vocabulário comum entre a equipe de desenvolvimento e a JLL, de modo que o nome de uma persona sintetize um conjunto de necessidades, contextos de uso e critérios de decisão. A segunda é orientar a priorização dos requisitos funcionais e das regras de negócio (seções 3.3.1 e 3.3.2), mostrando qual público é atendido por cada funcionalidade e com qual nível de detalhe a informação precisa chegar a ele. A terceira é sustentar a rastreabilidade entre persona, requisito, regra de negócio e evidência de teste, registrada na Matriz de Rastreabilidade (seção 3.3.4).
+As três são protopersonas: registram o conhecimento disponível e as inferências da equipe, sem pesquisa direta com usuários [<sup>14</sup>](#r14). Para reduzir a parte especulativa, partem do Termo de Abertura do Projeto do Inteli (TAPI) [<sup>8</sup>](#r8), da reunião de *kickoff* com a JLL e de dois frameworks. O O*NET OnLine, base ocupacional do Departamento do Trabalho dos Estados Unidos [<sup>15</sup>](#r15), fornece tarefas, contexto de trabalho, tecnologias e formação típica das ocupações mais próximas, adaptados ao contexto brasileiro: *Facilities Managers* (11-3013.00) [<sup>16</sup>](#r16) e *First-Line Supervisors of Mechanics, Installers, and Repairers* (49-1011.00) [<sup>17</sup>](#r17) para o Coordenador de *Facilities*, *Heating, Air Conditioning, and Refrigeration Mechanics and Installers* (49-9021.00) [<sup>18</sup>](#r18) e *Maintenance and Repair Workers, General* (49-9071.00) [<sup>19</sup>](#r19) para o Técnico de Manutenção e *Sustainability Specialists* (13-1199.05) [<sup>20</sup>](#r20) para o Consultor de Sustentabilidade. O DigComp 3.0, quadro de competência digital da Comissão Europeia [<sup>21</sup>](#r21), serve para estimar o nível de cada persona em suas cinco áreas e orientar a complexidade de cada interface.
 
-A plataforma IoT de gestão predial atende públicos com responsabilidades, rotinas e horizontes de decisão distintos dentro da operação de *facilities*. Por isso, foram definidas três personas principais, organizadas do nível estratégico ao operacional:
+Como nada disso foi validado com usuários reais, as personas são hipóteses de trabalho [<sup>14</sup>](#r14). Cada ficha termina com as suposições mais arriscadas e a forma de validá-las, e as fichas serão revisadas a cada sprint, à medida que houver contato com usuários, *feedback* da JLL ou testes de usabilidade [<sup>22</sup>](#r22).
 
-1. **Consultor de Sustentabilidade:** responde pela agenda ESG do portfólio. Analisa indicadores de intensidade de consumo de energia e água normalizados por área e por ocupante, compara o desempenho entre edifícios (*benchmarking*) e usa séries históricas exportadas para elaborar relatórios, apoiar metas de descarbonização e subsidiar certificações como o LEED.
-2. **Coordenador de *Facilities*:** faz a ponte entre a gestão e o campo. Monitora o estado dos ativos críticos e o consumo de utilidades no dia a dia, prioriza alertas, planeja manutenções e distribui as demandas entre as equipes técnicas.
-3. **Técnico de Manutenção:** atua diretamente nos equipamentos (HVAC, *chillers*, bombas e quadros elétricos). Recebe os alertas de anomalia, executa as intervenções em campo e registra o diagnóstico e as ações realizadas, muitas vezes em deslocamento e por meio de dispositivos móveis.
-
-Cada persona apresentada a seguir reúne apenas os atributos que influenciam decisões de projeto: contexto profissional, objetivos, tarefas recorrentes, dores e necessidades em relação à solução, além de uma citação representativa. Detalhes sem efeito sobre o produto foram omitidos de propósito [1]. As personas também não substituem testes com usuários reais. Elas apoiam a tomada de decisão até que essas validações aconteçam.
-
-As personas deste projeto são protopersonas, também chamadas de personas *lightweight*. Esse tipo de persona registra o conhecimento disponível e as melhores inferências da equipe sobre o público-alvo, sem pesquisa direta com usuários [3]. Como não foi possível entrevistar ou observar profissionais da JLL que ocupam esses papéis, a equipe fez uma pesquisa aprofundada para reduzir a parte especulativa. Foram consultados o material e as informações fornecidos pela parceira, descrições de cargos e atribuições do mercado de *facilities management*, normas e práticas de manutenção de sistemas prediais e conteúdos públicos sobre a rotina desses profissionais. A partir disso, a equipe deduziu objetivos, tarefas, dores e necessidades plausíveis para cada perfil.
-
-Para que essas inferências partam de referências reconhecidas, e não apenas da percepção da equipe, a construção das personas se apoia em dois frameworks. O primeiro é o O*NET OnLine, base de dados ocupacional mantida pelo Departamento do Trabalho dos Estados Unidos. Ela descreve mais de mil ocupações em termos de tarefas, habilidades, conhecimentos, atividades, contexto de trabalho e tecnologias utilizadas [4]. A equipe usa essa base para levantar as tarefas recorrentes e as condições de trabalho de cada persona a partir das ocupações mais próximas: *First-Line Supervisors of Mechanics, Installers, and Repairers* (49-1011.00) [5] para o Coordenador de *Facilities*, *Heating, Air Conditioning, and Refrigeration Mechanics and Installers* (49-9021.00) [6] e *Maintenance and Repair Workers, General* (49-9071.00) [7] para o Técnico de Manutenção e *Sustainability Specialists* (13-1199.05) [8] para o Consultor de Sustentabilidade. Como a base descreve o mercado norte-americano, as informações são adaptadas ao contexto da operação da JLL no Brasil.
-
-O segundo é o DigComp 3.0, quinta edição do Quadro Europeu de Competência Digital, publicada pelo Centro Comum de Investigação (JRC) da Comissão Europeia. O quadro organiza a competência digital em 21 competências distribuídas em cinco áreas: busca, avaliação e gestão de informação; comunicação e colaboração; criação de conteúdo; segurança, bem-estar e uso responsável; e identificação e resolução de problemas. Cada competência é descrita em quatro níveis de proficiência (básico, intermediário, avançado e altamente avançado), definidos pela demanda cognitiva, pela complexidade da tarefa e pelo grau de autonomia [9]. A equipe usa o DigComp para estimar o nível de competência digital de cada persona. Essa estimativa orienta decisões de interface, como o grau de complexidade aceitável em cada tela, a quantidade de informação exibida e o canal mais adequado para cada público, por exemplo a fila de trabalho móvel do técnico em campo ou os *dashboards* e a exportação de dados usados pelo consultor.
-
-Essa abordagem tem uma limitação que precisa ficar explícita. Protopersonas não validadas podem conter imprecisões e reforçar suposições equivocadas da própria equipe [3]. Por isso, as características descritas a seguir devem ser lidas como hipóteses de trabalho, e não como fatos comprovados. Ainda assim, elas tornam explícitas as premissas que orientam o projeto, o que dá à equipe uma direção comum e uma lista clara do que precisa ser validado.
-
-Por fim, as personas são tratadas como documentos vivos. Elas representam dados, e dados mudam, de modo que um artefato rígido ou difícil de atualizar tende a ficar desatualizado e a cair em desuso [10]. As personas serão revisadas ao longo das próximas sprints sempre que houver contato com usuários reais, *feedback* da JLL, testes de usabilidade ou uso do protótipo que confirme, ajuste ou descarte alguma das hipóteses.
-
-#### Persona 1: Marcos Vaz, Consultor de Sustentabilidade
+a) Persona 1: Marcos Vaz, Consultor de Sustentabilidade
 
 **Nome:** Marcos Vaz
 
-**Cargo e local de atuação:** &ensp;Consultor de Sustentabilidade na equipe de Sustentabilidade e ESG da JLL. Atua em escritório, analisando o portfólio de vários edifícios, e responde ao Gerente de Sustentabilidade e ESG [8].
+**Cargo e local de atuação:** &ensp;Consultor de Sustentabilidade na equipe de Sustentabilidade e ESG da JLL. Atua em escritório, analisando o portfólio de vários edifícios.
 
 **Idade:** 38 anos.
 
@@ -467,7 +451,7 @@ Por fim, as personas são tratadas como documentos vivos. Elas representam dados
 
 **Tempo de experiência:** &ensp;14 anos de carreira, dos quais 8 em sustentabilidade de edifícios (ESG predial). A ocupação de referência pertence à Job Zone 4, que pressupõe vários anos de experiência [8].
 
-**Biografia curta:** &ensp;Engenheiro civil com 14 anos de carreira, dos quais 8 dedicados à sustentabilidade em edifícios. Atua no escritório, acompanhando o consumo de energia e água de vários edifícios do portfólio. Elabora relatórios, apoia metas de descarbonização e subsidia certificações como o LEED. Hoje reúne esses dados de forma manual, descentralizada e fragmentada.
+**Biografia:** &ensp;Engenheiro civil com pós-graduação em Construção Sustentável, Marcos tem 14 anos de carreira, dos quais 8 dedicados à sustentabilidade em edifícios, e hoje integra a equipe de Sustentabilidade e ESG da JLL, respondendo ao Gerente da área. Trabalha no escritório e acompanha os indicadores de intensidade de consumo de energia e água de vários edifícios do portfólio, normalizados por área e por ocupante, comparando o desempenho entre eles. Com base em séries históricas exportadas, elabora relatórios, apoia metas de descarbonização e subsidia certificações como o LEED. Sua rotina é dificultada porque a apuração do consumo ocorre de forma manual, descentralizada e fragmentada, o que torna trabalhosa a comparação entre edifícios e a comprovação dos números apresentados.
 
 **Citação representativa:**
 
@@ -475,14 +459,14 @@ Por fim, as personas são tratadas como documentos vivos. Elas representam dados
 
 **Responsabilidades e tarefas recorrentes** [8]:
 
-- monitorar indicadores de consumo de energia e água;
-- comparar o desempenho entre edifícios do portfólio (*benchmarking*);
-- exportar séries históricas e elaborar relatórios e apresentações;
-- apoiar metas de descarbonização e certificações como o LEED;
-- avaliar iniciativas de sustentabilidade por custo, viabilidade técnica e aceitação;
-- pesquisar questões regulatórias, técnicas e de mercado relacionadas à sustentabilidade;
-- criar e manter planos e documentos de projetos de sustentabilidade;
-- ministrar treinamentos sobre sustentabilidade aos colaboradores.
+- Monitorar indicadores de consumo de energia e água;
+- Comparar o desempenho entre edifícios do portfólio (*benchmarking*);
+- Exportar séries históricas e elaborar relatórios e apresentações;
+- Apoiar metas de descarbonização e certificações como o LEED;
+- Avaliar iniciativas de sustentabilidade por custo, viabilidade técnica e aceitação;
+- Pesquisar questões regulatórias, técnicas e de mercado relacionadas à sustentabilidade;
+- Criar e manter planos e documentos de projetos de sustentabilidade;
+- Ministrar treinamentos sobre sustentabilidade aos colaboradores.
 
 **Contexto de trabalho:** &ensp;Ambiente interno climatizado, com trabalho predominantemente sentado e jornada regular de 40 horas semanais. Usa e-mail, telefone e conversas presenciais todos os dias, e coordena outras pessoas sem ser seu supervisor. A precisão das informações é muito importante, pois erros têm consequências relevantes [8].
 
@@ -505,14 +489,14 @@ Por fim, as personas são tratadas como documentos vivos. Elas representam dados
 - Quando um edifício apresentar consumo fora do esperado, quero ver as anomalias dos equipamentos sobre a curva de consumo, para dimensionar o desvio físico de energia e água.
 - Quando apresentar resultados, quero saber a completude e a validade dos dados, para não levar números distorcidos a clientes e investidores.
 
-**Dores e frustrações** (seções 1.1 a 1.3):
+**Dores e frustrações**:
 
-- apuração do consumo de utilidades manual, descentralizada e fragmentada;
-- dificuldade de comparar o desempenho entre edifícios (*benchmarking*);
-- dificuldade de comprovar a conformidade com critérios de certificações como o LEED;
-- ausência de medições contínuas, que torna os desperdícios de água e energia invisíveis;
-- dificuldade de comprovar métricas ambientais exigidas por clientes e investidores;
-- uso de ferramentas isoladas e fragmentadas de múltiplos fornecedores.
+- Apuração do consumo de utilidades manual, descentralizada e fragmentada;
+- Dificuldade de comparar o desempenho entre edifícios (*benchmarking*);
+- Dificuldade de comprovar a conformidade com critérios de certificações como o LEED;
+- Ausência de medições contínuas, que torna os desperdícios de água e energia invisíveis;
+- Dificuldade de comprovar métricas ambientais exigidas por clientes e investidores;
+- Uso de ferramentas isoladas e fragmentadas de múltiplos fornecedores.
 
 **Necessidades em relação à solução:**
 
@@ -528,27 +512,98 @@ Por fim, as personas são tratadas como documentos vivos. Elas representam dados
 
 **Hipóteses a validar:** &ensp;Por ser uma protopersona, as características de Marcos Vaz são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários, e devem ser validadas com profissionais da JLL que ocupam este papel [3].
 
-#### Referências da seção
+b) Persona 2: Marcos Oliveira
 
-[1] DYKES, Taylor. **Personas make users memorable**. Fremont: Nielsen Norman Group, 3 out. 2025. Disponível em: https://www.nngroup.com/articles/persona/. Acesso em: 19 out. 2026.
+A Figura 4 apresenta Marcos Oliveira, persona que representa o perfil Técnico de Manutenção Predial.
 
-[2] FLAHERTY, Kim. **Personas 101**. Fremont: Nielsen Norman Group, 18 mar. 2024. 1 vídeo (4 min). Disponível em: https://www.nngroup.com/videos/personas-101/. Acesso em: 19 out. 2026.
+<div align="center">
+<sub>Figura 4 – Persona 2: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
+<img src="../assets/personas/tecnico.png" alt="Template da persona Marcos Oliveira, Técnico de Manutenção Predial" width="100%"><br>
+<sup>Fonte: material produzido pelos autores (2026).</sup>
+</div>
 
-[3] LAUBHEIMER, Page. **3 persona types**: lightweight, qualitative, and statistical. Fremont: Nielsen Norman Group, 21 jun. 2020. Disponível em: https://www.nngroup.com/articles/persona-types/. Acesso em: 19 out. 2026.
+**Informações**
 
-[4] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **O*NET OnLine**. Washington, DC, 2026. Disponível em: https://www.onetonline.org/. Acesso em: 20 out. 2026.
+- **Idade:** 34 anos;
+- **Localização:** São Paulo (SP), residente em um edifício corporativo atendido pela JLL;
+- **Cargo:** Técnico de manutenção predial (elétrica, hidráulica e climatização), responde à Coordenadora de *Facilities*;
+- **Escolaridade:** curso técnico em Refrigeração e Climatização, com os treinamentos de segurança em eletricidade (NR-10) e de trabalho em altura (NR-35); cursa Eletrotécnica à noite;
+- **Experiência:** 14 anos em manutenção predial, 10 deles como técnico;
+- **Letramento digital:** intermediário (DigComp 3.0) [<sup>21</sup>](#r21).
 
-[5] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-1011.00 - First-Line Supervisors of Mechanics, Installers, and Repairers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-1011.00. Acesso em: 20 out. 2026.
+Marcos Oliveira tem 34 anos e é técnico de manutenção residente em um edifício corporativo atendido pela JLL em São Paulo. Começou como auxiliar de manutenção e, depois do curso técnico, passou a trabalhar com ar-condicionado em prédios de escritórios. Hoje executa as manutenções preventivas, atende as ocorrências do prédio e anota à mão o consumo de água e energia nos medidores. Passa a maior parte do turno em casa de máquinas, subsolos e áreas técnicas, com o celular como principal canal com a coordenação.
 
-[6] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-9021.00 - Heating, Air Conditioning, and Refrigeration Mechanics and Installers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-9021.00. Acesso em: 20 out. 2026.
+> “Preciso saber na hora qual equipamento saiu do normal, onde ele está e se é grave. Dentro da casa de máquinas, não tenho como ficar analisando gráfico.”
+>
+> *Citação fictícia, criada pela equipe.*
 
-[7] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-9071.00 - Maintenance and Repair Workers, General**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-9071.00. Acesso em: 20 out. 2026.
+**Metas**
 
-[8] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **13-1199.05 - Sustainability Specialists**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/13-1199.05. Acesso em: 20 out. 2026.
+- Ficar sabendo na hora quando um equipamento sair do normal, para chegar antes que ele pare;
+- Atender primeiro o que é mais grave, sem receber o mesmo alerta várias vezes;
+- Saber, antes de descer à casa de máquinas, se o problema está no equipamento ou no sensor;
+- Deixar de anotar o consumo à mão.
 
-[9] EUROPEAN COMMISSION. Joint Research Centre. **DigComp 3.0**. Brussels: European Commission, [2025]. Disponível em: https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en. Acesso em: 20 out. 2026.
+**Necessidades**
 
-[10] BROWN, Maddie. **Personas are living documents**: design them to evolve. Fremont: Nielsen Norman Group, 7 ago. 2024. 1 vídeo (3 min). Disponível em: https://www.nngroup.com/videos/personas-are-living-documents/. Acesso em: 19 out. 2026.
+- Alertas no celular, na hora, com o equipamento, o local, o valor medido e a gravidade;
+- Uma tela simples, só com a lista de alertas, sem gráficos;
+- Alertas críticos em destaque, com prioridade para ar-condicionado, *chillers* e bombas;
+- Saber se o problema é do equipamento, do sensor ou da conexão;
+- Ser avisado mesmo com o celular no bolso, por som ou vibração;
+- Conseguir usar a plataforma com sinal fraco;
+- Confirmar que viu o alerta com poucos toques, mesmo de luvas;
+- Imprimir uma ficha do alerta no computador do prédio e consultar o histórico do equipamento, sem abrir uma ordem de serviço paralela.
+
+**Desafios e dores**
+
+- O consumo de água e energia ainda é levantado à mão nos medidores;
+- Falhas no ar-condicionado costumam ser descobertas quando o equipamento já parou;
+- A manutenção preventiva segue um calendário fixo, mesmo quando o equipamento não precisa;
+- O sinal de celular e de internet é fraco em várias áreas do prédio;
+- Ferramentas com muitos gráficos e telas cheias não funcionam no celular em campo; ele prefere algo simples, focado em alertas e, se possível, sem integrações;
+- A mesma ocorrência precisa ser registrada em vários lugares: na mensagem para a coordenação, no sistema de ordens de serviço e no papel.
+
+**Responsabilidades**
+
+- Executar o plano de manutenção preventiva do cliente, em ciclos de 3, 6 ou 12 meses, com inspeção de motores e correias, troca de filtros e limpeza do ar-condicionado;
+- Diagnosticar falhas, consultando manuais e diagramas dos fabricantes;
+- Testar circuitos e componentes elétricos e trocar o que estiver com defeito;
+- Procurar vazamentos em tubulações e conexões;
+- Conversar com os ocupantes sobre problemas de climatização;
+- Registrar os serviços no sistema de ordens de serviço e imprimir o chamado quando necessário;
+- Levantar o consumo de água e energia nos medidores.
+
+**Ferramentas que usa hoje**
+
+- Celular, com WhatsApp e e-mail;
+- Computador do prédio, para consultar e imprimir chamados no sistema de ordens de serviço da JLL;
+- Planilhas, para lançar as leituras de consumo;
+- Sistema de automação predial (BMS), quando o prédio tem;
+- Multímetro, alicate amperímetro e termômetro.
+
+**Cenários de uso**
+
+Marcos usa a plataforma quase sempre no celular, em pé e entre um atendimento e outro:
+
+- **Ronda e preventivas (celular):** está com as mãos ocupadas, muitas vezes de luvas, e só olha o celular quando ele vibra. Precisa entender o alerta em poucos segundos;
+- **Alerta crítico (celular):** quando um *chiller* ou uma bomba entra em estado crítico, recebe o alerta na hora, com o local e o valor medido, e confirma que vai atender. A coordenadora vê o mesmo alerta no painel dela;
+- **Casa de máquinas ou subsolo (barulho e sinal fraco):** precisa ver o último estado do equipamento mesmo quando a conexão cai;
+- **Depois do atendimento (computador do prédio):** imprime a ficha do alerta para registrar o atendimento no sistema de ordens de serviço da JLL.
+
+**Letramento digital**
+
+Marcos está no nível intermediário do DigComp 3.0 na maior parte das áreas [<sup>21</sup>](#r21): faz bem tarefas digitais conhecidas, mas não lida bem com telas complexas. Na prática:
+
+- **Busca, avaliação e gestão de informação (intermediário):** encontra manuais e vídeos técnicos sozinho, mas não costuma conferir se uma leitura digital é confiável;
+- **Comunicação e colaboração (intermediário):** usa telefone, e-mail e WhatsApp todos os dias para reportar ocorrências e mandar fotos;
+- **Criação de conteúdo (básico):** preenche chamados e planilhas prontas, seguindo modelos;
+- **Segurança, bem-estar e uso responsável (básico):** segue as regras de senha da empresa, mas pode compartilhar fotos de áreas técnicas do cliente em grupos sem pensar no sigilo;
+- **Identificação e resolução de problemas (intermediário):** resolve sozinho problemas simples do celular, como reconectar a rede, e pede ajuda no resto.
+
+Para o projeto, isso significa que a tela do técnico precisa ser direta: poucos botões, textos curtos e o alerta mais grave sempre no topo.
+
+**Hipóteses a validar:** &ensp;Por ser uma protopersona, as características de Marcos Vaz são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários, e devem ser validadas com profissionais da JLL que ocupam este papel [3].
 
 ### 3.2.2. Jornada do Usuário e Storyboard (sprint 2)	
 
@@ -760,3 +815,25 @@ Disponível em: LINK DO SITE. Acesso em: Dia Mês Ano_
 <a id="r10"></a>[10] UNITED NATIONS ENVIRONMENT PROGRAMME (UNEP); GLOBAL ALLIANCE FOR BUILDINGS AND CONSTRUCTION (GLOBALABC). Global Status Report for Buildings and Construction 2024/2025: Not just another brick in the wall. Nairobi: UNEP, 2025. Disponível em: https://www.unep.org/resources/report/global-status-report-buildings-and-construction-20242025. Acesso em: 20 out. 2026.
 
 <a id="r11"></a>[11] PORTER, Michael E. The Five Competitive Forces That Shape Strategy. Harvard Business Review, Boston, v. 86, n. 1, p. 78-93, jan. 2008. Disponível em: https://hbr.org/2008/01/the-five-competitive-forces-that-shape-strategy. Acesso em: 20 out. 2026.
+
+<a id="r12"></a>[12] DYKES, Taylor. **Personas make users memorable**. Fremont: Nielsen Norman Group, 3 out. 2025. Disponível em: https://www.nngroup.com/articles/persona/. Acesso em: 19 out. 2026.
+
+<a id="r13"></a>[13] FLAHERTY, Kim. **Personas 101**. Fremont: Nielsen Norman Group, 18 mar. 2024. 1 vídeo (4 min). Disponível em: https://www.nngroup.com/videos/personas-101/. Acesso em: 19 out. 2026.
+
+<a id="r14"></a>[14] LAUBHEIMER, Page. **3 persona types**: lightweight, qualitative, and statistical. Fremont: Nielsen Norman Group, 21 jun. 2020. Disponível em: https://www.nngroup.com/articles/persona-types/. Acesso em: 19 out. 2026.
+
+<a id="r15"></a>[15] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **O*NET OnLine**. Washington, DC, 2026. Disponível em: https://www.onetonline.org/. Acesso em: 20 out. 2026.
+
+<a id="r16"></a>[16] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **11-3013.00 - Facilities Managers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/11-3013.00. Acesso em: 20 out. 2026.
+
+<a id="r17"></a>[17] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-1011.00 - First-Line Supervisors of Mechanics, Installers, and Repairers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-1011.00. Acesso em: 20 out. 2026.
+
+<a id="r18"></a>[18] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-9021.00 - Heating, Air Conditioning, and Refrigeration Mechanics and Installers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-9021.00. Acesso em: 20 out. 2026.
+
+<a id="r19"></a>[19] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-9071.00 - Maintenance and Repair Workers, General**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-9071.00. Acesso em: 20 out. 2026.
+
+<a id="r20"></a>[20] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **13-1199.05 - Sustainability Specialists**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/13-1199.05. Acesso em: 20 out. 2026.
+
+<a id="r21"></a>[21] EUROPEAN COMMISSION. Joint Research Centre. **DigComp 3.0**. Brussels: European Commission, [2025]. Disponível em: https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en. Acesso em: 20 out. 2026.
+
+<a id="r22"></a>[22] BROWN, Maddie. **Personas are living documents**: design them to evolve. Fremont: Nielsen Norman Group, 7 ago. 2024. 1 vídeo (3 min). Disponível em: https://www.nngroup.com/videos/personas-are-living-documents/. Acesso em: 19 out. 2026.
