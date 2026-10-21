@@ -443,6 +443,107 @@ Como nada disso foi validado com usuários reais, as personas são hipóteses de
 
 <!-- Ficha da persona Técnico de Manutenção Predial -->
 
+#### Persona 2: Marcos Oliveira
+
+A Figura 4 apresenta Marcos Oliveira, persona que representa o perfil Técnico de Manutenção Predial.
+
+<div align="center">
+<sub>Figura 4 – Persona 2: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
+<img src="../assets/personas/tecnico.png" alt="Template da persona Marcos Oliveira, Técnico de Manutenção Predial" width="100%"><br>
+<sup>Fonte: material produzido pelos autores (2026).</sup>
+</div>
+
+**Informações**
+
+- **Idade:** 34 anos;
+- **Localização:** São Paulo (SP), residente em um edifício corporativo atendido pela JLL;
+- **Cargo:** Técnico de manutenção predial (elétrica, hidráulica e climatização), responde à Coordenadora de *Facilities*;
+- **Escolaridade:** curso técnico em Refrigeração e Climatização, com os treinamentos de segurança em eletricidade (NR-10) e de trabalho em altura (NR-35); cursa Eletrotécnica à noite;
+- **Experiência:** 14 anos em manutenção predial, 10 deles como técnico;
+- **Letramento digital:** intermediário (DigComp 3.0) [<sup>21</sup>](#r21).
+
+**Biografia**
+
+Marcos Oliveira tem 34 anos e é técnico de manutenção residente em um edifício corporativo atendido pela JLL em São Paulo. Começou como auxiliar de manutenção e, depois do curso técnico, passou a trabalhar com ar-condicionado em prédios de escritórios. Hoje executa as manutenções preventivas, atende as ocorrências do prédio e anota à mão o consumo de água e energia nos medidores. Passa a maior parte do turno em casa de máquinas, subsolos e áreas técnicas, com o celular como principal canal com a coordenação.
+
+> “Preciso saber na hora qual equipamento saiu do normal, onde ele está e se é grave. Dentro da casa de máquinas, não tenho como ficar analisando gráfico.”
+>
+> *Citação fictícia, criada pela equipe.*
+
+**Metas**
+
+- Ficar sabendo na hora quando um equipamento sair do normal, para chegar antes que ele pare;
+- Atender primeiro o que é mais grave, sem receber o mesmo alerta várias vezes;
+- Saber, antes de descer à casa de máquinas, se o problema está no equipamento ou no sensor;
+- Deixar de anotar o consumo à mão.
+
+**Necessidades**
+
+- Alertas no celular, na hora, com o equipamento, o local, o valor medido e a gravidade;
+- Uma tela simples, só com a lista de alertas, sem gráficos;
+- Alertas críticos em destaque, com prioridade para ar-condicionado, *chillers* e bombas;
+- Saber se o problema é do equipamento, do sensor ou da conexão;
+- Ser avisado mesmo com o celular no bolso, por som ou vibração;
+- Conseguir usar a plataforma com sinal fraco;
+- Confirmar que viu o alerta com poucos toques, mesmo de luvas;
+- Imprimir uma ficha do alerta no computador do prédio e consultar o histórico do equipamento, sem abrir uma ordem de serviço paralela.
+
+**Desafios e dores**
+
+- O consumo de água e energia ainda é levantado à mão nos medidores;
+- Falhas no ar-condicionado costumam ser descobertas quando o equipamento já parou;
+- A manutenção preventiva segue um calendário fixo, mesmo quando o equipamento não precisa;
+- O sinal de celular e de internet é fraco em várias áreas do prédio;
+- Ferramentas com muitos gráficos e telas cheias não funcionam no celular em campo; ele prefere algo simples, focado em alertas e, se possível, sem integrações;
+- A mesma ocorrência precisa ser registrada em vários lugares: na mensagem para a coordenação, no sistema de ordens de serviço e no papel.
+
+**Responsabilidades**
+
+- Executar o plano de manutenção preventiva do cliente, em ciclos de 3, 6 ou 12 meses, com inspeção de motores e correias, troca de filtros e limpeza do ar-condicionado;
+- Diagnosticar falhas, consultando manuais e diagramas dos fabricantes;
+- Testar circuitos e componentes elétricos e trocar o que estiver com defeito;
+- Procurar vazamentos em tubulações e conexões;
+- Conversar com os ocupantes sobre problemas de climatização;
+- Registrar os serviços no sistema de ordens de serviço e imprimir o chamado quando necessário;
+- Levantar o consumo de água e energia nos medidores.
+
+**Ferramentas que usa hoje**
+
+- Celular, com WhatsApp e e-mail;
+- Computador do prédio, para consultar e imprimir chamados no sistema de ordens de serviço da JLL;
+- Planilhas, para lançar as leituras de consumo;
+- Sistema de automação predial (BMS), quando o prédio tem;
+- Multímetro, alicate amperímetro e termômetro.
+
+**Cenários de uso**
+
+Marcos usa a plataforma quase sempre no celular, em pé e entre um atendimento e outro:
+
+- **Ronda e preventivas (celular):** está com as mãos ocupadas, muitas vezes de luvas, e só olha o celular quando ele vibra. Precisa entender o alerta em poucos segundos;
+- **Alerta crítico (celular):** quando um *chiller* ou uma bomba entra em estado crítico, recebe o alerta na hora, com o local e o valor medido, e confirma que vai atender. A coordenadora vê o mesmo alerta no painel dela;
+- **Casa de máquinas ou subsolo (barulho e sinal fraco):** precisa ver o último estado do equipamento mesmo quando a conexão cai;
+- **Depois do atendimento (computador do prédio):** imprime a ficha do alerta para registrar o atendimento no sistema de ordens de serviço da JLL.
+
+**Letramento digital**
+
+Marcos está no nível intermediário do DigComp 3.0 na maior parte das áreas [<sup>21</sup>](#r21): faz bem tarefas digitais conhecidas, mas não lida bem com telas complexas. Na prática:
+
+- **Busca, avaliação e gestão de informação (intermediário):** encontra manuais e vídeos técnicos sozinho, mas não costuma conferir se uma leitura digital é confiável;
+- **Comunicação e colaboração (intermediário):** usa telefone, e-mail e WhatsApp todos os dias para reportar ocorrências e mandar fotos;
+- **Criação de conteúdo (básico):** preenche chamados e planilhas prontas, seguindo modelos;
+- **Segurança, bem-estar e uso responsável (básico):** segue as regras de senha da empresa, mas pode compartilhar fotos de áreas técnicas do cliente em grupos sem pensar no sigilo;
+- **Identificação e resolução de problemas (intermediário):** resolve sozinho problemas simples do celular, como reconectar a rede, e pede ajuda no resto.
+
+Para o projeto, isso significa que a tela do técnico precisa ser direta: poucos botões, textos curtos e o alerta mais grave sempre no topo.
+
+**Hipóteses a validar**
+
+- Marcos tem celular com internet durante o turno e pode usá-lo nas áreas técnicas. *Como validar:* perguntar à JLL qual aparelho as equipes usam e qual é a política de uso;
+- Há sinal suficiente na casa de máquinas e no subsolo para receber alertas na hora. *Como validar:* perguntar à JLL e, se possível, medir o sinal em uma visita;
+- Um alerta sem gráfico, só com equipamento, local, valor e gravidade, basta para ele decidir o que fazer. *Como validar:* teste de usabilidade com o protótipo;
+- “Sem integrações” quer dizer não depender de outros sistemas para usar a plataforma, e não recusar uma integração futura com o sistema de ordens de serviço. *Como validar:* perguntar à JLL o que o técnico quis dizer;
+- Ele vai confirmar o alerta na plataforma mesmo com as mãos ocupadas. *Como validar:* observação em campo ou teste com tarefa simulada.
+
 ### 3.2.2. Jornada do Usuário e Storyboard (sprint 2)	
 
 _Coloque aqui seu Mapa de Jornada do Usuário (seguindo as instruções na descrição do artefato)_
