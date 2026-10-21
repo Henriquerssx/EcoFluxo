@@ -394,6 +394,43 @@ O circuito montado no simulador está apresentado na Figura X abaixo. Os cinco b
 <sup>Fonte: Material produzido pelos autores (2026)</sup>
 </div>
 
+#### 3.4.1.8. Arquitetura Inicial do Código
+
+Nesta etapa foi construída a estrutura base do código, que organiza as entradas e saídas do protótipo e serve de ponto de partida para as regras descritas na seção 3.4.1.5. O código já identifica cada botão pressionado e registra o evento no Serial Monitor, faz o autoteste dos LEDs ao ligar e mantém o LED azul piscando para indicar que o sistema está em funcionamento. O código completo está disponível em [src/firmware/sketch.ino](../src/firmware/sketch.ino).
+
+O código foi dividido em duas classes, que representam os componentes físicos do protótipo, e em funções auxiliares, cada uma com uma responsabilidade específica. Os elementos e suas funções estão descritos na Tabela X abaixo.
+
+<div align="center">
+<sub>Tabela X: Organização do código</sub>
+</div>
+
+| Elemento | Tipo | Responsabilidade | Onde é usado |
+|:---|:---|:---|:---|
+| `Botao` | Classe | Representa uma entrada do protótipo (evento de sensor ou ação do técnico). Configura o pino e identifica o momento em que o botão passa de solto para pressionado, de modo que segurar o botão gera um único registro | Cinco instâncias, de E01 a E05, usadas em `setup()` e por `lerEntradas()` |
+| `Led` | Classe | Representa uma saída luminosa do protótipo. Permite ligar, desligar e alternar o LED | Cinco instâncias (S01 a S04 e S06), usadas em `setup()`, por `autoteste()` e por `indicarFuncionamento()` |
+| `registrar()` | Função auxiliar | Escreve uma linha no Serial Monitor com o tempo desde que o sistema ligou, a origem, o evento e um detalhe | `setup()`, `autoteste()` e `lerEntradas()` |
+| `autoteste()` | Função auxiliar | Acende todos os LEDs por 1 segundo para confirmar que nenhum está queimado | `setup()` |
+| `lerEntradas()` | Função auxiliar | Percorre os cinco botões e registra cada um que foi pressionado | `loop()` |
+| `indicarFuncionamento()` | Função auxiliar | Faz o LED azul (S04) piscar a cada meio segundo enquanto o sistema está em execução, sem travar a leitura dos botões | `loop()` |
+| `setup()` | Função principal | Inicia o Serial Monitor, configura os botões e os LEDs, executa o autoteste e registra que o sistema foi inicializado | Executada uma vez, ao ligar |
+| `loop()` | Função principal | Lê as entradas e atualiza o LED azul continuamente | Executada repetidamente |
+
+<div align="center">
+<sup>Fonte: Material produzido pelos autores (2026)</sup>
+</div>
+
+Para manter o código legível e alinhado à documentação, os nomes seguem os mesmos identificadores usados nas tabelas desta seção. Os pinos são declarados como constantes com o código da entrada ou saída no nome (por exemplo, `PINO_E01_VIBRACAO` e `PINO_S04_AZUL`), cada botão e cada LED recebe o seu código (E01, S04) ao ser criado, e todos os nomes estão em português, como no restante do projeto.
+
+O resultado da execução no simulador está apresentado na Figura X abaixo. Ao ligar, o sistema registra o autoteste e a inicialização e, em seguida, registra cada botão pressionado com o tempo em segundos, o código da entrada e a descrição do evento.
+
+<div align="center">
+<sub>Figura X: Execução da arquitetura inicial do código no Wokwi</sub>
+<img src="../assets/prototipo-wokwi/computacao/serial-arquitetura-inicial.png" width="100%">
+<sup>Fonte: Material produzido pelos autores (2026)</sup>
+</div>
+
+Nesta versão, o código apenas registra as entradas e ainda não aplica as situações e regras do protótipo. Os LEDs verde, amarelo, vermelho e de água só acendem no autoteste, e o potenciômetro de carga (E06) e o display LCD (S07) ainda não são lidos nem acionados. A proteção contra toques acidentais (RP09) e o restante das regras serão implementados nas próximas etapas, sobre esta mesma estrutura.
+
 _Abaixo você deve registrar diversas situações de teste, indicando exemplos de leitura (entrada) e escrita (saída) apresentadas pelo seu sistema no simulador. Estes registros serão utilizados para testar seus componentes, portanto, descreva várias situações, incluindo não apenas casos de sucesso, mas também de possíveis falhas nas leituras de entradas e saídas. <br>
 Siga as nomenclaturas e convenções já utilizadas anteriormente, e não se esqueça dos alinhamentos de negócios e experiência do usuário para pensar em situações representativas. Inclua figuras do simulador e descreva os testes realizados para ilustrar o funcionamento do protótipo simulado. A tabela a seguir serve como exemplo._
 
