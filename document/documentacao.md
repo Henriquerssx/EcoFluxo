@@ -443,6 +443,14 @@ Como nada disso foi validado com usuários reais, as personas são hipóteses de
 
 #### Persona 1: Juliana Ribeiro
 
+A Figura 3 apresenta Juliana Ribeiro, persona que representa o perfil Coordenadora de *Facilities*.
+
+<div align="center">
+<sub>Figura 3 – Persona 1: Juliana Ribeiro, Coordenadora de Facilities</sub><br>
+<img src="../assets/personas/coordenadora.png" alt="Template da persona Juliana Ribeiro, Coordenadora de Facilities" width="100%"><br>
+<sup>Fonte: material produzido pelos autores (2026).</sup>
+</div>
+
 **Informações**
 
 - **Idade:** 38 anos;
