@@ -128,6 +128,12 @@ _A entrega deve ser realizada no formato de quadrante (template), semelhante ao 
 
 #### 3.1.3.2 Qual a solução proposta (visão de negócios)
 
+&nbsp;&nbsp;&nbsp;&nbsp;A solução é uma plataforma própria de Internet das Coisas (IoT) para a gestão predial, que reúne em um só lugar o monitoramento dos equipamentos críticos, o consumo de água e energia e os indicadores de sustentabilidade dos edifícios gerenciados pela JLL. Sensores instalados nos sistemas de climatização (HVAC), *chillers*, bombas e quadros elétricos medem continuamente grandezas como temperatura, corrente elétrica, vibração e consumo, e enviam esses dados para a plataforma. A instalação é não invasiva, ou seja, não exige abrir ou perfurar os equipamentos, o que preserva a garantia dos fabricantes.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Com esses dados, a plataforma identifica cedo sinais de desgaste, funcionamento fora do normal ou consumo atípico e avisa a equipe responsável antes que o problema vire uma falha. Assim, a manutenção deixa de seguir apenas o calendário e passa a considerar a condição real de cada equipamento, aproximando a JLL de um modelo preditivo. Os mesmos dados alimentam relatórios de consumo e de sustentabilidade padronizados, que permitem comparar o desempenho entre edifícios.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Por ser própria e modular, a plataforma pode ser implantada aos poucos, de acordo com o nível de maturidade tecnológica de cada cliente, e diminui a dependência da JLL em relação a fornecedores externos (INTELI, 2026) [<sup>8</sup>](#r8). Ela também foi pensada para conviver com os processos que a JLL já usa: gera alertas e uma ficha técnica para o atendimento, mas não substitui o sistema de chamados da empresa. Além disso, enquanto não houver tarifas de energia e água homologadas, o impacto dos desperdícios é apresentado em kWh e m³, e não em reais.
+
 #### 3.1.3.3 Como a solução proposta deverá ser utilizada
 
 #### 3.1.3.4 Quais os benefícios trazidos pela solução proposta
