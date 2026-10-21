@@ -439,26 +439,59 @@ As três são protopersonas: registram o conhecimento disponível e as inferênc
 
 Como nada disso foi validado com usuários reais, as personas são hipóteses de trabalho [<sup>14</sup>](#r14). Cada ficha termina com as suposições mais arriscadas e a forma de validá-las, e as fichas serão revisadas a cada sprint, à medida que houver contato com usuários, *feedback* da JLL ou testes de usabilidade [<sup>22</sup>](#r22).
 
-a) Persona 1: Marcos Vaz, Consultor de Sustentabilidade
+a) Persona 1: Pedro Vaz, Consultor de Sustentabilidade
 
-**Nome:** Marcos Vaz
-<!-- Ficha da persona Técnico de Manutenção Predial -->
+&ensp;A Figura 3 apresenta Pedro Vaz, persona que representa o perfil Consultor de Sustentabilidade, nível estratégico da solução.
 
-**Cargo e local de atuação:** &ensp;Consultor de Sustentabilidade na equipe de Sustentabilidade e ESG da JLL. Atua em escritório, analisando o portfólio de vários edifícios.
+<div align="center">
+<sub>Figura 3 – Persona 1: Pedro Vaz, Consultor de Sustentabilidade</sub><br>
+<img src="../assets/personas/sustentabilidade.png" alt="Template da persona Pedro Vaz, Consultor de Sustentabilidade" width="100%"><br>
+<sup>Fonte: material produzido pelos autores (2026).</sup>
+</div>
 
-**Idade:** 38 anos.
+**Informações**
 
-**Escolaridade e formação:** &ensp;Graduação em Engenharia Civil e pós-graduação em Construção Sustentável. A ocupação de referência costuma exigir bacharelado ou mestrado para novos contratados [8].
+- **Idade:** 38 anos;
+- **Local de atuação:** escritório da JLL, com análise do portfólio de vários edifícios;
+- **Cargo:** Consultor de Sustentabilidade na equipe de Sustentabilidade e ESG da JLL, responde ao Gerente da área;
+- **Escolaridade:** graduação em Engenharia Civil e pós-graduação em Construção Sustentável (a ocupação de referência costuma exigir bacharelado ou mestrado para novos contratados) [<sup>20</sup>](#r20);
+- **Experiência:** 14 anos de carreira, 8 deles em sustentabilidade de edifícios (ESG predial); a ocupação de referência pertence à Job Zone 4, que pressupõe vários anos de experiência [<sup>20</sup>](#r20);
+- **Letramento digital:** avançado em quatro das cinco áreas e intermediário em uma (DigComp 3.0) [<sup>21</sup>](#r21).
 
-**Tempo de experiência:** &ensp;14 anos de carreira, dos quais 8 em sustentabilidade de edifícios (ESG predial). A ocupação de referência pertence à Job Zone 4, que pressupõe vários anos de experiência [8].
+&ensp;Pedro Vaz tem 38 anos e é engenheiro civil com pós-graduação em Construção Sustentável. Integra a equipe de Sustentabilidade e ESG da JLL, trabalha no escritório, em ambiente climatizado e com jornada regular de 40 horas semanais, e acompanha os indicadores de intensidade de consumo de energia e água de vários edifícios do portfólio, normalizados por área e por ocupante. Com base em séries históricas exportadas, elabora relatórios, apoia metas de descarbonização e subsidia certificações como o LEED. Usa e-mail, telefone e conversas presenciais todos os dias e coordena outras pessoas sem ser seu supervisor. Sua rotina é dificultada porque a apuração do consumo ocorre de forma manual, descentralizada e fragmentada, o que torna trabalhosa a comparação entre edifícios e a comprovação dos números apresentados. Como a precisão das informações é muito importante, pois erros têm consequências relevantes [<sup>20</sup>](#r20), ele precisa poder comprovar cada número que utiliza.
 
-**Biografia:** &ensp;Engenheiro civil com pós-graduação em Construção Sustentável, Marcos tem 14 anos de carreira, dos quais 8 dedicados à sustentabilidade em edifícios, e hoje integra a equipe de Sustentabilidade e ESG da JLL, respondendo ao Gerente da área. Trabalha no escritório e acompanha os indicadores de intensidade de consumo de energia e água de vários edifícios do portfólio, normalizados por área e por ocupante, comparando o desempenho entre eles. Com base em séries históricas exportadas, elabora relatórios, apoia metas de descarbonização e subsidia certificações como o LEED. Sua rotina é dificultada porque a apuração do consumo ocorre de forma manual, descentralizada e fragmentada, o que torna trabalhosa a comparação entre edifícios e a comprovação dos números apresentados.
+> “Preciso comparar os edifícios com a mesma régua e conseguir comprovar cada número que levo para um relatório ou uma certificação.”
+>
+> *Citação fictícia, criada pela equipe.*
 
-**Citação representativa:**
+**Metas**
 
-> "Preciso comparar os edifícios com a mesma régua e conseguir comprovar cada número que levo para um relatório ou uma certificação."
+- Comparar o consumo de energia e água dos edifícios na mesma base;
+- Exportar séries históricas padronizadas para analisá-las em ferramentas de BI;
+- Dimensionar o desvio físico de energia e água quando um edifício consome fora do esperado;
+- Conhecer a completude e a validade dos dados antes de apresentá-los;
+- Comprovar os números levados a relatórios e certificações.
 
-**Responsabilidades e tarefas recorrentes** [8]:
+**Necessidades**
+
+- Acesso por perfil próprio de Consultor de Sustentabilidade;
+- Dados de desempenho, consumo e indicadores ESG consolidados do dia anterior (D-1), disponibilizados às 06:00 BRT;
+- Indicadores de energia e água normalizados por ocupante e por área, com comparação restrita a edifícios de mesma base métrica;
+- Anomalias dos equipamentos sobrepostas à curva de consumo, expressas em impacto físico (kWh e m³);
+- Exportação de séries históricas, indicadores consolidados e histórico de anomalias em formato `.csv`;
+- Exclusão dos cálculos das leituras de sensores com falha;
+- Sinalização de dados incompletos ou insuficientes e de métrica provisória.
+
+**Desafios e dores**
+
+- Apuração do consumo de utilidades manual, descentralizada e fragmentada;
+- Dificuldade de comparar o desempenho entre edifícios (*benchmarking*);
+- Dificuldade de comprovar a conformidade com critérios de certificações como o LEED;
+- Ausência de medições contínuas, que torna invisíveis os desperdícios de água e energia;
+- Dificuldade de comprovar métricas ambientais exigidas por clientes e investidores;
+- Uso de ferramentas isoladas e fragmentadas de múltiplos fornecedores.
+
+**Responsabilidades** [<sup>20</sup>](#r20)
 
 - Monitorar indicadores de consumo de energia e água;
 - Comparar o desempenho entre edifícios do portfólio (*benchmarking*);
@@ -469,149 +502,47 @@ a) Persona 1: Marcos Vaz, Consultor de Sustentabilidade
 - Criar e manter planos e documentos de projetos de sustentabilidade;
 - Ministrar treinamentos sobre sustentabilidade aos colaboradores.
 
-**Contexto de trabalho:** &ensp;Ambiente interno climatizado, com trabalho predominantemente sentado e jornada regular de 40 horas semanais. Usa e-mail, telefone e conversas presenciais todos os dias, e coordena outras pessoas sem ser seu supervisor. A precisão das informações é muito importante, pois erros têm consequências relevantes [8].
+**Ferramentas que usa hoje** [<sup>20</sup>](#r20)
 
-**Ferramentas que usa hoje:** &ensp;Excel, Power BI, Tableau, SQL, Outlook, Word, PowerPoint e SharePoint [8].
-
-**Competência digital (DigComp 3.0)** [9]:
-
-| Área | Nível | Justificativa |
-|:---|:---:|:---|
-| 1. Busca, avaliação e gestão de informação | Avançado | Obtém informações de diversas fontes e analisa dados de consumo para embasar decisões, com ferramentas de análise como Power BI, Tableau e SQL. |
-| 2. Comunicação e colaboração | Avançado | Mantém contato constante com pares, gestores e público externo e coordena outras pessoas ao longo dos projetos. |
-| 3. Criação de conteúdo | Avançado | Produz relatórios, apresentações e indicadores que precisam ser consistentes e comprováveis. |
-| 4. Segurança, bem-estar e uso responsável | Intermediário | Trabalha com dados corporativos sob perfil de acesso próprio (RF01), sem atuação especializada em segurança da informação. |
-| 5. Identificação e resolução de problemas | Avançado | Avalia iniciativas, investiga desvios de consumo e decide com autonomia sobre as ações de sustentabilidade. |
-
-**Objetivos:**
-
-- Quando fechar a apuração do mês, quero indicadores de energia e água normalizados por ocupante e por área, para comparar os edifícios na mesma base.
-- Quando preparar um relatório ou uma auditoria de certificação, quero exportar séries históricas padronizadas em formato `.csv`, para analisá-las em ferramentas de BI e comprovar os números apresentados.
-- Quando um edifício apresentar consumo fora do esperado, quero ver as anomalias dos equipamentos sobre a curva de consumo, para dimensionar o desvio físico de energia e água.
-- Quando apresentar resultados, quero saber a completude e a validade dos dados, para não levar números distorcidos a clientes e investidores.
-
-**Dores e frustrações**:
-
-- Apuração do consumo de utilidades manual, descentralizada e fragmentada;
-- Dificuldade de comparar o desempenho entre edifícios (*benchmarking*);
-- Dificuldade de comprovar a conformidade com critérios de certificações como o LEED;
-- Ausência de medições contínuas, que torna os desperdícios de água e energia invisíveis;
-- Dificuldade de comprovar métricas ambientais exigidas por clientes e investidores;
-- Uso de ferramentas isoladas e fragmentadas de múltiplos fornecedores.
-
-**Necessidades em relação à solução:**
-
-| Necessidade | RF | RN |
-|:---|:---:|:---:|
-| Acesso por perfil próprio de Consultor de Sustentabilidade. | `RF01` | `RN01` |
-| Dados de desempenho, consumo e indicadores ESG consolidados em D-1, disponibilizados às 06:00 BRT. | `RF10` | `RN01` |
-| Indicadores de energia e água normalizados por ocupante e por área, com benchmarking restrito a edifícios de mesma base métrica. | `RF12` | `RN05` |
-| Eventos de anomalia sobrepostos à curva de consumo, expressos em impacto físico (kWh e m³). | `RF11` | `RN06` |
-| Exportação de séries históricas, indicadores consolidados e histórico de anomalias em `.csv`. | `RF13` | N/A |
-| Exclusão das leituras com `STATUS_SENSOR_FAULT` dos cálculos de consumo e benchmarking. | `RF06` | `RN08` |
-| Sinalização de completude dos dados (`DADOS_PARCIAIS`, `DADOS_INSUFICIENTES`) e de métrica provisória (`PROVISORIO_AREA_UTIL`). | `RF12` | `RN05` (seção 3.3.2.5) |
-
-**Hipóteses a validar:** &ensp;Por ser uma protopersona, as características de Marcos Vaz são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários, e devem ser validadas com profissionais da JLL que ocupam este papel [3].
-
-b) Persona 2: Marcos Oliveira
-
-A Figura 4 apresenta Marcos Oliveira, persona que representa o perfil Técnico de Manutenção Predial.
-
-<div align="center">
-<sub>Figura 4 – Persona 2: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
-<img src="../assets/personas/tecnico.png" alt="Template da persona Marcos Oliveira, Técnico de Manutenção Predial" width="100%"><br>
-<sup>Fonte: material produzido pelos autores (2026).</sup>
-</div>
-
-**Informações**
-
-- **Idade:** 34 anos;
-- **Localização:** São Paulo (SP), residente em um edifício corporativo atendido pela JLL;
-- **Cargo:** Técnico de manutenção predial (elétrica, hidráulica e climatização), responde à Coordenadora de *Facilities*;
-- **Escolaridade:** curso técnico em Refrigeração e Climatização, com os treinamentos de segurança em eletricidade (NR-10) e de trabalho em altura (NR-35); cursa Eletrotécnica à noite;
-- **Experiência:** 14 anos em manutenção predial, 10 deles como técnico;
-- **Letramento digital:** intermediário (DigComp 3.0) [<sup>21</sup>](#r21).
-
-Marcos Oliveira tem 34 anos e é técnico de manutenção residente em um edifício corporativo atendido pela JLL em São Paulo. Começou como auxiliar de manutenção e, depois do curso técnico, passou a trabalhar com ar-condicionado em prédios de escritórios. Hoje executa as manutenções preventivas, atende as ocorrências do prédio e anota à mão o consumo de água e energia nos medidores. Passa a maior parte do turno em casa de máquinas, subsolos e áreas técnicas, com o celular como principal canal com a coordenação.
-
-> “Preciso saber na hora qual equipamento saiu do normal, onde ele está e se é grave. Dentro da casa de máquinas, não tenho como ficar analisando gráfico.”
->
-> *Citação fictícia, criada pela equipe.*
-
-**Metas**
-
-- Ficar sabendo na hora quando um equipamento sair do normal, para chegar antes que ele pare;
-- Atender primeiro o que é mais grave, sem receber o mesmo alerta várias vezes;
-- Saber, antes de descer à casa de máquinas, se o problema está no equipamento ou no sensor;
-- Deixar de anotar o consumo à mão.
-
-**Necessidades**
-
-- Alertas no celular, na hora, com o equipamento, o local, o valor medido e a gravidade;
-- Uma tela simples, só com a lista de alertas, sem gráficos;
-- Alertas críticos em destaque, com prioridade para ar-condicionado, *chillers* e bombas;
-- Saber se o problema é do equipamento, do sensor ou da conexão;
-- Ser avisado mesmo com o celular no bolso, por som ou vibração;
-- Conseguir usar a plataforma com sinal fraco;
-- Confirmar que viu o alerta com poucos toques, mesmo de luvas;
-- Imprimir uma ficha do alerta no computador do prédio e consultar o histórico do equipamento, sem abrir uma ordem de serviço paralela.
-
-**Desafios e dores**
-
-- O consumo de água e energia ainda é levantado à mão nos medidores;
-- Falhas no ar-condicionado costumam ser descobertas quando o equipamento já parou;
-- A manutenção preventiva segue um calendário fixo, mesmo quando o equipamento não precisa;
-- O sinal de celular e de internet é fraco em várias áreas do prédio;
-- Ferramentas com muitos gráficos e telas cheias não funcionam no celular em campo; ele prefere algo simples, focado em alertas e, se possível, sem integrações;
-- A mesma ocorrência precisa ser registrada em vários lugares: na mensagem para a coordenação, no sistema de ordens de serviço e no papel.
-
-**Responsabilidades**
-
-- Executar o plano de manutenção preventiva do cliente, em ciclos de 3, 6 ou 12 meses, com inspeção de motores e correias, troca de filtros e limpeza do ar-condicionado;
-- Diagnosticar falhas, consultando manuais e diagramas dos fabricantes;
-- Testar circuitos e componentes elétricos e trocar o que estiver com defeito;
-- Procurar vazamentos em tubulações e conexões;
-- Conversar com os ocupantes sobre problemas de climatização;
-- Registrar os serviços no sistema de ordens de serviço e imprimir o chamado quando necessário;
-- Levantar o consumo de água e energia nos medidores.
-
-**Ferramentas que usa hoje**
-
-- Celular, com WhatsApp e e-mail;
-- Computador do prédio, para consultar e imprimir chamados no sistema de ordens de serviço da JLL;
-- Planilhas, para lançar as leituras de consumo;
-- Sistema de automação predial (BMS), quando o prédio tem;
-- Multímetro, alicate amperímetro e termômetro.
+- Excel, Power BI, Tableau e SQL, para análise de dados;
+- Outlook, Word, PowerPoint e SharePoint, para comunicação e documentos.
 
 **Cenários de uso**
 
-Marcos usa a plataforma quase sempre no celular, em pé e entre um atendimento e outro:
+&ensp;Pedro usa a plataforma no escritório, em computador, com tempo para analisar os dados:
 
-- **Ronda e preventivas (celular):** está com as mãos ocupadas, muitas vezes de luvas, e só olha o celular quando ele vibra. Precisa entender o alerta em poucos segundos;
-- **Alerta crítico (celular):** quando um *chiller* ou uma bomba entra em estado crítico, recebe o alerta na hora, com o local e o valor medido, e confirma que vai atender. A coordenadora vê o mesmo alerta no painel dela;
-- **Casa de máquinas ou subsolo (barulho e sinal fraco):** precisa ver o último estado do equipamento mesmo quando a conexão cai;
-- **Depois do atendimento (computador do prédio):** imprime a ficha do alerta para registrar o atendimento no sistema de ordens de serviço da JLL.
+- **Fechamento da apuração mensal:** precisa de indicadores de energia e água normalizados por ocupante e por área para comparar os edifícios na mesma base;
+- **Relatório ou auditoria de certificação:** exporta séries históricas padronizadas em `.csv` para analisá-las em ferramentas de BI e comprovar os números apresentados;
+- **Consumo fora do esperado em um edifício:** vê as anomalias dos equipamentos sobre a curva de consumo para dimensionar o desvio físico de energia e água;
+- **Apresentação de resultados:** confere a completude e a validade dos dados para não levar números distorcidos a clientes e investidores.
 
 **Letramento digital**
 
-Marcos está no nível intermediário do DigComp 3.0 na maior parte das áreas [<sup>21</sup>](#r21): faz bem tarefas digitais conhecidas, mas não lida bem com telas complexas. Na prática:
+&ensp;Pedro está no nível avançado do DigComp 3.0 em quatro das cinco áreas [<sup>21</sup>](#r21): é confortável com ferramentas de análise e com a produção de relatórios. Na prática:
 
-- **Busca, avaliação e gestão de informação (intermediário):** encontra manuais e vídeos técnicos sozinho, mas não costuma conferir se uma leitura digital é confiável;
-- **Comunicação e colaboração (intermediário):** usa telefone, e-mail e WhatsApp todos os dias para reportar ocorrências e mandar fotos;
-- **Criação de conteúdo (básico):** preenche chamados e planilhas prontas, seguindo modelos;
-- **Segurança, bem-estar e uso responsável (básico):** segue as regras de senha da empresa, mas pode compartilhar fotos de áreas técnicas do cliente em grupos sem pensar no sigilo;
-- **Identificação e resolução de problemas (intermediário):** resolve sozinho problemas simples do celular, como reconectar a rede, e pede ajuda no resto.
+- **Busca, avaliação e gestão de informação (avançado):** obtém informações de diversas fontes e analisa dados de consumo para embasar decisões, com ferramentas como Power BI, Tableau e SQL;
+- **Comunicação e colaboração (avançado):** mantém contato constante com pares, gestores e público externo e coordena outras pessoas ao longo dos projetos;
+- **Criação de conteúdo (avançado):** produz relatórios, apresentações e indicadores que precisam ser consistentes e comprováveis;
+- **Segurança, bem-estar e uso responsável (intermediário):** trabalha com dados corporativos sob perfil de acesso próprio, sem atuação especializada em segurança da informação;
+- **Identificação e resolução de problemas (avançado):** avalia iniciativas, investiga desvios de consumo e decide com autonomia sobre as ações de sustentabilidade.
 
-Para o projeto, isso significa que a tela do técnico precisa ser direta: poucos botões, textos curtos e o alerta mais grave sempre no topo.
+&ensp;Para o projeto, isso significa que a interface do consultor pode oferecer séries históricas, filtros e exportação, desde que cada indicador deixe claro como foi calculado.
 
-**Hipóteses a validar:** &ensp;Por ser uma protopersona, as características de Marcos Vaz são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários, e devem ser validadas com profissionais da JLL que ocupam este papel [3].
+**Hipóteses a validar**
 
-c)Persona 3: Juliana Ribeiro
+&ensp;Por ser uma protopersona, as características de Pedro Vaz são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>14</sup>](#r14). As suposições de maior risco são:
 
-A Figura 3 apresenta Juliana Ribeiro, persona que representa o perfil Coordenadora de *Facilities*.
+- Pedro usa hoje as ferramentas típicas da ocupação de referência no O*NET. *Como validar:* perguntar à JLL quais ferramentas a equipe de Sustentabilidade e ESG utiliza;
+- O índice per capita é a métrica de normalização que ele mais utiliza. *Como validar:* entrevistar um profissional da JLL que ocupe este papel;
+- Ele precisa de valores monetários (tarifas) além do impacto físico em kWh e m³, o que depende da homologação de tarifas pela JLL, pendência já registrada na documentação. *Como validar:* confirmar com a JLL a homologação das tarifas;
+- Os níveis de competência digital atribuídos refletem o perfil real. *Como validar:* teste de usabilidade com o protótipo.
+
+b) Persona 2: Juliana Ribeiro, Coordenadora de *Facilities*
+
+&ensp;A Figura 4 apresenta Juliana Ribeiro, persona que representa o perfil Coordenadora de *Facilities*, nível intermediário entre o estratégico e o operacional.
 
 <div align="center">
-<sub>Figura 3 – Persona 1: Juliana Ribeiro, Coordenadora de Facilities</sub><br>
+<sub>Figura 4 – Persona 2: Juliana Ribeiro, Coordenadora de *Facilities*</sub><br>
 <img src="../assets/personas/coordenadora.png" alt="Template da persona Juliana Ribeiro, Coordenadora de Facilities" width="100%"><br>
 <sup>Fonte: material produzido pelos autores (2026).</sup>
 </div>
@@ -619,15 +550,13 @@ A Figura 3 apresenta Juliana Ribeiro, persona que representa o perfil Coordenado
 **Informações**
 
 - **Idade:** 38 anos;
-- **Localização:** São Paulo (SP), onde coordena três edifícios corporativos atendidos pela JLL;
+- **Local de atuação:** São Paulo (SP), onde coordena três edifícios corporativos atendidos pela JLL;
 - **Cargo:** Coordenadora de *Facilities*, responde ao Gestor de Contratos;
 - **Escolaridade:** graduação em Administração e pós-graduação em Gestão de *Facilities*;
 - **Experiência:** 15 anos em *facilities*, 5 deles na coordenação;
-- **Letramento digital:** entre intermediário e avançado (DigComp 3.0) [<sup>21</sup>](#r21).
+- **Letramento digital:** avançado em duas das cinco áreas e intermediário em três (DigComp 3.0) [<sup>21</sup>](#r21).
 
-**Biografia**
-
-Juliana Ribeiro tem 38 anos e é coordenadora de *facilities* na JLL, responsável pela operação de três edifícios corporativos em São Paulo. Começou como analista, foi supervisora de manutenção e hoje divide a semana entre o edifício onde fica sua base e visitas aos outros dois. Acompanha o plano de manutenção preventiva de cada cliente, distribui as demandas entre as equipes técnicas e reúne os números de consumo e de ocorrências que viram relatório para o gestor de contratos e para o cliente. No escritório trabalha no notebook; em campo, no celular.
+&ensp;Juliana Ribeiro tem 38 anos e é coordenadora de *facilities* na JLL, responsável pela operação de três edifícios corporativos em São Paulo. Começou como analista, foi supervisora de manutenção e hoje divide a semana entre o edifício onde fica sua base e visitas aos outros dois. Acompanha o plano de manutenção preventiva de cada cliente, distribui as demandas entre as equipes técnicas e reúne os números de consumo e de ocorrências que viram relatório para o gestor de contratos e para o cliente. No escritório trabalha no notebook; em campo, no celular.
 
 > “Preciso começar o dia sabendo como cada edifício fechou ontem e ser avisada na hora só do que pode parar a operação do cliente.”
 >
@@ -681,7 +610,7 @@ Juliana Ribeiro tem 38 anos e é coordenadora de *facilities* na JLL, responsáv
 
 **Cenários de uso**
 
-Juliana usa a plataforma em momentos diferentes do dia, entre o escritório e as visitas aos edifícios:
+&ensp;Juliana usa a plataforma em momentos diferentes do dia, entre o escritório e as visitas aos edifícios:
 
 - **Início do dia, no escritório (notebook):** confere como cada edifício fechou o dia anterior, vê se algum consumo saiu do esperado e define as prioridades da equipe;
 - **Alerta crítico durante o dia:** quando um equipamento importante entra em estado crítico, o técnico recebe o alerta no celular e Juliana o vê no painel. Se ninguém confirmar o alerta, ela é avisada de novo e decide se aciona apoio;
@@ -690,7 +619,7 @@ Juliana usa a plataforma em momentos diferentes do dia, entre o escritório e as
 
 **Letramento digital**
 
-Juliana está entre os níveis intermediário e avançado do DigComp 3.0, quadro europeu que descreve a competência digital em cinco áreas [<sup>21</sup>](#r21). Na prática:
+&ensp;Juliana está no nível avançado do DigComp 3.0 em duas das cinco áreas e no intermediário em três [<sup>21</sup>](#r21). Na prática:
 
 - **Busca, avaliação e gestão de informação (avançado):** cruza as planilhas dos técnicos, as contas de água e energia e os dados das plataformas dos parceiros, e percebe quando um número não fecha;
 - **Comunicação e colaboração (avançado):** coordena técnicos, fornecedores, gestor e cliente por e-mail, telefone, mensagens e reuniões on-line;
@@ -698,15 +627,118 @@ Juliana está entre os níveis intermediário e avançado do DigComp 3.0, quadro
 - **Segurança, bem-estar e uso responsável (intermediário):** segue as regras da empresa sobre acesso e sigilo dos dados dos clientes;
 - **Identificação e resolução de problemas (intermediário):** encontra alternativas entre as ferramentas que já usa, mas não configura sistemas.
 
-Para o projeto, isso significa que Juliana não terá dificuldade com gráficos e filtros, mas precisa de telas que mostrem o essencial primeiro, porque divide a atenção entre ligações, mensagens e reuniões.
+&ensp;Para o projeto, isso significa que Juliana não terá dificuldade com gráficos e filtros, mas precisa de telas que mostrem o essencial primeiro, porque divide a atenção entre ligações, mensagens e reuniões.
 
 **Hipóteses a validar**
+
+&ensp;Por ser uma protopersona, as características de Juliana Ribeiro são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>14</sup>](#r14). As suposições de maior risco são:
 
 - O resumo do dia anterior basta para o dia a dia, e só os alertas críticos precisam chegar na hora. *Como validar:* entrevista com coordenadores da JLL;
 - O que a JLL considera crítico, aquilo que para o negócio, é o mesmo que a plataforma classifica como crítico. *Como validar:* pedir à JLL os critérios de criticidade de um cliente;
 - Existem dados diários de ocupação dos prédios para cruzar com o consumo. *Como validar:* perguntar à JLL de onde vêm esses dados e com que frequência são atualizados;
 - É a coordenação que compara edifícios de clientes diferentes, e não o gestor de contratos. *Como validar:* perguntar à JLL quem usa essa comparação e para qual decisão;
 - A forma proposta para tratar dados ausentes dos sensores atende a coordenação, já que a JLL deixou o tema em aberto. *Como validar:* mostrar à JLL um exemplo de dia com dados incompletos.
+
+c) Persona 3: Marcos Oliveira, Técnico de Manutenção
+
+&ensp;A Figura 5 apresenta Marcos Oliveira, persona que representa o perfil Técnico de Manutenção Predial, nível operacional da solução.
+
+<div align="center">
+<sub>Figura 5 – Persona 3: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
+<img src="../assets/personas/tecnico.png" alt="Template da persona Marcos Oliveira, Técnico de Manutenção Predial" width="100%"><br>
+<sup>Fonte: material produzido pelos autores (2026).</sup>
+</div>
+
+**Informações**
+
+- **Idade:** 34 anos;
+- **Local de atuação:** edifício corporativo atendido pela JLL em São Paulo (SP), onde atua como residente;
+- **Cargo:** Técnico de Manutenção Predial (elétrica, hidráulica e climatização), responde à Coordenadora de *Facilities*;
+- **Escolaridade:** curso técnico em Refrigeração e Climatização, com os treinamentos de segurança em eletricidade (NR-10) e de trabalho em altura (NR-35); cursa Eletrotécnica à noite;
+- **Experiência:** 14 anos em manutenção predial, 10 deles como técnico;
+- **Letramento digital:** intermediário em três das cinco áreas e básico em duas (DigComp 3.0) [<sup>21</sup>](#r21).
+
+&ensp;Marcos Oliveira tem 34 anos e é técnico de manutenção residente em um edifício corporativo atendido pela JLL em São Paulo. Começou como auxiliar de manutenção e, depois do curso técnico, passou a trabalhar com ar-condicionado em prédios de escritórios. Hoje executa as manutenções preventivas, atende as ocorrências do prédio e anota à mão o consumo de água e energia nos medidores. Passa a maior parte do turno em casa de máquinas, subsolos e áreas técnicas, com o celular como principal canal com a coordenação.
+
+> “Preciso saber na hora qual equipamento saiu do normal, onde ele está e se é grave. Dentro da casa de máquinas, não tenho como ficar analisando gráfico.”
+>
+> *Citação fictícia, criada pela equipe.*
+
+**Metas**
+
+- Ficar sabendo na hora quando um equipamento sair do normal, para chegar antes que ele pare;
+- Atender primeiro o que é mais grave, sem receber o mesmo alerta várias vezes;
+- Saber, antes de descer à casa de máquinas, se o problema está no equipamento ou no sensor;
+- Deixar de anotar o consumo à mão.
+
+**Necessidades**
+
+- Alertas no celular, na hora, com o equipamento, o local, o valor medido e a gravidade;
+- Uma tela simples, só com a lista de alertas, sem gráficos;
+- Alertas críticos em destaque, com prioridade para ar-condicionado, *chillers* e bombas;
+- Saber se o problema é do equipamento, do sensor ou da conexão;
+- Ser avisado mesmo com o celular no bolso, por som ou vibração;
+- Conseguir usar a plataforma com sinal fraco;
+- Confirmar que viu o alerta com poucos toques, mesmo de luvas;
+- Imprimir uma ficha do alerta no computador do prédio e consultar o histórico do equipamento, sem abrir uma ordem de serviço paralela.
+
+**Desafios e dores**
+
+- O consumo de água e energia ainda é levantado à mão nos medidores;
+- Falhas no ar-condicionado costumam ser descobertas quando o equipamento já parou;
+- A manutenção preventiva segue um calendário fixo, mesmo quando o equipamento não precisa;
+- O sinal de celular e de internet é fraco em várias áreas do prédio;
+- Ferramentas com muitos gráficos e telas cheias não funcionam no celular em campo; ele prefere algo simples, focado em alertas e, se possível, sem integrações;
+- A mesma ocorrência precisa ser registrada em vários lugares: na mensagem para a coordenação, no sistema de ordens de serviço e no papel.
+
+**Responsabilidades**
+
+- Executar o plano de manutenção preventiva do cliente, em ciclos de 3, 6 ou 12 meses, com inspeção de motores e correias, troca de filtros e limpeza do ar-condicionado;
+- Diagnosticar falhas, consultando manuais e diagramas dos fabricantes;
+- Testar circuitos e componentes elétricos e trocar o que estiver com defeito;
+- Procurar vazamentos em tubulações e conexões;
+- Conversar com os ocupantes sobre problemas de climatização;
+- Registrar os serviços no sistema de ordens de serviço e imprimir o chamado quando necessário;
+- Levantar o consumo de água e energia nos medidores.
+
+**Ferramentas que usa hoje**
+
+- Celular, com WhatsApp e e-mail;
+- Computador do prédio, para consultar e imprimir chamados no sistema de ordens de serviço da JLL;
+- Planilhas, para lançar as leituras de consumo;
+- Sistema de automação predial (BMS), quando o prédio tem;
+- Multímetro, alicate amperímetro e termômetro.
+
+**Cenários de uso**
+
+&ensp;Marcos usa a plataforma quase sempre no celular, em pé e entre um atendimento e outro:
+
+- **Ronda e preventivas (celular):** está com as mãos ocupadas, muitas vezes de luvas, e só olha o celular quando ele vibra. Precisa entender o alerta em poucos segundos;
+- **Alerta crítico (celular):** quando um *chiller* ou uma bomba entra em estado crítico, recebe o alerta na hora, com o local e o valor medido, e confirma que vai atender. A coordenadora vê o mesmo alerta no painel dela;
+- **Casa de máquinas ou subsolo (barulho e sinal fraco):** precisa ver o último estado do equipamento mesmo quando a conexão cai;
+- **Depois do atendimento (computador do prédio):** imprime a ficha do alerta para registrar o atendimento no sistema de ordens de serviço da JLL.
+
+**Letramento digital**
+
+&ensp;Marcos está no nível intermediário do DigComp 3.0 em três das cinco áreas e no básico em duas [<sup>21</sup>](#r21): faz bem tarefas digitais conhecidas, mas não lida bem com telas complexas. Na prática:
+
+- **Busca, avaliação e gestão de informação (intermediário):** encontra manuais e vídeos técnicos sozinho, mas não costuma conferir se uma leitura digital é confiável;
+- **Comunicação e colaboração (intermediário):** usa telefone, e-mail e WhatsApp todos os dias para reportar ocorrências e mandar fotos;
+- **Criação de conteúdo (básico):** preenche chamados e planilhas prontas, seguindo modelos;
+- **Segurança, bem-estar e uso responsável (básico):** segue as regras de senha da empresa, mas pode compartilhar fotos de áreas técnicas do cliente em grupos sem pensar no sigilo;
+- **Identificação e resolução de problemas (intermediário):** resolve sozinho problemas simples do celular, como reconectar a rede, e pede ajuda no resto.
+
+&ensp;Para o projeto, isso significa que a tela do técnico precisa ser direta: poucos botões, textos curtos e o alerta mais grave sempre no topo.
+
+**Hipóteses a validar**
+
+&ensp;Por ser uma protopersona, as características de Marcos Oliveira são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>14</sup>](#r14). As suposições de maior risco são:
+
+- Marcos tem celular com internet durante o turno e pode usá-lo nas áreas técnicas. *Como validar:* perguntar à JLL qual aparelho as equipes usam e qual é a política de uso;
+- Há sinal suficiente na casa de máquinas e no subsolo para receber alertas na hora. *Como validar:* perguntar à JLL e, se possível, medir o sinal em uma visita;
+- Um alerta sem gráfico, só com equipamento, local, valor e gravidade, basta para ele decidir o que fazer. *Como validar:* teste de usabilidade com o protótipo;
+- “Sem integrações” quer dizer não depender de outros sistemas para usar a plataforma, e não recusar uma integração futura com o sistema de ordens de serviço. *Como validar:* perguntar à JLL o que o técnico quis dizer;
+- Ele vai confirmar o alerta na plataforma mesmo com as mãos ocupadas. *Como validar:* observação em campo ou teste com tarefa simulada.
 
 ### 3.2.2. Jornada do Usuário e Storyboard (sprint 2)	
 
