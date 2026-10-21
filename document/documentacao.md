@@ -160,7 +160,7 @@ _A entrega deve ser realizada no formato de quadrante (template), semelhante ao 
 
 #### 3.1.3.5 Qual será o critério de sucesso e qual medida será utilizada para o avaliar
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os critérios de sucesso da solução e as medidas que serão usadas para avaliá-los ainda não foram definidos. Eles serão incluídos nesta seção assim que forem estabelecidos.
+&nbsp;&nbsp;&nbsp;&nbsp;Os critérios de sucesso da solução e as medidas que serão usadas para avaliá-los ainda não foram definidos. 
 	
 ### 3.1.4. Value Proposition Canvas (sprint 1)	
 
