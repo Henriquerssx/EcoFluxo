@@ -441,6 +441,108 @@ Como nada disso foi validado com usuários reais, as personas são hipóteses de
 
 <!-- Ficha da persona Coordenadora de Facilities -->
 
+#### Persona 1: Juliana Ribeiro
+
+A Figura 3 apresenta Juliana Ribeiro, persona que representa o perfil Coordenadora de *Facilities*.
+
+<div align="center">
+<sub>Figura 3 – Persona 1: Juliana Ribeiro, Coordenadora de Facilities</sub><br>
+<img src="../assets/personas/coordenadora.png" alt="Template da persona Juliana Ribeiro, Coordenadora de Facilities" width="100%"><br>
+<sup>Fonte: material produzido pelos autores (2026).</sup>
+</div>
+
+**Informações**
+
+- **Idade:** 38 anos;
+- **Localização:** São Paulo (SP), onde coordena três edifícios corporativos atendidos pela JLL;
+- **Cargo:** Coordenadora de *Facilities*, responde ao Gestor de Contratos;
+- **Escolaridade:** graduação em Administração e pós-graduação em Gestão de *Facilities*;
+- **Experiência:** 15 anos em *facilities*, 5 deles na coordenação;
+- **Letramento digital:** entre intermediário e avançado (DigComp 3.0) [<sup>21</sup>](#r21).
+
+**Biografia**
+
+Juliana Ribeiro tem 38 anos e é coordenadora de *facilities* na JLL, responsável pela operação de três edifícios corporativos em São Paulo. Começou como analista, foi supervisora de manutenção e hoje divide a semana entre o edifício onde fica sua base e visitas aos outros dois. Acompanha o plano de manutenção preventiva de cada cliente, distribui as demandas entre as equipes técnicas e reúne os números de consumo e de ocorrências que viram relatório para o gestor de contratos e para o cliente. No escritório trabalha no notebook; em campo, no celular.
+
+> “Preciso começar o dia sabendo como cada edifício fechou ontem e ser avisada na hora só do que pode parar a operação do cliente.”
+>
+> *Citação fictícia, criada pela equipe.*
+
+**Metas**
+
+- Começar o dia sabendo como cada edifício fechou o dia anterior, para definir prioridades sem montar planilhas;
+- Ser avisada na hora quando um problema puder parar a operação de um cliente;
+- Entender por que o consumo de um edifício subiu, se por vazamento, defeito em equipamento ou mais pessoas no prédio;
+- Comparar seus edifícios de forma justa, levando em conta quantas pessoas usam cada um.
+
+**Necessidades**
+
+- Um resumo diário de cada edifício, com o consumo de água e energia e o funcionamento dos equipamentos no dia anterior;
+- Gráficos do consumo ao longo do tempo, com marcação dos momentos em que algum equipamento apresentou problema;
+- Receber os alertas críticos também fora do escritório e ser avisada de novo quando ninguém tiver respondido;
+- Ver o estado dos equipamentos de todos os edifícios em uma única tela;
+- Comparar o consumo entre edifícios por pessoa e por área, e cruzar com a ocupação de cada dia da semana;
+- Separar o que é vazamento do que é consumo normal;
+- Definir o que é crítico para cada cliente, já que isso muda de contrato para contrato;
+- Confiar nos números, sabendo quando um dia ficou com dados incompletos ou quando um sensor falhou;
+- Exportar os dados para montar os relatórios do cliente.
+
+**Desafios e dores**
+
+- O consumo ainda é levantado à mão pelos técnicos e chega até ela em planilhas soltas;
+- Nas plataformas dos parceiros, vazamento e consumo aparecem misturados;
+- Cada edifício depende de ferramentas de fornecedores diferentes, com custo, idioma e prioridades que a JLL não controla;
+- Falhas no ar-condicionado, o equipamento que mais causa paradas, costumam ser descobertas tarde; já houve uma falha séria no *data center* de um cliente;
+- A manutenção preventiva segue um calendário fixo, de 3, 6 ou 12 meses, mesmo quando o equipamento não precisa, e não evita as falhas entre um ciclo e outro;
+- É difícil comparar edifícios de tamanhos e ocupações diferentes.
+
+**Responsabilidades**
+
+- Garantir que os edifícios estejam seguros e bem mantidos;
+- Supervisionar a manutenção dos equipamentos, com atenção especial à climatização;
+- Definir prioridades e distribuir as demandas entre os técnicos;
+- Acompanhar o plano de manutenção preventiva de cada cliente;
+- Preparar os relatórios de operação e de consumo para o gestor de contratos e para o cliente;
+- Controlar o orçamento de contratos, equipamentos e materiais;
+- Treinar a equipe nos procedimentos.
+
+**Ferramentas que usa hoje**
+
+- Notebook com planilhas, apresentações e e-mail;
+- Sistema de ordens de serviço da JLL, para acompanhar os chamados;
+- Plataformas de monitoramento de parceiros, nos edifícios que as possuem;
+- Sistema de automação predial (BMS), quando o edifício tem;
+- WhatsApp, para falar com técnicos e fornecedores.
+
+**Cenários de uso**
+
+Juliana usa a plataforma em momentos diferentes do dia, entre o escritório e as visitas aos edifícios:
+
+- **Início do dia, no escritório (notebook):** confere como cada edifício fechou o dia anterior, vê se algum consumo saiu do esperado e define as prioridades da equipe;
+- **Alerta crítico durante o dia:** quando um equipamento importante entra em estado crítico, o técnico recebe o alerta no celular e Juliana o vê no painel. Se ninguém confirmar o alerta, ela é avisada de novo e decide se aciona apoio;
+- **Visita a outro edifício (celular):** consulta o estado dos equipamentos daquele prédio antes de conversar com a equipe local;
+- **Fechamento do mês (notebook):** compara o consumo dos edifícios por pessoa e por área e exporta os dados para o relatório do cliente.
+
+**Letramento digital**
+
+Juliana está entre os níveis intermediário e avançado do DigComp 3.0, quadro europeu que descreve a competência digital em cinco áreas [<sup>21</sup>](#r21). Na prática:
+
+- **Busca, avaliação e gestão de informação (avançado):** cruza as planilhas dos técnicos, as contas de água e energia e os dados das plataformas dos parceiros, e percebe quando um número não fecha;
+- **Comunicação e colaboração (avançado):** coordena técnicos, fornecedores, gestor e cliente por e-mail, telefone, mensagens e reuniões on-line;
+- **Criação de conteúdo (intermediário):** monta relatórios e apresentações a partir de modelos, sem automatizar a coleta dos dados;
+- **Segurança, bem-estar e uso responsável (intermediário):** segue as regras da empresa sobre acesso e sigilo dos dados dos clientes;
+- **Identificação e resolução de problemas (intermediário):** encontra alternativas entre as ferramentas que já usa, mas não configura sistemas.
+
+Para o projeto, isso significa que Juliana não terá dificuldade com gráficos e filtros, mas precisa de telas que mostrem o essencial primeiro, porque divide a atenção entre ligações, mensagens e reuniões.
+
+**Hipóteses a validar**
+
+- O resumo do dia anterior basta para o dia a dia, e só os alertas críticos precisam chegar na hora. *Como validar:* entrevista com coordenadores da JLL;
+- O que a JLL considera crítico, aquilo que para o negócio, é o mesmo que a plataforma classifica como crítico. *Como validar:* pedir à JLL os critérios de criticidade de um cliente;
+- Existem dados diários de ocupação dos prédios para cruzar com o consumo. *Como validar:* perguntar à JLL de onde vêm esses dados e com que frequência são atualizados;
+- É a coordenação que compara edifícios de clientes diferentes, e não o gestor de contratos. *Como validar:* perguntar à JLL quem usa essa comparação e para qual decisão;
+- A forma proposta para tratar dados ausentes dos sensores atende a coordenação, já que a JLL deixou o tema em aberto. *Como validar:* mostrar à JLL um exemplo de dia com dados incompletos.
+
 <!-- Ficha da persona Técnico de Manutenção Predial -->
 
 #### Persona 2: Marcos Oliveira
