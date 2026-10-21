@@ -300,7 +300,7 @@ As situações possíveis do HVAC-01 estão descritas na Tabela X abaixo. Quando
 | **Normal** | Nenhum problema e sensores comunicando | Verde aceso, azul piscando | Ninguém | Alerta, crítico ou falha de sensor |
 | **Alerta** | Um problema detectado (vibração ou temperatura), ainda não confirmado pelo técnico | Amarelo aceso, azul piscando | Técnico | Normal, em atendimento, crítico ou falha de sensor |
 | **Em atendimento** | O técnico confirmou que viu o alerta | Amarelo (ou vermelho, se a situação era crítica) piscando devagar, azul piscando | Fica registrado no histórico | Normal, crítico ou falha de sensor |
-| **Crítico** | Dois problemas ao mesmo tempo, ou um alerta sem confirmação por 15 segundos | Vermelho aceso, azul piscando | Técnico e gestor | Em atendimento, normal ou falha de sensor |
+| **Crítico** | Dois problemas ao mesmo tempo, ou um alerta sem confirmação por 15 segundos | Vermelho aceso, azul piscando | Técnico e gestor | Em atendimento, alerta (se um dos dois problemas for resolvido antes do prazo de 15 segundos), normal ou falha de sensor |
 | **Falha de sensor** | Comunicação com os sensores perdida | Vermelho piscando rápido, azul apagado, display com "SEM LEITURA" | Técnico | A situação é reavaliada quando a comunicação volta |
 
 <div align="center">
@@ -390,46 +390,33 @@ O circuito montado no simulador está apresentado na Figura X abaixo. Os cinco b
 
 <div align="center">
 <sub>Figura X: Circuito do protótipo HVAC-01 + AGUA-01 no Wokwi</sub>
-<img src="../assets/prototipo-wokwi/computacao/circuito-wokwi-hvac01-agua01.png" width="100%">
+<img src="../assets/computacao/prototipo-wokwi/circuito-wokwi-hvac01-agua01.png" width="100%">
 <sup>Fonte: Material produzido pelos autores (2026)</sup>
 </div>
 
 #### 3.4.1.8. Arquitetura Inicial do Código
 
-Nesta etapa foi construída a estrutura base do código, que organiza as entradas e saídas do protótipo e serve de ponto de partida para as regras descritas na seção 3.4.1.5. O código já identifica cada botão pressionado e registra o evento no Serial Monitor, faz o autoteste dos LEDs ao ligar e mantém o LED azul piscando para indicar que o sistema está em funcionamento. O código completo está disponível em [src/firmware/sketch.ino](../src/firmware/sketch.ino).
+Nesta etapa foi construída a estrutura base do código, que organiza as entradas e saídas do protótipo e serve de ponto de partida para as regras descritas na seção 3.4.1.5. O código já identifica cada botão pressionado e registra o evento no Serial Monitor, faz o autoteste dos LEDs ao ligar e mantém o LED azul piscando para indicar que o sistema está em funcionamento. A versão atual do código, que já inclui o comportamento funcional descrito na seção 3.4.1.9, está disponível em [src/firmware/sketch.ino](../src/firmware/sketch.ino).
 
-O código foi dividido em duas classes, que representam os componentes físicos do protótipo, e em funções auxiliares, cada uma com uma responsabilidade específica. Os elementos e suas funções estão descritos na Tabela X abaixo.
-
-<div align="center">
-<sub>Tabela X: Organização do código</sub>
-</div>
-
-| Elemento | Tipo | Responsabilidade | Onde é usado |
-|:---|:---|:---|:---|
-| `Botao` | Classe | Representa uma entrada do protótipo (evento de sensor ou ação do técnico). Configura o pino e identifica o momento em que o botão passa de solto para pressionado, de modo que segurar o botão gera um único registro | Cinco instâncias, de E01 a E05, usadas em `setup()` e por `lerEntradas()` |
-| `Led` | Classe | Representa uma saída luminosa do protótipo. Permite ligar, desligar e alternar o LED | Cinco instâncias (S01 a S04 e S06), usadas em `setup()`, por `autoteste()` e por `indicarFuncionamento()` |
-| `registrar()` | Função auxiliar | Escreve uma linha no Serial Monitor com o tempo desde que o sistema ligou, a origem, o evento e um detalhe | `setup()`, `autoteste()` e `lerEntradas()` |
-| `autoteste()` | Função auxiliar | Acende todos os LEDs por 1 segundo para confirmar que nenhum está queimado | `setup()` |
-| `lerEntradas()` | Função auxiliar | Percorre os cinco botões e registra cada um que foi pressionado | `loop()` |
-| `indicarFuncionamento()` | Função auxiliar | Faz o LED azul (S04) piscar a cada meio segundo enquanto o sistema está em execução, sem travar a leitura dos botões | `loop()` |
-| `setup()` | Função principal | Inicia o Serial Monitor, configura os botões e os LEDs, executa o autoteste e registra que o sistema foi inicializado | Executada uma vez, ao ligar |
-| `loop()` | Função principal | Lê as entradas e atualiza o LED azul continuamente | Executada repetidamente |
-
-<div align="center">
-<sup>Fonte: Material produzido pelos autores (2026)</sup>
-</div>
-
-Para manter o código legível e alinhado à documentação, os nomes seguem os mesmos identificadores usados nas tabelas desta seção. Os pinos são declarados como constantes com o código da entrada ou saída no nome (por exemplo, `PINO_E01_VIBRACAO` e `PINO_S04_AZUL`), cada botão e cada LED recebe o seu código (E01, S04) ao ser criado, e todos os nomes estão em português, como no restante do projeto.
-
-O resultado da execução no simulador está apresentado na Figura X abaixo. Ao ligar, o sistema registra o autoteste e a inicialização e, em seguida, registra cada botão pressionado com o tempo em segundos, o código da entrada e a descrição do evento.
+O código foi dividido em duas classes, `Botao` e `Led`, que representam os componentes físicos do protótipo e são usadas em `setup()` e `loop()`, e em quatro funções auxiliares, cada uma com uma responsabilidade específica: `registrar()` escreve as mensagens no Serial Monitor, `autoteste()` acende todos os LEDs por 1 segundo ao ligar, `lerEntradas()` verifica quais botões foram pressionados e `indicarFuncionamento()` faz o LED azul piscar sem travar a leitura dos botões. Os nomes seguem os mesmos identificadores usados nesta seção, como `PINO_E01_VIBRACAO` e `PINO_S04_AZUL`, e estão em português, como no restante do projeto. O resultado da execução no simulador está apresentado na Figura X abaixo.
 
 <div align="center">
 <sub>Figura X: Execução da arquitetura inicial do código no Wokwi</sub>
-<img src="../assets/prototipo-wokwi/computacao/serial-arquitetura-inicial.png" width="100%">
+<img src="../assets/computacao/prototipo-wokwi/arquitetura-inicial.png" width="100%">
 <sup>Fonte: Material produzido pelos autores (2026)</sup>
 </div>
 
-Nesta versão, o código apenas registra as entradas e ainda não aplica as situações e regras do protótipo. Os LEDs verde, amarelo, vermelho e de água só acendem no autoteste, e o potenciômetro de carga (E06) e o display LCD (S07) ainda não são lidos nem acionados. A proteção contra toques acidentais (RP09) e o restante das regras serão implementados nas próximas etapas, sobre esta mesma estrutura.
+#### 3.4.1.9. Comportamento Funcional
+
+Nesta etapa, o código passou a aplicar as situações e regras definidas nas seções 3.4.1.4 e 3.4.1.5. Para isso, foram criadas duas novas classes, uma para cada equipamento monitorado: `MonitorHVAC`, que decide a situação do HVAC-01, controla o prazo de 15 segundos para o técnico confirmar e calcula o tempo médio de reparo, e `MedidorAgua`, que soma os pulsos, fecha um período a cada 10 segundos, identifica consumo alto e suspeita de vazamento e calcula o WUI. A classe `Botao` passou a ignorar toques instáveis ou com menos de 30 milissegundos, a classe `Led` passou a funcionar por modos (apagado, aceso, piscando devagar e piscando rápido), e novas funções passaram a ler a carga do potenciômetro, atualizar os LEDs e atualizar o display. A cada repetição do `loop()`, o sistema lê os botões, verifica os prazos, atualiza os LEDs e o display e registra no Serial Monitor cada mudança de situação, indicando quem deve ser avisado e a situação atual dos dois equipamentos.
+
+A Figura X abaixo mostra o sistema durante uma falha de sensor, com o display indicando "SEM LEITURA" e o pulso de água sendo descartado.
+
+<div align="center">
+<sub>Figura X: Comportamento do protótipo durante uma falha de sensor no Wokwi</sub>
+<img src="../assets/computacao/prototipo-wokwi/comportamento-funcional.png" width="100%">
+<sup>Fonte: Material produzido pelos autores (2026)</sup>
+</div>
 
 _Abaixo você deve registrar diversas situações de teste, indicando exemplos de leitura (entrada) e escrita (saída) apresentadas pelo seu sistema no simulador. Estes registros serão utilizados para testar seus componentes, portanto, descreva várias situações, incluindo não apenas casos de sucesso, mas também de possíveis falhas nas leituras de entradas e saídas. <br>
 Siga as nomenclaturas e convenções já utilizadas anteriormente, e não se esqueça dos alinhamentos de negócios e experiência do usuário para pensar em situações representativas. Inclua figuras do simulador e descreva os testes realizados para ilustrar o funcionamento do protótipo simulado. A tabela a seguir serve como exemplo._
