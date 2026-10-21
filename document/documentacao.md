@@ -136,6 +136,14 @@ _A entrega deve ser realizada no formato de quadrante (template), semelhante ao 
 
 #### 3.1.3.3 Como a solução proposta deverá ser utilizada
 
+&nbsp;&nbsp;&nbsp;&nbsp;A plataforma será usada por três perfis da operação de *facilities*, cada um com uma visão adequada à sua rotina, conforme as personas apresentadas na seção 3.2.1.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O **Técnico de Manutenção** usa a plataforma pelo celular, em campo. Ele recebe em tempo real uma fila de alertas com os equipamentos que apresentaram anomalia, confirma que viu o alerta, vai até o equipamento e registra o atendimento na ficha técnica gerada pela plataforma.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O **Coordenador de *Facilities*** acompanha, pelo computador, o estado dos equipamentos e o consumo de água e energia de cada edifício em painéis com os dados consolidados do dia anterior. Ele usa essas informações para priorizar alertas, planejar manutenções e distribuir as demandas entre os técnicos. Se um alerta crítico ficar 30 minutos sem que ninguém confirme o recebimento, a plataforma volta a avisá-lo com destaque.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O **Consultor de Sustentabilidade** usa os indicadores de consumo de energia e água por colaborador e por metro quadrado para comparar o desempenho entre os edifícios do portfólio. Ele também exporta o histórico de dados em planilha para montar relatórios ESG e reunir evidências para certificações como o LEED.
+
 #### 3.1.3.4 Quais os benefícios trazidos pela solução proposta
 
 #### 3.1.3.5 Qual será o critério de sucesso e qual medida será utilizada para o avaliar
