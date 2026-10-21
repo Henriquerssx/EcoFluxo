@@ -159,6 +159,8 @@ _A entrega deve ser realizada no formato de quadrante (template), semelhante ao 
 &nbsp;&nbsp;&nbsp;&nbsp;Esses benefícios ainda são esperados, e não comprovados. O tamanho real de cada um depende dos testes do protótipo e de como a solução for implantada nos edifícios.
 
 #### 3.1.3.5 Qual será o critério de sucesso e qual medida será utilizada para o avaliar
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os critérios de sucesso da solução e as medidas que serão usadas para avaliá-los ainda não foram definidos. Eles serão incluídos nesta seção assim que forem estabelecidos.
 	
 ### 3.1.4. Value Proposition Canvas (sprint 1)	
 
