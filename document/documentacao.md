@@ -120,13 +120,47 @@ _A entrega deve ser realizada no formato de quadrante (template), semelhante ao 
 
 #### 3.1.3.1 Qual é o problema a ser resolvido
 
+&nbsp;&nbsp;&nbsp;&nbsp;Na maioria dos edifícios gerenciados pela JLL, o acompanhamento dos equipamentos críticos e do consumo de água e energia ainda é feito de forma manual e descentralizada (INTELI, 2026) [<sup>8</sup>](#r8). As manutenções seguem cronogramas preventivos fixos e recomendações genéricas dos fabricantes, sem levar em conta como cada equipamento está de fato operando. Com isso, há manutenções feitas antes da hora, falhas que aparecem sem aviso e demora para perceber vazamentos e desperdícios.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Esse modelo pesa tanto para os clientes quanto para a própria JLL. Para o cliente, uma falha no ar-condicionado de um galpão logístico ou de um *data center* pode parar a operação e gerar prejuízo em pouco tempo, além do custo dos reparos emergenciais. Para a JLL, os dados fragmentados dificultam comparar o desempenho entre edifícios e comprovar as metas ambientais exigidas por certificações como o LEED, justamente os resultados que os clientes cobram na hora de negociar e renovar contratos.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Há ainda um problema de dependência. Hoje, a JLL oferece auxílio por meio de parceiros terceiros, em um número pequeno de projetos (INTELI, 2026) [<sup>8</sup>](#r8). Segundo a própria JLL, em reunião com a equipe do projeto, essa relação já trouxe dificuldades: uma startup parceira passou a cobrar, na renovação do contrato, um valor que já não compensava, e alguns parceiros não liberam acesso aos dados por API, o que impede cruzar essas informações com outros sistemas. Comprar a solução de grandes fabricantes também não resolve, porque pode sair duas ou três vezes mais caro para o cliente.
+
 #### 3.1.3.2 Qual a solução proposta (visão de negócios)
+
+&nbsp;&nbsp;&nbsp;&nbsp;A solução é uma plataforma própria de Internet das Coisas (IoT) para a gestão predial, que reúne em um só lugar o monitoramento dos equipamentos críticos, o consumo de água e energia e os indicadores de sustentabilidade dos edifícios gerenciados pela JLL. Sensores instalados nos sistemas de climatização (HVAC), *chillers*, bombas e quadros elétricos medem continuamente grandezas como temperatura, corrente elétrica, vibração e consumo, e enviam esses dados para a plataforma. A instalação é não invasiva, ou seja, não exige abrir ou perfurar os equipamentos, o que preserva a garantia dos fabricantes.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Com esses dados, a plataforma identifica cedo sinais de desgaste, funcionamento fora do normal ou consumo atípico e avisa a equipe responsável antes que o problema vire uma falha. Assim, a manutenção deixa de seguir apenas o calendário e passa a considerar a condição real de cada equipamento, aproximando a JLL de um modelo preditivo. Os mesmos dados alimentam relatórios de consumo e de sustentabilidade padronizados, que permitem comparar o desempenho entre edifícios.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Por ser própria e modular, a plataforma pode ser implantada aos poucos, de acordo com o nível de maturidade tecnológica de cada cliente, e diminui a dependência da JLL em relação a fornecedores externos (INTELI, 2026) [<sup>8</sup>](#r8). Ela também foi pensada para conviver com os processos que a JLL já usa: gera alertas e uma ficha técnica para o atendimento, mas não substitui o sistema de chamados da empresa. Além disso, enquanto não houver tarifas de energia e água homologadas, o impacto dos desperdícios é apresentado em kWh e m³, e não em reais.
 
 #### 3.1.3.3 Como a solução proposta deverá ser utilizada
 
+&nbsp;&nbsp;&nbsp;&nbsp;A plataforma será usada por três perfis da operação de *facilities*, cada um com uma visão adequada à sua rotina, conforme as personas apresentadas na seção 3.2.1.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O **Técnico de Manutenção** usa a plataforma pelo celular, em campo. Ele recebe em tempo real uma fila de alertas com os equipamentos que apresentaram anomalia, confirma que viu o alerta, vai até o equipamento e registra o atendimento na ficha técnica gerada pela plataforma.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O **Coordenador de *Facilities*** acompanha, pelo computador, o estado dos equipamentos e o consumo de água e energia de cada edifício em painéis com os dados consolidados do dia anterior. Ele usa essas informações para priorizar alertas, planejar manutenções e distribuir as demandas entre os técnicos. Se um alerta crítico ficar 30 minutos sem que ninguém confirme o recebimento, a plataforma volta a avisá-lo com destaque.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O **Consultor de Sustentabilidade** usa os indicadores de consumo de energia e água por colaborador e por metro quadrado para comparar o desempenho entre os edifícios do portfólio. Ele também exporta o histórico de dados em planilha para montar relatórios ESG e reunir evidências para certificações como o LEED.
+
 #### 3.1.3.4 Quais os benefícios trazidos pela solução proposta
 
+&nbsp;&nbsp;&nbsp;&nbsp;Os benefícios da solução respondem diretamente aos problemas descritos na seção 3.1.3.1 e podem ser agrupados em quatro dimensões.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Operacional.** Com o monitoramento contínuo e os alertas precoces, a equipe identifica anomalias antes que elas virem falhas e reduz o risco de parada dos equipamentos críticos, que é a principal preocupação dos clientes. A manutenção passa a ser planejada a partir da condição real dos equipamentos, e não só do calendário.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Financeiro.** Menos manutenções corretivas emergenciais, menos preventivas feitas antes da hora e a detecção mais rápida de vazamentos e desperdícios de água e energia reduzem o custo operacional pago pelo cliente.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Ambiental.** A medição contínua e padronizada do consumo facilita comparar edifícios, acompanhar metas de redução de consumo e comprovar os requisitos de certificações como o LEED.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Estratégico.** Ter uma plataforma própria reduz a dependência da JLL em relação a startups e fabricantes, mantém com a empresa o controle sobre os dados dos clientes e permite levar o monitoramento a mais clientes com um custo menor. Com dados sobre a economia gerada e as falhas evitadas, a JLL ganha argumentos para negociar e renovar contratos em um mercado disputado com CBRE, Cushman & Wakefield e Colliers.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Esses benefícios ainda são esperados, e não comprovados. O tamanho real de cada um depende dos testes do protótipo e de como a solução for implantada nos edifícios.
+
 #### 3.1.3.5 Qual será o critério de sucesso e qual medida será utilizada para o avaliar
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os critérios de sucesso da solução e as medidas que serão usadas para avaliá-los ainda não foram definidos. 
 	
 ### 3.1.4. Value Proposition Canvas (sprint 1)	
 
