@@ -458,10 +458,95 @@ Como medidas complementares, deverão ser adotadas a proteção das credenciais,
 
 
 ### 3.1.7. Bill of Material (BOM) (sprint 1)
-_BOM (Bill of Material) pode ser definido como uma lista completa de materiais, que detalha todos os itens necessários para construir, fabricar ou reparar um produto. Deve-se preencher o template fornecido.
 
+&ensp; O BOM (Bill of Material) é a lista completa dos materiais necessários para construir o produto. Neste projeto, ele detalha os componentes do protótipo físico da plataforma IoT para a JLL, com quantidade, referência no esquema, modelo e valor estimado de cada item. A tabela deste tópico reproduz o template de BOM fornecido, adaptado ao protótipo.
 
+#### Escopo do BOM
 
+&ensp; O BOM refere-se ao **protótipo de bancada**, que reproduz fisicamente o circuito validado no simulador Wokwi (seção 3.4.1) e o complementa com os sensores reais previstos no requisito RF04. O desenvolvimento do projeto passa por três níveis de maturidade:
+
+1. **Protótipo simulado (Wokwi):** o ESP32 lê entradas simuladas (botões e potenciômetro), aciona LEDs de estado e exibe informações em um display LCD. Serve para validar a lógica do firmware, os estados de alerta e as mensagens, sem depender de sensores físicos.
+2. **Protótipo de bancada (escopo deste BOM):** o mesmo circuito montado em protoboard, com sensores reais para corrente elétrica (SCT-013), temperatura (DS18B20), vibração (MPU-6050), vazão de água (YF-S201) e nível de reservatório (HC-SR04). Um módulo relé aciona uma minibomba, o que permite gerar fluxo de água para a demonstração do sensor de vazão.
+3. **Instalação em campo:** aplicação em ativos reais dos edifícios gerenciados pela JLL (HVAC, bombas e quadros elétricos). Esse nível está fora do escopo do MVP, conforme o TAPI, que prevê o uso de dispositivos de referência na validação técnica do piloto.
+
+#### Critérios de escolha dos componentes
+
+&ensp; A seleção dos itens partiu de três critérios: (i) cobrir as grandezas exigidas pelo MVP do TAPI, que são consumo de água, temperatura, corrente elétrica e vibração, com geração de alertas e exportação de dados; (ii) reaproveitar o material que a equipe já possui; e (iii) limitar a compra ao mínimo necessário, dado o orçamento restrito do projeto.
+
+&ensp;nComo o protótipo é montado em protoboard, sem placa de circuito impresso, as categorias do template foram adaptadas. Em vez de capacitores e circuitos integrados SMD, os itens estão organizados por função: microcontrolador, sensores, atuador e demonstração de água, sinalização e interface, componentes passivos e diversos. A coluna de referências usa os mesmos identificadores do esquema do Wokwi (S01 a S06, E01 a E05, POT1 e LCD1), de modo que cada linha da lista corresponde a um ponto do circuito.
+
+#### Lista de componentes
+
+| Campo | Valor |
+|---|---|
+| **Título do projeto** | Plataforma IoT para Gestão de Facilities - JLL |
+| **Autor** | [Preencher: nomes do grupo] |
+| **Número do documento** | S/N |
+| **Revisão** | 0.0 |
+| **Total de componentes do protótipo** | 48 |
+
+| Item | Qtd | Referência | Código (fabricante) | Valor unitário estimado (R$) | Valor do componente (R$) |
+|---|:---:|---|---|---:|---:|
+| **Microcontrolador** | | | | | |
+| ESP32 DevKit (30/38 pinos) | 1 | U1 | ESP32-DevKitC / ESP-WROOM-32 | 50,00 | 50,00 |
+| *Somatório* | | | | | **50,00** |
+| **Sensores** | | | | | |
+| Sensor de corrente não invasivo SCT-013 | 1 | SCT1 | SCT-013 | 55,00 | 55,00 |
+| Sensor de vazão de água YF-S201 (1/2") | 1 | FS1 | YF-S201 | 30,00 | 30,00 |
+| Sensor de temperatura DS18B20 com sonda à prova d'água | 1 | T1 | DS18B20 (sonda inox/cabo 1 m) | 12,90 | 12,90 |
+| Acelerômetro/giroscópio MPU-6050 (GY-521) | 1 | VIB1 | MPU-6050 / GY-521 | 18,00 | 18,00 |
+| Sensor ultrassônico de nível de reservatório HC-SR04 | 1 | US1 | HC-SR04 | 12,00 | 12,00 |
+| *Somatório* | | | | | **127,90** |
+| **Atuador e demonstração de água** | | | | | |
+| Módulo relé 1 canal 5V | 1 | K1 (GPIO5) | Módulo relé 5V 1 canal (JQC-3FF) | 8,00 | 8,00 |
+| Minibomba de água submersível 3-6V | 1 | P1 | Minibomba DC 3-6V (tipo JT-180) | 15,00 | 15,00 |
+| Mangueira de silicone transparente (1 m) | 1 | - | Mangueira silicone ~6-8 mm | 8,00 | 8,00 |
+| Adaptador espigão rosca 1/2" para mangueira | 2 | - | Conexão espigão 1/2" BSP | 5,00 | 10,00 |
+| Diodo 1N4007 (proteção da bomba) | 1 | D1 | 1N4007 | 0,30 | 0,30 |
+| Fonte USB 5V 2A independente (bomba) | 1 | - | Carregador USB 5V 2A | 20,00 | 20,00 |
+| Reservatório (garrafa PET 2 L ou balde pequeno) | 1 | - | Recipiente reaproveitado | 0,00 | 0,00 |
+| *Somatório* | | | | | **61,30** |
+| **Sinalização e interface** | | | | | |
+| LED 5 mm verde - S01 Normal | 1 | S01 (GPIO25) | LED 5 mm difuso verde | 0,30 | 0,30 |
+| LED 5 mm amarelo - S02 Alerta | 1 | S02 (GPIO33) | LED 5 mm difuso amarelo | 0,30 | 0,30 |
+| LED 5 mm vermelho - S03 Crítico/Falha | 1 | S03 (GPIO32) | LED 5 mm difuso vermelho | 0,30 | 0,30 |
+| LED 5 mm azul - S04 Comunicação | 1 | S04 (GPIO23) | LED 5 mm difuso azul | 0,30 | 0,30 |
+| LED 5 mm branco - S06 Água | 1 | S06 (GPIO19) | LED 5 mm branco | 0,50 | 0,50 |
+| Botão táctil (push button) 6x6 mm | 5 | E01 a E05 (GPIO13, 14, 27, 26, 4) | Chave táctil 6x6x5 mm | 0,40 | 2,00 |
+| Potenciômetro 10 kΩ (carga simulada) | 1 | POT1 (GPIO34) | Trimpot/pot linear B10K | 3,00 | 3,00 |
+| Display LCD 16x2 (HD44780) | 1 | LCD1 | LCD 1602 (fundo azul) | 20,00 | 20,00 |
+| Módulo adaptador I2C para LCD (PCF8574) | 1 | LCD1 (0x27; SDA21/SCL22) | PCF8574 backpack | 8,00 | 8,00 |
+| *Somatório* | | | | | **34,70** |
+| **Componentes passivos** | | | | | |
+| Resistor 330 Ω 1/4 W (LEDs) | 5 | R1 a R5 | Resistor 330 Ω 5% | 0,10 | 0,50 |
+| Resistor 10 kΩ 1/4 W (bias do SCT-013) | 2 | R6, R7 | Resistor 10 kΩ 5% | 0,10 | 0,20 |
+| Resistor 4,7 kΩ 1/4 W (pull-up DS18B20) | 1 | R8 | Resistor 4,7 kΩ 5% | 0,10 | 0,10 |
+| Resistor 1 kΩ 1/4 W (divisores do YF-S201 e do ECHO do HC-SR04) | 6 | R9 a R14 | Resistor 1 kΩ 5% | 0,10 | 0,60 |
+| Resistor burden 33 Ω 1/4 W | 1 | R15 | Resistor 33 Ω 5% | 0,10 | 0,10 |
+| Capacitor eletrolítico 10 µF/16 V | 1 | C1 | Capacitor 10 µF 16 V | 0,50 | 0,50 |
+| *Somatório* | | | | | **2,00** |
+| **Diversos e infraestrutura** | | | | | |
+| Protoboard 830 pontos | 1 | PB1 | Protoboard 830 furos | 20,00 | 20,00 |
+| Kit jumpers macho-macho (40 un) | 1 | - | Jumper M-M 20 cm | 12,00 | 12,00 |
+| Kit jumpers macho-fêmea (20 un) | 1 | - | Jumper M-F 20 cm | 10,00 | 10,00 |
+| Conector P2 3,5 mm fêmea (breakout) para SCT-013 | 1 | J1 | Jack P2 estéreo fêmea p/ protoboard | 3,00 | 3,00 |
+| Cabo USB para ESP32 (micro-USB ou USB-C) | 1 | - | Cabo USB dados | 10,00 | 10,00 |
+| *Somatório* | | | | | **55,00** |
+| **TOTAL GERAL** | **48** | | | | **R$ 330,90** |
+
+*Valores unitários são estimativas de mercado brasileiro, arredondadas, para orçamento preliminar. Parte dos itens já pertence à equipe, de modo que o desembolso real é menor que o total geral.*
+
+#### Observações
+
+- **Itens simulados por entradas manuais:** o potenciômetro e os botões E01, E02 e E05 permitem simular sobrecorrente, temperatura e vazão em bancada, o que facilita testar os alertas sem depender de carga real. Esses itens são mantidos mesmo com os sensores reais instalados.
+- **Consumo de energia:** o SCT-013 mede apenas corrente. O consumo em kWh será estimado com tensão nominal e fator de potência fixos, declarados como premissa. A medição real de tensão ficou fora do escopo, por exigir ligação direta à rede elétrica.
+- **Armazenamento em caso de queda de rede (RF03):** será feito na memória flash do próprio ESP32, sem uso de cartão microSD.
+- **Resistor de 33 Ω:** necessário apenas se o modelo do SCT-013 for o de saída em corrente (-000). Nos modelos com saída em tensão, o resistor já é interno ao sensor.
+- **Segurança:** o SCT-013 é não invasivo e deve abraçar um único condutor de uma carga controlada. O protótipo não deve ser ligado diretamente à rede elétrica.
+
+#### Evolução para instalação em campo
+
+&ensp; Em uma instalação real, o protótipo precisaria ser adaptado. Seriam necessários: caixa com proteção contra poeira e umidade (IP65) e fonte industrial; sensores de corrente dimensionados para a carga do equipamento monitorado; sensor de temperatura de contato e acelerômetro industrial no lugar do MPU-6050; placa de circuito impresso no lugar da protoboard; e conectividade planejada para o ambiente (Wi-Fi, 4G ou LoRaWAN). Essa evolução está prevista como etapa futura do projeto.
 
 ## 3.2. Domínio de Fundamentos de Experiência de Usuário 
 
