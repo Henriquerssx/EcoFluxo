@@ -180,7 +180,7 @@ _Link para os templates de negócios: https://drive.google.com/drive/folders/1lT
 	
 ### 3.1.4. Value Proposition Canvas (sprint 1)	
 
-&nbsp;&nbsp;&nbsp;&nbsp;O *Value Proposition Canvas* mostra se uma solução atende, de fato, ao que o cliente precisa. Ele tem dois lados. O perfil do cliente reúne as tarefas que ele tenta realizar, as dores que atrapalham essas tarefas e os ganhos que ele espera ter. O mapa de valor reúne os produtos e serviços oferecidos, como eles aliviam essas dores e como criam esses ganhos (OSTERWALDER et al., 2014) [<sup>12</sup>](#r12). Neste canvas, o cliente é a JLL, parceira deste projeto, mais especificamente a sua operação de *facilities*, representada pelo Técnico de Manutenção, pelo Coordenador de *Facilities* e pelo Consultor de Sustentabilidade (seção 3.2.1). A JLL, por sua vez, presta serviços de gestão predial para grandes empresas, chamadas aqui de clientes da JLL. Quando o canvas fala em evitar paradas ou reduzir custos, refere-se aos edifícios desses clientes, que a JLL precisa atender bem para manter e renovar seus contratos. A Figura 3 apresenta o canvas.
+&nbsp;&nbsp;&nbsp;&nbsp;O *Value Proposition Canvas* mostra se uma solução atende, de fato, ao que o cliente precisa. Ele tem dois lados. O perfil do cliente reúne as tarefas que ele tenta realizar, as dores que atrapalham essas tarefas e os ganhos que ele espera ter. O mapa de valor reúne os produtos e serviços oferecidos, como eles aliviam essas dores e como criam esses ganhos (OSTERWALDER et al., 2014) [<sup>23</sup>](#r23). Neste canvas, o cliente é a JLL, parceira deste projeto, mais especificamente a sua operação de *facilities*, representada pelo Técnico de Manutenção, pelo Coordenador de *Facilities* e pelo Consultor de Sustentabilidade (seção 3.2.1). A JLL, por sua vez, presta serviços de gestão predial para grandes empresas, chamadas aqui de clientes da JLL. Quando o canvas fala em evitar paradas ou reduzir custos, refere-se aos edifícios desses clientes, que a JLL precisa atender bem para manter e renovar seus contratos. A Figura 3 apresenta o canvas.
 
 <div align="center">
 <sub>Figura 3 – Value Proposition Canvas da plataforma IoT</sub><br>
@@ -190,13 +190,231 @@ _Link para os templates de negócios: https://drive.google.com/drive/folders/1lT
 
 &nbsp;&nbsp;&nbsp;&nbsp;**Perfil do cliente.** A principal tarefa da equipe de *facilities* da JLL é manter funcionando os equipamentos críticos dos edifícios que ela administra, como climatização, *chillers*, bombas e quadros elétricos, porque uma parada pode interromper a operação dos clientes da JLL. Além disso, ela precisa planejar as manutenções, acompanhar o consumo de água e energia, comparar os edifícios do portfólio e reunir evidências para relatórios ESG e certificações como o LEED. As dores vêm da forma como isso é feito hoje: o consumo é apurado de forma manual e descentralizada, a manutenção segue um calendário fixo e as falhas e os vazamentos só são percebidos depois que acontecem (INTELI, 2026) [<sup>8</sup>](#r8). Soma-se a isso a dependência de parceiros de tecnologia que podem aumentar preços ou não liberar os dados, como relatado pela própria JLL em reunião com a equipe (seção 3.1.3.1). Os ganhos que a JLL espera são saber de um problema antes que ele vire falha, ter indicadores padronizados entre os edifícios e mostrar aos seus clientes, com dados, a economia gerada e as falhas evitadas, o que fortalece a empresa na hora de renovar contratos.
 
-&nbsp;&nbsp;&nbsp;&nbsp;**Mapa de valor.** O mapa de valor foi montado a partir dos requisitos funcionais (seção 3.3.1) e das regras de negócio (seção 3.3.2) do MVP. A solução combina sensores não invasivos que medem temperatura, corrente, vibração e consumo de água e energia (RF04), painéis web com o histórico dos equipamentos e do consumo (RF11), uma fila de alertas para os técnicos, acessível pelo celular (RF08), uma ficha técnica para o atendimento (RF09) e a exportação dos dados em arquivo .csv (RF13). Para aliviar as dores, a plataforma mede o consumo de forma contínua e automática, classifica cada equipamento como normal, em atenção, crítico ou desconectado (RF07) e gera um alerta quando uma leitura sai dos limites cadastrados para aquele equipamento (RF08). Se um alerta crítico ficar 30 minutos sem confirmação, ela volta a avisar o coordenador (seção 3.3.2.3). Para que os dados sejam confiáveis, a plataforma também separa as leituras com defeito de sensor e guarda as medições quando a rede cai (RF03 e RF06). Para criar ganhos, ela consolida os dados do dia anterior para o planejamento (RF10), mostra o efeito das falhas no consumo em kWh e m³ (RN06) e compara os edifícios com indicadores de consumo por colaborador e por metro quadrado (RF12). Por ser própria e modular, ainda reduz a dependência da JLL em relação a fornecedores externos (INTELI, 2026) [<sup>8</sup>](#r8).
+&nbsp;&nbsp;&nbsp;&nbsp;**Mapa de valor.** O mapa de valor foi montado a partir dos requisitos funcionais (seção 3.3.1) e das regras de negócio (seção 3.3.2) do MVP. A solução combina sensores não invasivos que medem temperatura, corrente, vibração e consumo de água e energia (RF04), painéis web com o histórico dos equipamentos e do consumo (RF11), uma fila de alertas para os técnicos, acessível pelo celular (RF08), uma ficha técnica para o atendimento (RF09) e a exportação dos dados em arquivo .csv (RF13). Para aliviar as dores, a plataforma mede o consumo de forma contínua e automática, classifica cada equipamento como normal, em atenção, crítico ou desconectado (RF07) e gera um alerta quando uma leitura sai dos limites cadastrados para aquele equipamento (RF08). Para que os dados sejam confiáveis, a plataforma também separa as leituras com defeito de sensor e guarda as medições quando a rede cai (RF03 e RF06). Para criar ganhos, ela consolida os dados do dia anterior para o planejamento (RF10), mostra o efeito das falhas no consumo em kWh e m³ (RN06) e compara os edifícios com indicadores de consumo por colaborador e por metro quadrado (RF12). Por ser própria e modular, ainda reduz a dependência da JLL em relação a fornecedores externos (INTELI, 2026) [<sup>8</sup>](#r8).
 
 &nbsp;&nbsp;&nbsp;&nbsp;Cada dor do perfil do cliente tem pelo menos um alívio correspondente no mapa de valor, e os ganhos esperados estão ligados a funções que a plataforma vai oferecer. A manutenção preditiva completa, com avisos alinhados aos ciclos de manutenção preventiva da JLL (RN04), fica para depois do MVP. Por isso, esse encaixe ainda é uma hipótese: ele precisa ser confirmado nos testes do protótipo e nas validações com a JLL ao longo das próximas *sprints*.
 
-### 3.1.5. Matriz de Riscos (sprint 1)	
+### 3.1.5. Matriz de Riscos 	
 
-_A Matriz de Risco deve ser desenhada considerando o projeto que os alunos estão criando. Deve ser entregue no template disponível no drive da turma. Os alunos devem enumerar os riscos, distribuí-los na matriz e justificar suas decisões._     
+&ensp; A Matriz de Riscos da Plataforma IoT para Gestão de Facilities tem como objetivo identificar e avaliar ameaças e oportunidades que possam influenciar o desenvolvimento do protótipo acadêmico realizado pelo Inteli em parceria com a JLL.
+
+&ensp; A elaboração da matriz considera as diretrizes da ISO 31000:2018, que apresenta princípios e orientações para identificação, análise, avaliação e tratamento de riscos, bem como as boas práticas de gerenciamento de riscos em projetos apresentadas pelo Project Management Institute (ISO, 2018; PMI, 2024)[<sup>1</sup>](#r1) [<sup>2</sup>](#r2).
+
+&ensp; Foram considerados riscos relacionados à qualidade dos dados, integração dos sistemas, segurança da informação, infraestrutura tecnológica, organização da equipe e cumprimento dos prazos. Também foram identificadas oportunidades relacionadas à eficiência operacional, sustentabilidade, validação da solução e colaboração entre os integrantes.
+
+&ensp; Os riscos foram classificados conforme sua probabilidade de ocorrência, utilizando os níveis de 10% (muito baixa), 30% (baixa), 50% (moderada), 70% (alta) e 90% (muito alta), e seu impacto, dividido em muito baixo, baixo, moderado, alto e muito alto. As classificações representam estimativas iniciais baseadas nas características do projeto e deverão ser revisadas conforme o andamento das sprints.
+
+<div align="center">
+<p>Figura 4 – Matriz de Risco.</p>
+<img src="../assets/matriz_de_risco.png">
+<p>Fonte: Material produzido pelos autores (2026).</p>
+</div>
+
+#### 3.1.5.1. Ameaças
+
+**A1 – Atraso na disponibilização dos dados reais da JLL**
+
+- **Probabilidade:** 70% (Alta)
+- **Impacto:** Alto
+
+**Descrição:** O desenvolvimento da plataforma depende de dados operacionais reais fornecidos pela JLL para validar indicadores, dashboards e funcionalidades de monitoramento. Caso esses dados sejam disponibilizados tardiamente, a equipe poderá enfrentar dificuldades para realizar as integrações e os testes previstos.
+
+**Justificativa:** A probabilidade foi considerada alta devido à dependência de informações externas ao grupo. O impacto é alto, pois o atraso pode comprometer a validação das funcionalidades com dados reais.
+
+**Plano de ação:** Solicitar antecipadamente as bases necessárias, manter comunicação com a JLL e utilizar dados simulados durante os testes iniciais.
+
+---
+
+**A2 – Dados dos sensores incompletos ou inconsistentes**
+
+- **Probabilidade:** 50% (Moderada)
+- **Impacto:** Moderado
+
+**Descrição:** Os dados recebidos dos sensores podem apresentar valores ausentes, duplicados ou inconsistentes, prejudicando a confiabilidade das informações exibidas na plataforma.
+
+**Justificativa:** A probabilidade é moderada, pois a qualidade dos registros depende dos sistemas de origem. O impacto é moderado porque parte das inconsistências pode ser tratada antes da apresentação dos dados.
+
+**Plano de ação:** Implementar validações, padronização de unidades de medida e tratamento de valores ausentes ou inválidos.
+
+---
+
+**A3 – Atraso na entrega do MVP**
+
+- **Probabilidade:** 70% (Alta)
+- **Impacto:** Muito alto
+
+**Descrição:** O projeto envolve diferentes funcionalidades, incluindo autenticação, armazenamento de dados, dashboards e alertas. Atrasos em uma dessas frentes podem comprometer a integração e a entrega do protótipo dentro do prazo acadêmico.
+
+**Justificativa:** A probabilidade foi considerada alta devido à quantidade de funcionalidades e às dependências entre elas. O impacto é muito alto porque pode comprometer a entrega final do projeto.
+
+**Plano de ação:** Priorizar as funcionalidades essenciais, dividir as atividades por sprint, estabelecer prazos internos e acompanhar o progresso das entregas.
+
+---
+
+**A4 – Falhas na integração entre frontend, backend e Supabase**
+
+- **Probabilidade:** 50% (Moderada)
+- **Impacto:** Alto
+
+**Descrição:** O desenvolvimento paralelo dos componentes da aplicação pode gerar incompatibilidades entre estruturas de dados, requisições e respostas, impedindo a visualização ou o armazenamento correto das medições.
+
+**Justificativa:** A probabilidade é moderada devido à integração de diferentes componentes tecnológicos. O impacto é alto porque essas falhas podem comprometer funcionalidades essenciais da plataforma.
+
+**Plano de ação:** Definir contratos de API, padronizar estruturas de dados e realizar testes de integração desde as primeiras sprints.
+
+---
+
+**A5 – Falhas na geração de alertas**
+
+- **Probabilidade:** 30% (Baixa)
+- **Impacto:** Alto
+
+**Descrição:** Erros nas regras de identificação de anomalias podem gerar alertas incorretos ou impedir que situações relevantes sejam identificadas, reduzindo a confiabilidade do monitoramento.
+
+**Justificativa:** A probabilidade foi estimada como baixa considerando a possibilidade de utilizar regras simples e testáveis no MVP. O impacto é alto, pois os alertas são importantes para apoiar o acompanhamento dos equipamentos.
+
+**Plano de ação:** Definir critérios claros para os alertas e testar cenários com medições normais, anormais e valores-limite.
+
+---
+
+**A6 – Falta de comunicação e alinhamento entre integrantes**
+
+- **Probabilidade:** 70% (Alta)
+- **Impacto:** Moderado
+
+**Descrição:** A ausência de comunicação entre os integrantes pode gerar divergências na interpretação dos requisitos, atividades duplicadas, retrabalho e dificuldades na integração das funcionalidades.
+
+**Justificativa:** A probabilidade foi considerada alta devido à divisão do desenvolvimento em diferentes frentes. O impacto é moderado, pois reuniões e acompanhamento das tarefas podem permitir correções antes que o problema comprometa a entrega.
+
+**Plano de ação:** Realizar alinhamentos periódicos, registrar decisões e manter o quadro de tarefas atualizado.
+
+---
+
+**A7 – Dependência excessiva de um integrante**
+
+- **Probabilidade:** 50% (Moderada)
+- **Impacto:** Muito alto
+
+**Descrição:** A concentração de conhecimento técnico ou de responsabilidades em apenas um integrante pode comprometer o andamento do projeto caso essa pessoa fique indisponível.
+
+**Justificativa:** A probabilidade é moderada, considerando a especialização dos integrantes em determinadas funcionalidades. O impacto é muito alto quando a ausência impede a continuidade de uma parte essencial do sistema.
+
+**Plano de ação:** Compartilhar conhecimentos, documentar implementações, realizar revisões de código e distribuir responsabilidades entre os integrantes.
+
+---
+
+**A8 – Acesso não autorizado aos dados operacionais da JLL**
+
+- **Probabilidade:** 30% (Baixa)
+- **Impacto:** Muito alto
+
+**Descrição:** Configurações inadequadas de autenticação, armazenamento de tokens JWT ou permissões do Supabase podem permitir acessos não autorizados às informações operacionais fornecidas pela JLL. Caso essas informações estejam associadas a pessoas identificadas ou identificáveis, também deverão ser observadas as medidas de segurança previstas no artigo 46 da LGPD (BRASIL, 2018)[<sup>3</sup>](#r3).
+
+**Justificativa:** A probabilidade foi estimada como baixa considerando os mecanismos de segurança planejados. O impacto é muito alto devido à necessidade de preservar a confidencialidade dos dados reais da empresa parceira.
+
+**Plano de ação:** Proteger credenciais, validar os tokens JWT, utilizar cookies HttpOnly com configurações seguras e revisar as permissões de acesso ao banco de dados.
+
+---
+
+**A9 – Indisponibilidade do Supabase ou da Vercel**
+
+- **Probabilidade:** 30% (Baixa)
+- **Impacto:** Moderado
+
+**Descrição:** Interrupções nos serviços utilizados para armazenamento e hospedagem podem impedir temporariamente o acesso à aplicação e às informações utilizadas durante os testes.
+
+**Justificativa:** A probabilidade foi considerada baixa por serem serviços gerenciados. O impacto é moderado porque uma interrupção temporária pode prejudicar testes e demonstrações, mas não necessariamente comprometer toda a entrega.
+
+**Plano de ação:** Acompanhar a disponibilidade dos serviços, manter dados de teste autorizados e preparar alternativas para demonstrações.
+
+---
+
+**A10 – Perda irreversível de dados do projeto**
+
+- **Probabilidade:** 10% (Muito baixa)
+- **Impacto:** Muito alto
+
+**Descrição:** Falhas de armazenamento, exclusões acidentais ou configurações incorretas podem provocar a perda de registros utilizados no desenvolvimento e na validação do protótipo.
+
+**Justificativa:** A probabilidade foi estimada como muito baixa considerando a adoção planejada de mecanismos de proteção e recuperação. O impacto é muito alto caso as informações perdidas não possam ser recuperadas.
+
+**Plano de ação:** Configurar mecanismos de backup, restringir operações destrutivas e verificar a possibilidade de recuperação dos dados armazenados.
+
+
+#### 3.1.5.2. Oportunidades
+
+**O1 – Disponibilização antecipada de dados reais e documentação técnica pela JLL**
+
+- **Probabilidade:** 70% (Alta)
+- **Impacto:** Muito alto
+
+**Descrição:** A disponibilização antecipada de dados reais dos sensores e de documentação técnica pela JLL poderá permitir que a equipe inicie mais cedo a análise das informações, a definição das estruturas de armazenamento e os testes das funcionalidades de monitoramento.
+
+**Justificativa:** A probabilidade foi estimada como alta considerando a possibilidade de colaboração da empresa parceira durante o desenvolvimento. O impacto é muito alto, pois o acesso antecipado às informações pode reduzir incertezas técnicas, evitar retrabalho e facilitar a validação do MVP.
+
+**Plano de ação:** Manter comunicação frequente com a JLL, organizar antecipadamente as solicitações de dados e documentação e priorizar a análise dos materiais assim que forem disponibilizados.
+
+---
+
+**O2 – Antecipação da integração entre frontend, backend e banco de dados**
+
+- **Probabilidade:** 70% (Alta)
+- **Impacto:** Alto
+
+**Descrição:** A conclusão antecipada de componentes essenciais da aplicação poderá permitir que a equipe realize a integração entre frontend, backend e Supabase antes do prazo inicialmente previsto, disponibilizando mais tempo para testes e ajustes.
+
+**Justificativa:** A probabilidade foi considerada alta devido à possibilidade de desenvolver componentes em paralelo e estabelecer contratos de integração desde as primeiras sprints. O impacto é alto, pois a antecipação poderá reduzir problemas de compatibilidade e contribuir para a qualidade da entrega.
+
+**Plano de ação:** Definir contratos de API, estabelecer entregas intermediárias, organizar atividades paralelas e realizar testes de integração assim que os primeiros componentes estiverem disponíveis.
+
+---
+
+**O3 – Validação antecipada do protótipo com a JLL**
+
+- **Probabilidade:** 50% (Moderada)
+- **Impacto:** Muito alto
+
+**Descrição:** A possibilidade de apresentar versões parciais da plataforma aos representantes da JLL antes das entregas previstas poderá permitir a identificação antecipada de problemas de usabilidade, inconsistências nos requisitos e oportunidades de melhoria.
+
+**Justificativa:** A probabilidade foi considerada moderada, pois depende da disponibilidade da empresa parceira para participar das validações. O impacto é muito alto, porque as devolutivas antecipadas podem evitar retrabalho e melhorar a adequação do MVP às necessidades dos usuários.
+
+**Plano de ação:** Preparar demonstrações incrementais, organizar os pontos que precisam de validação, registrar as devolutivas recebidas e priorizar as melhorias identificadas.
+
+---
+
+**O4 – Compartilhamento de conhecimento entre os integrantes**
+
+- **Probabilidade:** 50% (Moderada)
+- **Impacto:** Alto
+
+**Descrição:** A troca de conhecimentos entre os integrantes responsáveis pelas diferentes frentes do projeto poderá facilitar a resolução de problemas técnicos, melhorar a integração dos componentes e aumentar a autonomia da equipe durante o desenvolvimento.
+
+**Justificativa:** A probabilidade foi considerada moderada porque depende da disponibilidade e da participação dos integrantes nas atividades colaborativas. O impacto é alto, pois o compartilhamento de conhecimento pode reduzir a dependência de pessoas específicas e contribuir para a continuidade das entregas.
+
+**Plano de ação:** Promover revisões de código, sessões de programação em dupla, documentação compartilhada e encontros para apresentação das soluções desenvolvidas.
+
+---
+
+**O5 – Reutilização de componentes e soluções técnicas já desenvolvidas**
+
+- **Probabilidade:** 30% (Baixa)
+- **Impacto:** Alto
+
+**Descrição:** A identificação de componentes, estruturas de código ou soluções técnicas previamente desenvolvidas e compatíveis com os requisitos do projeto poderá acelerar a implementação de funcionalidades, reduzindo o tempo necessário para determinadas atividades.
+
+**Justificativa:** A probabilidade foi considerada baixa devido à necessidade de verificar a existência, a compatibilidade e a adequação das soluções disponíveis. O impacto é alto, pois a reutilização poderá reduzir o esforço de desenvolvimento e disponibilizar mais tempo para testes e melhorias do MVP.
+
+**Plano de ação:** Avaliar componentes existentes, identificar possibilidades de reutilização, verificar sua compatibilidade com a arquitetura definida e documentar as adaptações realizadas.
+
+#### 3.1.5.3. Monitoramento e Atualização dos Riscos
+
+&ensp; O acompanhamento dos riscos será realizado ao longo das sprints, considerando a evolução das funcionalidades, o cumprimento dos prazos e as devolutivas recebidas da JLL.
+
+&ensp; Durante os alinhamentos da equipe, os riscos identificados poderão ser reavaliados quanto à probabilidade e ao impacto, permitindo atualizar suas classificações e definir novas ações quando necessário.
+
+&ensp; Os riscos relacionados à integração dos sistemas, à qualidade dos dados, à segurança da informação e ao cumprimento dos prazos terão atenção especial, devido à sua influência direta na entrega e na qualidade do MVP.
+
+&ensp; O monitoramento também permitirá identificar novas oportunidades e acompanhar os resultados das medidas adotadas, contribuindo para uma gestão preventiva durante o desenvolvimento do projeto.
 
 ### 3.1.6. Política de Privacidade de acordo com a LGPD 	
 
@@ -268,58 +486,312 @@ Como medidas complementares, deverão ser adotadas a proteção das credenciais,
 
 
 ### 3.1.7. Bill of Material (BOM) (sprint 1)
-_BOM (Bill of Material) pode ser definido como uma lista completa de materiais, que detalha todos os itens necessários para construir, fabricar ou reparar um produto. Deve-se preencher o template fornecido.
 
+&ensp; O BOM (Bill of Material) é a lista completa dos materiais necessários para construir o produto. Neste projeto, ele detalha os componentes do protótipo físico da plataforma IoT para a JLL, com quantidade, referência no esquema, modelo e valor estimado de cada item. A tabela deste tópico reproduz o template de BOM fornecido, adaptado ao protótipo.
 
+#### Escopo do BOM
 
+&ensp; O BOM refere-se ao **protótipo de bancada**, que reproduz fisicamente o circuito validado no simulador Wokwi (seção 3.4.1) e o complementa com os sensores reais previstos no requisito RF04. O desenvolvimento do projeto passa por três níveis de maturidade:
+
+1. **Protótipo simulado (Wokwi):** o ESP32 lê entradas simuladas (botões e potenciômetro), aciona LEDs de estado e exibe informações em um display LCD. Serve para validar a lógica do firmware, os estados de alerta e as mensagens, sem depender de sensores físicos.
+2. **Protótipo de bancada (escopo deste BOM):** o mesmo circuito montado em protoboard, com sensores reais para corrente elétrica (SCT-013), temperatura (DS18B20), vibração (MPU-6050), vazão de água (YF-S201) e nível de reservatório (HC-SR04). Um módulo relé aciona uma minibomba, o que permite gerar fluxo de água para a demonstração do sensor de vazão.
+3. **Instalação em campo:** aplicação em ativos reais dos edifícios gerenciados pela JLL (HVAC, bombas e quadros elétricos). Esse nível está fora do escopo do MVP, conforme o TAPI, que prevê o uso de dispositivos de referência na validação técnica do piloto.
+
+#### Critérios de escolha dos componentes
+
+&ensp; A seleção dos itens partiu de três critérios: (i) cobrir as grandezas exigidas pelo MVP do TAPI, que são consumo de água, temperatura, corrente elétrica e vibração, com geração de alertas e exportação de dados; (ii) reaproveitar o material que a equipe já possui; e (iii) limitar a compra ao mínimo necessário, dado o orçamento restrito do projeto.
+
+&ensp;nComo o protótipo é montado em protoboard, sem placa de circuito impresso, as categorias do template foram adaptadas. Em vez de capacitores e circuitos integrados SMD, os itens estão organizados por função: microcontrolador, sensores, atuador e demonstração de água, sinalização e interface, componentes passivos e diversos. A coluna de referências usa os mesmos identificadores do esquema do Wokwi (S01 a S06, E01 a E05, POT1 e LCD1), de modo que cada linha da lista corresponde a um ponto do circuito.
+
+#### Lista de componentes
+
+| Campo | Valor |
+|---|---|
+| **Título do projeto** | Plataforma IoT para Gestão de Facilities - JLL |
+| **Autor** | [Preencher: nomes do grupo] |
+| **Número do documento** | S/N |
+| **Revisão** | 0.0 |
+| **Total de componentes do protótipo** | 48 |
+
+| Item | Qtd | Referência | Código (fabricante) | Valor unitário estimado (R$) | Valor do componente (R$) |
+|---|:---:|---|---|---:|---:|
+| **Microcontrolador** | | | | | |
+| ESP32 DevKit (30/38 pinos) | 1 | U1 | ESP32-DevKitC / ESP-WROOM-32 | 50,00 | 50,00 |
+| *Somatório* | | | | | **50,00** |
+| **Sensores** | | | | | |
+| Sensor de corrente não invasivo SCT-013 | 1 | SCT1 | SCT-013 | 55,00 | 55,00 |
+| Sensor de vazão de água YF-S201 (1/2") | 1 | FS1 | YF-S201 | 30,00 | 30,00 |
+| Sensor de temperatura DS18B20 com sonda à prova d'água | 1 | T1 | DS18B20 (sonda inox/cabo 1 m) | 12,90 | 12,90 |
+| Acelerômetro/giroscópio MPU-6050 (GY-521) | 1 | VIB1 | MPU-6050 / GY-521 | 18,00 | 18,00 |
+| Sensor ultrassônico de nível de reservatório HC-SR04 | 1 | US1 | HC-SR04 | 12,00 | 12,00 |
+| *Somatório* | | | | | **127,90** |
+| **Atuador e demonstração de água** | | | | | |
+| Módulo relé 1 canal 5V | 1 | K1 (GPIO5) | Módulo relé 5V 1 canal (JQC-3FF) | 8,00 | 8,00 |
+| Minibomba de água submersível 3-6V | 1 | P1 | Minibomba DC 3-6V (tipo JT-180) | 15,00 | 15,00 |
+| Mangueira de silicone transparente (1 m) | 1 | - | Mangueira silicone ~6-8 mm | 8,00 | 8,00 |
+| Adaptador espigão rosca 1/2" para mangueira | 2 | - | Conexão espigão 1/2" BSP | 5,00 | 10,00 |
+| Diodo 1N4007 (proteção da bomba) | 1 | D1 | 1N4007 | 0,30 | 0,30 |
+| Fonte USB 5V 2A independente (bomba) | 1 | - | Carregador USB 5V 2A | 20,00 | 20,00 |
+| Reservatório (garrafa PET 2 L ou balde pequeno) | 1 | - | Recipiente reaproveitado | 0,00 | 0,00 |
+| *Somatório* | | | | | **61,30** |
+| **Sinalização e interface** | | | | | |
+| LED 5 mm verde - S01 Normal | 1 | S01 (GPIO25) | LED 5 mm difuso verde | 0,30 | 0,30 |
+| LED 5 mm amarelo - S02 Alerta | 1 | S02 (GPIO33) | LED 5 mm difuso amarelo | 0,30 | 0,30 |
+| LED 5 mm vermelho - S03 Crítico/Falha | 1 | S03 (GPIO32) | LED 5 mm difuso vermelho | 0,30 | 0,30 |
+| LED 5 mm azul - S04 Comunicação | 1 | S04 (GPIO23) | LED 5 mm difuso azul | 0,30 | 0,30 |
+| LED 5 mm branco - S06 Água | 1 | S06 (GPIO19) | LED 5 mm branco | 0,50 | 0,50 |
+| Botão táctil (push button) 6x6 mm | 5 | E01 a E05 (GPIO13, 14, 27, 26, 4) | Chave táctil 6x6x5 mm | 0,40 | 2,00 |
+| Potenciômetro 10 kΩ (carga simulada) | 1 | POT1 (GPIO34) | Trimpot/pot linear B10K | 3,00 | 3,00 |
+| Display LCD 16x2 (HD44780) | 1 | LCD1 | LCD 1602 (fundo azul) | 20,00 | 20,00 |
+| Módulo adaptador I2C para LCD (PCF8574) | 1 | LCD1 (0x27; SDA21/SCL22) | PCF8574 backpack | 8,00 | 8,00 |
+| *Somatório* | | | | | **34,70** |
+| **Componentes passivos** | | | | | |
+| Resistor 330 Ω 1/4 W (LEDs) | 5 | R1 a R5 | Resistor 330 Ω 5% | 0,10 | 0,50 |
+| Resistor 10 kΩ 1/4 W (bias do SCT-013) | 2 | R6, R7 | Resistor 10 kΩ 5% | 0,10 | 0,20 |
+| Resistor 4,7 kΩ 1/4 W (pull-up DS18B20) | 1 | R8 | Resistor 4,7 kΩ 5% | 0,10 | 0,10 |
+| Resistor 1 kΩ 1/4 W (divisores do YF-S201 e do ECHO do HC-SR04) | 6 | R9 a R14 | Resistor 1 kΩ 5% | 0,10 | 0,60 |
+| Resistor burden 33 Ω 1/4 W | 1 | R15 | Resistor 33 Ω 5% | 0,10 | 0,10 |
+| Capacitor eletrolítico 10 µF/16 V | 1 | C1 | Capacitor 10 µF 16 V | 0,50 | 0,50 |
+| *Somatório* | | | | | **2,00** |
+| **Diversos e infraestrutura** | | | | | |
+| Protoboard 830 pontos | 1 | PB1 | Protoboard 830 furos | 20,00 | 20,00 |
+| Kit jumpers macho-macho (40 un) | 1 | - | Jumper M-M 20 cm | 12,00 | 12,00 |
+| Kit jumpers macho-fêmea (20 un) | 1 | - | Jumper M-F 20 cm | 10,00 | 10,00 |
+| Conector P2 3,5 mm fêmea (breakout) para SCT-013 | 1 | J1 | Jack P2 estéreo fêmea p/ protoboard | 3,00 | 3,00 |
+| Cabo USB para ESP32 (micro-USB ou USB-C) | 1 | - | Cabo USB dados | 10,00 | 10,00 |
+| *Somatório* | | | | | **55,00** |
+| **TOTAL GERAL** | **48** | | | | **R$ 330,90** |
+
+*Valores unitários são estimativas de mercado brasileiro, arredondadas, para orçamento preliminar. Parte dos itens já pertence à equipe, de modo que o desembolso real é menor que o total geral.*
+
+#### Observações
+
+- **Itens simulados por entradas manuais:** o potenciômetro e os botões E01, E02 e E05 permitem simular sobrecorrente, temperatura e vazão em bancada, o que facilita testar os alertas sem depender de carga real. Esses itens são mantidos mesmo com os sensores reais instalados.
+- **Consumo de energia:** o SCT-013 mede apenas corrente. O consumo em kWh será estimado com tensão nominal e fator de potência fixos, declarados como premissa. A medição real de tensão ficou fora do escopo, por exigir ligação direta à rede elétrica.
+- **Armazenamento em caso de queda de rede (RF03):** será feito na memória flash do próprio ESP32, sem uso de cartão microSD.
+- **Resistor de 33 Ω:** necessário apenas se o modelo do SCT-013 for o de saída em corrente (-000). Nos modelos com saída em tensão, o resistor já é interno ao sensor.
+- **Segurança:** o SCT-013 é não invasivo e deve abraçar um único condutor de uma carga controlada. O protótipo não deve ser ligado diretamente à rede elétrica.
+
+#### Evolução para instalação em campo
+
+&ensp; Em uma instalação real, o protótipo precisaria ser adaptado. Seriam necessários: caixa com proteção contra poeira e umidade (IP65) e fonte industrial; sensores de corrente dimensionados para a carga do equipamento monitorado; sensor de temperatura de contato e acelerômetro industrial no lugar do MPU-6050; placa de circuito impresso no lugar da protoboard; e conectividade planejada para o ambiente (Wi-Fi, 4G ou LoRaWAN). Essa evolução está prevista como etapa futura do projeto.
 
 ## 3.2. Domínio de Fundamentos de Experiência de Usuário 
 
 ### 3.2.1. Personas (sprint 1)	
 
-Uma persona é uma representação fictícia, porém realista, de um usuário típico ou de um público-alvo da solução [1]. Ela condensa, em um único personagem, os objetivos, as necessidades, os comportamentos e as dificuldades de um grupo de usuários, derivados de informações reais sobre esse público [2]. A personificação é deliberada, já que equipes de projeto se lembram de um indivíduo concreto com mais facilidade do que de estatísticas ou de descrições genéricas de perfil, e isso as ajuda a resistir à tentação de projetar para todos ao mesmo tempo [1].
+Uma persona é uma representação fictícia, porém realista, de um grupo de usuários da solução [<sup>12</sup>](#r12), construída a partir de informações reais sobre esse público [<sup>13</sup>](#r13). Neste projeto, as personas orientam a priorização dos requisitos funcionais e das regras de negócio (seções 3.3.1 e 3.3.2) e sustentam a rastreabilidade entre persona, requisito e teste na Matriz de Rastreabilidade (seção 3.3.4). Foram definidas três personas, do nível estratégico ao operacional: Consultor de Sustentabilidade, Coordenador de *Facilities* e Técnico de Manutenção.
 
-No contexto deste projeto, as personas cumprem três funções. A primeira é criar um vocabulário comum entre a equipe de desenvolvimento e a JLL, de modo que o nome de uma persona sintetize um conjunto de necessidades, contextos de uso e critérios de decisão. A segunda é orientar a priorização dos requisitos funcionais e das regras de negócio (seções 3.3.1 e 3.3.2), mostrando qual público é atendido por cada funcionalidade e com qual nível de detalhe a informação precisa chegar a ele. A terceira é sustentar a rastreabilidade entre persona, requisito, regra de negócio e evidência de teste, registrada na Matriz de Rastreabilidade (seção 3.3.4).
+As três são protopersonas: registram o conhecimento disponível e as inferências da equipe, sem pesquisa direta com usuários [<sup>14</sup>](#r14). Para reduzir a parte especulativa, partem do Termo de Abertura do Projeto do Inteli (TAPI) [<sup>8</sup>](#r8), da reunião de *kickoff* com a JLL e de dois frameworks. O O*NET OnLine, base ocupacional do Departamento do Trabalho dos Estados Unidos [<sup>15</sup>](#r15), fornece tarefas, contexto de trabalho, tecnologias e formação típica das ocupações mais próximas, adaptados ao contexto brasileiro: *Facilities Managers* (11-3013.00) [<sup>16</sup>](#r16) e *First-Line Supervisors of Mechanics, Installers, and Repairers* (49-1011.00) [<sup>17</sup>](#r17) para o Coordenador de *Facilities*, *Heating, Air Conditioning, and Refrigeration Mechanics and Installers* (49-9021.00) [<sup>18</sup>](#r18) e *Maintenance and Repair Workers, General* (49-9071.00) [<sup>19</sup>](#r19) para o Técnico de Manutenção e *Sustainability Specialists* (13-1199.05) [<sup>20</sup>](#r20) para o Consultor de Sustentabilidade. O DigComp 3.0, quadro de competência digital da Comissão Europeia [<sup>21</sup>](#r21), serve para estimar o nível de cada persona em suas cinco áreas e orientar a complexidade de cada interface.
 
-A plataforma IoT de gestão predial atende públicos com responsabilidades, rotinas e horizontes de decisão distintos dentro da operação de *facilities*. Por isso, foram definidas três personas principais, organizadas do nível estratégico ao operacional:
+Como nada disso foi validado com usuários reais, as personas são hipóteses de trabalho [<sup>14</sup>](#r14). Cada ficha termina com as suposições mais arriscadas e a forma de validá-las, e as fichas serão revisadas a cada sprint, à medida que houver contato com usuários, *feedback* da JLL ou testes de usabilidade [<sup>22</sup>](#r22).
 
-1. **Consultor de Sustentabilidade:** responde pela agenda ESG do portfólio. Analisa indicadores de intensidade de consumo de energia e água normalizados por área e por ocupante, compara o desempenho entre edifícios (*benchmarking*) e usa séries históricas exportadas para elaborar relatórios, apoiar metas de descarbonização e subsidiar certificações como o LEED.
-2. **Coordenador de *Facilities*:** faz a ponte entre a gestão e o campo. Monitora o estado dos ativos críticos e o consumo de utilidades no dia a dia, prioriza alertas, planeja manutenções e distribui as demandas entre as equipes técnicas.
-3. **Técnico de Manutenção:** atua diretamente nos equipamentos (HVAC, *chillers*, bombas e quadros elétricos). Recebe os alertas de anomalia, executa as intervenções em campo e registra o diagnóstico e as ações realizadas, muitas vezes em deslocamento e por meio de dispositivos móveis.
+<!-- Ficha da persona Coordenadora de Facilities -->
 
-Cada persona apresentada a seguir reúne apenas os atributos que influenciam decisões de projeto: contexto profissional, objetivos, tarefas recorrentes, dores e necessidades em relação à solução, além de uma citação representativa. Detalhes sem efeito sobre o produto foram omitidos de propósito [1]. As personas também não substituem testes com usuários reais. Elas apoiam a tomada de decisão até que essas validações aconteçam.
+#### Persona 1: Juliana Ribeiro
 
-As personas deste projeto são protopersonas, também chamadas de personas *lightweight*. Esse tipo de persona registra o conhecimento disponível e as melhores inferências da equipe sobre o público-alvo, sem pesquisa direta com usuários [3]. Como não foi possível entrevistar ou observar profissionais da JLL que ocupam esses papéis, a equipe fez uma pesquisa aprofundada para reduzir a parte especulativa. Foram consultados o material e as informações fornecidos pela parceira, descrições de cargos e atribuições do mercado de *facilities management*, normas e práticas de manutenção de sistemas prediais e conteúdos públicos sobre a rotina desses profissionais. A partir disso, a equipe deduziu objetivos, tarefas, dores e necessidades plausíveis para cada perfil.
+A Figura 5 apresenta Juliana Ribeiro, persona que representa o perfil Coordenadora de *Facilities*.
 
-Para que essas inferências partam de referências reconhecidas, e não apenas da percepção da equipe, a construção das personas se apoia em dois frameworks. O primeiro é o O*NET OnLine, base de dados ocupacional mantida pelo Departamento do Trabalho dos Estados Unidos. Ela descreve mais de mil ocupações em termos de tarefas, habilidades, conhecimentos, atividades, contexto de trabalho e tecnologias utilizadas [4]. A equipe usa essa base para levantar as tarefas recorrentes e as condições de trabalho de cada persona a partir das ocupações mais próximas: *First-Line Supervisors of Mechanics, Installers, and Repairers* (49-1011.00) [5] para o Coordenador de *Facilities*, *Heating, Air Conditioning, and Refrigeration Mechanics and Installers* (49-9021.00) [6] e *Maintenance and Repair Workers, General* (49-9071.00) [7] para o Técnico de Manutenção e *Sustainability Specialists* (13-1199.05) [8] para o Consultor de Sustentabilidade. Como a base descreve o mercado norte-americano, as informações são adaptadas ao contexto da operação da JLL no Brasil.
+<div align="center">
+<sub>Figura 5 – Persona 1: Juliana Ribeiro, Coordenadora de Facilities</sub><br>
+<img src="../assets/personas/coordenadora.png" alt="Template da persona Juliana Ribeiro, Coordenadora de Facilities" width="100%"><br>
+<sup>Fonte: material produzido pelos autores (2026).</sup>
+</div>
 
-O segundo é o DigComp 3.0, quinta edição do Quadro Europeu de Competência Digital, publicada pelo Centro Comum de Investigação (JRC) da Comissão Europeia. O quadro organiza a competência digital em 21 competências distribuídas em cinco áreas: busca, avaliação e gestão de informação; comunicação e colaboração; criação de conteúdo; segurança, bem-estar e uso responsável; e identificação e resolução de problemas. Cada competência é descrita em quatro níveis de proficiência (básico, intermediário, avançado e altamente avançado), definidos pela demanda cognitiva, pela complexidade da tarefa e pelo grau de autonomia [9]. A equipe usa o DigComp para estimar o nível de competência digital de cada persona. Essa estimativa orienta decisões de interface, como o grau de complexidade aceitável em cada tela, a quantidade de informação exibida e o canal mais adequado para cada público, por exemplo a fila de trabalho móvel do técnico em campo ou os *dashboards* e a exportação de dados usados pelo consultor.
+**Informações**
 
-Essa abordagem tem uma limitação que precisa ficar explícita. Protopersonas não validadas podem conter imprecisões e reforçar suposições equivocadas da própria equipe [3]. Por isso, as características descritas a seguir devem ser lidas como hipóteses de trabalho, e não como fatos comprovados. Ainda assim, elas tornam explícitas as premissas que orientam o projeto, o que dá à equipe uma direção comum e uma lista clara do que precisa ser validado.
+- **Idade:** 38 anos;
+- **Localização:** São Paulo (SP), onde coordena três edifícios corporativos atendidos pela JLL;
+- **Cargo:** Coordenadora de *Facilities*, responde ao Gestor de Contratos;
+- **Escolaridade:** graduação em Administração e pós-graduação em Gestão de *Facilities*;
+- **Experiência:** 15 anos em *facilities*, 5 deles na coordenação;
+- **Letramento digital:** entre intermediário e avançado (DigComp 3.0) [<sup>21</sup>](#r21).
 
-Por fim, as personas são tratadas como documentos vivos. Elas representam dados, e dados mudam, de modo que um artefato rígido ou difícil de atualizar tende a ficar desatualizado e a cair em desuso [10]. As personas serão revisadas ao longo das próximas sprints sempre que houver contato com usuários reais, *feedback* da JLL, testes de usabilidade ou uso do protótipo que confirme, ajuste ou descarte alguma das hipóteses.
+**Biografia**
 
-#### Referências da seção
+Juliana Ribeiro tem 38 anos e é coordenadora de *facilities* na JLL, responsável pela operação de três edifícios corporativos em São Paulo. Começou como analista, foi supervisora de manutenção e hoje divide a semana entre o edifício onde fica sua base e visitas aos outros dois. Acompanha o plano de manutenção preventiva de cada cliente, distribui as demandas entre as equipes técnicas e reúne os números de consumo e de ocorrências que viram relatório para o gestor de contratos e para o cliente. No escritório trabalha no notebook; em campo, no celular.
 
-[1] DYKES, Taylor. **Personas make users memorable**. Fremont: Nielsen Norman Group, 3 out. 2025. Disponível em: https://www.nngroup.com/articles/persona/. Acesso em: 19 out. 2026.
+> “Preciso começar o dia sabendo como cada edifício fechou ontem e ser avisada na hora só do que pode parar a operação do cliente.”
+>
+> *Citação fictícia, criada pela equipe.*
 
-[2] FLAHERTY, Kim. **Personas 101**. Fremont: Nielsen Norman Group, 18 mar. 2024. 1 vídeo (4 min). Disponível em: https://www.nngroup.com/videos/personas-101/. Acesso em: 19 out. 2026.
+**Metas**
 
-[3] LAUBHEIMER, Page. **3 persona types**: lightweight, qualitative, and statistical. Fremont: Nielsen Norman Group, 21 jun. 2020. Disponível em: https://www.nngroup.com/articles/persona-types/. Acesso em: 19 out. 2026.
+- Começar o dia sabendo como cada edifício fechou o dia anterior, para definir prioridades sem montar planilhas;
+- Ser avisada na hora quando um problema puder parar a operação de um cliente;
+- Entender por que o consumo de um edifício subiu, se por vazamento, defeito em equipamento ou mais pessoas no prédio;
+- Comparar seus edifícios de forma justa, levando em conta quantas pessoas usam cada um.
 
-[4] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **O*NET OnLine**. Washington, DC, 2026. Disponível em: https://www.onetonline.org/. Acesso em: 20 out. 2026.
+**Necessidades**
 
-[5] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-1011.00 - First-Line Supervisors of Mechanics, Installers, and Repairers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-1011.00. Acesso em: 20 out. 2026.
+- Um resumo diário de cada edifício, com o consumo de água e energia e o funcionamento dos equipamentos no dia anterior;
+- Gráficos do consumo ao longo do tempo, com marcação dos momentos em que algum equipamento apresentou problema;
+- Receber os alertas críticos também fora do escritório e ser avisada de novo quando ninguém tiver respondido;
+- Ver o estado dos equipamentos de todos os edifícios em uma única tela;
+- Comparar o consumo entre edifícios por pessoa e por área, e cruzar com a ocupação de cada dia da semana;
+- Separar o que é vazamento do que é consumo normal;
+- Definir o que é crítico para cada cliente, já que isso muda de contrato para contrato;
+- Confiar nos números, sabendo quando um dia ficou com dados incompletos ou quando um sensor falhou;
+- Exportar os dados para montar os relatórios do cliente.
 
-[6] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-9021.00 - Heating, Air Conditioning, and Refrigeration Mechanics and Installers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-9021.00. Acesso em: 20 out. 2026.
+**Desafios e dores**
 
-[7] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-9071.00 - Maintenance and Repair Workers, General**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-9071.00. Acesso em: 20 out. 2026.
+- O consumo ainda é levantado à mão pelos técnicos e chega até ela em planilhas soltas;
+- Nas plataformas dos parceiros, vazamento e consumo aparecem misturados;
+- Cada edifício depende de ferramentas de fornecedores diferentes, com custo, idioma e prioridades que a JLL não controla;
+- Falhas no ar-condicionado, o equipamento que mais causa paradas, costumam ser descobertas tarde; já houve uma falha séria no *data center* de um cliente;
+- A manutenção preventiva segue um calendário fixo, de 3, 6 ou 12 meses, mesmo quando o equipamento não precisa, e não evita as falhas entre um ciclo e outro;
+- É difícil comparar edifícios de tamanhos e ocupações diferentes.
 
-[8] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **13-1199.05 - Sustainability Specialists**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/13-1199.05. Acesso em: 20 out. 2026.
+**Responsabilidades**
 
-[9] EUROPEAN COMMISSION. Joint Research Centre. **DigComp 3.0**. Brussels: European Commission, [2025]. Disponível em: https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en. Acesso em: 20 out. 2026.
+- Garantir que os edifícios estejam seguros e bem mantidos;
+- Supervisionar a manutenção dos equipamentos, com atenção especial à climatização;
+- Definir prioridades e distribuir as demandas entre os técnicos;
+- Acompanhar o plano de manutenção preventiva de cada cliente;
+- Preparar os relatórios de operação e de consumo para o gestor de contratos e para o cliente;
+- Controlar o orçamento de contratos, equipamentos e materiais;
+- Treinar a equipe nos procedimentos.
 
-[10] BROWN, Maddie. **Personas are living documents**: design them to evolve. Fremont: Nielsen Norman Group, 7 ago. 2024. 1 vídeo (3 min). Disponível em: https://www.nngroup.com/videos/personas-are-living-documents/. Acesso em: 19 out. 2026.
+**Ferramentas que usa hoje**
+
+- Notebook com planilhas, apresentações e e-mail;
+- Sistema de ordens de serviço da JLL, para acompanhar os chamados;
+- Plataformas de monitoramento de parceiros, nos edifícios que as possuem;
+- Sistema de automação predial (BMS), quando o edifício tem;
+- WhatsApp, para falar com técnicos e fornecedores.
+
+**Cenários de uso**
+
+Juliana usa a plataforma em momentos diferentes do dia, entre o escritório e as visitas aos edifícios:
+
+- **Início do dia, no escritório (notebook):** confere como cada edifício fechou o dia anterior, vê se algum consumo saiu do esperado e define as prioridades da equipe;
+- **Alerta crítico durante o dia:** quando um equipamento importante entra em estado crítico, o técnico recebe o alerta no celular e Juliana o vê no painel. Se ninguém confirmar o alerta, ela é avisada de novo e decide se aciona apoio;
+- **Visita a outro edifício (celular):** consulta o estado dos equipamentos daquele prédio antes de conversar com a equipe local;
+- **Fechamento do mês (notebook):** compara o consumo dos edifícios por pessoa e por área e exporta os dados para o relatório do cliente.
+
+**Letramento digital**
+
+Juliana está entre os níveis intermediário e avançado do DigComp 3.0, quadro europeu que descreve a competência digital em cinco áreas [<sup>21</sup>](#r21). Na prática:
+
+- **Busca, avaliação e gestão de informação (avançado):** cruza as planilhas dos técnicos, as contas de água e energia e os dados das plataformas dos parceiros, e percebe quando um número não fecha;
+- **Comunicação e colaboração (avançado):** coordena técnicos, fornecedores, gestor e cliente por e-mail, telefone, mensagens e reuniões on-line;
+- **Criação de conteúdo (intermediário):** monta relatórios e apresentações a partir de modelos, sem automatizar a coleta dos dados;
+- **Segurança, bem-estar e uso responsável (intermediário):** segue as regras da empresa sobre acesso e sigilo dos dados dos clientes;
+- **Identificação e resolução de problemas (intermediário):** encontra alternativas entre as ferramentas que já usa, mas não configura sistemas.
+
+Para o projeto, isso significa que Juliana não terá dificuldade com gráficos e filtros, mas precisa de telas que mostrem o essencial primeiro, porque divide a atenção entre ligações, mensagens e reuniões.
+
+**Hipóteses a validar**
+
+- O resumo do dia anterior basta para o dia a dia, e só os alertas críticos precisam chegar na hora. *Como validar:* entrevista com coordenadores da JLL;
+- O que a JLL considera crítico, aquilo que para o negócio, é o mesmo que a plataforma classifica como crítico. *Como validar:* pedir à JLL os critérios de criticidade de um cliente;
+- Existem dados diários de ocupação dos prédios para cruzar com o consumo. *Como validar:* perguntar à JLL de onde vêm esses dados e com que frequência são atualizados;
+- É a coordenação que compara edifícios de clientes diferentes, e não o gestor de contratos. *Como validar:* perguntar à JLL quem usa essa comparação e para qual decisão;
+- A forma proposta para tratar dados ausentes dos sensores atende a coordenação, já que a JLL deixou o tema em aberto. *Como validar:* mostrar à JLL um exemplo de dia com dados incompletos.
+
+<!-- Ficha da persona Técnico de Manutenção Predial -->
+
+#### Persona 2: Marcos Oliveira
+
+A Figura 6 apresenta Marcos Oliveira, persona que representa o perfil Técnico de Manutenção Predial.
+
+<div align="center">
+<sub>Figura 6 – Persona 2: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
+<img src="../assets/personas/tecnico.png" alt="Template da persona Marcos Oliveira, Técnico de Manutenção Predial" width="100%"><br>
+<sup>Fonte: material produzido pelos autores (2026).</sup>
+</div>
+
+**Informações**
+
+- **Idade:** 34 anos;
+- **Localização:** São Paulo (SP), residente em um edifício corporativo atendido pela JLL;
+- **Cargo:** Técnico de manutenção predial (elétrica, hidráulica e climatização), responde à Coordenadora de *Facilities*;
+- **Escolaridade:** curso técnico em Refrigeração e Climatização, com os treinamentos de segurança em eletricidade (NR-10) e de trabalho em altura (NR-35); cursa Eletrotécnica à noite;
+- **Experiência:** 14 anos em manutenção predial, 10 deles como técnico;
+- **Letramento digital:** intermediário (DigComp 3.0) [<sup>21</sup>](#r21).
+
+**Biografia**
+
+Marcos Oliveira tem 34 anos e é técnico de manutenção residente em um edifício corporativo atendido pela JLL em São Paulo. Começou como auxiliar de manutenção e, depois do curso técnico, passou a trabalhar com ar-condicionado em prédios de escritórios. Hoje executa as manutenções preventivas, atende as ocorrências do prédio e anota à mão o consumo de água e energia nos medidores. Passa a maior parte do turno em casa de máquinas, subsolos e áreas técnicas, com o celular como principal canal com a coordenação.
+
+> “Preciso saber na hora qual equipamento saiu do normal, onde ele está e se é grave. Dentro da casa de máquinas, não tenho como ficar analisando gráfico.”
+>
+> *Citação fictícia, criada pela equipe.*
+
+**Metas**
+
+- Ficar sabendo na hora quando um equipamento sair do normal, para chegar antes que ele pare;
+- Atender primeiro o que é mais grave, sem receber o mesmo alerta várias vezes;
+- Saber, antes de descer à casa de máquinas, se o problema está no equipamento ou no sensor;
+- Deixar de anotar o consumo à mão.
+
+**Necessidades**
+
+- Alertas no celular, na hora, com o equipamento, o local, o valor medido e a gravidade;
+- Uma tela simples, só com a lista de alertas, sem gráficos;
+- Alertas críticos em destaque, com prioridade para ar-condicionado, *chillers* e bombas;
+- Saber se o problema é do equipamento, do sensor ou da conexão;
+- Ser avisado mesmo com o celular no bolso, por som ou vibração;
+- Conseguir usar a plataforma com sinal fraco;
+- Confirmar que viu o alerta com poucos toques, mesmo de luvas;
+- Imprimir uma ficha do alerta no computador do prédio e consultar o histórico do equipamento, sem abrir uma ordem de serviço paralela.
+
+**Desafios e dores**
+
+- O consumo de água e energia ainda é levantado à mão nos medidores;
+- Falhas no ar-condicionado costumam ser descobertas quando o equipamento já parou;
+- A manutenção preventiva segue um calendário fixo, mesmo quando o equipamento não precisa;
+- O sinal de celular e de internet é fraco em várias áreas do prédio;
+- Ferramentas com muitos gráficos e telas cheias não funcionam no celular em campo; ele prefere algo simples, focado em alertas e, se possível, sem integrações;
+- A mesma ocorrência precisa ser registrada em vários lugares: na mensagem para a coordenação, no sistema de ordens de serviço e no papel.
+
+**Responsabilidades**
+
+- Executar o plano de manutenção preventiva do cliente, em ciclos de 3, 6 ou 12 meses, com inspeção de motores e correias, troca de filtros e limpeza do ar-condicionado;
+- Diagnosticar falhas, consultando manuais e diagramas dos fabricantes;
+- Testar circuitos e componentes elétricos e trocar o que estiver com defeito;
+- Procurar vazamentos em tubulações e conexões;
+- Conversar com os ocupantes sobre problemas de climatização;
+- Registrar os serviços no sistema de ordens de serviço e imprimir o chamado quando necessário;
+- Levantar o consumo de água e energia nos medidores.
+
+**Ferramentas que usa hoje**
+
+- Celular, com WhatsApp e e-mail;
+- Computador do prédio, para consultar e imprimir chamados no sistema de ordens de serviço da JLL;
+- Planilhas, para lançar as leituras de consumo;
+- Sistema de automação predial (BMS), quando o prédio tem;
+- Multímetro, alicate amperímetro e termômetro.
+
+**Cenários de uso**
+
+Marcos usa a plataforma quase sempre no celular, em pé e entre um atendimento e outro:
+
+- **Ronda e preventivas (celular):** está com as mãos ocupadas, muitas vezes de luvas, e só olha o celular quando ele vibra. Precisa entender o alerta em poucos segundos;
+- **Alerta crítico (celular):** quando um *chiller* ou uma bomba entra em estado crítico, recebe o alerta na hora, com o local e o valor medido, e confirma que vai atender. A coordenadora vê o mesmo alerta no painel dela;
+- **Casa de máquinas ou subsolo (barulho e sinal fraco):** precisa ver o último estado do equipamento mesmo quando a conexão cai;
+- **Depois do atendimento (computador do prédio):** imprime a ficha do alerta para registrar o atendimento no sistema de ordens de serviço da JLL.
+
+**Letramento digital**
+
+Marcos está no nível intermediário do DigComp 3.0 na maior parte das áreas [<sup>21</sup>](#r21): faz bem tarefas digitais conhecidas, mas não lida bem com telas complexas. Na prática:
+
+- **Busca, avaliação e gestão de informação (intermediário):** encontra manuais e vídeos técnicos sozinho, mas não costuma conferir se uma leitura digital é confiável;
+- **Comunicação e colaboração (intermediário):** usa telefone, e-mail e WhatsApp todos os dias para reportar ocorrências e mandar fotos;
+- **Criação de conteúdo (básico):** preenche chamados e planilhas prontas, seguindo modelos;
+- **Segurança, bem-estar e uso responsável (básico):** segue as regras de senha da empresa, mas pode compartilhar fotos de áreas técnicas do cliente em grupos sem pensar no sigilo;
+- **Identificação e resolução de problemas (intermediário):** resolve sozinho problemas simples do celular, como reconectar a rede, e pede ajuda no resto.
+
+Para o projeto, isso significa que a tela do técnico precisa ser direta: poucos botões, textos curtos e o alerta mais grave sempre no topo.
+
+**Hipóteses a validar**
+
+- Marcos tem celular com internet durante o turno e pode usá-lo nas áreas técnicas. *Como validar:* perguntar à JLL qual aparelho as equipes usam e qual é a política de uso;
+- Há sinal suficiente na casa de máquinas e no subsolo para receber alertas na hora. *Como validar:* perguntar à JLL e, se possível, medir o sinal em uma visita;
+- Um alerta sem gráfico, só com equipamento, local, valor e gravidade, basta para ele decidir o que fazer. *Como validar:* teste de usabilidade com o protótipo;
+- “Sem integrações” quer dizer não depender de outros sistemas para usar a plataforma, e não recusar uma integração futura com o sistema de ordens de serviço. *Como validar:* perguntar à JLL o que o técnico quis dizer;
+- Ele vai confirmar o alerta na plataforma mesmo com as mãos ocupadas. *Como validar:* observação em campo ou teste com tarefa simulada.
 
 ### 3.2.2. Jornada do Usuário e Storyboard (sprint 2)	
 
@@ -341,179 +813,34 @@ A especificação descreve o que o sistema deve fazer em termos de entradas, sa�
 
 | ID | Nome | Descrição | Ator ou componente | Entradas | Saídas | Critério de aceitação | Prioridade | Regra de negócio relacionada |
 |:---:|:---|:---|:---|:---|:---|:---|:---:|:---:|
-| **RF01** | **Autenticação e Controle de Acesso por Perfil (RBAC)** | O sistema deve autenticar usuários por meio de credenciais exclusivas (identificador e senha) e restringir o acesso a módulos, telas e operações conforme o perfil operacional atribuído (`Técnico de Campo`, `Gestor de Facilities`, `Consultor de Sustentabilidade`). | Módulo de Controle de Acesso / Usuário | Identificador de usuário (e-mail corporativo), senha de acesso e rota/operação requisitada na interface. | Sessão autenticada ativa com concessão de acesso ao escopo autorizado, ou recusa com mensagem informativa de falha de autenticação / código HTTP 403 (Acesso Negado) para rotas não autorizadas. | O sistema valida a identidade contra o repositório de usuários, autorizando exclusivamente credenciais ativas e corretas; o perfil `Técnico de Campo` acessa exclusivamente a interface móvel com a fila operacional de alertas e chamados; o perfil `Gestor de Facilities` acessa o painel gerencial desktop com histórico e consolidações; qualquer tentativa de acesso a recursos fora do escopo do perfil resulta em bloqueio com código HTTP 403. | Alta (MVP) | `RN01` |
-| **RF02** | **Cadastro e Associação de Dispositivos e Ativos Prediais** | O sistema deve permitir o registro unívoco de dispositivos IoT em campo (`device_id` e endereço MAC) e sua associação lógica aos respectivos sensores instalados, aos ativos prediais monitorados (HVAC/chillers, bombas de água, quadros de energia, ramais/hidrômetros) e à localização física hierárquica (propriedade, bloco, andar e ambiente). | Gestor de Facilities / Administrador do Sistema | Identificador exclusivo do dispositivo (`device_id`), endereço físico MAC, lista de sensores acoplados com tipos de grandeza, identificador do ativo (`asset_id`), classificação de criticidade (Tier 1 ou standard) e localização física. | Registro persistido no catálogo de dispositivos e mapeamento relacional entre ativo, dispositivo e sensor gravado na base de dados. | O sistema recusa o cadastro e sinaliza erro caso o `device_id` ou o endereço MAC já existam na base de dados; toda telemetria recebida com um dado par (`device_id`, `sensor_id`) é resolvida pelo backend para o respectivo ativo predial cadastrado (`asset_id`) e sua localização física correspondente. | Alta (MVP) | `RN03`, `RN07` |
+| **RF01** | **Autenticação, Chave de Identificação de Usuário e Controle de Acesso por Perfil (RBAC)** | O sistema deve autenticar usuários mediante **definição de chave de identificação de usuário** (credenciais corporativas exclusivas via e-mail corporativo e senha) e controlar o **acesso a plataformas de dashboard** gerenciais e rotas operacionais conforme o perfil atribuído (`Técnico de Manutenção`, `Coordenador de Facilities`, `Consultor de Sustentabilidade`). | Módulo de Controle de Acesso / Usuário | Identificador de usuário (e-mail corporativo), senha de acesso e rota/operação requisitada na interface. | Sessão autenticada ativa com concessão de acesso ao escopo autorizado e liberação da interface correspondente, ou recusa com mensagem informativa / código HTTP 403 (Acesso Negado) para rotas não autorizadas. | O sistema valida a identidade contra o repositório de usuários, autorizando exclusivamente credenciais ativas e corretas; o perfil `Técnico de Manutenção` acessa exclusivamente a interface móvel com a fila operacional de alertas e chamados; o perfil `Coordenador de Facilities` acessa o painel gerencial desktop com dashboards analíticos, histórico e consolidações; qualquer tentativa de acesso a recursos fora do escopo do perfil resulta em bloqueio com código HTTP 403. | Alta (MVP) | `RN01` |
+| **RF02** | **Cadastro, Definição de Devices na Plataforma e Associação de Ativos Prediais** | O sistema deve permitir a **definição de devices dentro da plataforma** por meio do registro unívoco de dispositivos IoT em campo (`device_id` e endereço MAC) e sua associação lógica aos respectivos sensores instalados, aos ativos prediais monitorados (HVAC/chillers, bombas de água, quadros de energia, ramais/hidrômetros) e à localização física hierárquica (propriedade, bloco, andar e ambiente). | Coordenador de Facilities / Administrador do Sistema | Identificador exclusivo do dispositivo (`device_id`), endereço físico MAC, lista de sensores acoplados com tipos de grandeza, identificador do ativo (`asset_id`), classificação de criticidade (Tier 1 ou standard) e localização física. | Registro persistido no catálogo de dispositivos e mapeamento relacional entre ativo, device e sensor gravado na base de dados. | O sistema recusa o cadastro e sinaliza erro caso o `device_id` ou o endereço MAC já existam na base de dados; toda telemetria recebida com um dado par (`device_id`, `sensor_id`) é resolvida pelo backend para a correta definição de device e ativo predial cadastrado (`asset_id`) e sua localização física correspondente. | Alta (MVP) | `RN03`, `RN07` |
 | **RF03** | **Conectividade Wi-Fi e Contingência com Buffer Offline** | O dispositivo IoT deve manter conexão sem fio com a rede Wi-Fi corporativa configurada, executar tentativas periódicas automáticas de reconexão sob perda de enlace e armazenar localmente as medições em memória não volátil (buffer offline) durante períodos de desconexão, retransmitindo o lote retido em ordem cronológica com marcação temporal original após a recuperação da rede. | Dispositivo IoT / Firmware do Microcontrolador | Credenciais de rede Wi-Fi (SSID e senha), status do enlace de rede e leituras de telemetria adquiridas durante a desconexão. | Enlace Wi-Fi restabelecido, descarregamento (*flush*) sequencial das telemetrias acumuladas contendo os timestamps originais de aquisição e identificadores de sequência para evitar duplicações no backend. | Durante a desconexão da rede Wi-Fi, o dispositivo continua registrando amostras com timestamps originais de aquisição gerados localmente e armazena os dados em memória não volátil (capacidade preliminar dimensionada para até 1.000 amostras); após a reconexão, as telemetrias retidas são retransmitidas em ordem cronológica (FIFO), contendo identificador único de mensagem ou timestamp que permite ao backend registrar as leituras sem criar entradas duplicadas no banco de dados. | Alta (MVP) | `RN07` |
-| **RF04** | **Coleta Não Invasiva de Leituras Operacionais e Utilities** | O sistema deve coletar periodicamente, por meio de sensoriamento estritamente não invasivo em campo, grandezas operacionais de maquinários críticos e consumos de utilidades, contemplando: temperatura de superfície/carcaça (°C), corrente elétrica eficaz/RMS (A), vibração mecânica (aceleração em g ou velocidade RMS em mm/s), vazão instantânea de água (m³/h ou L/min), volume acumulado de água (m³) e consumo acumulado de energia elétrica ativa (kWh). | Sensores / Dispositivo IoT (Hardware de Campo) | Sinais analógicos ou digitais gerados por transdutores compatíveis (transformadores de corrente split-core, sensores térmicos de contato, acelerômetros, medidores de pulso volumétrico e medidores elétricos de energia) e relógio do microcontrolador. | Estrutura interna contendo identificador do sensor (`sensor_id`), tipo da grandeza física (`tipo_medicao`), valor quantificado (`valor`), unidade padronizada (`unidade`) e horário da captura (`timestamp`). | O sensoriamento adquire cada grandeza com transdutor compatível sem abertura estrutural ou perfuração invasiva que viole garantias de fábrica de chillers, bombas ou quadros elétricos; leituras com valores elétricos nulos/NaN ou com grandezas cujas unidades não estejam mapeadas no catálogo são descartadas na aquisição; o ciclo nominal de amostragem opera no intervalo preliminar de 30 segundos (parametrizável conforme o tipo de ativo). | Alta (MVP) | `RN03` |
-| **RF05** | **Formatação, Publicação e Ingestão de Telemetria MQTT** | O dispositivo IoT deve empacotar os registros de telemetria coletados em mensagens leves no formato JSON e publicá-las em tópicos no broker MQTT, cabendo à plataforma central subscrever os tópicos correspondentes, decodificar a mensagem, extrair os metadados de identificação e persistir os registros para processamento. | Dispositivo IoT (Publicador MQTT) / Plataforma Central (Assinante MQTT) | Dados estruturados no dispositivo contendo identificador do dispositivo (`device_id`), carimbo de data/hora em padrão ISO 8601 (`timestamp`), vetor de medições com tipo, valor numérico e unidade, e código de diagnóstico de integridade do hardware (`status`). | Mensagem publicada no broker MQTT e registros decodificados persistidos na camada de armazenamento da plataforma. | A mensagem transmitida pelo dispositivo contém payload JSON válido com todos os campos obrigatórios (`device_id`, `timestamp`, `tipo_medicao`, `valor`, `unidade`, `status`); a plataforma central decodifica a mensagem recebida e persiste os dados associados à origem; a adoção de QoS 1 com PUBACK, a estrutura de tópicos `jll/{propriedade}/{ativo}/telemetria` e a base de séries temporais constituem escolhas arquiteturais preliminares do projeto para o MVP, pendentes de homologação final de infraestrutura. | Alta (MVP) | `RN07`, `RN08` |
-| **RF06** | **Validação de Dados e Isolamento de Falhas de Sensoriamento** | O sistema deve validar sintática e semanticamente todas as telemetrias recebidas na ingestão, diferenciando leituras fisicamente impossíveis ou corrompidas (falha de hardware/sensor) de leituras atípicas que representem anomalias operacionais reais, atribuindo a flag `STATUS_SENSOR_FAULT` aos dados impossíveis, mantendo o registro bruto para auditoria e excluindo-os compulsoriamente dos cálculos de consumo e benchmarking. | Pipeline de Validação de Dados (Backend) | Pacotes brutos de telemetria ingeridos e tabela de limites físicos absolutos de sensoriamento (e.g. temperatura entre -20°C e 150°C, corrente >= 0A). | Registros válidos liberados para o pipeline analítico; registros com falha física marcados com `STATUS_SENSOR_FAULT`, armazenados em log de auditoria técnica e excluídos dos totalizadores de consumo. | O validador intercepta valores fisicamente impossíveis ou ausentes (e.g., temperatura de carcaça de 999°C ou leitura nula por desconexão elétrica), gravando o registro bruto com a flag `STATUS_SENSOR_FAULT` em log de falhas de hardware; consultas e rotinas de cálculo de médias, consumo acumulado e EUI/WUI excluem compulsoriamente os registros com essa flag, sem descartar a linha bruta necessária para auditoria; leituras atípicas porém fisicamente plausíveis (e.g., sobrecorrente de pico) não recebem a flag de falha de sensor e são encaminhadas para avaliação de anomalia operacional. | Alta (MVP) | `RN08` |
-| **RF07** | **Monitoramento em Tempo Real do Estado de Ativos Críticos** | O sistema deve monitorar e apresentar o estado operacional dos ativos prediais (com prioridade para equipamentos críticos Tier 1 como HVAC, chillers e bombas) e a conectividade dos dispositivos de campo, categorizando a condição do equipamento nos estados `Normal`, `Atenção`, `Crítico` ou `Desconectado`, com base em regras de transição explícitas. | Módulo de Monitoramento / Equipe Técnica e Gestores | Telemetrias validadas recebidas dos sensores, limiares operacionais cadastrados do ativo e timestamp da última mensagem de telemetria transmitida (*heartbeat*). | Indicador visual de estado do ativo atualizado na interface (`Normal`, `Atenção`, `Crítico` ou `Desconectado`) acompanhado da data/hora da última comunicação. | O sistema avalia as regras de transição de estado: transita para `Normal` quando todos os parâmetros monitorados estão dentro da faixa nominal; transita para `Atenção` quando qualquer parâmetro atinge limiar de alerta preliminar; transita para `Crítico` quando parâmetros atingem condições de risco operacional grave; transita para `Desconectado` quando o tempo decorrido desde a última transmissão ultrapassa o limiar de tolerância configurado (parâmetro preliminar de 3 ciclos nominais sem telemetria); a interface reflete a nova condição de estado assim que processada pelo backend. | Alta (MVP) | `RN03`, `RN07` |
+| **RF04** | **Coleta Não Invasiva de Leituras Operacionais e Utilities** | O sistema deve coletar periodicamente, por meio de sensoriamento estritamente não invasivo em campo, grandezas operacionais de maquinários críticos e consumos de utilidades, contemplando: temperatura de superfície/carcaça (°C), corrente elétrica eficaz/RMS (A), vibração mecânica (aceleração em g ou velocidade RMS em mm/s), vazão instantânea de água (m³/h ou L/min), volume acumulado de água (m³) e consumo acumulado de energia elétrica ativa (kWh). | Sensores / Dispositivo IoT (Hardware de Campo) | Sinais analógicos ou digitais gerados por transdutores compatíveis (transformadores de corrente split-core, sensores térmicos de contato, acelerômetros, medidores de pulso volumétrico e medidores elétricos de energia) e relógio do microcontrolador. | Estrutura interna contendo identificador do sensor (`sensor_id`), tipo da grandeza física (`tipo_medicao`), valor quantificado (`valor`), unidade padronizada (`unidade`), horário da captura (`timestamp_coleta`) e indicador de falha (`status`). | O sensoriamento adquire cada grandeza com transdutor compatível sem abertura estrutural ou perfuração invasiva que viole garantias de fábrica de chillers, bombas ou quadros elétricos; leituras com valores elétricos fora da escala ou falha de transdutor (como nulos/NaN) não são descartadas pelo firmware, sendo transmitidas com indicação de falha (`status = 'STATUS_SENSOR_FAULT'`) para isolamento pelo backend (RF06); o ciclo nominal de amostragem opera no intervalo preliminar de 30 segundos (parametrizável conforme o tipo de ativo). | Alta (MVP) | `RN03` |
+| **RF05** | **Formatação, Publicação e Ingestão de Telemetria MQTT** | O dispositivo IoT deve empacotar os registros de telemetria coletados em mensagens leves no formato JSON e publicá-las em tópicos no broker MQTT, cabendo à plataforma central subscrever os tópicos correspondentes, decodificar a mensagem, extrair os metadados de identificação e persistir os registros para processamento. | Dispositivo IoT (Publicador MQTT) / Plataforma Central (Assinante MQTT) | Dados estruturados no dispositivo contendo identificador do dispositivo (`device_id`), identificador do sensor (`sensor_id`), carimbo de data/hora de coleta (`timestamp_coleta`), vetor de medições com tipo, valor numérico e unidade, e código de diagnóstico de integridade do hardware (`status`). | Mensagem publicada no broker MQTT e registros decodificados persistidos na camada de armazenamento da plataforma. | A mensagem transmitida pelo dispositivo contém payload JSON válido com todos os campos obrigatórios (`device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade`, `status`); a plataforma central decodifica a mensagem recebida e persiste os dados associados à origem; a adoção de QoS 1 com PUBACK, a estrutura de tópicos `jll/{propriedade}/{ativo}/telemetria` e a base de séries temporais constituem escolhas arquiteturais preliminares do projeto para o MVP, pendentes de homologação final de infraestrutura. | Alta (MVP) | `RN07`, `RN08` |
+| **RF06** | **Validação de Dados e Isolamento de Falhas de Sensoriamento** | O sistema deve validar sintática e semanticamente todas as telemetrias recebidas na ingestão, diferenciando leituras fisicamente impossíveis ou corrompidas (falha de hardware/sensor) de leituras atípicas que representem anomalias operacionais reais, atribuindo a flag `STATUS_SENSOR_FAULT` aos dados impossíveis, mantendo o registro bruto para auditoria e excluindo-os dos cálculos de consumo e benchmarking. | Pipeline de Validação de Dados (Backend) | Pacotes brutos de telemetria ingeridos e tabela de limites físicos absolutos de sensoriamento (e.g. temperatura entre -20°C e 150°C, corrente RMS dentro da capacidade nominal do sensor). | Registros válidos liberados para o pipeline analítico; registros com falha física marcados com `STATUS_SENSOR_FAULT`, armazenados em log de auditoria técnica e excluídos dos totalizadores de consumo. | O validador intercepta valores fisicamente impossíveis, pacotes já recebidos com indicação de falha do firmware ou leituras ausentes/desconexões, gravando o registro bruto com a flag `STATUS_SENSOR_FAULT` em log de falhas de hardware; consultas e rotinas de cálculo de médias, consumo acumulado e indicadores ESG excluem os registros com essa flag, sem descartar a linha bruta necessária para auditoria; leituras atípicas porém fisicamente plausíveis (e.g., sobrecorrente de pico) não recebem a flag de falha de sensor e são encaminhadas para avaliação de anomalia operacional. | Alta (MVP) | `RN08` |
+| **RF07** | **Monitoramento em Tempo Real do Estado de Ativos Críticos** | O sistema deve monitorar e apresentar o estado operacional dos ativos prediais (com prioridade para equipamentos críticos Tier 1 como HVAC, chillers e bombas) e a conectividade dos dispositivos de campo, categorizando a condição do equipamento nos estados `Normal`, `Atenção`, `Crítico` ou `Desconectado`, com base em regras de transição explícitas. | Módulo de Monitoramento / Equipe Técnica e Gestores | Telemetrias validadas recebidas dos sensores, limiares operacionais cadastrados do ativo e timestamp da última mensagem de telemetria transmitida (*heartbeat*). | Indicador visual de estado do ativo atualizado na interface (`Normal`, `Atenção`, `Crítico` ou `Desconectado`) acompanhado da data/hora da última comunicação. | O sistema avalia as regras de transição de estado: transita para `Normal` quando todos os parâmetros monitorados estão dentro da faixa nominal; transita para `Atenção` quando qualquer parâmetro atinge o limiar de atenção do RF08; transita para `Crítico` quando parâmetros atingem o limiar crítico do RF08; transita para `Desconectado` quando o tempo decorrido desde a última transmissão ultrapassa o limiar de tolerância configurado (parâmetro preliminar de 3 ciclos nominais sem telemetria); a interface reflete a nova condição de estado assim que processada pelo backend. | Alta (MVP) | `RN03`, `RN07` |
 | **RF08** | **Detecção de Anomalias Operacionais e Geração de Alertas** | O sistema deve avaliar continuamente as telemetrias válidas recebidas frente aos parâmetros operacionais cadastrados para cada ativo, detectando violações de limiares de segurança, gerando eventos de alerta com nível de severidade e notificando os usuários conforme seus papéis (fila de trabalho móvel para técnicos e painel gerencial para gestores). | Motor de Regras e Alertas (Backend) / Técnicos e Gestores | Telemetrias operacionais aprovadas pelo validador e limiares de severidade cadastrados para o ativo. | Evento de alerta gerado com identificador único, ativo associado, grandeza violada, valor medido, nível de severidade e notificação visual direcionada na interface. | A identificação de parâmetro fora dos limites nominais gera um registro de alerta no banco de dados e adiciona a notificação visual na lista de ocorrências do usuário; os limiares de referência adotados no kickoff para HVAC (+10% para atenção, +15% ou temperatura > 85°C para crítico) constituem parâmetros preliminares de calibração que devem ser parametrizáveis por tipo de equipamento; alertas classificados como críticos são apresentados com destaque visual imediato para a equipe técnica de campo. | Alta (MVP) | `RN01`, `RN02`, `RN03` |
 | **RF09** | **Emissão de Ficha Técnica Padronizada e Histórico de Eventos** | O sistema deve permitir a consulta ao histórico de anomalias e eventos operacionais por meio de filtros e disponibilizar a geração de uma ficha técnica padronizada em formato para impressão/PDF ao selecionar um alerta, contendo dados do ativo, localização, leitura anômala causadora e formulário para registro manual de atendimento pela equipe de manutenção, sem criar workflow autônomo de ordens de serviço. | Módulo Operacional / Técnico de Manutenção ou Gestor | Parâmetros de busca (intervalo de datas, ativo, severidade) ou seleção de um alerta específico. | Tabela paginada com registros históricos de ocorrências ou documento formatado (layout para impressão/PDF) contendo os dados do ativo, localização predial (edifício, bloco, andar), valor medido no disparo, data/hora da ocorrência e campos para anotação da intervenção física. | O histórico retorna os eventos filtrados correspondentes aos critérios de busca; a geração da ficha padronizada renderiza todos os campos de identificação do evento e do equipamento sem acionar chamadas a sistemas externos de ordens de serviço ou criar concorrência com o sistema corporativo legado de chamados da JLL, atendendo integralmente à restrição de negócio da `RN02`. | Média (MVP) | `RN02` |
-| **RF10** | **Consolidação Diária de Consumos e Desempenho em D-1** | O sistema deve executar rotina automática de consolidação diária agregando os volumes de consumo de água (m³), o consumo de energia elétrica (kWh) e as horas de operação dos ativos por setor e propriedade, referenciada ao fuso horário oficial de Brasília (BRT, UTC-3), tratando dados que cheguem com atraso e prevenindo duplicidades em reprocessamentos. | Serviço Agendador de Consolidação (Backend) | Amostras válidas de telemetria coletadas na janela compreendida entre as 00:00:00 e as 23:59:59 (BRT) do dia anterior (D-1). | Registros consolidados diários persistidos na base analítica por ativo, setor e edifício para disponibilização gerencial. | A rotina consolida os dados válidos do dia D-1 utilizando o fuso horário oficial (BRT); registros de telemetria que cheguem com atraso (decorrentes de descarregamento de buffer offline) são integrados aos totais diários correspondentes sem duplicação de medições, por meio de chaves exclusivas de identificador da amostra/timestamp; o horário de execução às 00:00:00 BRT e a disponibilização dos relatórios às 06:00:00 BRT representam parâmetros preliminares de negócio da equipe, sujeitos a confirmação com as rotinas operacionais da JLL. | Alta (MVP) | `RN01` |
-| **RF11** | **Dashboards Gerenciais e Representação Gráfica Temporal** | O sistema deve fornecer painéis de controle visuais (dashboards) em ambiente web apresentando gráficos de séries temporais de parâmetros operacionais (temperatura, corrente, vibração) e consumo de utilidades (água em m³ e energia em kWh), permitindo a seleção de ativos, grandezas e intervalos de tempo, e exibindo os eventos de anomalia sobrepostos à curva de consumo na mesma linha temporal quando houver dados suficientes. | Módulo de Dashboards (Frontend Web) / Gestor de Facilities | Seleção de propriedade, ativo, grandezas físicas e intervalo de datas desejado. | Gráficos interativos de séries temporais (linhas e barras) com eixos dimensionados, unidades de engenharia identificadas e marcadores visuais de ocorrências de anomalia mecânica sobre a linha do tempo de consumo. | O painel renderiza os dados históricos solicitados exibindo com precisão valor numérico, data/hora e unidade de medida em cada ponto da série temporal; quando existirem eventos de anomalia registrados no período, o gráfico apresenta marcadores visuais sobrepostos à curva de consumo para permitir análise comparativa pela equipe técnica, sem inferir causalidade definitiva de forma automatizada no escopo do MVP. | Alta (MVP) | `RN01`, `RN03`, `RN06` |
-| **RF12** | **Indicadores ESG Normalizados e Benchmarking de Consumo** | O sistema deve calcular indicadores de intensidade de consumo energético e hídrico aplicando normalização por ocupante e por área construída, e disponibilizar funcionalidade de comparação básica de desempenho (*benchmarking*) entre propriedades do portfólio da JLL que compartilhem a mesma metodologia de apuração. | Módulo de Sustentabilidade / Consultor JLL e Gestor de Contratos | Consumo mensal consolidado de energia (kWh) e água (m³), total médio de colaboradores alocados e área construída útil ($m^2$) de cada edifício selecionado. | Indicadores de intensidade calculados (energético per capita em $\text{kWh/colaborador}$, energético por área em $\text{kWh/m}^2$, hídrico per capita em $\text{m}^3\text{/colaborador}$ e hídrico por área em $\text{m}^3\text{/m}^2$) e gráfico comparativo com classificação de eficiência entre propriedades com dados compatíveis. | O sistema calcula separadamente os indicadores per capita e por área conforme os critérios definidos na regra de negócio RN05; caso os dados de ocupação não estejam disponíveis para um edifício, o sistema omite o cálculo per capita e sinaliza explicitamente a ausência do dado, restringindo o benchmarking entre propriedades exclusivamente à métrica comum disponível (ou per capita, ou área), prevenindo rankings distorcidos ou incomparáveis. | Alta (MVP) | `RN05` |
+| **RF10** | **Consolidação Diária de Consumos e Desempenho em D-1** | O sistema deve executar rotina automática de consolidação diária agregando os volumes de consumo de água (m³), o consumo de energia elétrica (kWh) e as horas de operação dos ativos por setor e propriedade, referenciada ao fuso horário oficial de Brasília (BRT, UTC-3), tratando dados que cheguem com atraso e prevenindo duplicidades em reprocessamentos. | Serviço Agendador de Consolidação (Backend) | Amostras válidas de telemetria coletadas na janela compreendida entre as 00:00:00 e as 23:59:59 (BRT) do dia anterior (D-1). | Registros consolidados diários persistidos na base analítica por ativo, setor e edifício para disponibilização gerencial. | A rotina consolida os dados válidos do dia D-1 utilizando o fuso horário oficial (BRT); registros de telemetria que cheguem com atraso (decorrentes de descarregamento de buffer offline) são integrados aos totais diários correspondentes por recálculo completo do agregado do dia a partir dos dados brutos deduplicados, com sobrescrita do registro (upsert); o horário de execução às 00:00:00 BRT e a disponibilização dos relatórios às 06:00:00 BRT representam parâmetros preliminares de negócio da equipe, sujeitos a confirmação com as rotinas operacionais da JLL. | Alta (MVP) | `RN01` |
+| **RF11** | **Dashboards Gerenciais e Representação Gráfica dos Dados Coletados** | O sistema deve fornecer painéis de controle visuais (dashboards) em ambiente web apresentando a **representação gráfica dos dados coletados** (gráficos de séries temporais de parâmetros operacionais como temperatura, corrente e vibração, e consumo de utilidades como água em m³ e energia em kWh), permitindo a seleção de ativos, grandezas e intervalos de tempo, e exibindo os eventos de anomalia sobrepostos à curva de consumo na mesma linha temporal quando houver dados suficientes. | Módulo de Dashboards (Frontend Web) / Coordenador de Facilities | Seleção de propriedade, ativo, grandezas físicas e intervalo de datas desejado. | Gráficos interativos de séries temporais (linhas e barras) com eixos dimensionados, unidades de engenharia identificadas e marcadores visuais de ocorrências de anomalia mecânica sobre a linha do tempo de consumo. | O painel renderiza os dados históricos solicitados exibindo com precisão a representação gráfica dos dados coletados (valor numérico, data/hora e unidade de medida em cada ponto da série temporal); quando existirem eventos de anomalia registrados no período, o gráfico apresenta marcadores visuais sobrepostos à curva de consumo para permitir análise comparativa pela equipe técnica, sem inferir causalidade definitiva de forma automatizada no escopo do MVP. | Alta (MVP) | `RN01`, `RN03`, `RN06` |
+| **RF12** | **Indicadores ESG Normalizados e Benchmarking de Consumo** | O sistema deve calcular indicadores de intensidade de consumo energético e hídrico aplicando normalização por ocupante e por área construída, e disponibilizar funcionalidade de comparação básica de desempenho (*benchmarking*) entre propriedades do portfólio da JLL que compartilhem a mesma metodologia de apuração. | Módulo de Sustentabilidade / Consultor JLL e Coordenador de Facilities | Consumo mensal consolidado de energia (kWh) e água (m³), total médio de colaboradores alocados e área construída útil (m²) de cada edifício selecionado. | Indicadores de intensidade calculados (energético per capita em $\text{kWh/colaborador}$, energético por área em $\text{kWh/m}^2$, hídrico per capita em $\text{m}^3\text{/colaborador}$ e hídrico por área em $\text{m}^3\text{/m}^2$) e gráfico comparativo com classificação de eficiência entre propriedades com dados compatíveis. | O sistema calcula separadamente os indicadores per capita e por área conforme os critérios definidos na regra de negócio RN05; caso os dados de ocupação não estejam disponíveis para um edifício, o sistema omite o cálculo per capita e sinaliza explicitamente a ausência do dado, restringindo o benchmarking entre propriedades exclusivamente à métrica comum disponível (ou per capita, ou área), prevenindo rankings distorcidos ou incomparáveis. | Alta (MVP) | `RN05` |
 | **RF13** | **Exportação de Séries Históricas e Telemetria em Formato .CSV** | O sistema deve permitir a exportação dos dados de medições de telemetria, indicadores consolidados de utilidades e histórico de anomalias em arquivos tabulares padronizados com extensão `.csv`, contendo metadados de identificação, cabeçalhos explicativos e codificação de caracteres padronizada para auditorias externas e análises em ferramentas de BI. | Usuário (Gestor / Consultor) / Módulo de Exportação | Seleção de propriedade, intervalo de datas, tipo de conjunto de dados a exportar (telemetria de ativos, consumo de utilidades ou histórico de alertas) e comando de exportação. | Arquivo tabular com extensão `.csv` em codificação UTF-8 e delimitador padronizado disponibilizado para download. | O arquivo gerado contém cabeçalho estruturado com colunas para identificador do ativo/dispositivo, data/hora em formato ISO 8601, grandeza, unidade de medida, valor numérico e rótulo de validação (`STATUS_NORMAL` ou `STATUS_SENSOR_FAULT`), sendo legível e interpretável sem truncamento de caracteres em softwares de planilha convencionais; a funcionalidade é parte integrante do escopo mínimo sustentado pelo TAPI da JLL. | Alta (MVP) | N/A (Funcionalidade sustentada diretamente pela especificação do MVP no documento TAPI da JLL) |
 
 ### 3.3.2. Regras de Negócio (sprint 1, refinar até sprint 5)
 
-As regras de negócio a seguir estabelecem as diretrizes corporativas, políticas de governança, restrições operacionais e lógicas de cálculo da plataforma IoT desenvolvida para a **JLL (Jones Lang LaSalle)**. O levantamento foi estruturado a partir das sessões formais de alinhamento (*Kickoff*) e entrevistas com a liderança de engenharia e gestão de facilities da contratante, garantindo aderência estrita aos processos da empresa, aos contratos corporativos vigentes e às fronteiras de escopo do MVP.
-
----
-
-#### 3.3.2.1. Matriz de Regras de Negócio da JLL
+As regras de negócio a seguir estabelecem as diretrizes corporativas, políticas de governança, restrições operacionais e lógicas de cálculo da plataforma IoT desenvolvida para a **JLL (Jones Lang LaSalle)**. O levantamento foi estruturado a partir das sessões formais de alinhamento (*Kickoff*) e entrevistas com a liderança de engenharia e gestão de facilities da contratante, garantindo aderência estrita aos processos da empresa, aos contratos corporativos vigentes e às fronteiras de escopo do MVP. Todas as regras foram redigidas de forma objetiva, mensurável e testável, associando-se diretamente aos Requisitos Funcionais (RFs) correspondentes.
 
 | ID | Regra de Negócio (Enunciado Normativo) | RF(s) Relacionado(s) | Condição de Aplicação | Entradas & Saídas | Restrições & Exceções de Negócio | Critério de Validação | Status de Homologação |
 |:---:|---|:---:|---|---|---|---|:---:|
-| **RN01** | **Política de Consolidação Temporal e Segregação Operacional da Informação:** O sistema DEVE segregar a disponibilização dos dados conforme a função operacional: para o atendimento técnico em campo, as informações operacionais e alertas acionáveis devem ser fornecidos em tempo real; para a gestão estratégica de contratos e facilities, os dados de desempenho, consumo e indicadores ESG devem ser consolidados em **D-1** (fechamento diário), assegurando bases históricas auditáveis e sem flutuações intradiárias transitórias. | `RF01`<br>`RF08`<br>`RF10`<br>`RF11` | Autenticação do usuário e rotinas de exibição/processamento de dados na plataforma. | **E:** Perfil do usuário (`Técnico de Campo` ou `Gestor de Facilities`), telemetrias em tempo real e base histórica agregada.<br>**S:** Fila de alertas em tempo real (visão de campo) ou relatórios/dashboards consolidados em D-1 (visão gestora). | Vedada a alteração retroativa de consolidações já fechadas sem registro de reprocessamento em log de auditoria. Diretriz de usabilidade: interfaces de campo devem priorizar visualização leve e acionável. | Verificação de permissões e conferência de que relatórios gerenciais utilizam exclusivamente a base fechada D-1. | **Homologada** |
+| **RN01** | **Política de Consolidação Temporal e Segregação Operacional da Informação:** O sistema DEVE segregar a disponibilização dos dados conforme a função operacional: para o atendimento técnico em campo, as informações operacionais e alertas acionáveis devem ser fornecidos em tempo real; para a gestão estratégica de contratos e facilities, os dados de desempenho, consumo e indicadores ESG devem ser consolidados em **D-1** (fechamento diário), assegurando bases históricas auditáveis e sem flutuações intradiárias transitórias. | `RF01`<br>`RF08`<br>`RF10`<br>`RF11` | Autenticação do usuário e rotinas de exibição/processamento de dados na plataforma. | **E:** Perfil do usuário (`Técnico de Manutenção` ou `Coordenador de Facilities`), telemetrias em tempo real e base histórica agregada.<br>**S:** Fila de alertas em tempo real (visão de campo) ou relatórios/dashboards consolidados em D-1 (visão gestora). | Vedada a alteração retroativa de consolidações já fechadas sem registro de reprocessamento em log de auditoria. Diretriz de usabilidade: interfaces de campo devem priorizar visualização leve e acionável. | Verificação de permissões e conferência de que relatórios gerenciais utilizam exclusivamente a base fechada D-1. | **Homologada** |
 | **RN02** | **Desacoplamento e Não Intervenção no Workflow Corporativo de Ordens de Serviço (OS):** Ao identificar anomalias ou violações de parâmetros operacionais, a plataforma DEVE gerar eventos de alerta e disponibilizar a emissão de ficha técnica padronizada para atendimento, sendo VEDADA a criação autônoma de workflow completo de OS no escopo da plataforma, de modo a prevenir conflito, redundância ou descontinuidade no sistema corporativo legado de chamados da JLL. | `RF08`<br>`RF09` | Detecção de anomalia ou ultrapassagem de limiares operacionais cadastrados. | **E:** Registro de anomalia (`asset_id`, grandeza violada, severidade, timestamp de disparo).<br>**S:** Notificação de alerta na plataforma e ficha técnica padronizada para impressão/PDF. | A integração automatizada via API com o ERP/sistema de chamados da JLL é tratada como evolução futura, fora do escopo do MVP. | Confirmação de que o ciclo do alerta gera notificação e ficha descritiva sem acionar criação de chamado em software externo. | **Homologada** |
 | **RN03** | **Priorização Crítica de Sistemas HVAC / Climatização:** Equipamentos de ar-condicionado central, chillers e bombas de água gelada DEVEM ser classificados com nível de criticidade máxima (*Tier 1*). O monitoramento contínuo desses ativos tem prioridade operacional absoluta de processamento e resposta, tolerando desvios térmicos e mecânicos apenas dentro de faixas estritas de segurança para assegurar a continuidade de ambientes corporativos críticos. | `RF02`<br>`RF04`<br>`RF07`<br>`RF08`<br>`RF11` | Cadastro de equipamentos, processamento contínuo de regras de alerta e categorização de risco. | **E:** Tipo de ativo (`HVAC_CHILLER`, `BOMBA`), telemetrias operacionais (temperatura de carcaça, corrente RMS, vibração mecânica).<br>**S:** Classificação 'Tier 1' no catálogo de ativos, estado operacional atualizado e alertas prioritários. | Restrições de instalação física: o sensoriamento deve ser estritamente não invasivo (sensores de contato e split-core), sem desmontagem ou perfuração que viole garantias do maquinário. | Simulação de anomalia térmica em chiller gerando notificação crítica prioritária em tempo hábil para a equipe técnica. | **Homologada** |
 | **RN04** | **Alinhamento à Periodicidade Contratual de Manutenção Preventiva:** O acompanhamento preditivo e o histórico de intervenções operacionais DEVEM sincronizar-se com os ciclos de manutenção preventiva padronizados adotados pela JLL: **trimestral (3 meses), semestral (6 meses) e anual (12 meses)**, emitindo avisos de antecedência para viabilizar o planejamento prévio de suprimentos e equipes. | *N/A (Backlog Futuro / Pós-MVP)* | Módulo de gestão de ativos, horímetros e acompanhamento de planos de manutenção. | **E:** Data da última preventiva realizada, horímetro acumulado do ativo e ciclo contratual cadastrado.<br>**S:** Contagem regressiva para a próxima intervenção e avisos preventivos programados. | **Restrição de escopo do MVP:** O cálculo automatizado de contagem regressiva por datas ou horímetros não foi contemplado no escopo funcional do MVP (Sprint 1), sendo mantida como regra de referência de governança para o backlog de sprints futuras. | Aferição documental de conformidade dos ciclos em caso de desenvolvimento de módulo preventivo futuro; no MVP, atua como especificação de governança contratual. | 📋 **Planejada (Backlog Futuro)** |
 | **RN05** | **Normalização de Consumo por Ocupação e Área Útil (Benchmarking ESG):** As comparações de consumo de utilidades (energia em kWh e água em m³) entre diferentes edifícios corporativos DEVEM ser normalizadas pelo volume de colaboradores alocados (Índice Per Capita), neutralizando distorções provocadas pelo trabalho híbrido. Na indisponibilidade comprovada de contagem de ocupantes, admite-se provisoriamente a normalização por área útil ($m^2$), com sinalização mandatória de ressalva. | `RF12` | Geração de relatórios de sustentabilidade, auditorias ambientais (e.g. LEED) e rankings ESG. | **E:** Consumo total mensal medido (energia em kWh e água em m³), média de colaboradores alocados e área útil ($m^2$).<br>**S:** Indicadores per capita (kWh/colaborador e m³/colaborador), indicadores por área (kWh/m² e m³/m²) e benchmarking homogêneo. | Vedada a comparação direta de ranking entre edifícios avaliados sob bases métricas heterogêneas (per capita versus área útil). | Conferência dos cálculos dos indicadores e bloqueio de comparabilidade quando as bases métricas forem incompatíveis. | **Homologada** |
 | **RN06** | **Correlação Temporal entre Degradação Eletromecânica e Desperdício de Utilidades:** O sistema DEVE evidenciar a relação temporal e quantitativa entre a ocorrência de anomalias em equipamentos e os desvios de consumo energético e hídrico. No escopo do MVP, a análise fundamenta-se na sobreposição temporal entre os eventos de falha e a curva física de consumo ($\Delta\text{kWh}$ e $\Delta\text{m}^3$), sem arbitrar valores monetários fictícios na ausência de tarifas contratuais homologadas. | `RF11` | Módulo analítico de correlação e relatórios consolidados de facilities. | **E:** Histórico de eventos de anomalia mecânica/térmica e séries temporais de consumo de utilidades.<br>**S:** Painel de correlação temporal demonstrando o desvio físico de consumo antes, durante e após a anomalia. | A estimativa financeira em Reais exige tarifas contratuais homologadas pela JLL; sem essas tarifas, o sistema expressa apenas o impacto físico ($\Delta\text{kWh}$, $\Delta\text{m}^3$). | Verificação no front-end da sobreposição correta dos marcadores de anomalia sobre a série temporal de consumo. | **Homologada** |
 | **RN07** | **Continuidade Operacional e Preservação Cronológica sob Falhas de Conectividade:** A plataforma DEVE garantir resiliência e integridade na coleta de dados em ambientes prediais remotos ou de baixa cobertura de rede, exigindo que os dispositivos retenham as amostras localmente durante quedas de sinal e as retransmitam em estrita ordem cronológica após a recuperação da rede, sem perdas ou lacunas na série histórica. | `RF02`<br>`RF03`<br>`RF05`<br>`RF07` | Aquisição, enfileiramento e transmissão de telemetrias em ambientes prediais (subsolos, casas de máquinas). | **E:** Amostras de telemetria coletadas na ponta e sinal de status do enlace de rede.<br>**S:** Transmissão em tempo real sob rede disponível; retenção local autônoma sob falha e descarregamento sequencial ordenado na reconexão. | As especificações dos mecanismos eletrônicos de armazenamento local e protocolos de comunicação são detalhadas nos requisitos técnicos. | Simulação de interrupção de enlace em bancada por período controlado, comprovando retransmissão integral sem lacunas temporais. | **Homologada** |
-| **RN08** | **Isolamento de Telemetrias Espúrias e Integridade da Base Analítica:** Leituras que apresentem valores fora dos limites físicos plausíveis ou corrompidas DEVEM receber imediatamente o rótulo `STATUS_SENSOR_FAULT`, ser registradas em log técnico de instrumentação e ser **excluídas compulsoriamente dos cálculos de médias prediais, totalizadores de consumo e benchmarking ESG**, preservando a integridade das auditorias. | `RF05`<br>`RF06` | Ingestão e validação sintático-semântica de telemetria no pipeline de backend. | **E:** Registros de telemetria recebidos e tabela de limites físicos absolutos de sensoriamento.<br>**S:** Registros válidos homologados; registros inválidos rotulados com `STATUS_SENSOR_FAULT` e descartados dos cálculos de utilidades. | O método definitivo de imputação ou interpolação estatística de dados ausentes permanece formalmente como pendência técnica pós-MVP. | Testes comprovando que registros marcados com `STATUS_SENSOR_FAULT` não afetam os totalizadores diários nem as médias de consumo. | ⚠️ **Pendente de Validação** |
-
----
-
-#### 3.3.2.2. Parâmetros Operacionais, Fórmulas e Critérios de Decisão
-
-Para viabilizar a implementação técnica dos requisitos funcionais e permitir a verificação objetiva dos critérios de aceitação, estabelecem-se os seguintes parâmetros e formulações matemáticas de referência:
-
-##### 1. Política de Fechamento Diário D-1 e Fuso Horário de Referência (RN01, RF10)
-* **Fuso Horário Oficial:** Horário Oficial de Brasília (**BRT, UTC-3**), adotado como padrão mandatório para todas as rotinas de consolidação, particionamento de tabelas e exibição de relatórios.
-* **Janela de Competência Diária:** Intervalo fechado das **00:00:00 às 23:59:59 (BRT)** do dia anterior (D-1).
-* **Cronograma de Execução e Disponibilização:** A rotina de agregação é disparada diariamente à **00:00:00 BRT**, consolidando o dia D-1 e disponibilizando os relatórios gerenciais aos usuários às **06:00:00 BRT**.
-* **Tratamento de Leituras Atrasadas (*Late-Arriving Data*):** Amostras de telemetria geradas no dia D-1 que forem descarregadas após as 00:00:00 BRT (decorrentes de contingência de rede da RN07) são associadas à data de sua geração original (`timestamp_coleta`). A rotina executa atualização aditiva idempotente na base agregada correspondente, assegurando consistência contábil sem duplicar consumos.
-
-##### 2. Critérios de Detecção de Anomalias e Baseline Térmico em HVAC (RN03, RF08)
-* **Origem da Referência (Baseline Nominal):** A temperatura de referência ($T_{\text{ref}}$) de carcaça e trocadores é definida a partir da média móvel histórica do equipamento sob regime estável de carga nos últimos 7 a 14 dias operacionais, excluindo paradas de final de semana ou intervenções programadas.
-* **Janela de Observação:** Janela temporal contínua de **15 minutos** para filtragem de oscilações transitórias de partida (*inrush*).
-* **Limiares de Decisão Operacional:**
-  * **Nível de Atenção (*Warning*):** Temperatura medida contínua $T \ge T_{\text{ref}} \times 1{,}10$ (+10% sobre a referência) durante a janela de observação.
-  * **Nível Crítico (*Critical*):** Temperatura medida contínua $T \ge T_{\text{ref}} \times 1{,}15$ (+15% sobre a referência) OU temperatura absoluta de carcaça $T \ge 85^\circ\text{C}$ sustentada por período $\ge 60\text{ segundos}$.
-* *Status de Homologação:* Parâmetros preliminares adotados pelo projeto, sujeitos a refinamento contínuo junto à equipe de engenharia térmica da JLL.
-
-##### 3. Fórmulas de Normalização e Benchmarking ESG (RN05, RF12)
-As fórmulas a seguir devem ser aplicadas na geração dos indicadores mensais consolidados de utilidades:
-
-* **Índice Energético Per Capita:**
-  $$\text{Índice Energético Per Capita (kWh/colaborador)} = \frac{E_{\text{total, mês}}\;(\text{kWh})}{\bar{N}_{\text{colaboradores}}}$$
-
-* **Índice Hídrico Per Capita:**
-  $$\text{Índice Hídrico Per Capita (m}^3\text{/colaborador)} = \frac{V_{\text{total, mês}}\;(\text{m}^3)}{\bar{N}_{\text{colaboradores}}}$$
-
-* **Cálculo da Média de Colaboradores Alocados ($\bar{N}_{\text{colaboradores}}$):**
-  A média de ocupação mensal é obtida pela média aritmética dos colaboradores ativos alocados no edifício em cada dia útil do mês apurado:
-  $$\bar{N}_{\text{colaboradores}} = \frac{1}{D_{\text{úteis}}} \sum_{d=1}^{D_{\text{úteis}}} N_{\text{colaboradores}}(d)$$
-  Onde $N_{\text{colaboradores}}(d)$ representa a contagem de colaboradores ativos no condomínio no dia útil $d$, fornecida pela base cadastral corporativa de facilities ou sistema de controle de acesso.
-
-* **Índices Alternativos por Área Útil Construída (Casos Provisórios):**
-  Nos edifícios onde não houver registro cadastral confiável de colaboradores, adotam-se provisoriamente os indicadores de intensidade por área construída útil ($A_{\text{útil}}$ em $\text{m}^2$):
-  $$\text{Intensidade Energética por Área (kWh/m}^2) = \frac{E_{\text{total, mês}}\;(\text{kWh})}{A_{\text{útil}}\;(\text{m}^2)}$$
-  $$\text{Intensidade Hídrica por Área (m}^3\text{/m}^2) = \frac{V_{\text{total, mês}}\;(\text{m}^3)}{A_{\text{útil}}\;(\text{m}^2)}$$
-
-##### 4. Política de Antecedência para Manutenção Preventiva (RN04)
-* **Diretriz de Escopo do MVP:** O cálculo automatizado de contagem regressiva por datas ou horímetros não possui Requisito Funcional associado no MVP (Sprint 1). Os limiares a seguir constituem a política corporativa padronizada da JLL para nortear a futura especificação funcional do módulo de manutenção preventiva nas sprints subsequentes:
-  * **1º Alerta de Planejamento (Aviso Preventivo):** Previsto para emissão com **30 dias de antecedência** da data de vencimento do ciclo (trimestral, semestral ou anual) ou quando o horímetro atingir **85%** do intervalo máximo recomendado pelo fabricante.
-  * **2º Alerta de Execução (Aviso de Urgência):** Previsto para emissão com **7 dias de antecedência** da data limite ou ao atingir **95%** do horímetro limite.
-* *Status de Homologação:* Regra corporativa de referência para o backlog futuro, pendente de criação de RF dedicado e homologação contratual por condomínio.
-
-##### 5. Metodologia de Estimativa de Impacto de Utilidades e Desperdício (RN06)
-* **Formulação Teórica do Impacto Financeiro:**
-  $$\text{Desperdício Financeiro Estimado (R\$)} = \Delta E_{\text{anomalia}}\;(\text{kWh}) \times \text{Tarifa}_{\text{energia}}\;(\text{R\$/kWh}) + \Delta V_{\text{anomalia}}\;(\text{m}^3) \times \text{Tarifa}_{\text{água}}\;(\text{R\$/m}^3)$$
-  Onde $\Delta E_{\text{anomalia}}$ e $\Delta V_{\text{anomalia}}$ representam o desvio acumulado de consumo em relação à linha de base nominal durante o intervalo em que o ativo operou sob anomalia.
-* **Diretriz Mandatória de Governança para o MVP:** No escopo do MVP, na ausência de tabela tarifária homologada pela concessionária local ou parametrização contratual de condomínio, a plataforma **não emitirá valores monetários estimados em Reais**, apresentando de forma estrita e auditável o **impacto físico quantificado** ($\Delta\text{kWh}$ e $\Delta\text{m}^3$) sobreposto aos marcadores temporais de falha mecânica.
-
----
-
-#### 3.3.2.3. Ciclo de Vida, Priorização e Tratamento de Alertas
-
-Para garantir que a emissão de notificações (RN02) e o monitoramento crítico (RN03) resultem em ações efetivas em campo sem sobrecarregar as equipes operacionais (*alert fatigue*), a plataforma adota o seguinte modelo de ciclo de vida de alertas:
-
-1. **Matriz de Prioridade e Severidade:**
-   * **Baixa (Informativa):** Restabelecimento de conectividade de rede e avisos informativos.
-   * **Média (Atenção / Warning):** Desvios moderados de parâmetros operacionais em ativos Tier 1 (+10% sobre baseline da RN03).
-   * **Alta (Crítica / Critical):** Desvios térmicos severos (+15% ou $T \ge 85^\circ\text{C}$ da RN03), vibração excessiva em chillers, sobrecorrente em bombas ou desconexão prolongada de dispositivo de campo.
-
-2. **Deduplicação e Supressão de Alertas Repetidos (Histerese Temporal):**
-   * Uma vez gerado um evento de alerta para um determinado par (`asset_id`, `tipo_medicao`), novos disparos para a mesma condição de violação permanecem **suprimidos durante uma janela de histerese de 60 minutos**, caso o ativo permaneça na faixa anômala.
-   * O sistema incrementa o contador de persistência e atualiza a data/hora da última leitura dentro do mesmo registro de alerta aberto, evitando a saturação da fila de trabalho dos técnicos.
-
-3. **Estados do Alerta e Confirmação de Recebimento (*Acknowledgment*):**
-   * **Estado `NOVO`:** Alerta gerado automaticamente pelo motor de regras; indicador visual destacado na interface e envio aos destinatários conforme perfil.
-   * **Estado `RECONHECIDO`:** Técnico ou gestor confirmou visualização na plataforma (`acknowledged_at`), registrando o usuário responsável e sinalizando que o ativo está sob avaliação técnica.
-   * **Estado `RESOLVIDO`:** Parâmetros de telemetria retornaram e sustentaram-se dentro da faixa nominal de operação por no mínimo 3 ciclos consecutivos de amostragem.
-
-4. **Escalonamento no Âmbito do MVP:**
-   * Caso um alerta de severidade **Crítica** permaneça no estado `NOVO` (sem reconhecimento) por tempo superior a **30 minutos**, o sistema emite uma renotificação visual com marcador de urgência no painel do Gestor de Facilities de plantão. Canais telefônicos externos e integrações de mensageria de terceiros ficam postergados para fases posteriores do projeto.
-
----
-
-#### 3.3.2.4. Integridade Temporal, Idempotência e Rastreabilidade das Medições
-
-Para assegurar a auditabilidade e a consistência das leituras de campo em cenários de contingência de rede (RN07) e validação de sensores (RN08), o sistema estabelece:
-
-1. **Estrutura Padronizada de Registro de Telemetria:**
-   Toda amostra de telemetria deve conter obrigatoriamente:
-   * `device_id`: Identificador unívoco do hardware transmissor em campo.
-   * `sensor_id`: Identificador unívoco do transdutor/canal acoplado.
-   * `asset_id`: Código do equipamento físico monitorado (resolvido na camada de cadastro).
-   * `timestamp_coleta`: Carimbo de data/hora de aquisição física na ponta (formato UTC, padrão ISO 8601).
-   * `timestamp_recebimento`: Carimbo de data/hora de ingestão na nuvem/backend (formato UTC/BRT).
-   * `grandeza`: Tipo da grandeza monitorada (temperatura, corrente, vibração, vazão, energia).
-   * `valor`: Magnitude numérica mensurada.
-   * `unidade`: Símbolo padronizado de engenharia (°C, A, mm/s, m³/h, kWh, m³).
-   * `status_validacao`: Rótulo de consistência (`STATUS_NORMAL`, `STATUS_SENSOR_FAULT`, `STATUS_ALERT`).
-
-2. **Garantia de Idempotência e Tratamento de Desordem:**
-   * A persistência de dados utiliza a chave composta unívoca `(sensor_id, timestamp_coleta)`. Pacotes retransmitidos a partir do buffer local que já tenham sido gravados na base de dados são descartados sem causar duplicidade de amostragem.
-   * Amostras recebidas fora de ordem cronológica (comuns após a reinicialização de conexões Wi-Fi) são ordenadas pelo campo `timestamp_coleta` antes do processamento das rotinas analíticas e de consolidação.
-
----
-
-#### 3.3.2.5. Tratamento de Dados Ausentes, Completude e Comparabilidade de Indicadores
-
-A governança analítica da solução diferencia categoricamente falhas de medição física de ausência cadastral de dados operacionais:
-
-1. **Diferenciação Conceitual:**
-   * **Falha de Medição / Telemetria Espúria:** Decorre de defeito de instrumentação, ruído elétrico ou circuito aberto. Tratada com a atribuição de `STATUS_SENSOR_FAULT`, arquivamento em trilha de auditoria e exclusão mandatória de rotinas de consumo (RN08).
-   * **Indisponibilidade de Dados de Ocupação:** Decorre da falta momentânea de cadastro de ocupantes em determinado condomínio corporativo (RN05).
-
-2. **Critérios Mínimos de Completude para Fechamento Diário (D-1):**
-   * Uma série diária de telemetria de utilidades é considerada **consolidada** somente se a taxa de amostras válidas recebidas atingir no mínimo **90% das leituras nominais esperadas** para as 24 horas do dia apurado.
-   * Séries com completude entre **50% e 89%** recebem o rótulo de alerta contábil `DADOS_PARCIAIS`, com aviso visível aos gestores de que o volume pode estar subestimado.
-   * Séries com completude inferior a **50%** são rotuladas como `DADOS_INSUFICIENTES` e excluídas da composição de médias prediais mensais.
-
-3. **Regras de Comparabilidade de Benchmarking:**
-   * O módulo de benchmarking ESG bloqueia comparações diretas de eficiência entre edifícios calculados sob critérios distintos. Edifícios operando com a métrica provisória de área útil recebem o selo `PROVISORIO_AREA_UTIL` e são restritos a comparações exclusivamente entre si, prevenindo conclusões errôneas ou rankings distorcidos.
-
----
-
-#### 3.3.2.6. Delimitação Explícita de Escopo do MVP
-
-Para assegurar alinhamento transparente de expectativas entre a equipe de desenvolvimento e os stakeholders da JLL, a matriz a seguir delimita as capacidades entregues no MVP, os itens simulados e as evoluções pertencentes ao backlog futuro:
-
-| Dimensão de Solução | Implementado e Validado no MVP (Sprints 1 a 5) | Simulado no MVP (Bancada / Mock) | Backlog Futuro (Pós-MVP) |
-|---|---|---|---|
-| **Monitoramento e Sensoriamento** | Coleta não invasiva de variáveis elétricas, térmicas e de utilidades em bancada com sensores reais integrados. | Cenários complexos de superaquecimento e vazamento físico acelerado injetados via simulador Wokwi / injeção de carga. | Sensoriamento em escala industrial em dezenas de condomínios simultâneos em campo. |
-| **Comunicação e Contingência** | Protocolo MQTT com retain/QoS 1, reconexão Wi-Fi autônoma e buffer não volátil local para retenção de amostras. | Perda prolongada de sinal e shafts prediais blindados simulados via atenuação e corte controlado de bancada. | Rede mesh predial e redundância de enlace via rede celular (LTE-M/NB-IoT). |
-| **Validação e Isolamento** | Validação sintática/semântica na ingestão e isolamento de dados com a flag `STATUS_SENSOR_FAULT`. | Geração controlada de pacotes corrompidos e valores espúrios para testes de estresse do pipeline. | Algoritmos de Machine Learning para imputação e reconstrução automática de dados ausentes. |
-| **Workflow de Alertas e Manutenção** | Motor de regras de alerta para desvios de telemetria em tempo real (RF08), segregação de perfis (RF01) e geração de ficha técnica manual para impressão/PDF (RF09). | Notificação operacional via interface web responsiva e mock de envio de e-mail corporativo. | Módulo automatizado de acompanhamento de ciclos de manutenção preventiva e contagem regressiva por horímetro (RN04); integração bidirecional via API ao ERP legado da JLL (RN02). |
-| **Inteligência e Benchmarking** | Consolidação diária D-1 em BRT, dashboards temporais, normalização per capita / área e exportação CSV padronizada. | Dados cadastrais de ocupantes e medições históricas de múltiplos edifícios carregados via arquivos padronizados. | Parametrização tarifária multi-concessionária dinâmica em tempo real para cálculo monetário automatizado em Reais. |
-
----
-
-#### 3.3.2.7. Tabela de Gestão de Pendências Técnicas de Negócio
-
-Os itens a seguir refletem pontos operacionais identificados junto à JLL que dependem de calibrações de campo ou definições contratuais complementares, mantidos formalmente como pendências registradas:
-
-| Item Pendente | Regra de Negócio | Ponto de Incerteza / Lacuna | Ação Mitigadora da Equipe Técnica (Grupo 01) | Responsável pela Homologação na JLL |
-|:---|:---:|---|---|:---:|
-| **Requisito Funcional para Manutenção Preventiva** | `RN04` | A regra de negócio corporativa exige acompanhamento de ciclos de 3/6/12 meses e horímetro, porém não há Requisito Funcional (RF) mapeado no escopo do MVP (Sprint 1) para essa automação. | Documentar a RN04 como regra corporativa de referência e registrar formalmente a criação do RF correspondente no backlog de desenvolvimento das sprints futuras (pós-MVP). | Product Owner / Engenharia JLL |
-| **Método de Imputação de Dados Ausentes** | `RN08` | Definição do método corporativo oficial para preenchimento de lacunas de telemetria em relatórios definitivos. | Isolamento de leituras espúrias com a flag `STATUS_SENSOR_FAULT`, sem realizar interpolação arbitrária no MVP. | Engenharia de Operações da JLL |
-| **Calibração Fina dos Limiares Térmicos de HVAC** | `RN03` | Validação empírica dos limiares de +10% (atenção) e +15%/85°C (crítico) para diferentes fabricantes de chillers. | Implementação de tabela de parâmetros configurável no banco de dados, permitindo ajustes sem alteração de código. | Engenharia de Manutenção / Operação JLL |
-| **Tabelas Tarifárias Homologadas para Conversão Financeira** | `RN06` | Disponibilização de tarifas homologadas de energia (R$/kWh) e água (R$/m³) por concessionária e estrutura tarifária. | Exibição exclusiva do desvio físico ($\Delta\text{kWh}$, $\Delta\text{m}^3$) sobreposto aos eventos na linha do tempo durante o MVP. | Consultoria de Sustentabilidade e ESG da JLL |
+| **RN08** | **Isolamento de Telemetrias Espúrias e Integridade da Base Analítica:** Leituras que apresentem valores fora dos limites físicos plausíveis ou corrompidas DEVEM receber imediatamente o rótulo `STATUS_SENSOR_FAULT`, ser registradas em log técnico de instrumentação e ser **excluídas compulsoriamente dos cálculos de médias prediais, totalizadores de consumo e benchmarking ESG**, preservando a integridade das auditorias. | `RF05`<br>`RF06` | Ingestão e validação sintático-semântica de telemetria no pipeline de backend. | **E:** Registros de telemetria recebidos e tabela de limites físicos absolutos de sensoriamento.<br>**S:** Registros válidos homologados; registros inválidos rotulados com `STATUS_SENSOR_FAULT` e descartados dos cálculos de utilidades. | O método definitivo de imputação ou interpolação estatística de dados ausentes permanece formalmente como pendência técnica pós-MVP. | Testes comprovando que registros marcados com `STATUS_SENSOR_FAULT` não afetam os totalizadores diários nem as médias de consumo. | **Homologada** |
 
 ### 3.3.3. Requisitos Não Funcionais — 8 Eixos ISO/IEC 25010 (sprints 2 a 5)
 
@@ -533,12 +860,25 @@ Os itens a seguir refletem pontos operacionais identificados junto à JLL que de
 
 ### 3.3.4. Matriz de Rastreabilidade (RTM) (sprints 1 a 5)
 
-_A RTM consolida a rastreabilidade completa do sistema. Um elo quebrado invalida toda a cadeia — mantenha-a atualizada a cada sprint. Referencie os casos de testes a partir das tabelas definidas na seção 3.4.x_
+A Matriz de Rastreabilidade de Requisitos (RTM) consolida a rastreabilidade bidirecional da solução IoT desenvolvida para a **JLL**, vinculando as Personas atendidas, os Requisitos Funcionais (RFs), as Regras de Negócio corporativas (RNs), os critérios objetivos de aceitação, os Casos de Teste (CTs) e as evidências planejadas para validação do sistema ao longo das sprints.
 
-| Persona | RF    | RN   | Caso de Teste | Evidência        |
-|---------|-------|------|---------------|------------------|
-| ...     | RF001 | RN01 | CT02  | print, log, relatório de cobertura |
+| Persona / Ator | RF | RN(s) Relacionada(s) | Critério de Aceite / Comportamento Esperado | Caso de Teste | Evidência Planejada |
+|---|:---:|:---:|---|:---:|---|
+| **Técnico de Manutenção**, **Coordenador de Facilities** | RF01 | RN01 | Bloqueio de login com credenciais incorretas; Técnico de Manutenção acessa exclusivamente a rota móvel operacional com fila de alertas; Gestor acessa rota desktop com dashboards analíticos; tentativa de acesso não autorizada retorna código HTTP 403 e registra log de auditoria. | **CT01** | Log de autenticação no backend e captura de tela de bloqueio HTTP 403 em rota restrita. |
+| **Coordenador de Facilities** | RF02 | RN03, RN07 | Recusa de cadastro com retorno de erro HTTP 409 caso device_id ou MAC já existam; para cada pacote recebido com o par (device_id, sensor_id), o backend resolve o ativo monitorado (asset_id), classificação de criticidade (ex.: HVAC Tier 1) e localização predial (bloco, andar). | **CT02** | Script de migração do banco com constraints de unicidade e teste unitário de resolução relacional. |
+| **Dispositivo IoT** (Firmware ESP32) | RF03 | RN07 | Em caso de perda de sinal Wi-Fi, armazena amostras localmente com timestamp original de coleta (timestamp_coleta), retendo até 1.000 amostras sem perda; ao restabelecer conexão, retransmite os dados retidos em estrita ordem cronológica via MQTT com QoS 1 sem duplicidade. | **CT03** | Log serial do ESP32 registrando amostras retidas durante corte controlado de rede e conferência de ingestão no backend. |
+| **Dispositivo IoT** (Transdutores) | RF04 | RN03 | Coleta a cada 30 segundos de grandezas elétricas (corrente RMS via transdutor split-core), térmicas (temperatura de carcaça em chillers e bombas) e vibração mecânica, de forma estritamente não invasiva e sem violação de garantias do maquinário. | **CT04** | Tabela de leituras brutas adquiridas por sensores de bancada e inspeção visual de instalação física não invasiva. |
+| **Dispositivo IoT**, **Backend** | RF05 | RN07, RN08 | Publicação de payload JSON padronizado com metadados obrigatórios (device_id, sensor_id, asset_id, timestamp_coleta, grandeza, valor numérico e unidade de engenharia); descarte idempotente de mensagens duplicadas via chave primária composta (sensor_id, timestamp_coleta). | **CT05** | Payload JSON capturado no broker MQTT e log de inserção idempotente na base de dados. |
+| **Coordenador de Facilities** | RF06 | RN08 | Leituras com valores fora dos limites físicos nominais recebem a flag STATUS_SENSOR_FAULT, são registradas em log técnico de inconsistência e expurgadas compulsoriamente de cálculos de consumo e médias de utilidades. | **CT06** | Log de telemetrias com STATUS_SENSOR_FAULT e teste automatizado comprovando não interferência nos totalizadores de consumo. |
+| **Técnico de Manutenção** | RF07 | RN03, RN07 | Apresentação em tempo real do estado operacional de ativos críticos Tier 1, categorizados em Normal, Atenção, Crítico ou Desconectado (transição para Desconectado sob ausência de telemetria por 90 segundos / 3 ciclos de amostragem). | **CT07** | Gravação de tela de transição de estados na interface web e teste de timeout/heartbeat de desconexão. |
+| **Técnico de Manutenção** | RF08 | RN01, RN02, RN03 | Disparo de alerta de Atenção para desvio térmico contínuo $\ge +10\%$ e Crítico para $\ge +15\%$ ou temperatura de carcaça $\ge 85^\circ\text{C}$; supressão automática de disparos repetidos para a mesma anomalia em janela de histerese de 60 minutos. | **CT08** | Registro de alerta persistido no banco com severidade correta e log de supressão por histerese temporal. |
+| **Técnico de Manutenção** | RF09 | RN02 | Seleção de alerta gerando ficha técnica padronizada em formato para impressão/PDF contendo identificador do ativo, localização, data/hora, grandeza anômala e valor medido, sem dependência ou abertura autônoma de chamado em software externo. | **CT09** | Arquivo PDF gerado com dados do evento e confirmação de não acionamento de API de OS externa. |
+| **Coordenador de Facilities** | RF10 | RN01 | Execução de rotina diária às 00:00 BRT agregando consumos e KPIs do dia anterior (00:00 às 23:59 BRT), disponibilizando relatórios às 06:00 BRT; atualização aditiva idempotente para amostras atrasadas vindas de contingência de rede. | **CT10** | Registros na tabela agregada diária e log de execução do job às 00:00 BRT comprovando atualização sem duplicidade. |
+| **Coordenador de Facilities**, **Consultor de Sustentabilidade** | RF11 | RN01, RN03, RN06 | Renderização gráfica de séries temporais de consumo (m³ e kWh) com marcadores de sobreposição no momento da falha mecânica, exibindo anotação visual do desvio físico ($\Delta\text{kWh}$ e $\Delta\text{m}^3$), sem arbitrar valores monetários fictícios em Reais. | **CT11** | Captura de tela do gráfico interativo com marcador temporal e cálculo do desvio físico associado. |
+| **Consultor de Sustentabilidade** | RF12 | RN05 | Cálculo dos índices de consumo per capita (kWh/colaborador e m³/colaborador) e por área útil (kWh/m² e m³/m²); bloqueio algorítmico de comparações de ranking entre propriedades avaliadas sob bases métricas divergentes. | **CT12** | Relatório de sustentabilidade gerado com memorial de cálculo e mensagem de bloqueio de comparação mista em tela. |
+| **Coordenador de Facilities**, **Consultor de Sustentabilidade** | RF13 | *N/A (TAPI JLL)* | Exportação de arquivo tabular .csv em codificação UTF-8 e delimitador padronizado, contendo colunas com device_id, timestamp_coleta (ISO 8601), grandeza, valor, unidade e rótulo de validação (STATUS_NORMAL ou STATUS_SENSOR_FAULT), legível sem perda de caracteres. | **CT13** | Arquivo CSV exportado e teste automatizado de validação de esquema de colunas e encoding UTF-8. |
 
+> **Nota de Rastreabilidade sobre a RN04 (Governança e Backlog Futuro):** A regra corporativa **RN04 (Alinhamento à Periodicidade Contratual de Manutenção Preventiva)** estabelece as diretrizes contratuais da JLL para ciclos de manutenção (trimestral, semestral e anual). No escopo do MVP (Sprint 1), foi alinhado com o parceiro que a contagem regressiva automatizada e os horímetros constituem escopo de sprints futuras (Sprints 3 a 5), atuando na Sprint 1 como diretriz mandatória de governança corporativa sem requisito funcional ou caso de teste de software associado no MVP.
 
 ### 3.3.5. Arquitetura da Solução (sprint 3)
 
@@ -664,4 +1004,26 @@ Disponível em: LINK DO SITE. Acesso em: Dia Mês Ano_
 
 <a id="r11"></a>[11] PORTER, Michael E. The Five Competitive Forces That Shape Strategy. Harvard Business Review, Boston, v. 86, n. 1, p. 78-93, jan. 2008. Disponível em: https://hbr.org/2008/01/the-five-competitive-forces-that-shape-strategy. Acesso em: 20 out. 2026.
 
-<a id="r12"></a>[12] OSTERWALDER, Alexander; PIGNEUR, Yves; BERNARDA, Gregory; SMITH, Alan. Value Proposition Design: how to create products and services customers want. Hoboken: John Wiley & Sons, 2014.
+<a id="r12"></a>[12] DYKES, Taylor. **Personas make users memorable**. Fremont: Nielsen Norman Group, 3 out. 2025. Disponível em: https://www.nngroup.com/articles/persona/. Acesso em: 19 out. 2026.
+
+<a id="r13"></a>[13] FLAHERTY, Kim. **Personas 101**. Fremont: Nielsen Norman Group, 18 mar. 2024. 1 vídeo (4 min). Disponível em: https://www.nngroup.com/videos/personas-101/. Acesso em: 19 out. 2026.
+
+<a id="r14"></a>[14] LAUBHEIMER, Page. **3 persona types**: lightweight, qualitative, and statistical. Fremont: Nielsen Norman Group, 21 jun. 2020. Disponível em: https://www.nngroup.com/articles/persona-types/. Acesso em: 19 out. 2026.
+
+<a id="r15"></a>[15] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **O*NET OnLine**. Washington, DC, 2026. Disponível em: https://www.onetonline.org/. Acesso em: 20 out. 2026.
+
+<a id="r16"></a>[16] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **11-3013.00 - Facilities Managers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/11-3013.00. Acesso em: 20 out. 2026.
+
+<a id="r17"></a>[17] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-1011.00 - First-Line Supervisors of Mechanics, Installers, and Repairers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-1011.00. Acesso em: 20 out. 2026.
+
+<a id="r18"></a>[18] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-9021.00 - Heating, Air Conditioning, and Refrigeration Mechanics and Installers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-9021.00. Acesso em: 20 out. 2026.
+
+<a id="r19"></a>[19] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-9071.00 - Maintenance and Repair Workers, General**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-9071.00. Acesso em: 20 out. 2026.
+
+<a id="r20"></a>[20] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **13-1199.05 - Sustainability Specialists**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/13-1199.05. Acesso em: 20 out. 2026.
+
+<a id="r21"></a>[21] EUROPEAN COMMISSION. Joint Research Centre. **DigComp 3.0**. Brussels: European Commission, [2025]. Disponível em: https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en. Acesso em: 20 out. 2026.
+
+<a id="r22"></a>[22] BROWN, Maddie. **Personas are living documents**: design them to evolve. Fremont: Nielsen Norman Group, 7 ago. 2024. 1 vídeo (3 min). Disponível em: https://www.nngroup.com/videos/personas-are-living-documents/. Acesso em: 19 out. 2026.
+
+<a id="r23"></a>[23] OSTERWALDER, Alexander; PIGNEUR, Yves; BERNARDA, Gregory; SMITH, Alan. Value Proposition Design: how to create products and services customers want. Hoboken: John Wiley & Sons, 2014.
