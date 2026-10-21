@@ -445,6 +445,14 @@ Como nada disso foi validado com usuários reais, as personas são hipóteses de
 
 #### Persona 2: Marcos Oliveira
 
+A Figura 4 apresenta Marcos Oliveira, persona que representa o perfil Técnico de Manutenção Predial.
+
+<div align="center">
+<sub>Figura 4 – Persona 2: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
+<img src="../assets/personas/tecnico.png" alt="Template da persona Marcos Oliveira, Técnico de Manutenção Predial" width="100%"><br>
+<sup>Fonte: material produzido pelos autores (2026).</sup>
+</div>
+
 **Informações**
 
 - **Idade:** 34 anos;
