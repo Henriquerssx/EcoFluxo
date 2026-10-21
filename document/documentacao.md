@@ -146,6 +146,18 @@ _A entrega deve ser realizada no formato de quadrante (template), semelhante ao 
 
 #### 3.1.3.4 Quais os benefícios trazidos pela solução proposta
 
+&nbsp;&nbsp;&nbsp;&nbsp;Os benefícios da solução respondem diretamente aos problemas descritos na seção 3.1.3.1 e podem ser agrupados em quatro dimensões.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Operacional.** Com o monitoramento contínuo e os alertas precoces, a equipe identifica anomalias antes que elas virem falhas e reduz o risco de parada dos equipamentos críticos, que é a principal preocupação dos clientes. A manutenção passa a ser planejada a partir da condição real dos equipamentos, e não só do calendário.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Financeiro.** Menos manutenções corretivas emergenciais, menos preventivas feitas antes da hora e a detecção mais rápida de vazamentos e desperdícios de água e energia reduzem o custo operacional pago pelo cliente.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Ambiental.** A medição contínua e padronizada do consumo facilita comparar edifícios, acompanhar metas de redução de consumo e comprovar os requisitos de certificações como o LEED.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Estratégico.** Ter uma plataforma própria reduz a dependência da JLL em relação a startups e fabricantes, mantém com a empresa o controle sobre os dados dos clientes e permite levar o monitoramento a mais clientes com um custo menor. Com dados sobre a economia gerada e as falhas evitadas, a JLL ganha argumentos para negociar e renovar contratos em um mercado disputado com CBRE, Cushman & Wakefield e Colliers.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Esses benefícios ainda são esperados, e não comprovados. O tamanho real de cada um depende dos testes do protótipo e de como a solução for implantada nos edifícios.
+
 #### 3.1.3.5 Qual será o critério de sucesso e qual medida será utilizada para o avaliar
 	
 ### 3.1.4. Value Proposition Canvas (sprint 1)	
