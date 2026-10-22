@@ -485,7 +485,7 @@ Como medidas complementares, deverão ser adotadas a proteção das credenciais,
 &ensp; Esta Política de Privacidade poderá ser atualizada ao longo do desenvolvimento do protótipo, especialmente caso ocorram alterações nas funcionalidades, nos dados utilizados, nas tecnologias de armazenamento ou nas medidas de segurança adotadas. As atualizações serão registradas na documentação do projeto.
 
 
-### 3.1.7. Bill of Material (BOM) (sprint 1)
+### 3.1.7. Bill of Material (BOM) 
 
 &ensp; O BOM (Bill of Material) é a lista completa dos materiais necessários para construir o produto. Neste projeto, ele detalha os componentes do protótipo físico da plataforma IoT para a JLL, com quantidade, referência no esquema, modelo e valor estimado de cada item. A tabela deste tópico reproduz o template de BOM fornecido, adaptado ao protótipo.
 
@@ -508,59 +508,59 @@ Como medidas complementares, deverão ser adotadas a proteção das credenciais,
 | Campo | Valor |
 |---|---|
 | **Título do projeto** | Plataforma IoT para Gestão de Facilities - JLL |
-| **Autor** | [Preencher: nomes do grupo] |
+| **Autor** | HydroVolt |
 | **Número do documento** | S/N |
 | **Revisão** | 0.0 |
-| **Total de componentes do protótipo** | 48 |
+| **Total de componentes do protótipo** | 44 |
 
-| Item | Qtd | Referência | Código (fabricante) | Valor unitário estimado (R$) | Valor do componente (R$) |
-|---|:---:|---|---|---:|---:|
+| Item | Qtd. | Referência | Código do componente (fabricante) | Valor do componente (R$) | Valor unitário estimado (R$) |
+| --- | ---: | --- | --- | ---: | ---: |
 | **Microcontrolador** | | | | | |
 | ESP32 DevKit (30/38 pinos) | 1 | U1 | ESP32-DevKitC / ESP-WROOM-32 | 50,00 | 50,00 |
-| *Somatório* | | | | | **50,00** |
+| *Somatório* | — | — | — | **50,00** | — |
 | **Sensores** | | | | | |
 | Sensor de corrente não invasivo SCT-013 | 1 | SCT1 | SCT-013 | 55,00 | 55,00 |
-| Sensor de vazão de água YF-S201 (1/2") | 1 | FS1 | YF-S201 | 30,00 | 30,00 |
+| Sensor de temperatura, umidade e pressão BME280 (GY-BME280) | 1 | ENV1 | BME280 / GY-BME280 (I2C 0x76 ou 0x77) | 30,00 | 30,00 |
 | Sensor de temperatura DS18B20 com sonda à prova d'água | 1 | T1 | DS18B20 (sonda inox/cabo 1 m) | 12,90 | 12,90 |
-| Acelerômetro/giroscópio MPU-6050 (GY-521) | 1 | VIB1 | MPU-6050 / GY-521 | 18,00 | 18,00 |
+| Acelerômetro/giroscópio MPU-6050 (GY-521) | 1 | VIB1 | MPU-6050 / GY-521 (I2C 0x68) | 18,00 | 18,00 |
 | Sensor ultrassônico de nível de reservatório HC-SR04 | 1 | US1 | HC-SR04 | 12,00 | 12,00 |
-| *Somatório* | | | | | **127,90** |
+| Sensor de distância a laser VL53L1X (ToF) | 1 | TOF1 | VL53L1X (I2C 0x29) | 70,00 | 70,00 |
+| *Somatório* | — | — | — | **197,90** | — |
 | **Atuador e demonstração de água** | | | | | |
-| Módulo relé 1 canal 5V | 1 | K1 (GPIO5) | Módulo relé 5V 1 canal (JQC-3FF) | 8,00 | 8,00 |
+| Módulo relé 1 canal 5V | 1 | K1 | Módulo relé 5V 1 canal (JQC-3FF) | 8,00 | 8,00 |
 | Minibomba de água submersível 3-6V | 1 | P1 | Minibomba DC 3-6V (tipo JT-180) | 15,00 | 15,00 |
 | Mangueira de silicone transparente (1 m) | 1 | - | Mangueira silicone ~6-8 mm | 8,00 | 8,00 |
-| Adaptador espigão rosca 1/2" para mangueira | 2 | - | Conexão espigão 1/2" BSP | 5,00 | 10,00 |
 | Diodo 1N4007 (proteção da bomba) | 1 | D1 | 1N4007 | 0,30 | 0,30 |
 | Fonte USB 5V 2A independente (bomba) | 1 | - | Carregador USB 5V 2A | 20,00 | 20,00 |
 | Reservatório (garrafa PET 2 L ou balde pequeno) | 1 | - | Recipiente reaproveitado | 0,00 | 0,00 |
-| *Somatório* | | | | | **61,30** |
+| *Somatório* | — | — | — | **51,30** | — |
 | **Sinalização e interface** | | | | | |
-| LED 5 mm verde - S01 Normal | 1 | S01 (GPIO25) | LED 5 mm difuso verde | 0,30 | 0,30 |
-| LED 5 mm amarelo - S02 Alerta | 1 | S02 (GPIO33) | LED 5 mm difuso amarelo | 0,30 | 0,30 |
-| LED 5 mm vermelho - S03 Crítico/Falha | 1 | S03 (GPIO32) | LED 5 mm difuso vermelho | 0,30 | 0,30 |
-| LED 5 mm azul - S04 Comunicação | 1 | S04 (GPIO23) | LED 5 mm difuso azul | 0,30 | 0,30 |
-| LED 5 mm branco - S06 Água | 1 | S06 (GPIO19) | LED 5 mm branco | 0,50 | 0,50 |
-| Botão táctil (push button) 6x6 mm | 5 | E01 a E05 (GPIO13, 14, 27, 26, 4) | Chave táctil 6x6x5 mm | 0,40 | 2,00 |
-| Potenciômetro 10 kΩ (carga simulada) | 1 | POT1 (GPIO34) | Trimpot/pot linear B10K | 3,00 | 3,00 |
+| LED 5mm verde - S01 Normal | 1 | S01 | LED 5mm difuso verde | 0,30 | 0,30 |
+| LED 5mm amarelo - S02 Alerta | 1 | S02 | LED 5mm difuso amarelo | 0,30 | 0,30 |
+| LED 5mm vermelho - S03 Crítico/Falha | 1 | S03 | LED 5mm difuso vermelho | 0,30 | 0,30 |
+| LED 5mm azul - S04 Comunicação | 1 | S04 | LED 5mm difuso azul | 0,30 | 0,30 |
+| LED 5mm branco - S06 Água | 1 | S06 | LED 5mm branco | 0,50 | 0,50 |
+| Botão táctil (push button) 6x6mm | 5 | E01 a E05 | Chave táctil 6x6x5mm | 2,00 | 0,40 |
+| Potenciômetro 10kΩ (carga simulada) | 1 | POT1 | Trimpot/pot linear B10K | 3,00 | 3,00 |
 | Display LCD 16x2 (HD44780) | 1 | LCD1 | LCD 1602 (fundo azul) | 20,00 | 20,00 |
-| Módulo adaptador I2C para LCD (PCF8574) | 1 | LCD1 (0x27; SDA21/SCL22) | PCF8574 backpack | 8,00 | 8,00 |
-| *Somatório* | | | | | **34,70** |
+| Módulo adaptador I2C para LCD (PCF8574) | 1 | LCD1 | PCF8574 backpack (I2C 0x27) | 8,00 | 8,00 |
+| *Somatório* | — | — | — | **34,70** | — |
 | **Componentes passivos** | | | | | |
-| Resistor 330 Ω 1/4 W (LEDs) | 5 | R1 a R5 | Resistor 330 Ω 5% | 0,10 | 0,50 |
-| Resistor 10 kΩ 1/4 W (bias do SCT-013) | 2 | R6, R7 | Resistor 10 kΩ 5% | 0,10 | 0,20 |
-| Resistor 4,7 kΩ 1/4 W (pull-up DS18B20) | 1 | R8 | Resistor 4,7 kΩ 5% | 0,10 | 0,10 |
-| Resistor 1 kΩ 1/4 W (divisores do YF-S201 e do ECHO do HC-SR04) | 6 | R9 a R14 | Resistor 1 kΩ 5% | 0,10 | 0,60 |
-| Resistor burden 33 Ω 1/4 W | 1 | R15 | Resistor 33 Ω 5% | 0,10 | 0,10 |
-| Capacitor eletrolítico 10 µF/16 V | 1 | C1 | Capacitor 10 µF 16 V | 0,50 | 0,50 |
-| *Somatório* | | | | | **2,00** |
+| Resistor 330Ω 1/4W (LEDs) | 5 | R1 a R5 | Resistor 330Ω 5% | 0,50 | 0,10 |
+| Resistor 10kΩ 1/4W (bias do SCT-013) | 2 | R6, R7 | Resistor 10kΩ 5% | 0,20 | 0,10 |
+| Resistor 4,7kΩ 1/4W (pull-up DS18B20) | 1 | R8 | Resistor 4,7kΩ 5% | 0,10 | 0,10 |
+| Resistor 1kΩ 1/4W (divisor de tensão do ECHO do HC-SR04) | 3 | R9 a R11 | Resistor 1kΩ 5% | 0,30 | 0,10 |
+| Resistor burden 33Ω 1/4W | 1 | R12 | Resistor 33Ω 5% | 0,10 | 0,10 |
+| Capacitor eletrolítico 10µF/16V | 1 | C1 | Capacitor 10µF 16V | 0,50 | 0,50 |
+| *Somatório* | — | — | — | **1,70** | — |
 | **Diversos e infraestrutura** | | | | | |
 | Protoboard 830 pontos | 1 | PB1 | Protoboard 830 furos | 20,00 | 20,00 |
-| Kit jumpers macho-macho (40 un) | 1 | - | Jumper M-M 20 cm | 12,00 | 12,00 |
-| Kit jumpers macho-fêmea (20 un) | 1 | - | Jumper M-F 20 cm | 10,00 | 10,00 |
-| Conector P2 3,5 mm fêmea (breakout) para SCT-013 | 1 | J1 | Jack P2 estéreo fêmea p/ protoboard | 3,00 | 3,00 |
+| Kit jumpers macho-macho (40 un) | 1 | - | Jumper M-M 20cm | 12,00 | 12,00 |
+| Kit jumpers macho-fêmea (40 un) | 1 | - | Jumper M-F 20cm | 12,00 | 12,00 |
+| Conector P2 3,5mm fêmea (breakout) para SCT-013 | 1 | J1 | Jack P2 estéreo fêmea p/ protoboard | 3,00 | 3,00 |
 | Cabo USB para ESP32 (micro-USB ou USB-C) | 1 | - | Cabo USB dados | 10,00 | 10,00 |
-| *Somatório* | | | | | **55,00** |
-| **TOTAL GERAL** | **48** | | | | **R$ 330,90** |
+| *Somatório* | — | — | — | **57,00** | — |
+| **TOTAL GERAL** | **44** | — | — | **R$ 392,60** | — |
 
 *Valores unitários são estimativas de mercado brasileiro, arredondadas, para orçamento preliminar. Parte dos itens já pertence à equipe, de modo que o desembolso real é menor que o total geral.*
 
