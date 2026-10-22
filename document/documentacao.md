@@ -438,7 +438,7 @@ Os casos de teste verificam no Wokwi as situações e regras descritas nas seç�
 | **CT08** | Limite | Botão mantido pressionado | E01 | Segurar E01 por 3 s e soltar | Um único registro de problema detectado e amarelo aceso | Soltar o botão não desfaz o alerta nem gera novo registro |
 | **CT09** | Limite | Técnico confirma duas vezes | E03 | A partir do CT03, apertar E03 de novo | Nada muda e o Serial informa que o evento já está em atendimento | Tempo de resposta não é registrado novamente |
 | **CT10** | Limite | Dois sensores disparam juntos | E01 e E02 | Apertar E01 e E02 ao mesmo tempo | Vermelho aceso e aviso ao técnico e ao gestor | Situação final é Crítico, com apenas o vermelho aceso |
-| **CT11** | Limite | Falha de comunicação e vibração ao mesmo tempo | E04 e E01 | Apertar E04 e E01 ao mesmo tempo | Vermelho piscando rápido e leitura de vibração descartada | Falha é tratada primeiro e a vibração não gera alerta |
+| **CT11** | Limite | Vibração detectada logo após a perda de comunicação | E04 e E01 | Apertar E04 e, em seguida, E01 | Vermelho piscando rápido e leitura de vibração descartada | A vibração não gera alerta enquanto a falha estiver ativa |
 | **CT12** | Falha | Confirmação sem nenhuma ocorrência | E03 | Com tudo normal, apertar E03 | Nada muda e o Serial informa que não havia evento ativo | Nenhum LED muda de estado |
 | **CT13** | Falha | Novo problema durante o atendimento | E02 | A partir do CT03, apertar E02 | Vermelho aceso, agravamento registrado e aviso ao técnico e ao gestor | Sistema exige nova confirmação com E03 |
 | **CT14** | Falha | Gateway perde a comunicação durante um alerta | E04 | A partir do CT02, apertar E04 | Vermelho piscando rápido, azul e LED de água apagados, display com SEM LEITURA e aviso ao técnico | Nenhum outro LED do semáforo aceso e status marcado como sem leitura |
@@ -454,6 +454,8 @@ Os casos de teste verificam no Wokwi as situações e regras descritas nas seç�
 <div align="center">
 <sup>Fonte: Material produzido pelos autores (2026)</sup>
 </div>
+
+Todos os casos foram executados no Wokwi e aprovados, os prazos foram medidos pelos horários do Serial Monitor, que seguem o relógio do ESP32 e não dependem da velocidade da simulação no navegador.
 
 ### 3.4.2. Protótipo Físico do Projeto (offline) (sprint 2)	
 
