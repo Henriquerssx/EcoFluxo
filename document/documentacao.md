@@ -114,7 +114,23 @@ _Link para os templates de negócios: https://drive.google.com/drive/folders/1lT
 
 ### 3.1.2. Análise SWOT (sprint 1)	
 
-_A entrega deve ser realizada no formato de quadrante (template), semelhante ao template disponibilizado. Em forças e fraquezas considerar aspectos internos e em oportunidades e ameaças, aspectos externos. Essa análise deve ser feita com relação ao parceiro, por exemplo a Rede Gazeta._   
+&nbsp;&nbsp;&nbsp;&nbsp;A análise SWOT organiza, em quatro quadrantes, os fatores que influenciam a atuação de uma empresa. Forças (*Strengths*) e fraquezas (*Weaknesses*) são aspectos internos, que dependem da própria JLL. Oportunidades (*Opportunities*) e ameaças (*Threats*) são aspectos externos, que vêm do mercado, dos clientes e dos concorrentes. A análise considera a operação de gestão de *facilities* da JLL e usa os dados do contexto da indústria (seção 3.1.1), da análise das 5 Forças de Porter (seção 3.1.1.1) e do kick-off com a JLL. A Figura 2 apresenta a matriz.
+
+<div align="center">
+<sub>Figura 2 – Análise SWOT da JLL</sub><br>
+<img src="../assets/negocios/analise-swot.png" width="100%"><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Forças.** A principal força da JLL é a escala. A empresa faturou US$ 26,1 bilhões em 2025, a segunda maior receita entre as consultorias do setor, e US$ 20,0 bilhões desse total vieram de contratos de gestão predial, que cresceram 11% no ano (JLL, 2026) [<sup>7</sup>](#r7). Essa receita é recorrente, porque vem de contratos plurianuais com grandes clientes corporativos, o que dá estabilidade ao negócio. A operação de *Workplace Management* gerencia 264 mil *sites* com 53 mil profissionais de *facilities* e 20 mil especialistas em engenharia e tecnologia (INTELI, 2026) [<sup>8</sup>](#r8). A JLL também mantém uma base de startups parceiras, que permite levar tecnologia aos clientes a um custo menor do que o dos grandes fabricantes.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Fraquezas.** Na maioria dos edifícios gerenciados, o consumo de água e energia ainda é apurado de forma manual e descentralizada, e a manutenção segue cronogramas fixos, sem considerar a condição real dos equipamentos (INTELI, 2026) [<sup>8</sup>](#r8). O monitoramento IoT existe em poucos projetos e depende de parceiros terceiros, alguns dos quais não liberam acesso aos dados por API. Com os dados fragmentados, fica difícil comparar o desempenho entre edifícios e comprovar metas ambientais, como as exigidas pelo LEED.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Oportunidades.** O setor passa por uma digitalização com IoT e inteligência artificial: 92% das empresas ocupantes de imóveis já testam IA, mas só 5% atingiram todos os objetivos, e a qualidade dos dados é a principal barreira (JLL, 2025) [<sup>9</sup>](#r9). Ao mesmo tempo, os edifícios respondem por 32% do consumo global de energia e 34% das emissões de CO₂ (UNEP, 2025) [<sup>10</sup>](#r10), o que faz clientes e investidores cobrarem metas ESG e certificações como o LEED. Há ainda a transição da manutenção preventiva para a preditiva, o crescimento de nichos críticos, como *data centers* (CBRE, 2026) [<sup>4</sup>](#r4), e uma grande base de clientes que ainda não tem monitoramento.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Ameaças.** A rivalidade é alta: CBRE, Cushman & Wakefield e Colliers oferecem serviços parecidos e disputam os mesmos clientes (CBRE, 2026; CUSHMAN & WAKEFIELD, 2026; COLLIERS, 2026) [<sup>4, 5, 6</sup>](#r4). Os clientes, por serem grandes empresas, têm alto poder de negociação e comparam fornecedores com facilidade. Startups de tecnologia entram por partes da operação, como monitoramento e manutenção preditiva, e podem capturar o valor dos dados dos edifícios. Já os parceiros de tecnologia podem aumentar preços na renovação ou restringir o acesso aos dados, como já aconteceu com a JLL.
+
+&nbsp;&nbsp;&nbsp;&nbsp;A matriz mostra que a JLL tem escala, contratos estáveis e uma boa relação com os clientes, mas ainda depende de processos manuais e de parceiros externos para monitorar os edifícios. Ao mesmo tempo, o mercado pede cada vez mais dados confiáveis de operação e de consumo, enquanto concorrentes e novas empresas de tecnologia disputam esse mesmo espaço. A plataforma proposta neste projeto atua nesse ponto: aproveita a escala da JLL e a demanda por manutenção preditiva e por ESG para reduzir a dependência de fornecedores e mostrar aos clientes, com dados, a economia gerada.
 
 ### 3.1.3. Descrição da Solução a ser Desenvolvida (sprint 1)	
 
