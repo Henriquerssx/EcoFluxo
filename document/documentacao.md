@@ -418,12 +418,42 @@ A Figura X abaixo mostra o sistema durante uma falha de sensor, com o display in
 <sup>Fonte: Material produzido pelos autores (2026)</sup>
 </div>
 
-_Abaixo você deve registrar diversas situações de teste, indicando exemplos de leitura (entrada) e escrita (saída) apresentadas pelo seu sistema no simulador. Estes registros serão utilizados para testar seus componentes, portanto, descreva várias situações, incluindo não apenas casos de sucesso, mas também de possíveis falhas nas leituras de entradas e saídas. <br>
-Siga as nomenclaturas e convenções já utilizadas anteriormente, e não se esqueça dos alinhamentos de negócios e experiência do usuário para pensar em situações representativas. Inclua figuras do simulador e descreva os testes realizados para ilustrar o funcionamento do protótipo simulado. A tabela a seguir serve como exemplo._
+#### 3.4.1.10. Casos de Teste
 
-**CT#** | **Bloco** | **Componente de entrada** | **Leitura da entrada** | **Componente de saída** | **Leitura da saída** | **Descrição**
-|----------|----------|----------|----------|----------|----------|----------|
-|CT01|ex. medidor de umidade relativa do ar|ex. “sensor de umidade XPTO”| < 100 | ex. led amarelo | piscante em intervalo de 1s | quando a umidade está baixa, o led amarelo pisca
+Os casos de teste verificam no Wokwi as situações e regras descritas nas seções anteriores, cobrindo a inicialização, cada botão e cada sinalização dos LEDs e do display. Eles são classificados em **sucesso** (funcionamento esperado), **limite** (prazos, quantidades e botões segurados, repetidos ou acionados juntos) e **falha** (ações inválidas, perda de comunicação e recuperação). Cada caso parte do sistema recém-ligado, exceto quando indica outro caso como ponto de partida, e está descrito na Tabela X abaixo.
+
+<div align="center">
+<sub>Tabela X: Casos de teste do protótipo no Wokwi</sub>
+</div>
+
+| CT | Tipo | Situação no prédio | Entrada | Procedimento | Saída esperada | Critério de aprovação |
+|:---:|:---:|:---|:---:|:---|:---|:---|
+| **CT01** | Sucesso | Sistema ligado no início do expediente | Nenhuma | Iniciar a simulação sem tocar nos botões | Todos os LEDs acendem por 1 s, depois verde aceso, azul piscando e display com NORMAL | Nenhum LED falha no autoteste e o sistema termina em Normal |
+| **CT02** | Sucesso | Chiller começa a vibrar acima do normal | E01 | Apertar E01 uma vez | Amarelo aceso, display com ALERTA e aviso ao técnico no Serial | Apenas o amarelo do semáforo aceso e um único aviso ao técnico |
+| **CT03** | Sucesso | Técnico assume o atendimento | E03 | A partir do CT02, apertar E03 antes de 15 s | Amarelo piscando devagar, tempo de resposta registrado e aviso ao gestor cancelado | Gestor não é avisado e o tempo de resposta aparece no Serial |
+| **CT04** | Sucesso | Equipamento reparado | E01 | A partir do CT03, apertar E01 novamente | Verde aceso, duração da ocorrência e tempo médio de reparo registrados | Sistema volta a Normal e a duração é registrada |
+| **CT05** | Sucesso | Vibração e temperatura altas no mesmo equipamento | E01 e E02 | Apertar E01 e, em seguida, E02 | Vermelho aceso e aviso ao técnico e ao gestor | Amarelo apaga e apenas o vermelho fica aceso |
+| **CT06** | Sucesso | Técnico assume uma situação crítica | E03 | A partir do CT05, apertar E03 | Vermelho piscando devagar e gestor avisado de que o técnico assumiu | Vermelho deixa de ficar aceso fixo e passa a piscar devagar |
+| **CT07** | Limite | Técnico não responde dentro do prazo | E01 | Apertar E01 e aguardar 15 s sem apertar E03 | Aos 15 s, vermelho aceso, prazo expirado e aviso ao gestor | Amarelo permanece até 14 s e a mudança ocorre aos 15 s |
+| **CT08** | Limite | Botão mantido pressionado | E01 | Segurar E01 por 3 s e soltar | Um único registro de problema detectado e amarelo aceso | Soltar o botão não desfaz o alerta nem gera novo registro |
+| **CT09** | Limite | Técnico confirma duas vezes | E03 | A partir do CT03, apertar E03 de novo | Nada muda e o Serial informa que o evento já está em atendimento | Tempo de resposta não é registrado novamente |
+| **CT10** | Limite | Dois sensores disparam juntos | E01 e E02 | Apertar E01 e E02 ao mesmo tempo | Vermelho aceso e aviso ao técnico e ao gestor | Situação final é Crítico, com apenas o vermelho aceso |
+| **CT11** | Limite | Falha de comunicação e vibração ao mesmo tempo | E04 e E01 | Apertar E04 e E01 ao mesmo tempo | Vermelho piscando rápido e leitura de vibração descartada | Falha é tratada primeiro e a vibração não gera alerta |
+| **CT12** | Falha | Confirmação sem nenhuma ocorrência | E03 | Com tudo normal, apertar E03 | Nada muda e o Serial informa que não havia evento ativo | Nenhum LED muda de estado |
+| **CT13** | Falha | Novo problema durante o atendimento | E02 | A partir do CT03, apertar E02 | Vermelho aceso, agravamento registrado e aviso ao técnico e ao gestor | Sistema exige nova confirmação com E03 |
+| **CT14** | Falha | Gateway perde a comunicação durante um alerta | E04 | A partir do CT02, apertar E04 | Vermelho piscando rápido, azul e LED de água apagados, display com SEM LEITURA e aviso ao técnico | Nenhum outro LED do semáforo aceso e status marcado como sem leitura |
+| **CT15** | Falha | Leituras chegam sem comunicação | E02 e E05 | A partir do CT14, apertar E02 e E05 | Nenhum LED muda e o Serial registra leitura e pulso descartados | Situação e total de água permanecem iguais |
+| **CT16** | Falha | Comunicação restabelecida dentro do prazo | E04 | A partir do CT14, antes de 15 s do início do alerta, apertar E04 | Amarelo aceso, azul volta a piscar e medição de água recomeça | Sistema volta a Alerta, e não a Normal |
+| **CT17** | Limite | Comunicação restabelecida após o prazo | E04 | Repetir o CT16 apertando E04 depois de 15 s do início do alerta | Vermelho aceso e aviso ao técnico e ao gestor | Prazo de 15 s continua contando durante a falha |
+| **CT18** | Sucesso | Uso normal de água no prédio | E05 | Apertar E05 três vezes em um mesmo período de 10 s | LED de água pisca 3 vezes e o Serial registra 30 L e o WUI | Total igual a 30 L e consumo normal |
+| **CT19** | Limite | Consumo no limite do esperado | E05 | Apertar E05 quatro vezes em um período e cinco vezes no seguinte | Com 40 L, consumo normal. Com 50 L, LED de água aceso e aviso ao técnico e à sustentabilidade | Consumo alto aparece somente a partir de 50 L |
+| **CT20** | Falha | Vazamento na tubulação | E05 | Apertar E05 uma vez em cada período, por três períodos seguidos | LED de água piscando rápido e aviso ao técnico e ao gestor | Suspeita aparece somente no terceiro período |
+| **CT21** | Falha | Vazamento interrompido | Nenhuma | A partir do CT20, aguardar um período sem apertar E05 | LED de água deixa de piscar e consumo volta ao normal | Volta a Consumo normal no primeiro período sem consumo |
+| **CT22** | Sucesso | Carga do equipamento varia ao longo do dia | E06 | Girar o potenciômetro de 0 a 100% | Display mostra a carga e o Serial registra cada mudança de 5% ou mais | Situação do HVAC não muda com a carga |
+
+<div align="center">
+<sup>Fonte: Material produzido pelos autores (2026)</sup>
+</div>
 
 ### 3.4.2. Protótipo Físico do Projeto (offline) (sprint 2)	
 
