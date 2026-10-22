@@ -180,7 +180,19 @@ _Link para os templates de negócios: https://drive.google.com/drive/folders/1lT
 	
 ### 3.1.4. Value Proposition Canvas (sprint 1)	
 
-_O Canvas da proposta de valor deve ser feito considerando a solução que vocês estão desenvolvendo. Usar o template disponível no drive da turma._     
+&nbsp;&nbsp;&nbsp;&nbsp;O *Value Proposition Canvas* mostra se uma solução atende, de fato, ao que o cliente precisa. Ele tem dois lados. O perfil do cliente reúne as tarefas que ele tenta realizar, as dores que atrapalham essas tarefas e os ganhos que ele espera ter. O mapa de valor reúne os produtos e serviços oferecidos, como eles aliviam essas dores e como criam esses ganhos (OSTERWALDER et al., 2014) [<sup>23</sup>](#r23). Neste canvas, o cliente é a JLL, parceira deste projeto, mais especificamente a sua operação de *facilities*, representada pelo Técnico de Manutenção, pelo Coordenador de *Facilities* e pelo Consultor de Sustentabilidade (seção 3.2.1). A JLL, por sua vez, presta serviços de gestão predial para grandes empresas, chamadas aqui de clientes da JLL. Quando o canvas fala em evitar paradas ou reduzir custos, refere-se aos edifícios desses clientes, que a JLL precisa atender bem para manter e renovar seus contratos. A Figura 3 apresenta o canvas.
+
+<div align="center">
+<sub>Figura 3 – Value Proposition Canvas da plataforma IoT</sub><br>
+<img src="../assets/negocios/canvas-proposta-valor.png" width="100%"><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Perfil do cliente.** A principal tarefa da equipe de *facilities* da JLL é manter funcionando os equipamentos críticos dos edifícios que ela administra, como climatização, *chillers*, bombas e quadros elétricos, porque uma parada pode interromper a operação dos clientes da JLL. Além disso, ela precisa planejar as manutenções, acompanhar o consumo de água e energia, comparar os edifícios do portfólio e reunir evidências para relatórios ESG e certificações como o LEED. As dores vêm da forma como isso é feito hoje: o consumo é apurado de forma manual e descentralizada, a manutenção segue um calendário fixo e as falhas e os vazamentos só são percebidos depois que acontecem (INTELI, 2026) [<sup>8</sup>](#r8). Soma-se a isso a dependência de parceiros de tecnologia que podem aumentar preços ou não liberar os dados, como relatado pela própria JLL em reunião com a equipe (seção 3.1.3.1). Os ganhos que a JLL espera são saber de um problema antes que ele vire falha, ter indicadores padronizados entre os edifícios e mostrar aos seus clientes, com dados, a economia gerada e as falhas evitadas, o que fortalece a empresa na hora de renovar contratos.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Mapa de valor.** O mapa de valor foi montado a partir dos requisitos funcionais (seção 3.3.1) e das regras de negócio (seção 3.3.2) do MVP. A solução combina sensores não invasivos que medem temperatura, corrente, vibração e consumo de água e energia (RF04), painéis web com o histórico dos equipamentos e do consumo (RF11), uma fila de alertas para os técnicos, acessível pelo celular (RF08), uma ficha técnica para o atendimento (RF09) e a exportação dos dados em arquivo .csv (RF13). Para aliviar as dores, a plataforma mede o consumo de forma contínua e automática, classifica cada equipamento como normal, em atenção, crítico ou desconectado (RF07) e gera um alerta quando uma leitura sai dos limites cadastrados para aquele equipamento (RF08). Para que os dados sejam confiáveis, a plataforma também separa as leituras com defeito de sensor e guarda as medições quando a rede cai (RF03 e RF06). Para criar ganhos, ela consolida os dados do dia anterior para o planejamento (RF10), mostra o efeito das falhas no consumo em kWh e m³ (RN06) e compara os edifícios com indicadores de consumo por colaborador e por metro quadrado (RF12). Por ser própria e modular, ainda reduz a dependência da JLL em relação a fornecedores externos (INTELI, 2026) [<sup>8</sup>](#r8).
+
+&nbsp;&nbsp;&nbsp;&nbsp;Cada dor do perfil do cliente tem pelo menos um alívio correspondente no mapa de valor, e os ganhos esperados estão ligados a funções que a plataforma vai oferecer. A manutenção preditiva completa, com avisos alinhados aos ciclos de manutenção preventiva da JLL (RN04), fica para depois do MVP. Por isso, esse encaixe ainda é uma hipótese: ele precisa ser confirmado nos testes do protótipo e nas validações com a JLL ao longo das próximas *sprints*.
 
 ### 3.1.5. Matriz de Riscos 	
 
@@ -193,7 +205,7 @@ _O Canvas da proposta de valor deve ser feito considerando a solução que você
 &ensp; Os riscos foram classificados conforme sua probabilidade de ocorrência, utilizando os níveis de 10% (muito baixa), 30% (baixa), 50% (moderada), 70% (alta) e 90% (muito alta), e seu impacto, dividido em muito baixo, baixo, moderado, alto e muito alto. As classificações representam estimativas iniciais baseadas nas características do projeto e deverão ser revisadas conforme o andamento das sprints.
 
 <div align="center">
-<p>Figura X – Matriz de Risco.</p>
+<p>Figura 4 – Matriz de Risco.</p>
 <img src="../assets/matriz_de_risco.png">
 <p>Fonte: Material produzido pelos autores (2026).</p>
 </div>
@@ -578,10 +590,10 @@ Como nada disso foi validado com usuários reais, as personas são hipóteses de
 
 #### Persona 1: Juliana Ribeiro
 
-A Figura 3 apresenta Juliana Ribeiro, persona que representa o perfil Coordenadora de *Facilities*.
+A Figura 5 apresenta Juliana Ribeiro, persona que representa o perfil Coordenadora de *Facilities*.
 
 <div align="center">
-<sub>Figura 3 – Persona 1: Juliana Ribeiro, Coordenadora de Facilities</sub><br>
+<sub>Figura 5 – Persona 1: Juliana Ribeiro, Coordenadora de Facilities</sub><br>
 <img src="../assets/personas/coordenadora.png" alt="Template da persona Juliana Ribeiro, Coordenadora de Facilities" width="100%"><br>
 <sup>Fonte: material produzido pelos autores (2026).</sup>
 </div>
@@ -682,10 +694,10 @@ Para o projeto, isso significa que Juliana não terá dificuldade com gráficos 
 
 #### Persona 2: Marcos Oliveira
 
-A Figura 4 apresenta Marcos Oliveira, persona que representa o perfil Técnico de Manutenção Predial.
+A Figura 6 apresenta Marcos Oliveira, persona que representa o perfil Técnico de Manutenção Predial.
 
 <div align="center">
-<sub>Figura 4 – Persona 2: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
+<sub>Figura 6 – Persona 2: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
 <img src="../assets/personas/tecnico.png" alt="Template da persona Marcos Oliveira, Técnico de Manutenção Predial" width="100%"><br>
 <sup>Fonte: material produzido pelos autores (2026).</sup>
 </div>
@@ -1013,3 +1025,5 @@ Disponível em: LINK DO SITE. Acesso em: Dia Mês Ano_
 <a id="r21"></a>[21] EUROPEAN COMMISSION. Joint Research Centre. **DigComp 3.0**. Brussels: European Commission, [2025]. Disponível em: https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en. Acesso em: 20 out. 2026.
 
 <a id="r22"></a>[22] BROWN, Maddie. **Personas are living documents**: design them to evolve. Fremont: Nielsen Norman Group, 7 ago. 2024. 1 vídeo (3 min). Disponível em: https://www.nngroup.com/videos/personas-are-living-documents/. Acesso em: 19 out. 2026.
+
+<a id="r23"></a>[23] OSTERWALDER, Alexander; PIGNEUR, Yves; BERNARDA, Gregory; SMITH, Alan. Value Proposition Design: how to create products and services customers want. Hoboken: John Wiley & Sons, 2014.
