@@ -803,11 +803,11 @@ c) Persona 3: Marcos Oliveira, Técnico de Manutenção
 - **Cargo:** Técnico de Manutenção Predial (elétrica, hidráulica e climatização), responde à Coordenadora de *Facilities*;
 - **Escolaridade:** curso técnico em Refrigeração e Climatização, com os treinamentos de segurança em eletricidade (NR-10) e de trabalho em altura (NR-35); cursa Eletrotécnica à noite;
 - **Experiência:** 14 anos em manutenção predial, 10 deles como técnico;
-- **Letramento digital:** intermediário em três das cinco áreas e básico em duas (DigComp 3.0) [<sup>21</sup>](#r21).
+- **Letramento digital:** intermediário em duas das cinco áreas e básico em três (DigComp 3.0) [<sup>21</sup>](#r21).
 
 &ensp;Marcos Oliveira tem 34 anos e é técnico de manutenção residente em um edifício corporativo atendido pela JLL em São Paulo. Começou como auxiliar de manutenção e, depois do curso técnico, passou a trabalhar com ar-condicionado em prédios de escritórios. Hoje executa as manutenções preventivas, atende as ocorrências do prédio e anota à mão o consumo de água e energia nos medidores. Passa a maior parte do turno em casa de máquinas, subsolos e áreas técnicas, com o celular como principal canal com a coordenação.
 
-> “Preciso saber na hora qual equipamento saiu do normal, onde ele está e se é grave. Dentro da casa de máquinas, não tenho como ficar analisando gráfico.”
+> “Preciso saber na hora que um equipamento saiu do normal, para agir antes que ele pare.”
 >
 > *Citação fictícia, criada pela equipe.*
 
@@ -867,9 +867,9 @@ c) Persona 3: Marcos Oliveira, Técnico de Manutenção
 
 **Letramento digital**
 
-&ensp;Marcos está no nível intermediário do DigComp 3.0 em três das cinco áreas e no básico em duas [<sup>21</sup>](#r21): faz bem tarefas digitais conhecidas, mas não lida bem com telas complexas. Na prática:
+&ensp;Marcos está no nível intermediário do DigComp 3.0 em duas das cinco áreas e no básico em três [<sup>21</sup>](#r21): faz bem tarefas digitais conhecidas, mas não lida bem com telas complexas. Na prática:
 
-- **Busca, avaliação e gestão de informação (intermediário):** encontra manuais e vídeos técnicos sozinho, mas não costuma conferir se uma leitura digital é confiável;
+- **Busca, avaliação e gestão de informação (básico):** encontra manuais e vídeos técnicos dos equipamentos que já conhece, às vezes com ajuda, e não costuma conferir se uma leitura digital é confiável;
 - **Comunicação e colaboração (intermediário):** usa telefone, e-mail e WhatsApp todos os dias para reportar ocorrências e mandar fotos;
 - **Criação de conteúdo (básico):** preenche chamados e planilhas prontas, seguindo modelos;
 - **Segurança, bem-estar e uso responsável (básico):** segue as regras de senha da empresa, mas pode compartilhar fotos de áreas técnicas do cliente em grupos sem pensar no sigilo;
