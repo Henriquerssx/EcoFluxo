@@ -689,7 +689,7 @@ b) Persona 2: Juliana Ribeiro, Coordenadora de *Facilities*
 &ensp;A Figura 6 apresenta Juliana Ribeiro, persona que representa o perfil Coordenadora de *Facilities*, nível intermediário entre o estratégico e o operacional.
 
 <div align="center">
-<sub>Figura 6 – Persona 2: Juliana Ribeiro, Coordenadora de *Facilities*</sub><br>
+<sub>Figura 6 – Persona 2: Juliana Ribeiro, Coordenadora de <i>Facilities</i></sub><br>
 <img src="../assets/personas/coordenadora.png" alt="Template da persona Juliana Ribeiro, Coordenadora de Facilities" width="100%"><br>
 <sup>Fonte: material produzido pelos autores (2026).</sup>
 </div>
@@ -705,7 +705,7 @@ b) Persona 2: Juliana Ribeiro, Coordenadora de *Facilities*
 
 &ensp;Juliana Ribeiro tem 38 anos e é coordenadora de *facilities* na JLL, responsável pela operação de três edifícios corporativos em São Paulo. Começou como analista, foi supervisora de manutenção e hoje divide a semana entre o edifício onde fica sua base e visitas aos outros dois. Acompanha o plano de manutenção preventiva de cada cliente, distribui as demandas entre as equipes técnicas e reúne os números de consumo e de ocorrências que viram relatório para o gestor de contratos e para o cliente. No escritório trabalha no notebook; em campo, no celular.
 
-> “Preciso começar o dia sabendo como cada edifício fechou ontem e ser avisada na hora só do que pode parar a operação do cliente.”
+> “Quero começar o dia sabendo como está cada edifício e ser avisada antes que um problema pare a operação.”
 >
 > *Citação fictícia, criada pela equipe.*
 
@@ -768,11 +768,11 @@ b) Persona 2: Juliana Ribeiro, Coordenadora de *Facilities*
 
 &ensp;Juliana está no nível avançado do DigComp 3.0 em duas das cinco áreas e no intermediário em três [<sup>21</sup>](#r21). Na prática:
 
-- **Busca, avaliação e gestão de informação (avançado):** cruza as planilhas dos técnicos, as contas de água e energia e os dados das plataformas dos parceiros, e percebe quando um número não fecha;
+- **Busca, avaliação e gestão de informação (intermediário):** reúne sozinha as planilhas dos técnicos e os dados das plataformas dos parceiros nos relatórios de rotina, mas recorre à equipe técnica quando precisa investigar um número que não fecha;
 - **Comunicação e colaboração (avançado):** coordena técnicos, fornecedores, gestor e cliente por e-mail, telefone, mensagens e reuniões on-line;
 - **Criação de conteúdo (intermediário):** monta relatórios e apresentações a partir de modelos, sem automatizar a coleta dos dados;
 - **Segurança, bem-estar e uso responsável (intermediário):** segue as regras da empresa sobre acesso e sigilo dos dados dos clientes;
-- **Identificação e resolução de problemas (intermediário):** encontra alternativas entre as ferramentas que já usa, mas não configura sistemas.
+- **Identificação e resolução de problemas (avançado):** escolhe e combina ferramentas digitais com autonomia para resolver problemas variados, como buscar outra fonte de dados quando a plataforma de um parceiro falha ou montar um controle próprio em planilha, mas não configura sistemas.
 
 &ensp;Para o projeto, isso significa que Juliana não terá dificuldade com gráficos e filtros, mas precisa de telas que mostrem o essencial primeiro, porque divide a atenção entre ligações, mensagens e reuniões.
 
