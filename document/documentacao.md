@@ -1026,14 +1026,235 @@ _Nesta seção, detalhe os resultados obtidos com a implementação, de acordo c
 
 ### 3.4.1.Protótipo Inicial do Projeto usando o Simulador Wokwi (sprint 1)
 
-_Preencha aqui o link para o protótipo inicial no Wokwi_
+**Link do protótipo no Wokwi:** [https://wokwi.com/projects/478420812394755073](https://wokwi.com/projects/478420812394755073)
 
-_Abaixo você deve registrar diversas situações de teste, indicando exemplos de leitura (entrada) e escrita (saída) apresentadas pelo seu sistema no simulador. Estes registros serão utilizados para testar seus componentes, portanto, descreva várias situações, incluindo não apenas casos de sucesso, mas também de possíveis falhas nas leituras de entradas e saídas. <br>
-Siga as nomenclaturas e convenções já utilizadas anteriormente, e não se esqueça dos alinhamentos de negócios e experiência do usuário para pensar em situações representativas. Inclua figuras do simulador e descreva os testes realizados para ilustrar o funcionamento do protótipo simulado. A tabela a seguir serve como exemplo._
+Antes da construção do circuito no simulador, a equipe definiu o cenário de uso, as entradas, as saídas, os estados e as regras de comportamento do protótipo. Essa definição orienta a implementação do firmware e serve de base para os casos de teste. Por usar componentes simples (botões, LEDs, um potenciômetro e um display), o protótipo representa uma fatia reduzida do MVP descrito nas seções 3.3.1 e 3.3.2, preservando a lógica de negócio e simplificando apenas a aquisição dos sinais. Ao longo da seção, as entradas são identificadas pelo prefixo **E**, as saídas pelo prefixo **S** e as regras do protótipo pelo prefixo **RP** (Regra do Protótipo).
 
-**CT#** | **Bloco** | **Componente de entrada** | **Leitura da entrada** | **Componente de saída** | **Leitura da saída** | **Descrição**
-|----------|----------|----------|----------|----------|----------|----------|
-|CT01|ex. medidor de umidade relativa do ar|ex. “sensor de umidade XPTO”| < 100 | ex. led amarelo | piscante em intervalo de 1s | quando a umidade está baixa, o led amarelo pisca
+#### 3.4.1.1. Cenário de Uso
+
+O protótipo simula um **circuito IoT instalado em um edifício corporativo gerenciado pela JLL**, montado com um ESP32 DevKit V1 (o mesmo tipo de microcontrolador previsto para os nós IoT reais) e responsável por monitorar dois pontos que cobrem os dois eixos do MVP:
+
+* **Manutenção : equipamento de ar-condicionado central (HVAC-01):** representa a máquina que resfria o prédio (*chiller*) ou a unidade que distribui o ar frio nos andares (*fan coil*), com sensores que medem vibração e temperatura. Por ser um equipamento essencial para o funcionamento do prédio, ele tem prioridade máxima de monitoramento (RN03).
+* **Consumo de água : hidrômetro do prédio (AGUA-01):** representa o medidor instalado na entrada de água do edifício, que envia um sinal (pulso) a cada 10 litros consumidos. Com isso, é possível acompanhar o consumo e identificar gastos altos ou vazamentos.
+
+No dispositivo real, esses sensores enviariam leituras a um gateway. No Wokwi, **os botões simulam os eventos dos sensores e as ações do técnico**, **os LEDs e o display representam a sinalização local de status do ativo** e o **Serial Monitor representa as notificações e o histórico de eventos** que seriam enviados à plataforma.
+
+Com isso, o protótipo cobre o monitoramento em tempo real do estado dos ativos (RF07), a detecção de anomalias com notificação (RF08), o isolamento de falhas de sensoriamento (RF06), a coleta de consumo de utilidades (RF04), a base para normalização e comparação entre propriedades (RF12) e o histórico exportável em formato CSV (RF13).
+
+#### 3.4.1.2. Entradas
+
+As entradas representam o que, no prédio real, seria detectado por um sensor ou feito pelo técnico. Os cinco botões e o potenciômetro de carga do protótipo estão descritos na Tabela X abaixo.
+
+<div align="center">
+<sub>Tabela X: Entradas do protótipo</sub>
+</div>
+
+| ID | Componente | Pino | O que representa | Como funciona |
+|:---:|:---|:---:|:---|:---|
+| **E01** | Botão Vibração | 13 | O sensor do HVAC detectou vibração acima do normal | 1º toque liga o problema, 2º toque indica que voltou ao normal |
+| **E02** | Botão Temperatura | 14 | O sensor do HVAC detectou temperatura acima do normal | Igual ao E01 |
+| **E03** | Botão Reconhecer | 27 | O técnico confirma que viu o alerta e vai atendê-lo | Cada toque é uma confirmação |
+| **E04** | Botão Falha de sensor | 26 | O sistema perdeu a comunicação com os sensores (vale para o HVAC e para a água) | 1º toque corta a comunicação, 2º toque restabelece |
+| **E05** | Botão Pulso de água | 4 | O hidrômetro registrou a passagem de 10 litros | Cada toque soma 10 litros ao consumo |
+| **E06** | Potenciômetro de carga | 34 | O percentual de uso do HVAC, de 0 a 100% | Girar ajusta a carga. Ela não muda a situação do HVAC, mas fica registrada no histórico para relacionar os alertas ao nível de uso |
+
+<div align="center">
+<sup>Fonte: Material produzido pelos autores (2026)</sup>
+</div>
+
+#### 3.4.1.3. Saídas
+
+As saídas mostram ao técnico, no próprio local, a situação do equipamento e do consumo de água, e registram os avisos que seriam enviados à plataforma. Os LEDs, o display e o Serial Monitor estão descritos na Tabela X abaixo.
+
+<div align="center">
+<sub>Tabela X: Saídas do protótipo</sub>
+</div>
+
+| ID | Componente | Pino | O que indica |
+|:---:|:---|:---:|:---|
+| **S01** | LED verde | 25 | Equipamento funcionando normalmente |
+| **S02** | LED amarelo | 33 | Aceso: um problema detectado. Piscando devagar: alerta já em atendimento |
+| **S03** | LED vermelho | 32 | Aceso: situação crítica. Piscando rápido: falha de sensor. Piscando devagar: situação crítica já em atendimento |
+| **S04** | LED azul | 23 | Piscando: o sistema está se comunicando normalmente. Apagado: sem comunicação |
+| **S05** | Serial Monitor | Não se aplica | Avisos enviados a cada pessoa e histórico de eventos, em um formato que pode ser aberto como planilha |
+| **S06** | LED de água (branco) | 19 | Pisca a cada pulso de água recebido. Aceso: consumo alto. Piscando rápido: suspeita de vazamento |
+| **S07** | Display LCD 16x2 | 21 e 22 | 1ª linha: situação do HVAC-01 e carga. 2ª linha: consumo do período e WUI. Permite consultar o status sem o Serial Monitor. Durante uma falha de sensor, mostra "SEM LEITURA" |
+
+<div align="center">
+<sup>Fonte: Material produzido pelos autores (2026)</sup>
+</div>
+
+#### 3.4.1.4. Estados do Sistema
+
+O sistema acompanha o HVAC e o consumo de água de forma independente: um problema em um não altera o outro. A única exceção é a falha de sensor (E04), que afeta os dois.
+
+As situações possíveis do HVAC-01 estão descritas na Tabela X abaixo. Quando duas acontecem ao mesmo tempo, vale a mais grave, nesta ordem: falha de sensor, crítico, alerta ou em atendimento, normal.
+
+<div align="center">
+<sub>Tabela X: Situações do HVAC-01</sub>
+</div>
+
+| Situação | Quando acontece | Sinalização | Quem é avisado | Para onde pode ir |
+|:---|:---|:---|:---|:---|
+| **Normal** | Nenhum problema e sensores comunicando | Verde aceso, azul piscando | Ninguém | Alerta, crítico ou falha de sensor |
+| **Alerta** | Um problema detectado (vibração ou temperatura), ainda não confirmado pelo técnico | Amarelo aceso, azul piscando | Técnico | Normal, em atendimento, crítico ou falha de sensor |
+| **Em atendimento** | O técnico confirmou que viu o alerta | Amarelo (ou vermelho, se a situação era crítica) piscando devagar, azul piscando | Fica registrado no histórico | Normal, crítico ou falha de sensor |
+| **Crítico** | Dois problemas ao mesmo tempo, ou um alerta sem confirmação por 15 segundos | Vermelho aceso, azul piscando | Técnico e gestor | Em atendimento, alerta (se um dos dois problemas for resolvido antes do prazo de 15 segundos), normal ou falha de sensor |
+| **Falha de sensor** | Comunicação com os sensores perdida | Vermelho piscando rápido, azul apagado, display com "SEM LEITURA" | Técnico | A situação é reavaliada quando a comunicação volta |
+
+<div align="center">
+<sup>Fonte: Material produzido pelos autores (2026)</sup>
+</div>
+
+As situações do medidor AGUA-01 estão descritas na Tabela X abaixo. O consumo é avaliado a cada 10 segundos e, se houver duas situações, vale a mais grave, nesta ordem: sem leitura, suspeita de vazamento, consumo alto, consumo normal.
+
+<div align="center">
+<sub>Tabela X: Situações do medidor AGUA-01</sub>
+</div>
+
+| Situação | Quando acontece | LED de água | Quem é avisado | Para onde pode ir |
+|:---|:---|:---|:---|:---|
+| **Consumo normal** | Consumo dentro do esperado | Pisca a cada pulso | Ninguém | Consumo alto, suspeita de vazamento ou sem leitura |
+| **Consumo alto** | 50 litros ou mais (5 pulsos) em 10 segundos | Aceso | Técnico e time de sustentabilidade | Consumo normal, suspeita de vazamento ou sem leitura |
+| **Suspeita de vazamento** | Consumo em três períodos seguidos de 10 segundos, sem nunca zerar | Piscando rápido | Técnico e gestor | Consumo normal ou sem leitura |
+| **Sem leitura** | Comunicação com os sensores perdida (E04) | Apagado | Técnico | Consumo normal, quando a comunicação voltar |
+
+<div align="center">
+<sup>Fonte: Material produzido pelos autores (2026)</sup>
+</div>
+
+#### 3.4.1.5. Regras do Protótipo
+
+As regras definem o que o sistema faz entre a leitura das entradas e o acionamento das saídas, e indicam quando cada mudança de situação acontece. Cada regra está ligada ao requisito funcional (RF) ou à regra de negócio (RN) da JLL que representa, conforme descrito na Tabela X abaixo.
+
+<div align="center">
+<sub>Tabela X: Regras do protótipo</sub>
+</div>
+
+| ID | Regra | Rastreabilidade |
+|:---:|:---|:---:|
+| **RP01** | Um problema no HVAC (vibração ou temperatura) coloca o equipamento em alerta e avisa o técnico. | `RF07`, `RF08` |
+| **RP02** | Dois problemas ao mesmo tempo colocam o equipamento em situação crítica e avisam o técnico e o gestor. | `RF07`, `RF08`, `RN03` |
+| **RP03** | Se o técnico não confirmar um alerta em 15 segundos, a situação passa a crítica e o gestor é avisado. O prazo representa, de forma reduzida, o tempo de atendimento previsto em contrato. | `RF08` |
+| **RP04** | Quando o técnico confirma o alerta (E03), o aviso ao gestor é cancelado, a situação passa a "em atendimento" e o tempo de resposta fica registrado. | `RF08` |
+| **RP05** | Quando todos os problemas são resolvidos, o equipamento volta ao normal e o sistema registra quanto tempo o problema durou, o que permite calcular o tempo médio de reparo. | `RF07`, `RF09` |
+| **RP06** | Durante uma falha de sensor, os botões de vibração e temperatura são ignorados, e o sistema registra que essas leituras foram descartadas. | `RF06`, `RN08` |
+| **RP07** | Quando a comunicação volta, o sistema reavalia a situação com base nos problemas que continuam ativos, sem voltar direto ao normal. | `RF07`, `RN07` |
+| **RP08** | Se o técnico confirmar sem haver nenhum alerta, nada muda, e o sistema registra que não havia evento ativo. | `RF08` |
+| **RP09** | Toques muito rápidos ou acidentais são ignorados, e segurar o botão pressionado conta como um único toque, evitando leituras falsas. | `RF06` |
+| **RP10** | Cada pulso de água soma 10 litros ao consumo total. A cada 10 segundos, o sistema registra o consumo do período e o total acumulado. | `RF04`, `RF13` |
+| **RP11** | Consumo de 50 litros ou mais em 10 segundos é considerado alto, e o técnico e o time de sustentabilidade são avisados. | `RF08` |
+| **RP12** | Se o consumo não zera por três períodos seguidos, há suspeita de vazamento, e o técnico e o gestor são avisados. Em um prédio sem vazamento, sempre há momentos sem consumo. | `RF08`, `RN06` |
+| **RP13** | A cada 10 segundos, o sistema calcula o consumo de água por metro quadrado (WUI), dividindo o total de litros pela área do prédio (2.000 m², valor fictício). Esse indicador permite comparar prédios de tamanhos diferentes. | `RF12`, `RN05` |
+| **RP14** | Durante uma falha de sensor, os pulsos de água são ignorados e não entram no consumo, e o sistema registra que foram descartados. | `RF06`, `RN08` |
+
+<div align="center">
+<sup>Fonte: Material produzido pelos autores (2026)</sup>
+</div>
+
+#### 3.4.1.6. Relação entre Entrada, Processamento e Saída
+
+Para verificar o funcionamento do protótipo, cada ação nas entradas foi relacionada à regra aplicada e ao resultado esperado nas saídas. Essas situações, que servem de base para os casos de teste, estão descritas na Tabela X abaixo.
+
+<div align="center">
+<sub>Tabela X: Relação entre entrada, processamento e saída</sub>
+</div>
+
+| O que é feito | Regra aplicada | Resultado esperado |
+|:---|:---:|:---|
+| Ligar o sistema | Autoteste | Todos os LEDs acendem por 1 segundo, depois, verde aceso e azul piscando |
+| Apertar Vibração com tudo normal | RP01 | Amarelo aceso, o técnico é avisado |
+| Apertar Vibração e depois Temperatura | RP02 | Vermelho aceso, o técnico e o gestor são avisados |
+| Apertar Vibração e esperar 15 segundos | RP03 | Vermelho aceso, o gestor é avisado de que o alerta não foi atendido |
+| Apertar Vibração e depois Reconhecer | RP04 | Amarelo piscando devagar, o tempo de resposta do técnico é registrado |
+| Apertar Vibração de novo, já em atendimento | RP05 | Verde aceso, a duração do problema é registrada |
+| Apertar Falha de sensor durante um alerta | RP06 | Vermelho piscando rápido, azul e LED de água apagados, e o display mostra "SEM LEITURA" |
+| Apertar Temperatura durante a falha de sensor | RP06 | Nenhum LED muda, a leitura é registrada como descartada |
+| Restabelecer a comunicação com um problema ainda ativo | RP07 | Volta para alerta (ou crítico, se já passaram 15 segundos sem confirmação), e não para normal |
+| Apertar Reconhecer com tudo normal | RP08 | Nada muda, o sistema registra que não havia evento ativo |
+| Apertar Pulso de água 3 vezes, com calma | RP10 | LED de água pisca 3 vezes, 30 litros são registrados e o consumo segue normal |
+| Apertar Pulso de água 6 vezes rapidamente | RP11 | LED de água aceso, o técnico e o time de sustentabilidade são avisados de consumo alto |
+| Apertar Pulso de água uma vez a cada 10 segundos, por 30 segundos | RP12 | LED de água piscando rápido, o técnico e o gestor são avisados de suspeita de vazamento |
+| Fim de cada período de 10 segundos | RP13 | Registro do consumo do período, do total e do consumo por m², com o display atualizado |
+| Apertar Pulso de água durante a falha de sensor | RP14 | O consumo total não muda, os pulsos são registrados como descartados |
+| Girar o potenciômetro de carga | Leitura da carga | Display mostra a nova carga e o valor passa a constar no histórico, sem mudar a situação do HVAC |
+
+<div align="center">
+<sup>Fonte: Material produzido pelos autores (2026)</sup>
+</div>
+
+#### 3.4.1.7. Circuito no Wokwi
+
+O circuito montado no simulador está apresentado na Figura X abaixo. Os cinco botões (E01 a E05) ficam na parte de baixo da protoboard e os seis LEDs (S01 a S06) na parte de cima, cada um com um resistor de 330 Ω. O potenciômetro de carga (E06) e o display LCD (S07) ficam ligados diretamente ao ESP32, e todos os componentes compartilham o mesmo terra (GND).
+
+<div align="center">
+<sub>Figura X: Circuito do protótipo HVAC-01 + AGUA-01 no Wokwi</sub>
+<img src="../assets/computacao/prototipo-wokwi/circuito-wokwi-hvac01-agua01.png" width="100%">
+<sup>Fonte: Material produzido pelos autores (2026)</sup>
+</div>
+
+#### 3.4.1.8. Arquitetura Inicial do Código
+
+Nesta etapa foi construída a estrutura base do código, que organiza as entradas e saídas do protótipo e serve de ponto de partida para as regras descritas na seção 3.4.1.5. O código já identifica cada botão pressionado e registra o evento no Serial Monitor, faz o autoteste dos LEDs ao ligar e mantém o LED azul piscando para indicar que o sistema está em funcionamento. A versão atual do código, que já inclui o comportamento funcional descrito na seção 3.4.1.9, está disponível em [src/firmware/sketch.ino](../src/firmware/sketch.ino).
+
+O código foi dividido em duas classes, `Botao` e `Led`, que representam os componentes físicos do protótipo e são usadas em `setup()` e `loop()`, e em quatro funções auxiliares, cada uma com uma responsabilidade específica: `registrar()` escreve as mensagens no Serial Monitor, `autoteste()` acende todos os LEDs por 1 segundo ao ligar, `lerEntradas()` verifica quais botões foram pressionados e `indicarFuncionamento()` faz o LED azul piscar sem travar a leitura dos botões. Os nomes seguem os mesmos identificadores usados nesta seção, como `PINO_E01_VIBRACAO` e `PINO_S04_AZUL`, e estão em português, como no restante do projeto. O resultado da execução no simulador está apresentado na Figura X abaixo.
+
+<div align="center">
+<sub>Figura X: Execução da arquitetura inicial do código no Wokwi</sub>
+<img src="../assets/computacao/prototipo-wokwi/arquitetura-inicial.png" width="100%">
+<sup>Fonte: Material produzido pelos autores (2026)</sup>
+</div>
+
+#### 3.4.1.9. Comportamento Funcional
+
+Nesta etapa, o código passou a aplicar as situações e regras definidas nas seções 3.4.1.4 e 3.4.1.5. Para isso, foram criadas duas novas classes, uma para cada equipamento monitorado: `MonitorHVAC`, que decide a situação do HVAC-01, controla o prazo de 15 segundos para o técnico confirmar e calcula o tempo médio de reparo, e `MedidorAgua`, que soma os pulsos, fecha um período a cada 10 segundos, identifica consumo alto e suspeita de vazamento e calcula o WUI. A classe `Botao` passou a ignorar toques instáveis ou com menos de 30 milissegundos, a classe `Led` passou a funcionar por modos (apagado, aceso, piscando devagar e piscando rápido), e novas funções passaram a ler a carga do potenciômetro, atualizar os LEDs e atualizar o display. A cada repetição do `loop()`, o sistema lê os botões, verifica os prazos, atualiza os LEDs e o display e registra no Serial Monitor cada mudança de situação, indicando quem deve ser avisado e a situação atual dos dois equipamentos.
+
+A Figura X abaixo mostra o sistema durante uma falha de sensor, com o display indicando "SEM LEITURA" e o pulso de água sendo descartado.
+
+<div align="center">
+<sub>Figura X: Comportamento do protótipo durante uma falha de sensor no Wokwi</sub>
+<img src="../assets/computacao/prototipo-wokwi/comportamento-funcional.png" width="100%">
+<sup>Fonte: Material produzido pelos autores (2026)</sup>
+</div>
+
+#### 3.4.1.10. Casos de Teste
+
+Os casos de teste verificam no Wokwi as situações e regras descritas nas seções anteriores, cobrindo a inicialização, cada botão e cada sinalização dos LEDs e do display. Eles são classificados em **sucesso** (funcionamento esperado), **limite** (prazos, quantidades e botões segurados, repetidos ou acionados juntos) e **falha** (ações inválidas, perda de comunicação e recuperação). Cada caso parte do sistema recém-ligado, exceto quando indica outro caso como ponto de partida, e está descrito na Tabela X abaixo.
+
+<div align="center">
+<sub>Tabela X: Casos de teste do protótipo no Wokwi</sub>
+</div>
+
+| CT | Tipo | Situação no prédio | Entrada | Procedimento | Saída esperada | Critério de aprovação |
+|:---:|:---:|:---|:---:|:---|:---|:---|
+| **CT01** | Sucesso | Sistema ligado no início do expediente | Nenhuma | Iniciar a simulação sem tocar nos botões | Todos os LEDs acendem por 1 s, depois verde aceso, azul piscando e display com NORMAL | Nenhum LED falha no autoteste e o sistema termina em Normal |
+| **CT02** | Sucesso | Chiller começa a vibrar acima do normal | E01 | Apertar E01 uma vez | Amarelo aceso, display com ALERTA e aviso ao técnico no Serial | Apenas o amarelo do semáforo aceso e um único aviso ao técnico |
+| **CT03** | Sucesso | Técnico assume o atendimento | E03 | A partir do CT02, apertar E03 antes de 15 s | Amarelo piscando devagar, tempo de resposta registrado e aviso ao gestor cancelado | Gestor não é avisado e o tempo de resposta aparece no Serial |
+| **CT04** | Sucesso | Equipamento reparado | E01 | A partir do CT03, apertar E01 novamente | Verde aceso, duração da ocorrência e tempo médio de reparo registrados | Sistema volta a Normal e a duração é registrada |
+| **CT05** | Sucesso | Vibração e temperatura altas no mesmo equipamento | E01 e E02 | Apertar E01 e, em seguida, E02 | Vermelho aceso e aviso ao técnico e ao gestor | Amarelo apaga e apenas o vermelho fica aceso |
+| **CT06** | Sucesso | Técnico assume uma situação crítica | E03 | A partir do CT05, apertar E03 | Vermelho piscando devagar e gestor avisado de que o técnico assumiu | Vermelho deixa de ficar aceso fixo e passa a piscar devagar |
+| **CT07** | Limite | Técnico não responde dentro do prazo | E01 | Apertar E01 e aguardar 15 s sem apertar E03 | Aos 15 s, vermelho aceso, prazo expirado e aviso ao gestor | Amarelo permanece até 14 s e a mudança ocorre aos 15 s |
+| **CT08** | Limite | Botão mantido pressionado | E01 | Segurar E01 por 3 s e soltar | Um único registro de problema detectado e amarelo aceso | Soltar o botão não desfaz o alerta nem gera novo registro |
+| **CT09** | Limite | Técnico confirma duas vezes | E03 | A partir do CT03, apertar E03 de novo | Nada muda e o Serial informa que o evento já está em atendimento | Tempo de resposta não é registrado novamente |
+| **CT10** | Limite | Dois sensores disparam juntos | E01 e E02 | Apertar E01 e E02 ao mesmo tempo | Vermelho aceso e aviso ao técnico e ao gestor | Situação final é Crítico, com apenas o vermelho aceso |
+| **CT11** | Limite | Vibração detectada logo após a perda de comunicação | E04 e E01 | Apertar E04 e, em seguida, E01 | Vermelho piscando rápido e leitura de vibração descartada | A vibração não gera alerta enquanto a falha estiver ativa |
+| **CT12** | Falha | Confirmação sem nenhuma ocorrência | E03 | Com tudo normal, apertar E03 | Nada muda e o Serial informa que não havia evento ativo | Nenhum LED muda de estado |
+| **CT13** | Falha | Novo problema durante o atendimento | E02 | A partir do CT03, apertar E02 | Vermelho aceso, agravamento registrado e aviso ao técnico e ao gestor | Sistema exige nova confirmação com E03 |
+| **CT14** | Falha | Gateway perde a comunicação durante um alerta | E04 | A partir do CT02, apertar E04 | Vermelho piscando rápido, azul e LED de água apagados, display com SEM LEITURA e aviso ao técnico | Nenhum outro LED do semáforo aceso e status marcado como sem leitura |
+| **CT15** | Falha | Leituras chegam sem comunicação | E02 e E05 | A partir do CT14, apertar E02 e E05 | Nenhum LED muda e o Serial registra leitura e pulso descartados | Situação e total de água permanecem iguais |
+| **CT16** | Falha | Comunicação restabelecida dentro do prazo | E04 | A partir do CT14, antes de 15 s do início do alerta, apertar E04 | Amarelo aceso, azul volta a piscar e medição de água recomeça | Sistema volta a Alerta, e não a Normal |
+| **CT17** | Limite | Comunicação restabelecida após o prazo | E04 | Repetir o CT16 apertando E04 depois de 15 s do início do alerta | Vermelho aceso e aviso ao técnico e ao gestor | Prazo de 15 s continua contando durante a falha |
+| **CT18** | Sucesso | Uso normal de água no prédio | E05 | Apertar E05 três vezes em um mesmo período de 10 s | LED de água pisca 3 vezes e o Serial registra 30 L e o WUI | Total igual a 30 L e consumo normal |
+| **CT19** | Limite | Consumo no limite do esperado | E05 | Apertar E05 quatro vezes em um período e cinco vezes no seguinte | Com 40 L, consumo normal. Com 50 L, LED de água aceso e aviso ao técnico e à sustentabilidade | Consumo alto aparece somente a partir de 50 L |
+| **CT20** | Falha | Vazamento na tubulação | E05 | Apertar E05 uma vez em cada período, por três períodos seguidos | LED de água piscando rápido e aviso ao técnico e ao gestor | Suspeita aparece somente no terceiro período |
+| **CT21** | Falha | Vazamento interrompido | Nenhuma | A partir do CT20, aguardar um período sem apertar E05 | LED de água deixa de piscar e consumo volta ao normal | Volta a Consumo normal no primeiro período sem consumo |
+| **CT22** | Sucesso | Carga do equipamento varia ao longo do dia | E06 | Girar o potenciômetro de 0 a 100% | Display mostra a carga e o Serial registra cada mudança de 5% ou mais | Situação do HVAC não muda com a carga |
+
+<div align="center">
+<sup>Fonte: Material produzido pelos autores (2026)</sup>
+</div>
+
+Todos os casos foram executados no Wokwi e aprovados, os prazos foram medidos pelos horários do Serial Monitor, que seguem o relógio do ESP32 e não dependem da velocidade da simulação no navegador.
 
 ### 3.4.2. Protótipo Físico do Projeto (offline) (sprint 2)	
 
