@@ -114,23 +114,85 @@ _Link para os templates de negócios: https://drive.google.com/drive/folders/1lT
 
 ### 3.1.2. Análise SWOT (sprint 1)	
 
-_A entrega deve ser realizada no formato de quadrante (template), semelhante ao template disponibilizado. Em forças e fraquezas considerar aspectos internos e em oportunidades e ameaças, aspectos externos. Essa análise deve ser feita com relação ao parceiro, por exemplo a Rede Gazeta._   
+&nbsp;&nbsp;&nbsp;&nbsp;A análise SWOT organiza, em quatro quadrantes, os fatores que influenciam a atuação de uma empresa. Forças (*Strengths*) e fraquezas (*Weaknesses*) são aspectos internos, que dependem da própria JLL. Oportunidades (*Opportunities*) e ameaças (*Threats*) são aspectos externos, que vêm do mercado, dos clientes e dos concorrentes. A análise considera a operação de gestão de *facilities* da JLL e usa os dados do contexto da indústria (seção 3.1.1), da análise das 5 Forças de Porter (seção 3.1.1.1) e do kick-off com a JLL. A Figura 2 apresenta a matriz.
+
+<div align="center">
+<sub>Figura 2 – Análise SWOT da JLL</sub><br>
+<img src="../assets/negocios/analise-swot.png" width="100%"><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Forças.** A principal força da JLL é a escala. A empresa faturou US$ 26,1 bilhões em 2025, a segunda maior receita entre as consultorias do setor, e US$ 20,0 bilhões desse total vieram de contratos de gestão predial, que cresceram 11% no ano (JLL, 2026) [<sup>7</sup>](#r7). Essa receita é recorrente, porque vem de contratos plurianuais com grandes clientes corporativos, o que dá estabilidade ao negócio. A operação de *Workplace Management* gerencia 264 mil *sites* com 53 mil profissionais de *facilities* e 20 mil especialistas em engenharia e tecnologia (INTELI, 2026) [<sup>8</sup>](#r8). A JLL também mantém uma base de startups parceiras, que permite levar tecnologia aos clientes a um custo menor do que o dos grandes fabricantes.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Fraquezas.** Na maioria dos edifícios gerenciados, o consumo de água e energia ainda é apurado de forma manual e descentralizada, e a manutenção segue cronogramas fixos, sem considerar a condição real dos equipamentos (INTELI, 2026) [<sup>8</sup>](#r8). O monitoramento IoT existe em poucos projetos e depende de parceiros terceiros, alguns dos quais não liberam acesso aos dados por API. Com os dados fragmentados, fica difícil comparar o desempenho entre edifícios e comprovar metas ambientais, como as exigidas pelo LEED.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Oportunidades.** O setor passa por uma digitalização com IoT e inteligência artificial: 92% das empresas ocupantes de imóveis já testam IA, mas só 5% atingiram todos os objetivos, e a qualidade dos dados é a principal barreira (JLL, 2025) [<sup>9</sup>](#r9). Ao mesmo tempo, os edifícios respondem por 32% do consumo global de energia e 34% das emissões de CO₂ (UNEP, 2025) [<sup>10</sup>](#r10), o que faz clientes e investidores cobrarem metas ESG e certificações como o LEED. Há ainda a transição da manutenção preventiva para a preditiva, o crescimento de nichos críticos, como *data centers* (CBRE, 2026) [<sup>4</sup>](#r4), e uma grande base de clientes que ainda não tem monitoramento.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Ameaças.** A rivalidade é alta: CBRE, Cushman & Wakefield e Colliers oferecem serviços parecidos e disputam os mesmos clientes (CBRE, 2026; CUSHMAN & WAKEFIELD, 2026; COLLIERS, 2026) [<sup>4, 5, 6</sup>](#r4). Os clientes, por serem grandes empresas, têm alto poder de negociação e comparam fornecedores com facilidade. Startups de tecnologia entram por partes da operação, como monitoramento e manutenção preditiva, e podem capturar o valor dos dados dos edifícios. Já os parceiros de tecnologia podem aumentar preços na renovação ou restringir o acesso aos dados, como já aconteceu com a JLL.
+
+&nbsp;&nbsp;&nbsp;&nbsp;A matriz mostra que a JLL tem escala, contratos estáveis e uma boa relação com os clientes, mas ainda depende de processos manuais e de parceiros externos para monitorar os edifícios. Ao mesmo tempo, o mercado pede cada vez mais dados confiáveis de operação e de consumo, enquanto concorrentes e novas empresas de tecnologia disputam esse mesmo espaço. A plataforma proposta neste projeto atua nesse ponto: aproveita a escala da JLL e a demanda por manutenção preditiva e por ESG para reduzir a dependência de fornecedores e mostrar aos clientes, com dados, a economia gerada.
 
 ### 3.1.3. Descrição da Solução a ser Desenvolvida (sprint 1)	
 
 #### 3.1.3.1 Qual é o problema a ser resolvido
 
+&nbsp;&nbsp;&nbsp;&nbsp;Na maioria dos edifícios gerenciados pela JLL, o acompanhamento dos equipamentos críticos e do consumo de água e energia ainda é feito de forma manual e descentralizada (INTELI, 2026) [<sup>8</sup>](#r8). As manutenções seguem cronogramas preventivos fixos e recomendações genéricas dos fabricantes, sem levar em conta como cada equipamento está de fato operando. Com isso, há manutenções feitas antes da hora, falhas que aparecem sem aviso e demora para perceber vazamentos e desperdícios.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Esse modelo pesa tanto para os clientes quanto para a própria JLL. Para o cliente, uma falha no ar-condicionado de um galpão logístico ou de um *data center* pode parar a operação e gerar prejuízo em pouco tempo, além do custo dos reparos emergenciais. Para a JLL, os dados fragmentados dificultam comparar o desempenho entre edifícios e comprovar as metas ambientais exigidas por certificações como o LEED, justamente os resultados que os clientes cobram na hora de negociar e renovar contratos.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Há ainda um problema de dependência. Hoje, a JLL oferece auxílio por meio de parceiros terceiros, em um número pequeno de projetos (INTELI, 2026) [<sup>8</sup>](#r8). Segundo a própria JLL, em reunião com a equipe do projeto, essa relação já trouxe dificuldades: uma startup parceira passou a cobrar, na renovação do contrato, um valor que já não compensava, e alguns parceiros não liberam acesso aos dados por API, o que impede cruzar essas informações com outros sistemas. Comprar a solução de grandes fabricantes também não resolve, porque pode sair duas ou três vezes mais caro para o cliente.
+
 #### 3.1.3.2 Qual a solução proposta (visão de negócios)
+
+&nbsp;&nbsp;&nbsp;&nbsp;A solução é uma plataforma própria de Internet das Coisas (IoT) para a gestão predial, que reúne em um só lugar o monitoramento dos equipamentos críticos, o consumo de água e energia e os indicadores de sustentabilidade dos edifícios gerenciados pela JLL. Sensores instalados nos sistemas de climatização (HVAC), *chillers*, bombas e quadros elétricos medem continuamente grandezas como temperatura, corrente elétrica, vibração e consumo, e enviam esses dados para a plataforma. A instalação é não invasiva, ou seja, não exige abrir ou perfurar os equipamentos, o que preserva a garantia dos fabricantes.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Com esses dados, a plataforma identifica cedo sinais de desgaste, funcionamento fora do normal ou consumo atípico e avisa a equipe responsável antes que o problema vire uma falha. Assim, a manutenção deixa de seguir apenas o calendário e passa a considerar a condição real de cada equipamento, aproximando a JLL de um modelo preditivo. Os mesmos dados alimentam relatórios de consumo e de sustentabilidade padronizados, que permitem comparar o desempenho entre edifícios.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Por ser própria e modular, a plataforma pode ser implantada aos poucos, de acordo com o nível de maturidade tecnológica de cada cliente, e diminui a dependência da JLL em relação a fornecedores externos (INTELI, 2026) [<sup>8</sup>](#r8). Ela também foi pensada para conviver com os processos que a JLL já usa: gera alertas e uma ficha técnica para o atendimento, mas não substitui o sistema de chamados da empresa. Além disso, enquanto não houver tarifas de energia e água homologadas, o impacto dos desperdícios é apresentado em kWh e m³, e não em reais.
 
 #### 3.1.3.3 Como a solução proposta deverá ser utilizada
 
+&nbsp;&nbsp;&nbsp;&nbsp;A plataforma será usada por três perfis da operação de *facilities*, cada um com uma visão adequada à sua rotina, conforme as personas apresentadas na seção 3.2.1.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O **Técnico de Manutenção** usa a plataforma pelo celular, em campo. Ele recebe em tempo real uma fila de alertas com os equipamentos que apresentaram anomalia, confirma que viu o alerta, vai até o equipamento e registra o atendimento na ficha técnica gerada pela plataforma.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O **Coordenador de *Facilities*** acompanha, pelo computador, o estado dos equipamentos e o consumo de água e energia de cada edifício em painéis com os dados consolidados do dia anterior. Ele usa essas informações para priorizar alertas, planejar manutenções e distribuir as demandas entre os técnicos. Se um alerta crítico ficar 30 minutos sem que ninguém confirme o recebimento, a plataforma volta a avisá-lo com destaque.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O **Consultor de Sustentabilidade** usa os indicadores de consumo de energia e água por colaborador e por metro quadrado para comparar o desempenho entre os edifícios do portfólio. Ele também exporta o histórico de dados em planilha para montar relatórios ESG e reunir evidências para certificações como o LEED.
+
 #### 3.1.3.4 Quais os benefícios trazidos pela solução proposta
 
+&nbsp;&nbsp;&nbsp;&nbsp;Os benefícios da solução respondem diretamente aos problemas descritos na seção 3.1.3.1 e podem ser agrupados em quatro dimensões.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Operacional.** Com o monitoramento contínuo e os alertas precoces, a equipe identifica anomalias antes que elas virem falhas e reduz o risco de parada dos equipamentos críticos, que é a principal preocupação dos clientes. A manutenção passa a ser planejada a partir da condição real dos equipamentos, e não só do calendário.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Financeiro.** Menos manutenções corretivas emergenciais, menos preventivas feitas antes da hora e a detecção mais rápida de vazamentos e desperdícios de água e energia reduzem o custo operacional pago pelo cliente.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Ambiental.** A medição contínua e padronizada do consumo facilita comparar edifícios, acompanhar metas de redução de consumo e comprovar os requisitos de certificações como o LEED.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Estratégico.** Ter uma plataforma própria reduz a dependência da JLL em relação a startups e fabricantes, mantém com a empresa o controle sobre os dados dos clientes e permite levar o monitoramento a mais clientes com um custo menor. Com dados sobre a economia gerada e as falhas evitadas, a JLL ganha argumentos para negociar e renovar contratos em um mercado disputado com CBRE, Cushman & Wakefield e Colliers.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Esses benefícios ainda são esperados, e não comprovados. O tamanho real de cada um depende dos testes do protótipo e de como a solução for implantada nos edifícios.
+
 #### 3.1.3.5 Qual será o critério de sucesso e qual medida será utilizada para o avaliar
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os critérios de sucesso da solução e as medidas que serão usadas para avaliá-los ainda não foram definidos. 
 	
 ### 3.1.4. Value Proposition Canvas (sprint 1)	
 
-_O Canvas da proposta de valor deve ser feito considerando a solução que vocês estão desenvolvendo. Usar o template disponível no drive da turma._     
+&nbsp;&nbsp;&nbsp;&nbsp;O *Value Proposition Canvas* mostra se uma solução atende, de fato, ao que o cliente precisa. Ele tem dois lados. O perfil do cliente reúne as tarefas que ele tenta realizar, as dores que atrapalham essas tarefas e os ganhos que ele espera ter. O mapa de valor reúne os produtos e serviços oferecidos, como eles aliviam essas dores e como criam esses ganhos (OSTERWALDER et al., 2014) [<sup>23</sup>](#r23). Neste canvas, o cliente é a JLL, parceira deste projeto, mais especificamente a sua operação de *facilities*, representada pelo Técnico de Manutenção, pelo Coordenador de *Facilities* e pelo Consultor de Sustentabilidade (seção 3.2.1). A JLL, por sua vez, presta serviços de gestão predial para grandes empresas, chamadas aqui de clientes da JLL. Quando o canvas fala em evitar paradas ou reduzir custos, refere-se aos edifícios desses clientes, que a JLL precisa atender bem para manter e renovar seus contratos. A Figura 3 apresenta o canvas.
+
+<div align="center">
+<sub>Figura 3 – Value Proposition Canvas da plataforma IoT</sub><br>
+<img src="../assets/negocios/canvas-proposta-valor.png" width="100%"><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Perfil do cliente.** A principal tarefa da equipe de *facilities* da JLL é manter funcionando os equipamentos críticos dos edifícios que ela administra, como climatização, *chillers*, bombas e quadros elétricos, porque uma parada pode interromper a operação dos clientes da JLL. Além disso, ela precisa planejar as manutenções, acompanhar o consumo de água e energia, comparar os edifícios do portfólio e reunir evidências para relatórios ESG e certificações como o LEED. As dores vêm da forma como isso é feito hoje: o consumo é apurado de forma manual e descentralizada, a manutenção segue um calendário fixo e as falhas e os vazamentos só são percebidos depois que acontecem (INTELI, 2026) [<sup>8</sup>](#r8). Soma-se a isso a dependência de parceiros de tecnologia que podem aumentar preços ou não liberar os dados, como relatado pela própria JLL em reunião com a equipe (seção 3.1.3.1). Os ganhos que a JLL espera são saber de um problema antes que ele vire falha, ter indicadores padronizados entre os edifícios e mostrar aos seus clientes, com dados, a economia gerada e as falhas evitadas, o que fortalece a empresa na hora de renovar contratos.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Mapa de valor.** O mapa de valor foi montado a partir dos requisitos funcionais (seção 3.3.1) e das regras de negócio (seção 3.3.2) do MVP. A solução combina sensores não invasivos que medem temperatura, corrente, vibração e consumo de água e energia (RF04), painéis web com o histórico dos equipamentos e do consumo (RF11), uma fila de alertas para os técnicos, acessível pelo celular (RF08), uma ficha técnica para o atendimento (RF09) e a exportação dos dados em arquivo .csv (RF13). Para aliviar as dores, a plataforma mede o consumo de forma contínua e automática, classifica cada equipamento como normal, em atenção, crítico ou desconectado (RF07) e gera um alerta quando uma leitura sai dos limites cadastrados para aquele equipamento (RF08). Para que os dados sejam confiáveis, a plataforma também separa as leituras com defeito de sensor e guarda as medições quando a rede cai (RF03 e RF06). Para criar ganhos, ela consolida os dados do dia anterior para o planejamento (RF10), mostra o efeito das falhas no consumo em kWh e m³ (RN06) e compara os edifícios com indicadores de consumo por colaborador e por metro quadrado (RF12). Por ser própria e modular, ainda reduz a dependência da JLL em relação a fornecedores externos (INTELI, 2026) [<sup>8</sup>](#r8).
+
+&nbsp;&nbsp;&nbsp;&nbsp;Cada dor do perfil do cliente tem pelo menos um alívio correspondente no mapa de valor, e os ganhos esperados estão ligados a funções que a plataforma vai oferecer. A manutenção preditiva completa, com avisos alinhados aos ciclos de manutenção preventiva da JLL (RN04), fica para depois do MVP. Por isso, esse encaixe ainda é uma hipótese: ele precisa ser confirmado nos testes do protótipo e nas validações com a JLL ao longo das próximas *sprints*.
 
 ### 3.1.5. Matriz de Riscos 	
 
@@ -143,7 +205,7 @@ _O Canvas da proposta de valor deve ser feito considerando a solução que você
 &ensp; Os riscos foram classificados conforme sua probabilidade de ocorrência, utilizando os níveis de 10% (muito baixa), 30% (baixa), 50% (moderada), 70% (alta) e 90% (muito alta), e seu impacto, dividido em muito baixo, baixo, moderado, alto e muito alto. As classificações representam estimativas iniciais baseadas nas características do projeto e deverão ser revisadas conforme o andamento das sprints.
 
 <div align="center">
-<p>Figura X – Matriz de Risco.</p>
+<p>Figura 4 – Matriz de Risco.</p>
 <img src="../assets/matriz_de_risco.png">
 <p>Fonte: Material produzido pelos autores (2026).</p>
 </div>
@@ -424,10 +486,95 @@ Como medidas complementares, deverão ser adotadas a proteção das credenciais,
 
 
 ### 3.1.7. Bill of Material (BOM) (sprint 1)
-_BOM (Bill of Material) pode ser definido como uma lista completa de materiais, que detalha todos os itens necessários para construir, fabricar ou reparar um produto. Deve-se preencher o template fornecido.
 
+&ensp; O BOM (Bill of Material) é a lista completa dos materiais necessários para construir o produto. Neste projeto, ele detalha os componentes do protótipo físico da plataforma IoT para a JLL, com quantidade, referência no esquema, modelo e valor estimado de cada item. A tabela deste tópico reproduz o template de BOM fornecido, adaptado ao protótipo.
 
+#### Escopo do BOM
 
+&ensp; O BOM refere-se ao **protótipo de bancada**, que reproduz fisicamente o circuito validado no simulador Wokwi (seção 3.4.1) e o complementa com os sensores reais previstos no requisito RF04. O desenvolvimento do projeto passa por três níveis de maturidade:
+
+1. **Protótipo simulado (Wokwi):** o ESP32 lê entradas simuladas (botões e potenciômetro), aciona LEDs de estado e exibe informações em um display LCD. Serve para validar a lógica do firmware, os estados de alerta e as mensagens, sem depender de sensores físicos.
+2. **Protótipo de bancada (escopo deste BOM):** o mesmo circuito montado em protoboard, com sensores reais para corrente elétrica (SCT-013), temperatura (DS18B20), vibração (MPU-6050), vazão de água (YF-S201) e nível de reservatório (HC-SR04). Um módulo relé aciona uma minibomba, o que permite gerar fluxo de água para a demonstração do sensor de vazão.
+3. **Instalação em campo:** aplicação em ativos reais dos edifícios gerenciados pela JLL (HVAC, bombas e quadros elétricos). Esse nível está fora do escopo do MVP, conforme o TAPI, que prevê o uso de dispositivos de referência na validação técnica do piloto.
+
+#### Critérios de escolha dos componentes
+
+&ensp; A seleção dos itens partiu de três critérios: (i) cobrir as grandezas exigidas pelo MVP do TAPI, que são consumo de água, temperatura, corrente elétrica e vibração, com geração de alertas e exportação de dados; (ii) reaproveitar o material que a equipe já possui; e (iii) limitar a compra ao mínimo necessário, dado o orçamento restrito do projeto.
+
+&ensp;nComo o protótipo é montado em protoboard, sem placa de circuito impresso, as categorias do template foram adaptadas. Em vez de capacitores e circuitos integrados SMD, os itens estão organizados por função: microcontrolador, sensores, atuador e demonstração de água, sinalização e interface, componentes passivos e diversos. A coluna de referências usa os mesmos identificadores do esquema do Wokwi (S01 a S06, E01 a E05, POT1 e LCD1), de modo que cada linha da lista corresponde a um ponto do circuito.
+
+#### Lista de componentes
+
+| Campo | Valor |
+|---|---|
+| **Título do projeto** | Plataforma IoT para Gestão de Facilities - JLL |
+| **Autor** | [Preencher: nomes do grupo] |
+| **Número do documento** | S/N |
+| **Revisão** | 0.0 |
+| **Total de componentes do protótipo** | 48 |
+
+| Item | Qtd | Referência | Código (fabricante) | Valor unitário estimado (R$) | Valor do componente (R$) |
+|---|:---:|---|---|---:|---:|
+| **Microcontrolador** | | | | | |
+| ESP32 DevKit (30/38 pinos) | 1 | U1 | ESP32-DevKitC / ESP-WROOM-32 | 50,00 | 50,00 |
+| *Somatório* | | | | | **50,00** |
+| **Sensores** | | | | | |
+| Sensor de corrente não invasivo SCT-013 | 1 | SCT1 | SCT-013 | 55,00 | 55,00 |
+| Sensor de vazão de água YF-S201 (1/2") | 1 | FS1 | YF-S201 | 30,00 | 30,00 |
+| Sensor de temperatura DS18B20 com sonda à prova d'água | 1 | T1 | DS18B20 (sonda inox/cabo 1 m) | 12,90 | 12,90 |
+| Acelerômetro/giroscópio MPU-6050 (GY-521) | 1 | VIB1 | MPU-6050 / GY-521 | 18,00 | 18,00 |
+| Sensor ultrassônico de nível de reservatório HC-SR04 | 1 | US1 | HC-SR04 | 12,00 | 12,00 |
+| *Somatório* | | | | | **127,90** |
+| **Atuador e demonstração de água** | | | | | |
+| Módulo relé 1 canal 5V | 1 | K1 (GPIO5) | Módulo relé 5V 1 canal (JQC-3FF) | 8,00 | 8,00 |
+| Minibomba de água submersível 3-6V | 1 | P1 | Minibomba DC 3-6V (tipo JT-180) | 15,00 | 15,00 |
+| Mangueira de silicone transparente (1 m) | 1 | - | Mangueira silicone ~6-8 mm | 8,00 | 8,00 |
+| Adaptador espigão rosca 1/2" para mangueira | 2 | - | Conexão espigão 1/2" BSP | 5,00 | 10,00 |
+| Diodo 1N4007 (proteção da bomba) | 1 | D1 | 1N4007 | 0,30 | 0,30 |
+| Fonte USB 5V 2A independente (bomba) | 1 | - | Carregador USB 5V 2A | 20,00 | 20,00 |
+| Reservatório (garrafa PET 2 L ou balde pequeno) | 1 | - | Recipiente reaproveitado | 0,00 | 0,00 |
+| *Somatório* | | | | | **61,30** |
+| **Sinalização e interface** | | | | | |
+| LED 5 mm verde - S01 Normal | 1 | S01 (GPIO25) | LED 5 mm difuso verde | 0,30 | 0,30 |
+| LED 5 mm amarelo - S02 Alerta | 1 | S02 (GPIO33) | LED 5 mm difuso amarelo | 0,30 | 0,30 |
+| LED 5 mm vermelho - S03 Crítico/Falha | 1 | S03 (GPIO32) | LED 5 mm difuso vermelho | 0,30 | 0,30 |
+| LED 5 mm azul - S04 Comunicação | 1 | S04 (GPIO23) | LED 5 mm difuso azul | 0,30 | 0,30 |
+| LED 5 mm branco - S06 Água | 1 | S06 (GPIO19) | LED 5 mm branco | 0,50 | 0,50 |
+| Botão táctil (push button) 6x6 mm | 5 | E01 a E05 (GPIO13, 14, 27, 26, 4) | Chave táctil 6x6x5 mm | 0,40 | 2,00 |
+| Potenciômetro 10 kΩ (carga simulada) | 1 | POT1 (GPIO34) | Trimpot/pot linear B10K | 3,00 | 3,00 |
+| Display LCD 16x2 (HD44780) | 1 | LCD1 | LCD 1602 (fundo azul) | 20,00 | 20,00 |
+| Módulo adaptador I2C para LCD (PCF8574) | 1 | LCD1 (0x27; SDA21/SCL22) | PCF8574 backpack | 8,00 | 8,00 |
+| *Somatório* | | | | | **34,70** |
+| **Componentes passivos** | | | | | |
+| Resistor 330 Ω 1/4 W (LEDs) | 5 | R1 a R5 | Resistor 330 Ω 5% | 0,10 | 0,50 |
+| Resistor 10 kΩ 1/4 W (bias do SCT-013) | 2 | R6, R7 | Resistor 10 kΩ 5% | 0,10 | 0,20 |
+| Resistor 4,7 kΩ 1/4 W (pull-up DS18B20) | 1 | R8 | Resistor 4,7 kΩ 5% | 0,10 | 0,10 |
+| Resistor 1 kΩ 1/4 W (divisores do YF-S201 e do ECHO do HC-SR04) | 6 | R9 a R14 | Resistor 1 kΩ 5% | 0,10 | 0,60 |
+| Resistor burden 33 Ω 1/4 W | 1 | R15 | Resistor 33 Ω 5% | 0,10 | 0,10 |
+| Capacitor eletrolítico 10 µF/16 V | 1 | C1 | Capacitor 10 µF 16 V | 0,50 | 0,50 |
+| *Somatório* | | | | | **2,00** |
+| **Diversos e infraestrutura** | | | | | |
+| Protoboard 830 pontos | 1 | PB1 | Protoboard 830 furos | 20,00 | 20,00 |
+| Kit jumpers macho-macho (40 un) | 1 | - | Jumper M-M 20 cm | 12,00 | 12,00 |
+| Kit jumpers macho-fêmea (20 un) | 1 | - | Jumper M-F 20 cm | 10,00 | 10,00 |
+| Conector P2 3,5 mm fêmea (breakout) para SCT-013 | 1 | J1 | Jack P2 estéreo fêmea p/ protoboard | 3,00 | 3,00 |
+| Cabo USB para ESP32 (micro-USB ou USB-C) | 1 | - | Cabo USB dados | 10,00 | 10,00 |
+| *Somatório* | | | | | **55,00** |
+| **TOTAL GERAL** | **48** | | | | **R$ 330,90** |
+
+*Valores unitários são estimativas de mercado brasileiro, arredondadas, para orçamento preliminar. Parte dos itens já pertence à equipe, de modo que o desembolso real é menor que o total geral.*
+
+#### Observações
+
+- **Itens simulados por entradas manuais:** o potenciômetro e os botões E01, E02 e E05 permitem simular sobrecorrente, temperatura e vazão em bancada, o que facilita testar os alertas sem depender de carga real. Esses itens são mantidos mesmo com os sensores reais instalados.
+- **Consumo de energia:** o SCT-013 mede apenas corrente. O consumo em kWh será estimado com tensão nominal e fator de potência fixos, declarados como premissa. A medição real de tensão ficou fora do escopo, por exigir ligação direta à rede elétrica.
+- **Armazenamento em caso de queda de rede (RF03):** será feito na memória flash do próprio ESP32, sem uso de cartão microSD.
+- **Resistor de 33 Ω:** necessário apenas se o modelo do SCT-013 for o de saída em corrente (-000). Nos modelos com saída em tensão, o resistor já é interno ao sensor.
+- **Segurança:** o SCT-013 é não invasivo e deve abraçar um único condutor de uma carga controlada. O protótipo não deve ser ligado diretamente à rede elétrica.
+
+#### Evolução para instalação em campo
+
+&ensp; Em uma instalação real, o protótipo precisaria ser adaptado. Seriam necessários: caixa com proteção contra poeira e umidade (IP65) e fonte industrial; sensores de corrente dimensionados para a carga do equipamento monitorado; sensor de temperatura de contato e acelerômetro industrial no lugar do MPU-6050; placa de circuito impresso no lugar da protoboard; e conectividade planejada para o ambiente (Wi-Fi, 4G ou LoRaWAN). Essa evolução está prevista como etapa futura do projeto.
 
 ## 3.2. Domínio de Fundamentos de Experiência de Usuário 
 
@@ -441,10 +588,10 @@ Como nada disso foi validado com usuários reais, as personas são hipóteses de
 
 a) Persona 1: Pedro Vaz, Consultor de Sustentabilidade
 
-&ensp;A Figura 3 apresenta Pedro Vaz, persona que representa o perfil Consultor de Sustentabilidade, nível estratégico da solução.
+&ensp;A Figura 5 apresenta Pedro Vaz, persona que representa o perfil Consultor de Sustentabilidade, nível estratégico da solução.
 
 <div align="center">
-<sub>Figura 3 – Persona 1: Pedro Vaz, Consultor de Sustentabilidade</sub><br>
+<sub>Figura 5 – Persona 1: Pedro Vaz, Consultor de Sustentabilidade</sub><br>
 <img src="../assets/personas/sustentabilidade.png" alt="Template da persona Pedro Vaz, Consultor de Sustentabilidade" width="100%"><br>
 <sup>Fonte: material produzido pelos autores (2026).</sup>
 </div>
@@ -539,10 +686,10 @@ a) Persona 1: Pedro Vaz, Consultor de Sustentabilidade
 
 b) Persona 2: Juliana Ribeiro, Coordenadora de *Facilities*
 
-&ensp;A Figura 4 apresenta Juliana Ribeiro, persona que representa o perfil Coordenadora de *Facilities*, nível intermediário entre o estratégico e o operacional.
+&ensp;A Figura 6 apresenta Juliana Ribeiro, persona que representa o perfil Coordenadora de *Facilities*, nível intermediário entre o estratégico e o operacional.
 
 <div align="center">
-<sub>Figura 4 – Persona 2: Juliana Ribeiro, Coordenadora de *Facilities*</sub><br>
+<sub>Figura 6 – Persona 2: Juliana Ribeiro, Coordenadora de *Facilities*</sub><br>
 <img src="../assets/personas/coordenadora.png" alt="Template da persona Juliana Ribeiro, Coordenadora de Facilities" width="100%"><br>
 <sup>Fonte: material produzido pelos autores (2026).</sup>
 </div>
@@ -641,10 +788,10 @@ b) Persona 2: Juliana Ribeiro, Coordenadora de *Facilities*
 
 c) Persona 3: Marcos Oliveira, Técnico de Manutenção
 
-&ensp;A Figura 5 apresenta Marcos Oliveira, persona que representa o perfil Técnico de Manutenção Predial, nível operacional da solução.
+&ensp;A Figura 7 apresenta Marcos Oliveira, persona que representa o perfil Técnico de Manutenção Predial, nível operacional da solução.
 
 <div align="center">
-<sub>Figura 5 – Persona 3: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
+<sub>Figura 7 – Persona 3: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
 <img src="../assets/personas/tecnico.png" alt="Template da persona Marcos Oliveira, Técnico de Manutenção Predial" width="100%"><br>
 <sup>Fonte: material produzido pelos autores (2026).</sup>
 </div>
@@ -972,3 +1119,5 @@ Disponível em: LINK DO SITE. Acesso em: Dia Mês Ano_
 <a id="r21"></a>[21] EUROPEAN COMMISSION. Joint Research Centre. **DigComp 3.0**. Brussels: European Commission, [2025]. Disponível em: https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en. Acesso em: 20 out. 2026.
 
 <a id="r22"></a>[22] BROWN, Maddie. **Personas are living documents**: design them to evolve. Fremont: Nielsen Norman Group, 7 ago. 2024. 1 vídeo (3 min). Disponível em: https://www.nngroup.com/videos/personas-are-living-documents/. Acesso em: 19 out. 2026.
+
+<a id="r23"></a>[23] OSTERWALDER, Alexander; PIGNEUR, Yves; BERNARDA, Gregory; SMITH, Alan. Value Proposition Design: how to create products and services customers want. Hoboken: John Wiley & Sons, 2014.
