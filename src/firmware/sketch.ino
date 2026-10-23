@@ -20,7 +20,7 @@ const uint8_t PINO_S06_AGUA     = 19;
 
 // Parâmetros das regras do protótipo (RP)
 const unsigned long DEBOUNCE_MS             = 30;     // RP09
-const unsigned long PRAZO_RECONHECIMENTO_MS = 15000;  // RP03
+const unsigned long PRAZO_RECONHECIMENTO_MS = 15000;  // RP03: prazo reduzido para a simulação (30 min no RF08)
 const unsigned long PERIODO_AGUA_MS         = 10000;  // RP10
 const unsigned int  LITROS_POR_PULSO        = 10;     // RP10
 const unsigned int  LIMITE_CONSUMO_ALTO_L   = 50;     // RP11

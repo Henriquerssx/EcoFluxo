@@ -50,6 +50,7 @@ A EcoFluxo é uma plataforma de Internet das Coisas (IoT) para a gestão predial
 **4. Alertas e respeito ao sistema legado (RF07, RF08, RF09 / RN02, RN03)**
 - **Limites de alerta (HVAC, criticidade máxima):** desvio de +10% gera Atenção; desvio de +15% ou temperatura acima de 85 °C gera Crítico; 90 segundos sem sinal deixam o equipamento como Desconectado.
 - **Supressão:** uma janela de 60 minutos evita notificações repetidas da mesma falha.
+- **Confirmação:** o técnico confirma que recebeu o alerta; se ninguém confirmar em 30 minutos, o alerta passa a Crítico e o Coordenador de Facilities é avisado.
 - **Sem ordens de serviço próprias:** a plataforma gera uma ficha técnica em PDF para impressão, mas não abre chamados, para não conflitar com o sistema de chamados que a JLL já usa.
 
 **5. Indicadores ESG e dashboards (RF10, RF11, RF12, RF13 / RN05, RN06)**
@@ -93,3 +94,5 @@ O link para o Manual de Instruções será incluído na sprint 4.
     * Sprint 1: entendimento do negócio, personas, requisitos funcionais, regras de negócio, matriz de rastreabilidade e protótipo inicial no Wokwi.
 
 ## 📋 Licença/License
+
+<p xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/"><span property="dct:title">EcoFluxo</span> by <span property="cc:attributionName">Inteli, Ana Clara da Silva Silvestre, Fabiana Dias de Souza, Heitor de Camargo Goulart, José Henrique Sant Ana Arruda, Laiza Fernandes Guimarães, Lorena Cordeiro Kopke e Nathiele Laisa de Mello Gonçalves</span> is licensed under <a href="https://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">Attribution 4.0 International<img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1" alt=""><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1" alt=""></a></p>
