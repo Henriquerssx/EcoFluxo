@@ -232,7 +232,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 <div align="center">
 <sub>Figura 4 – Matriz de Riscos</sub><br>
-<img src="../assets/matriz_de_risco.png" width="100%"><br>
+<img src="../assets\negocios\matriz_de_risco.png" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
@@ -626,7 +626,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 &nbsp;&nbsp;&nbsp;&nbsp;As três são protopersonas: registram o conhecimento disponível e as inferências da equipe, sem pesquisa direta com usuários [<sup>18</sup>](#r18). Para reduzir a parte especulativa, partem do Termo de Abertura do Projeto do Inteli (TAPI) [<sup>1</sup>](#r1), da reunião de *kickoff* com a JLL e de dois frameworks. O O*NET OnLine, base ocupacional do Departamento do Trabalho dos Estados Unidos [<sup>19</sup>](#r19), fornece tarefas, contexto de trabalho, tecnologias e formação típica das ocupações mais próximas, adaptados ao contexto brasileiro: *Facilities Managers* (11-3013.00) [<sup>20</sup>](#r20) e *First-Line Supervisors of Mechanics, Installers, and Repairers* (49-1011.00) [<sup>21</sup>](#r21) para o Coordenador de *Facilities*, *Heating, Air Conditioning, and Refrigeration Mechanics and Installers* (49-9021.00) [<sup>22</sup>](#r22) e *Maintenance and Repair Workers, General* (49-9071.00) [<sup>23</sup>](#r23) para o Técnico de Manutenção e *Sustainability Specialists* (13-1199.05) [<sup>24</sup>](#r24) para o Consultor de Sustentabilidade. O DigComp 3.0, quadro de competência digital da Comissão Europeia [<sup>25</sup>](#r25), serve para estimar o nível de cada persona em suas cinco áreas e orientar a complexidade de cada interface.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Como nada disso foi validado com usuários reais, as personas são hipóteses de trabalho [<sup>18</sup>](#r18). Cada ficha termina com as suposições mais arriscadas e a forma de validá-las, e as fichas serão revisadas a cada sprint, à medida que houver contato com usuários, *feedback* da JLL ou testes de usabilidade [<sup>26</sup>](#r26).
+&nbsp;&nbsp;&nbsp;&nbsp;Como nada disso foi validado com usuários reais, as personas são hipóteses de trabalho [<sup>18</sup>](#r18). Cada ficha termina com as suposições mais arriscadas e a forma de validá-las (algumas já validadas), e as fichas serão revisadas a cada sprint, à medida que houver contato com usuários, *feedback* da JLL ou testes de usabilidade [<sup>26</sup>](#r26).
 
 &nbsp;&nbsp;&nbsp;&nbsp;A equipe usou ferramentas de inteligência artificial generativa como apoio na redação, para revisar e aprimorar os textos das fichas. O conteúdo das personas, isto é, os dados de perfil, as dores, as necessidades e os cenários, foi definido pela equipe a partir das fontes citadas acima, e todo texto sugerido pela ferramenta foi revisado antes de entrar na documentação.
 
@@ -670,7 +670,6 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 - Indicadores de energia e água normalizados por ocupante e por área, com comparação restrita a edifícios de mesma base métrica;
 - Anomalias dos equipamentos sobrepostas à curva de consumo, expressas em impacto físico (kWh e m³);
 - Exportação de séries históricas, indicadores consolidados e histórico de anomalias em formato `.csv`;
-- Exclusão dos cálculos das leituras de sensores com falha;
 - Sinalização de dados incompletos ou insuficientes e de métrica provisória.
 
 **Desafios e dores**
@@ -724,9 +723,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 &nbsp;&nbsp;&nbsp;&nbsp;Por ser uma protopersona, as características de Pedro Vaz são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>18</sup>](#r18). As suposições de maior risco são:
 
 - Pedro usa hoje as ferramentas típicas da ocupação de referência no O*NET. *Como validar:* perguntar à JLL quais ferramentas a equipe de Sustentabilidade e ESG utiliza;
-- O índice per capita é a métrica de normalização que ele mais utiliza. *Como validar:* entrevistar um profissional da JLL que ocupe este papel;
-- Ele precisa de valores monetários (tarifas) além do impacto físico em kWh e m³, o que depende da homologação de tarifas pela JLL, pendência já registrada na documentação. *Como validar:* confirmar com a JLL a homologação das tarifas;
-- Os níveis de competência digital atribuídos refletem o perfil real. *Como validar:* teste de usabilidade com o protótipo.
+- Ele precisa de valores do impacto físico em kWh e m³, o que depende da homologação de tarifas pela JLL, pendência já registrada na documentação (seção 3.1.3.2, que apresenta o impacto em kWh e m³ enquanto não houver tarifas homologadas, e regra de negócio `RN06`, na seção 3.3.2.1, que condiciona a estimativa em reais a tarifas contratuais homologadas). *Como validar:* confirmar com a JLL a homologação das tarifas;
 
 #### Persona 2: Juliana Ribeiro, Coordenadora de *Facilities*
 
@@ -823,10 +820,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 **Hipóteses a validar**
 
 &nbsp;&nbsp;&nbsp;&nbsp;Por ser uma protopersona, as características de Juliana Ribeiro são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>18</sup>](#r18). As suposições de maior risco são:
-
-- O resumo do dia anterior basta para o dia a dia, e só os alertas críticos precisam chegar na hora. *Como validar:* entrevista com coordenadores da JLL;
 - O que a JLL considera crítico, aquilo que para o negócio, é o mesmo que a plataforma classifica como crítico. *Como validar:* pedir à JLL os critérios de criticidade de um cliente;
-- Existem dados diários de ocupação dos prédios para cruzar com o consumo. *Como validar:* perguntar à JLL de onde vêm esses dados e com que frequência são atualizados;
 - É a coordenação que compara edifícios de clientes diferentes, e não o gestor de contratos. *Como validar:* perguntar à JLL quem usa essa comparação e para qual decisão;
 - A forma proposta para tratar dados ausentes dos sensores atende a coordenação, já que a JLL deixou o tema em aberto. *Como validar:* mostrar à JLL um exemplo de dia com dados incompletos.
 
@@ -879,7 +873,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 - Falhas no ar-condicionado costumam ser descobertas quando o equipamento já parou;
 - A manutenção preventiva segue um calendário fixo, mesmo quando o equipamento não precisa;
 - O sinal de celular e de internet é fraco em várias áreas do prédio;
-- Ferramentas com muitos gráficos e telas cheias não funcionam no celular em campo; ele prefere algo simples, focado em alertas e, se possível, sem integrações;
+- Ferramentas com muitos gráficos e telas cheias não funcionam no celular em campo; ele prefere algo simples, focado em alertas;
 - A mesma ocorrência precisa ser registrada em vários lugares: na mensagem para a coordenação, no sistema de ordens de serviço e no papel.
 
 **Responsabilidades**
@@ -923,13 +917,9 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 **Hipóteses a validar**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Por ser uma protopersona, as características de Marcos Oliveira são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>18</sup>](#r18). As suposições de maior risco são:
+&nbsp;&nbsp;&nbsp;&nbsp;Por ser uma protopersona, as características de Marcos Oliveira são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>18</sup>](#r18). A suposição de maior risco é:
 
-- Marcos tem celular com internet durante o turno e pode usá-lo nas áreas técnicas. *Validada com a JLL:* o técnico terá o seu celular durante o turno, mas nem sempre terá acesso à internet nas áreas técnicas;
-- Há sinal suficiente na casa de máquinas e no subsolo para receber alertas na hora. *Como validar:* perguntar à JLL e, se possível, medir o sinal em uma visita;
-- Um alerta sem gráfico, só com equipamento, local, valor e gravidade, basta para ele decidir o que fazer. *Como validar:* teste de usabilidade com o protótipo;
-- “Sem integrações” quer dizer não depender de outros sistemas para usar a plataforma, e não recusar uma integração futura com o sistema de ordens de serviço. *Como validar:* perguntar à JLL o que o técnico quis dizer;
-- Ele vai confirmar o alerta na plataforma mesmo com as mãos ocupadas. *Como validar:* observação em campo ou teste com tarefa simulada.
+- Há sinal suficiente na casa de máquinas e no subsolo para receber alertas. *Como validar:* perguntar à JLL;
 
 ### 3.2.2. Jornada do Usuário e Storyboard (sprint 2)	
 
