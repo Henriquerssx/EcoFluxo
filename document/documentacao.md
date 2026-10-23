@@ -927,7 +927,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 &nbsp;&nbsp;&nbsp;&nbsp;Por ser uma protopersona, as características de Marcos Oliveira são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>18</sup>](#r18). As suposições de maior risco são:
 
-- Marcos tem celular com internet durante o turno e pode usá-lo nas áreas técnicas. *Como validar:* perguntar à JLL qual aparelho as equipes usam e qual é a política de uso;
+- Marcos tem celular com internet durante o turno e pode usá-lo nas áreas técnicas. *Validada com a JLL:* o técnico terá o seu celular durante o turno, mas nem sempre terá acesso à internet nas áreas técnicas;
 - Há sinal suficiente na casa de máquinas e no subsolo para receber alertas na hora. *Como validar:* perguntar à JLL e, se possível, medir o sinal em uma visita;
 - Um alerta sem gráfico, só com equipamento, local, valor e gravidade, basta para ele decidir o que fazer. *Como validar:* teste de usabilidade com o protótipo;
 - “Sem integrações” quer dizer não depender de outros sistemas para usar a plataforma, e não recusar uma integração futura com o sistema de ordens de serviço. *Como validar:* perguntar à JLL o que o técnico quis dizer;
