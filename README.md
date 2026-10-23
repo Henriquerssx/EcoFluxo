@@ -1,37 +1,40 @@
-# Inteli - Instituto de Tecnologia e Liderança 
+<div align="center">
+  <img src="./assets/readme/cima.png" alt="Internet das Coisas - Módulo 4"><br>
+  <img src="./assets/readme/baixo.png" alt="HydroVolt e Inteli"><br>
+  <img src="./assets/readme/integrantes.png" alt="Integrantes"><br>
+  <table>
+    <tr>
+      <td align="center"><a href="https://www.linkedin.com/in/ana-clara-silvestre-328706326/" target="_blank"><img src="./assets/readme/ana-clara.png" alt="Ana Clara Silvestre" width="120"><br></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/fabianadsouza/" target="_blank"><img src="./assets/readme/fabiana.png" alt="Fabiana Souza" width="120"><br></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/heitor-goulart/" target="_blank"><img src="./assets/readme/heitor.png" alt="Heitor Goulart" width="120"><br></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/jos%C3%A9-henrique-sant-ana-arruda-25568835a/" target="_blank"><img src="./assets/readme/jose-henrique.png" alt="José Sant Ana" width="120"><br></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/laizaguimaraes/" target="_blank"><img src="./assets/readme/laiza.png" alt="Laiza Guimarães" width="120"><br></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/lorena-cordeiro-kopke/" target="_blank"><img src="./assets/readme/lorena.png" alt="Lorena Kopke" width="120"><br></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/nathielegoncalves/" target="_blank"><img src="./assets/readme/nathiele.png" alt="Nathiele Gonçalves" width="120"><br></a></td>
+    </tr>
+  </table>
+  <img src="./assets/readme/final.png" alt="HydroVolt e Inteli">
+</div>
 
-<p align="center">
-<a href= "https://www.inteli.edu.br/"><img src="assets/inteli.png" alt="Inteli - Instituto de Tecnologia e Liderança" border="0" width=40% height=40%></a>
-</p>
+## Professores:
 
-<br>
+### Orientadora
 
-# EcoFluxo
+- [Julia Stateri](https://www.linkedin.com/in/juliastateri/)
 
-## HydroVolt
-
-## 👨‍🎓 Integrantes: 
-- <a href="https://www.linkedin.com/in/ana-clara-silvestre-328706326/">Ana Clara da Silva Silvestre</a>
-- <a href="https://www.linkedin.com/in/fabianadsouza/">Fabiana Dias de Souza</a>
-- <a href="https://www.linkedin.com/in/heitor-goulart/">Heitor de Camargo Goulart</a>
-- <a href="https://www.linkedin.com/in/jos%C3%A9-henrique-sant-ana-arruda-25568835a/">José Henrique Sant Ana Arruda</a>
-- <a href="https://www.linkedin.com/in/laizaguimaraes/">Laiza Fernandes Guimarães</a>
-- <a href="https://www.linkedin.com/in/lorena-cordeiro-kopke/">Lorena Cordeiro Kopke</a>
-- <a href="https://www.linkedin.com/in/nathielegoncalves/">Nathiele Laisa de Mello Gonçalves</a>
-
-## 👩‍🏫 Professores:
-### Orientador(a) 
-- <a href="https://www.linkedin.com/in/juliastateri/">Julia Stateri</a>
 ### Instrutores
-- <a href="https://www.linkedin.com/in/heloisacandello/">Heloisa Caroline de Souza Pereira Candello</a>
-- <a href="https://www.linkedin.com/in/henrique-mohallem-paiva-6854b460/">Henrique Mohallem Paiva</a>
-- <a href="https://www.linkedin.com/in/roberto-c%C3%A2ndido-450582a0/">José Roberto Cândido da Silva</a>
-- <a href="https://www.linkedin.com/in/laizaribeiro/">Laíza Ribeiro Silva</a>
-- <a href="https://www.linkedin.com/in/marcelodesterro/">Marcelo de Paula do Desterro Gorini</a>
 
-## 📜 Descrição
+- [Heloisa Caroline de Souza Pereira Candello](https://www.linkedin.com/in/heloisacandello/)
+- [Henrique Mohallem Paiva](https://www.linkedin.com/in/henrique-mohallem-paiva-6854b460/)
+- [José Roberto Cândido da Silva](https://www.linkedin.com/in/roberto-c%C3%A2ndido-450582a0/)
+- [Laíza Ribeiro Silva](https://www.linkedin.com/in/laizaribeiro/)
+- [Marcelo de Paula do Desterro Gorini](https://www.linkedin.com/in/marcelodesterro/)
 
-A EcoFluxo é uma plataforma de Internet das Coisas (IoT) para a gestão predial, desenvolvida em parceria com a JLL. Hoje, na maioria dos edifícios gerenciados pela empresa, o consumo de água e energia é apurado de forma manual e a manutenção segue cronogramas fixos, o que gera falhas descobertas tarde, manutenções desnecessárias e dificuldade para comparar edifícios e comprovar metas de sustentabilidade. A EcoFluxo reúne em um só lugar o monitoramento dos equipamentos críticos, o consumo de água e energia e os indicadores ESG, e se organiza em cinco pilares.
+## Descrição
+
+&nbsp;&nbsp;&nbsp;&nbsp;A EcoFluxo é uma plataforma de Internet das Coisas (IoT) para a gestão predial, desenvolvida pelo grupo HydroVolt em parceria com a JLL, empresa global de serviços imobiliários e de gestão de *facilities*. Hoje, na maioria dos edifícios gerenciados pela JLL, o consumo de água e energia é apurado de forma manual e a manutenção segue cronogramas fixos, o que gera falhas descobertas tarde, manutenções desnecessárias e dificuldade para comparar edifícios e comprovar metas de sustentabilidade.
+
+&nbsp;&nbsp;&nbsp;&nbsp;A EcoFluxo reúne em um só lugar o monitoramento dos equipamentos críticos, o consumo de água e energia e os indicadores ESG, e se organiza em cinco pilares.
 
 **1. Perfis e visões separadas (RF01 / RN01)**
 - **Técnico de Manutenção (celular):** vê apenas a fila operacional de alertas em tempo real.
@@ -59,42 +62,80 @@ A EcoFluxo é uma plataforma de Internet das Coisas (IoT) para a gestão predial
 - **Comparação justa:** a plataforma bloqueia comparações entre edifícios que usem bases diferentes (por exemplo, consumo por pessoa contra consumo por área).
 - **Exportação:** download completo em `.csv`, em UTF-8.
 
-Na sprint 1, a lógica de alertas foi validada em um protótipo no simulador Wokwi, com ESP32, botões, LEDs e display, que monitora um equipamento de ar-condicionado (HVAC-01) e um hidrômetro (AGUA-01). A documentação completa está em [document/documentacao.md](document/documentacao.md).
+&nbsp;&nbsp;&nbsp;&nbsp;Na sprint 1, a lógica de alertas foi validada em um protótipo no simulador Wokwi, com ESP32, botões, LEDs e display, que monitora um equipamento de ar-condicionado (HVAC-01) e um hidrômetro (AGUA-01). A documentação completa está em [document/documentacao.md](document/documentacao.md).
 
-O link para o vídeo de demonstração será incluído na sprint 5.
+## Link de demonstração
 
+&nbsp;&nbsp;&nbsp;&nbsp;O vídeo de demonstração do funcionamento da EcoFluxo será incluído na sprint 5. Até lá, o protótipo da sprint 1 pode ser executado no Wokwi: https://wokwi.com/projects/478420812394755073
 
-## 📁 Estrutura de pastas
+## Estrutura de pastas
 
-Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
+&nbsp;&nbsp;&nbsp;&nbsp;A organização principal do repositório é:
 
-- <b>assets</b>: aqui estão os arquivos relacionados a parte gráfica do projeto, ou seja, as imagens e vídeos que os representam (O logo do grupo pode ser adicionado nesta pasta).
+```text
+.
+├── assets/           # Imagens usadas na documentação e no README
+├── document/         # Documentação do projeto (documentacao.md) e documentos complementares
+│   └── outros/           # Guias de marca e de interface (HydroVolt e EcoFluxo)
+├── src/              # Código-fonte do projeto
+└── README.md         # Guia introdutório do projeto
+```
 
-- <b>document</b>: aqui estão todos os documentos do projeto, incluindo o manual de instruções (se aplicável). Há também uma pasta denominada <b>outros</b> onde estão presentes outros documentos complementares.
+&nbsp;&nbsp;&nbsp;&nbsp;Dentro de `src/`, o código está separado por camada e por versão do protótipo (detalhes em [src/README.md](src/README.md)):
 
-- <b>src</b>: Todo o código fonte criado para o desenvolvimento do projeto, incluindo firmware, notebooks, backend e frontend, se aplicáveis.
+```text
+src/
+└── firmware/
+    ├── prototipo-wokwi/     # Sprint 1: simulação no Wokwi (seção 3.4.1)
+    │   ├── sketch.ino           # Firmware do ESP32
+    │   ├── diagram.json         # Circuito montado no Wokwi
+    │   └── libraries.txt        # Bibliotecas usadas pelo Wokwi
+    └── prototipo-fisico/    # Sprint 2 em diante: ESP32 em bancada com sensores reais (seções 3.4.2 a 3.4.5)
+```
 
-- <b>README.md</b>: arquivo que serve como guia e explicação geral sobre o projeto (o mesmo que você está lendo agora).
+## Configuração para desenvolvimento e execução do código
 
-## 🔧 Instalação
+&nbsp;&nbsp;&nbsp;&nbsp;Nesta sprint, o projeto é um protótipo simulado e não precisa de instalação local. As instruções de montagem do protótipo físico e o Manual de Instruções serão incluídos a partir da sprint 2.
 
-O protótipo da sprint 1 roda no simulador Wokwi e não exige instalação local:
+### Pré-requisitos
+
+- Navegador atualizado e conta gratuita no [Wokwi](https://wokwi.com/), para salvar cópias do projeto.
+- Git, para clonar o repositório.
+
+### 1. Baixar o código
+
+```sh
+git clone https://git.inteli.edu.br/graduacao/2026-2b/t26/g01.git
+cd g01
+```
+
+### 2. Executar a simulação
 
 1. Acesse o projeto no Wokwi: https://wokwi.com/projects/478420812394755073
-2. Clique em **Start Simulation** e use os botões E01 a E05 e o potenciômetro E06 para simular os sensores. As notificações aparecem no Serial Monitor.
+2. Clique no botão verde de iniciar a simulação.
 
-O código do protótipo está em [src/firmware/prototipo-wokwi](src/firmware/prototipo-wokwi): `sketch.ino` (firmware), `diagram.json` (circuito) e `libraries.txt` (bibliotecas). Ele usa a placa ESP32 DevKit e as bibliotecas `Wire` e `LiquidCrystal_I2C`. A organização da pasta `src` está descrita em [src/README.md](src/README.md).
+&nbsp;&nbsp;&nbsp;&nbsp;Para rodar a partir do repositório, crie um projeto ESP32 no Wokwi e substitua `sketch.ino`, `diagram.json` e `libraries.txt` pelos arquivos de `src/firmware/prototipo-wokwi/`. O firmware usa a placa ESP32 DevKit e as bibliotecas `Wire` e `LiquidCrystal_I2C`.
 
-O link para o Manual de Instruções será incluído na sprint 4.
+### 3. Testar o protótipo
 
+&nbsp;&nbsp;&nbsp;&nbsp;Com a simulação rodando, use os botões e o potenciômetro para simular os sensores e o técnico. A situação aparece nos LEDs e no display, e as notificações aparecem no Serial Monitor.
 
-## 🗃 Histórico de lançamentos
+| Entrada | O que simula |
+|---|---|
+| E01 (vibração) e E02 (temperatura) | Problema no ar-condicionado HVAC-01; os dois juntos deixam a situação crítica |
+| E03 (reconhecer) | O técnico confirma que viu o alerta |
+| E04 (falha de sensor) | Perda de comunicação com os sensores |
+| E05 (pulso de água) | Passagem de 10 litros pelo hidrômetro AGUA-01 |
+| E06 (potenciômetro) | Carga de uso do HVAC-01, de 0 a 100% |
 
-* 0.1.0 - 23/10/2026
-    * Sprint 1: entendimento do negócio, personas, requisitos funcionais, regras de negócio, matriz de rastreabilidade e protótipo inicial no Wokwi.
+&nbsp;&nbsp;&nbsp;&nbsp;Os 22 casos de teste executados no protótipo estão descritos na seção 3.4.1.10 da [documentação](document/documentacao.md).
 
-## 📋 Licença/License
+## Histórico de lançamentos
 
-Este projeto está licenciado sob a [Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.pt-br): qualquer pessoa pode usar e adaptar o conteúdo, desde que cite os autores (Inteli e o grupo HydroVolt).
+- 0.1.0 — 23/10/2026 — Entendimento do negócio e do usuário: contexto da indústria, 5 Forças de Porter, SWOT, Canvas de proposta de valor, matriz de riscos, política de privacidade, BOM e personas; requisitos funcionais, regras de negócio e matriz de rastreabilidade; e protótipo inicial no Wokwi.
 
-A licença vale apenas para o material produzido pelo grupo. Marcas, dados e documentos da JLL pertencem à empresa e não estão incluídos nela.
+## Licença
+
+<a href="https://git.inteli.edu.br/graduacao/2026-2b/t26/g01.git">EcoFluxo</a> ©️ 2026 by <a href="https://git.inteli.edu.br/graduacao/2026-2b/t26/g01.git">INTELI</a>, <a href="https://www.linkedin.com/in/ana-clara-silvestre-328706326/">Ana Clara da Silva Silvestre</a>, <a href="https://www.linkedin.com/in/fabianadsouza/">Fabiana Dias de Souza</a>, <a href="https://www.linkedin.com/in/heitor-goulart/">Heitor de Camargo Goulart</a>, <a href="https://www.linkedin.com/in/jos%C3%A9-henrique-sant-ana-arruda-25568835a/">José Henrique Sant Ana Arruda</a>, <a href="https://www.linkedin.com/in/laizaguimaraes/">Laiza Fernandes Guimarães</a>, <a href="https://www.linkedin.com/in/lorena-cordeiro-kopke/">Lorena Cordeiro Kopke</a>, <a href="https://www.linkedin.com/in/nathielegoncalves/">Nathiele Laisa de Mello Gonçalves</a> is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
+
+&nbsp;&nbsp;&nbsp;&nbsp;A licença vale apenas para o material produzido pelo grupo. Marcas, dados e documentos da JLL pertencem à empresa e não estão incluídos nela.
