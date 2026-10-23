@@ -917,7 +917,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 **Hipóteses a validar**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Por ser uma protopersona, as características de Marcos Oliveira são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>18</sup>](#r18). As suposições de maior risco são:
+&nbsp;&nbsp;&nbsp;&nbsp;Por ser uma protopersona, as características de Marcos Oliveira são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>18</sup>](#r18). A suposição de maior risco é:
 
 - Há sinal suficiente na casa de máquinas e no subsolo para receber alertas. *Como validar:* perguntar à JLL;
 
