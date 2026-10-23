@@ -2,9 +2,17 @@
 
 **_Os trechos em itálico servem apenas como guia para o preenchimento da seção. Por esse motivo, não devem fazer parte da documentação final_**
 
-## Nome do Grupo
+## Grupo HidroVoltz | Projeto EcoFlux
 
-#### Nomes dos integrantes do grupo
+#### Integrantes
+
+- Ana Clara da Silva Silvestre
+- Fabiana Dias de Souza
+- Heitor de Camargo Goulart
+- José Henrique Sant Ana Arruda
+- Laiza Fernandes Guimarães
+- Lorena Cordeiro Kopke
+- Nathiele Laisa de Mello Gonçalves
 
 <img src="../assets/inteli.png">
 
@@ -77,8 +85,6 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 # <a name="c3"></a>3. Desenvolvimento e Resultados 
 
 ## 3.1. Domínio de Fundamentos de Negócio
-
-_Link para os templates de negócios: https://drive.google.com/drive/folders/1lTqisJ_gxxtc5J5aXM8ula2kQ4MsII_M?usp=sharing_
 
 ### 3.1.1. Contexto da Indústria (sprint 1)	
 
@@ -194,7 +200,7 @@ _Link para os templates de negócios: https://drive.google.com/drive/folders/1lT
 
 &nbsp;&nbsp;&nbsp;&nbsp;Cada dor do perfil do cliente tem pelo menos um alívio correspondente no mapa de valor, e os ganhos esperados estão ligados a funções que a plataforma vai oferecer. A manutenção preditiva completa, com avisos alinhados aos ciclos de manutenção preventiva da JLL (RN04), fica para depois do MVP. Por isso, esse encaixe ainda é uma hipótese: ele precisa ser confirmado nos testes do protótipo e nas validações com a JLL ao longo das próximas *sprints*.
 
-### 3.1.5. Matriz de Riscos 	
+### 3.1.5. Matriz de Riscos (sprint 1)
 
 &ensp; A Matriz de Riscos da Plataforma IoT para Gestão de Facilities tem como objetivo identificar e avaliar ameaças e oportunidades que possam influenciar o desenvolvimento do protótipo acadêmico realizado pelo Inteli em parceria com a JLL.
 
@@ -416,7 +422,7 @@ _Link para os templates de negócios: https://drive.google.com/drive/folders/1lT
 
 &ensp; O monitoramento também permitirá identificar novas oportunidades e acompanhar os resultados das medidas adotadas, contribuindo para uma gestão preventiva durante o desenvolvimento do projeto.
 
-### 3.1.6. Política de Privacidade de acordo com a LGPD 	
+### 3.1.6. Política de Privacidade de acordo com a LGPD (sprint 1)
 
 &ensp; A Política de Privacidade da Plataforma IoT para Gestão de Facilities apresenta as diretrizes de utilização e proteção dos dados empregados no protótipo acadêmico desenvolvido pelo Inteli em parceria com a JLL. O documento considera os princípios de finalidade, necessidade, transparência e segurança estabelecidos pela Lei Geral de Proteção de Dados Pessoais (LGPD), Lei nº 13.709/2018 (BRASIL, 2018) [<sup>1</sup>](#r1).
 
@@ -895,8 +901,6 @@ _Coloque aqui seu Storyboard (seguindo as instruções na descrição do artefat
 
 ## 3.3. Solução Técnica	
 
-_Nesta seção, detalhe a especificação da solução, de acordo com o disposto nas subseções._
-
 ### 3.3.1. Requisitos Funcionais (sprint 1, refinar e atualizar até sprint 5)
 
 Os requisitos funcionais a seguir definem o comportamento esperado e as capacidades operacionais da plataforma IoT de gestão predial da JLL para a entrega do MVP (Sprint 1). O escopo contempla o monitoramento contínuo de ativos críticos (sistemas de climatização HVAC, chillers, bombas e quadros elétricos), o acompanhamento do consumo de utilidades (água e energia elétrica), a detecção de anomalias com emissão de alertas e o fornecimento de dados para benchmarking de sustentabilidade.
@@ -991,7 +995,7 @@ O diagrama de arquitetura deve:_
 - _Mostrar ligações entre os elementos (com fio ou sem fio) – incluindo conexões com sensores e atuadores, conexão com WiFi, entre outros_
 
 
-### 3.3.6. Arquitetura do Protótipo(sprint 4)	
+### 3.3.6. Arquitetura do Protótipo (sprint 4)	
 
 _Vídeo de explicação sobre a arquitetura do protótipo físico: (coloque aqui o link do vídeo)_
 
@@ -1022,9 +1026,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 ## 3.4. Resultados	
 
-_Nesta seção, detalhe os resultados obtidos com a implementação, de acordo com o disposto nas subseções._
-
-### 3.4.1.Protótipo Inicial do Projeto usando o Simulador Wokwi (sprint 1)
+### 3.4.1. Protótipo Inicial do Projeto usando o Simulador Wokwi (sprint 1)
 
 **Link do protótipo no Wokwi:** [https://wokwi.com/projects/478420812394755073](https://wokwi.com/projects/478420812394755073)
 
