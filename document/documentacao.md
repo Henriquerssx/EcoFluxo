@@ -232,7 +232,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 <div align="center">
 <sub>Figura 4 – Matriz de Riscos</sub><br>
-<img src="../assets\negocios\matriz_de_risco.png" width="100%"><br>
+<img src="../assets/negocios/matriz_de_risco.png" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
