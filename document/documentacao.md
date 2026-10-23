@@ -2,7 +2,7 @@
 
 **_Os trechos em itálico servem apenas como guia para o preenchimento da seção. Por esse motivo, não devem fazer parte da documentação final_**
 
-## Grupo HidroVoltz | Projeto EcoFlux
+## Grupo HydroVolt | Plataforma EcoFluxo
 
 #### Integrantes
 
@@ -33,11 +33,11 @@
 
 # <a name="c1"></a>1. Introdução (sprint 1)
 
-&nbsp;&nbsp;&nbsp;&nbsp;A Jones Lang LaSalle Incorporated (JLL) é uma corporação global de serviços imobiliários comerciais e gestão de investimentos, integrante do ranking Fortune 500 e com presença em mais de 80 países (INTELI, 2026) [<sup>8</sup>](#r8). No Brasil, a companhia atua no mercado imobiliário corporativo com sede em São Paulo e escritório no Rio de Janeiro (JLL, 2026b) [<sup>24</sup>](#r24). Sua principal área de atuação concentra-se na gestão integrada de propriedades e *facilities* (*Workplace Management*), posicionando-se no mercado corporativo pela aplicação de inteligência operacional, inovação e sustentabilidade ambiental (ESG), com foco na eficiência de recursos e na descarbonização do ambiente construído (INTELI, 2026) [<sup>8</sup>](#r8).
+&nbsp;&nbsp;&nbsp;&nbsp;A Jones Lang LaSalle Incorporated (JLL) é uma corporação global de serviços imobiliários comerciais e gestão de investimentos, integrante do ranking Fortune 500 e com presença em mais de 80 países [<sup>1</sup>](#r1). No Brasil, a companhia atua no mercado imobiliário corporativo com sede em São Paulo e escritório no Rio de Janeiro [<sup>2</sup>](#r2). Sua principal área de atuação concentra-se na gestão integrada de propriedades e *facilities* (*Workplace Management*), posicionando-se no mercado corporativo pela aplicação de inteligência operacional, inovação e sustentabilidade ambiental (ESG), com foco na eficiência de recursos e na descarbonização do ambiente construído [<sup>1</sup>](#r1).
 
-&nbsp;&nbsp;&nbsp;&nbsp;No âmbito da gestão predial, o acompanhamento dos ativos críticos de infraestrutura e a apuração do consumo de utilidades (água e energia elétrica) ocorrem predominantemente de forma manual, descentralizada e fragmentada. As rotinas de manutenção apoiam-se em cronogramas preventivos estáticos e recomendações genéricas de fabricantes, desconsiderando as condições dinâmicas de operação das instalações. Esse modelo analógico e reativo resulta na realização de manutenções preventivas desnecessárias, ocorrência de falhas operacionais inesperadas e lentidão na identificação de anomalias, vazamentos e desperdícios de recursos (INTELI, 2026) [<sup>8</sup>](#r8).
+&nbsp;&nbsp;&nbsp;&nbsp;No âmbito da gestão predial, o acompanhamento dos ativos críticos de infraestrutura e a apuração do consumo de utilidades (água e energia elétrica) ocorrem predominantemente de forma manual, descentralizada e fragmentada. As rotinas de manutenção apoiam-se em cronogramas preventivos estáticos e recomendações genéricas de fabricantes, desconsiderando as condições dinâmicas de operação das instalações. Esse modelo analógico e reativo resulta na realização de manutenções preventivas desnecessárias, ocorrência de falhas operacionais inesperadas e lentidão na identificação de anomalias, vazamentos e desperdícios de recursos [<sup>1</sup>](#r1).
 
-&nbsp;&nbsp;&nbsp;&nbsp;Esse panorama impõe desafios expressivos para a atuação da JLL como gestora predial. As falhas imprevistas e os reparos corretivos emergenciais elevam os custos operacionais suportados por seus clientes corporativos, além de aumentarem o risco de paralisações que afetam diretamente as atividades de trabalho. Para a JLL, a persistência dessas ineficiências e a fragmentação dos registros dificultam a avaliação comparativa de desempenho (*benchmarking*) entre os edifícios gerenciados e prejudicam a comprovação de conformidade com critérios de certificações sustentáveis, como o LEED (*Leadership in Energy and Environmental Design*), limitando o valor agregado e a competitividade de seus serviços no mercado (INTELI, 2026) [<sup>8</sup>](#r8).
+&nbsp;&nbsp;&nbsp;&nbsp;Esse panorama impõe desafios expressivos para a atuação da JLL como gestora predial. As falhas imprevistas e os reparos corretivos emergenciais elevam os custos operacionais suportados por seus clientes corporativos, além de aumentarem o risco de paralisações que afetam diretamente as atividades de trabalho. Para a JLL, a persistência dessas ineficiências e a fragmentação dos registros dificultam a avaliação comparativa de desempenho (*benchmarking*) entre os edifícios gerenciados e prejudicam a comprovação de conformidade com critérios de certificações sustentáveis, como o LEED (*Leadership in Energy and Environmental Design*), limitando o valor agregado e a competitividade de seus serviços no mercado [<sup>1</sup>](#r1).
 
 ## 1.1 Objetivos
 
@@ -59,25 +59,25 @@
 
 ## 1.2 Proposta da solução
 
-&nbsp;&nbsp;&nbsp;&nbsp;A solução proposta, chamada EcoFlux, consiste no desenvolvimento de uma plataforma digital baseada em Internet das Coisas (IoT) voltada à gestão integrada de *facilities* prediais no portfólio corporativo gerenciado pela JLL. Sua finalidade primordial é unificar, em um único ecossistema digital, o monitoramento contínuo da integridade operacional de ativos críticos de infraestrutura, o acompanhamento do consumo de utilidades (água e energia elétrica) e a consolidação de indicadores de sustentabilidade, viabilizando uma governança predial orientada a dados (INTELI, 2026) [<sup>8</sup>](#r8).
+&nbsp;&nbsp;&nbsp;&nbsp;A solução proposta, chamada EcoFluxo, consiste no desenvolvimento de uma plataforma digital baseada em Internet das Coisas (IoT) voltada à gestão integrada de *facilities* prediais no portfólio corporativo gerenciado pela JLL. Sua finalidade primordial é unificar, em um único ecossistema digital, o monitoramento contínuo da integridade operacional de ativos críticos de infraestrutura, o acompanhamento do consumo de utilidades (água e energia elétrica) e a consolidação de indicadores de sustentabilidade, viabilizando uma governança predial orientada a dados [<sup>1</sup>](#r1).
 
-&nbsp;&nbsp;&nbsp;&nbsp;Para responder ao cenário de apuração manual, descentralizada e fragmentada descrito na introdução, a plataforma automatiza a captura contínua de parâmetros operacionais e de consumo nos edifícios. Esse fluxo contínuo de dados substitui as rotinas de manutenção preventivas rígidas e estáticas por um modelo de manutenção preditiva, no qual eventuais anomalias de funcionamento, indícios de desgaste prematuro em maquinários essenciais ou oscilações atípicas no consumo de recursos são identificados precocemente (INTELI, 2026) [<sup>8</sup>](#r8). Essa abordagem atende diretamente aos objetivos de negócio estabelecidos na seção 1.1, mitigando paradas operacionais não planejadas, reduzindo despesas com intervenções corretivas emergenciais e prevenindo desperdícios hídricos e energéticos.
+&nbsp;&nbsp;&nbsp;&nbsp;Para responder ao cenário de apuração manual, descentralizada e fragmentada descrito na introdução, a plataforma automatiza a captura contínua de parâmetros operacionais e de consumo nos edifícios. Esse fluxo contínuo de dados substitui as rotinas de manutenção preventivas rígidas e estáticas por um modelo de manutenção preditiva, no qual eventuais anomalias de funcionamento, indícios de desgaste prematuro em maquinários essenciais ou oscilações atípicas no consumo de recursos são identificados precocemente [<sup>1</sup>](#r1). Essa abordagem atende diretamente aos objetivos de negócio estabelecidos na seção 1.1, mitigando paradas operacionais não planejadas, reduzindo despesas com intervenções corretivas emergenciais e prevenindo desperdícios hídricos e energéticos.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Em consonância com as necessidades da parceira, a proposta adota uma concepção modular e escalável, permitindo sua implantação progressiva de acordo com os diferentes níveis de maturidade tecnológica dos clientes corporativos atendidos pela JLL. A solução contempla interfaces visuais intuitivas e notificações automáticas estruturadas para atender aos diversos públicos de interesse: equipes técnicas de manutenção, para acompanhamento imediato de falhas operacionais; gestores de contratos e *facilities*, para controle de desempenho, custos e níveis de serviço por propriedade; e consultores de sustentabilidade e lideranças executivas, para avaliação de relatórios consolidados e estabelecimento de parâmetros de comparação (*benchmarking*) entre edifícios do portfólio, subsidiando o cumprimento de metas socioambientais e diretrizes de certificações como o LEED (INTELI, 2026) [<sup>8</sup>](#r8).
+&nbsp;&nbsp;&nbsp;&nbsp;Em consonância com as necessidades da parceira, a proposta adota uma concepção modular e escalável, permitindo sua implantação progressiva de acordo com os diferentes níveis de maturidade tecnológica dos clientes corporativos atendidos pela JLL. A solução contempla interfaces visuais intuitivas e notificações automáticas estruturadas para atender aos diversos públicos de interesse: equipes técnicas de manutenção, para acompanhamento imediato de falhas operacionais; gestores de contratos e *facilities*, para controle de desempenho, custos e níveis de serviço por propriedade; e consultores de sustentabilidade e lideranças executivas, para avaliação de relatórios consolidados e estabelecimento de parâmetros de comparação (*benchmarking*) entre edifícios do portfólio, subsidiando o cumprimento de metas socioambientais e diretrizes de certificações como o LEED [<sup>1</sup>](#r1).
 
 ## 1.3 Justificativa
 
-&nbsp;&nbsp;&nbsp;&nbsp;A gestão eficiente e ininterrupta de infraestruturas prediais é estratégica para a sustentabilidade, a reputação e a competitividade das operações da JLL. Em edifícios corporativos e comerciais de grande porte, paralisações imprevistas em ativos operacionais essenciais comprometem diretamente as atividades dos ocupantes, prejudicando a continuidade de suas operações e gerando elevados custos decorrentes de manutenções corretivas emergenciais e falhas evitáveis (INTELI, 2026) [<sup>8</sup>](#r8). Paralelamente, a ausência de medições contínuas de consumo de água e energia elétrica resulta em desperdícios invisíveis de recursos e dificulta a comprovação de métricas ambientais exigidas por clientes e investidores institucionais.
+&nbsp;&nbsp;&nbsp;&nbsp;A gestão eficiente e ininterrupta de infraestruturas prediais é estratégica para a sustentabilidade, a reputação e a competitividade das operações da JLL. Em edifícios corporativos e comerciais de grande porte, paralisações imprevistas em ativos operacionais essenciais comprometem diretamente as atividades dos ocupantes, prejudicando a continuidade de suas operações e gerando elevados custos decorrentes de manutenções corretivas emergenciais e falhas evitáveis [<sup>1</sup>](#r1). Paralelamente, a ausência de medições contínuas de consumo de água e energia elétrica resulta em desperdícios invisíveis de recursos e dificulta a comprovação de métricas ambientais exigidas por clientes e investidores institucionais.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Sob a perspectiva dos impactos gerados, a solução proposta proporciona benefícios em três dimensões complementares (INTELI, 2026) [<sup>8</sup>](#r8):
+&nbsp;&nbsp;&nbsp;&nbsp;Sob a perspectiva dos impactos gerados, a solução proposta proporciona benefícios em três dimensões complementares [<sup>1</sup>](#r1):
 
 - **Operacional:** viabiliza a transição de um paradigma reativo para uma gestão preditiva orientada a dados, aumentando a confiabilidade dos ativos prediais e fornecendo visibilidade tempestiva para apoiar tomadas de decisões ágeis e fundamentadas pelas equipes de *facilities*;
 - **Financeiro:** apresenta elevado potencial para reduzir custos operacionais a partir da diminuição de falhas críticas, da eliminação de manutenções preventivas redundantes e da contenção de desperdícios e vazamentos nas redes de utilidades;
 - **Ambiental:** atua como um habilitador estratégico para as metas corporativas de sustentabilidade (ESG) e para a conformidade com certificações internacionais, como o LEED, apoiando o uso eficiente de recursos hídricos e a redução da pegada de carbono associada ao ambiente construído, em alinhamento aos Objetivos de Desenvolvimento Sustentável da ONU (ODS 6, 7, 11, 12 e 13).
 
-&nbsp;&nbsp;&nbsp;&nbsp;Frente ao processo tradicional praticado na maioria dos edifícios, marcado por apurações manuais, descentralizadas e sem integração direta de dados, a solução diferencia-se pela automatização da captura de informações e pela capacidade de emissão de alertas precoces de anomalias. Ademais, enquanto o mercado frequentemente recorre a ferramentas isoladas e fragmentadas de múltiplos fornecedores, o projeto destaca-se ao reunir manutenção, utilidades e sustentabilidade em um único ecossistema digital integrado. Essa integração atende à expectativa da JLL de diminuir a dependência de plataformas terceiras, estabelecendo uma base escalável que fortalece sua proposta de valor e amplia sua diferenciação competitiva no setor de *facilities management* (INTELI, 2026) [<sup>8</sup>](#r8).
+&nbsp;&nbsp;&nbsp;&nbsp;Frente ao processo tradicional praticado na maioria dos edifícios, marcado por apurações manuais, descentralizadas e sem integração direta de dados, a solução diferencia-se pela automatização da captura de informações e pela capacidade de emissão de alertas precoces de anomalias. Ademais, enquanto o mercado frequentemente recorre a ferramentas isoladas e fragmentadas de múltiplos fornecedores, o projeto destaca-se ao reunir manutenção, utilidades e sustentabilidade em um único ecossistema digital integrado. Essa integração atende à expectativa da JLL de diminuir a dependência de plataformas terceiras, estabelecendo uma base escalável que fortalece sua proposta de valor e amplia sua diferenciação competitiva no setor de *facilities management* [<sup>1</sup>](#r1).
 
-&nbsp;&nbsp;&nbsp;&nbsp;A modularidade da proposta confere flexibilidade para que o modelo seja progressivamente estendido a novas propriedades, regiões geográficas e perfis de clientes sob administração da JLL (INTELI, 2026) [<sup>8</sup>](#r8). Cabe destacar que os ganhos de eficiência operacional e as economias financeiras projetadas constituem benefícios esperados a partir do diagnóstico de negócio do parceiro, devendo suas taxas exatas de retorno e validação prática serem consolidadas ao longo dos testes e resultados das etapas experimentais do projeto.
+&nbsp;&nbsp;&nbsp;&nbsp;A modularidade da proposta confere flexibilidade para que o modelo seja progressivamente estendido a novas propriedades, regiões geográficas e perfis de clientes sob administração da JLL [<sup>1</sup>](#r1). Cabe destacar que os ganhos de eficiência operacional e as economias financeiras projetadas constituem benefícios esperados a partir do diagnóstico de negócio do parceiro, devendo suas taxas exatas de retorno e validação prática serem consolidadas ao longo dos testes e resultados das etapas experimentais do projeto.
 
 # <a name="c2"></a>2. Metodologia (sprint 3)
 
@@ -91,15 +91,15 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 &nbsp;&nbsp;&nbsp;&nbsp;A JLL atua no setor de serviços imobiliários comerciais (*Commercial Real Estate Services*), com foco no segmento de gestão integrada de propriedades e *facilities* (*Integrated Facilities Management*) para clientes corporativos. Trata-se de um setor global, intensivo em mão de obra especializada e cada vez mais dependente de dados e tecnologia, no qual poucas empresas multinacionais disputam contratos de grandes portfólios corporativos.
 
-&nbsp;&nbsp;&nbsp;&nbsp;**Concorrência.** O mercado é liderado por um grupo restrito de consultorias globais, todas com operação no Brasil, que competem diretamente com a JLL pelos mesmos clientes corporativos. A **CBRE Group**, maior empresa do setor, registrou receita de US$ 40,6 bilhões em 2025, dos quais US$ 23,2 bilhões vieram do segmento *Building Operations & Experience*, que reúne gestão de *facilities* e de propriedades e cresceu 14,9% impulsionado por serviços para *data centers* e pela aquisição da operadora de escritórios flexíveis Industrious (CBRE, 2026) [<sup>4</sup>](#r4). A **Cushman & Wakefield** faturou US$ 10,3 bilhões em 2025 (alta de 9%), com US$ 3,6 bilhões provenientes do segmento *Services*, que concentra a prestação de serviços de *facilities* (CUSHMAN & WAKEFIELD, 2026) [<sup>5</sup>](#r5). Já a **Colliers** alcançou receita de US$ 5,6 bilhões (alta de 15%) e diferencia-se por uma estratégia diversificada que combina serviços imobiliários, engenharia (reforçada pela aquisição da Ayesa Engineering, por cerca de US$ 700 milhões) e gestão de investimentos, com US$ 108 bilhões em ativos sob gestão (COLLIERS, 2026) [<sup>6</sup>](#r6). Nesse cenário, a JLL é a segunda maior entre essas empresas, com receita de US$ 26,1 bilhões em 2025 (JLL, 2026) [<sup>7</sup>](#r7), e disputa espaço com esses concorrentes por meio da escala de sua operação de *Workplace Management*, que gerencia 264 mil *sites* e 2,7 bilhões de pés quadrados com 53 mil profissionais de *facilities* e 20 mil especialistas em engenharia e tecnologia (INTELI, 2026) [<sup>8</sup>](#r8).
+&nbsp;&nbsp;&nbsp;&nbsp;**Concorrência.** O mercado é liderado por um grupo restrito de consultorias globais, todas com operação no Brasil, que competem diretamente com a JLL pelos mesmos clientes corporativos. A **CBRE Group**, maior empresa do setor, registrou receita de US$ 40,6 bilhões em 2025, dos quais US$ 23,2 bilhões vieram do segmento *Building Operations & Experience*, que reúne gestão de *facilities* e de propriedades e cresceu 14,9% impulsionado por serviços para *data centers* e pela aquisição da operadora de escritórios flexíveis Industrious [<sup>3</sup>](#r3). A **Cushman & Wakefield** faturou US$ 10,3 bilhões em 2025 (alta de 9%), com US$ 3,6 bilhões provenientes do segmento *Services*, que concentra a prestação de serviços de *facilities* [<sup>4</sup>](#r4). Já a **Colliers** alcançou receita de US$ 5,6 bilhões (alta de 15%) e diferencia-se por uma estratégia diversificada que combina serviços imobiliários, engenharia (reforçada pela aquisição da Ayesa Engineering, por cerca de US$ 700 milhões) e gestão de investimentos, com US$ 108 bilhões em ativos sob gestão [<sup>5</sup>](#r5). Nesse cenário, a JLL é a segunda maior entre essas empresas, com receita de US$ 26,1 bilhões em 2025 [<sup>6</sup>](#r6), e disputa espaço com esses concorrentes por meio da escala de sua operação de *Workplace Management*, que gerencia 264 mil *sites* e 2,7 bilhões de pés quadrados com 53 mil profissionais de *facilities* e 20 mil especialistas em engenharia e tecnologia [<sup>1</sup>](#r1).
 
-&nbsp;&nbsp;&nbsp;&nbsp;**Modelo de negócio.** O setor opera em modelo B2B e combina duas naturezas de receita. A primeira é **transacional** e vem de comissões sobre locações, compra e venda de imóveis e assessoria de capital, sendo sensível aos ciclos econômicos e às taxas de juros. A segunda é **recorrente** e vem de contratos plurianuais de terceirização da operação predial (gestão de *facilities*, de propriedades e de projetos), nos quais a empresa administra equipes, fornecedores e manutenção dos edifícios do cliente em troca de taxas de administração, frequentemente vinculadas a acordos de nível de serviço (SLAs) e a metas de desempenho. Na JLL, essa receita recorrente é predominante: o segmento *Real Estate Management Services*, que inclui o *Workplace Management*, gerou US$ 20,0 bilhões dos US$ 26,1 bilhões faturados em 2025, crescendo 11% no ano (JLL, 2026) [<sup>7</sup>](#r7). Como os contratos são disputados entre poucos fornecedores globais com escala semelhante, a diferenciação depende cada vez mais da capacidade de demonstrar resultados mensuráveis ao cliente, como redução de custos operacionais, disponibilidade dos ativos e eficiência no consumo de água e energia. Hoje, a JLL oferece monitoramento IoT por meio de parceiros terceiros incorporados aos seus serviços, em um número de projetos ainda pequeno diante de sua capacidade de expansão, e atende clientes com níveis muito diferentes de maturidade tecnológica; na maioria deles, os dados de consumo ainda são apurados de forma manual e descentralizada (INTELI, 2026) [<sup>8</sup>](#r8). Por isso, uma plataforma própria e modular de monitoramento tende a reduzir a dependência de fornecedores externos e a fortalecer a proposta de valor da JLL frente à concorrência.
+&nbsp;&nbsp;&nbsp;&nbsp;**Modelo de negócio.** O setor opera em modelo B2B e combina duas naturezas de receita. A primeira é **transacional** e vem de comissões sobre locações, compra e venda de imóveis e assessoria de capital, sendo sensível aos ciclos econômicos e às taxas de juros. A segunda é **recorrente** e vem de contratos plurianuais de terceirização da operação predial (gestão de *facilities*, de propriedades e de projetos), nos quais a empresa administra equipes, fornecedores e manutenção dos edifícios do cliente em troca de taxas de administração, frequentemente vinculadas a acordos de nível de serviço (SLAs) e a metas de desempenho. Na JLL, essa receita recorrente é predominante: o segmento *Real Estate Management Services*, que inclui o *Workplace Management*, gerou US$ 20,0 bilhões dos US$ 26,1 bilhões faturados em 2025, crescendo 11% no ano [<sup>6</sup>](#r6). Como os contratos são disputados entre poucos fornecedores globais com escala semelhante, a diferenciação depende cada vez mais da capacidade de demonstrar resultados mensuráveis ao cliente, como redução de custos operacionais, disponibilidade dos ativos e eficiência no consumo de água e energia. Hoje, a JLL oferece monitoramento IoT por meio de parceiros terceiros incorporados aos seus serviços, em um número de projetos ainda pequeno diante de sua capacidade de expansão, e atende clientes com níveis muito diferentes de maturidade tecnológica; na maioria deles, os dados de consumo ainda são apurados de forma manual e descentralizada [<sup>1</sup>](#r1). Por isso, uma plataforma própria e modular de monitoramento tende a reduzir a dependência de fornecedores externos e a fortalecer a proposta de valor da JLL frente à concorrência.
 
-&nbsp;&nbsp;&nbsp;&nbsp;**Tendências.** Três tendências principais orientam a evolução do setor. A primeira é a **digitalização da operação predial com IoT e inteligência artificial**: segundo a pesquisa *Global Real Estate Technology Survey* 2025 da JLL, realizada com mais de 1.500 executivos em 16 mercados, 92% das empresas ocupantes de imóveis já conduzem projetos-piloto de IA, mas apenas 5% atingiram todos os objetivos propostos, sendo a qualidade dos dados e a infraestrutura tecnológica as principais barreiras apontadas (JLL, 2025) [<sup>9</sup>](#r9). A segunda é a **descarbonização e a pressão por critérios ESG**: o setor de edificações e construção responde por 32% do consumo global de energia e 34% das emissões globais de CO₂ (UNEP, 2025) [<sup>10</sup>](#r10), o que leva clientes e investidores a exigirem medição contínua de consumo e comprovação de metas ambientais e de certificações como o LEED, a partir de indicadores como o EUI (*Energy Use Intensity*) e o WUI (*Water Use Intensity*) (INTELI, 2026) [<sup>8</sup>](#r8). A terceira é a **transição da manutenção preventiva para a preditiva e a especialização dos serviços**, com os grandes *players* ampliando a oferta para nichos de alta criticidade operacional, como *data centers* e engenharia (CBRE, 2026) [<sup>4</sup>](#r4) e (COLLIERS, 2026) [<sup>6</sup>](#r6). Essas tendências convergem para a proposta deste projeto, que busca gerar dados confiáveis de operação e consumo para apoiar a JLL na gestão preditiva e no atendimento às exigências de sustentabilidade de seus clientes.
+&nbsp;&nbsp;&nbsp;&nbsp;**Tendências.** Três tendências principais orientam a evolução do setor. A primeira é a **digitalização da operação predial com IoT e inteligência artificial**: segundo a pesquisa *Global Real Estate Technology Survey* 2025 da JLL, realizada com mais de 1.500 executivos em 16 mercados, 92% das empresas ocupantes de imóveis já conduzem projetos-piloto de IA, mas apenas 5% atingiram todos os objetivos propostos, sendo a qualidade dos dados e a infraestrutura tecnológica as principais barreiras apontadas [<sup>7</sup>](#r7). A segunda é a **descarbonização e a pressão por critérios ESG**: o setor de edificações e construção responde por 32% do consumo global de energia e 34% das emissões globais de CO₂ [<sup>8</sup>](#r8), o que leva clientes e investidores a exigirem medição contínua de consumo e comprovação de metas ambientais e de certificações como o LEED, a partir de indicadores como o EUI (*Energy Use Intensity*) e o WUI (*Water Use Intensity*) [<sup>1</sup>](#r1). A terceira é a **transição da manutenção preventiva para a preditiva e a especialização dos serviços**, com os grandes *players* ampliando a oferta para nichos de alta criticidade operacional, como *data centers* e engenharia [<sup>3</sup>](#r3) e [<sup>5</sup>](#r5). Essas tendências convergem para a proposta deste projeto, que busca gerar dados confiáveis de operação e consumo para apoiar a JLL na gestão preditiva e no atendimento às exigências de sustentabilidade de seus clientes.
 
 #### 3.1.1.1. Análise das 5 Forças de Porter
 
-&nbsp;&nbsp;&nbsp;&nbsp;Para entender o ambiente competitivo em que a JLL está inserida, a equipe aplicou o modelo das Cinco Forças de Porter. Segundo Porter (2008) [<sup>11</sup>](#r11), a rentabilidade de um setor não depende apenas da disputa entre concorrentes diretos, mas também do poder de barganha de clientes e fornecedores, da ameaça de novos entrantes e da ameaça de produtos ou serviços substitutos. A análise a seguir considera o segmento de gestão integrada de *facilities* para clientes corporativos, no qual a JLL atua com sua operação de *Workplace Management*, e classifica a intensidade de cada força como baixa, média ou alta. Além de dados públicos do setor, a análise usa informações compartilhadas pela própria JLL em reunião com a equipe do projeto. Para cada força, também é indicado como a plataforma IoT proposta pode ajudar a JLL a se posicionar. A Figura 1 resume a análise.
+&nbsp;&nbsp;&nbsp;&nbsp;Para entender o ambiente competitivo em que a JLL está inserida, a equipe aplicou o modelo das Cinco Forças de Porter. Segundo Porter [<sup>9</sup>](#r9), a rentabilidade de um setor não depende apenas da disputa entre concorrentes diretos, mas também do poder de barganha de clientes e fornecedores, da ameaça de novos entrantes e da ameaça de produtos ou serviços substitutos. A análise a seguir considera o segmento de gestão integrada de *facilities* para clientes corporativos, no qual a JLL atua com sua operação de *Workplace Management*, e classifica a intensidade de cada força como baixa, média ou alta. Além de dados públicos do setor, a análise usa informações compartilhadas pela própria JLL em reunião com a equipe do projeto. Para cada força, também é indicado como a plataforma IoT proposta pode ajudar a JLL a se posicionar. A Figura 1 resume a análise.
 
 <div align="center">
 <sub>Figura 1 – Análise das 5 Forças de Porter da JLL</sub><br>
@@ -111,11 +111,11 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 &nbsp;&nbsp;&nbsp;&nbsp;**Rivalidade entre concorrentes (alta).** A JLL disputa os mesmos clientes corporativos com poucas empresas globais, como CBRE, Cushman & Wakefield e Colliers, que oferecem serviços muito parecidos. Por isso, na hora de fechar ou renovar um contrato, o preço e o custo final para o cliente pesam bastante. É nesse ponto que a JLL se destaca: com a escala da sua operação e a preferência por trabalhar com startups parceiras, que cobram menos do que os grandes fabricantes, ela consegue oferecer soluções com um custo menor para o cliente. Além disso, os próprios contratos exigem que a JLL apresente pelo menos uma iniciativa de inovação aos clientes, o que leva a disputa também para o campo da tecnologia. Uma plataforma própria reforça essa vantagem, porque permite levar o monitoramento a clientes grandes e pequenos com um custo mais acessível e mostrar, com dados, a economia gerada.
 
-&nbsp;&nbsp;&nbsp;&nbsp;**Ameaça de novos entrantes (média).** Entrar no mercado de gestão integrada de grandes portfólios corporativos é difícil. É preciso ter escala, presença em várias regiões, equipes técnicas numerosas, histórico de atendimento e relacionamento de longo prazo com os clientes. A JLL, por exemplo, gerencia 264 mil *sites* com 53 mil profissionais de *facilities* (INTELI, 2026) [<sup>8</sup>](#r8). Essas barreiras protegem a empresa de novos concorrentes que queiram oferecer o mesmo pacote completo de serviços. O risco maior vem de empresas de tecnologia que entram por partes específicas da operação, como monitoramento de consumo, automação e manutenção preditiva. Essas empresas não substituem a JLL na gestão completa dos edifícios, mas podem capturar parte do valor gerado pelos dados de operação. Ter uma solução própria de monitoramento reduz esse espaço e mantém com a JLL o controle sobre as informações dos clientes.
+&nbsp;&nbsp;&nbsp;&nbsp;**Ameaça de novos entrantes (média).** Entrar no mercado de gestão integrada de grandes portfólios corporativos é difícil. É preciso ter escala, presença em várias regiões, equipes técnicas numerosas, histórico de atendimento e relacionamento de longo prazo com os clientes. A JLL, por exemplo, gerencia 264 mil *sites* com 53 mil profissionais de *facilities* [<sup>1</sup>](#r1). Essas barreiras protegem a empresa de novos concorrentes que queiram oferecer o mesmo pacote completo de serviços. O risco maior vem de empresas de tecnologia que entram por partes específicas da operação, como monitoramento de consumo, automação e manutenção preditiva. Essas empresas não substituem a JLL na gestão completa dos edifícios, mas podem capturar parte do valor gerado pelos dados de operação. Ter uma solução própria de monitoramento reduz esse espaço e mantém com a JLL o controle sobre as informações dos clientes.
 
-&nbsp;&nbsp;&nbsp;&nbsp;**Poder de barganha dos fornecedores (médio).** De um lado, a JLL tem muitas opções de mão de obra técnica e de empresas subcontratadas de manutenção, limpeza e serviços prediais, o que limita o poder desses fornecedores. De outro, ela depende de parceiros de tecnologia para oferecer o monitoramento IoT aos clientes (INTELI, 2026) [<sup>8</sup>](#r8). Para manter o custo baixo, a JLL dá preferência a startups, já que revender equipamentos de grandes fabricantes, como a Schneider Electric, pode sair duas ou três vezes mais caro para o cliente depois de somadas as taxas e a margem da operação. A empresa mantém uma base de startups parceiras e troca de fornecedor quando um deles deixa de atender ao que o cliente precisa, o que reduz o poder de cada parceiro. Mesmo assim, essa relação tem riscos: uma startup que cresceu atendendo clientes da JLL passou a cobrar, na renovação do contrato, um valor que já não compensava, e alguns parceiros não liberam acesso aos dados por API, o que impede cruzar essas informações com outros sistemas, como o controle de acesso. Por ser própria e modular, a plataforma deste projeto diminui essa dependência e evita que a JLL fique presa a um fornecedor no futuro.
+&nbsp;&nbsp;&nbsp;&nbsp;**Poder de barganha dos fornecedores (médio).** De um lado, a JLL tem muitas opções de mão de obra técnica e de empresas subcontratadas de manutenção, limpeza e serviços prediais, o que limita o poder desses fornecedores. De outro, ela depende de parceiros de tecnologia para oferecer o monitoramento IoT aos clientes [<sup>1</sup>](#r1). Para manter o custo baixo, a JLL dá preferência a startups, já que revender equipamentos de grandes fabricantes, como a Schneider Electric, pode sair duas ou três vezes mais caro para o cliente depois de somadas as taxas e a margem da operação. A empresa mantém uma base de startups parceiras e troca de fornecedor quando um deles deixa de atender ao que o cliente precisa, o que reduz o poder de cada parceiro. Mesmo assim, essa relação tem riscos: uma startup que cresceu atendendo clientes da JLL passou a cobrar, na renovação do contrato, um valor que já não compensava, e alguns parceiros não liberam acesso aos dados por API, o que impede cruzar essas informações com outros sistemas, como o controle de acesso. Por ser própria e modular, a plataforma deste projeto diminui essa dependência e evita que a JLL fique presa a um fornecedor no futuro.
 
-&nbsp;&nbsp;&nbsp;&nbsp;**Poder de barganha dos clientes (alto).** Os clientes da JLL são grandes empresas que contratam a gestão de vários imóveis ao mesmo tempo. Como os contratos são longos e de alto valor, esses clientes negociam preço, exigem acordos de nível de serviço (SLAs) e metas de desempenho e comparam fornecedores com facilidade. Há casos em que o mesmo cliente divide seu portfólio entre duas prestadoras, cada uma responsável por uma região do país, e avalia uma em relação à outra. O que mais pesa para eles é o risco de parar a operação: uma falha no ar-condicionado de um galpão logístico ou de um *data center*, por exemplo, pode interromper o trabalho e gerar prejuízo em pouco tempo. Clientes e investidores também cobram redução de custos e comprovação de metas ambientais, como as exigidas pela certificação LEED (INTELI, 2026) [<sup>8</sup>](#r8). Por outro lado, trocar de prestador envolve custos e riscos de transição, o que dá alguma estabilidade aos contratos em andamento. Nesse cenário, mostrar com dados a economia gerada e as falhas evitadas fortalece a JLL na hora de negociar e de renovar contratos.
+&nbsp;&nbsp;&nbsp;&nbsp;**Poder de barganha dos clientes (alto).** Os clientes da JLL são grandes empresas que contratam a gestão de vários imóveis ao mesmo tempo. Como os contratos são longos e de alto valor, esses clientes negociam preço, exigem acordos de nível de serviço (SLAs) e metas de desempenho e comparam fornecedores com facilidade. Há casos em que o mesmo cliente divide seu portfólio entre duas prestadoras, cada uma responsável por uma região do país, e avalia uma em relação à outra. O que mais pesa para eles é o risco de parar a operação: uma falha no ar-condicionado de um galpão logístico ou de um *data center*, por exemplo, pode interromper o trabalho e gerar prejuízo em pouco tempo. Clientes e investidores também cobram redução de custos e comprovação de metas ambientais, como as exigidas pela certificação LEED [<sup>1</sup>](#r1). Por outro lado, trocar de prestador envolve custos e riscos de transição, o que dá alguma estabilidade aos contratos em andamento. Nesse cenário, mostrar com dados a economia gerada e as falhas evitadas fortalece a JLL na hora de negociar e de renovar contratos.
 
 &nbsp;&nbsp;&nbsp;&nbsp;**Ameaça de produtos substitutos (média).** O principal substituto dos serviços da JLL é o próprio cliente cuidar da gestão de seus prédios com uma equipe interna (*in-house*) ou contratar cada serviço diretamente com fornecedores especializados, sem uma gestora integrada. O cliente também pode comprar sistemas de automação e monitoramento predial direto dos fabricantes ou de startups e, quando uma adequação do prédio, como a reforma de quadros elétricos, não entra na proposta, contratar uma construtora por conta própria. Ainda assim, internalizar a gestão exige formar equipes especializadas, administrar vários fornecedores e montar relatórios de consumo e de sustentabilidade, algo caro e difícil de fazer sem a escala da JLL. A solução proposta reforça esse diferencial ao reunir manutenção, consumo de água e energia e indicadores de sustentabilidade em um só lugar, entregando ao cliente algo que seria caro e trabalhoso de construir internamente.
 
@@ -129,13 +129,13 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;**Forças.** A principal força da JLL é a escala. A empresa faturou US$ 26,1 bilhões em 2025, a segunda maior receita entre as consultorias do setor, e US$ 20,0 bilhões desse total vieram de contratos de gestão predial, que cresceram 11% no ano (JLL, 2026) [<sup>7</sup>](#r7). Essa receita é recorrente, porque vem de contratos plurianuais com grandes clientes corporativos, o que dá estabilidade ao negócio. A operação de *Workplace Management* gerencia 264 mil *sites* com 53 mil profissionais de *facilities* e 20 mil especialistas em engenharia e tecnologia (INTELI, 2026) [<sup>8</sup>](#r8). A JLL também mantém uma base de startups parceiras, que permite levar tecnologia aos clientes a um custo menor do que o dos grandes fabricantes.
+&nbsp;&nbsp;&nbsp;&nbsp;**Forças.** A principal força da JLL é a escala. A empresa faturou US$ 26,1 bilhões em 2025, a segunda maior receita entre as consultorias do setor, e US$ 20,0 bilhões desse total vieram de contratos de gestão predial, que cresceram 11% no ano [<sup>6</sup>](#r6). Essa receita é recorrente, porque vem de contratos plurianuais com grandes clientes corporativos, o que dá estabilidade ao negócio. A operação de *Workplace Management* gerencia 264 mil *sites* com 53 mil profissionais de *facilities* e 20 mil especialistas em engenharia e tecnologia [<sup>1</sup>](#r1). A JLL também mantém uma base de startups parceiras, que permite levar tecnologia aos clientes a um custo menor do que o dos grandes fabricantes.
 
-&nbsp;&nbsp;&nbsp;&nbsp;**Fraquezas.** Na maioria dos edifícios gerenciados, o consumo de água e energia ainda é apurado de forma manual e descentralizada, e a manutenção segue cronogramas fixos, sem considerar a condição real dos equipamentos (INTELI, 2026) [<sup>8</sup>](#r8). O monitoramento IoT existe em poucos projetos e depende de parceiros terceiros, alguns dos quais não liberam acesso aos dados por API. Com os dados fragmentados, fica difícil comparar o desempenho entre edifícios e comprovar metas ambientais, como as exigidas pelo LEED.
+&nbsp;&nbsp;&nbsp;&nbsp;**Fraquezas.** Na maioria dos edifícios gerenciados, o consumo de água e energia ainda é apurado de forma manual e descentralizada, e a manutenção segue cronogramas fixos, sem considerar a condição real dos equipamentos [<sup>1</sup>](#r1). O monitoramento IoT existe em poucos projetos e depende de parceiros terceiros, alguns dos quais não liberam acesso aos dados por API. Com os dados fragmentados, fica difícil comparar o desempenho entre edifícios e comprovar metas ambientais, como as exigidas pelo LEED.
 
-&nbsp;&nbsp;&nbsp;&nbsp;**Oportunidades.** O setor passa por uma digitalização com IoT e inteligência artificial: 92% das empresas ocupantes de imóveis já testam IA, mas só 5% atingiram todos os objetivos, e a qualidade dos dados é a principal barreira (JLL, 2025) [<sup>9</sup>](#r9). Ao mesmo tempo, os edifícios respondem por 32% do consumo global de energia e 34% das emissões de CO₂ (UNEP, 2025) [<sup>10</sup>](#r10), o que faz clientes e investidores cobrarem metas ESG e certificações como o LEED. Há ainda a transição da manutenção preventiva para a preditiva, o crescimento de nichos críticos, como *data centers* (CBRE, 2026) [<sup>4</sup>](#r4), e uma grande base de clientes que ainda não tem monitoramento.
+&nbsp;&nbsp;&nbsp;&nbsp;**Oportunidades.** O setor passa por uma digitalização com IoT e inteligência artificial: 92% das empresas ocupantes de imóveis já testam IA, mas só 5% atingiram todos os objetivos, e a qualidade dos dados é a principal barreira [<sup>7</sup>](#r7). Ao mesmo tempo, os edifícios respondem por 32% do consumo global de energia e 34% das emissões de CO₂ [<sup>8</sup>](#r8), o que faz clientes e investidores cobrarem metas ESG e certificações como o LEED. Há ainda a transição da manutenção preventiva para a preditiva, o crescimento de nichos críticos, como *data centers* [<sup>3</sup>](#r3), e uma grande base de clientes que ainda não tem monitoramento.
 
-&nbsp;&nbsp;&nbsp;&nbsp;**Ameaças.** A rivalidade é alta: CBRE, Cushman & Wakefield e Colliers oferecem serviços parecidos e disputam os mesmos clientes (CBRE, 2026; CUSHMAN & WAKEFIELD, 2026; COLLIERS, 2026) [<sup>4, 5, 6</sup>](#r4). Os clientes, por serem grandes empresas, têm alto poder de negociação e comparam fornecedores com facilidade. Startups de tecnologia entram por partes da operação, como monitoramento e manutenção preditiva, e podem capturar o valor dos dados dos edifícios. Já os parceiros de tecnologia podem aumentar preços na renovação ou restringir o acesso aos dados, como já aconteceu com a JLL.
+&nbsp;&nbsp;&nbsp;&nbsp;**Ameaças.** A rivalidade é alta: CBRE, Cushman & Wakefield e Colliers oferecem serviços parecidos e disputam os mesmos clientes [<sup>3, 4, 5</sup>](#r3). Os clientes, por serem grandes empresas, têm alto poder de negociação e comparam fornecedores com facilidade. Startups de tecnologia entram por partes da operação, como monitoramento e manutenção preditiva, e podem capturar o valor dos dados dos edifícios. Já os parceiros de tecnologia podem aumentar preços na renovação ou restringir o acesso aos dados, como já aconteceu com a JLL.
 
 &nbsp;&nbsp;&nbsp;&nbsp;A matriz mostra que a JLL tem escala, contratos estáveis e uma boa relação com os clientes, mas ainda depende de processos manuais e de parceiros externos para monitorar os edifícios. Ao mesmo tempo, o mercado pede cada vez mais dados confiáveis de operação e de consumo, enquanto concorrentes e novas empresas de tecnologia disputam esse mesmo espaço. A plataforma proposta neste projeto atua nesse ponto: aproveita a escala da JLL e a demanda por manutenção preditiva e por ESG para reduzir a dependência de fornecedores e mostrar aos clientes, com dados, a economia gerada.
 
@@ -143,19 +143,19 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 #### 3.1.3.1 Qual é o problema a ser resolvido
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na maioria dos edifícios gerenciados pela JLL, o acompanhamento dos equipamentos críticos e do consumo de água e energia ainda é feito de forma manual e descentralizada (INTELI, 2026) [<sup>8</sup>](#r8). As manutenções seguem cronogramas preventivos fixos e recomendações genéricas dos fabricantes, sem levar em conta como cada equipamento está de fato operando. Com isso, há manutenções feitas antes da hora, falhas que aparecem sem aviso e demora para perceber vazamentos e desperdícios.
+&nbsp;&nbsp;&nbsp;&nbsp;Na maioria dos edifícios gerenciados pela JLL, o acompanhamento dos equipamentos críticos e do consumo de água e energia ainda é feito de forma manual e descentralizada [<sup>1</sup>](#r1). As manutenções seguem cronogramas preventivos fixos e recomendações genéricas dos fabricantes, sem levar em conta como cada equipamento está de fato operando. Com isso, há manutenções feitas antes da hora, falhas que aparecem sem aviso e demora para perceber vazamentos e desperdícios.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Esse modelo pesa tanto para os clientes quanto para a própria JLL. Para o cliente, uma falha no ar-condicionado de um galpão logístico ou de um *data center* pode parar a operação e gerar prejuízo em pouco tempo, além do custo dos reparos emergenciais. Para a JLL, os dados fragmentados dificultam comparar o desempenho entre edifícios e comprovar as metas ambientais exigidas por certificações como o LEED, justamente os resultados que os clientes cobram na hora de negociar e renovar contratos.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Há ainda um problema de dependência. Hoje, a JLL oferece monitoramentos por meio de parceiros terceiros, em um número pequeno de projetos (INTELI, 2026) [<sup>8</sup>](#r8). Segundo a própria JLL, em reunião com a equipe do projeto, essa relação já trouxe dificuldades: uma startup parceira passou a cobrar, na renovação do contrato, um valor que já não compensava, e alguns parceiros não liberam acesso aos dados por API, o que impede cruzar essas informações com outros sistemas. Comprar a solução de grandes fabricantes também não resolve, porque pode sair duas ou três vezes mais caro para o cliente.
+&nbsp;&nbsp;&nbsp;&nbsp;Há ainda um problema de dependência. Hoje, a JLL oferece monitoramentos por meio de parceiros terceiros, em um número pequeno de projetos [<sup>1</sup>](#r1). Segundo a própria JLL, em reunião com a equipe do projeto, essa relação já trouxe dificuldades: uma startup parceira passou a cobrar, na renovação do contrato, um valor que já não compensava, e alguns parceiros não liberam acesso aos dados por API, o que impede cruzar essas informações com outros sistemas. Comprar a solução de grandes fabricantes também não resolve, porque pode sair duas ou três vezes mais caro para o cliente.
 
 #### 3.1.3.2 Qual a solução proposta (visão de negócios)
 
-&nbsp;&nbsp;&nbsp;&nbsp;A solução é a EcoFlux, uma plataforma própria de Internet das Coisas (IoT) para a gestão predial, que reúne em um só lugar o monitoramento dos equipamentos críticos, o consumo de água e energia e os indicadores de sustentabilidade dos edifícios gerenciados pela JLL. Sensores instalados nos sistemas de climatização (HVAC), *chillers*, bombas e quadros elétricos medem continuamente grandezas como temperatura, corrente elétrica, vibração e consumo, e enviam esses dados para a plataforma. A instalação é não invasiva, ou seja, não exige abrir ou perfurar os equipamentos, o que preserva a garantia dos fabricantes.
+&nbsp;&nbsp;&nbsp;&nbsp;A solução é a EcoFluxo, uma plataforma própria de Internet das Coisas (IoT) para a gestão predial, que reúne em um só lugar o monitoramento dos equipamentos críticos, o consumo de água e energia e os indicadores de sustentabilidade dos edifícios gerenciados pela JLL. Sensores instalados nos sistemas de climatização (HVAC), *chillers*, bombas e quadros elétricos medem continuamente grandezas como temperatura, corrente elétrica, vibração e consumo, e enviam esses dados para a plataforma. A instalação é não invasiva, ou seja, não exige abrir ou perfurar os equipamentos, o que preserva a garantia dos fabricantes.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Com esses dados, a plataforma identifica cedo sinais de desgaste, funcionamento fora do normal ou consumo atípico e avisa a equipe responsável antes que o problema vire uma falha. Assim, a manutenção deixa de seguir apenas o calendário e passa a considerar a condição real de cada equipamento, aproximando a JLL de um modelo preditivo. Os mesmos dados alimentam relatórios de consumo e de sustentabilidade padronizados, que permitem comparar o desempenho entre edifícios.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Por ser própria e modular, a plataforma pode ser implantada aos poucos, de acordo com o nível de maturidade tecnológica de cada cliente, e diminui a dependência da JLL em relação a fornecedores externos (INTELI, 2026) [<sup>8</sup>](#r8). Ela também foi pensada para conviver com os processos que a JLL já usa: gera alertas e uma ficha técnica para o atendimento, mas não substitui o sistema de chamados da empresa. Além disso, enquanto não houver tarifas de energia e água homologadas, o impacto dos desperdícios é apresentado em kWh e m³, e não em reais.
+&nbsp;&nbsp;&nbsp;&nbsp;Por ser própria e modular, a plataforma pode ser implantada aos poucos, de acordo com o nível de maturidade tecnológica de cada cliente, e diminui a dependência da JLL em relação a fornecedores externos [<sup>1</sup>](#r1). Ela também foi pensada para conviver com os processos que a JLL já usa: gera alertas e uma ficha técnica para o atendimento, mas não substitui o sistema de chamados da empresa. Além disso, enquanto não houver tarifas de energia e água homologadas, o impacto dos desperdícios é apresentado em kWh e m³, e não em reais.
 
 #### 3.1.3.3 Como a solução proposta deverá ser utilizada
 
@@ -183,7 +183,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 #### 3.1.3.5 Qual será o critério de sucesso e qual medida será utilizada para o avaliar
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os critérios de sucesso partem dos quatro resultados que o TAPI espera do MVP: monitorar em tempo real o estado dos ativos, consolidar o consumo de água e energia em painéis, gerar notificações automáticas para técnicos e gestores e comparar o consumo entre propriedades. As medidas usam os indicadores que a própria JLL quer acompanhar: EUI, WUI, disponibilidade dos ativos críticos e percentual de dados de consumo capturados de forma automática (INTELI, 2026) [<sup>8</sup>](#r8). A Tabela 1 relaciona cada critério à medida que será usada para avaliá-lo.
+&nbsp;&nbsp;&nbsp;&nbsp;Os critérios de sucesso partem dos quatro resultados que o TAPI espera do MVP: monitorar em tempo real o estado dos ativos, consolidar o consumo de água e energia em painéis, gerar notificações automáticas para técnicos e gestores e comparar o consumo entre propriedades. As medidas usam os indicadores que a própria JLL quer acompanhar: EUI, WUI, disponibilidade dos ativos críticos e percentual de dados de consumo capturados de forma automática [<sup>1</sup>](#r1). A Tabela 1 relaciona cada critério à medida que será usada para avaliá-lo.
 
 <div align="center">
 <sub>Tabela 1 – Critérios de sucesso e medidas de avaliação</sub>
@@ -202,38 +202,38 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;As medidas serão verificadas primeiro nos testes do protótipo (seção 3.4) e depois na validação com as equipes técnicas e os gestores de *facilities* da JLL, prevista no TAPI ao longo do desenvolvimento do MVP (INTELI, 2026) [<sup>8</sup>](#r8). As metas de 95% e 80% foram propostas pela equipe e serão confirmadas com a JLL. Já a redução de custos e de consumo, citada na seção 3.1.3.4, só poderá ser medida depois que a solução for implantada em edifícios reais, comparando os indicadores antes e depois da instalação. 
+&nbsp;&nbsp;&nbsp;&nbsp;As medidas serão verificadas primeiro nos testes do protótipo (seção 3.4) e depois na validação com as equipes técnicas e os gestores de *facilities* da JLL, prevista no TAPI ao longo do desenvolvimento do MVP [<sup>1</sup>](#r1). As metas de 95% e 80% foram propostas pela equipe e serão confirmadas com a JLL. Já a redução de custos e de consumo, citada na seção 3.1.3.4, só poderá ser medida depois que a solução for implantada em edifícios reais, comparando os indicadores antes e depois da instalação. 
 	
 ### 3.1.4. Value Proposition Canvas (sprint 1)	
 
-&nbsp;&nbsp;&nbsp;&nbsp;O *Value Proposition Canvas* mostra se uma solução atende, de fato, ao que o cliente precisa. Ele tem dois lados. O perfil do cliente reúne as tarefas que ele tenta realizar, as dores que atrapalham essas tarefas e os ganhos que ele espera ter. O mapa de valor reúne os produtos e serviços oferecidos, como eles aliviam essas dores e como criam esses ganhos (OSTERWALDER et al., 2014) [<sup>23</sup>](#r23). Neste canvas, o cliente é a JLL, parceira deste projeto, mais especificamente a sua operação de *facilities*, representada pelo Técnico de Manutenção, pelo Coordenador de *Facilities* e pelo Consultor de Sustentabilidade (seção 3.2.1). A JLL, por sua vez, presta serviços de gestão predial para grandes empresas, chamadas aqui de clientes da JLL. Quando o canvas fala em evitar paradas ou reduzir custos, refere-se aos edifícios desses clientes, que a JLL precisa atender bem para manter e renovar seus contratos. A Figura 3 apresenta o canvas.
+&nbsp;&nbsp;&nbsp;&nbsp;O *Value Proposition Canvas* mostra se uma solução atende, de fato, ao que o cliente precisa. Ele tem dois lados. O perfil do cliente reúne as tarefas que ele tenta realizar, as dores que atrapalham essas tarefas e os ganhos que ele espera ter. O mapa de valor reúne os produtos e serviços oferecidos, como eles aliviam essas dores e como criam esses ganhos [<sup>10</sup>](#r10). Neste canvas, o cliente é a JLL, parceira deste projeto, mais especificamente a sua operação de *facilities*, representada pelo Técnico de Manutenção, pelo Coordenador de *Facilities* e pelo Consultor de Sustentabilidade (seção 3.2.1). A JLL, por sua vez, presta serviços de gestão predial para grandes empresas, chamadas aqui de clientes da JLL. Quando o canvas fala em evitar paradas ou reduzir custos, refere-se aos edifícios desses clientes, que a JLL precisa atender bem para manter e renovar seus contratos. A Figura 3 apresenta o canvas.
 
 <div align="center">
-<sub>Figura 3 – Value Proposition Canvas da plataforma EcoFlux</sub><br>
+<sub>Figura 3 – Value Proposition Canvas da plataforma EcoFluxo</sub><br>
 <img src="../assets/negocios/canvas-proposta-valor.png" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;**Perfil do cliente.** A principal tarefa da equipe de *facilities* da JLL é manter funcionando os equipamentos críticos dos edifícios que ela administra, como climatização, *chillers*, bombas e quadros elétricos, porque uma parada pode interromper a operação dos clientes da JLL. Além disso, ela precisa planejar as manutenções, acompanhar o consumo de água e energia, comparar os edifícios do portfólio e reunir evidências para relatórios ESG e certificações como o LEED. As dores vêm da forma como isso é feito hoje: o consumo é apurado de forma manual e descentralizada, a manutenção segue um calendário fixo e as falhas e os vazamentos só são percebidos depois que acontecem (INTELI, 2026) [<sup>8</sup>](#r8). Soma-se a isso a dependência de parceiros de tecnologia que podem aumentar preços ou não liberar os dados, como relatado pela própria JLL em reunião com a equipe (seção 3.1.3.1). Os ganhos que a JLL espera são saber de um problema antes que ele vire falha, ter indicadores padronizados entre os edifícios e mostrar aos seus clientes, com dados, a economia gerada e as falhas evitadas, o que fortalece a empresa na hora de renovar contratos.
+&nbsp;&nbsp;&nbsp;&nbsp;**Perfil do cliente.** A principal tarefa da equipe de *facilities* da JLL é manter funcionando os equipamentos críticos dos edifícios que ela administra, como climatização, *chillers*, bombas e quadros elétricos, porque uma parada pode interromper a operação dos clientes da JLL. Além disso, ela precisa planejar as manutenções, acompanhar o consumo de água e energia, comparar os edifícios do portfólio e reunir evidências para relatórios ESG e certificações como o LEED. As dores vêm da forma como isso é feito hoje: o consumo é apurado de forma manual e descentralizada, a manutenção segue um calendário fixo e as falhas e os vazamentos só são percebidos depois que acontecem [<sup>1</sup>](#r1). Soma-se a isso a dependência de parceiros de tecnologia que podem aumentar preços ou não liberar os dados, como relatado pela própria JLL em reunião com a equipe (seção 3.1.3.1). Os ganhos que a JLL espera são saber de um problema antes que ele vire falha, ter indicadores padronizados entre os edifícios e mostrar aos seus clientes, com dados, a economia gerada e as falhas evitadas, o que fortalece a empresa na hora de renovar contratos.
 
-&nbsp;&nbsp;&nbsp;&nbsp;**Mapa de valor.** O mapa de valor foi montado a partir dos requisitos funcionais (seção 3.3.1) e das regras de negócio (seção 3.3.2) do MVP. A solução combina sensores não invasivos que medem temperatura, corrente, vibração e consumo de água e energia (RF04), painéis web com o histórico dos equipamentos e do consumo (RF11), uma fila de alertas para os técnicos, acessível pelo celular (RF08), uma ficha técnica para o atendimento (RF09) e a exportação dos dados em arquivo .csv (RF13). Para aliviar as dores, a plataforma mede o consumo de forma contínua e automática, classifica cada equipamento como normal, em atenção, crítico ou desconectado (RF07) e gera um alerta quando uma leitura sai dos limites cadastrados para aquele equipamento (RF08). Para que os dados sejam confiáveis, a plataforma também separa as leituras com defeito de sensor e guarda as medições quando a rede cai (RF03 e RF06). Para criar ganhos, ela consolida os dados do dia anterior para o planejamento (RF10), mostra o efeito das falhas no consumo em kWh e m³ (RN06) e compara os edifícios com indicadores de consumo por colaborador e por metro quadrado (RF12). Por ser própria e modular, ainda reduz a dependência da JLL em relação a fornecedores externos (INTELI, 2026) [<sup>8</sup>](#r8).
+&nbsp;&nbsp;&nbsp;&nbsp;**Mapa de valor.** O mapa de valor foi montado a partir dos requisitos funcionais (seção 3.3.1) e das regras de negócio (seção 3.3.2) do MVP. A solução combina sensores não invasivos que medem temperatura, corrente, vibração e consumo de água e energia (RF04), painéis web com o histórico dos equipamentos e do consumo (RF11), uma fila de alertas para os técnicos, acessível pelo celular (RF08), uma ficha técnica para o atendimento (RF09) e a exportação dos dados em arquivo .csv (RF13). Para aliviar as dores, a plataforma mede o consumo de forma contínua e automática, classifica cada equipamento como normal, em atenção, crítico ou desconectado (RF07) e gera um alerta quando uma leitura sai dos limites cadastrados para aquele equipamento (RF08). Para que os dados sejam confiáveis, a plataforma também separa as leituras com defeito de sensor e guarda as medições quando a rede cai (RF03 e RF06). Para criar ganhos, ela consolida os dados do dia anterior para o planejamento (RF10), mostra o efeito das falhas no consumo em kWh e m³ (RN06) e compara os edifícios com indicadores de consumo por colaborador e por metro quadrado (RF12). Por ser própria e modular, ainda reduz a dependência da JLL em relação a fornecedores externos [<sup>1</sup>](#r1).
 
 &nbsp;&nbsp;&nbsp;&nbsp;Cada dor do perfil do cliente tem pelo menos um alívio correspondente no mapa de valor, e os ganhos esperados estão ligados a funções que a plataforma vai oferecer. A manutenção preditiva completa, com avisos alinhados aos ciclos de manutenção preventiva da JLL (RN04), fica para depois do MVP. Por isso, esse encaixe ainda é uma hipótese: ele precisa ser confirmado nos testes do protótipo e nas validações com a JLL ao longo das próximas *sprints*.
 
 ### 3.1.5. Matriz de Riscos (sprint 1)
 
-&nbsp;&nbsp;&nbsp;&nbsp;A Matriz de Riscos da plataforma EcoFlux tem como objetivo identificar e avaliar ameaças e oportunidades que possam influenciar o desenvolvimento do protótipo acadêmico realizado pelo Inteli em parceria com a JLL.
+&nbsp;&nbsp;&nbsp;&nbsp;A Matriz de Riscos da plataforma EcoFluxo tem como objetivo identificar e avaliar ameaças e oportunidades que possam influenciar o desenvolvimento do protótipo acadêmico realizado pelo Inteli em parceria com a JLL.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A elaboração da matriz considera as diretrizes da ISO 31000:2018, que apresenta princípios e orientações para identificação, análise, avaliação e tratamento de riscos, bem como as boas práticas de gerenciamento de riscos em projetos apresentadas pelo Project Management Institute (ISO, 2018; PMI, 2021) [<sup>26</sup>](#r26) [<sup>27</sup>](#r27).
+&nbsp;&nbsp;&nbsp;&nbsp;A elaboração da matriz considera as diretrizes da ISO 31000:2018, que apresenta princípios e orientações para identificação, análise, avaliação e tratamento de riscos, bem como as boas práticas de gerenciamento de riscos em projetos apresentadas pelo Project Management Institute [<sup>11, 12</sup>](#r11).
 
 &nbsp;&nbsp;&nbsp;&nbsp;Foram considerados riscos relacionados à qualidade dos dados, integração dos sistemas, segurança da informação, infraestrutura tecnológica, organização da equipe e cumprimento dos prazos. Também foram identificadas oportunidades relacionadas à eficiência operacional, sustentabilidade, validação da solução e colaboração entre os integrantes.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os riscos foram classificados conforme sua probabilidade de ocorrência, utilizando os níveis de 10% (muito baixa), 30% (baixa), 50% (moderada), 70% (alta) e 90% (muito alta), e seu impacto, dividido em muito baixo, baixo, moderado, alto e muito alto. As classificações representam estimativas iniciais baseadas nas características do projeto e deverão ser revisadas conforme o andamento das sprints.
+&nbsp;&nbsp;&nbsp;&nbsp;Os riscos foram classificados conforme sua probabilidade de ocorrência, utilizando os níveis de 10% (muito baixa), 30% (baixa), 50% (moderada), 70% (alta) e 90% (muito alta), e seu impacto, dividido em muito baixo, baixo, moderado, alto e muito alto. As classificações representam estimativas iniciais baseadas nas características do projeto e deverão ser revisadas conforme o andamento das sprints. A Figura 4 apresenta a matriz.
 
 <div align="center">
-<p>Figura 4 – Matriz de Risco.</p>
-<img src="../assets/matriz_de_risco.png">
-<p>Fonte: Material produzido pelos autores (2026).</p>
+<sub>Figura 4 – Matriz de Riscos</sub><br>
+<img src="../assets/matriz_de_risco.png" width="100%"><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 #### 3.1.5.1. Ameaças
@@ -334,7 +334,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 - **Probabilidade:** 30% (Baixa)
 - **Impacto:** Muito alto
 
-**Descrição:** Configurações inadequadas de autenticação, armazenamento de tokens JWT ou permissões do Supabase podem permitir acessos não autorizados às informações operacionais fornecidas pela JLL. Caso essas informações estejam associadas a pessoas identificadas ou identificáveis, também deverão ser observadas as medidas de segurança previstas no artigo 46 da LGPD (BRASIL, 2018) [<sup>1</sup>](#r1).
+**Descrição:** Configurações inadequadas de autenticação, armazenamento de tokens JWT ou permissões do Supabase podem permitir acessos não autorizados às informações operacionais fornecidas pela JLL. Caso essas informações estejam associadas a pessoas identificadas ou identificáveis, também deverão ser observadas as medidas de segurança previstas no artigo 46 da LGPD [<sup>13</sup>](#r13).
 
 **Justificativa:** A probabilidade foi estimada como baixa considerando os mecanismos de segurança planejados. O impacto é muito alto devido à necessidade de preservar a confidencialidade dos dados reais da empresa parceira.
 
@@ -444,15 +444,15 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 ### 3.1.6. Política de Privacidade de acordo com a LGPD (sprint 1)
 
-&nbsp;&nbsp;&nbsp;&nbsp;A Política de Privacidade da plataforma EcoFlux apresenta as diretrizes de utilização e proteção dos dados empregados no protótipo acadêmico desenvolvido pelo Inteli em parceria com a JLL. O documento considera os princípios de finalidade, necessidade, transparência e segurança estabelecidos pela Lei Geral de Proteção de Dados Pessoais (LGPD), Lei nº 13.709/2018 (BRASIL, 2018) [<sup>1</sup>](#r1).
+&nbsp;&nbsp;&nbsp;&nbsp;A Política de Privacidade da plataforma EcoFluxo apresenta as diretrizes de utilização e proteção dos dados empregados no protótipo acadêmico desenvolvido pelo Inteli em parceria com a JLL. O documento considera os princípios de finalidade, necessidade, transparência e segurança estabelecidos pela Lei Geral de Proteção de Dados Pessoais (LGPD), Lei nº 13.709/2018 [<sup>13</sup>](#r13).
 
 #### 3.1.6.1 Informações gerais sobre a empresa / organização
 
-&nbsp;&nbsp;&nbsp;&nbsp;A EcoFlux é um protótipo acadêmico desenvolvido pelo grupo HidroVoltz, formado por estudantes do Inteli, em parceria com a JLL. A solução tem como objetivo monitorar equipamentos e o consumo de recursos prediais, disponibilizando informações para técnicos de manutenção, coordenadores de *facilities* e consultores de sustentabilidade por meio de uma aplicação web responsiva.
+&nbsp;&nbsp;&nbsp;&nbsp;A EcoFluxo é um protótipo acadêmico desenvolvido pelo grupo HydroVolt, formado por estudantes do Inteli, em parceria com a JLL. A solução tem como objetivo monitorar equipamentos e o consumo de recursos prediais, disponibilizando informações para técnicos de manutenção, coordenadores de *facilities* e consultores de sustentabilidade por meio de uma aplicação web responsiva.
 
 #### 3.1.6.2 Informações sobre o tratamento de dados
 
-&nbsp;&nbsp;&nbsp;&nbsp;O projeto utilizará dados reais de sensores fornecidos pela JLL para desenvolver e testar as funcionalidades de monitoramento. Os usuários do protótipo serão fictícios, evitando a coleta intencional de dados pessoais reais. Caso os dados operacionais permitam identificar pessoas, seu tratamento deverá observar as disposições da LGPD (BRASIL, 2018) [<sup>1</sup>](#r1).
+&nbsp;&nbsp;&nbsp;&nbsp;O projeto utilizará dados reais de sensores fornecidos pela JLL para desenvolver e testar as funcionalidades de monitoramento. Os usuários do protótipo serão fictícios, evitando a coleta intencional de dados pessoais reais. Caso os dados operacionais permitam identificar pessoas, seu tratamento deverá observar as disposições da LGPD [<sup>13</sup>](#r13).
 
 #### 3.1.6.3 Quais são os dados coletados
 
@@ -464,7 +464,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 #### 3.1.6.5 Para quais finalidades os dados serão utilizados
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os dados serão utilizados para monitorar equipamentos, analisar consumo de recursos, identificar anomalias, gerar alertas e apresentar indicadores nos dashboards. Também serão utilizados para validar as funcionalidades do protótipo acadêmico, respeitando o princípio da finalidade previsto na LGPD (BRASIL, 2018, art. 6º) [<sup>1</sup>](#r1).
+&nbsp;&nbsp;&nbsp;&nbsp;Os dados serão utilizados para monitorar equipamentos, analisar consumo de recursos, identificar anomalias, gerar alertas e apresentar indicadores nos dashboards. Também serão utilizados para validar as funcionalidades do protótipo acadêmico, respeitando o princípio da finalidade previsto no art. 6º da LGPD [<sup>13</sup>](#r13).
 
 #### 3.1.6.6 Onde os dados ficam armazenados 
 
@@ -472,11 +472,11 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 #### 3.1.6.7 Qual o período de armazenamento dos dados (retenção)
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os dados serão mantidos durante o período necessário ao desenvolvimento e à validação do protótipo. Após a conclusão do projeto, sua exclusão ou devolução seguirá as orientações estabelecidas com a JLL. O prazo específico ainda será definido, considerando as disposições dos artigos 15 e 16 da LGPD (BRASIL, 2018) [<sup>1</sup>](#r1).
+&nbsp;&nbsp;&nbsp;&nbsp;Os dados serão mantidos durante o período necessário ao desenvolvimento e à validação do protótipo. Após a conclusão do projeto, sua exclusão ou devolução seguirá as orientações estabelecidas com a JLL. O prazo específico ainda será definido, considerando as disposições dos artigos 15 e 16 da LGPD [<sup>13</sup>](#r13).
 
 #### 3.1.6.8 Uso de cookies e/ou tecnologias semelhantes
 
-&nbsp;&nbsp;&nbsp;&nbsp;A plataforma utilizará cookies para autenticação. Após o login com e-mail e senha, o token JWT será armazenado em um cookie com atributo HttpOnly, que impede sua leitura direta por scripts executados no navegador. Não está prevista a utilização de cookies para publicidade ou rastreamento comercial (ANPD, 2022a) [<sup>2</sup>](#r2).
+&nbsp;&nbsp;&nbsp;&nbsp;A plataforma utilizará cookies para autenticação. Após o login com e-mail e senha, o token JWT será armazenado em um cookie com atributo HttpOnly, que impede sua leitura direta por scripts executados no navegador. Não está prevista a utilização de cookies para publicidade ou rastreamento comercial [<sup>14</sup>](#r14).
 
 #### 3.1.6.9 Com quem esses dados são compartilhados (parceiros, fornecedores, subcontratados)
 
@@ -488,15 +488,15 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 &nbsp;&nbsp;&nbsp;&nbsp;A plataforma utilizará autenticação por e-mail e senha, com tokens JWT armazenados em cookies HttpOnly, além de controle de acesso conforme os perfis Técnico de Manutenção, Coordenador de *Facilities* e Consultor de Sustentabilidade. Os dados serão armazenados no Supabase, enquanto a aplicação será hospedada na Vercel.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Como medidas complementares, deverão ser adotadas a proteção das credenciais, a utilização de conexões HTTPS, a restrição de acesso ao banco de dados e o controle de permissões dos usuários. Essas práticas estão relacionadas às medidas de segurança previstas no artigo 46 da LGPD (BRASIL, 2018) [<sup>1</sup>](#r1).
+&nbsp;&nbsp;&nbsp;&nbsp;Como medidas complementares, deverão ser adotadas a proteção das credenciais, a utilização de conexões HTTPS, a restrição de acesso ao banco de dados e o controle de permissões dos usuários. Essas práticas estão relacionadas às medidas de segurança previstas no artigo 46 da LGPD [<sup>13</sup>](#r13).
 
 #### 3.1.6.11 Orientações sobre como a empresa/organização atende aos direitos dos usuários
 
-&nbsp;&nbsp;&nbsp;&nbsp;Como o protótipo utilizará contas fictícias, não está prevista a coleta intencional de dados pessoais reais de usuários. Entretanto, caso sejam identificados dados pessoais durante os testes, deverão ser respeitados os direitos de acesso, correção e eliminação, quando aplicáveis, conforme o artigo 18 da LGPD (BRASIL, 2018) [<sup>1</sup>](#r1).
+&nbsp;&nbsp;&nbsp;&nbsp;Como o protótipo utilizará contas fictícias, não está prevista a coleta intencional de dados pessoais reais de usuários. Entretanto, caso sejam identificados dados pessoais durante os testes, deverão ser respeitados os direitos de acesso, correção e eliminação, quando aplicáveis, conforme o artigo 18 da LGPD [<sup>13</sup>](#r13).
 
 #### 3.1.6.12 Informações sobre como o titular de dados pode solicitar e exercer os seus direitos
 
-&nbsp;&nbsp;&nbsp;&nbsp;Caso sejam identificados dados pessoais reais no projeto, eventuais solicitações dos titulares deverão ser encaminhadas aos responsáveis institucionais e à organização responsável pelo tratamento, para análise e atendimento conforme a LGPD [<sup>1</sup>](#r1).
+&nbsp;&nbsp;&nbsp;&nbsp;Caso sejam identificados dados pessoais reais no projeto, eventuais solicitações dos titulares deverão ser encaminhadas aos responsáveis institucionais e à organização responsável pelo tratamento, para análise e atendimento conforme a LGPD [<sup>13</sup>](#r13).
 
 #### 3.1.6.13 Informações de contato do Data Protection Officer (DPO) ou encarregado de proteção de dados da organização
 
@@ -506,14 +506,14 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 &nbsp;&nbsp;&nbsp;&nbsp;E-mail institucional: nathiele.goncalves@sou.inteli.edu.br
 
-&nbsp;&nbsp;&nbsp;&nbsp;A indicação desse representante não caracteriza sua nomeação formal como encarregado de proteção de dados nos termos da LGPD (ANPD, 2022b) [<sup>3</sup>](#r3). Caso sejam identificados dados pessoais reais, as solicitações deverão ser encaminhadas à organização responsável pelo tratamento.
+&nbsp;&nbsp;&nbsp;&nbsp;A indicação desse representante não caracteriza sua nomeação formal como encarregado de proteção de dados nos termos da LGPD [<sup>15</sup>](#r15). Caso sejam identificados dados pessoais reais, as solicitações deverão ser encaminhadas à organização responsável pelo tratamento.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Esta Política de Privacidade poderá ser atualizada ao longo do desenvolvimento do protótipo, especialmente caso ocorram alterações nas funcionalidades, nos dados utilizados, nas tecnologias de armazenamento ou nas medidas de segurança adotadas. As atualizações serão registradas na documentação do projeto.
 
 
 ### 3.1.7. Bill of Material (BOM) (sprint 1)
 
-&nbsp;&nbsp;&nbsp;&nbsp;O BOM (Bill of Material) é a lista completa dos materiais necessários para construir o produto. Neste projeto, ele detalha os componentes do protótipo físico da plataforma EcoFlux, com quantidade, referência no esquema, modelo e valor estimado de cada item. A tabela deste tópico reproduz o template de BOM fornecido, adaptado ao protótipo.
+&nbsp;&nbsp;&nbsp;&nbsp;O BOM (Bill of Material) é a lista completa dos materiais necessários para construir o produto. Neste projeto, ele detalha os componentes do protótipo físico da plataforma EcoFluxo, com quantidade, referência no esquema, modelo e valor estimado de cada item. As Tabelas 2 e 3 reproduzem o template de BOM fornecido, adaptado ao protótipo.
 
 #### Escopo do BOM
 
@@ -521,23 +521,35 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 1. **Protótipo simulado (Wokwi):** o ESP32 lê entradas simuladas (botões e potenciômetro), aciona LEDs de estado e exibe informações em um display LCD. Serve para validar a lógica do firmware, os estados de alerta e as mensagens, sem depender de sensores físicos.
 2. **Protótipo de bancada (escopo deste BOM):** o mesmo circuito montado em protoboard, com sensores reais para corrente elétrica (SCT-013), temperatura (DS18B20), vibração (MPU-6050), vazão de água (YF-S201), nível de reservatório (HC-SR04), temperatura, umidade e pressão do ambiente (BME280), que permite relacionar o consumo do ar-condicionado ou do aquecimento às condições do ambiente, e contagem de pessoas (VL53L1X), que associa o consumo de energia da climatização à ocupação e alimenta os indicadores por colaborador (RF12). Um módulo relé aciona uma minibomba, o que permite gerar fluxo de água para a demonstração do sensor de vazão.
-3. **Instalação em campo:** aplicação em ativos reais dos edifícios gerenciados pela JLL (HVAC, bombas e quadros elétricos). Esse nível está fora do escopo do MVP, conforme o TAPI (INTELI, 2026) [<sup>8</sup>](#r8), que prevê o uso de dispositivos de referência na validação técnica do piloto.
+3. **Instalação em campo:** aplicação em ativos reais dos edifícios gerenciados pela JLL (HVAC, bombas e quadros elétricos). Esse nível está fora do escopo do MVP, conforme o TAPI [<sup>1</sup>](#r1), que prevê o uso de dispositivos de referência na validação técnica do piloto.
 
 #### Critérios de escolha dos componentes
 
-&nbsp;&nbsp;&nbsp;&nbsp;A seleção dos itens partiu de três critérios: (i) cobrir as grandezas exigidas pelo MVP do TAPI (INTELI, 2026) [<sup>8</sup>](#r8), que são consumo de água, temperatura, corrente elétrica e vibração, com geração de alertas e exportação de dados; (ii) reaproveitar o material que a equipe já possui; e (iii) limitar a compra ao mínimo necessário, dado o orçamento restrito do projeto.
+&nbsp;&nbsp;&nbsp;&nbsp;A seleção dos itens partiu de três critérios: (i) cobrir as grandezas exigidas pelo MVP do TAPI [<sup>1</sup>](#r1), que são consumo de água, temperatura, corrente elétrica e vibração, com geração de alertas e exportação de dados; (ii) reaproveitar o material que a equipe já possui; e (iii) limitar a compra ao mínimo necessário, dado o orçamento restrito do projeto.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Como o protótipo é montado em protoboard, sem placa de circuito impresso, as categorias do template foram adaptadas. Em vez de capacitores e circuitos integrados SMD, os itens estão organizados por função: microcontrolador, sensores, atuador e demonstração de água, sinalização e interface, componentes passivos e diversos. A coluna de referências usa os mesmos identificadores do esquema do Wokwi (E01 a E06 e S01 a S07), de modo que cada linha da lista corresponde a um ponto do circuito.
 
 #### Lista de componentes
 
+<div align="center">
+<sub>Tabela 2 – Identificação do BOM</sub>
+</div>
+
 | Campo | Valor |
 |---|---|
-| **Título do projeto** | EcoFlux - Plataforma IoT para Gestão de Facilities (JLL) |
-| **Autor** | Grupo HidroVoltz |
+| **Título do projeto** | EcoFluxo - Plataforma IoT para Gestão de Facilities (JLL) |
+| **Autor** | Grupo HydroVolt |
 | **Número do documento** | S/N |
 | **Revisão** | 0.0 |
 | **Total de componentes do protótipo** | 50 |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+<div align="center">
+<sub>Tabela 3 – Lista de componentes do protótipo de bancada</sub>
+</div>
 
 | Item | Qtd. | Referência | Código do componente (fabricante) | Valor do componente (R$) | Valor unitário estimado (R$) |
 | --- | ---: | --- | --- | ---: | ---: |
@@ -590,6 +602,10 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 | *Somatório* | — | — | — | **57,00** | — |
 | **TOTAL GERAL** | **50** | — | — | **R$ 432,90** | — |
 
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
 *Valores unitários são estimativas de mercado brasileiro, arredondadas, para orçamento preliminar. Parte dos itens já pertence à equipe, de modo que o desembolso real é menor que o total geral.*
 
 #### Observações
@@ -608,11 +624,11 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 ### 3.2.1. Personas (sprint 1)	
 
-&nbsp;&nbsp;&nbsp;&nbsp;Uma persona é uma representação fictícia, porém realista, de um grupo de usuários da solução [<sup>12</sup>](#r12), construída a partir de informações reais sobre esse público [<sup>13</sup>](#r13). Neste projeto, as personas orientam a priorização dos requisitos funcionais e das regras de negócio (seções 3.3.1 e 3.3.2) e sustentam a rastreabilidade entre persona, requisito e teste na Matriz de Rastreabilidade (seção 3.3.4). Foram definidas três personas, do nível estratégico ao operacional: Consultor de Sustentabilidade, Coordenador de *Facilities* e Técnico de Manutenção.
+&nbsp;&nbsp;&nbsp;&nbsp;Uma persona é uma representação fictícia, porém realista, de um grupo de usuários da solução [<sup>16</sup>](#r16), construída a partir de informações reais sobre esse público [<sup>17</sup>](#r17). Neste projeto, as personas orientam a priorização dos requisitos funcionais e das regras de negócio (seções 3.3.1 e 3.3.2) e sustentam a rastreabilidade entre persona, requisito e teste na Matriz de Rastreabilidade (seção 3.3.4). Foram definidas três personas, do nível estratégico ao operacional: Consultor de Sustentabilidade, Coordenador de *Facilities* e Técnico de Manutenção.
 
-&nbsp;&nbsp;&nbsp;&nbsp;As três são protopersonas: registram o conhecimento disponível e as inferências da equipe, sem pesquisa direta com usuários [<sup>14</sup>](#r14). Para reduzir a parte especulativa, partem do Termo de Abertura do Projeto do Inteli (TAPI) [<sup>8</sup>](#r8), da reunião de *kickoff* com a JLL e de dois frameworks. O O*NET OnLine, base ocupacional do Departamento do Trabalho dos Estados Unidos [<sup>15</sup>](#r15), fornece tarefas, contexto de trabalho, tecnologias e formação típica das ocupações mais próximas, adaptados ao contexto brasileiro: *Facilities Managers* (11-3013.00) [<sup>16</sup>](#r16) e *First-Line Supervisors of Mechanics, Installers, and Repairers* (49-1011.00) [<sup>17</sup>](#r17) para o Coordenador de *Facilities*, *Heating, Air Conditioning, and Refrigeration Mechanics and Installers* (49-9021.00) [<sup>18</sup>](#r18) e *Maintenance and Repair Workers, General* (49-9071.00) [<sup>19</sup>](#r19) para o Técnico de Manutenção e *Sustainability Specialists* (13-1199.05) [<sup>20</sup>](#r20) para o Consultor de Sustentabilidade. O DigComp 3.0, quadro de competência digital da Comissão Europeia [<sup>21</sup>](#r21), serve para estimar o nível de cada persona em suas cinco áreas e orientar a complexidade de cada interface.
+&nbsp;&nbsp;&nbsp;&nbsp;As três são protopersonas: registram o conhecimento disponível e as inferências da equipe, sem pesquisa direta com usuários [<sup>18</sup>](#r18). Para reduzir a parte especulativa, partem do Termo de Abertura do Projeto do Inteli (TAPI) [<sup>1</sup>](#r1), da reunião de *kickoff* com a JLL e de dois frameworks. O O*NET OnLine, base ocupacional do Departamento do Trabalho dos Estados Unidos [<sup>19</sup>](#r19), fornece tarefas, contexto de trabalho, tecnologias e formação típica das ocupações mais próximas, adaptados ao contexto brasileiro: *Facilities Managers* (11-3013.00) [<sup>20</sup>](#r20) e *First-Line Supervisors of Mechanics, Installers, and Repairers* (49-1011.00) [<sup>21</sup>](#r21) para o Coordenador de *Facilities*, *Heating, Air Conditioning, and Refrigeration Mechanics and Installers* (49-9021.00) [<sup>22</sup>](#r22) e *Maintenance and Repair Workers, General* (49-9071.00) [<sup>23</sup>](#r23) para o Técnico de Manutenção e *Sustainability Specialists* (13-1199.05) [<sup>24</sup>](#r24) para o Consultor de Sustentabilidade. O DigComp 3.0, quadro de competência digital da Comissão Europeia [<sup>25</sup>](#r25), serve para estimar o nível de cada persona em suas cinco áreas e orientar a complexidade de cada interface.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Como nada disso foi validado com usuários reais, as personas são hipóteses de trabalho [<sup>14</sup>](#r14). Cada ficha termina com as suposições mais arriscadas e a forma de validá-las, e as fichas serão revisadas a cada sprint, à medida que houver contato com usuários, *feedback* da JLL ou testes de usabilidade [<sup>22</sup>](#r22).
+&nbsp;&nbsp;&nbsp;&nbsp;Como nada disso foi validado com usuários reais, as personas são hipóteses de trabalho [<sup>18</sup>](#r18). Cada ficha termina com as suposições mais arriscadas e a forma de validá-las, e as fichas serão revisadas a cada sprint, à medida que houver contato com usuários, *feedback* da JLL ou testes de usabilidade [<sup>26</sup>](#r26).
 
 &nbsp;&nbsp;&nbsp;&nbsp;A equipe usou ferramentas de inteligência artificial generativa como apoio na redação, para revisar e aprimorar os textos das fichas. O conteúdo das personas, isto é, os dados de perfil, as dores, as necessidades e os cenários, foi definido pela equipe a partir das fontes citadas acima, e todo texto sugerido pela ferramenta foi revisado antes de entrar na documentação.
 
@@ -623,7 +639,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 <div align="center">
 <sub>Figura 5 – Persona 1: Pedro Vaz, Consultor de Sustentabilidade</sub><br>
 <img src="../assets/personas/sustentabilidade.png" alt="Template da persona Pedro Vaz, Consultor de Sustentabilidade" width="100%"><br>
-<sup>Fonte: material produzido pelos autores (2026).</sup>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 **Informações**
@@ -631,11 +647,11 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 - **Idade:** 38 anos;
 - **Local de atuação:** escritório da JLL, com análise do portfólio de vários edifícios;
 - **Cargo:** Consultor de Sustentabilidade na equipe de Sustentabilidade e ESG da JLL, responde ao Gerente da área;
-- **Escolaridade:** graduação em Engenharia Civil e pós-graduação em Construção Sustentável (a ocupação de referência costuma exigir bacharelado ou mestrado para novos contratados) [<sup>20</sup>](#r20);
-- **Experiência:** 14 anos de carreira, 8 deles em sustentabilidade de edifícios (ESG predial); a ocupação de referência pertence à Job Zone 4, que pressupõe vários anos de experiência [<sup>20</sup>](#r20);
-- **Letramento digital:** avançado em quatro das cinco áreas e intermediário em uma (DigComp 3.0) [<sup>21</sup>](#r21).
+- **Escolaridade:** graduação em Engenharia Civil e pós-graduação em Construção Sustentável (a ocupação de referência costuma exigir bacharelado ou mestrado para novos contratados) [<sup>24</sup>](#r24);
+- **Experiência:** 14 anos de carreira, 8 deles em sustentabilidade de edifícios (ESG predial); a ocupação de referência pertence à Job Zone 4, que pressupõe vários anos de experiência [<sup>24</sup>](#r24);
+- **Letramento digital:** avançado em quatro das cinco áreas e intermediário em uma (DigComp 3.0) [<sup>25</sup>](#r25).
 
-&nbsp;&nbsp;&nbsp;&nbsp;Pedro Vaz tem 38 anos e é engenheiro civil com pós-graduação em Construção Sustentável. Integra a equipe de Sustentabilidade e ESG da JLL, trabalha no escritório, em ambiente climatizado e com jornada regular de 40 horas semanais, e acompanha os indicadores de intensidade de consumo de energia e água de vários edifícios do portfólio, normalizados por área e por ocupante. Com base em séries históricas exportadas, elabora relatórios, apoia metas de descarbonização e subsidia certificações como o LEED. Usa e-mail, telefone e conversas presenciais todos os dias e coordena outras pessoas sem ser seu supervisor. Sua rotina é dificultada porque a apuração do consumo ocorre de forma manual, descentralizada e fragmentada, o que torna trabalhosa a comparação entre edifícios e a comprovação dos números apresentados. Como a precisão das informações é muito importante, pois erros têm consequências relevantes [<sup>20</sup>](#r20), ele precisa poder comprovar cada número que utiliza.
+&nbsp;&nbsp;&nbsp;&nbsp;Pedro Vaz tem 38 anos e é engenheiro civil com pós-graduação em Construção Sustentável. Integra a equipe de Sustentabilidade e ESG da JLL, trabalha no escritório, em ambiente climatizado e com jornada regular de 40 horas semanais, e acompanha os indicadores de intensidade de consumo de energia e água de vários edifícios do portfólio, normalizados por área e por ocupante. Com base em séries históricas exportadas, elabora relatórios, apoia metas de descarbonização e subsidia certificações como o LEED. Usa e-mail, telefone e conversas presenciais todos os dias e coordena outras pessoas sem ser seu supervisor. Sua rotina é dificultada porque a apuração do consumo ocorre de forma manual, descentralizada e fragmentada, o que torna trabalhosa a comparação entre edifícios e a comprovação dos números apresentados. Como a precisão das informações é muito importante, pois erros têm consequências relevantes [<sup>24</sup>](#r24), ele precisa poder comprovar cada número que utiliza.
 
 > “Preciso comparar os edifícios com a mesma régua e conseguir comprovar cada número que levo para um relatório ou uma certificação.”
 >
@@ -668,7 +684,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 - Dificuldade de comprovar métricas ambientais exigidas por clientes e investidores;
 - Uso de ferramentas isoladas e fragmentadas de múltiplos fornecedores.
 
-**Responsabilidades** [<sup>20</sup>](#r20)
+**Responsabilidades** [<sup>24</sup>](#r24)
 
 - Monitorar indicadores de consumo de energia e água;
 - Comparar o desempenho entre edifícios do portfólio (*benchmarking*);
@@ -679,7 +695,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 - Criar e manter planos e documentos de projetos de sustentabilidade;
 - Ministrar treinamentos sobre sustentabilidade aos colaboradores.
 
-**Ferramentas que usa hoje** [<sup>20</sup>](#r20)
+**Ferramentas que usa hoje** [<sup>24</sup>](#r24)
 
 - Excel, Power BI, Tableau e SQL, para análise de dados;
 - Outlook, Word, PowerPoint e SharePoint, para comunicação e documentos.
@@ -695,7 +711,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 **Letramento digital**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Pedro está no nível avançado do DigComp 3.0 em quatro das cinco áreas [<sup>21</sup>](#r21): é confortável com ferramentas de análise e com a produção de relatórios. Na prática:
+&nbsp;&nbsp;&nbsp;&nbsp;Pedro está no nível avançado do DigComp 3.0 em quatro das cinco áreas [<sup>25</sup>](#r25): é confortável com ferramentas de análise e com a produção de relatórios. Na prática:
 
 - **Busca, avaliação e gestão de informação (avançado):** obtém informações de diversas fontes e analisa dados de consumo para embasar decisões, com ferramentas como Power BI, Tableau e SQL;
 - **Comunicação e colaboração (avançado):** mantém contato constante com pares, gestores e público externo e coordena outras pessoas ao longo dos projetos;
@@ -707,7 +723,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 **Hipóteses a validar**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Por ser uma protopersona, as características de Pedro Vaz são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>14</sup>](#r14). As suposições de maior risco são:
+&nbsp;&nbsp;&nbsp;&nbsp;Por ser uma protopersona, as características de Pedro Vaz são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>18</sup>](#r18). As suposições de maior risco são:
 
 - Pedro usa hoje as ferramentas típicas da ocupação de referência no O*NET. *Como validar:* perguntar à JLL quais ferramentas a equipe de Sustentabilidade e ESG utiliza;
 - O índice per capita é a métrica de normalização que ele mais utiliza. *Como validar:* entrevistar um profissional da JLL que ocupe este papel;
@@ -721,7 +737,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 <div align="center">
 <sub>Figura 6 – Persona 2: Juliana Ribeiro, Coordenadora de <i>Facilities</i></sub><br>
 <img src="../assets/personas/coordenadora.png" alt="Template da persona Juliana Ribeiro, Coordenadora de Facilities" width="100%"><br>
-<sup>Fonte: material produzido pelos autores (2026).</sup>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 **Informações**
@@ -731,7 +747,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 - **Cargo:** Coordenadora de *Facilities*, responde ao Gestor de Contratos;
 - **Escolaridade:** graduação em Administração e pós-graduação em Gestão de *Facilities*;
 - **Experiência:** 15 anos em *facilities*, 5 deles na coordenação;
-- **Letramento digital:** avançado em duas das cinco áreas e intermediário em três (DigComp 3.0) [<sup>21</sup>](#r21).
+- **Letramento digital:** avançado em duas das cinco áreas e intermediário em três (DigComp 3.0) [<sup>25</sup>](#r25).
 
 &nbsp;&nbsp;&nbsp;&nbsp;Juliana Ribeiro tem 38 anos e é coordenadora de *facilities* na JLL, responsável pela operação de três edifícios corporativos em São Paulo. Começou como analista, foi supervisora de manutenção e hoje divide a semana entre o edifício onde fica sua base e visitas aos outros dois. Acompanha o plano de manutenção preventiva de cada cliente, distribui as demandas entre as equipes técnicas e reúne os números de consumo e de ocorrências que viram relatório para o gestor de contratos e para o cliente. No escritório trabalha no notebook; em campo, no celular.
 
@@ -796,7 +812,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 **Letramento digital**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Juliana está no nível avançado do DigComp 3.0 em duas das cinco áreas e no intermediário em três [<sup>21</sup>](#r21). Na prática:
+&nbsp;&nbsp;&nbsp;&nbsp;Juliana está no nível avançado do DigComp 3.0 em duas das cinco áreas e no intermediário em três [<sup>25</sup>](#r25). Na prática:
 
 - **Busca, avaliação e gestão de informação (intermediário):** reúne sozinha as planilhas dos técnicos e os dados das plataformas dos parceiros nos relatórios de rotina, mas recorre à equipe técnica quando precisa investigar um número que não fecha;
 - **Comunicação e colaboração (avançado):** coordena técnicos, fornecedores, gestor e cliente por e-mail, telefone, mensagens e reuniões on-line;
@@ -808,7 +824,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 **Hipóteses a validar**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Por ser uma protopersona, as características de Juliana Ribeiro são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>14</sup>](#r14). As suposições de maior risco são:
+&nbsp;&nbsp;&nbsp;&nbsp;Por ser uma protopersona, as características de Juliana Ribeiro são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>18</sup>](#r18). As suposições de maior risco são:
 
 - O resumo do dia anterior basta para o dia a dia, e só os alertas críticos precisam chegar na hora. *Como validar:* entrevista com coordenadores da JLL;
 - O que a JLL considera crítico, aquilo que para o negócio, é o mesmo que a plataforma classifica como crítico. *Como validar:* pedir à JLL os critérios de criticidade de um cliente;
@@ -823,7 +839,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 <div align="center">
 <sub>Figura 7 – Persona 3: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
 <img src="../assets/personas/tecnico.png" alt="Template da persona Marcos Oliveira, Técnico de Manutenção Predial" width="100%"><br>
-<sup>Fonte: material produzido pelos autores (2026).</sup>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 **Informações**
@@ -833,7 +849,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 - **Cargo:** Técnico de Manutenção Predial (elétrica, hidráulica e climatização), responde à Coordenadora de *Facilities*;
 - **Escolaridade:** curso técnico em Refrigeração e Climatização, com os treinamentos de segurança em eletricidade (NR-10) e de trabalho em altura (NR-35); cursa Eletrotécnica à noite;
 - **Experiência:** 14 anos em manutenção predial, 10 deles como técnico;
-- **Letramento digital:** intermediário em duas das cinco áreas e básico em três (DigComp 3.0) [<sup>21</sup>](#r21).
+- **Letramento digital:** intermediário em duas das cinco áreas e básico em três (DigComp 3.0) [<sup>25</sup>](#r25).
 
 &nbsp;&nbsp;&nbsp;&nbsp;Marcos Oliveira tem 34 anos e é técnico de manutenção residente em um edifício corporativo atendido pela JLL em São Paulo. Começou como auxiliar de manutenção e, depois do curso técnico, passou a trabalhar com ar-condicionado em prédios de escritórios. Hoje executa as manutenções preventivas, atende as ocorrências do prédio e anota à mão o consumo de água e energia nos medidores. Passa a maior parte do turno em casa de máquinas, subsolos e áreas técnicas, com o celular como principal canal com a coordenação.
 
@@ -897,7 +913,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 **Letramento digital**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Marcos está no nível intermediário do DigComp 3.0 em duas das cinco áreas e no básico em três [<sup>21</sup>](#r21): faz bem tarefas digitais conhecidas, mas não lida bem com telas complexas. Na prática:
+&nbsp;&nbsp;&nbsp;&nbsp;Marcos está no nível intermediário do DigComp 3.0 em duas das cinco áreas e no básico em três [<sup>25</sup>](#r25): faz bem tarefas digitais conhecidas, mas não lida bem com telas complexas. Na prática:
 
 - **Busca, avaliação e gestão de informação (básico):** encontra manuais e vídeos técnicos dos equipamentos que já conhece, às vezes com ajuda, e não costuma conferir se uma leitura digital é confiável;
 - **Comunicação e colaboração (intermediário):** usa telefone, e-mail e WhatsApp todos os dias para reportar ocorrências e mandar fotos;
@@ -909,7 +925,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 **Hipóteses a validar**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Por ser uma protopersona, as características de Marcos Oliveira são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>14</sup>](#r14). As suposições de maior risco são:
+&nbsp;&nbsp;&nbsp;&nbsp;Por ser uma protopersona, as características de Marcos Oliveira são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>18</sup>](#r18). As suposições de maior risco são:
 
 - Marcos tem celular com internet durante o turno e pode usá-lo nas áreas técnicas. *Como validar:* perguntar à JLL qual aparelho as equipes usam e qual é a política de uso;
 - Há sinal suficiente na casa de máquinas e no subsolo para receber alertas na hora. *Como validar:* perguntar à JLL e, se possível, medir o sinal em uma visita;
@@ -929,9 +945,13 @@ _Coloque aqui seu Storyboard (seguindo as instruções na descrição do artefat
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os requisitos funcionais a seguir definem o comportamento esperado e as capacidades operacionais da plataforma IoT de gestão predial da JLL para a entrega do MVP (Sprint 1). O escopo contempla o monitoramento contínuo de ativos críticos (sistemas de climatização HVAC, chillers, bombas e quadros elétricos), o acompanhamento do consumo de utilidades (água e energia elétrica), a detecção de anomalias com emissão de alertas e o fornecimento de dados para benchmarking de sustentabilidade.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A especificação descreve o que o sistema deve fazer em termos de entradas, saídas e critérios de aceitação objetivos, separando as funcionalidades das metas quantitativas de desempenho e latência, que serão detalhadas na Sprint 2 na seção de Requisitos Não Funcionais. A rastreabilidade com as regras de negócio da JLL (RN01 a RN08) é indicada na tabela a seguir.
+&nbsp;&nbsp;&nbsp;&nbsp;A especificação descreve o que o sistema deve fazer em termos de entradas, saídas e critérios de aceitação objetivos, separando as funcionalidades das metas quantitativas de desempenho e latência, que serão detalhadas na Sprint 2 na seção de Requisitos Não Funcionais. A rastreabilidade com as regras de negócio da JLL (RN01 a RN08) é indicada na Tabela 4.
 
 #### Matriz de Requisitos Funcionais (MVP)
+
+<div align="center">
+<sub>Tabela 4 – Requisitos funcionais do MVP</sub>
+</div>
 
 | ID | Nome | Descrição | Ator ou componente | Entradas | Saídas | Critério de aceitação | Prioridade | Regra de negócio relacionada |
 |:---:|:---|:---|:---|:---|:---|:---|:---:|:---:|
@@ -949,9 +969,17 @@ _Coloque aqui seu Storyboard (seguindo as instruções na descrição do artefat
 | **RF12** | **Indicadores ESG Normalizados e Benchmarking de Consumo** | O sistema deve calcular indicadores de intensidade de consumo energético e hídrico aplicando normalização por ocupante e por área construída, e disponibilizar funcionalidade de comparação básica de desempenho (*benchmarking*) entre propriedades do portfólio da JLL que compartilhem a mesma metodologia de apuração. | Módulo de Sustentabilidade / Consultor JLL e Coordenador de Facilities | Consumo mensal consolidado de energia (kWh) e água (m³), total médio de colaboradores alocados e área construída útil (m²) de cada edifício selecionado. | Indicadores de intensidade calculados (energético per capita em $\text{kWh/colaborador}$, energético por área em $\text{kWh/m}^2$, hídrico per capita em $\text{m}^3\text{/colaborador}$ e hídrico por área em $\text{m}^3\text{/m}^2$) e gráfico comparativo com classificação de eficiência entre propriedades com dados compatíveis. | O sistema calcula separadamente os indicadores per capita e por área conforme os critérios definidos na regra de negócio RN05; caso os dados de ocupação não estejam disponíveis para um edifício, o sistema omite o cálculo per capita e sinaliza explicitamente a ausência do dado, restringindo o benchmarking entre propriedades exclusivamente à métrica comum disponível (ou per capita, ou área), prevenindo rankings distorcidos ou incomparáveis. | Alta (MVP) | `RN05` |
 | **RF13** | **Exportação de Séries Históricas e Telemetria em Formato .CSV** | O sistema deve permitir a exportação dos dados de medições de telemetria, indicadores consolidados de utilidades e histórico de anomalias em arquivos tabulares padronizados com extensão `.csv`, contendo metadados de identificação, cabeçalhos explicativos e codificação de caracteres padronizada para auditorias externas e análises em ferramentas de BI. | Usuário (Gestor / Consultor) / Módulo de Exportação | Seleção de propriedade, intervalo de datas, tipo de conjunto de dados a exportar (telemetria de ativos, consumo de utilidades ou histórico de alertas) e comando de exportação. | Arquivo tabular com extensão `.csv` em codificação UTF-8 e delimitador padronizado disponibilizado para download. | O arquivo gerado contém cabeçalho estruturado com colunas para identificador do ativo/dispositivo, data/hora em formato ISO 8601, grandeza, unidade de medida, valor numérico e rótulo de validação (`STATUS_NORMAL` ou `STATUS_SENSOR_FAULT`), sendo legível e interpretável sem truncamento de caracteres em softwares de planilha convencionais; a funcionalidade é parte integrante do escopo mínimo sustentado pelo TAPI da JLL. | Alta (MVP) | N/A (Funcionalidade sustentada diretamente pela especificação do MVP no documento TAPI da JLL) |
 
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
 ### 3.3.2. Regras de Negócio (sprint 1, refinar até sprint 5)
 
-&nbsp;&nbsp;&nbsp;&nbsp;As regras de negócio a seguir estabelecem as diretrizes corporativas, políticas de governança, restrições operacionais e lógicas de cálculo da plataforma IoT desenvolvida para a **JLL (Jones Lang LaSalle)**. O levantamento foi estruturado a partir das sessões formais de alinhamento (*Kickoff*) e entrevistas com a liderança de engenharia e gestão de facilities da contratante, garantindo aderência estrita aos processos da empresa, aos contratos corporativos vigentes e às fronteiras de escopo do MVP. Todas as regras foram redigidas de forma objetiva, mensurável e testável, associando-se diretamente aos Requisitos Funcionais (RFs) correspondentes.
+&nbsp;&nbsp;&nbsp;&nbsp;As regras de negócio a seguir estabelecem as diretrizes corporativas, políticas de governança, restrições operacionais e lógicas de cálculo da plataforma IoT desenvolvida para a **JLL (Jones Lang LaSalle)**. O levantamento foi estruturado a partir das sessões formais de alinhamento (*Kickoff*) e entrevistas com a liderança de engenharia e gestão de facilities da contratante, garantindo aderência estrita aos processos da empresa, aos contratos corporativos vigentes e às fronteiras de escopo do MVP. Todas as regras foram redigidas de forma objetiva, mensurável e testável, associando-se diretamente aos Requisitos Funcionais (RFs) correspondentes, conforme a Tabela 5.
+
+<div align="center">
+<sub>Tabela 5 – Regras de negócio da JLL</sub>
+</div>
 
 | ID | Regra de Negócio (Enunciado Normativo) | RF(s) Relacionado(s) | Condição de Aplicação | Entradas & Saídas | Restrições & Exceções de Negócio | Critério de Validação | Status de Homologação |
 |:---:|---|:---:|---|---|---|---|:---:|
@@ -963,6 +991,10 @@ _Coloque aqui seu Storyboard (seguindo as instruções na descrição do artefat
 | **RN06** | **Correlação Temporal entre Degradação Eletromecânica e Desperdício de Utilidades:** O sistema DEVE evidenciar a relação temporal e quantitativa entre a ocorrência de anomalias em equipamentos e os desvios de consumo energético e hídrico. No escopo do MVP, a análise fundamenta-se na sobreposição temporal entre os eventos de falha e a curva física de consumo ($\Delta\text{kWh}$ e $\Delta\text{m}^3$), sem arbitrar valores monetários fictícios na ausência de tarifas contratuais homologadas. | `RF11` | Módulo analítico de correlação e relatórios consolidados de facilities. | **E:** Histórico de eventos de anomalia mecânica/térmica e séries temporais de consumo de utilidades.<br>**S:** Painel de correlação temporal demonstrando o desvio físico de consumo antes, durante e após a anomalia. | A estimativa financeira em Reais exige tarifas contratuais homologadas pela JLL; sem essas tarifas, o sistema expressa apenas o impacto físico ($\Delta\text{kWh}$, $\Delta\text{m}^3$). | Verificação no front-end da sobreposição correta dos marcadores de anomalia sobre a série temporal de consumo. | **Homologada** |
 | **RN07** | **Continuidade Operacional e Preservação Cronológica sob Falhas de Conectividade:** A plataforma DEVE garantir resiliência e integridade na coleta de dados em ambientes prediais remotos ou de baixa cobertura de rede, exigindo que os dispositivos retenham as amostras localmente durante quedas de sinal e as retransmitam em estrita ordem cronológica após a recuperação da rede, sem perdas ou lacunas na série histórica. | `RF02`<br>`RF03`<br>`RF05`<br>`RF07` | Aquisição, enfileiramento e transmissão de telemetrias em ambientes prediais (subsolos, casas de máquinas). | **E:** Amostras de telemetria coletadas na ponta e sinal de status do enlace de rede.<br>**S:** Transmissão em tempo real sob rede disponível; retenção local autônoma sob falha e descarregamento sequencial ordenado na reconexão. | As especificações dos mecanismos eletrônicos de armazenamento local e protocolos de comunicação são detalhadas nos requisitos técnicos. | Simulação de interrupção de enlace em bancada por período controlado, comprovando retransmissão integral sem lacunas temporais. | **Homologada** |
 | **RN08** | **Isolamento de Telemetrias Espúrias e Integridade da Base Analítica:** Leituras que apresentem valores fora dos limites físicos plausíveis ou corrompidas DEVEM receber imediatamente o rótulo `STATUS_SENSOR_FAULT`, ser registradas em log técnico de instrumentação e ser **excluídas compulsoriamente dos cálculos de médias prediais, totalizadores de consumo e benchmarking ESG**, preservando a integridade das auditorias. | `RF05`<br>`RF06` | Ingestão e validação sintático-semântica de telemetria no pipeline de backend. | **E:** Registros de telemetria recebidos e tabela de limites físicos absolutos de sensoriamento.<br>**S:** Registros válidos homologados; registros inválidos rotulados com `STATUS_SENSOR_FAULT` e descartados dos cálculos de utilidades. | O método definitivo de imputação ou interpolação estatística de dados ausentes permanece formalmente como pendência técnica pós-MVP. | Testes comprovando que registros marcados com `STATUS_SENSOR_FAULT` não afetam os totalizadores diários nem as médias de consumo. | **Homologada** |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 ### 3.3.3. Requisitos Não Funcionais — 8 Eixos ISO/IEC 25010 (sprints 2 a 5)
 
@@ -982,7 +1014,11 @@ _Coloque aqui seu Storyboard (seguindo as instruções na descrição do artefat
 
 ### 3.3.4. Matriz de Rastreabilidade (RTM) (sprints 1 a 5)
 
-&nbsp;&nbsp;&nbsp;&nbsp;A Matriz de Rastreabilidade de Requisitos (RTM) consolida a rastreabilidade bidirecional da solução IoT desenvolvida para a **JLL**, vinculando as Personas atendidas, os Requisitos Funcionais (RFs), as Regras de Negócio corporativas (RNs), os critérios objetivos de aceitação, os Casos de Teste (CTs) e as evidências planejadas para validação do sistema ao longo das sprints. Os casos de teste são os executados no protótipo do Wokwi (seção 3.4.1), ligados a cada RF pelas regras do protótipo (RP). Os RFs que dependem de conexão Wi-Fi, MQTT, banco de dados ou interface web ainda não têm teste no protótipo e serão verificados nas próximas sprints.
+&nbsp;&nbsp;&nbsp;&nbsp;A Matriz de Rastreabilidade de Requisitos (RTM) consolida a rastreabilidade bidirecional da solução IoT desenvolvida para a **JLL**, vinculando as Personas atendidas, os Requisitos Funcionais (RFs), as Regras de Negócio corporativas (RNs), os critérios objetivos de aceitação, os Casos de Teste (CTs) e as evidências planejadas para validação do sistema ao longo das sprints. Os casos de teste são os executados no protótipo do Wokwi (seção 3.4.1), ligados a cada RF pelas regras do protótipo (RP). Os RFs que dependem de conexão Wi-Fi, MQTT, banco de dados ou interface web ainda não têm teste no protótipo e serão verificados nas próximas sprints. A Tabela 6 apresenta a matriz.
+
+<div align="center">
+<sub>Tabela 6 – Matriz de rastreabilidade de requisitos</sub>
+</div>
 
 | Persona / Ator | RF | RN(s) Relacionada(s) | Critério de Aceite / Comportamento Esperado | Regra do protótipo → Caso de teste (seção 3.4.1) | Evidência Planejada |
 |---|:---:|:---:|---|:---:|---|
@@ -999,6 +1035,10 @@ _Coloque aqui seu Storyboard (seguindo as instruções na descrição do artefat
 | **Coordenador de Facilities**, **Consultor de Sustentabilidade** | RF11 | RN01, RN03, RN06 | Renderização gráfica de séries temporais de consumo (m³ e kWh) com marcadores de sobreposição no momento da falha mecânica, exibindo anotação visual do desvio físico ($\Delta\text{kWh}$ e $\Delta\text{m}^3$), sem arbitrar valores monetários fictícios em Reais. | Planejado (sprints 2 a 5) | Captura de tela do gráfico interativo com marcador temporal e cálculo do desvio físico associado. |
 | **Consultor de Sustentabilidade** | RF12 | RN05 | Cálculo dos índices de consumo per capita (kWh/colaborador e m³/colaborador) e por área útil (kWh/m² e m³/m²); bloqueio algorítmico de comparações de ranking entre propriedades avaliadas sob bases métricas divergentes. | RP13 → CT18 | Relatório de sustentabilidade gerado com memorial de cálculo e mensagem de bloqueio de comparação mista em tela. |
 | **Coordenador de Facilities**, **Consultor de Sustentabilidade** | RF13 | *N/A (TAPI JLL)* | Exportação de arquivo tabular .csv em codificação UTF-8 e delimitador padronizado, contendo colunas com device_id, timestamp_coleta (ISO 8601), grandeza, valor, unidade e rótulo de validação (STATUS_NORMAL ou STATUS_SENSOR_FAULT), legível sem perda de caracteres. | RP10 → CT18 | Arquivo CSV exportado e teste automatizado de validação de esquema de colunas e encoding UTF-8. |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 > **Nota de Rastreabilidade sobre a RN04 (Governança e Backlog Futuro):** A regra corporativa **RN04 (Alinhamento à Periodicidade Contratual de Manutenção Preventiva)** estabelece as diretrizes contratuais da JLL para ciclos de manutenção (trimestral, semestral e anual). No escopo do MVP (Sprint 1), foi alinhado com o parceiro que a contagem regressiva automatizada e os horímetros constituem escopo de sprints futuras (Sprints 3 a 5), atuando na Sprint 1 como diretriz mandatória de governança corporativa sem requisito funcional ou caso de teste de software associado no MVP.
 
@@ -1069,10 +1109,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 #### 3.4.1.2. Entradas
 
-&nbsp;&nbsp;&nbsp;&nbsp;As entradas representam o que, no prédio real, seria detectado por um sensor ou feito pelo técnico. Os cinco botões e o potenciômetro de carga do protótipo estão descritos na Tabela X abaixo.
+&nbsp;&nbsp;&nbsp;&nbsp;As entradas representam o que, no prédio real, seria detectado por um sensor ou feito pelo técnico. Os cinco botões e o potenciômetro de carga do protótipo estão descritos na Tabela 7.
 
 <div align="center">
-<sub>Tabela X: Entradas do protótipo</sub>
+<sub>Tabela 7 – Entradas do protótipo</sub>
 </div>
 
 | ID | Componente | Pino | O que representa | Como funciona |
@@ -1085,15 +1125,15 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | **E06** | Potenciômetro de carga | 34 | O percentual de uso do HVAC, de 0 a 100% | Girar ajusta a carga. Ela não muda a situação do HVAC, mas fica registrada no histórico para relacionar os alertas ao nível de uso |
 
 <div align="center">
-<sup>Fonte: Material produzido pelos autores (2026)</sup>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 #### 3.4.1.3. Saídas
 
-&nbsp;&nbsp;&nbsp;&nbsp;As saídas mostram ao técnico, no próprio local, a situação do equipamento e do consumo de água, e registram os avisos que seriam enviados à plataforma. Os LEDs, o display e o Serial Monitor estão descritos na Tabela X abaixo.
+&nbsp;&nbsp;&nbsp;&nbsp;As saídas mostram ao técnico, no próprio local, a situação do equipamento e do consumo de água, e registram os avisos que seriam enviados à plataforma. Os LEDs, o display e o Serial Monitor estão descritos na Tabela 8.
 
 <div align="center">
-<sub>Tabela X: Saídas do protótipo</sub>
+<sub>Tabela 8 – Saídas do protótipo</sub>
 </div>
 
 | ID | Componente | Pino | O que indica |
@@ -1107,17 +1147,17 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | **S07** | Display LCD 16x2 | 21 e 22 | 1ª linha: situação do HVAC-01 e carga. 2ª linha: consumo do período e WUI. Permite consultar o status sem o Serial Monitor. Durante uma falha de sensor, mostra "SEM LEITURA" |
 
 <div align="center">
-<sup>Fonte: Material produzido pelos autores (2026)</sup>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 #### 3.4.1.4. Estados do Sistema
 
 &nbsp;&nbsp;&nbsp;&nbsp;O sistema acompanha o HVAC e o consumo de água de forma independente: um problema em um não altera o outro. A única exceção é a falha de sensor (E04), que afeta os dois.
 
-&nbsp;&nbsp;&nbsp;&nbsp;As situações possíveis do HVAC-01 estão descritas na Tabela X abaixo. Quando duas acontecem ao mesmo tempo, vale a mais grave, nesta ordem: falha de sensor, crítico, alerta ou em atendimento, normal.
+&nbsp;&nbsp;&nbsp;&nbsp;As situações possíveis do HVAC-01 estão descritas na Tabela 9. Quando duas acontecem ao mesmo tempo, vale a mais grave, nesta ordem: falha de sensor, crítico, alerta ou em atendimento, normal.
 
 <div align="center">
-<sub>Tabela X: Situações do HVAC-01</sub>
+<sub>Tabela 9 – Situações do HVAC-01</sub>
 </div>
 
 | Situação | Quando acontece | Sinalização | Quem é avisado | Para onde pode ir |
@@ -1129,13 +1169,13 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | **Falha de sensor** | Comunicação com os sensores perdida | Vermelho piscando rápido, azul apagado, display com "SEM LEITURA" | Técnico | A situação é reavaliada quando a comunicação volta |
 
 <div align="center">
-<sup>Fonte: Material produzido pelos autores (2026)</sup>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;As situações do medidor AGUA-01 estão descritas na Tabela X abaixo. O consumo é avaliado a cada 10 segundos e, se houver duas situações, vale a mais grave, nesta ordem: sem leitura, suspeita de vazamento, consumo alto, consumo normal.
+&nbsp;&nbsp;&nbsp;&nbsp;As situações do medidor AGUA-01 estão descritas na Tabela 10. O consumo é avaliado a cada 10 segundos e, se houver duas situações, vale a mais grave, nesta ordem: sem leitura, suspeita de vazamento, consumo alto, consumo normal.
 
 <div align="center">
-<sub>Tabela X: Situações do medidor AGUA-01</sub>
+<sub>Tabela 10 – Situações do medidor AGUA-01</sub>
 </div>
 
 | Situação | Quando acontece | LED de água | Quem é avisado | Para onde pode ir |
@@ -1146,15 +1186,15 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | **Sem leitura** | Comunicação com os sensores perdida (E04) | Apagado | Técnico | Consumo normal, quando a comunicação voltar |
 
 <div align="center">
-<sup>Fonte: Material produzido pelos autores (2026)</sup>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 #### 3.4.1.5. Regras do Protótipo
 
-&nbsp;&nbsp;&nbsp;&nbsp;As regras definem o que o sistema faz entre a leitura das entradas e o acionamento das saídas, e indicam quando cada mudança de situação acontece. Cada regra está ligada ao requisito funcional (RF) ou à regra de negócio (RN) da JLL que representa, conforme descrito na Tabela X abaixo.
+&nbsp;&nbsp;&nbsp;&nbsp;As regras definem o que o sistema faz entre a leitura das entradas e o acionamento das saídas, e indicam quando cada mudança de situação acontece. Cada regra está ligada ao requisito funcional (RF) ou à regra de negócio (RN) da JLL que representa, conforme descrito na Tabela 11.
 
 <div align="center">
-<sub>Tabela X: Regras do protótipo</sub>
+<sub>Tabela 11 – Regras do protótipo</sub>
 </div>
 
 | ID | Regra | Rastreabilidade |
@@ -1175,15 +1215,15 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | **RP14** | Durante uma falha de sensor, os pulsos de água são ignorados e não entram no consumo, e o sistema registra que foram descartados. | `RF06`, `RN08` |
 
 <div align="center">
-<sup>Fonte: Material produzido pelos autores (2026)</sup>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 #### 3.4.1.6. Relação entre Entrada, Processamento e Saída
 
-&nbsp;&nbsp;&nbsp;&nbsp;Para verificar o funcionamento do protótipo, cada ação nas entradas foi relacionada à regra aplicada e ao resultado esperado nas saídas. Essas situações, que servem de base para os casos de teste, estão descritas na Tabela X abaixo.
+&nbsp;&nbsp;&nbsp;&nbsp;Para verificar o funcionamento do protótipo, cada ação nas entradas foi relacionada à regra aplicada e ao resultado esperado nas saídas. Essas situações, que servem de base para os casos de teste, estão descritas na Tabela 12.
 
 <div align="center">
-<sub>Tabela X: Relação entre entrada, processamento e saída</sub>
+<sub>Tabela 12 – Relação entre entrada, processamento e saída</sub>
 </div>
 
 | O que é feito | Regra aplicada | Resultado esperado |
@@ -1206,49 +1246,49 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | Girar o potenciômetro de carga | Leitura da carga | Display mostra a nova carga e o valor passa a constar no histórico, sem mudar a situação do HVAC |
 
 <div align="center">
-<sup>Fonte: Material produzido pelos autores (2026)</sup>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 #### 3.4.1.7. Circuito no Wokwi
 
-&nbsp;&nbsp;&nbsp;&nbsp;O circuito montado no simulador está apresentado na Figura X abaixo. Os cinco botões (E01 a E05) ficam na parte de baixo da protoboard e os cinco LEDs (S01 a S04 e S06) na parte de cima, cada um com um resistor de 330 Ω. O potenciômetro de carga (E06) e o display LCD (S07) ficam ligados diretamente ao ESP32, e todos os componentes compartilham o mesmo terra (GND).
+&nbsp;&nbsp;&nbsp;&nbsp;O circuito montado no simulador está apresentado na Figura 8. Os cinco botões (E01 a E05) ficam na parte de baixo da protoboard e os cinco LEDs (S01 a S04 e S06) na parte de cima, cada um com um resistor de 330 Ω. O potenciômetro de carga (E06) e o display LCD (S07) ficam ligados diretamente ao ESP32, e todos os componentes compartilham o mesmo terra (GND).
 
 <div align="center">
-<sub>Figura X: Circuito do protótipo HVAC-01 + AGUA-01 no Wokwi</sub>
-<img src="../assets/computacao/prototipo-wokwi/circuito-wokwi-hvac01-agua01.png" width="100%">
-<sup>Fonte: Material produzido pelos autores (2026)</sup>
+<sub>Figura 8 – Circuito do protótipo HVAC-01 + AGUA-01 no Wokwi</sub><br>
+<img src="../assets/computacao/prototipo-wokwi/circuito-wokwi-hvac01-agua01.png" width="100%"><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 #### 3.4.1.8. Arquitetura Inicial do Código
 
 &nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa foi construída a estrutura base do código, que organiza as entradas e saídas do protótipo e serve de ponto de partida para as regras descritas na seção 3.4.1.5. O código já identifica cada botão pressionado e registra o evento no Serial Monitor, faz o autoteste dos LEDs ao ligar e mantém o LED azul piscando para indicar que o sistema está em funcionamento. A versão atual do código, que já inclui o comportamento funcional descrito na seção 3.4.1.9, está disponível em [src/firmware/sketch.ino](../src/firmware/sketch.ino).
 
-&nbsp;&nbsp;&nbsp;&nbsp;O código foi dividido em duas classes, `Botao` e `Led`, que representam os componentes físicos do protótipo e são usadas em `setup()` e `loop()`, e em quatro funções auxiliares, cada uma com uma responsabilidade específica: `registrar()` escreve as mensagens no Serial Monitor, `autoteste()` acende todos os LEDs por 1 segundo ao ligar, `lerEntradas()` verifica quais botões foram pressionados e `indicarFuncionamento()` faz o LED azul piscar sem travar a leitura dos botões. Os nomes seguem os mesmos identificadores usados nesta seção, como `PINO_E01_VIBRACAO` e `PINO_S04_AZUL`, e estão em português, como no restante do projeto. O resultado da execução no simulador está apresentado na Figura X abaixo.
+&nbsp;&nbsp;&nbsp;&nbsp;O código foi dividido em duas classes, `Botao` e `Led`, que representam os componentes físicos do protótipo e são usadas em `setup()` e `loop()`, e em quatro funções auxiliares, cada uma com uma responsabilidade específica: `registrar()` escreve as mensagens no Serial Monitor, `autoteste()` acende todos os LEDs por 1 segundo ao ligar, `lerEntradas()` verifica quais botões foram pressionados e `indicarFuncionamento()` faz o LED azul piscar sem travar a leitura dos botões. Os nomes seguem os mesmos identificadores usados nesta seção, como `PINO_E01_VIBRACAO` e `PINO_S04_AZUL`, e estão em português, como no restante do projeto. O resultado da execução no simulador está apresentado na Figura 9.
 
 <div align="center">
-<sub>Figura X: Execução da arquitetura inicial do código no Wokwi</sub>
-<img src="../assets/computacao/prototipo-wokwi/arquitetura-inicial.png" width="100%">
-<sup>Fonte: Material produzido pelos autores (2026)</sup>
+<sub>Figura 9 – Execução da arquitetura inicial do código no Wokwi</sub><br>
+<img src="../assets/computacao/prototipo-wokwi/arquitetura-inicial.png" width="100%"><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 #### 3.4.1.9. Comportamento Funcional
 
 &nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, o código passou a aplicar as situações e regras definidas nas seções 3.4.1.4 e 3.4.1.5. Para isso, foram criadas duas novas classes, uma para cada equipamento monitorado: `MonitorHVAC`, que decide a situação do HVAC-01, controla o prazo de 15 segundos para o técnico confirmar e calcula o tempo médio de reparo, e `MedidorAgua`, que soma os pulsos, fecha um período a cada 10 segundos, identifica consumo alto e suspeita de vazamento e calcula o WUI. A classe `Botao` passou a ignorar toques instáveis ou com menos de 30 milissegundos, a classe `Led` passou a funcionar por modos (apagado, aceso, piscando devagar e piscando rápido), e novas funções passaram a ler a carga do potenciômetro, atualizar os LEDs e atualizar o display. A cada repetição do `loop()`, o sistema lê os botões, verifica os prazos, atualiza os LEDs e o display e registra no Serial Monitor cada mudança de situação, indicando quem deve ser avisado e a situação atual dos dois equipamentos.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A Figura X abaixo mostra o sistema durante uma falha de sensor, com o display indicando "SEM LEITURA" e o pulso de água sendo descartado.
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 10 mostra o sistema durante uma falha de sensor, com o display indicando "SEM LEITURA" e o pulso de água sendo descartado.
 
 <div align="center">
-<sub>Figura X: Comportamento do protótipo durante uma falha de sensor no Wokwi</sub>
-<img src="../assets/computacao/prototipo-wokwi/comportamento-funcional.png" width="100%">
-<sup>Fonte: Material produzido pelos autores (2026)</sup>
+<sub>Figura 10 – Comportamento do protótipo durante uma falha de sensor no Wokwi</sub><br>
+<img src="../assets/computacao/prototipo-wokwi/comportamento-funcional.png" width="100%"><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 #### 3.4.1.10. Casos de Teste
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os casos de teste verificam no Wokwi as situações e regras descritas nas seções anteriores, cobrindo a inicialização, cada botão e cada sinalização dos LEDs e do display. Eles são classificados em **sucesso** (funcionamento esperado), **limite** (prazos, quantidades e botões segurados, repetidos ou acionados juntos) e **falha** (ações inválidas, perda de comunicação e recuperação). Cada caso parte do sistema recém-ligado, exceto quando indica outro caso como ponto de partida, e está descrito na Tabela X abaixo.
+&nbsp;&nbsp;&nbsp;&nbsp;Os casos de teste verificam no Wokwi as situações e regras descritas nas seções anteriores, cobrindo a inicialização, cada botão e cada sinalização dos LEDs e do display. Eles são classificados em **sucesso** (funcionamento esperado), **limite** (prazos, quantidades e botões segurados, repetidos ou acionados juntos) e **falha** (ações inválidas, perda de comunicação e recuperação). Cada caso parte do sistema recém-ligado, exceto quando indica outro caso como ponto de partida, e está descrito na Tabela 13.
 
 <div align="center">
-<sub>Tabela X: Casos de teste do protótipo no Wokwi</sub>
+<sub>Tabela 13 – Casos de teste do protótipo no Wokwi</sub>
 </div>
 
 | CT | Tipo | Situação no prédio | Entrada | Procedimento | Saída esperada | Critério de aprovação |
@@ -1277,7 +1317,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | **CT22** | Sucesso | Carga do equipamento varia ao longo do dia | E06 | Girar o potenciômetro de 0 a 100% | Display mostra a carga e o Serial registra cada mudança de 5% ou mais | Situação do HVAC não muda com a carga |
 
 <div align="center">
-<sup>Fonte: Material produzido pelos autores (2026)</sup>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 &nbsp;&nbsp;&nbsp;&nbsp;Todos os casos foram executados no Wokwi e aprovados. Os prazos foram medidos pelos horários do Serial Monitor, que seguem o relógio do ESP32 e não dependem da velocidade da simulação no navegador.
@@ -1317,60 +1357,54 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 
 ## <a name="c5"></a>5. Referências
 
-_Incluir as principais referências de seu projeto, para que seu parceiro possa consultar caso ele se interessar em aprofundar. Um exemplo de referência de livro e de site: <br>
-LUCK, Heloisa. Liderança em gestão escolar. 4. ed. Petrópolis: Vozes, 2010. <br>
-SOBRENOME, Nome. Título do livro: subtítulo do livro. Edição. Cidade de publicação: Nome da editora, Ano de publicação. <br>
-Disponível em: https://adalove.inteli.edu.br/feed. Acesso em: 1 out. 2023 <br>
-Disponível em: LINK DO SITE. Acesso em: Dia Mês Ano_
+<a id="r1"></a>[1] INSTITUTO DE TECNOLOGIA E LIDERANÇA (INTELI). **TAPI – Projeto Parceiro JLL**: 1AMD4 – Solução para IoT. São Paulo: Inteli, 2026. Documento interno.
 
-<a id="r1"></a>[1] BRASIL. Lei nº 13.709, de 14 de agosto de 2018. Lei Geral de Proteção de Dados Pessoais (LGPD). Brasília, DF: Presidência da República, 2018. Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm.
+<a id="r2"></a>[2] JONES LANG LASALLE INCORPORATED (JLL). **JLL Brasil**: localizações de escritórios e serviços imobiliários. São Paulo: JLL, [2026]. Disponível em: https://www.jll.com/pt-br/sobre-a-jll. Acesso em: 23 out. 2026.
 
-<a id="r2"></a>[2] AUTORIDADE NACIONAL DE PROTEÇÃO DE DADOS (ANPD). Guia Orientativo: Cookies e Proteção de Dados Pessoais. Brasília: ANPD, 2022. Disponível em: https://www.gov.br/anpd/.
+<a id="r3"></a>[3] CBRE GROUP, INC. **CBRE Group, Inc. Reports Financial Results for Q4 and Full Year 2025**. Dallas: CBRE, 12 fev. 2026. Disponível em: https://ir.cbre.com/press-releases/detail/261. Acesso em: 20 out. 2026.
 
-<a id="r3"></a>[3] AUTORIDADE NACIONAL DE PROTEÇÃO DE DADOS (ANPD). Guia Orientativo para Definições dos Agentes de Tratamento de Dados Pessoais e do Encarregado. Brasília: ANPD, 2022. Disponível em: https://www.gov.br/anpd/.
+<a id="r4"></a>[4] CUSHMAN & WAKEFIELD. **Cushman & Wakefield Reports Financial Results for the Fourth Quarter and Full Year 2025**. Chicago: Cushman & Wakefield, 19 fev. 2026. Disponível em: https://www.businesswire.com/news/home/20260218210611/en/Cushman-Wakefield-Reports-Financial-Results-for-the-Fourth-Quarter-and-Full-Year-2025. Acesso em: 20 out. 2026.
 
-<a id="r4"></a>[4] CBRE GROUP, INC. CBRE Group, Inc. Reports Financial Results for Q4 and Full Year 2025. Dallas: CBRE, 12 fev. 2026. Disponível em: https://ir.cbre.com/press-releases/detail/261. Acesso em: 20 out. 2026.
+<a id="r5"></a>[5] COLLIERS INTERNATIONAL GROUP INC. **Colliers Reports Fourth Quarter and Full Year 2025 Results**. Toronto: Colliers, 13 fev. 2026. Disponível em: https://www.sec.gov/Archives/edgar/data/913353/000117184326000803/exh_991.htm. Acesso em: 20 out. 2026.
 
-<a id="r5"></a>[5] CUSHMAN & WAKEFIELD. Cushman & Wakefield Reports Financial Results for the Fourth Quarter and Full Year 2025. Chicago: Cushman & Wakefield, 19 fev. 2026. Disponível em: https://www.businesswire.com/news/home/20260218210611/en/Cushman-Wakefield-Reports-Financial-Results-for-the-Fourth-Quarter-and-Full-Year-2025. Acesso em: 20 out. 2026.
+<a id="r6"></a>[6] JONES LANG LASALLE INCORPORATED (JLL). **JLL Reports 2025 Financial Results for Fourth Quarter and Full Year**. Chicago: JLL, 18 fev. 2026. Disponível em: https://ir.jll.com/news-releases/press-release-details/2026/JLL-Reports-2025-Financial-Results-for-Fourth-Quarter-and-Full-Year/default.aspx. Acesso em: 20 out. 2026.
 
-<a id="r6"></a>[6] COLLIERS INTERNATIONAL GROUP INC. Colliers Reports Fourth Quarter and Full Year 2025 Results. Toronto: Colliers, 13 fev. 2026. Disponível em: https://www.sec.gov/Archives/edgar/data/913353/000117184326000803/exh_991.htm. Acesso em: 20 out. 2026.
+<a id="r7"></a>[7] JONES LANG LASALLE INCORPORATED (JLL). **Real estate's AI reality check**: 90% of companies piloting, only 5% achieved all AI goals. Chicago: JLL, 28 out. 2025. Disponível em: https://www.jll.com/en-ca/newsroom/real-estates-ai-reality-check-companies-piloting-only-achieved-all-ai-goals. Acesso em: 20 out. 2026.
 
-<a id="r7"></a>[7] JONES LANG LASALLE INCORPORATED (JLL). JLL Reports 2025 Financial Results for Fourth Quarter and Full Year. Chicago: JLL, 18 fev. 2026. Disponível em: https://ir.jll.com/news-releases/press-release-details/2026/JLL-Reports-2025-Financial-Results-for-Fourth-Quarter-and-Full-Year/default.aspx. Acesso em: 20 out. 2026.
+<a id="r8"></a>[8] UNITED NATIONS ENVIRONMENT PROGRAMME (UNEP); GLOBAL ALLIANCE FOR BUILDINGS AND CONSTRUCTION (GLOBALABC). **Global Status Report for Buildings and Construction 2024/2025**: Not just another brick in the wall. Nairobi: UNEP, 2025. Disponível em: https://www.unep.org/resources/report/global-status-report-buildings-and-construction-20242025. Acesso em: 20 out. 2026.
 
-<a id="r8"></a>[8] INSTITUTO DE TECNOLOGIA E LIDERANÇA (INTELI). TAPI – Projeto Parceiro JLL: 1AMD4 – Solução para IoT. São Paulo: Inteli, 2026. Documento interno.
+<a id="r9"></a>[9] PORTER, Michael E. The Five Competitive Forces That Shape Strategy. **Harvard Business Review**, Boston, v. 86, n. 1, p. 78-93, jan. 2008. Disponível em: https://hbr.org/2008/01/the-five-competitive-forces-that-shape-strategy. Acesso em: 20 out. 2026.
 
-<a id="r9"></a>[9] JONES LANG LASALLE INCORPORATED (JLL). Real estate's AI reality check: 90% of companies piloting, only 5% achieved all AI goals. Chicago: JLL, 28 out. 2025. Disponível em: https://www.jll.com/en-ca/newsroom/real-estates-ai-reality-check-companies-piloting-only-achieved-all-ai-goals. Acesso em: 20 out. 2026.
+<a id="r10"></a>[10] OSTERWALDER, Alexander; PIGNEUR, Yves; BERNARDA, Gregory; SMITH, Alan. **Value Proposition Design**: how to create products and services customers want. Hoboken: John Wiley & Sons, 2014.
 
-<a id="r10"></a>[10] UNITED NATIONS ENVIRONMENT PROGRAMME (UNEP); GLOBAL ALLIANCE FOR BUILDINGS AND CONSTRUCTION (GLOBALABC). Global Status Report for Buildings and Construction 2024/2025: Not just another brick in the wall. Nairobi: UNEP, 2025. Disponível em: https://www.unep.org/resources/report/global-status-report-buildings-and-construction-20242025. Acesso em: 20 out. 2026.
+<a id="r11"></a>[11] INTERNATIONAL ORGANIZATION FOR STANDARDIZATION (ISO). **ISO 31000**: risk management: guidelines. 2. ed. Geneva: ISO, 2018.
 
-<a id="r11"></a>[11] PORTER, Michael E. The Five Competitive Forces That Shape Strategy. Harvard Business Review, Boston, v. 86, n. 1, p. 78-93, jan. 2008. Disponível em: https://hbr.org/2008/01/the-five-competitive-forces-that-shape-strategy. Acesso em: 20 out. 2026.
+<a id="r12"></a>[12] PROJECT MANAGEMENT INSTITUTE (PMI). **Um guia do conhecimento em gerenciamento de projetos (Guia PMBOK) e o padrão de gerenciamento de projetos**. 7. ed. Newtown Square: PMI, 2021.
 
-<a id="r12"></a>[12] DYKES, Taylor. **Personas make users memorable**. Fremont: Nielsen Norman Group, 3 out. 2025. Disponível em: https://www.nngroup.com/articles/persona/. Acesso em: 19 out. 2026.
+<a id="r13"></a>[13] BRASIL. **Lei nº 13.709, de 14 de agosto de 2018**. Lei Geral de Proteção de Dados Pessoais (LGPD). Brasília, DF: Presidência da República, 2018. Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm.
 
-<a id="r13"></a>[13] FLAHERTY, Kim. **Personas 101**. Fremont: Nielsen Norman Group, 18 mar. 2024. 1 vídeo (4 min). Disponível em: https://www.nngroup.com/videos/personas-101/. Acesso em: 19 out. 2026.
+<a id="r14"></a>[14] AUTORIDADE NACIONAL DE PROTEÇÃO DE DADOS (ANPD). **Guia Orientativo**: Cookies e Proteção de Dados Pessoais. Brasília: ANPD, 2022. Disponível em: https://www.gov.br/anpd/.
 
-<a id="r14"></a>[14] LAUBHEIMER, Page. **3 persona types**: lightweight, qualitative, and statistical. Fremont: Nielsen Norman Group, 21 jun. 2020. Disponível em: https://www.nngroup.com/articles/persona-types/. Acesso em: 19 out. 2026.
+<a id="r15"></a>[15] AUTORIDADE NACIONAL DE PROTEÇÃO DE DADOS (ANPD). **Guia Orientativo para Definições dos Agentes de Tratamento de Dados Pessoais e do Encarregado**. Brasília: ANPD, 2022. Disponível em: https://www.gov.br/anpd/.
 
-<a id="r15"></a>[15] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **O*NET OnLine**. Washington, DC, 2026. Disponível em: https://www.onetonline.org/. Acesso em: 20 out. 2026.
+<a id="r16"></a>[16] DYKES, Taylor. **Personas make users memorable**. Fremont: Nielsen Norman Group, 3 out. 2025. Disponível em: https://www.nngroup.com/articles/persona/. Acesso em: 19 out. 2026.
 
-<a id="r16"></a>[16] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **11-3013.00 - Facilities Managers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/11-3013.00. Acesso em: 20 out. 2026.
+<a id="r17"></a>[17] FLAHERTY, Kim. **Personas 101**. Fremont: Nielsen Norman Group, 18 mar. 2024. 1 vídeo (4 min). Disponível em: https://www.nngroup.com/videos/personas-101/. Acesso em: 19 out. 2026.
 
-<a id="r17"></a>[17] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-1011.00 - First-Line Supervisors of Mechanics, Installers, and Repairers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-1011.00. Acesso em: 20 out. 2026.
+<a id="r18"></a>[18] LAUBHEIMER, Page. **3 persona types**: lightweight, qualitative, and statistical. Fremont: Nielsen Norman Group, 21 jun. 2020. Disponível em: https://www.nngroup.com/articles/persona-types/. Acesso em: 19 out. 2026.
 
-<a id="r18"></a>[18] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-9021.00 - Heating, Air Conditioning, and Refrigeration Mechanics and Installers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-9021.00. Acesso em: 20 out. 2026.
+<a id="r19"></a>[19] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **O*NET OnLine**. Washington, DC, 2026. Disponível em: https://www.onetonline.org/. Acesso em: 20 out. 2026.
 
-<a id="r19"></a>[19] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-9071.00 - Maintenance and Repair Workers, General**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-9071.00. Acesso em: 20 out. 2026.
+<a id="r20"></a>[20] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **11-3013.00 - Facilities Managers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/11-3013.00. Acesso em: 20 out. 2026.
 
-<a id="r20"></a>[20] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **13-1199.05 - Sustainability Specialists**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/13-1199.05. Acesso em: 20 out. 2026.
+<a id="r21"></a>[21] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-1011.00 - First-Line Supervisors of Mechanics, Installers, and Repairers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-1011.00. Acesso em: 20 out. 2026.
 
-<a id="r21"></a>[21] EUROPEAN COMMISSION. Joint Research Centre. **DigComp 3.0**. Brussels: European Commission, [2025]. Disponível em: https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en. Acesso em: 20 out. 2026.
+<a id="r22"></a>[22] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-9021.00 - Heating, Air Conditioning, and Refrigeration Mechanics and Installers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-9021.00. Acesso em: 20 out. 2026.
 
-<a id="r22"></a>[22] BROWN, Maddie. **Personas are living documents**: design them to evolve. Fremont: Nielsen Norman Group, 7 ago. 2024. 1 vídeo (3 min). Disponível em: https://www.nngroup.com/videos/personas-are-living-documents/. Acesso em: 19 out. 2026.
+<a id="r23"></a>[23] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-9071.00 - Maintenance and Repair Workers, General**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-9071.00. Acesso em: 20 out. 2026.
 
-<a id="r23"></a>[23] OSTERWALDER, Alexander; PIGNEUR, Yves; BERNARDA, Gregory; SMITH, Alan. Value Proposition Design: how to create products and services customers want. Hoboken: John Wiley & Sons, 2014.
+<a id="r24"></a>[24] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **13-1199.05 - Sustainability Specialists**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/13-1199.05. Acesso em: 20 out. 2026.
 
-<a id="r24"></a>[24] JONES LANG LASALLE INCORPORATED (JLL). JLL Brasil: localizações de escritórios e serviços imobiliários. São Paulo: JLL, [2026]. Disponível em: https://www.jll.com/pt-br/sobre-a-jll. Acesso em: 23 out. 2026.
+<a id="r25"></a>[25] EUROPEAN COMMISSION. Joint Research Centre. **DigComp 3.0**. Brussels: European Commission, [2025]. Disponível em: https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en. Acesso em: 20 out. 2026.
 
-<a id="r26"></a>[26] INTERNATIONAL ORGANIZATION FOR STANDARDIZATION (ISO). ISO 31000: risk management: guidelines. 2. ed. Geneva: ISO, 2018.
-
-<a id="r27"></a>[27] PROJECT MANAGEMENT INSTITUTE (PMI). Um guia do conhecimento em gerenciamento de projetos (Guia PMBOK) e o padrão de gerenciamento de projetos. 7. ed. Newtown Square: PMI, 2021.
+<a id="r26"></a>[26] BROWN, Maddie. **Personas are living documents**: design them to evolve. Fremont: Nielsen Norman Group, 7 ago. 2024. 1 vídeo (3 min). Disponível em: https://www.nngroup.com/videos/personas-are-living-documents/. Acesso em: 19 out. 2026.

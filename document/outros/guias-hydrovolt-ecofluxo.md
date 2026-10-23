@@ -21,8 +21,6 @@ Os guias têm duas camadas:
 | Tela de referência EcoFluxo | Visão geral do portfólio; só a estética, com dados fictícios | Figma |
 | Manual de front-end | Regras e componentes da plataforma, derivados dos guias da JLL | Figma (quadro "Manual de front-end") |
 
-**Sobre os nomes.** Antes, a empresa se chamava Pulso e a plataforma não tinha nome próprio. Agora a empresa é HydroVolt e a plataforma é EcoFluxo. Este documento já usa os nomes novos. O Figma foi atualizado por você; o manual publicado ainda usa "Pulso" (ver seção 8).
-
 ---
 
 ## 2. Como as duas camadas se dividem
