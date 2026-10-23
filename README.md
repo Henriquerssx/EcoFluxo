@@ -83,7 +83,7 @@ O protótipo da sprint 1 roda no simulador Wokwi e não exige instalação local
 1. Acesse o projeto no Wokwi: https://wokwi.com/projects/478420812394755073
 2. Clique em **Start Simulation** e use os botões E01 a E05 e o potenciômetro E06 para simular os sensores. As notificações aparecem no Serial Monitor.
 
-O código do firmware está em [src/firmware/sketch.ino](src/firmware/sketch.ino). Ele usa a placa ESP32 DevKit e as bibliotecas `Wire` e `LiquidCrystal_I2C`.
+O código do protótipo está em [src/firmware/prototipo-wokwi](src/firmware/prototipo-wokwi): `sketch.ino` (firmware), `diagram.json` (circuito) e `libraries.txt` (bibliotecas). Ele usa a placa ESP32 DevKit e as bibliotecas `Wire` e `LiquidCrystal_I2C`. A organização da pasta `src` está descrita em [src/README.md](src/README.md).
 
 O link para o Manual de Instruções será incluído na sprint 4.
 

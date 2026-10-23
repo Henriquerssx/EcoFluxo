@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "author": "José Henrique Sant Ana Arruda",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-breadboard", "id": "bb1", "top": 0, "left": 0, "attrs": {} },
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": -15, "left": -215, "attrs": {} },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "E01",
+      "top": 255.8,
+      "left": 67.2,
+      "attrs": { "color": "orange", "label": "E01 Vibracao", "key": "1" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "E02",
+      "top": 260,
+      "left": 185.9,
+      "attrs": { "color": "red", "label": "E02 Temperatura", "key": "2" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "E03",
+      "top": 260,
+      "left": 301.1,
+      "attrs": { "color": "green", "label": "E03 Reconhecer", "key": "3" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "E04",
+      "top": 260,
+      "left": 416.3,
+      "attrs": { "color": "black", "label": "E04 Falha sensor", "key": "4" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "E05",
+      "top": 260,
+      "left": 531.5,
+      "attrs": { "color": "blue", "label": "E05 Agua +10 L", "key": "5" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "S01",
+      "top": 7.5,
+      "left": 50.7,
+      "attrs": { "color": "green", "label": "" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "RS01",
+      "top": 80.75,
+      "left": 76.8,
+      "attrs": { "value": "330" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "S02",
+      "top": 7.5,
+      "left": 165.9,
+      "attrs": { "color": "yellow", "label": "" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "RS02",
+      "top": 82.25,
+      "left": 190.5,
+      "attrs": { "value": "330" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "S03",
+      "top": 7.5,
+      "left": 281.1,
+      "attrs": { "color": "red", "label": "" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "RS03",
+      "top": 82.25,
+      "left": 305.70000000000005,
+      "attrs": { "value": "330" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "S04",
+      "top": 7.5,
+      "left": 396.3,
+      "attrs": { "color": "blue", "label": "" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "RS04",
+      "top": 82.25,
+      "left": 420.90000000000003,
+      "attrs": { "value": "330" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "S06",
+      "top": 7.5,
+      "left": 511.5,
+      "attrs": { "color": "white", "label": "" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "RS06",
+      "top": 82.25,
+      "left": 536.1,
+      "attrs": { "value": "330" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "label0",
+      "top": -42,
+      "left": 60.7,
+      "attrs": { "text": "S01\nNormal" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "label1",
+      "top": -42,
+      "left": 175.9,
+      "attrs": { "text": "S02\nAlerta" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "label2",
+      "top": -42,
+      "left": 291.1,
+      "attrs": { "text": "S03\nCritico / falha" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "label3",
+      "top": -42,
+      "left": 406.3,
+      "attrs": { "text": "S04\nComunicacao" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "label4",
+      "top": -42,
+      "left": 521.5,
+      "attrs": { "text": "S06\nAgua" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "title",
+      "top": -220,
+      "left": -215,
+      "attrs": { "text": "JLL | PROTOTIPO IoT - HVAC-01 + AGUA-01" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "legend",
+      "top": 430,
+      "left": 0,
+      "attrs": {
+        "text": "Entradas: E01=13 | E02=14 | E03=27 | E04=26 | E05=4 | POT (carga simulada)=34\nSaidas: S01=25 | S02=33 | S03=32 | S04=23 | S06=19 | LCD I2C SDA=21 SCL=22\nResistores: 330 ohms | GND comum | Botoes: INPUT_PULLUP"
+      }
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd1",
+      "top": 330,
+      "left": -620,
+      "attrs": { "pins": "i2c" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "labelLcd",
+      "top": 305,
+      "left": -620,
+      "attrs": { "text": "LCD 16x2 I2C (0x27) - SDA=21 | SCL=22" }
+    },
+    { "type": "wokwi-potentiometer", "id": "pot1", "top": 94.7, "left": -384.2, "attrs": {} },
+    {
+      "type": "wokwi-text",
+      "id": "labelPot",
+      "top": 30,
+      "left": -400,
+      "attrs": { "text": "Carga SIMULADA\n(GPIO34)" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "esp:GND.2", "bb1:tn.1", "black", [ "h35", "v-60" ] ],
+    [ "bb1:tn.50", "bb1:bn.50", "black", [ "h25" ] ],
+    [ "bb1:5t.b", "bb1:tn.3", "black", [] ],
+    [ "bb1:12t.a", "esp:25", "green", [ "v-95", "h-272.9" ] ],
+    [ "E01:1.r", "bb1:12b.j", "blue", [ "v-35" ] ],
+    [ "E01:2.l", "bb1:bn.3", "black", [ "h-10", "v-85" ] ],
+    [ "bb1:12b.f", "esp:13", "cyan", [ "v230", "h-302.9" ] ],
+    [ "bb1:17t.b", "bb1:tn.13", "black", [] ],
+    [ "bb1:24t.a", "esp:33", "gold", [ "v-107", "h-400.1" ] ],
+    [ "E02:1.r", "bb1:24b.j", "blue", [ "v-35" ] ],
+    [ "E02:2.l", "bb1:bn.13", "black", [ "h-10", "v-85" ] ],
+    [ "bb1:24b.f", "esp:14", "cyan", [ "v240", "h-428.1" ] ],
+    [ "bb1:29t.b", "bb1:tn.23", "black", [] ],
+    [ "bb1:36t.a", "esp:32", "red", [ "v-119", "h-527.3" ] ],
+    [ "E03:1.r", "bb1:36b.j", "blue", [ "v-35" ] ],
+    [ "E03:2.l", "bb1:bn.23", "black", [ "h-10", "v-85" ] ],
+    [ "bb1:36b.f", "esp:27", "cyan", [ "v250", "h-553.3" ] ],
+    [ "bb1:41t.b", "bb1:tn.33", "black", [] ],
+    [ "bb1:48t.a", "esp:23", "blue", [ "v-131", "h-654.5" ] ],
+    [ "E04:1.r", "bb1:48b.j", "blue", [ "v-35" ] ],
+    [ "E04:2.l", "bb1:bn.33", "black", [ "h-10", "v-85" ] ],
+    [ "bb1:48b.f", "esp:26", "cyan", [ "v260", "h-678.5" ] ],
+    [ "bb1:53t.b", "bb1:tn.43", "black", [] ],
+    [ "bb1:60t.a", "esp:19", "gray", [ "v-143", "h-781.7" ] ],
+    [ "E05:1.r", "bb1:60b.j", "blue", [ "v-35" ] ],
+    [ "E05:2.l", "bb1:bn.43", "black", [ "h-10", "v-85" ] ],
+    [ "bb1:60b.f", "esp:4", "cyan", [ "v270", "h-803.7" ] ],
+    [ "lcd1:GND", "esp:GND.1", "black", [] ],
+    [ "lcd1:VCC", "esp:5V", "red", [] ],
+    [ "lcd1:SDA", "esp:21", "purple", [] ],
+    [ "lcd1:SCL", "esp:22", "orange", [] ],
+    [ "pot1:GND", "esp:GND.1", "black", [] ],
+    [ "pot1:VCC", "esp:3V3", "red", [] ],
+    [ "pot1:SIG", "esp:34", "green", [] ],
+    [ "RS01:1", "bb1:6t.e", "green", [] ],
+    [ "RS01:2", "bb1:12t.e", "green", [] ],
+    [ "RS02:2", "bb1:24t.e", "green", [] ],
+    [ "RS03:2", "bb1:36t.e", "green", [] ],
+    [ "RS04:2", "bb1:48t.e", "green", [] ],
+    [ "RS06:2", "bb1:60t.e", "green", [] ],
+    [ "S01:A", "bb1:6t.a", "", [ "$bb" ] ],
+    [ "S01:C", "bb1:5t.a", "", [ "$bb" ] ],
+    [ "S02:A", "bb1:18t.a", "", [ "$bb" ] ],
+    [ "S02:C", "bb1:17t.a", "", [ "$bb" ] ],
+    [ "RS02:1", "bb1:18t.e", "", [ "$bb" ] ],
+    [ "S03:A", "bb1:30t.a", "", [ "$bb" ] ],
+    [ "S03:C", "bb1:29t.a", "", [ "$bb" ] ],
+    [ "RS03:1", "bb1:30t.e", "", [ "$bb" ] ],
+    [ "S04:A", "bb1:42t.a", "", [ "$bb" ] ],
+    [ "S04:C", "bb1:41t.a", "", [ "$bb" ] ],
+    [ "RS04:1", "bb1:42t.e", "", [ "$bb" ] ],
+    [ "S06:A", "bb1:54t.a", "", [ "$bb" ] ],
+    [ "S06:C", "bb1:53t.a", "", [ "$bb" ] ],
+    [ "RS06:1", "bb1:54t.e", "", [ "$bb" ] ]
+  ],
+  "dependencies": {}
+}
