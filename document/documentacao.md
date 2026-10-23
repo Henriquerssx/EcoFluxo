@@ -222,13 +222,13 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 ### 3.1.5. Matriz de Riscos (sprint 1)
 
-&ensp; A Matriz de Riscos da Plataforma IoT para Gestão de Facilities tem como objetivo identificar e avaliar ameaças e oportunidades que possam influenciar o desenvolvimento do protótipo acadêmico realizado pelo Inteli em parceria com a JLL.
+&nbsp;&nbsp;&nbsp;&nbsp;A Matriz de Riscos da plataforma EcoFlux tem como objetivo identificar e avaliar ameaças e oportunidades que possam influenciar o desenvolvimento do protótipo acadêmico realizado pelo Inteli em parceria com a JLL.
 
-&ensp; A elaboração da matriz considera as diretrizes da ISO 31000:2018, que apresenta princípios e orientações para identificação, análise, avaliação e tratamento de riscos, bem como as boas práticas de gerenciamento de riscos em projetos apresentadas pelo Project Management Institute (ISO, 2018; PMI, 2024)[<sup>1</sup>](#r1) [<sup>2</sup>](#r2).
+&nbsp;&nbsp;&nbsp;&nbsp;A elaboração da matriz considera as diretrizes da ISO 31000:2018, que apresenta princípios e orientações para identificação, análise, avaliação e tratamento de riscos, bem como as boas práticas de gerenciamento de riscos em projetos apresentadas pelo Project Management Institute (ISO, 2018; PMI, 2021) [<sup>26</sup>](#r26) [<sup>27</sup>](#r27).
 
-&ensp; Foram considerados riscos relacionados à qualidade dos dados, integração dos sistemas, segurança da informação, infraestrutura tecnológica, organização da equipe e cumprimento dos prazos. Também foram identificadas oportunidades relacionadas à eficiência operacional, sustentabilidade, validação da solução e colaboração entre os integrantes.
+&nbsp;&nbsp;&nbsp;&nbsp;Foram considerados riscos relacionados à qualidade dos dados, integração dos sistemas, segurança da informação, infraestrutura tecnológica, organização da equipe e cumprimento dos prazos. Também foram identificadas oportunidades relacionadas à eficiência operacional, sustentabilidade, validação da solução e colaboração entre os integrantes.
 
-&ensp; Os riscos foram classificados conforme sua probabilidade de ocorrência, utilizando os níveis de 10% (muito baixa), 30% (baixa), 50% (moderada), 70% (alta) e 90% (muito alta), e seu impacto, dividido em muito baixo, baixo, moderado, alto e muito alto. As classificações representam estimativas iniciais baseadas nas características do projeto e deverão ser revisadas conforme o andamento das sprints.
+&nbsp;&nbsp;&nbsp;&nbsp;Os riscos foram classificados conforme sua probabilidade de ocorrência, utilizando os níveis de 10% (muito baixa), 30% (baixa), 50% (moderada), 70% (alta) e 90% (muito alta), e seu impacto, dividido em muito baixo, baixo, moderado, alto e muito alto. As classificações representam estimativas iniciais baseadas nas características do projeto e deverão ser revisadas conforme o andamento das sprints.
 
 <div align="center">
 <p>Figura 4 – Matriz de Risco.</p>
@@ -334,7 +334,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 - **Probabilidade:** 30% (Baixa)
 - **Impacto:** Muito alto
 
-**Descrição:** Configurações inadequadas de autenticação, armazenamento de tokens JWT ou permissões do Supabase podem permitir acessos não autorizados às informações operacionais fornecidas pela JLL. Caso essas informações estejam associadas a pessoas identificadas ou identificáveis, também deverão ser observadas as medidas de segurança previstas no artigo 46 da LGPD (BRASIL, 2018)[<sup>3</sup>](#r3).
+**Descrição:** Configurações inadequadas de autenticação, armazenamento de tokens JWT ou permissões do Supabase podem permitir acessos não autorizados às informações operacionais fornecidas pela JLL. Caso essas informações estejam associadas a pessoas identificadas ou identificáveis, também deverão ser observadas as medidas de segurança previstas no artigo 46 da LGPD (BRASIL, 2018) [<sup>1</sup>](#r1).
 
 **Justificativa:** A probabilidade foi estimada como baixa considerando os mecanismos de segurança planejados. O impacto é muito alto devido à necessidade de preservar a confidencialidade dos dados reais da empresa parceira.
 
@@ -434,110 +434,110 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 #### 3.1.5.3. Monitoramento e Atualização dos Riscos
 
-&ensp; O acompanhamento dos riscos será realizado ao longo das sprints, considerando a evolução das funcionalidades, o cumprimento dos prazos e as devolutivas recebidas da JLL.
+&nbsp;&nbsp;&nbsp;&nbsp;O acompanhamento dos riscos será realizado ao longo das sprints, considerando a evolução das funcionalidades, o cumprimento dos prazos e as devolutivas recebidas da JLL.
 
-&ensp; Durante os alinhamentos da equipe, os riscos identificados poderão ser reavaliados quanto à probabilidade e ao impacto, permitindo atualizar suas classificações e definir novas ações quando necessário.
+&nbsp;&nbsp;&nbsp;&nbsp;Durante os alinhamentos da equipe, os riscos identificados poderão ser reavaliados quanto à probabilidade e ao impacto, permitindo atualizar suas classificações e definir novas ações quando necessário.
 
-&ensp; Os riscos relacionados à integração dos sistemas, à qualidade dos dados, à segurança da informação e ao cumprimento dos prazos terão atenção especial, devido à sua influência direta na entrega e na qualidade do MVP.
+&nbsp;&nbsp;&nbsp;&nbsp;Os riscos relacionados à integração dos sistemas, à qualidade dos dados, à segurança da informação e ao cumprimento dos prazos terão atenção especial, devido à sua influência direta na entrega e na qualidade do MVP.
 
-&ensp; O monitoramento também permitirá identificar novas oportunidades e acompanhar os resultados das medidas adotadas, contribuindo para uma gestão preventiva durante o desenvolvimento do projeto.
+&nbsp;&nbsp;&nbsp;&nbsp;O monitoramento também permitirá identificar novas oportunidades e acompanhar os resultados das medidas adotadas, contribuindo para uma gestão preventiva durante o desenvolvimento do projeto.
 
 ### 3.1.6. Política de Privacidade de acordo com a LGPD (sprint 1)
 
-&ensp; A Política de Privacidade da Plataforma IoT para Gestão de Facilities apresenta as diretrizes de utilização e proteção dos dados empregados no protótipo acadêmico desenvolvido pelo Inteli em parceria com a JLL. O documento considera os princípios de finalidade, necessidade, transparência e segurança estabelecidos pela Lei Geral de Proteção de Dados Pessoais (LGPD), Lei nº 13.709/2018 (BRASIL, 2018) [<sup>1</sup>](#r1).
+&nbsp;&nbsp;&nbsp;&nbsp;A Política de Privacidade da plataforma EcoFlux apresenta as diretrizes de utilização e proteção dos dados empregados no protótipo acadêmico desenvolvido pelo Inteli em parceria com a JLL. O documento considera os princípios de finalidade, necessidade, transparência e segurança estabelecidos pela Lei Geral de Proteção de Dados Pessoais (LGPD), Lei nº 13.709/2018 (BRASIL, 2018) [<sup>1</sup>](#r1).
 
 #### 3.1.6.1 Informações gerais sobre a empresa / organização
 
-&ensp; A Plataforma IoT para Gestão de Facilities é um protótipo acadêmico desenvolvido por estudantes do Inteli em parceria com a JLL. A solução tem como objetivo monitorar equipamentos e o consumo de recursos prediais, disponibilizando informações para técnicos e gestores por meio de uma aplicação web responsiva.
+&nbsp;&nbsp;&nbsp;&nbsp;A EcoFlux é um protótipo acadêmico desenvolvido pelo grupo HidroVoltz, formado por estudantes do Inteli, em parceria com a JLL. A solução tem como objetivo monitorar equipamentos e o consumo de recursos prediais, disponibilizando informações para técnicos de manutenção, coordenadores de *facilities* e consultores de sustentabilidade por meio de uma aplicação web responsiva.
 
 #### 3.1.6.2 Informações sobre o tratamento de dados
 
-&ensp; O projeto utilizará dados reais de sensores fornecidos pela JLL para desenvolver e testar as funcionalidades de monitoramento. Os usuários do protótipo serão fictícios, evitando a coleta intencional de dados pessoais reais. Caso os dados operacionais permitam identificar pessoas, seu tratamento deverá observar as disposições da LGPD (BRASIL, 2018) [<sup>1</sup>](#r1).
+&nbsp;&nbsp;&nbsp;&nbsp;O projeto utilizará dados reais de sensores fornecidos pela JLL para desenvolver e testar as funcionalidades de monitoramento. Os usuários do protótipo serão fictícios, evitando a coleta intencional de dados pessoais reais. Caso os dados operacionais permitam identificar pessoas, seu tratamento deverá observar as disposições da LGPD (BRASIL, 2018) [<sup>1</sup>](#r1).
 
 #### 3.1.6.3 Quais são os dados coletados
 
-&ensp; Serão utilizados dados de sensores, como temperatura, vibração, corrente elétrica e consumo de água e energia. Para autenticação, serão criadas duas contas fictícias, correspondentes aos perfis Técnico e Gestor, com e-mail e senha.
+&nbsp;&nbsp;&nbsp;&nbsp;Serão utilizados dados de sensores, como temperatura, vibração, corrente elétrica e consumo de água e energia. Para autenticação, serão criadas três contas fictícias, correspondentes aos perfis Técnico de Manutenção, Coordenador de *Facilities* e Consultor de Sustentabilidade, com e-mail e senha. Além dos dados informados pelo usuário, os serviços de hospedagem podem registrar automaticamente o endereço IP, o navegador utilizado e a data e o horário de cada acesso.
 
 #### 3.1.6.4 Onde os dados são coletados
 
-&ensp; Os dados operacionais serão fornecidos pela JLL, a partir de seus sensores e sistemas de monitoramento. As informações dos usuários fictícios serão cadastradas pela equipe de desenvolvimento para realização dos testes.
+&nbsp;&nbsp;&nbsp;&nbsp;Os dados operacionais serão fornecidos pela JLL, a partir de seus sensores e sistemas de monitoramento. As informações dos usuários fictícios serão cadastradas pela equipe de desenvolvimento para realização dos testes.
 
-#### 3.1.6.5 Para quais finalidades os dados serão utilizadas
+#### 3.1.6.5 Para quais finalidades os dados serão utilizados
 
-&ensp; Os dados serão utilizados para monitorar equipamentos, analisar consumo de recursos, identificar anomalias, gerar alertas e apresentar indicadores nos dashboards. Também serão utilizados para validar as funcionalidades do protótipo acadêmico, respeitando o princípio da finalidade previsto na LGPD (BRASIL, 2018, art. 6º) [<sup>1</sup>](#r1).
+&nbsp;&nbsp;&nbsp;&nbsp;Os dados serão utilizados para monitorar equipamentos, analisar consumo de recursos, identificar anomalias, gerar alertas e apresentar indicadores nos dashboards. Também serão utilizados para validar as funcionalidades do protótipo acadêmico, respeitando o princípio da finalidade previsto na LGPD (BRASIL, 2018, art. 6º) [<sup>1</sup>](#r1).
 
 #### 3.1.6.6 Onde os dados ficam armazenados 
 
-&ensp; Os dados da aplicação serão armazenados no Supabase, enquanto a plataforma web será hospedada na Vercel. O acesso às informações deverá ser restrito aos usuários e responsáveis autorizados, conforme as permissões estabelecidas no sistema.
+&nbsp;&nbsp;&nbsp;&nbsp;Os dados da aplicação serão armazenados no Supabase, enquanto a plataforma web será hospedada na Vercel. O acesso às informações deverá ser restrito aos usuários e responsáveis autorizados, conforme as permissões estabelecidas no sistema.
 
 #### 3.1.6.7 Qual o período de armazenamento dos dados (retenção)
 
-&ensp; Os dados serão mantidos durante o período necessário ao desenvolvimento e à validação do protótipo. Após a conclusão do projeto, sua exclusão ou devolução seguirá as orientações estabelecidas com a JLL. O prazo específico ainda será definido, considerando as disposições dos artigos 15 e 16 da LGPD (BRASIL, 2018) [<sup>1</sup>](#r1).
+&nbsp;&nbsp;&nbsp;&nbsp;Os dados serão mantidos durante o período necessário ao desenvolvimento e à validação do protótipo. Após a conclusão do projeto, sua exclusão ou devolução seguirá as orientações estabelecidas com a JLL. O prazo específico ainda será definido, considerando as disposições dos artigos 15 e 16 da LGPD (BRASIL, 2018) [<sup>1</sup>](#r1).
 
 #### 3.1.6.8 Uso de cookies e/ou tecnologias semelhantes
 
-&ensp; A plataforma utilizará cookies para autenticação. Após o login com e-mail e senha, o token JWT será armazenado em um cookie com atributo HttpOnly, que impede sua leitura direta por scripts executados no navegador. Não está prevista a utilização de cookies para publicidade ou rastreamento comercial. [<sup>2</sup>](#r2)
+&nbsp;&nbsp;&nbsp;&nbsp;A plataforma utilizará cookies para autenticação. Após o login com e-mail e senha, o token JWT será armazenado em um cookie com atributo HttpOnly, que impede sua leitura direta por scripts executados no navegador. Não está prevista a utilização de cookies para publicidade ou rastreamento comercial (ANPD, 2022a) [<sup>2</sup>](#r2).
 
 #### 3.1.6.9 Com quem esses dados são compartilhados (parceiros, fornecedores, subcontratados)
 
-&ensp; Os dados serão utilizados pela equipe acadêmica responsável pelo desenvolvimento e pela JLL, conforme as autorizações do projeto. O Supabase e a Vercel serão utilizados como fornecedores de infraestrutura tecnológica. Não está previsto o compartilhamento público dos dados operacionais reais.
+&nbsp;&nbsp;&nbsp;&nbsp;Os dados serão utilizados pela equipe acadêmica responsável pelo desenvolvimento e pela JLL, conforme as autorizações do projeto. O Supabase e a Vercel serão utilizados como fornecedores de infraestrutura tecnológica. Não está previsto o compartilhamento público dos dados operacionais reais.
 
-&ensp; Os dados operacionais fornecidos pela JLL serão utilizados exclusivamente para as finalidades acadêmicas autorizadas. O acesso aos arquivos e códigos que contenham informações restritas deverá ser limitado aos integrantes autorizados do projeto, não sendo permitida sua divulgação pública sem autorização da empresa parceira.
+&nbsp;&nbsp;&nbsp;&nbsp;Os dados operacionais fornecidos pela JLL serão utilizados exclusivamente para as finalidades acadêmicas autorizadas. O acesso aos arquivos e códigos que contenham informações restritas deverá ser limitado aos integrantes autorizados do projeto, não sendo permitida sua divulgação pública sem autorização da empresa parceira.
 
 #### 3.1.6.10 Informações sobre medidas de segurança adotadas pela empresa
 
-&ensp; A plataforma utilizará autenticação por e-mail e senha, com tokens JWT armazenados em cookies HttpOnly, além de controle de acesso conforme os perfis Técnico e Gestor. Os dados serão armazenados no Supabase, enquanto a aplicação será hospedada na Vercel.
+&nbsp;&nbsp;&nbsp;&nbsp;A plataforma utilizará autenticação por e-mail e senha, com tokens JWT armazenados em cookies HttpOnly, além de controle de acesso conforme os perfis Técnico de Manutenção, Coordenador de *Facilities* e Consultor de Sustentabilidade. Os dados serão armazenados no Supabase, enquanto a aplicação será hospedada na Vercel.
 
-Como medidas complementares, deverão ser adotadas a proteção das credenciais, a utilização de conexões HTTPS, a restrição de acesso ao banco de dados e o controle de permissões dos usuários. Essas práticas estão relacionadas às medidas de segurança previstas no artigo 46 da LGPD (BRASIL, 2018)[<sup>1</sup>](#r1).
+&nbsp;&nbsp;&nbsp;&nbsp;Como medidas complementares, deverão ser adotadas a proteção das credenciais, a utilização de conexões HTTPS, a restrição de acesso ao banco de dados e o controle de permissões dos usuários. Essas práticas estão relacionadas às medidas de segurança previstas no artigo 46 da LGPD (BRASIL, 2018) [<sup>1</sup>](#r1).
 
 #### 3.1.6.11 Orientações sobre como a empresa/organização atende aos direitos dos usuários
 
-&ensp; Como o protótipo utilizará contas fictícias, não está prevista a coleta intencional de dados pessoais reais de usuários. Entretanto, caso sejam identificados dados pessoais durante os testes, deverão ser respeitados os direitos de acesso, correção e eliminação, quando aplicáveis, conforme o artigo 18 da LGPD (BRASIL, 2018) [<sup>1</sup>](#r1).
+&nbsp;&nbsp;&nbsp;&nbsp;Como o protótipo utilizará contas fictícias, não está prevista a coleta intencional de dados pessoais reais de usuários. Entretanto, caso sejam identificados dados pessoais durante os testes, deverão ser respeitados os direitos de acesso, correção e eliminação, quando aplicáveis, conforme o artigo 18 da LGPD (BRASIL, 2018) [<sup>1</sup>](#r1).
 
 #### 3.1.6.12 Informações sobre como o titular de dados pode solicitar e exercer os seus direitos
 
-&ensp; Caso sejam identificados dados pessoais reais no projeto, eventuais solicitações dos titulares deverão ser encaminhadas aos responsáveis institucionais e à organização responsável pelo tratamento, para análise e atendimento conforme a LGPD [<sup>1</sup>](#r1).
+&nbsp;&nbsp;&nbsp;&nbsp;Caso sejam identificados dados pessoais reais no projeto, eventuais solicitações dos titulares deverão ser encaminhadas aos responsáveis institucionais e à organização responsável pelo tratamento, para análise e atendimento conforme a LGPD [<sup>1</sup>](#r1).
 
 #### 3.1.6.13 Informações de contato do Data Protection Officer (DPO) ou encarregado de proteção de dados da organização
 
-&ensp; Por se tratar de um protótipo acadêmico, não foi definido um encarregado de proteção de dados específico para o projeto. Entretanto, a equipe poderá indicar um representante para receber dúvidas relacionadas à utilização e à proteção dos dados durante o desenvolvimento.
+&nbsp;&nbsp;&nbsp;&nbsp;Por se tratar de um protótipo acadêmico, não foi definido um encarregado de proteção de dados específico para o projeto. Entretanto, a equipe poderá indicar um representante para receber dúvidas relacionadas à utilização e à proteção dos dados durante o desenvolvimento.
 
-&ensp; Responsável pelo contato acadêmico: Nathiele Laisa de Mello Gonçalves
+&nbsp;&nbsp;&nbsp;&nbsp;Responsável pelo contato acadêmico: Nathiele Laisa de Mello Gonçalves
 
-&ensp; E-mail institucional: nathiele.goncalves@sou.inteli.edu.br
+&nbsp;&nbsp;&nbsp;&nbsp;E-mail institucional: nathiele.goncalves@sou.inteli.edu.br
 
-&ensp; A indicação desse representante não caracteriza sua nomeação formal como encarregado de proteção de dados nos termos da LGPD. Caso sejam identificados dados pessoais reais, as solicitações deverão ser encaminhadas à organização responsável pelo tratamento.
+&nbsp;&nbsp;&nbsp;&nbsp;A indicação desse representante não caracteriza sua nomeação formal como encarregado de proteção de dados nos termos da LGPD (ANPD, 2022b) [<sup>3</sup>](#r3). Caso sejam identificados dados pessoais reais, as solicitações deverão ser encaminhadas à organização responsável pelo tratamento.
 
-&ensp; Esta Política de Privacidade poderá ser atualizada ao longo do desenvolvimento do protótipo, especialmente caso ocorram alterações nas funcionalidades, nos dados utilizados, nas tecnologias de armazenamento ou nas medidas de segurança adotadas. As atualizações serão registradas na documentação do projeto.
+&nbsp;&nbsp;&nbsp;&nbsp;Esta Política de Privacidade poderá ser atualizada ao longo do desenvolvimento do protótipo, especialmente caso ocorram alterações nas funcionalidades, nos dados utilizados, nas tecnologias de armazenamento ou nas medidas de segurança adotadas. As atualizações serão registradas na documentação do projeto.
 
 
-### 3.1.7. Bill of Material (BOM) 
+### 3.1.7. Bill of Material (BOM) (sprint 1)
 
-&ensp; O BOM (Bill of Material) é a lista completa dos materiais necessários para construir o produto. Neste projeto, ele detalha os componentes do protótipo físico da plataforma IoT para a JLL, com quantidade, referência no esquema, modelo e valor estimado de cada item. A tabela deste tópico reproduz o template de BOM fornecido, adaptado ao protótipo.
+&nbsp;&nbsp;&nbsp;&nbsp;O BOM (Bill of Material) é a lista completa dos materiais necessários para construir o produto. Neste projeto, ele detalha os componentes do protótipo físico da plataforma EcoFlux, com quantidade, referência no esquema, modelo e valor estimado de cada item. A tabela deste tópico reproduz o template de BOM fornecido, adaptado ao protótipo.
 
 #### Escopo do BOM
 
-&ensp; O BOM refere-se ao **protótipo de bancada**, que reproduz fisicamente o circuito validado no simulador Wokwi (seção 3.4.1) e o complementa com os sensores reais previstos no requisito RF04. O desenvolvimento do projeto passa por três níveis de maturidade:
+&nbsp;&nbsp;&nbsp;&nbsp;O BOM refere-se ao **protótipo de bancada**, que reproduz fisicamente o circuito validado no simulador Wokwi (seção 3.4.1) e o complementa com os sensores reais previstos no requisito RF04. O desenvolvimento do projeto passa por três níveis de maturidade:
 
 1. **Protótipo simulado (Wokwi):** o ESP32 lê entradas simuladas (botões e potenciômetro), aciona LEDs de estado e exibe informações em um display LCD. Serve para validar a lógica do firmware, os estados de alerta e as mensagens, sem depender de sensores físicos.
-2. **Protótipo de bancada (escopo deste BOM):** o mesmo circuito montado em protoboard, com sensores reais para corrente elétrica (SCT-013), temperatura (DS18B20), vibração (MPU-6050), vazão de água (YF-S201) e nível de reservatório (HC-SR04). Um módulo relé aciona uma minibomba, o que permite gerar fluxo de água para a demonstração do sensor de vazão.
-3. **Instalação em campo:** aplicação em ativos reais dos edifícios gerenciados pela JLL (HVAC, bombas e quadros elétricos). Esse nível está fora do escopo do MVP, conforme o TAPI, que prevê o uso de dispositivos de referência na validação técnica do piloto.
+2. **Protótipo de bancada (escopo deste BOM):** o mesmo circuito montado em protoboard, com sensores reais para corrente elétrica (SCT-013), temperatura (DS18B20), vibração (MPU-6050), vazão de água (YF-S201), nível de reservatório (HC-SR04), temperatura, umidade e pressão do ambiente (BME280), que permite relacionar o consumo do ar-condicionado ou do aquecimento às condições do ambiente, e contagem de pessoas (VL53L1X), que associa o consumo de energia da climatização à ocupação e alimenta os indicadores por colaborador (RF12). Um módulo relé aciona uma minibomba, o que permite gerar fluxo de água para a demonstração do sensor de vazão.
+3. **Instalação em campo:** aplicação em ativos reais dos edifícios gerenciados pela JLL (HVAC, bombas e quadros elétricos). Esse nível está fora do escopo do MVP, conforme o TAPI (INTELI, 2026) [<sup>8</sup>](#r8), que prevê o uso de dispositivos de referência na validação técnica do piloto.
 
 #### Critérios de escolha dos componentes
 
-&ensp; A seleção dos itens partiu de três critérios: (i) cobrir as grandezas exigidas pelo MVP do TAPI, que são consumo de água, temperatura, corrente elétrica e vibração, com geração de alertas e exportação de dados; (ii) reaproveitar o material que a equipe já possui; e (iii) limitar a compra ao mínimo necessário, dado o orçamento restrito do projeto.
+&nbsp;&nbsp;&nbsp;&nbsp;A seleção dos itens partiu de três critérios: (i) cobrir as grandezas exigidas pelo MVP do TAPI (INTELI, 2026) [<sup>8</sup>](#r8), que são consumo de água, temperatura, corrente elétrica e vibração, com geração de alertas e exportação de dados; (ii) reaproveitar o material que a equipe já possui; e (iii) limitar a compra ao mínimo necessário, dado o orçamento restrito do projeto.
 
-&ensp;nComo o protótipo é montado em protoboard, sem placa de circuito impresso, as categorias do template foram adaptadas. Em vez de capacitores e circuitos integrados SMD, os itens estão organizados por função: microcontrolador, sensores, atuador e demonstração de água, sinalização e interface, componentes passivos e diversos. A coluna de referências usa os mesmos identificadores do esquema do Wokwi (S01 a S06, E01 a E05, POT1 e LCD1), de modo que cada linha da lista corresponde a um ponto do circuito.
+&nbsp;&nbsp;&nbsp;&nbsp;Como o protótipo é montado em protoboard, sem placa de circuito impresso, as categorias do template foram adaptadas. Em vez de capacitores e circuitos integrados SMD, os itens estão organizados por função: microcontrolador, sensores, atuador e demonstração de água, sinalização e interface, componentes passivos e diversos. A coluna de referências usa os mesmos identificadores do esquema do Wokwi (E01 a E06 e S01 a S07), de modo que cada linha da lista corresponde a um ponto do circuito.
 
 #### Lista de componentes
 
 | Campo | Valor |
 |---|---|
-| **Título do projeto** | Plataforma IoT para Gestão de Facilities - JLL |
-| **Autor** | HydroVolt |
+| **Título do projeto** | EcoFlux - Plataforma IoT para Gestão de Facilities (JLL) |
+| **Autor** | Grupo HidroVoltz |
 | **Número do documento** | S/N |
 | **Revisão** | 0.0 |
-| **Total de componentes do protótipo** | 44 |
+| **Total de componentes do protótipo** | 50 |
 
 | Item | Qtd. | Referência | Código do componente (fabricante) | Valor do componente (R$) | Valor unitário estimado (R$) |
 | --- | ---: | --- | --- | ---: | ---: |
@@ -546,20 +546,22 @@ Como medidas complementares, deverão ser adotadas a proteção das credenciais,
 | *Somatório* | — | — | — | **50,00** | — |
 | **Sensores** | | | | | |
 | Sensor de corrente não invasivo SCT-013 | 1 | SCT1 | SCT-013 | 55,00 | 55,00 |
-| Sensor de temperatura, umidade e pressão BME280 (GY-BME280) | 1 | ENV1 | BME280 / GY-BME280 (I2C 0x76 ou 0x77) | 30,00 | 30,00 |
+| Sensor de vazão de água YF-S201 (1/2") | 1 | FS1 | YF-S201 | 30,00 | 30,00 |
+| Sensor de temperatura, umidade e pressão do ambiente BME280 (GY-BME280) | 1 | ENV1 | BME280 / GY-BME280 (I2C 0x76 ou 0x77) | 30,00 | 30,00 |
 | Sensor de temperatura DS18B20 com sonda à prova d'água | 1 | T1 | DS18B20 (sonda inox/cabo 1 m) | 12,90 | 12,90 |
 | Acelerômetro/giroscópio MPU-6050 (GY-521) | 1 | VIB1 | MPU-6050 / GY-521 (I2C 0x68) | 18,00 | 18,00 |
 | Sensor ultrassônico de nível de reservatório HC-SR04 | 1 | US1 | HC-SR04 | 12,00 | 12,00 |
-| Sensor de distância a laser VL53L1X (ToF) | 1 | TOF1 | VL53L1X (I2C 0x29) | 70,00 | 70,00 |
-| *Somatório* | — | — | — | **197,90** | — |
+| Sensor de distância a laser VL53L1X (ToF) para contagem de pessoas | 1 | TOF1 | VL53L1X (I2C 0x29) | 70,00 | 70,00 |
+| *Somatório* | — | — | — | **227,90** | — |
 | **Atuador e demonstração de água** | | | | | |
 | Módulo relé 1 canal 5V | 1 | K1 | Módulo relé 5V 1 canal (JQC-3FF) | 8,00 | 8,00 |
 | Minibomba de água submersível 3-6V | 1 | P1 | Minibomba DC 3-6V (tipo JT-180) | 15,00 | 15,00 |
 | Mangueira de silicone transparente (1 m) | 1 | - | Mangueira silicone ~6-8 mm | 8,00 | 8,00 |
+| Adaptador espigão rosca 1/2" para mangueira | 2 | - | Conexão espigão 1/2" BSP | 10,00 | 5,00 |
 | Diodo 1N4007 (proteção da bomba) | 1 | D1 | 1N4007 | 0,30 | 0,30 |
 | Fonte USB 5V 2A independente (bomba) | 1 | - | Carregador USB 5V 2A | 20,00 | 20,00 |
 | Reservatório (garrafa PET 2 L ou balde pequeno) | 1 | - | Recipiente reaproveitado | 0,00 | 0,00 |
-| *Somatório* | — | — | — | **51,30** | — |
+| *Somatório* | — | — | — | **61,30** | — |
 | **Sinalização e interface** | | | | | |
 | LED 5mm verde - S01 Normal | 1 | S01 | LED 5mm difuso verde | 0,30 | 0,30 |
 | LED 5mm amarelo - S02 Alerta | 1 | S02 | LED 5mm difuso amarelo | 0,30 | 0,30 |
@@ -567,18 +569,18 @@ Como medidas complementares, deverão ser adotadas a proteção das credenciais,
 | LED 5mm azul - S04 Comunicação | 1 | S04 | LED 5mm difuso azul | 0,30 | 0,30 |
 | LED 5mm branco - S06 Água | 1 | S06 | LED 5mm branco | 0,50 | 0,50 |
 | Botão táctil (push button) 6x6mm | 5 | E01 a E05 | Chave táctil 6x6x5mm | 2,00 | 0,40 |
-| Potenciômetro 10kΩ (carga simulada) | 1 | POT1 | Trimpot/pot linear B10K | 3,00 | 3,00 |
-| Display LCD 16x2 (HD44780) | 1 | LCD1 | LCD 1602 (fundo azul) | 20,00 | 20,00 |
-| Módulo adaptador I2C para LCD (PCF8574) | 1 | LCD1 | PCF8574 backpack (I2C 0x27) | 8,00 | 8,00 |
+| Potenciômetro 10kΩ (carga simulada) | 1 | E06 | Trimpot/pot linear B10K | 3,00 | 3,00 |
+| Display LCD 16x2 (HD44780) | 1 | S07 | LCD 1602 (fundo azul) | 20,00 | 20,00 |
+| Módulo adaptador I2C para LCD (PCF8574) | 1 | S07 | PCF8574 backpack (I2C 0x27) | 8,00 | 8,00 |
 | *Somatório* | — | — | — | **34,70** | — |
 | **Componentes passivos** | | | | | |
 | Resistor 330Ω 1/4W (LEDs) | 5 | R1 a R5 | Resistor 330Ω 5% | 0,50 | 0,10 |
 | Resistor 10kΩ 1/4W (bias do SCT-013) | 2 | R6, R7 | Resistor 10kΩ 5% | 0,20 | 0,10 |
 | Resistor 4,7kΩ 1/4W (pull-up DS18B20) | 1 | R8 | Resistor 4,7kΩ 5% | 0,10 | 0,10 |
-| Resistor 1kΩ 1/4W (divisor de tensão do ECHO do HC-SR04) | 3 | R9 a R11 | Resistor 1kΩ 5% | 0,30 | 0,10 |
-| Resistor burden 33Ω 1/4W | 1 | R12 | Resistor 33Ω 5% | 0,10 | 0,10 |
+| Resistor 1kΩ 1/4W (divisores de tensão do YF-S201 e do ECHO do HC-SR04) | 6 | R9 a R14 | Resistor 1kΩ 5% | 0,60 | 0,10 |
+| Resistor burden 33Ω 1/4W | 1 | R15 | Resistor 33Ω 5% | 0,10 | 0,10 |
 | Capacitor eletrolítico 10µF/16V | 1 | C1 | Capacitor 10µF 16V | 0,50 | 0,50 |
-| *Somatório* | — | — | — | **1,70** | — |
+| *Somatório* | — | — | — | **2,00** | — |
 | **Diversos e infraestrutura** | | | | | |
 | Protoboard 830 pontos | 1 | PB1 | Protoboard 830 furos | 20,00 | 20,00 |
 | Kit jumpers macho-macho (40 un) | 1 | - | Jumper M-M 20cm | 12,00 | 12,00 |
@@ -586,13 +588,13 @@ Como medidas complementares, deverão ser adotadas a proteção das credenciais,
 | Conector P2 3,5mm fêmea (breakout) para SCT-013 | 1 | J1 | Jack P2 estéreo fêmea p/ protoboard | 3,00 | 3,00 |
 | Cabo USB para ESP32 (micro-USB ou USB-C) | 1 | - | Cabo USB dados | 10,00 | 10,00 |
 | *Somatório* | — | — | — | **57,00** | — |
-| **TOTAL GERAL** | **44** | — | — | **R$ 392,60** | — |
+| **TOTAL GERAL** | **50** | — | — | **R$ 432,90** | — |
 
 *Valores unitários são estimativas de mercado brasileiro, arredondadas, para orçamento preliminar. Parte dos itens já pertence à equipe, de modo que o desembolso real é menor que o total geral.*
 
 #### Observações
 
-- **Itens simulados por entradas manuais:** o potenciômetro e os botões E01, E02 e E05 permitem simular sobrecorrente, temperatura e vazão em bancada, o que facilita testar os alertas sem depender de carga real. Esses itens são mantidos mesmo com os sensores reais instalados.
+- **Itens simulados por entradas manuais:** o potenciômetro (E06) e os botões E01, E02 e E05 permitem simular carga, vibração, temperatura e vazão em bancada, o que facilita testar os alertas sem depender de carga real. Esses itens são mantidos mesmo com os sensores reais instalados.
 - **Consumo de energia:** o SCT-013 mede apenas corrente. O consumo em kWh será estimado com tensão nominal e fator de potência fixos, declarados como premissa. A medição real de tensão ficou fora do escopo, por exigir ligação direta à rede elétrica.
 - **Armazenamento em caso de queda de rede (RF03):** será feito na memória flash do próprio ESP32, sem uso de cartão microSD.
 - **Resistor de 33 Ω:** necessário apenas se o modelo do SCT-013 for o de saída em corrente (-000). Nos modelos com saída em tensão, o resistor já é interno ao sensor.
@@ -600,7 +602,7 @@ Como medidas complementares, deverão ser adotadas a proteção das credenciais,
 
 #### Evolução para instalação em campo
 
-&ensp; Em uma instalação real, o protótipo precisaria ser adaptado. Seriam necessários: caixa com proteção contra poeira e umidade (IP65) e fonte industrial; sensores de corrente dimensionados para a carga do equipamento monitorado; sensor de temperatura de contato e acelerômetro industrial no lugar do MPU-6050; placa de circuito impresso no lugar da protoboard; e conectividade planejada para o ambiente (Wi-Fi, 4G ou LoRaWAN). Essa evolução está prevista como etapa futura do projeto.
+&nbsp;&nbsp;&nbsp;&nbsp;Em uma instalação real, o protótipo precisaria ser adaptado. Seriam necessários: caixa com proteção contra poeira e umidade (IP65) e fonte industrial; sensores de corrente dimensionados para a carga do equipamento monitorado; sensor de temperatura de contato e acelerômetro industrial no lugar do MPU-6050; placa de circuito impresso no lugar da protoboard; e conectividade planejada para o ambiente (Wi-Fi, 4G ou LoRaWAN). Essa evolução está prevista como etapa futura do projeto.
 
 ## 3.2. Domínio de Fundamentos de Experiência de Usuário 
 
@@ -1366,3 +1368,7 @@ Disponível em: LINK DO SITE. Acesso em: Dia Mês Ano_
 <a id="r23"></a>[23] OSTERWALDER, Alexander; PIGNEUR, Yves; BERNARDA, Gregory; SMITH, Alan. Value Proposition Design: how to create products and services customers want. Hoboken: John Wiley & Sons, 2014.
 
 <a id="r24"></a>[24] JONES LANG LASALLE INCORPORATED (JLL). JLL Brasil: localizações de escritórios e serviços imobiliários. São Paulo: JLL, [2026]. Disponível em: https://www.jll.com/pt-br/sobre-a-jll. Acesso em: 23 out. 2026.
+
+<a id="r26"></a>[26] INTERNATIONAL ORGANIZATION FOR STANDARDIZATION (ISO). ISO 31000: risk management: guidelines. 2. ed. Geneva: ISO, 2018.
+
+<a id="r27"></a>[27] PROJECT MANAGEMENT INSTITUTE (PMI). Um guia do conhecimento em gerenciamento de projetos (Guia PMBOK) e o padrão de gerenciamento de projetos. 7. ed. Newtown Square: PMI, 2021.
