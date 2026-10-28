@@ -923,7 +923,80 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 ### 3.2.2. Jornada do Usuário e Storyboard (sprint 2)	
 
-_Coloque aqui seu Mapa de Jornada do Usuário (seguindo as instruções na descrição do artefato)_
+#### Jornada Atual do Usuário: Marcos Oliveira (Técnico de Manutenção Predial)
+
+&nbsp;&nbsp;&nbsp;&nbsp;O mapeamento da jornada atual retrata a rotina operacional de **Marcos Oliveira** (34 anos, Técnico de Manutenção Predial residente em um edifício corporativo atendido pela JLL em São Paulo) **antes da implementação da plataforma EcoFluxo**. A análise evidencia como a ausência de monitoramento contínuo e a dependência de controles manuais impactam sua tomada de decisão em campo e se conectam às demais personas da operação: **Juliana Ribeiro** (Coordenadora de *Facilities*) e **Pedro Vaz** (Consultor de Sustentabilidade). A Figura 8 apresenta o mapa visual consolidado dessa experiência.
+
+<div align="center">
+<sub>Figura 8 – Mapa visual da jornada atual: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
+<img src="../assets/ux/mapa-jornada-atual-marcos.png" alt="Mapa visual da jornada atual de Marcos Oliveira, Técnico de Manutenção Predial" width="100%"><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+**Escopo e recorte da jornada atual**
+
+- **Persona principal:** Marcos Oliveira, Técnico de Manutenção Predial (*“Preciso saber na hora que um equipamento saiu do normal, para agir antes que ele pare.”*);
+- **Contexto operacional:** consumo de água e energia anotado à mão nos medidores, manutenção preventiva guiada exclusivamente por calendário fixo e baixo monitoramento automatizado dos ativos críticos;
+- **Início da jornada (Começa):** início do turno, na saída para a ronda técnica de inspeção e leitura dos medidores;
+- **Final da jornada (Termina):** conclusão do registro formal do atendimento realizado em campo.
+
+**Detalhamento das fases da jornada atual**
+
+1. **Etapa 1 — Ronda e leituras**
+   - **Ações realizadas:** percorre as áreas técnicas do edifício no início do turno e anota à mão o consumo de água e energia diretamente nos medidores para posterior transcrição;
+   - **Quem interfere:** **Juliana** envia mudanças de prioridade pelo WhatsApp enquanto Marcos já está em deslocamento, obrigando-o a reorganizar a ronda no meio do percurso; **Pedro** depende dessas anotações manuais de consumo, de modo que qualquer erro de leitura ou digitação chega diretamente ao relatório ESG;
+   - **Pensamento:** *“Preciso registrar cada leitura corretamente.”*;
+   - **Sentimento (escala de -2 a +2):** **Sobrecarregado (-1)**, pelo acúmulo entre a coleta manual de medidores e o redirecionamento constante de tarefas via mensagens;
+   - **Touchpoints utilizados:** papel (prancheta de anotação) e planilhas de controle;
+   - **Principais dificuldades (dores):** o consumo é anotado manualmente em campo e transcrito depois, fazendo com que um erro humano de leitura ou digitação se torne dado oficial da operação;
+   - **Oportunidade de melhoria:** coletar automaticamente o consumo de água e energia, eliminando a leitura manual em prancheta.
+
+2. **Etapa 2 — Preventiva do calendário**
+   - **Ações realizadas:** executa a manutenção preventiva prevista no cronograma periódico do edifício, mesmo em ativos que operam sem sinais de anomalia ou necessidade real de intervenção;
+   - **Quem interfere:** **Juliana** exige o cumprimento estrito do calendário contratual do cliente, levando Marcos a realizar a intervenção preventiva ainda que a considere desnecessária naquele momento;
+   - **Pensamento:** *“Este equipamento não apresentava desvio de consumo.”*;
+   - **Sentimento (escala de -2 a +2):** **Neutro (0)**, por cumprir um procedimento rotineiro e previsível, porém sem percepção de ganho prático imediato;
+   - **Touchpoints utilizados:** multímetro e alicate amperímetro;
+   - **Principais dificuldades (dores):** o calendário fixo de manutenção ignora a condição real de operação e de consumo dos equipamentos, consumindo tempo técnico em ativos saudáveis enquanto desvios em outros pontos não são monitorados;
+   - **Oportunidade de melhoria:** definir a prioridade de atuação técnica com base na condição operacional real dos ativos.
+
+3. **Etapa 3 (Crítica) — Desvio de consumo**
+   - **Ações realizadas:** só identifica a ocorrência de um desvio de consumo ou falha operacional depois que o problema já se instalou e afetou o edifício;
+   - **Quem interfere:** um **ocupante** relata anormalidade no fornecimento de água, energia ou climatização — sendo essa reclamação a única forma pela qual Marcos toma conhecimento do desvio — e **Juliana** telefona imediatamente para cobrar uma solução, fazendo com que Marcos interrompa a preventiva em andamento e se desloque às pressas;
+   - **Pensamento:** *“Eu deveria ter sido avisado antes.”*;
+   - **Sentimento (escala de -2 a +2):** **Vale de frustração — Pressionado (-2)**, por atuar de forma puramente reativa e sob cobrança direta da coordenação e dos ocupantes;
+   - **Touchpoints utilizados:** celular e WhatsApp;
+   - **Principais dificuldades (dores):** inexistência de aviso prévio antes que o desvio se agrave, gerando risco direto de interrupção no fornecimento ou parada de ativos críticos (*Tier 1*);
+   - **Oportunidade de melhoria:** emitir alerta direto no celular do técnico assim que o desvio for detectado, antes que o problema interrompa a operação.
+
+4. **Etapa 4 — Diagnóstico em campo**
+   - **Ações realizadas:** desloca-se até a casa de máquinas ou subsolo e consulta o manual técnico do equipamento, em ambiente com sinal de rede fraco, para tentar localizar a causa da anormalidade;
+   - **Quem interfere:** o **fornecedor** demora a atender o telefone para suporte especializado, deixando Marcos parado aguardando retorno, enquanto **Juliana** solicita uma previsão de normalização para a qual ele ainda não tem resposta;
+   - **Pensamento:** *“O problema é do equipamento ou do sensor?”*;
+   - **Sentimento (escala de -2 a +2):** **Inseguro (-1)**, pela dificuldade de comunicação no subsolo e pela dúvida entre um defeito físico real do ativo e uma falha de leitura instrumental;
+   - **Touchpoints utilizados:** manual técnico, sistema de automação predial (BMS) e multímetro;
+   - **Principais dificuldades (dores):** sinal de conectividade fraco nas áreas técnicas e ausência de distinção clara entre falha de sensor e desvio real de consumo ou operação do equipamento;
+   - **Oportunidade de melhoria:** separar automaticamente falhas de leitura/sensor de anomalias reais do equipamento, mantendo as informações acessíveis mesmo em locais com oscilação de rede.
+
+5. **Etapa 5 — Registro**
+   - **Ações realizadas:** após restabelecer a normalidade do ativo, registra a mesma ocorrência em três canais distintos: no WhatsApp para a coordenação, no sistema corporativo de ordens de serviço (OS) e no formulário em papel;
+   - **Quem interfere:** **Juliana** solicita o relatório detalhado da ocorrência para acompanhamento gerencial, exigindo que Marcos repita o preenchimento das informações em mais um local;
+   - **Pensamento:** *“Preciso registrar a mesma ocorrência novamente.”*;
+   - **Sentimento (escala de -2 a +2):** **Pico relativo de alívio — Aliviado, porém cansado (+1)**, pois a falha técnica foi contornada em campo, mas o encerramento do chamado impõe retrabalho administrativo no fim do atendimento;
+   - **Touchpoints utilizados:** WhatsApp, sistema de OS da JLL e papel;
+   - **Principais dificuldades (dores):** fragmentação e triplicidade de registro da mesma ocorrência em vários canais desconectados;
+   - **Oportunidade de melhoria:** registrar as informações da ocorrência uma única vez por meio de uma ficha técnica padronizada que apoie o lançamento na OS sem criar fluxos paralelos.
+
+**Picos de satisfação e vales de frustração**
+
+- **Vale de frustração (-2, Pressionado — Etapa 3):** ocorre quando o desvio de consumo ou falha só é descoberto a partir da reclamação de um ocupante e da ligação de cobrança da coordenação. A ausência de alertas preventivos expõe o técnico ao desgaste de interromper sua rotina sob urgência para conter um problema que já impactou o edifício;
+- **Pico relativo de satisfação/alívio (+1, Aliviado, porém cansado — Etapa 5):** ocorre na conclusão do reparo e no encerramento do chamado. Embora haja satisfação pelo restabelecimento do serviço técnico, a experiência não atinge satisfação plena (+2) devido ao desgaste acumulado no diagnóstico às cegas (Etapa 4) e à obrigação de repetir o mesmo registro no WhatsApp, no sistema de OS e no papel.
+
+**Insights extraídos da jornada atual**
+
+- **Diagnóstico (atuação reativa):** na rotina atual, Marcos só toma conhecimento do desvio de consumo ou da falha operacional quando alguém reclama, chegando ao equipamento depois que a anomalia já escalou;
+- **Emoção (cobrança sem visibilidade):** o momento mais crítico da experiência do usuário em campo é ser cobrado por uma anormalidade que ele não dispunha de meios para enxergar antecipadamente;
+- **Direcionamento para a solução:** para transformar essa jornada sem sobrecarregar a operação, a solução deve avisar o técnico no celular antes que o desvio se torne crítico, diferenciar falha de sensor de anomalia real do equipamento e consolidar os dados do evento para que o registro seja feito uma única vez.
 
 _Coloque aqui seu Storyboard (seguindo as instruções na descrição do artefato)_
 
@@ -1239,10 +1312,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 #### 3.4.1.7. Circuito no Wokwi
 
-&nbsp;&nbsp;&nbsp;&nbsp;O circuito montado no simulador está apresentado na Figura 8. Os cinco botões (E01 a E05) ficam na parte de baixo da protoboard e os cinco LEDs (S01 a S04 e S06) na parte de cima, cada um com um resistor de 330 Ω. O potenciômetro de carga (E06) e o display LCD (S07) ficam ligados diretamente ao ESP32, e todos os componentes compartilham o mesmo terra (GND).
+&nbsp;&nbsp;&nbsp;&nbsp;O circuito montado no simulador está apresentado na Figura 9. Os cinco botões (E01 a E05) ficam na parte de baixo da protoboard e os cinco LEDs (S01 a S04 e S06) na parte de cima, cada um com um resistor de 330 Ω. O potenciômetro de carga (E06) e o display LCD (S07) ficam ligados diretamente ao ESP32, e todos os componentes compartilham o mesmo terra (GND).
 
 <div align="center">
-<sub>Figura 8 – Circuito do protótipo HVAC-01 + AGUA-01 no Wokwi</sub><br>
+<sub>Figura 9 – Circuito do protótipo HVAC-01 + AGUA-01 no Wokwi</sub><br>
 <img src="../assets/computacao/prototipo-wokwi/circuito-wokwi-hvac01-agua01.png" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -1251,10 +1324,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 &nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa foi construída a estrutura base do código, que organiza as entradas e saídas do protótipo e serve de ponto de partida para as regras descritas na seção 3.4.1.5. O código já identifica cada botão pressionado e registra o evento no Serial Monitor, faz o autoteste dos LEDs ao ligar e mantém o LED azul piscando para indicar que o sistema está em funcionamento. A versão atual do código, que já inclui o comportamento funcional descrito na seção 3.4.1.9, está disponível em [src/firmware/prototipo-wokwi/sketch.ino](../src/firmware/prototipo-wokwi/sketch.ino), junto com o circuito (`diagram.json`) e a lista de bibliotecas (`libraries.txt`) exportados do Wokwi.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O código foi dividido em duas classes, `Botao` e `Led`, que representam os componentes físicos do protótipo e são usadas em `setup()` e `loop()`, e em quatro funções auxiliares, cada uma com uma responsabilidade específica: `registrar()` escreve as mensagens no Serial Monitor, `autoteste()` acende todos os LEDs por 1 segundo ao ligar, `lerEntradas()` verifica quais botões foram pressionados e `indicarFuncionamento()` faz o LED azul piscar sem travar a leitura dos botões. Os nomes seguem os mesmos identificadores usados nesta seção, como `PINO_E01_VIBRACAO` e `PINO_S04_AZUL`, e estão em português, como no restante do projeto. O resultado da execução no simulador está apresentado na Figura 9.
+&nbsp;&nbsp;&nbsp;&nbsp;O código foi dividido em duas classes, `Botao` e `Led`, que representam os componentes físicos do protótipo e são usadas em `setup()` e `loop()`, e em quatro funções auxiliares, cada uma com uma responsabilidade específica: `registrar()` escreve as mensagens no Serial Monitor, `autoteste()` acende todos os LEDs por 1 segundo ao ligar, `lerEntradas()` verifica quais botões foram pressionados e `indicarFuncionamento()` faz o LED azul piscar sem travar a leitura dos botões. Os nomes seguem os mesmos identificadores usados nesta seção, como `PINO_E01_VIBRACAO` e `PINO_S04_AZUL`, e estão em português, como no restante do projeto. O resultado da execução no simulador está apresentado na Figura 10.
 
 <div align="center">
-<sub>Figura 9 – Execução da arquitetura inicial do código no Wokwi</sub><br>
+<sub>Figura 10 – Execução da arquitetura inicial do código no Wokwi</sub><br>
 <img src="../assets/computacao/prototipo-wokwi/arquitetura-inicial.png" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -1263,10 +1336,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 &nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, o código passou a aplicar as situações e regras definidas nas seções 3.4.1.4 e 3.4.1.5. Para isso, foram criadas duas novas classes, uma para cada equipamento monitorado: `MonitorHVAC`, que decide a situação do HVAC-01, controla o prazo de 15 segundos para o técnico confirmar e calcula o tempo médio de reparo, e `MedidorAgua`, que soma os pulsos, fecha um período a cada 10 segundos, identifica consumo alto e suspeita de vazamento e calcula o WUI. A classe `Botao` passou a ignorar toques instáveis ou com menos de 30 milissegundos, a classe `Led` passou a funcionar por modos (apagado, aceso, piscando devagar e piscando rápido), e novas funções passaram a ler a carga do potenciômetro, atualizar os LEDs e atualizar o display. A cada repetição do `loop()`, o sistema lê os botões, verifica os prazos, atualiza os LEDs e o display e registra no Serial Monitor cada mudança de situação, indicando quem deve ser avisado e a situação atual dos dois equipamentos.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A Figura 10 mostra o sistema durante uma falha de sensor, com o display indicando "SEM LEITURA" e o pulso de água sendo descartado.
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 11 mostra o sistema durante uma falha de sensor, com o display indicando "SEM LEITURA" e o pulso de água sendo descartado.
 
 <div align="center">
-<sub>Figura 10 – Comportamento do protótipo durante uma falha de sensor no Wokwi</sub><br>
+<sub>Figura 11 – Comportamento do protótipo durante uma falha de sensor no Wokwi</sub><br>
 <img src="../assets/computacao/prototipo-wokwi/comportamento-funcional.png" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
