@@ -923,13 +923,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 ### 3.2.2. Jornada do Usuário e Storyboard (sprint 2)	
 
-&nbsp;&nbsp;&nbsp;&nbsp;A Figura 8 apresenta o mapa visual da jornada atual de Marcos Oliveira (Técnico de Manutenção Predial) antes da implementação da plataforma EcoFluxo, detalhando as cinco etapas do seu turno — desde a ronda e leituras manuais até o registro da ocorrência —, bem como suas ações, interferências, pensamentos, sentimentos, ferramentas utilizadas, dores e oportunidades de melhoria.
-
-<div align="center">
-<sub>Figura 8 – Mapa visual da jornada atual: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
-<img src="../assets/ux/mapa-jornada-atual-marcos.png" alt="Mapa visual da jornada atual de Marcos Oliveira, Técnico de Manutenção Predial" width="100%"><br>
-<sup>Fonte: elaborado pelos autores (2026).</sup>
-</div>
+_Coloque aqui seu Mapa de Jornada do Usuário (seguindo as instruções na descrição do artefato)_
 
 _Coloque aqui seu Storyboard (seguindo as instruções na descrição do artefato)_
 
@@ -1245,10 +1239,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 #### 3.4.1.7. Circuito no Wokwi
 
-&nbsp;&nbsp;&nbsp;&nbsp;O circuito montado no simulador está apresentado na Figura 9. Os cinco botões (E01 a E05) ficam na parte de baixo da protoboard e os cinco LEDs (S01 a S04 e S06) na parte de cima, cada um com um resistor de 330 Ω. O potenciômetro de carga (E06) e o display LCD (S07) ficam ligados diretamente ao ESP32, e todos os componentes compartilham o mesmo terra (GND).
+&nbsp;&nbsp;&nbsp;&nbsp;O circuito montado no simulador está apresentado na Figura 8. Os cinco botões (E01 a E05) ficam na parte de baixo da protoboard e os cinco LEDs (S01 a S04 e S06) na parte de cima, cada um com um resistor de 330 Ω. O potenciômetro de carga (E06) e o display LCD (S07) ficam ligados diretamente ao ESP32, e todos os componentes compartilham o mesmo terra (GND).
 
 <div align="center">
-<sub>Figura 9 – Circuito do protótipo HVAC-01 + AGUA-01 no Wokwi</sub><br>
+<sub>Figura 8 – Circuito do protótipo HVAC-01 + AGUA-01 no Wokwi</sub><br>
 <img src="../assets/computacao/prototipo-wokwi/circuito-wokwi-hvac01-agua01.png" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -1257,10 +1251,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 &nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa foi construída a estrutura base do código, que organiza as entradas e saídas do protótipo e serve de ponto de partida para as regras descritas na seção 3.4.1.5. O código já identifica cada botão pressionado e registra o evento no Serial Monitor, faz o autoteste dos LEDs ao ligar e mantém o LED azul piscando para indicar que o sistema está em funcionamento. A versão atual do código, que já inclui o comportamento funcional descrito na seção 3.4.1.9, está disponível em [src/firmware/prototipo-wokwi/sketch.ino](../src/firmware/prototipo-wokwi/sketch.ino), junto com o circuito (`diagram.json`) e a lista de bibliotecas (`libraries.txt`) exportados do Wokwi.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O código foi dividido em duas classes, `Botao` e `Led`, que representam os componentes físicos do protótipo e são usadas em `setup()` e `loop()`, e em quatro funções auxiliares, cada uma com uma responsabilidade específica: `registrar()` escreve as mensagens no Serial Monitor, `autoteste()` acende todos os LEDs por 1 segundo ao ligar, `lerEntradas()` verifica quais botões foram pressionados e `indicarFuncionamento()` faz o LED azul piscar sem travar a leitura dos botões. Os nomes seguem os mesmos identificadores usados nesta seção, como `PINO_E01_VIBRACAO` e `PINO_S04_AZUL`, e estão em português, como no restante do projeto. O resultado da execução no simulador está apresentado na Figura 10.
+&nbsp;&nbsp;&nbsp;&nbsp;O código foi dividido em duas classes, `Botao` e `Led`, que representam os componentes físicos do protótipo e são usadas em `setup()` e `loop()`, e em quatro funções auxiliares, cada uma com uma responsabilidade específica: `registrar()` escreve as mensagens no Serial Monitor, `autoteste()` acende todos os LEDs por 1 segundo ao ligar, `lerEntradas()` verifica quais botões foram pressionados e `indicarFuncionamento()` faz o LED azul piscar sem travar a leitura dos botões. Os nomes seguem os mesmos identificadores usados nesta seção, como `PINO_E01_VIBRACAO` e `PINO_S04_AZUL`, e estão em português, como no restante do projeto. O resultado da execução no simulador está apresentado na Figura 9.
 
 <div align="center">
-<sub>Figura 10 – Execução da arquitetura inicial do código no Wokwi</sub><br>
+<sub>Figura 9 – Execução da arquitetura inicial do código no Wokwi</sub><br>
 <img src="../assets/computacao/prototipo-wokwi/arquitetura-inicial.png" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -1269,10 +1263,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 &nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, o código passou a aplicar as situações e regras definidas nas seções 3.4.1.4 e 3.4.1.5. Para isso, foram criadas duas novas classes, uma para cada equipamento monitorado: `MonitorHVAC`, que decide a situação do HVAC-01, controla o prazo de 15 segundos para o técnico confirmar e calcula o tempo médio de reparo, e `MedidorAgua`, que soma os pulsos, fecha um período a cada 10 segundos, identifica consumo alto e suspeita de vazamento e calcula o WUI. A classe `Botao` passou a ignorar toques instáveis ou com menos de 30 milissegundos, a classe `Led` passou a funcionar por modos (apagado, aceso, piscando devagar e piscando rápido), e novas funções passaram a ler a carga do potenciômetro, atualizar os LEDs e atualizar o display. A cada repetição do `loop()`, o sistema lê os botões, verifica os prazos, atualiza os LEDs e o display e registra no Serial Monitor cada mudança de situação, indicando quem deve ser avisado e a situação atual dos dois equipamentos.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A Figura 11 mostra o sistema durante uma falha de sensor, com o display indicando "SEM LEITURA" e o pulso de água sendo descartado.
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 10 mostra o sistema durante uma falha de sensor, com o display indicando "SEM LEITURA" e o pulso de água sendo descartado.
 
 <div align="center">
-<sub>Figura 11 – Comportamento do protótipo durante uma falha de sensor no Wokwi</sub><br>
+<sub>Figura 10 – Comportamento do protótipo durante uma falha de sensor no Wokwi</sub><br>
 <img src="../assets/computacao/prototipo-wokwi/comportamento-funcional.png" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
