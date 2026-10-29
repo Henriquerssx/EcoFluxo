@@ -2,12 +2,7 @@
 
 Firmware do protótipo de bancada (ESP32 com os sensores reais listados no BOM, seção 3.1.7 da [documentação](../../../document/documentacao.md)).
 
-A pasta será preenchida a partir da sprint 2, acompanhando as seções 3.4.2 (protótipo físico offline), 3.4.3 (MQTT e I2C), 3.4.4 (protótipo físico online) e 3.4.5 (protótipo final).
-
-
-
-
-&ensp;Este documento descreve o protótipo físico de medição de consumo de água do projeto. O protótipo mede o volume de água que passa por um sensor de fluxo e acende um LED vermelho quando o volume acumulado ultrapassa um limite pré-definido (X litros). O microcontrolador utilizado é o ESP32.
+&ensp;Este documento descreve o protótipo físico de medição de consumo de água do projeto. O protótipo mede o volume de água que passa por um sensor de fluxo, mostra a leitura em um display LCD e acende um LED vermelho quando o volume acumulado ultrapassa um limite pré-definido (X litros). O microcontrolador utilizado é o ESP32.
 
 ## 1. Materiais
 
@@ -18,6 +13,7 @@ A pasta será preenchida a partir da sprint 2, acompanhando as seções 3.4.2 (p
 | Resistor de 10 kΩ (dois, ligados em série, formam o R2 de 20 kΩ) | 2 |
 | Resistor de 220 Ω (R3, associado ao LED) | 1 |
 | LED vermelho | 1 |
+| Display LCD 16x2 com módulo I2C (PCF8574) | 1 |
 | Protoboard e fios | 1 conjunto |
 
 ## 2. Esquema de ligação
@@ -119,6 +115,26 @@ volume (L) = pulsos ÷ 450
 
 - LED: o GPIO 26 liga o LED vermelho quando o volume acumulado atinge o limite e o mantém apagado antes disso.
 - Monitor Serial (115200 baud): exibe os pulsos contados, os litros acumulados e a indicação de que o limite foi ou não ultrapassado.
+- Display LCD 16x2 I2C: mostra o volume medido e se o consumo está dentro do limite.
+
+### 4.5 Display LCD 16x2 I2C
+
+Instale pela Arduino IDE a biblioteca **LiquidCrystal I2C**, de Frank de Brabander.
+
+O módulo I2C do display é ligado ao ESP32 com quatro fios:
+
+| Pino do display | ESP32 |
+|---|---|
+| SCL | GPIO 22 |
+| SDA | GPIO 21 |
+| VCC | VIN / 5 V |
+| GND | GND |
+
+Na primeira linha, o LCD mostra o volume em litros; na segunda, “Dentro do limite” ou “LIMITE ATINGIDO”. O limite pode ser ajustado no código. O módulo geralmente usa o endereço I2C `0x27`; confirme-o com um scanner I2C se o display não for encontrado.
+
+O sensor YF-S201 fornece aproximadamente 450 pulsos por litro. O código filtra pulsos muito baixos e reinicia a contagem após cerca de cinco segundos sem fluxo. Esses valores são aproximados e podem exigir calibração. Antes de ligar, confirme que os sinais I2C não ultrapassam o nível de tensão permitido pelo ESP32; use conversor de nível lógico se necessário.
+
+Se o display não mostrar texto, confira SDA (GPIO 21), SCL (GPIO 22), alimentação, endereço I2C e jumper do backlight; ajuste o contraste pelo potenciômetro azul e reinicie o ESP32 pelo botão EN.
 
 ## 5. Tensões esperadas
 
@@ -138,8 +154,8 @@ volume (L) = pulsos ÷ 450
 
 ## 6. Limitações
 
-- O sistema mede o volume acumulado desde que a placa foi ligada. Após o limite ser ultrapassado, o LED permanece aceso até o botão EN (reset) da placa ser pressionado.
+- O volume e o alerta são reiniciados após cerca de cinco segundos sem fluxo detectado.
 - O valor de 450 pulsos por litro é aproximado. Para calibrar, deve-se passar exatamente 1 litro pelo sensor e anotar a quantidade de pulsos contados.
 - A faixa de vazão do sensor é de cerca de 1 a 30 L/min.
-- Não há filtro de ruído no protótipo.
+- Pulsos abaixo do filtro configurado podem ser ignorados, especialmente em vazões muito baixas.
 - Uma lâmpada de tomada (110/220 V) não pode ser ligada diretamente ao ESP32 e exigiria um módulo relé, com os cuidados de segurança inerentes à rede elétrica.
