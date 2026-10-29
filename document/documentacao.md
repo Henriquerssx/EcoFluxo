@@ -923,12 +923,33 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 ### 3.2.2. Jornada do Usuário e Storyboard (sprint 2)	
 
+#### Metodologia e Processo de Construção dos Artefatos de UX
+
+&nbsp;&nbsp;&nbsp;&nbsp;O mapeamento da experiência do usuário no projeto EcoFluxo foi concebido com base nos preceitos do *Design Thinking* e do design centrado no usuário (*User-Centered Design*, UCD) [<sup>16, 27</sup>](#r16), com foco exclusivo nas demandas operacionais da persona principal, **Marcos Oliveira** (Técnico de Manutenção Predial), e suas interações com as personas secundárias **Juliana Ribeiro** (Coordenadora de *Facilities*) e **Pedro Vaz** (Consultor de Sustentabilidade).
+
+&nbsp;&nbsp;&nbsp;&nbsp;Para assegurar profundidade analítica, rastreabilidade técnica e coerência narrativa, o processo de construção dos artefatos seguiu quatro etapas estruturadas:
+
+1. **Definição de escopo e recorte operacional:** A equipe delimitou o início da jornada no momento da abertura do turno técnico matutino (inspeção e leitura de utilidades) e o término no fechamento do chamado técnico (registro formal da ocorrência). Esse recorte permitiu capturar o ciclo completo de um dia de trabalho real, desde a rotina preventiva até o tratamento de anomalias críticas em campo;
+2. **Construção e customização dos templates de jornada:** Em vez de utilizar modelos genéricos de mercado, a equipe elaborou um template específico para o contexto predial e IoT industrial, estruturado em cinco fases cronológicas e avaliado em nove dimensões sistemáticas: o que muda entre os cenários, ações executadas, interferência de outros atores, pensamento verbalizado, sentimento na escala de Likert de -2 (vale de frustração) a +2 (pico de satisfação), *touchpoints* tecnológicos, resposta esperada da plataforma, pontos de atenção para testes de campo e melhorias ancoradas diretamente nos Requisitos Funcionais ([RF01] a [RF13]);
+3. **Desenvolvimento do roteiro textual do storyboard:** Com base no mapa da jornada futura, foi elaborado um roteiro sequencial em seis cenas cronológicas (seguindo as diretrizes metodológicas do Nielsen Norman Group e de Buxton [<sup>27, 28</sup>](#r27)), detalhando o ambiente físico (iluminação, ruído, sinal Wi-Fi), as circunstâncias de uso com EPIs em campo, as decisões técnicas da persona, o comportamento reativo da aplicação móvel/IoT e as diretrizes estéticas e de enquadramento para a posterior ilustração gráfica dos quadros;
+4. **Validação cruzada e matriz de transformação (De ➔ Para):** Os artefatos foram confrontados em uma matriz comparativa de transformação operacional (Quadro 1), assegurando que cada dor diagnosticada na jornada atual possua uma resposta funcional explícita na jornada futura e no storyboard.
+
+##### Declaração sobre o Uso de Inteligência Artificial
+
+&nbsp;&nbsp;&nbsp;&nbsp;Em conformidade com as diretrizes acadêmicas de integridade e transparência do Inteli, registra-se que ferramentas de Inteligência Artificial Generativa baseadas em Modelos de Linguagem de Larga Escala (LLMs) foram utilizadas pelo grupo exclusivamente como instrumento de apoio metodológico e técnico durante a Sprint 2. A atuação da ferramenta concentrou-se em:
+
+- **Simulação e refinamento de cenários operacionais:** Apoio na ideação e validação lógica de parâmetros industriais típicos da rotina de HVAC e hidrômetros corporativos (como ordens de grandeza de corrente elétrica RMS, faixas de vibração mecânica e tolerâncias de SLA operacional);
+- **Aprimoramento estilístico e coesão textual:** Revisão de fluidez, paralelismo gramatical e padronização da linguagem acadêmica formal nos detalhamentos textuais das cenas do storyboard e das fases da jornada;
+- **Verificação de cobertura e rastreabilidade funcional:** Cruzamento analítico entre as dores identificadas na jornada do usuário e os requisitos funcionais já especificados na arquitetura técnica do projeto.
+
+&nbsp;&nbsp;&nbsp;&nbsp;A definição do problema de negócio, a caracterização da persona Marcos Oliveira, a estruturação das cinco fases das jornadas, a tomada de decisão sobre os fluxos operacionais e a validação crítica final de todo o material foram realizadas integralmente pelos integrantes da equipe.
+
 #### Jornada Atual do Usuário: Marcos Oliveira (Técnico de Manutenção Predial)
 
 &nbsp;&nbsp;&nbsp;&nbsp;O mapeamento da jornada atual retrata a rotina operacional de **Marcos Oliveira** (34 anos, Técnico de Manutenção Predial residente em um edifício corporativo atendido pela JLL em São Paulo) **antes da implementação da plataforma EcoFluxo**. A análise evidencia como a ausência de monitoramento contínuo e a dependência de controles manuais impactam sua tomada de decisão em campo e se conectam às demais personas da operação: **Juliana Ribeiro** (Coordenadora de *Facilities*) e **Pedro Vaz** (Consultor de Sustentabilidade). A Figura 8 apresenta o mapa visual consolidado dessa experiência.
 
 <div align="center">
-<sub>Figura 8 – Mapa visual da jornada atual: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
+<sub>Figura 8: Mapa visual da jornada atual: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
 <img src="../assets/ux/mapa-jornada-atual-marcos.png" alt="Mapa visual da jornada atual de Marcos Oliveira, Técnico de Manutenção Predial" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -1003,7 +1024,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 &nbsp;&nbsp;&nbsp;&nbsp;O mapeamento da jornada futura retrata a rotina operacional de **Marcos Oliveira** (34 anos, Técnico de Manutenção Predial) **após a implementação da plataforma EcoFluxo**. A análise demonstra a transformação do seu trabalho diário: a rotina física e os procedimentos técnicos essenciais são preservados, mas a atuação reativa dá lugar à previsibilidade e à priorização orientada a dados em tempo real. Os dados de consumo e integridade dos ativos críticos fluem diretamente para o celular do técnico e para o painel de **Juliana Ribeiro** (Coordenadora de *Facilities*), alimentando simultaneamente a base estratégica de sustentabilidade acompanhada por **Pedro Vaz** (Consultor de Sustentabilidade). A Figura 9 apresenta o mapa visual consolidado dessa experiência futura.
 
 <div align="center">
-<sub>Figura 9 – Mapa visual da jornada futura: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
+<sub>Figura 9: Mapa visual da jornada futura: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
 <img src="../assets/ux/jornada-futura-tecnico.png" alt="Mapa visual da jornada futura de Marcos Oliveira, Técnico de Manutenção Predial" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -1088,7 +1109,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 &nbsp;&nbsp;&nbsp;&nbsp;A matriz a seguir consolida a comparação direta entre a rotina operacional atual e a experiência proporcionada pela plataforma EcoFluxo, evidenciando as métricas de impacto, a redução de fricção e a rastreabilidade direta com os requisitos funcionais do projeto (seção 3.3.1).
 
 <div align="center">
-<sub>Quadro 1 – Matriz comparativa de transformação operacional: Jornada Atual vs. Jornada Futura</sub>
+<sub>Quadro 1: Matriz comparativa de transformação operacional: Jornada Atual vs. Jornada Futura</sub>
 </div>
 
 | Etapa da jornada | Como opera hoje (Jornada Atual) | Como opera com o EcoFluxo (Jornada Futura) | Impacto operacional e rastreabilidade funcional |
@@ -1105,7 +1126,97 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 &nbsp;&nbsp;&nbsp;&nbsp;A evolução mapeada entre a jornada atual e a futura fundamenta diretamente a arquitetura de requisitos da solução: a eliminação da coleta manual ancora os requisitos de telemetria e cadastro de dispositivos ([**RF02**](#rf02), [**RF03**](#rf03), [**RF04**](#rf04)); a detecção antecipada sustenta as regras de alarme, a fila operacional e o escalonamento ([**RF07**](#rf07), [**RF08**](#rf08)); e a unificação do registro subsidia a centralização de indicadores de consumo, a emissão de fichas técnicas padronizadas e os relatórios corporativos ([**RF06**](#rf06), [**RF09**](#rf09), [**RF10**](#rf10), [**RF13**](#rf13)).
 
-_Coloque aqui seu Storyboard (seguindo as instruções na descrição do artefato)_
+#### Storyboard da Experiência do Usuário: Marcos Oliveira (Técnico de Manutenção Predial)
+
+&nbsp;&nbsp;&nbsp;&nbsp;O storyboard traduz em sequência cronológica a experiência de **Marcos Oliveira** (Técnico de Manutenção Predial) interagindo com a plataforma **EcoFluxo** na rotina operacional de um edifício corporativo da JLL [<sup>27, 28</sup>](#r27). O roteiro a seguir sintetiza em seis cenas objetivas a transição da manutenção reativa para a preditiva, orientando a posterior representação visual do artefato.
+
+##### Contexto Geral e Ambientação
+
+- **Ambiente:** Edifício corporativo em São Paulo (SP), incluindo subsolo técnico, casa de máquinas no 12º pavimento e oficina operacional;
+- **Circunstâncias:** Ruído de maquinário, oscilação de conectividade em áreas subterrâneas e uso obrigatório de EPIs (como luvas de proteção);
+- **Gatilho inicial:** Início do turno matutino (07h45), momento em que antes era realizada a anotação manual de medidores em papel;
+- **Personagens:** Marcos Oliveira (técnico de manutenção, protagonista), em alinhamento operacional com Juliana Ribeiro (coordenadora de *facilities*) e Pedro Vaz (consultor de sustentabilidade).
+
+---
+
+##### Roteiro Sequencial das Cenas
+
+###### Cena 1: Início de Turno e Ronda sem Prancheta
+- **Ambiente:** Corredor técnico e sala de barramentos no subsolo.
+- **Ação da persona:** No início do turno, Marcos calça as luvas de proteção e consulta o smartphone corporativo antes de iniciar a ronda de inspeção.
+- **Interação e resposta da plataforma:** No aplicativo EcoFluxo, visualiza que a telemetria não invasiva já consolidou automaticamente as leituras noturnas ([RF03](#rf03), [RF04](#rf04)), indicando 95% dos pontos medidos sem desvios.
+- **Sentimento e pensamento:** Confiante (+1). *"Ronda liberada e sem papelada. Posso focar direto na checagem visual dos equipamentos."*
+- **Orientação visual:** Plano médio de Marcos sorrindo ao olhar o smartphone no subsolo. Ao fundo, medidores com o gancho de prancheta vazio. Tela do celular em close-up com gráficos verdes estáveis e carimbo de conferência.
+- *Legenda:* Quadro 1: Ronda sem prancheta. A telemetria automática consolida água e energia, liberando Marcos de anotações manuais.
+
+###### Cena 2: Notificação Preditiva em Tempo Real
+- **Ambiente:** Circulação do 8º pavimento, durante inspeção de rotina.
+- **Ação da persona:** O smartphone vibra com sinal sonoro prioritário. Marcos interrompe a caminhada e acessa o alerta na tela de bloqueio.
+- **Interação e resposta da plataforma:** O EcoFluxo exibe notificação crítica para o equipamento `HVAC-01` (12º andar), com corrente de 28,4 A (nominal: 18,0 A) e vibração mecânica excessiva ([RF07](#rf07), [RF08](#rf08)). O sistema descarta falha de sensor (`STATUS_SENSOR_FAULT` falso, [RF06](#rf06)) e abre janela de 30 minutos para aceite antes de escalar à coordenação.
+- **Sentimento e pensamento:** Atento e proativo (+1). *"O ar-condicionado do 12º andar está sobrecarregando. Vou intervir antes que pare e os escritórios esquentem."*
+- **Orientação visual:** Primeiro plano do smartphone vibrando na mão de Marcos, com escritórios ao fundo funcionando normalmente. Tela exibindo alerta vermelho, dados anômalos e identificador do ativo.
+- *Legenda:* Quadro 2: Detecção antecipada. O EcoFluxo alerta Marcos sobre a anomalia no HVAC-01 antes que a falha afete os ocupantes.
+
+###### Cena 3: Aceite Ágil e Alinhamento com a Coordenação
+- **Ambiente:** Hall da escadaria técnica em direção ao 12º andar.
+- **Ação da persona:** Usando luvas de proteção em deslocamento rápido, Marcos assume a ocorrência com um único toque.
+- **Interação e resposta da plataforma:** Marcos clica no botão amplo *"Confirmar Atendimento"*. O status muda para *"Em atendimento"*, o temporizador de SLA é interrompido e o painel de Juliana Ribeiro é atualizado em tempo real ([RF01](#rf01), [RF08](#rf08)), dispensando telefonemas ou mensagens paralelas.
+- **Sentimento e pensamento:** No controle (+2). *"Assumi com um toque. A coordenação já está alinhada e sei exatamente o que está acontecendo."*
+- **Orientação visual:** Divisão de tela (*split-screen*): à esquerda, Marcos de luvas clica no botão verde no celular; à direita, Juliana em sua mesa visualiza o chamado assumido no monitor.
+- *Legenda:* Quadro 3: Triagem instantânea. Com um toque, Marcos assume o atendimento no celular, sincronizando o status com a coordenação sem mensagens paralelas.
+
+###### Cena 4: Diagnóstico em Campo e Operação Offline
+- **Ambiente:** Casa de máquinas do 12º andar, ruidosa e com sinal Wi-Fi oscilante.
+- **Ação da persona:** Marcos abre o painel do HVAC-01 e inspeciona direto o conjunto motor-correia, sabendo previamente que os sensores operam normalmente.
+- **Interação e resposta da plataforma:** Com a oscilação de rede, o aplicativo ativa o modo contingencial com dados em cache local (*buffer offline*, [RF03](#rf03)). Marcos constata folga na correia de transmissão e executa o alinhamento e retensionamento mecânico.
+- **Sentimento e pensamento:** Seguro e focado (+1). *"Diagnóstico certeiro. O defeito era na correia e corrigi a tempo, antes de danificar o motor."*
+- **Orientação visual:** Plano médio de Marcos ajustando a correia mecânica com ferramentas. Celular posicionado em suporte magnético indicando modo offline ativo com histórico estável.
+- *Legenda:* Quadro 4: Diagnóstico assertivo. Ciente de que os sensores estavam corretos, Marcos atua direto na correia mecânica, com o app acessível mesmo sem sinal de rede.
+
+###### Cena 5: Validação Imediata do Reparo
+- **Ambiente:** Painel de comando elétrico do HVAC-01 na casa de máquinas.
+- **Ação da persona:** Concluído o reparo, Marcos recoloca as proteções, religa o disjuntor e acompanha a resposta do ativo.
+- **Interação e resposta da plataforma:** Com a recuperação de rede, o dispositivo descarrega os registros acumulados em ordem cronológica ([RF03](#rf03)). O LED verde acende no protótipo e o app exibe corrente caindo para 17,6 A e vibração estável, alterando o status para *Normal* ([RF07](#rf07)).
+- **Sentimento e pensamento:** Satisfeito e validado (+2). *"Corrente normalizada em 17,6 A. O equipamento voltou ao padrão nominal e o reparo está comprovado na hora."*
+- **Orientação visual:** Primeiro plano de Marcos observando o painel iluminado com LEDs verdes e a curva de corrente no celular estabilizando na faixa verde.
+- *Legenda:* Quadro 5: Validação em tempo real. O EcoFluxo comprova o retorno aos parâmetros nominais antes de Marcos deixar a casa de máquinas.
+
+###### Cena 6: Encerramento com Registro Único
+- **Ambiente:** Posto técnico de manutenção, em bancada com computador corporativo.
+- **Ação da persona:** Marcos acessa a plataforma no computador para formalizar o apontamento na ordem de serviço (OS) corporativa da JLL.
+- **Interação e resposta da plataforma:** Marcos clica em *"Exportar Ficha Técnica"* no EcoFluxo e vincula o relatório padronizado à OS ([RF09](#rf09), [RF10](#rf10)). Juliana acompanha o fechamento no dashboard e Pedro recebe os dados auditáveis de sustentabilidade sem erro de digitação ([RF13](#rf13)).
+- **Sentimento e pensamento:** Aliviado e valorizado (+1). *"Tudo resolvido e registrado de primeira em um único lugar, sem relatórios em papel ou retrabalho."*
+- **Orientação visual:** Plano médio de Marcos à mesa de trabalho, visualizando a ficha técnica concluída no monitor com selo verde de fechamento e integração com a OS corporativa.
+- *Legenda:* Quadro 6: Registro único e integrado. A emissão da ficha técnica encerra o chamado em um clique, integrando coordenação e governança ESG sem retrabalho.
+
+---
+
+##### Matriz Sequencial do Storyboard
+
+<div align="center">
+<sub>Quadro 2: Matriz sequencial do storyboard: narrativa, interações e respostas do sistema</sub>
+</div>
+
+| Cena | Etapa da jornada | Ambiente | Estado emocional | Ação da persona (Marcos) | Resposta da plataforma EcoFluxo | Requisitos |
+| :---: | :--- | :--- | :---: | :--- | :--- | :---: |
+| **1** | Ronda sem prancheta | Subsolo técnico | Confiante (+1) | Confere fechamento matinal no smartphone e inicia inspeção visual sem prancheta. | Apresenta 95% do consumo consolidado automaticamente por telemetria não invasiva. | [**RF03**](#rf03), [**RF04**](#rf04) |
+| **2** | Alerta antes do desvio | Circulação (8º andar) | Atento (+1) | Interrompe o trajeto ao receber vibração e som prioritário no celular. | Emite alerta crítico com parâmetros anômalos no HVAC-01 antes de parada física ou queixas. | [**RF06**](#rf06), [**RF07**](#rf07), [**RF08**](#rf08) |
+| **3** | Alerta antes do desvio | Escadaria de serviço | No controle (+2) | Pressiona botão amplo de aceite no celular mesmo calçando luvas de proteção. | Trava contador de SLA, assume ocorrência e sincroniza em tempo real com Juliana. | [**RF01**](#rf01), [**RF08**](#rf08) |
+| **4** | Diagnóstico direcionado | Casa de Máquinas (12º andar) | Seguro (+1) | Acessa dados em cache offline, checa integridade de sensores e ajusta correia mecânica. | Mantém dados acessíveis via buffer offline e descarta falha instrumental de sensor. | [**RF03**](#rf03), [**RF06**](#rf06) |
+| **5** | Diagnóstico direcionado | Casa de Máquinas (painel) | Satisfeito (+2) | Religa equipamento e acompanha estabilização de grandezas no app e display. | Faz flush do buffer após reconexão, acende LED verde e altera status para Normal. | [**RF03**](#rf03), [**RF04**](#rf04), [**RF07**](#rf07) |
+| **6** | Registro único | Posto de manutenção | Aliviado (+1) | Emite Ficha Técnica padronizada em um clique e conclui OS corporativa. | Gera evidência técnica consolidada com telemetria, atualizando coordenação e dados ESG. | [**RF09**](#rf09), [**RF10**](#rf10), [**RF13**](#rf13) |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+##### Benefícios Operacionais Evidenciados
+
+1. **Atuação preventiva:** Alerta antecipado no celular antes do desvio térmico nos escritórios, evitando chamados de emergência sob pressão;
+2. **Diagnóstico rápido:** Distinção entre falhas de leitura e anomalias físicas ([RF06](#rf06)), reduzindo o tempo médio de reparo (MTTR);
+3. **Resiliência em campo:** Operação estável mesmo com oscilação de sinal via buffer offline ([RF03](#rf03));
+4. **Comunicação unificada:** Eliminação de ligações e mensagens paralelas via sincronização direta com o painel de coordenação;
+5. **Registro sem retrabalho:** Substituição de apontamentos triplos por ficha técnica única padronizada ([RF09](#rf09)), municiando os indicadores corporativos ([RF10](#rf10), [RF13](#rf13)).
 
 ## 3.3. Solução Técnica	
 
@@ -1576,3 +1687,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 <a id="r25"></a>[25] EUROPEAN COMMISSION. Joint Research Centre. **DigComp 3.0**. Brussels: European Commission, [2025]. Disponível em: https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en. Acesso em: 20 out. 2026.
 
 <a id="r26"></a>[26] BROWN, Maddie. **Personas are living documents**: design them to evolve. Fremont: Nielsen Norman Group, 7 ago. 2024. 1 vídeo (3 min). Disponível em: https://www.nngroup.com/videos/personas-are-living-documents/. Acesso em: 19 out. 2026.
+
+<a id="r27"></a>[27] HARLEY, Aurora. **Storyboards to help visualize UX in 7 steps**. Fremont: Nielsen Norman Group, 16 fev. 2014. Disponível em: https://www.nngroup.com/articles/storyboards-visualize-ideas/. Acesso em: 29 out. 2026.
+
+<a id="r28"></a>[28] BUXTON, Bill. **Sketching User Experiences**: getting the design right and the right design. San Francisco: Morgan Kaufmann, 2007.
