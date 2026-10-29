@@ -1,0 +1,119 @@
+# Pendências do protótipo físico (sketch.ino x documentação)
+
+Registro das divergências entre `src/firmware/prototipo-fisico/sketch.ino` e `document/documentacao.md`, e do que ficou em aberto. Nada foi alterado na documentação. Ela será ajustada depois.
+
+## 1. Divergências a resolver na documentação
+
+### 1.1 Intervalo de amostragem
+- RF04 (seção 3.3.1) e RTM (3.3.4): ciclo nominal de **30 s**, parametrizável.
+- RF07 e RTM: Desconectado após **90 s / 3 ciclos** (coerente com 30 s).
+- RP10, RP13, Tabelas 10 e 12 e CT18 a CT21 (seção 3.4.1): períodos de **10 s**.
+- Decisão tomada no firmware: **10 s** (`INTERVALO_MS`), igual ao Wokwi. Com 10 s, 3 ciclos correspondem a 30 s, e não a 90 s.
+- A fazer: alinhar RF04, RF07 e RTM com os 10 s, ou justificar que o protótipo usa um valor reduzido, como já é feito no RP03 (15 s no lugar de 30 min).
+
+### 1.2 Armazenamento local
+- BOM (3.1.7, observações): buffer do RF03 "na memória flash do próprio ESP32, sem uso de cartão microSD".
+- RF03: "memória não volátil", até 1.000 amostras.
+- Decisão tomada: o protótipo usa o **microSD**. O módulo SD não está no BOM.
+- A fazer: incluir o módulo microSD e o cartão no BOM e ajustar o RF03 e as observações do BOM.
+
+### 1.3 Pulso x litros
+- RP10 e CT18 descrevem 1 pulso = 10 L (simulado).
+- O YF-S201 físico usa cerca de 450 pulsos/L (cerca de 2,2 mL por pulso).
+- A fazer: registrar a diferença na seção 3.4.2.
+
+### 1.4 Pinagem do protótipo físico x Wokwi
+- O SD usa GPIO 19 e 23, reservados no Wokwi ao LED de água (S06) e ao LED azul (S04).
+- O sensor (GPIO 27) e o LED vermelho (GPIO 26) coincidem com os botões E03 e E04 do Wokwi.
+- A fazer: documentar o mapa de pinos do protótipo físico.
+
+### 1.5 README do protótipo físico
+- `src/firmware/prototipo-fisico/README.md` ainda descreve o LED aceso por limite de litros e o contador sem reset. O firmware agora usa o LED para falha de sensor, e o limite é calculado na plataforma.
+
+### 1.6 Conectividade: o parceiro não quer Wi-Fi, quer chip SIM
+- Informação do parceiro: a conectividade do dispositivo deve ser por **chip SIM** (rede celular), e não por Wi-Fi.
+- A documentação ainda parte do Wi-Fi:
+  - RF03: "conexão sem fio com a rede Wi-Fi corporativa", credenciais SSID e senha como entrada, reconexão Wi-Fi e retransmissão após o restabelecimento do enlace;
+  - RTM (3.3.4), RF03: "perda de sinal Wi-Fi";
+  - seção "Evolução para instalação em campo" do BOM: lista "Wi-Fi, 4G ou LoRaWAN" como opções;
+  - seção 3.4.3 (protótipo com MQTT) e 3.4.4 (protótipo online): ainda sem texto definido sobre o meio de transmissão.
+- A fazer na documentação: reescrever RF03, a entrada do RF03 (no lugar de SSID e senha, os dados do chip SIM) e o texto da RTM, e registrar a decisão do parceiro com a fonte (reunião ou documento).
+- Impactos a decidir (nada disso foi deduzido nem implementado):
+  - Hardware: o BOM não tem módem celular nem chip SIM. Falta definir o módulo (modelo, tecnologia de rede, alimentação e pinos) e o plano de dados da operadora.
+  - Hora real: o plano de NTP via Wi-Fi do item 2.1 muda. Verificar se a hora virá da rede celular (por exemplo, pelo módem) ou de NTP sobre o enlace celular.
+  - Credenciais: SSID e senha deixam de existir, mas surgem o APN, usuário e senha da operadora e o PIN do chip. O risco de guardar segredos em texto aberto (CLAUDE.md) continua, e é preciso perguntar antes de decidir onde guardá-los.
+  - Memória e processamento do ESP32: a pilha do módem e a biblioteca de comunicação aumentam o uso de RAM e flash. Medir antes de adotar.
+  - Consumo de dados: o payload MQTT precisa ser enxuto e enviado em lote, para limitar o custo do plano (CLAUDE.md).
+  - Pinagem: o módulo celular usará uma UART e possivelmente outros pinos. Rever o conflito já registrado no item 1.4.
+  - Simulação: o Wokwi não simula o módulo celular. Definir como testar o enlace na sprint 3.
+  - Papel do SD: com a rede celular sujeita a falhas, o SD continua sendo o buffer offline do RF03 e do RN07.
+
+## 2. Pendências de implementação
+
+### 2.1 Hora real (somente estrutura implementada)
+- O firmware já grava `boot_id`, `uptime_s`, `timestamp_coleta` (vazio sem hora) e `hora_valida`.
+- Falta: sincronização da hora na sprint 3, junto com o MQTT. O plano original era NTP via Wi-Fi, mas o parceiro não quer Wi-Fi (item 1.6). A fonte da hora precisa ser redefinida para o enlace celular. O ESP32 perde a hora sem energia e sem rede, e a hora só volta com a rede ou um RTC externo (não previsto no BOM).
+- Credenciais: o risco de guardar segredos em texto aberto precisa ser decidido. Com chip SIM, são o APN, usuário, senha e PIN, e não mais SSID e senha. O `CLAUDE.md` exige perguntar antes.
+- O backend deve reconstruir a hora das linhas sem `hora_valida`, usando `boot_id` e `uptime_s`.
+
+### 2.2 Identificadores
+- `DEVICE_ID` e `SENSOR_ID` estão como `DEVICE_PENDENTE` e `SENSOR_PENDENTE`. Falta o esquema de nomes (RF02, RF05).
+
+### 2.3 Formato do CSV
+- Delimitador (vírgula) e formato "longo" (3 linhas por ciclo: vazão, volume do período, volume acumulado) adotados. O RF13 só diz "delimitador padronizado". Confirmar.
+- Colunas além do RF13: `amostra`, `boot_id`, `uptime_s`, `hora_valida` e `pulsos`. Confirmar.
+- Arquivo novo `/telemetria.csv`. O `/dados.csv` antigo (esquema diferente) não foi tocado.
+
+### 2.4 Falha de sensor (`STATUS_SENSOR_FAULT`)
+Critérios implementados:
+- vazão acima de 30 L/min (limite físico do sensor);
+- janela de medição maior que 15 s (loop atrasado ou amostra perdida).
+
+Provisórios, a confirmar:
+- tolerância da janela (15 s);
+- uso do teto nominal de 30 L/min sem margem, embora a precisão listada seja de ±10%.
+
+Falhas **não detectáveis só com pulsos** (zero pulsos é consumo normal, RP12):
+- sensor desconectado ou fio rompido;
+- hélice travada;
+- pino preso em nível fixo.
+
+Alternativa: cruzar com outro sinal, como a bomba ligada (K1 do BOM) sem pulsos. Decidir.
+
+Leitura com falha: gravada com a flag, fora do total acumulado, LED vermelho piscando e LCD com "SEM LEITURA".
+
+Sem filtro de ruído de hardware ou software na ISR. O ruído só é pego se ultrapassar o teto de vazão.
+
+### 2.5 Parâmetros provisórios definidos por mim
+Confirmar:
+- Watchdog de 20 s (`WDT_TIMEOUT_S`).
+- Piscar do LED a 200 ms (`LED_FALHA_MS`).
+- Hora mínima válida 1700000000 (`HORA_MINIMA_VALIDA`).
+- Offset fixo -03:00 no timestamp (BRT sem horário de verão).
+- LED vermelho como indicador de falha de sensor, conforme S03 (Tabela 8).
+
+### 2.6 Retenção de dados (RF03, RN07)
+- Com o SD ausente, as amostras do período não são retidas (não há buffer em RAM). O número da amostra continua subindo, então a lacuna fica visível na série.
+- Não implementados: conectividade (chip SIM, conforme o item 1.6), reconexão, JSON, MQTT QoS 1, buffer FIFO de 1.000 amostras e retransmissão cronológica (sprints 3 e 4).
+- O heartbeat para o estado Desconectado do RF07 depende do MQTT.
+
+### 2.7 Lógica movida para a plataforma
+- Limite de consumo, consumo alto (RP11), suspeita de vazamento (RP12) e WUI (RP13).
+- O LCD mostra período, total e status (NORMAL ou SEM LEITURA).
+
+## 3. Fontes dos limites do YF-S201
+A documentar nas referências (ABNT) quando a documentação for atualizada:
+- [Fondyes YF-S201 Datasheet V1.0](https://media.tindie.com/datasheets/43212/2026-07-23-13-37-35/Fondyes_YF-S201_Datasheet_V1.0.pdf)
+- [YF-S201 Datasheet (Phipps Electronics)](https://www.phippselectronics.com/wp-content/uploads/2024/04/YF-S201-Datasheet.pdf)
+- [YF-S201 Water Flow Measurement Sensor (Components101)](https://components101.com/sensors/yf-s201-water-flow-measurement-sensor)
+
+Valores usados:
+- faixa de 1 a 30 L/min;
+- F = 7,5 x Q (L/min);
+- cerca de 450 pulsos/L;
+- precisão de ±10%.
+
+Divergências entre as fontes (tensão de operação de 4,5 a 24 V ou 5 a 18 V, e pressão máxima de 1,75 ou 2,0 MPa) não afetam o firmware. Conferir no datasheet da unidade comprada.
+
+Os valores vêm do resumo de uma busca na web, não da leitura integral dos PDFs. Conferir nos documentos antes de citar.
+
