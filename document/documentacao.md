@@ -1128,91 +1128,105 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 #### Storyboard da Experiência com a Solução: Marcos Oliveira (Técnico de Manutenção Predial)
 
-&nbsp;&nbsp;&nbsp;&nbsp;A Figura 10 apresenta o storyboard visual da experiência futura de **Marcos Oliveira** ao longo de um turno de trabalho com a plataforma EcoFluxo, ilustrando em seis cenas sequenciais (*1. Contexto*, *2. Problema*, *3. Decisão de agir*, *4. Atendimento*, *5. Registro* e *6. Resultado*) o ambiente operacional, as interações do técnico com o sistema, a articulação com os demais atores (**Juliana Ribeiro**, **Pedro Vaz**, **fornecedor** e **ocupante**) e as respostas automatizadas da solução [<sup>27, 28</sup>](#r27).
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 10 apresenta o storyboard visual da experiência futura de **Marcos Oliveira** ao longo de um turno de trabalho com a plataforma EcoFluxo, ilustrando em seis cenas sequenciais (*1. Contexto*, *2. Problema*, *3. Decisão de agir*, *4. Atendimento*, *5. Registro* e *6. Resultado*) o ambiente operacional, as interações e decisões do técnico, a articulação com os demais atores (**Juliana Ribeiro**, **Pedro Vaz**, **fornecedor** e **ocupante**) e as respostas automatizadas da solução [<sup>27, 28</sup>](#r27).
 
 <div align="center">
-<sub>Figura 10: Storyboard da experiência com a plataforma EcoFluxo: um turno de Marcos Oliveira</sub><br>
+<sub>Figura 10 – Storyboard da experiência com a plataforma EcoFluxo: um turno de Marcos Oliveira</sub><br>
 <img src="../assets/ux/storyboard-solucao-marcos.png" alt="Storyboard de um turno de Marcos Oliveira utilizando a plataforma EcoFluxo em 6 cenas" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;O roteiro textual a seguir sintetiza de forma objetiva a transição da manutenção reativa para a preditiva ao longo das seis cenas ilustradas, detalhando as circunstâncias reais de uso, as decisões práticas do técnico e as respostas da plataforma.
+&nbsp;&nbsp;&nbsp;&nbsp;O roteiro textual a seguir sintetiza de forma objetiva a transição da manutenção reativa para a preditiva ao longo das seis cenas ilustradas, detalhando as circunstâncias reais de uso, as decisões práticas do técnico, as respostas da plataforma e a relação com os requisitos e testes do projeto.
 
 ##### Contexto Geral e Ambientação
 
 - **Ambiente:** Edifício corporativo em São Paulo (SP), incluindo subsolo técnico, casa de máquinas no 12º pavimento e oficina operacional;
 - **Circunstâncias:** Ruído de maquinário, oscilação de conectividade em áreas subterrâneas e uso obrigatório de EPIs (como luvas de proteção);
 - **Gatilho inicial:** Início do turno matutino (07h45), momento em que antes era realizada a anotação manual de medidores em papel;
-- **Personagens:** Marcos Oliveira (técnico de manutenção, protagonista), em alinhamento operacional com Juliana Ribeiro (coordenadora de *facilities*) e Pedro Vaz (consultor de sustentabilidade).
+- **Personagens:** Marcos Oliveira (técnico de manutenção, protagonista), em alinhamento operacional com Juliana Ribeiro (coordenadora de *facilities*), Pedro Vaz (consultor de sustentabilidade), fornecedor especializado e ocupantes do prédio.
 
 ---
 
 ##### Roteiro Sequencial das Cenas
 
 ###### Cena 1: Início de Turno e Ronda sem Prancheta
-- **Ambiente:** Corredor técnico e sala de barramentos no subsolo.
-- **Ação da persona:** No início do turno, Marcos calça as luvas de proteção e consulta o smartphone corporativo antes de iniciar a ronda de inspeção.
-- **Interação e resposta da plataforma:** No aplicativo EcoFluxo, visualiza que a telemetria não invasiva já consolidou automaticamente as leituras noturnas ([RF03](#rf03), [RF04](#rf04)), indicando 95% dos pontos medidos sem desvios.
-- **Sentimento e pensamento:** Confiante (+1). *"Ronda liberada e sem papelada. Posso focar direto na checagem visual dos equipamentos."*
-- **Orientação visual:** Plano médio de Marcos sorrindo ao olhar o smartphone no subsolo. Ao fundo, medidores com o gancho de prancheta vazio. Tela do celular em close-up com gráficos verdes estáveis e carimbo de conferência.
+- **Ambiente:** Corredor técnico e sala de barramentos no subsolo;
+- **Ação e decisão da persona:** No início do turno, Marcos calça as luvas de proteção e consulta o smartphone corporativo antes de iniciar a ronda de inspeção, decidindo começar a verificação pelo ativo sinalizado em *Atenção*;
+- **Quem interfere:** Juliana define e acompanha a prioridade do dia no painel consolidado, alinhando a fila de trabalho de Marcos antes que qualquer falha ocorra;
+- **Interação e resposta da plataforma:** No aplicativo EcoFluxo, visualiza que a telemetria não invasiva já consolidou automaticamente as leituras ([RF03](#rf03), [RF04](#rf04)), indicando 95% dos pontos medidos sem desvios e listando os ativos ordenados por criticidade ([RF07](#rf07));
+- **Relação com requisitos e testes:** Requisitos [**RF01**](#rf01), [**RF03**](#rf03), [**RF04**](#rf04) e [**RF07**](#rf07); Regras `RN01`, `RN03`, `RN07`, `RP01` e `RP10`; Casos de Teste **CT01** (autoteste e operação normal), **CT18** (coleta periódica de água) e **CT22** (leitura de carga operacional);
+- **Sentimento e pensamento:** Confiante (+1). *"Ronda liberada e sem papelada. Posso focar direto na checagem visual dos equipamentos."*;
+- **Orientação visual:** Plano médio de Marcos sorrindo ao olhar o smartphone no subsolo. Ao fundo, medidores com o gancho de prancheta vazio. Tela do celular em close-up com gráficos verdes estáveis e carimbo de conferência;
 - *Legenda:* Quadro 1: Ronda sem prancheta. A telemetria automática consolida água e energia, liberando Marcos de anotações manuais.
 
 ###### Cena 2: Notificação Preditiva em Tempo Real
-- **Ambiente:** Circulação do 8º pavimento, durante inspeção de rotina.
-- **Ação da persona:** O smartphone vibra com sinal sonoro prioritário. Marcos interrompe a caminhada e acessa o alerta na tela de bloqueio.
-- **Interação e resposta da plataforma:** O EcoFluxo exibe notificação crítica para o equipamento `HVAC-01` (12º andar), com corrente de 28,4 A (nominal: 18,0 A) e vibração mecânica excessiva ([RF07](#rf07), [RF08](#rf08)). O sistema descarta falha de sensor (`STATUS_SENSOR_FAULT` falso, [RF06](#rf06)) e abre janela de 30 minutos para aceite antes de escalar à coordenação.
-- **Sentimento e pensamento:** Atento e proativo (+1). *"O ar-condicionado do 12º andar está sobrecarregando. Vou intervir antes que pare e os escritórios esquentem."*
-- **Orientação visual:** Primeiro plano do smartphone vibrando na mão de Marcos, com escritórios ao fundo funcionando normalmente. Tela exibindo alerta vermelho, dados anômalos e identificador do ativo.
+- **Ambiente:** Circulação do 8º pavimento, durante inspeção de rotina;
+- **Ação e decisão da persona:** O smartphone vibra com sinal sonoro prioritário. Marcos interrompe a caminhada e acessa o alerta na tela de bloqueio, decidindo priorizar o atendimento imediato;
+- **Quem interfere:** Juliana está em visita a outro edifício corporativo, mas visualiza simultaneamente o mesmo alerta no painel gerencial, dando segurança a Marcos de que a coordenação já está ciente sem necessidade de telefonemas;
+- **Interação e resposta da plataforma:** O EcoFluxo exibe notificação crítica para o equipamento `HVAC-01` (12º andar), com corrente de 28,4 A (nominal: 18,0 A) e vibração mecânica excessiva ([RF07](#rf07), [RF08](#rf08)). O sistema descarta falha de sensor (`STATUS_SENSOR_FAULT` falso, [RF06](#rf06)) e abre janela de 30 minutos para aceite antes de escalar à coordenação;
+- **Relação com requisitos e testes:** Requisitos [**RF05**](#rf05), [**RF06**](#rf06), [**RF07**](#rf07) e [**RF08**](#rf08); Regras `RN01`, `RN03`, `RP01`, `RP02`, `RP11` e `RP12`; Casos de Teste **CT02** (detecção de anomalia com alerta ao técnico), **CT05** e **CT10** (múltiplos desvios gerando crítico), **CT13** (agravamento em atendimento), **CT19** (consumo alto) e **CT20** (suspeita de vazamento contínuo);
+- **Sentimento e pensamento:** Atento e proativo (+1). *"O ar-condicionado do 12º andar está sobrecarregando. Vou intervir antes que pare e os escritórios esquentem."*;
+- **Orientação visual:** Primeiro plano do smartphone vibrando na mão de Marcos, com escritórios ao fundo funcionando normalmente. Tela exibindo alerta vermelho, dados anômalos e identificador do ativo;
 - *Legenda:* Quadro 2: Detecção antecipada. O EcoFluxo alerta Marcos sobre a anomalia no HVAC-01 antes que a falha afete os ocupantes.
 
 ###### Cena 3: Aceite Ágil e Alinhamento com a Coordenação
-- **Ambiente:** Hall da escadaria técnica em direção ao 12º andar.
-- **Ação da persona:** Usando luvas de proteção em deslocamento rápido, Marcos assume a ocorrência com um único toque.
-- **Interação e resposta da plataforma:** Marcos clica no botão amplo *"Confirmar Atendimento"*. O status muda para *"Em atendimento"*, o temporizador de SLA é interrompido e o painel de Juliana Ribeiro é atualizado em tempo real ([RF01](#rf01), [RF08](#rf08)), dispensando telefonemas ou mensagens paralelas.
-- **Sentimento e pensamento:** No controle (+2). *"Assumi com um toque. A coordenação já está alinhada e sei exatamente o que está acontecendo."*
-- **Orientação visual:** Divisão de tela (*split-screen*): à esquerda, Marcos de luvas clica no botão verde no celular; à direita, Juliana em sua mesa visualiza o chamado assumido no monitor.
+- **Ambiente:** Hall da escadaria técnica em direção ao 12º andar;
+- **Ação e decisão da persona:** Usando luvas de proteção em deslocamento rápido, Marcos assume a ocorrência com um único toque antes do prazo limite de escalonamento;
+- **Quem interfere:** Juliana acompanha no painel que Marcos assumiu o chamado no prazo, cancelando o escalonamento automático sem necessidade de cobrança por telefone;
+- **Interação e resposta da plataforma:** Marcos clica no botão amplo *"Confirmar Atendimento"*. O status muda para *"Em atendimento"*, o temporizador de SLA é interrompido e o painel de Juliana Ribeiro é atualizado em tempo real ([RF01](#rf01), [RF08](#rf08)), dispensando mensagens paralelas;
+- **Relação com requisitos e testes:** Requisitos [**RF01**](#rf01) e [**RF08**](#rf08); Regras `RN01`, `RN02`, `RP03`, `RP04` e `RP08`; Casos de Teste **CT03** (confirmação no prazo cancelando aviso ao gestor), **CT06** (assunção de evento crítico), **CT07** (limite de 15 s com escalonamento), **CT08** (prevenção de repetição de alerta), **CT09** (confirmação dupla idempotente) e **CT12** (confirmação sem ocorrência);
+- **Sentimento e pensamento:** No controle (+2). *"Assumi com um toque. A coordenação já está alinhada e sei exatamente o que está acontecendo."*;
+- **Orientação visual:** Divisão de tela (*split-screen*): à esquerda, Marcos de luvas clica no botão verde no celular; à direita, Juliana em sua mesa visualiza o chamado assumido no monitor;
 - *Legenda:* Quadro 3: Triagem instantânea. Com um toque, Marcos assume o atendimento no celular, sincronizando o status com a coordenação sem mensagens paralelas.
 
 ###### Cena 4: Diagnóstico em Campo e Operação Offline
-- **Ambiente:** Casa de máquinas do 12º andar, ruidosa e com sinal Wi-Fi oscilante.
-- **Ação da persona:** Marcos abre o painel do HVAC-01 e inspeciona direto o conjunto motor-correia, sabendo previamente que os sensores operam normalmente.
-- **Interação e resposta da plataforma:** Com a oscilação de rede, o aplicativo ativa o modo contingencial com dados em cache local (*buffer offline*, [RF03](#rf03)). Marcos constata folga na correia de transmissão e executa o alinhamento e retensionamento mecânico.
-- **Sentimento e pensamento:** Seguro e focado (+1). *"Diagnóstico certeiro. O defeito era na correia e corrigi a tempo, antes de danificar o motor."*
-- **Orientação visual:** Plano médio de Marcos ajustando a correia mecânica com ferramentas. Celular posicionado em suporte magnético indicando modo offline ativo com histórico estável.
+- **Ambiente:** Casa de máquinas do 12º andar, ruidosa e com sinal Wi-Fi oscilante;
+- **Ação e decisão da persona:** Marcos inspeciona direto o conjunto motor-correia do HVAC-01, sabendo previamente que o status é anomalia física real do maquinário (*Crítico*) e não falha instrumental de sensor (*STATUS_SENSOR_FAULT*), decidindo consultar o fornecedor;
+- **Quem interfere:** O fornecedor especializado orienta de forma assertiva sobre a peça a partir dos dados precisos repassados por Marcos, permitindo o reparo imediato sem espera por visita presencial;
+- **Interação e resposta da plataforma:** Com a oscilação de rede, o aplicativo ativa o modo contingencial com dados em cache local (*buffer offline*, [RF03](#rf03)). Marcos constata folga na correia de transmissão e executa o retensionamento mecânico, com os dados protegidos de perda ([RF06](#rf06));
+- **Relação com requisitos e testes:** Requisitos [**RF03**](#rf03), [**RF06**](#rf06) e [**RF07**](#rf07); Regras `RN07`, `RN08`, `RP05`, `RP06`, `RP07`, `RP09` e `RP14`; Casos de Teste **CT04** (reparo, retorno ao normal e cálculo do MTTR), **CT11**, **CT14** e **CT15** (isolamento de leitura em falha de sensor), **CT16** e **CT17** (recuperação de comunicação) e **CT21** (normalização após intervenção);
+- **Sentimento e pensamento:** Seguro e focado (+1). *"Diagnóstico certeiro. O defeito era na correia e corrigi a tempo, antes de danificar o motor."*;
+- **Orientação visual:** Plano médio de Marcos ajustando a correia mecânica com ferramentas. Celular posicionado em suporte magnético indicando modo offline ativo com histórico estável;
 - *Legenda:* Quadro 4: Diagnóstico assertivo. Ciente de que os sensores estavam corretos, Marcos atua direto na correia mecânica, com o app acessível mesmo sem sinal de rede.
 
 ###### Cena 5: Validação Imediata do Reparo
-- **Ambiente:** Painel de comando elétrico do HVAC-01 na casa de máquinas.
-- **Ação da persona:** Concluído o reparo, Marcos recoloca as proteções, religa o disjuntor e acompanha a resposta do ativo.
-- **Interação e resposta da plataforma:** Com a recuperação de rede, o dispositivo descarrega os registros acumulados em ordem cronológica ([RF03](#rf03)). O LED verde acende no protótipo e o app exibe corrente caindo para 17,6 A e vibração estável, alterando o status para *Normal* ([RF07](#rf07)).
-- **Sentimento e pensamento:** Satisfeito e validado (+2). *"Corrente normalizada em 17,6 A. O equipamento voltou ao padrão nominal e o reparo está comprovado na hora."*
-- **Orientação visual:** Primeiro plano de Marcos observando o painel iluminado com LEDs verdes e a curva de corrente no celular estabilizando na faixa verde.
+- **Ambiente:** Painel de comando elétrico do HVAC-01 na casa de máquinas;
+- **Ação e decisão da persona:** Concluído o reparo físico, Marcos recoloca as proteções, religa o disjuntor e decide aguardar a confirmação de telemetria antes de deixar o local;
+- **Quem interfere:** O fornecedor valida remotamente os parâmetros elétricos reportados, dispensando abertura de chamado adicional;
+- **Interação e resposta da plataforma:** Com a recuperação de rede, o dispositivo descarrega os registros acumulados em ordem cronológica ([RF03](#rf03)). O LED verde acende no protótipo e o app exibe corrente caindo para 17,6 A e vibração estável, alterando o status para *Normal* ([RF07](#rf07));
+- **Relação com requisitos e testes:** Requisitos [**RF03**](#rf03), [**RF04**](#rf04) e [**RF07**](#rf07); Regras `RN03`, `RN07`, `RP05` e `RP07`; Casos de Teste **CT04** (retorno a normal com duração registrada), **CT16** (comunicação restabelecida) e **CT21** (estabilização do consumo);
+- **Sentimento e pensamento:** Satisfeito e validado (+2). *"Corrente normalizada em 17,6 A. O equipamento voltou ao padrão nominal e o reparo está comprovado na hora."*;
+- **Orientação visual:** Primeiro plano de Marcos observando o painel iluminado com LEDs verdes e a curva de corrente no celular estabilizando na faixa verde;
 - *Legenda:* Quadro 5: Validação em tempo real. O EcoFluxo comprova o retorno aos parâmetros nominais antes de Marcos deixar a casa de máquinas.
 
 ###### Cena 6: Encerramento com Registro Único
-- **Ambiente:** Posto técnico de manutenção, em bancada com computador corporativo.
-- **Ação da persona:** Marcos acessa a plataforma no computador para formalizar o apontamento na ordem de serviço (OS) corporativa da JLL.
-- **Interação e resposta da plataforma:** Marcos clica em *"Exportar Ficha Técnica"* no EcoFluxo e vincula o relatório padronizado à OS ([RF09](#rf09), [RF10](#rf10)). Juliana acompanha o fechamento no dashboard e Pedro recebe os dados auditáveis de sustentabilidade sem erro de digitação ([RF13](#rf13)).
-- **Sentimento e pensamento:** Aliviado e valorizado (+1). *"Tudo resolvido e registrado de primeira em um único lugar, sem relatórios em papel ou retrabalho."*
-- **Orientação visual:** Plano médio de Marcos à mesa de trabalho, visualizando a ficha técnica concluída no monitor com selo verde de fechamento e integração com a OS corporativa.
+- **Ambiente:** Posto técnico de manutenção, em bancada com computador corporativo;
+- **Ação e decisão da persona:** Marcos acessa a plataforma no computador para formalizar o encerramento do chamado na ordem de serviço (OS) corporativa da JLL de uma só vez;
+- **Quem interfere:** Juliana acompanha o fechamento em tempo real no dashboard gerencial e não solicita relatórios paralelos via WhatsApp; Pedro Vaz recebe os dados auditáveis de sustentabilidade sem erros de digitação ([RF13](#rf13)); os ocupantes seguem suas atividades sem perceber nenhuma interrupção;
+- **Interação e resposta da plataforma:** Marcos clica em *"Exportar Ficha Técnica"* no EcoFluxo e vincula o relatório padronizado à OS ([RF09](#rf09), [RF10](#rf10)). A plataforma mantém o histórico consolidado em D-1, calcula os indicadores WUI/EUI ([RF12](#rf12)) e exporta séries temporais completas ([RF13](#rf13));
+- **Relação com requisitos e testes:** Requisitos [**RF09**](#rf09), [**RF10**](#rf10), [**RF11**](#rf11), [**RF12**](#rf12) e [**RF13**](#rf13); Regras `RN01`, `RN02`, `RN05`, `RN06`, `RN08`, `RP05`, `RP10` e `RP13`; Casos de Teste **CT04** (registro formal do histórico), **CT18** (totalização e WUI no Serial) e **CT21** (consumo estabilizado);
+- **Sentimento e pensamento:** Aliviado e valorizado (+1). *"Tudo resolvido e registrado de primeira em um único lugar, sem relatórios em papel ou retrabalho."*;
+- **Orientação visual:** Plano médio de Marcos à mesa de trabalho, visualizando a ficha técnica concluída no monitor com selo verde de fechamento e integração com a OS corporativa;
 - *Legenda:* Quadro 6: Registro único e integrado. A emissão da ficha técnica encerra o chamado em um clique, integrando coordenação e governança ESG sem retrabalho.
 
 ---
 
-##### Matriz Sequencial do Storyboard
+##### Matriz Sequencial e Rastreabilidade do Storyboard
+
+&nbsp;&nbsp;&nbsp;&nbsp;O Quadro 2 consolida a matriz sequencial de rastreabilidade do *storyboard*, conectando cada cena visual às ações da persona, à resposta da plataforma EcoFluxo, aos Requisitos Funcionais (seção 3.3.1), às Regras de Negócio e do Protótipo (seções 3.3.2 e 3.4.1.5) e aos Casos de Teste validados (seção 3.4.1.10).
 
 <div align="center">
-<sub>Quadro 2: Matriz sequencial do storyboard: narrativa, interações e respostas do sistema</sub>
+<sub>Quadro 2: Matriz sequencial e rastreabilidade do storyboard: narrativa, interações, requisitos e testes</sub>
 </div>
 
-| Cena | Etapa da jornada | Ambiente | Estado emocional | Ação da persona (Marcos) | Resposta da plataforma EcoFluxo | Requisitos |
-| :---: | :--- | :--- | :---: | :--- | :--- | :---: |
-| **1** | Ronda sem prancheta | Subsolo técnico | Confiante (+1) | Confere fechamento matinal no smartphone e inicia inspeção visual sem prancheta. | Apresenta 95% do consumo consolidado automaticamente por telemetria não invasiva. | [**RF03**](#rf03), [**RF04**](#rf04) |
-| **2** | Alerta antes do desvio | Circulação (8º andar) | Atento (+1) | Interrompe o trajeto ao receber vibração e som prioritário no celular. | Emite alerta crítico com parâmetros anômalos no HVAC-01 antes de parada física ou queixas. | [**RF06**](#rf06), [**RF07**](#rf07), [**RF08**](#rf08) |
-| **3** | Alerta antes do desvio | Escadaria de serviço | No controle (+2) | Pressiona botão amplo de aceite no celular mesmo calçando luvas de proteção. | Trava contador de SLA, assume ocorrência e sincroniza em tempo real com Juliana. | [**RF01**](#rf01), [**RF08**](#rf08) |
-| **4** | Diagnóstico direcionado | Casa de Máquinas (12º andar) | Seguro (+1) | Acessa dados em cache offline, checa integridade de sensores e ajusta correia mecânica. | Mantém dados acessíveis via buffer offline e descarta falha instrumental de sensor. | [**RF03**](#rf03), [**RF06**](#rf06) |
-| **5** | Diagnóstico direcionado | Casa de Máquinas (painel) | Satisfeito (+2) | Religa equipamento e acompanha estabilização de grandezas no app e display. | Faz flush do buffer após reconexão, acende LED verde e altera status para Normal. | [**RF03**](#rf03), [**RF04**](#rf04), [**RF07**](#rf07) |
-| **6** | Registro único | Posto de manutenção | Aliviado (+1) | Emite Ficha Técnica padronizada em um clique e conclui OS corporativa. | Gera evidência técnica consolidada com telemetria, atualizando coordenação e dados ESG. | [**RF09**](#rf09), [**RF10**](#rf10), [**RF13**](#rf13) |
+| Cena | Etapa da jornada | Ambiente | Estado emocional | Ação da persona (Marcos) | Resposta da plataforma EcoFluxo | Requisitos e Regras (`RF` / `RN` / `RP`) | Casos de Teste relacionados (seção 3.4.1.10) |
+| :---: | :--- | :--- | :---: | :--- | :--- | :---: | :---: |
+| **1** | Ronda sem prancheta | Subsolo técnico | Confiante (+1) | Confere fechamento matinal no smartphone e inicia inspeção visual sem prancheta. | Apresenta consumo consolidado automaticamente por telemetria não invasiva e lista ativos por criticidade. | [**RF01**](#rf01), [**RF03**](#rf03), [**RF04**](#rf04), [**RF07**](#rf07)<br>`RN01`, `RN03`, `RN07`<br>`RP01`, `RP10` | **CT01**, **CT18**, **CT22** |
+| **2** | Alerta antes do desvio | Circulação (8º andar) | Atento (+1) | Interrompe o trajeto ao receber vibração e som prioritário no celular. | Emite alerta crítico com parâmetros anômalos no HVAC-01 antes de parada física ou queixas de ocupantes. | [**RF05**](#rf05), [**RF06**](#rf06), [**RF07**](#rf07), [**RF08**](#rf08)<br>`RN01`, `RN03`<br>`RP01`, `RP02`, `RP11`, `RP12` | **CT02**, **CT05**, **CT10**, **CT13**, **CT19**, **CT20** |
+| **3** | Decisão de agir | Escadaria de serviço | No controle (+2) | Pressiona botão amplo de aceite no celular mesmo calçando luvas de proteção. | Trava contador de SLA, assume ocorrência, cancela escalonamento e sincroniza em tempo real com Juliana. | [**RF01**](#rf01), [**RF08**](#rf08)<br>`RN01`, `RN02`<br>`RP03`, `RP04`, `RP08` | **CT03**, **CT06**, **CT07**, **CT08**, **CT09**, **CT12** |
+| **4** | Diagnóstico direcionado | Casa de Máquinas (12º andar) | Seguro (+1) | Acessa dados em cache offline, checa integridade de sensores e ajusta correia mecânica. | Mantém dados acessíveis via buffer offline, descarta falha instrumental e isola erro real do ativo. | [**RF03**](#rf03), [**RF06**](#rf06), [**RF07**](#rf07)<br>`RN07`, `RN08`<br>`RP05`, `RP06`, `RP07`, `RP09`, `RP14` | **CT04**, **CT11**, **CT14**, **CT15**, **CT16**, **CT17**, **CT21** |
+| **5** | Validação do reparo | Casa de Máquinas (painel) | Satisfeito (+2) | Religa equipamento e acompanha estabilização de grandezas no app e display. | Faz flush do buffer após reconexão, acende LED verde e altera status para Normal com duração registrada. | [**RF03**](#rf03), [**RF04**](#rf04), [**RF07**](#rf07)<br>`RN03`, `RN07`<br>`RP05`, `RP07` | **CT04**, **CT16**, **CT21** |
+| **6** | Registro único | Posto de manutenção | Aliviado (+1) | Emite Ficha Técnica padronizada em um clique e conclui OS corporativa. | Gera evidência técnica consolidada com telemetria, atualizando coordenação e dados ESG sem retrabalho. | [**RF09**](#rf09), [**RF10**](#rf10), [**RF11**](#rf11), [**RF12**](#rf12), [**RF13**](#rf13)<br>`RN01`, `RN02`, `RN05`, `RN06`, `RN08`<br>`RP05`, `RP10`, `RP13` | **CT04**, **CT18**, **CT21** |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -1225,6 +1239,15 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 3. **Resiliência em campo:** Operação estável mesmo com oscilação de sinal via buffer offline ([RF03](#rf03));
 4. **Comunicação unificada:** Eliminação de ligações e mensagens paralelas via sincronização direta com o painel de coordenação;
 5. **Registro sem retrabalho:** Substituição de apontamentos triplos por ficha técnica única padronizada ([RF09](#rf09)), municiando os indicadores corporativos ([RF10](#rf10), [RF13](#rf13)).
+
+#### Documentação do Uso de Inteligência Artificial (Jornadas e Storyboard)
+
+&nbsp;&nbsp;&nbsp;&nbsp;Em conformidade com as diretrizes de transparência acadêmica do projeto, a equipe documenta que utilizou ferramentas de **Inteligência Artificial generativa** como recurso de apoio na construção dos artefatos da seção 3.2.2, distribuindo seu uso em duas frentes controladas:
+
+1. **Geração das ilustrações visuais do Storyboard (Figura 10):** os quadros ilustrados das seis cenas foram gerados por síntese de imagem assistida por IA a partir de *prompts* descritivos elaborados pela equipe, que especificaram o personagem principal (Marcos Oliveira), o uniforme técnico, o ambiente de casa de máquinas e escritório predial, os elementos de interface (alertas no celular, semáforo de status no equipamento e ficha técnica no computador) e a progressão narrativa. As imagens geradas passaram por curadoria e composição gráfica pela equipe para assegurar consistência visual e fidelidade ao contexto real das operações da JLL;
+2. **Revisão textual e estruturação da síntese comparativa:** modelos de linguagem de grande porte (LLMs) foram empregados como apoio para revisão gramatical, padronização terminológica e organização tabular da rastreabilidade entre etapas da jornada, cenas do *storyboard*, requisitos funcionais (`RF01` a `RF13`), regras (`RN01` a `RN08` e `RP01` a `RP14`) e casos de teste (`CT01` a `CT22`).
+
+&nbsp;&nbsp;&nbsp;&nbsp;Todo o conteúdo analítico — incluindo o recorte das fases da jornada atual e futura, a escala emocional de `-2` a `+2`, a identificação de picos de satisfação e vales de frustração, os pontos de interferência entre as personas (Marcos Oliveira, Juliana Ribeiro e Pedro Vaz), o roteiro das seis cenas do *storyboard* e o vínculo com os requisitos e testes do protótipo — foi concebido, verificado e validado integralmente pelos integrantes do grupo a partir do TAPI [<sup>1</sup>](#r1) e dos alinhamentos com a JLL.
 
 ## 3.3. Solução Técnica	
 
