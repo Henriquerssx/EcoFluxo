@@ -78,7 +78,9 @@ Falhas **não detectáveis só com pulsos** (zero pulsos é consumo normal, RP12
 - hélice travada;
 - pino preso em nível fixo.
 
-Alternativa: cruzar com outro sinal, como a bomba ligada (K1 do BOM) sem pulsos. Decidir.
+Alternativa: cruzar com outro sinal, como a bomba ligada (K1 do BOM) sem pulsos. Decidir. Não implementado.
+
+Casos de teste CT23 a CT37 escritos no README da pasta, ainda sem resultado obtido. Passar para a seção 3.4.2 da documentação depois de executados.
 
 Leitura com falha: gravada com a flag, fora do total acumulado, LED vermelho piscando e LCD com "SEM LEITURA".
 
@@ -91,11 +93,24 @@ Confirmar:
 - Hora mínima válida 1700000000 (`HORA_MINIMA_VALIDA`).
 - Offset fixo -03:00 no timestamp (BRT sem horário de verão).
 - LED vermelho como indicador de falha de sensor, conforme S03 (Tabela 8).
+- Tempo de alternância das combinações de LEDs com várias falhas (`ROTACAO_LED_MS`, 2 s) e duração do teste de lâmpadas na inicialização (`TESTE_LAMPADAS_MS`, 1 s).
+- Mapa de LEDs de estado (verde GPIO 33, amarelo GPIO 25, vermelho GPIO 26, azul GPIO 32) e tabela de combinações (README, seção 4.5): escolhidos com o usuário, mas não confirmados com a documentação. Conferir contra a Tabela 8 e os LEDs S04 e S06 do Wokwi, e documentar o mapa de pinos (item 1.4).
+- Os GPIO 25, 32 e 33 foram escolhidos por estarem livres no circuito e fora dos pinos de boot e de flash. Confirmar o modelo exato da placa.
+- Valores dos resistores dos LEDs (220 Ω e 100 Ω) baseados em Vf típica: conferir a Vf dos LEDs usados.
+
+### 2.5.1 Estados de LED reservados (não detectáveis hoje)
+- A e A + Z: falha de conexão e envio (depende do chip SIM e do MQTT, item 1.6).
+- R: sensor sem sinal, desconectado ou travado (item 2.4).
+- O LCD não alterna o texto das falhas simultâneas: mostra só o estado do ciclo (NORMAL ou SEM LEITURA). Decidir se deve alternar.
 
 ### 2.6 Retenção de dados (RF03, RN07)
-- Com o SD ausente, as amostras do período não são retidas (não há buffer em RAM). O número da amostra continua subindo, então a lacuna fica visível na série.
+- Com o SD ausente, o LCD mostra `SD!` na linha 2, mas as amostras do período não são retidas (não há buffer em RAM). O número da amostra continua subindo, então a lacuna fica visível na série.
 - Não implementados: conectividade (chip SIM, conforme o item 1.6), reconexão, JSON, MQTT QoS 1, buffer FIFO de 1.000 amostras e retransmissão cronológica (sprints 3 e 4).
 - O heartbeat para o estado Desconectado do RF07 depende do MQTT.
+
+### 2.6.1 Requisitos não funcionais
+- A seção 3.3.3 da documentação não tem nenhum RNF definido (os 8 eixos estão com `...`). Faltam, entre outros, o eixo de usabilidade (legibilidade das sinalizações de LED e LCD), o de confiabilidade (watchdog, restauração da contagem) e o de capacidade (volume gravado no cartão).
+- O README do protótipo cita a lacuna na seção de rastreabilidade (seção 7). Definir os RNFs e atualizar essa seção.
 
 ### 2.7 Lógica movida para a plataforma
 - Limite de consumo, consumo alto (RP11), suspeita de vazamento (RP12) e WUI (RP13).
