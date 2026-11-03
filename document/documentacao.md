@@ -1628,12 +1628,28 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 ### 3.4.2. Protótipo Físico do Projeto (offline) (sprint 2)	
 
-_Aqui você deve registrar diversas situações de teste, indicando exemplos de leitura (entrada) e escrita (saída) apresentadas pelo seu sistema físico. Estes registros serão utilizados para testar seus componentes, portanto, descreva várias situações, incluindo não apenas casos de sucesso, mas também de possíveis falhas nas leituras de entradas e saídas. <br>
-Siga as nomenclaturas e convenções já utilizadas anteriormente, e não se esqueça dos alinhamentos de negócios e experiência do usuário para pensar em situações representativas. Inclua figuras do protótipo físico e descrições dos testes realizados para ilustrar o funcionamento do protótipo. Continue a numeração de CT a partir da tabela anterior. A tabela a seguir serve como exemplo._
+&nbsp;&nbsp;&nbsp;&nbsp;Nesta sprint, a equipe montou em bancada o protótipo físico, com os componentes reais listados no BOM (seção 3.1.7). Conforme o que foi planejado, os casos de teste a seguir verificam as leituras (entradas) e as escritas (saídas) do protótipo e partem de situações do dia a dia do técnico de manutenção, como o acompanhamento do consumo de água do prédio. Eles seguem a mesma classificação da seção 3.4.1.10, em **sucesso**, **limite** e **falha**, e cobrem também falhas na leitura do sensor, no display e na gravação do cartão. A numeração continua a partir do CT23. Cada caso é apresentado em um bloco expansível, com o resultado esperado, o resultado obtido, o status e o registro em vídeo e foto da execução no protótipo.
 
-**CT#** | **Descrição** | **Pré-condição** | **Procedimento de teste** | **Pós-condição/Resultado esperado** | **Observações** (opcional)
-|----------|----------|----------|----------|----------|----------|
-|CT11|ex. Verificação de conexão de rede bem-sucedida. | ex. O dispositivo está desligado.| ex. Ligue o dispositivo, aguarde alguns segundos e verifique se ele estabelece uma conexão bem-sucedida com a rede Wi-Fi. | ex. O LED verde indicador de conexão acende de forma contínua, sinalizando uma conexão bem-sucedida à rede. |
+<details>
+<summary><strong>CTXX — [Nome do caso de teste] | [Status]</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CTXX |
+| **Descrição** | [Descrever o caso de teste] |
+| **Objetivo** | [Informar o que será validado] |
+| **Pré-condição** | [Descrever as condições necessárias para realizar o teste] |
+| **Procedimento de teste** | 1. [Primeiro passo]<br>2. [Segundo passo]<br>3. [Terceiro passo] |
+| **Pós-condição / Resultado esperado** | [Descrever o comportamento esperado do sistema] |
+| **Resultado obtido** | [Descrever o resultado observado durante a execução] |
+| **Status** | [Aprovado / Reprovado / Pendente] |
+| **Observações** | [Registrar observações relevantes, se houver] |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao caso de teste](assets/caso-teste/CTXX.mp4)
+
+</details>
 
 ### 3.4.3. Protótipo do Projeto com MQTT e I2C (sprint 3)	
 
