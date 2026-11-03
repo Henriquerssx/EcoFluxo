@@ -22,10 +22,10 @@ const uint8_t MAX_FALHAS_ATIVAS = NUM_SENSORES * MAX_FALHAS_SENSOR + MAX_FALHAS_
 const uint8_t MASCARA_SAUDAVEL = LED_V;
 const uint8_t MASCARA_TESTE = LED_V | LED_A | LED_R | LED_Z | LED_B;
 
-const uint32_t LED_FALHA_MS = 200;             // "piscando rapido" (S03), valor provisorio
-const uint32_t LED_BRANCO_MS = 1000;           // branco piscando (perfil com os dois sensores), valor provisorio
-const uint32_t ROTACAO_LED_MS = 2000;          // tempo de cada combinacao com varias falhas (provisorio)
-const uint32_t TESTE_LAMPADAS_MS = 1000;       // todos os LEDs acesos apos a inicializacao (provisorio)
+const uint32_t LED_FALHA_MS = 200;             // "piscando rapido" (S03)
+const uint32_t LED_BRANCO_MS = 1000;           // branco piscando (perfil com os dois sensores)
+const uint32_t ROTACAO_LED_MS = 2000;          // tempo de cada combinacao com varias falhas
+const uint32_t TESTE_LAMPADAS_MS = 1000;       // todos os LEDs acesos apos a inicializacao
 
 bool lcdOk = true;
 static uint8_t ultimaMascara = 0xFF;           // forca a primeira escrita nos LEDs
