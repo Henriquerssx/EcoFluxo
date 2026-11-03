@@ -14,7 +14,11 @@ Firmware do protótipo de bancada (ESP32 com os sensores reais listados no BOM, 
 | Resistor de 220 Ω (R3, associado ao LED) | 1 |
 | LED vermelho | 1 |
 | Display LCD 16x2 com módulo I2C (PCF8574) | 1 |
+| Módulo leitor de cartão microSD (SPI) | 1 |
+| Cartão microSD formatado em FAT32 | 1 |
 | Protoboard e fios | 1 conjunto |
+
+&ensp;O módulo microSD e o cartão constam na Tabela 3 do BOM (seção 3.1.7 da documentação principal).
 
 ## 2. Esquema de ligação
 
