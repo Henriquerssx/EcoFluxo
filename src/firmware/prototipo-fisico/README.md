@@ -2,7 +2,11 @@
 
 Firmware do protótipo de bancada (ESP32 com os sensores reais listados no BOM, seção 3.1.7 da [documentação](../../../document/documentacao.md)).
 
-&ensp;Este documento descreve o protótipo físico de medição de consumo de água do projeto. O protótipo mede o volume de água que passa por um sensor de fluxo, mostra a leitura em um display LCD e acende um LED vermelho quando o volume acumulado ultrapassa um limite pré-definido (X litros). O microcontrolador utilizado é o ESP32.
+A pasta será preenchida a partir da sprint 2, acompanhando as seções 3.4.2 (protótipo físico offline), 3.4.3 (MQTT e I2C), 3.4.4 (protótipo físico online) e 3.4.5 (protótipo final).
+
+&ensp;Este documento descreve o protótipo físico de medição de consumo de água do projeto. O protótipo mede o volume de água que passa por um sensor de fluxo e, a cada 10 segundos, exibe o consumo do período, o volume acumulado e o status da leitura em um display LCD, além de gravar essas medições em um arquivo CSV no cartão microSD. Quatro LEDs coloridos sinalizam o estado do sistema por combinações (seção 4.5). O limite de consumo e os alertas não são calculados no dispositivo: ficam a cargo da plataforma. O microcontrolador utilizado é o ESP32.
+
+&ensp;As divergências entre este protótipo e o documento principal, bem como as decisões ainda abertas, estão registradas em [contexto/pendencias-prototipo-fisico.md](../../../contexto/pendencias-prototipo-fisico.md).
 
 ## 1. Materiais
 
@@ -11,10 +15,15 @@ Firmware do protótipo de bancada (ESP32 com os sensores reais listados no BOM, 
 | ESP32 (placa de desenvolvimento, com cabo USB) | 1 |
 | Sensor de fluxo de água YF-S201 (possui resistor R1 de 10 kΩ interno) | 1 |
 | Resistor de 10 kΩ (dois, ligados em série, formam o R2 de 20 kΩ) | 2 |
-| Resistor de 220 Ω (R3, associado ao LED) | 1 |
-| LED vermelho | 1 |
-| Display LCD 16x2 com módulo I2C (PCF8574) | 1 |
+| Resistor de 220 Ω (R3, LED vermelho; também usado no amarelo e no verde comum) | 1 a 3 |
+| Resistor de 100 Ω (LED azul e verde de alto brilho; ver seção 3.2) | 1 a 2 |
+| LED vermelho, amarelo, verde e azul | 1 de cada |
+| Display LCD 16x2 com adaptador I2C (endereço 0x27, alternativa 0x3F) | 1 |
+| Módulo leitor de cartão microSD (SPI) | 1 |
+| Cartão microSD formatado em FAT32 | 1 |
 | Protoboard e fios | 1 conjunto |
+
+&ensp;O módulo microSD e o cartão constam na Tabela 3 do BOM (seção 3.1.7 da documentação principal).
 
 ## 2. Esquema de ligação
 
@@ -32,8 +41,28 @@ Firmware do protótipo de bancada (ESP32 com os sensores reais listados no BOM, 
                               │
                              GND
 
-                                               GPIO 26 ──[ R3 220Ω ]──(+) LED (−)── GND
+                                               GPIO 26 ──[ R3 220Ω ]──(+) LED vermelho (−)── GND
+                                               GPIO 25 ──[ 220Ω ]──(+) LED amarelo (−)── GND
+                                               GPIO 33 ──[ 220Ω ]──(+) LED verde (−)──── GND
+                                               GPIO 32 ──[ 100Ω ]──(+) LED azul (−)───── GND
 ```
+
+&ensp;Cada LED tem o seu próprio resistor. Os valores de 220 Ω e 100 Ω dependem da tensão direta de cada LED (seção 3.2).
+
+&ensp;Ligações do display LCD I2C e do módulo microSD:
+
+| Módulo | Pino do módulo | Pino do ESP32 |
+|---|---|---|
+| LCD I2C | GND | GND |
+| LCD I2C | VCC | 5V (VIN) |
+| LCD I2C | SDA | GPIO 21 |
+| LCD I2C | SCL | GPIO 22 |
+| microSD (SPI) | CS | GPIO 5 |
+| microSD (SPI) | SCK | GPIO 18 |
+| microSD (SPI) | MOSI | GPIO 23 |
+| microSD (SPI) | MISO | GPIO 19 |
+| microSD (SPI) | VCC | 5V (VIN) |
+| microSD (SPI) | GND | GND |
 
 &ensp;Observações sobre a montagem:
 
@@ -41,8 +70,9 @@ Firmware do protótipo de bancada (ESP32 com os sensores reais listados no BOM, 
 - O resistor R2 é o único resistor externo do divisor de tensão (20 kΩ, formado por dois resistores de 10 kΩ em série). Ele é ligado entre o fio amarelo (junto ao GPIO 27) e o GND.
 - O fio amarelo é ligado diretamente ao GPIO 27.
 - Todos os pontos de GND do ESP32 correspondem ao mesmo ponto elétrico.
-- O LED possui polaridade: a perna longa (+) é ligada ao resistor R3 e a perna curta (−) ao GND.
+- Os LEDs possuem polaridade: a perna longa (+) é ligada ao resistor e a perna curta (−) ao GND.
 - O corpo do sensor possui uma seta, que deve apontar no sentido do fluxo da água.
+- Os GPIO 19 e 23, usados pelo microSD, são reservados a outros componentes no circuito do Wokwi (seção 3.4.1 da documentação). Isso consta nas pendências.
 
 ## 3. Cálculos
 
@@ -73,13 +103,24 @@ R2 = 18 kΩ: V = 5 × 18 ÷ (10 + 18) = 3,21 V
 
 &ensp;Não se deve utilizar R2 acima de 20 kΩ: com 22 kΩ, a tensão já ultrapassa 3,4 V.
 
-### 3.2 Resistor do LED
+### 3.2 Resistores dos LEDs
 
 ```
-R3 = (V_pino − V_LED) ÷ I = (3,3 − 2,0) ÷ 0,010 = 130 Ω
+R = (V_pino − V_LED) ÷ I
+R3 (vermelho) = (3,3 − 2,0) ÷ 0,010 = 130 Ω
 ```
 
-&ensp;Adota-se o valor comercial de 220 Ω, que resulta em corrente de cerca de 6 mA, com brilho adequado e segurança para o pino.
+&ensp;Para o LED vermelho, adota-se o valor comercial de 220 Ω (faixas vermelho, vermelho, marrom), que resulta em corrente de cerca de 6 mA, com brilho adequado e segurança para o pino. A tensão direta (Vf) varia com a cor, e os valores abaixo são típicos de LEDs comuns, devendo ser conferidos no LED usado (datasheet ou teste de diodo do multímetro):
+
+| LED | Vf típica | Resistor | Corrente aproximada |
+|---|---|---|---|
+| Vermelho | 2,0 V | 220 Ω | 6 mA |
+| Amarelo | 2,1 V | 220 Ω | 5,5 mA |
+| Verde comum | 2,1 V | 220 Ω | 5,5 mA |
+| Verde de alto brilho | 3,0 V | 100 Ω | 3 mA |
+| Azul | 3,0 a 3,2 V | 100 Ω | 1 a 3 mA |
+
+&ensp;A Vf do LED azul fica próxima dos 3,3 V do pino, de modo que, com 220 Ω, o brilho é muito baixo. Se o azul ainda ficar fraco com 100 Ω, pode-se reduzir para 68 Ω ou 47 Ω. Não se deve usar resistor abaixo de 47 Ω sem medir a Vf do LED.
 
 ### 3.3 Vazão e volume
 
@@ -87,6 +128,7 @@ R3 = (V_pino − V_LED) ÷ I = (3,3 − 2,0) ÷ 0,010 = 130 Ω
 frequência (Hz) = 7,5 × vazão (L/min)
 pulsos por litro = 7,5 × 60 = 450
 volume (L) = pulsos ÷ 450
+vazão (L/min) = pulsos ÷ (7,5 × segundos da janela)
 1 pulso ≈ 2,2 mL
 ```
 
@@ -96,7 +138,9 @@ volume (L) = pulsos ÷ 450
 
 ```
 água → hélice → sensor Hall → pulsos no fio amarelo → divisor R1/R2 (3,3 V)
-     → GPIO 27 → contagem de pulsos → litros → comparação com o limite → GPIO 26 → LED
+     → GPIO 27 → contagem de pulsos → fechamento do período (10 s)
+     → vazão, volume do período e volume acumulado
+     → LCD, cartão microSD (CSV), LEDs de estado e Monitor Serial
 ```
 
 ### 4.1 Geração dos pulsos
@@ -107,17 +151,80 @@ volume (L) = pulsos ÷ 450
 
 &ensp;O sinal de 5 V do sensor passa pelo divisor de tensão formado por R1 e R2, sendo reduzido para cerca de 3,3 V antes de chegar ao GPIO 27 do ESP32.
 
-### 4.3 Medição e comparação
+### 4.3 Medição por período
 
-&ensp;O ESP32 conta os pulsos recebidos no GPIO 27, converte a contagem em litros (450 pulsos por litro) e compara o volume acumulado com o limite configurado.
+&ensp;O ESP32 conta os pulsos recebidos no GPIO 27 por interrupção. A cada 10 segundos (constante `INTERVALO_MS`, conforme as regras RP10 e RP13 do protótipo do Wokwi), o firmware fecha o período e calcula:
 
-### 4.4 Saída
+- a vazão instantânea, em L/min;
+- o volume do período, em litros;
+- o volume acumulado, em litros, que não é zerado e é restaurado após reinício (seção 4.6).
 
-- LED: o GPIO 26 liga o LED vermelho quando o volume acumulado atinge o limite e o mantém apagado antes disso.
-- Monitor Serial (115200 baud): exibe os pulsos contados, os litros acumulados e a indicação de que o limite foi ou não ultrapassado.
-- Display LCD 16x2 I2C: mostra o volume medido e se o consumo está dentro do limite.
+&ensp;O cálculo de limites de consumo, consumo alto, suspeita de vazamento e indicadores como o WUI não é feito no dispositivo.
 
-### 4.5 Display LCD 16x2 I2C
+### 4.4 Falha de sensor
+
+&ensp;Uma leitura é marcada com `STATUS_SENSOR_FAULT` quando é fisicamente impossível ou quando o período foi medido fora do prazo:
+
+- vazão calculada acima de 30 L/min, limite da faixa do YF-S201 (que é de 1 a 30 L/min);
+- janela de medição maior que 15 segundos, indicando amostra perdida ou loop atrasado (valor provisório).
+
+&ensp;A leitura com falha é gravada no cartão com a flag (não é descartada), não é somada ao volume acumulado, faz o LED vermelho piscar (combinações R+Z ou A+R, seção 4.5) e o LCD exibir "SEM LEITURA". Caso contrário, o status é `STATUS_NORMAL`.
+
+&ensp;A ausência de pulsos não é tratada como falha, pois representa consumo zero, situação normal. Por isso, sensor desconectado, hélice travada e pino preso em nível fixo não são detectados apenas com a contagem de pulsos (ver pendências).
+
+### 4.5 Saídas
+
+- **LCD 16x2:** atualizado a cada período. Linha 1: `P:x.xxxL NORMAL` (volume do período e status) ou `SEM LEITURA` durante a falha. Linha 2: `T:x.xxx L` (volume acumulado), seguida de `SD!` quando o ciclo não foi gravado por ausência ou erro do cartão.
+- **LEDs de estado:** verde (GPIO 33), amarelo (GPIO 25), vermelho (GPIO 26) e azul (GPIO 32), acesos em combinações que indicam o estado do sistema, conforme a tabela abaixo.
+- **Cartão microSD:** arquivo `/telemetria.csv`, descrito na seção 4.6.
+- **Monitor Serial (115200 baud):** uma linha por período, com o número da amostra, a vazão, o volume acumulado, o status e a situação do SD.
+
+&ensp;Combinações dos LEDs (V verde, A amarelo, R vermelho, Z azul):
+
+| Combinação | Significado | Condição |
+|---|---|---|
+| V | Sistema saudável e ciclo gravado | Nenhuma falha ativa |
+| V + A | Funcionando, mas sem gravar no cartão | Cartão ausente, FAT32 incorreto ou erro ao abrir o arquivo |
+| V + A + Z | Funcionando, gravação incompleta no cartão | O cartão não aceitou a linha inteira (por exemplo, cartão cheio) |
+| V + Z | Funcionando, LCD sem resposta | Sem resposta no endereço I2C do LCD |
+| R + Z | Falha de medição: vazão acima do limite | Vazão acima de 30 L/min |
+| A + R | Falha de medição: janela atrasada | Janela de medição maior que 15 s |
+| V + A + R + Z | Teste de lâmpadas | Cerca de 1 s após a inicialização |
+| Nenhum aceso | Sem energia ou ESP32 travado | Não é um estado do código |
+
+&ensp;O vermelho pisca rápido (200 ms, valor provisório) nas combinações que o usam, e os demais LEDs ficam fixos. Com mais de uma falha ativa, as combinações se alternam a cada 2 s (valor provisório), na ordem de prioridade: vazão, janela, cartão, gravação incompleta e LCD. As combinações A, A + Z e R estão reservadas para falhas de conexão e envio e de sensor sem sinal, que ainda não são detectadas.
+
+### 4.6 Registro no cartão microSD
+
+&ensp;O arquivo `/telemetria.csv` é criado com cabeçalho caso não exista. O `/dados.csv` de versões anteriores do firmware tem outro esquema de colunas e não é alterado. A cada período são gravadas três linhas (vazão, volume do período e volume acumulado), com uma única abertura do arquivo:
+
+| Coluna | Conteúdo |
+|---|---|
+| `amostra` | Número do período, contínuo entre reinícios |
+| `boot_id` | Número da inicialização do dispositivo |
+| `uptime_s` | Segundos desde o boot |
+| `timestamp_coleta` | Data e hora ISO 8601 em BRT (-03:00); vazio quando a hora não é válida |
+| `hora_valida` | 1 se o relógio foi sincronizado, 0 caso contrário |
+| `device_id`, `sensor_id` | Identificadores (hoje `DEVICE_PENDENTE` e `SENSOR_PENDENTE`) |
+| `tipo_medicao` | `vazao_instantanea`, `volume_periodo` ou `volume_acumulado` |
+| `valor` | Valor medido |
+| `unidade` | `L/min` ou `L` |
+| `status` | `STATUS_NORMAL` ou `STATUS_SENSOR_FAULT` |
+| `pulsos` | Pulsos que originam o valor (do período, ou o total acumulado válido) |
+
+&ensp;A linha `volume_acumulado` é sempre a última do ciclo. Ao iniciar, o firmware lê o fim do arquivo, localiza a última linha completa dessa medição e restaura o número da amostra, o total de pulsos e o `boot_id` (somando 1). Com isso, a contagem sobrevive a reinícios sem gravar nada na memória flash do ESP32. Se o cartão for inserido depois do boot, a restauração é feita na primeira gravação bem-sucedida.
+
+&ensp;Estimativa de escrita: cerca de 330 bytes a cada 10 segundos (cerca de 2,8 MB por dia).
+
+### 4.7 Hora real
+
+&ensp;Nesta versão existe apenas a estrutura: o relógio ainda não é sincronizado, de modo que `timestamp_coleta` fica vazio e `hora_valida` é 0. O backend poderá reconstruir a hora das linhas pelo par `boot_id` e `uptime_s`. A sincronização por NTP via Wi-Fi está prevista para a sprint 3, junto com o MQTT.
+
+### 4.8 Watchdog
+
+&ensp;O firmware usa o Task Watchdog do ESP32, com timeout provisório de 20 segundos, alimentado a cada passagem do `loop()`. Se o programa travar, por exemplo em uma operação do cartão, o ESP32 reinicia e a contagem é restaurada do cartão.
+
+### 4.9 Display LCD 16x2 I2C
 
 Instale pela Arduino IDE a biblioteca **LiquidCrystal I2C**, de Frank de Brabander.
 
@@ -136,6 +243,40 @@ O sensor YF-S201 fornece aproximadamente 450 pulsos por litro. O código filtra 
 
 Se o display não mostrar texto, confira SDA (GPIO 21), SCL (GPIO 22), alimentação, endereço I2C e jumper do backlight; ajuste o contraste pelo potenciômetro azul e reinicie o ESP32 pelo botão EN.
 
+### 4.10 Módulo leitor de cartão microSD
+
+&ensp;O módulo leitor de cartão microSD é o armazenamento local do protótipo, previsto no RF03 e no RN07. Ele grava no cartão as medições de cada período, de modo que os dados ficam guardados mesmo quando o ESP32 é desligado ou reiniciado.
+
+&ensp;Nesta versão, o protótipo funciona totalmente offline: como ainda não há conexão de rede nem MQTT, todas as medições ficam registradas apenas no cartão. Quando a conectividade for implementada, o cartão passará a ser o buffer offline do RF03, guardando as leituras durante as quedas de rede para que sejam retransmitidas depois. Essa retransmissão ainda não está implementada.
+
+&ensp;Não é necessário instalar biblioteca: as bibliotecas `SD` e `SPI` já vêm com o pacote ESP32 da Arduino IDE.
+
+&ensp;O módulo é ligado ao barramento SPI padrão do ESP32 (VSPI) com seis fios:
+
+| Pino do módulo | ESP32 |
+|---|---|
+| CS | GPIO 5 |
+| SCK | GPIO 18 |
+| MOSI | GPIO 23 |
+| MISO | GPIO 19 |
+| VCC | VIN / 5 V |
+| GND | GND |
+
+&ensp;Antes do primeiro uso, o cartão deve ser formatado em FAT32.
+
+&ensp;No código, o cartão é usado em dois momentos:
+
+- **Inicialização (`iniciaSD()`):** chamada no `setup()`, inicia o barramento SPI com os pinos da tabela, monta o cartão pelo pino CS e cria o arquivo `/telemetria.csv` com o cabeçalho, caso ele ainda não exista. Em seguida, restaura a contagem a partir da última linha gravada (seção 4.6).
+- **Gravação (`gravaCiclo()`):** ao fim de cada período de 10 segundos, abre o arquivo em modo de acréscimo (`FILE_APPEND`), escreve as três linhas do ciclo (vazão, volume do período e volume acumulado) e fecha o arquivo. As colunas estão descritas na seção 4.6.
+
+&ensp;A Figura 1 mostra o protótipo físico montado, com o módulo microSD no canto superior direito da protoboard, acima do ESP32, junto do display LCD e dos quatro LEDs de estado.
+
+<div align="center">
+<sub>Figura 1 – Protótipo físico com o módulo leitor de cartão microSD</sub><br>
+<img src="../../../assets/computacao/prototipo-fisico/prototipo-micro-sd.jpg" width="100%"><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
 ## 5. Tensões esperadas
 
 &ensp;Medidas com multímetro em DC, ponta preta no GND:
@@ -146,16 +287,63 @@ Se o display não mostrar texto, confira SDA (GPIO 21), SCL (GPIO 22), alimenta�
 | Qualquer GND | 0 V |
 | Fio amarelo = GPIO 27 (nível alto) | cerca de 3,3 V |
 | Fio amarelo = GPIO 27 (nível baixo) | cerca de 0 V |
-| GPIO 26 com LED ligado | cerca de 3,3 V |
-| GPIO 26 com LED desligado | 0 V |
-| Sobre o LED aceso | cerca de 2 V |
+| GPIO 25, 26, 32 ou 33 com o LED aceso | cerca de 3,3 V |
+| GPIO 25, 26, 32 ou 33 com o LED apagado | 0 V |
+| Sobre um LED vermelho, amarelo ou verde comum aceso | cerca de 2 V |
+| Sobre um LED azul aceso | cerca de 3 V |
 
 &ensp;Com água passando, o multímetro indica um valor intermediário (por exemplo, entre 1 V e 2 V), pois exibe a média dos pulsos.
 
 ## 6. Limitações
 
-- O volume e o alerta são reiniciados após cerca de cinco segundos sem fluxo detectado.
 - O valor de 450 pulsos por litro é aproximado. Para calibrar, deve-se passar exatamente 1 litro pelo sensor e anotar a quantidade de pulsos contados.
-- A faixa de vazão do sensor é de cerca de 1 a 30 L/min.
-- Pulsos abaixo do filtro configurado podem ser ignorados, especialmente em vazões muito baixas.
+- A faixa de vazão do sensor é de cerca de 1 a 30 L/min, e a precisão listada pelos fabricantes é de ±10%.
+- Não há filtro de ruído no protótipo. Ruído só é percebido se a vazão calculada ultrapassar o limite de 30 L/min.
+- Se o cartão microSD estiver ausente ou falhar, as medições do período não são retidas em memória. O número da amostra continua aumentando, o que deixa a lacuna visível na série.
+- Não há Wi-Fi, MQTT nem hora real nesta versão (sprints 3 e 4).
+- O código foi escrito, mas ainda não foi compilado nem testado no ESP32.
 - Uma lâmpada de tomada (110/220 V) não pode ser ligada diretamente ao ESP32 e exigiria um módulo relé, com os cuidados de segurança inerentes à rede elétrica.
+
+## 7. Sinalizações
+
+&ensp;A Tabela 1 resume o que cada saída visual indica. O fundo azul do LCD é apenas a luz de fundo (`lcd.backlight()`) e não representa status.
+
+| Situação | LED vermelho (GPIO 26) | LCD linha 1 | LCD linha 2 | Monitor Serial |
+|---|---|---|---|---|
+| Inicialização (até o 1º período) | Apagado | `Medidor de agua` | `SD: OK` ou `SD: ERRO` | Mensagem do SD |
+| Operação normal | Apagado | `P:x.xxxL NORMAL` | `T:x.xxx L` | `STATUS_NORMAL`, `SD=OK` |
+| Falha de sensor (`STATUS_SENSOR_FAULT`) | Piscando rápido | `SEM LEITURA` | `T:x.xxx L` | `STATUS_SENSOR_FAULT` |
+| Cartão ausente ou com erro | Sem alteração | Sem alteração | `T:x.xxx L SD!` | `SD=ERRO` |
+
+&ensp;Rastreabilidade das sinalizações com os requisitos da documentação (seções 3.3.1 e 3.3.2):
+
+- **Falha de sensor (LED piscando, `SEM LEITURA`, flag no CSV):** `RF04` (leitura com falha é transmitida com `status = STATUS_SENSOR_FAULT`), `RF06` (isolamento de falhas de sensoriamento) e `RN08` (leitura espúria rotulada e fora do total). Equivalem às saídas S03 e S07 do Wokwi e às regras RP06 e RP14.
+- **Status exibido no LCD (`NORMAL` ou `SEM LEITURA`):** `RF07` (estado do ativo apresentado em tempo real). No protótipo, apenas o estado Normal e a indicação de falha de leitura são exibidos localmente.
+- **Aviso `SD!`:** `RF03` e `RN07` (retenção local das amostras). O aviso indica que o ciclo não foi retido, e a retenção em memória durante a ausência do cartão não está implementada.
+- **Requisitos não funcionais (RNF):** a seção 3.3.3 ainda não define nenhum RNF, inclusive no eixo de usabilidade (USAB), que seria o aplicável à legibilidade das sinalizações. A lacuna está registrada em [pendencias-prototipo-fisico.md](pendencias-prototipo-fisico.md).
+
+&ensp;Dados que existem apenas no cartão e no Monitor Serial, sem exibição no LCD: vazão instantânea, `boot_id`, `hora_valida` e `timestamp_coleta`. O LCD tem apenas 2 linhas de 16 caracteres, e a vazão não é mostrada porque o volume do período já representa o consumo (RP10).
+
+## 8. Casos de teste
+
+&ensp;Os casos abaixo seguem a numeração da seção 3.4.1 (CT01 a CT22), continuando a partir do CT23, e servem de base para a seção 3.4.2 da documentação. A coluna "Resultado obtido" está em branco: os testes ainda não foram executados na bancada. Cada caso parte do sistema recém-ligado com cartão microSD formatado em FAT32, exceto quando indica outro caso como ponto de partida.
+
+| CT | Tipo | Situação | Procedimento | Saída esperada | Critério de aprovação | Resultado obtido |
+|:---:|:---:|:---|:---|:---|:---|:---|
+| **CT23** | Sucesso | Inicialização com cartão | Ligar o ESP32 com o cartão inserido | LCD com `SD: OK`, e `/telemetria.csv` criado com o cabeçalho | Arquivo existe e a 1ª linha é o cabeçalho de 12 colunas | |
+| **CT24** | Sucesso | Sem consumo de água | Aguardar 2 períodos (20 s) sem passar água | Linhas com vazão 0,00, volume 0,000 e `STATUS_NORMAL`; LCD `P:0.000L NORMAL` | 3 linhas por período, status normal, total inalterado | |
+| **CT25** | Sucesso | Consumo de 1 litro | Passar 1 L de água pelo sensor | `pulsos` do período próximo de 450 e `volume_acumulado` próximo de 1,000 L | Volume dentro de ±10% (precisão do sensor) | |
+| **CT26** | Sucesso | Leitura em planilha | Abrir o CSV em um software de planilha | Colunas separadas por vírgula, sem perda de caracteres | Arquivo abre sem erro e as 12 colunas ficam legíveis | |
+| **CT27** | Limite | Hora não sincronizada | Ligar o ESP32 e ler o CSV | `timestamp_coleta` vazio e `hora_valida` igual a 0 | `boot_id` e `uptime_s` preenchidos | |
+| **CT28** | Falha | Vazão acima de 30 L/min | Injetar pulsos acima de 225 Hz no GPIO 27 (gerador de sinais) | `STATUS_SENSOR_FAULT`, LED vermelho piscando e LCD `SEM LEITURA` | Linhas gravadas com a flag e `volume_acumulado` inalterado | |
+| **CT29** | Falha | Recuperação após falha | A partir do CT28, cessar a injeção e aguardar 1 período | LED apaga e LCD volta a `NORMAL` | Status volta a `STATUS_NORMAL` no período seguinte | |
+| **CT30** | Falha | Fio amarelo desconectado | Remover o fio amarelo do GPIO 27 com o sistema ligado | Sem pulsos; status `STATUS_NORMAL` (limitação conhecida, ver pendências) | Registrar o comportamento observado | |
+| **CT31** | Falha | Alimentação do sensor removida | Desligar o fio vermelho e depois o preto do sensor, em testes separados | Sem pulsos; status `STATUS_NORMAL` (limitação conhecida) | Registrar o nível do pino e o comportamento | |
+| **CT32** | Falha | Cartão ausente na inicialização | Ligar o ESP32 sem o cartão | LCD `SD: ERRO` e, depois, `SD!` na linha 2 | Nenhum travamento e `SD=ERRO` no Serial | |
+| **CT33** | Falha | Cartão inserido depois | A partir do CT32, inserir o cartão | `SD!` some e as gravações recomeçam | Arquivo criado e `amostra` com lacuna visível | |
+| **CT34** | Falha | Cartão removido em operação | Remover o cartão durante o funcionamento | `SD!` no LCD e `SD=ERRO` no Serial | Sem travamento e sem reinício do ESP32 | |
+| **CT35** | Sucesso | Reinício com restauração | Passar água, anotar o total, reiniciar pelo botão EN e aguardar 1 período | `boot_id` aumenta em 1, `amostra` continua e o total parte do valor anterior | Total e `amostra` coerentes com os anteriores | |
+| **CT36** | Falha | Linha incompleta no fim do CSV | Cortar a energia durante a gravação e religar | A restauração usa a última linha `volume_acumulado` completa | Sem travamento e contagem retomada | |
+| **CT37** | Falha | Watchdog | Inserir temporariamente um laço infinito no `loop()` | O ESP32 reinicia após cerca de 20 s | `boot_id` aumenta em 1 e a contagem é restaurada | |
+
+&ensp;Não foi incluído caso de teste para o detector de bomba ligada sem pulsos, porque ele não foi implementado (ver pendências).
