@@ -140,6 +140,35 @@ O sensor YF-S201 fornece aproximadamente 450 pulsos por litro. O código filtra 
 
 Se o display não mostrar texto, confira SDA (GPIO 21), SCL (GPIO 22), alimentação, endereço I2C e jumper do backlight; ajuste o contraste pelo potenciômetro azul e reinicie o ESP32 pelo botão EN.
 
+### 4.6 Módulo leitor de cartão microSD
+
+&ensp;O módulo leitor de cartão microSD é o armazenamento local do protótipo, previsto no RF03 e no RN07. Ele grava as medições no cartão, de modo que os dados ficam guardados mesmo quando o ESP32 é desligado ou reiniciado.
+
+&ensp;Nesta versão, o protótipo funciona totalmente offline: como ainda não há conexão de rede nem MQTT, todas as medições ficam registradas apenas no cartão. Quando a conectividade for implementada, o cartão passará a ser o buffer offline do RF03, guardando as leituras durante as quedas de rede para que sejam retransmitidas depois. Essa retransmissão ainda não está implementada.
+
+&ensp;Não é necessário instalar biblioteca: as bibliotecas `SD` e `SPI` já vêm com o pacote ESP32 da Arduino IDE.
+
+&ensp;O módulo é ligado ao barramento SPI padrão do ESP32 (VSPI) com seis fios:
+
+| Pino do módulo | ESP32 |
+|---|---|
+| CS | GPIO 5 |
+| SCK | GPIO 18 |
+| MOSI | GPIO 23 |
+| MISO | GPIO 19 |
+| VCC | VIN / 5 V |
+| GND | GND |
+
+&ensp;Antes do primeiro uso, o cartão deve ser formatado em FAT32.
+
+&ensp;A Figura 1 mostra o protótipo físico montado, com o módulo microSD no canto superior direito da protoboard, acima do ESP32, junto do display LCD e dos quatro LEDs de estado.
+
+<div align="center">
+<sub>Figura 1 – Protótipo físico com o módulo leitor de cartão microSD</sub><br>
+<img src="../../../assets/computacao/prototipo-fisico/prototipo-micro-sd.jpg" width="100%"><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
 ## 5. Tensões esperadas
 
 &ensp;Medidas com multímetro em DC, ponta preta no GND:
