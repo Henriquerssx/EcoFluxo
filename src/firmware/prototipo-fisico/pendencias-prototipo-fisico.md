@@ -14,8 +14,8 @@ Registro das divergências entre `src/firmware/prototipo-fisico/sketch.ino` e `d
 ### 1.2 Armazenamento local
 - BOM (3.1.7, observações): buffer do RF03 "na memória flash do próprio ESP32, sem uso de cartão microSD".
 - RF03: "memória não volátil", até 1.000 amostras.
-- Decisão tomada: o protótipo usa o **microSD**. O módulo SD não está no BOM.
-- A fazer: incluir o módulo microSD e o cartão no BOM e ajustar o RF03 e as observações do BOM.
+- Decisão tomada: o protótipo usa o **microSD**. O módulo SD e o cartão foram incluídos no BOM.
+- Feito: módulo microSD e cartão no BOM e observação do BOM ajustada. A fazer: ajustar o RF03.
 
 ### 1.3 Pulso x litros
 - RP10 e CT18 descrevem 1 pulso = 10 L (simulado).
