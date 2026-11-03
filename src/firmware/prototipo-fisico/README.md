@@ -4,7 +4,7 @@ Firmware do protótipo de bancada (ESP32 com os sensores reais listados no BOM, 
 
 A pasta será preenchida a partir da sprint 2, acompanhando as seções 3.4.2 (protótipo físico offline), 3.4.3 (MQTT e I2C), 3.4.4 (protótipo físico online) e 3.4.5 (protótipo final).
 
-&ensp;Este documento descreve o protótipo físico de medição de consumo de água do projeto. O protótipo mede o volume de água que passa por um sensor de fluxo e, a cada 10 segundos, exibe o consumo do período, o volume acumulado e o status da leitura em um display LCD, além de gravar essas medições em um arquivo CSV no cartão microSD. Quatro LEDs coloridos sinalizam o estado do sistema por combinações (seção 4.5). O limite de consumo e os alertas não são calculados no dispositivo: ficam a cargo da plataforma. O microcontrolador utilizado é o ESP32.
+&ensp;Este documento descreve o protótipo físico de medição de consumo de água do projeto. O protótipo mede o volume de água que passa por um sensor de fluxo e, a cada 10 segundos, exibe o consumo do período, o volume acumulado e o status da leitura em um display LCD, além de gravar essas medições em um arquivo CSV no cartão microSD. Quatro LEDs coloridos sinalizam o estado do sistema por combinações, e um LED branco indica a quais sensores essas sinalizações se referem (seção 4.5). O limite de consumo e os alertas não são calculados no dispositivo: ficam a cargo da plataforma. O microcontrolador utilizado é o ESP32.
 
 &ensp;As divergências entre este protótipo e o documento principal, bem como as decisões ainda abertas, estão registradas em [contexto/pendencias-prototipo-fisico.md](../../../contexto/pendencias-prototipo-fisico.md).
 
@@ -18,6 +18,7 @@ A pasta será preenchida a partir da sprint 2, acompanhando as seções 3.4.2 (p
 | Resistor de 220 Ω (R3, LED vermelho; também usado no amarelo e no verde comum) | 1 a 3 |
 | Resistor de 100 Ω (LED azul e verde de alto brilho; ver seção 3.2) | 1 a 2 |
 | LED vermelho, amarelo, verde e azul | 1 de cada |
+| LED branco (indicador do perfil, com resistor próprio de valor a confirmar) | 1 |
 | Display LCD 16x2 com adaptador I2C (endereço 0x27, alternativa 0x3F) | 1 |
 | Módulo leitor de cartão microSD (SPI) | 1 |
 | Cartão microSD formatado em FAT32 | 1 |
@@ -45,6 +46,7 @@ A pasta será preenchida a partir da sprint 2, acompanhando as seções 3.4.2 (p
                                                GPIO 25 ──[ 220Ω ]──(+) LED amarelo (−)── GND
                                                GPIO 33 ──[ 220Ω ]──(+) LED verde (−)──── GND
                                                GPIO 32 ──[ 100Ω ]──(+) LED azul (−)───── GND
+                                               GPIO  4 ──[  R  ]──(+) LED branco (−)──── GND   (R a confirmar)
 ```
 
 &ensp;Cada LED tem o seu próprio resistor. Os valores de 220 Ω e 100 Ω dependem da tensão direta de cada LED (seção 3.2).
@@ -176,8 +178,9 @@ vazão (L/min) = pulsos ÷ (7,5 × segundos da janela)
 
 - **LCD 16x2:** atualizado a cada período. Linha 1: `P:x.xxxL NORMAL` (volume do período e status) ou `SEM LEITURA` durante a falha. Linha 2: `T:x.xxx L` (volume acumulado), seguida de `SD!` quando o ciclo não foi gravado por ausência ou erro do cartão.
 - **LEDs de estado:** verde (GPIO 33), amarelo (GPIO 25), vermelho (GPIO 26) e azul (GPIO 32), acesos em combinações que indicam o estado do sistema, conforme a tabela abaixo.
+- **LED branco (GPIO 4):** indica o perfil compilado no dispositivo (`config.h`) e, portanto, a quais sensores os demais LEDs se referem. Não faz parte das combinações de falha.
 - **Cartão microSD:** arquivo `/telemetria.csv`, descrito na seção 4.6.
-- **Monitor Serial (115200 baud):** uma linha por período, com o número da amostra, a vazão, o volume acumulado, o status e a situação do SD.
+- **Monitor Serial (115200 baud):** uma linha por período, com o número da amostra, as medições de cada sensor (tipo, valor e unidade), o status do sensor e a situação do SD e do LCD. Para a água: `vazao_instantanea`, `volume_periodo` e `volume_acumulado`.
 
 &ensp;Combinações dos LEDs (V verde, A amarelo, R vermelho, Z azul):
 
@@ -189,8 +192,18 @@ vazão (L/min) = pulsos ÷ (7,5 × segundos da janela)
 | V + Z | Funcionando, LCD sem resposta | Sem resposta no endereço I2C do LCD |
 | R + Z | Falha de medição: vazão acima do limite | Vazão acima de 30 L/min |
 | A + R | Falha de medição: janela atrasada | Janela de medição maior que 15 s |
-| V + A + R + Z | Teste de lâmpadas | Cerca de 1 s após a inicialização |
+| V + A + R + Z + B | Teste de lâmpadas | Cerca de 1 s após a inicialização, com os 5 LEDs |
 | Nenhum aceso | Sem energia ou ESP32 travado | Não é um estado do código |
+
+&ensp;LED branco (B), independente das combinações acima:
+
+| Branco | Perfil | Significado |
+|---|---|---|
+| Aceso fixo | `PERFIL_AGUA` | Os demais LEDs se referem somente ao sensor de água |
+| Apagado | `PERFIL_ENERGIA` | Os demais LEDs se referem somente ao sensor de energia |
+| Piscando (1 s, valor provisório) | `PERFIL_DEV` | Os dois sensores estão ativos: os demais LEDs sinalizam de forma geral, e a falha de cada sensor é identificada pela própria combinação |
+
+&ensp;Nesta versão apenas o perfil de água está disponível (seção 4.9), então o LED branco permanece aceso. Durante o teste de lâmpadas o branco acende em qualquer perfil.
 
 &ensp;O vermelho pisca rápido (200 ms, valor provisório) nas combinações que o usam, e os demais LEDs ficam fixos. Com mais de uma falha ativa, as combinações se alternam a cada 2 s (valor provisório), na ordem de prioridade: vazão, janela, cartão, gravação incompleta e LCD. As combinações A, A + Z e R estão reservadas para falhas de conexão e envio e de sensor sem sinal, que ainda não são detectadas.
 
@@ -224,6 +237,41 @@ vazão (L/min) = pulsos ÷ (7,5 × segundos da janela)
 
 &ensp;O firmware usa o Task Watchdog do ESP32, com timeout provisório de 20 segundos, alimentado a cada passagem do `loop()`. Se o programa travar, por exemplo em uma operação do cartão, o ESP32 reinicia e a contagem é restaurada do cartão.
 
+### 4.9 Organização do código
+
+&ensp;O firmware fica na subpasta `sketch/`, dividido em arquivos compilados juntos:
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `sketch.yaml` | Configuração do projeto para o `arduino-cli` (placa padrão `esp32:esp32:esp32`) |
+| `sketch.ino` | Esqueleto: fechamento do período, watchdog, `setup()` e `loop()`. Não conhece nenhum sensor |
+| `config.h` | Perfil do dispositivo (`PERFIL_AGUA`, `PERFIL_ENERGIA` ou `PERFIL_DEV`) e parâmetros do ciclo (`INTERVALO_MS`, tolerância da janela, watchdog) |
+| `sensor.h` | Contrato que todo sensor cumpre (`struct Sensor`, `Medicao` e `Leitura`) |
+| `sensores.h` / `.cpp` | Lista dos sensores do perfil escolhido |
+| `sensor_agua.h` / `.cpp` | Sensor de água YF-S201: pino, calibração, contagem de pulsos, vazão, volume e falha de vazão |
+| `armazenamento.h` / `.cpp` | Cartão microSD: criação do CSV, gravação das linhas do ciclo e restauração da contagem de cada sensor |
+| `saidas.h` / `.cpp` | LCD, LEDs de estado e lógica de combinação das falhas (dos sensores e do sistema) |
+| `hora.h` / `.cpp` | Fuso horário (BRT) e montagem do `timestamp_coleta` |
+| `ciclo.h` | Identificação de um período fechado (amostra, uptime e hora) |
+
+&ensp;O esqueleto (`sketch.ino`, `armazenamento` e `saidas`) trabalha apenas com a lista de sensores do perfil e com o contrato de `sensor.h`. Tudo o que é específico de um sensor fica no arquivo `sensor_xxx` correspondente. Cada sensor informa o seu `sensor_id`, as medições de cada período, o texto das duas linhas do LCD, as combinações de LEDs das suas falhas e a medição usada para restaurar a contagem após um reinício. Um novo sensor é incluído criando o seu arquivo e acrescentando uma linha em `sensores.cpp`, sem alterar o esqueleto.
+
+&ensp;O perfil é escolhido em tempo de compilação, em `config.h`. Somente o código dos sensores do perfil entra no binário, e nada sobre o perfil é gravado na memória persistente do ESP32. Nesta versão apenas o perfil `PERFIL_AGUA` está disponível. Os perfis `PERFIL_ENERGIA` e `PERFIL_DEV` interrompem a compilação com uma mensagem, pois o sensor de energia ainda não existe. Quando houver mais de um sensor no perfil, o LCD exibe um sensor por período, em rodízio.
+
+&ensp;O Arduino IDE exige que a pasta do sketch tenha o mesmo nome do arquivo `.ino` principal, por isso a pasta se chama `sketch/`. Os arquivos `.h` e `.cpp` devem permanecer nela.
+
+&ensp;Para compilar e gravar:
+
+- **Arduino IDE:** abrir `src/firmware/prototipo-fisico/sketch/sketch.ino`, selecionar a placa "ESP32 Dev Module" e a biblioteca "LiquidCrystal I2C" (Frank de Brabander) instalada.
+- **arduino-cli** (a partir da pasta `src/firmware/prototipo-fisico`):
+
+```
+arduino-cli compile sketch
+arduino-cli upload -p <PORTA> sketch
+```
+
+&ensp;A placa padrão vem do `sketch.yaml`. Se o módulo usado não for o ESP32 Dev Module, ajustar o `default_fqbn`.
+
 ## 5. Tensões esperadas
 
 &ensp;Medidas com multímetro em DC, ponta preta no GND:
@@ -234,8 +282,8 @@ vazão (L/min) = pulsos ÷ (7,5 × segundos da janela)
 | Qualquer GND | 0 V |
 | Fio amarelo = GPIO 27 (nível alto) | cerca de 3,3 V |
 | Fio amarelo = GPIO 27 (nível baixo) | cerca de 0 V |
-| GPIO 25, 26, 32 ou 33 com o LED aceso | cerca de 3,3 V |
-| GPIO 25, 26, 32 ou 33 com o LED apagado | 0 V |
+| GPIO 4, 25, 26, 32 ou 33 com o LED aceso | cerca de 3,3 V |
+| GPIO 4, 25, 26, 32 ou 33 com o LED apagado | 0 V |
 | Sobre um LED vermelho, amarelo ou verde comum aceso | cerca de 2 V |
 | Sobre um LED azul aceso | cerca de 3 V |
 

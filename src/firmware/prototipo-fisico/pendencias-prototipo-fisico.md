@@ -1,6 +1,6 @@
 # Pendências do protótipo físico (sketch.ino x documentação)
 
-Registro das divergências entre `src/firmware/prototipo-fisico/sketch.ino` e `document/documentacao.md`, e do que ficou em aberto. Nada foi alterado na documentação. Ela será ajustada depois.
+Registro das divergências entre `src/firmware/prototipo-fisico/sketch/sketch.ino` e `document/documentacao.md`, e do que ficou em aberto. Nada foi alterado na documentação. Ela será ajustada depois.
 
 ## 1. Divergências a resolver na documentação
 
@@ -97,6 +97,7 @@ Confirmar:
 - Mapa de LEDs de estado (verde GPIO 33, amarelo GPIO 25, vermelho GPIO 26, azul GPIO 32) e tabela de combinações (README, seção 4.5): escolhidos com o usuário, mas não confirmados com a documentação. Conferir contra a Tabela 8 e os LEDs S04 e S06 do Wokwi, e documentar o mapa de pinos (item 1.4).
 - Os GPIO 25, 32 e 33 foram escolhidos por estarem livres no circuito e fora dos pinos de boot e de flash. Confirmar o modelo exato da placa.
 - Valores dos resistores dos LEDs (220 Ω e 100 Ω) baseados em Vf típica: conferir a Vf dos LEDs usados.
+- LED branco (GPIO 4): indica o perfil compilado (água: aceso fixo, energia: apagado, os dois: piscando). Falta definir o valor do resistor, conferindo a Vf do LED usado, e o período do piscar do perfil dev (`LED_BRANCO_MS`, 1 s, provisório). O GPIO 4 foi informado pelo usuário e está livre no mapa de pinos atual. Incluir o LED branco no BOM e no mapa de pinos (item 1.4).
 
 ### 2.5.1 Estados de LED reservados (não detectáveis hoje)
 - A e A + Z: falha de conexão e envio (depende do chip SIM e do MQTT, item 1.6).
@@ -111,6 +112,22 @@ Confirmar:
 ### 2.6.1 Requisitos não funcionais
 - A seção 3.3.3 da documentação não tem nenhum RNF definido (os 8 eixos estão com `...`). Faltam, entre outros, o eixo de usabilidade (legibilidade das sinalizações de LED e LCD), o de confiabilidade (watchdog, restauração da contagem) e o de capacidade (volume gravado no cartão).
 - O README do protótipo cita a lacuna na seção de rastreabilidade (seção 7). Definir os RNFs e atualizar essa seção.
+
+### 2.6.2 Sensor de energia (próxima sprint)
+- O código está organizado para receber um segundo sensor sem alterar o esqueleto (README, seção 4.9). Falta o sensor em si. Os perfis `PERFIL_ENERGIA` e `PERFIL_DEV` de `config.h` interrompem a compilação até ele existir.
+- A definir quando o sensor for escolhido:
+  - modelo, interface (ADC, UART ou I2C) e pinos, verificando conflito com o I2C do LCD (GPIO 21 e 22) e com os pinos já usados;
+  - medições geradas e unidades (por exemplo tensão, corrente, potência e energia acumulada), e qual delas fecha o ciclo do sensor para a restauração após reinício;
+  - falhas de medição próprias e as combinações de LEDs delas (hoje a água usa R + Z);
+  - o que a coluna `pulsos` do CSV representa para esse sensor (hoje é a contagem de pulsos da água);
+  - `SENSOR_ID` do sensor (item 2.2) e texto do LCD.
+- Decisões de arquitetura em aberto, hoje com um comportamento padrão:
+  - Um CSV para todos os sensores (`/telemetria.csv`, distinguidos por `sensor_id` e `tipo_medicao`) ou um arquivo por sensor. Hoje há um arquivo só, e a restauração lê o fim dele atrás da última linha de cada sensor.
+  - LCD com vários sensores: hoje alterna um sensor por período. Decidir se deve alternar por tempo ou mostrar os dois.
+  - A falha de janela atrasada (loop atrasado ou amostra perdida) é tratada como do ciclo, e invalida a leitura de todos os sensores do perfil.
+  - O título do LCD na abertura (`TITULO_LCD`) está definido só para o perfil de água.
+- Limites do contrato atual, a revisar se o sensor exigir mais: até 4 medições (`MAX_MEDICOES`), 4 tipos de falha (`MAX_FALHAS_SENSOR`) e 23 caracteres por linha de texto do LCD por sensor.
+- O período de registro (`INTERVALO_MS`) é único para todos os sensores. Confirmar se o sensor de energia segue os 10 s.
 
 ### 2.7 Lógica movida para a plataforma
 - Limite de consumo, consumo alto (RP11), suspeita de vazamento (RP12) e WUI (RP13).
