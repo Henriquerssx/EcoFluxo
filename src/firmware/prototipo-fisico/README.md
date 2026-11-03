@@ -23,7 +23,7 @@ A pasta será preenchida a partir da sprint 2, acompanhando as seções 3.4.2 (p
 | Cartão microSD formatado em FAT32 | 1 |
 | Protoboard e fios | 1 conjunto |
 
-&ensp;O módulo microSD ainda não consta no BOM da documentação principal (ver pendências).
+&ensp;O módulo microSD e o cartão constam na Tabela 3 do BOM (seção 3.1.7 da documentação principal).
 
 ## 2. Esquema de ligação
 
@@ -242,6 +242,40 @@ Na primeira linha, o LCD mostra o volume em litros; na segunda, “Dentro do lim
 O sensor YF-S201 fornece aproximadamente 450 pulsos por litro. O código filtra pulsos muito baixos e reinicia a contagem após cerca de cinco segundos sem fluxo. Esses valores são aproximados e podem exigir calibração. Antes de ligar, confirme que os sinais I2C não ultrapassam o nível de tensão permitido pelo ESP32; use conversor de nível lógico se necessário.
 
 Se o display não mostrar texto, confira SDA (GPIO 21), SCL (GPIO 22), alimentação, endereço I2C e jumper do backlight; ajuste o contraste pelo potenciômetro azul e reinicie o ESP32 pelo botão EN.
+
+### 4.10 Módulo leitor de cartão microSD
+
+&ensp;O módulo leitor de cartão microSD é o armazenamento local do protótipo, previsto no RF03 e no RN07. Ele grava no cartão as medições de cada período, de modo que os dados ficam guardados mesmo quando o ESP32 é desligado ou reiniciado.
+
+&ensp;Nesta versão, o protótipo funciona totalmente offline: como ainda não há conexão de rede nem MQTT, todas as medições ficam registradas apenas no cartão. Quando a conectividade for implementada, o cartão passará a ser o buffer offline do RF03, guardando as leituras durante as quedas de rede para que sejam retransmitidas depois. Essa retransmissão ainda não está implementada.
+
+&ensp;Não é necessário instalar biblioteca: as bibliotecas `SD` e `SPI` já vêm com o pacote ESP32 da Arduino IDE.
+
+&ensp;O módulo é ligado ao barramento SPI padrão do ESP32 (VSPI) com seis fios:
+
+| Pino do módulo | ESP32 |
+|---|---|
+| CS | GPIO 5 |
+| SCK | GPIO 18 |
+| MOSI | GPIO 23 |
+| MISO | GPIO 19 |
+| VCC | VIN / 5 V |
+| GND | GND |
+
+&ensp;Antes do primeiro uso, o cartão deve ser formatado em FAT32.
+
+&ensp;No código, o cartão é usado em dois momentos:
+
+- **Inicialização (`iniciaSD()`):** chamada no `setup()`, inicia o barramento SPI com os pinos da tabela, monta o cartão pelo pino CS e cria o arquivo `/telemetria.csv` com o cabeçalho, caso ele ainda não exista. Em seguida, restaura a contagem a partir da última linha gravada (seção 4.6).
+- **Gravação (`gravaCiclo()`):** ao fim de cada período de 10 segundos, abre o arquivo em modo de acréscimo (`FILE_APPEND`), escreve as três linhas do ciclo (vazão, volume do período e volume acumulado) e fecha o arquivo. As colunas estão descritas na seção 4.6.
+
+&ensp;A Figura 1 mostra o protótipo físico montado, com o módulo microSD no canto superior direito da protoboard, acima do ESP32, junto do display LCD e dos quatro LEDs de estado.
+
+<div align="center">
+<sub>Figura 1 – Protótipo físico com o módulo leitor de cartão microSD</sub><br>
+<img src="../../../assets/computacao/prototipo-fisico/prototipo-micro-sd.jpg" width="100%"><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 ## 5. Tensões esperadas
 
