@@ -1945,20 +1945,76 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 &nbsp;&nbsp;&nbsp;&nbsp;Todos os casos foram executados no Wokwi e aprovados. Os prazos foram medidos pelos horários do Serial Monitor, que seguem o relógio do ESP32 e não dependem da velocidade da simulação no navegador.
 
-### 3.4.2. Protótipo Físico do Projeto (offline) (sprint 2)	
+### 3.4.2. Protótipo Físico do Projeto (offline) (sprint 2)
 
-&nbsp;&nbsp;&nbsp;&nbsp;Nesta sprint, a equipe montou em bancada o protótipo físico, com os componentes reais listados no BOM (seção 3.1.7). Conforme o que foi planejado, os casos de teste a seguir verificam as leituras (entradas) e as escritas (saídas) do protótipo e partem de situações do dia a dia do técnico de manutenção, como o acompanhamento do consumo de água do prédio. Eles seguem a mesma classificação da seção 3.4.1.10, em **sucesso**, **limite** e **falha**, e cobrem também falhas na leitura do sensor, no display e na gravação do cartão. A numeração continua a partir do CT23. Cada caso é apresentado em um bloco expansível, com o resultado esperado, o resultado obtido, o status e o registro em vídeo e foto da execução no protótipo.
+#### 3.4.2.1. Objetivo e evolução do protótipo
 
-&ensp;Os casos abaixo seguem a numeração da seção 3.4.1.10 (CT01 a CT22), continuando a partir do CT23. O campo "Resultado obtido" de cada caso está sem preenchimento: os testes ainda não foram executados na bancada. Cada caso parte do sistema recém-ligado, no perfil de água, com cartão microSD formatado em FAT32 inserido e água fechada, exceto quando indica outro ponto de partida.
+&nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, a equipe passou da simulação no Wokwi para a medição de água em bancada com ESP32 e sensor YF-S201. O protótipo apresenta o consumo no LCD, sinaliza estados por LEDs e registra as medições no cartão microSD, permitindo acompanhar o consumo e investigar falhas localmente. Esta entrega funciona offline, sem transmissão à plataforma.
 
-&ensp;Condições gerais de todos os casos:
+&nbsp;&nbsp;&nbsp;&nbsp;No Wokwi, cada pulso simulado representava 10 L. No circuito físico, o firmware utiliza o fator nominal de 450 pulsos/L do YF-S201, sujeito à calibração. O período de 10 s foi mantido para demonstração, enquanto o RF04 estabelece um ciclo nominal preliminar de 30 s, parametrizável. A bancada contribui parcialmente para RF04, RF06 e RF13; não comprova a integração completa exigida por esses requisitos.
 
-- conferir alimentação, níveis elétricos e organização das conexões;
-- manter a eletrônica protegida da água e usar o resistor adequado em cada LED, incluindo o branco;
-- usar cartão FAT32 com backup do conteúdo e abrir o Monitor Serial em 115200 baud;
-- fechar a água e desligar todas as fontes antes de retirar ou recolocar fios, e restaurar as conexões entre os ensaios;
-- o LED branco identifica o perfil compilado e não a integridade do sensor: no perfil de água permanece aceso durante toda a operação, com ou sem fluxo e com ou sem falhas (verificado no CT35);
-- a tolerância de ±10% é a precisão do sensor, e o fator nominal é de 450 pulsos por litro.
+#### 3.4.2.2. Montagem, entradas e saídas
+
+&nbsp;&nbsp;&nbsp;&nbsp;O circuito reúne ESP32 alimentado por USB, sensor de fluxo, LCD 16×2 I2C, módulo microSD e cinco LEDs na protoboard. Os componentes compartilham o GND. Cada LED possui resistor próprio, e o sinal do sensor recebe adequação de nível antes de chegar ao ESP32. Os materiais complementam o BOM da seção 3.1.7.
+
+| Componente | Entrada ou saída | Função |
+|---|---|---|
+| YF-S201 | Entrada digital | Gerar pulsos associados à passagem de água |
+| LCD 16×2 I2C | Saída visual | Apresentar volume do período, acumulado e avisos |
+| microSD SPI | Armazenamento | Registrar medições e permitir recuperar a contagem |
+| LEDs verde, amarelo, vermelho e azul | Saídas visuais | Sinalizar as condições de operação |
+| LED branco | Saída visual | Identificar o perfil de sensores |
+
+&nbsp;&nbsp;&nbsp;&nbsp;A montagem utiliza condicionamento do sinal do sensor e resistores individuais nos LEDs. A lista de materiais, a pinagem, os valores dos resistores, a adequação do sinal e as instruções de alimentação estão no [guia de montagem](../src/firmware/prototipo-fisico/README.md#materiais-e-conexões), junto às ligações dos demais componentes.
+
+<div align="center">
+<sub>Protótipo físico de bancada com ESP32, LCD, módulo microSD e cinco LEDs; verde e branco acesos no perfil de água</sub><br>
+<a href="../assets/computacao/prototipo-fisico/prototipo.jpeg"><img src="../assets/computacao/prototipo-fisico/prototipo.jpeg" alt="Montagem em protoboard com ESP32, LCD, módulo microSD e cinco LEDs; verde e branco acesos" width="420"></a><br>
+<sup>Fonte: elaborado pelos autores (2026). As conexões estão descritas no guia de montagem; as fotos dos CTs registram as respectivas execuções.</sup>
+</div>
+
+#### 3.4.2.3. Funcionamento e sinalizações
+
+&nbsp;&nbsp;&nbsp;&nbsp;A passagem de água movimenta a hélice do YF-S201, gerando pulsos contados por interrupção. A cada 10 s, o ESP32 calcula vazão em L/min, volume do período e acumulado em litros. O volume corresponde aos pulsos divididos por 450; a vazão considera também a duração real da janela. O LCD mostra período e acumulado, enquanto a vazão aparece no Monitor Serial e no CSV. O RF04 prevê acumulado em m³; nesta bancada utiliza-se L, cuja conversão para m³ corresponde à divisão por 1.000.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O arquivo `/telemetria_agua.csv` recebe três linhas por ciclo: `vazao_instantanea`, `volume_periodo` e `volume_acumulado`. As 12 colunas registram amostra, inicialização, tempo de execução, hora, identificadores, tipo, valor, unidade, status e pulsos. Ao reiniciar, o firmware procura a última linha completa de acumulado para restaurar a contagem. O watchdog tem limite provisório de 20 s e provoca reinício se a tarefa monitorada deixar de atendê-lo.
+
+| Condição | LEDs de estado | Outras saídas |
+|---|---|---|
+| Inicialização | Teste dos cinco LEDs por cerca de 1 s | LCD com mensagem inicial e situação do SD |
+| Operação normal | Verde | LCD com período e total; CSV com `STATUS_NORMAL` |
+| SD indisponível | Verde + amarelo | `SD!` no LCD quando couber; serial com `SD=ERRO` |
+| Escrita incompleta detectada | Verde + amarelo + azul | Serial com `SD=INCOMPLETO` |
+| LCD sem resposta | Verde + azul | Serial com `LCD=ERRO`; aquisição e gravação independem da exibição |
+| Vazão acima de 30 L/min | Vermelho piscando + azul | `SEM LEITURA`; registro com `STATUS_SENSOR_FAULT` |
+| Janela maior que 15 s | Amarelo + vermelho piscando | `SEM LEITURA`; registro com `STATUS_SENSOR_FAULT` |
+
+&nbsp;&nbsp;&nbsp;&nbsp;No perfil de água, o branco permanece aceso independentemente do fluxo e das falhas; ele identifica o perfil, não a integridade do sensor. Nas combinações que usam vermelho, ele alterna a cada 200 ms. Havendo várias falhas, as combinações se alternam a cada 2 s. Leituras com falha são registradas, mas seus pulsos não entram no acumulado. Com pulsos e vazão abaixo de 1 L/min, há somente aviso na serial: a leitura continua normal e a precisão nessa faixa não é assegurada.
+
+#### 3.4.2.4. Modularização e limites da implementação
+
+&nbsp;&nbsp;&nbsp;&nbsp;O firmware foi separado por responsabilidade para permitir a inclusão de diferentes sensores. O código principal coordena o ciclo sem depender diretamente do YF-S201. Cada sensor cumpre o contrato de `sensor.h`, fornecendo medições, falhas, texto para o LCD e estado necessário à restauração. Isso permite acrescentar outro sensor sem reescrever o ciclo, o armazenamento e as saídas, respeitados os limites do contrato.
+
+| Arquivos | Responsabilidade |
+|---|---|
+| `sketch.ino`, `config.h` e `ciclo.h` | Coordenar a execução, definir parâmetros e identificar o ciclo |
+| `sensor.h` e `sensores.*` | Definir o contrato comum e a lista de sensores do perfil |
+| `sensor_agua.*` | Contar pulsos, calcular medições e verificar falhas de água |
+| `armazenamento.*` | Criar CSV, gravar ciclos e restaurar o histórico |
+| `saidas.*` | Controlar LCD e LEDs |
+| `hora.*` | Organizar fuso e campos de data/hora |
+
+&nbsp;&nbsp;&nbsp;&nbsp;O perfil é escolhido em `config.h` antes da compilação; trocá-lo exige recompilar e gravar novamente. Somente `PERFIL_AGUA` está disponível. `PERFIL_ENERGIA` e `PERFIL_DEV` estão previstos, mas atualmente interrompem a compilação porque o sensor de energia ainda não foi implementado. O branco tem comportamento previsto como apagado em energia e piscante no modo com ambos os sensores. O teste de lâmpadas acende o branco em qualquer perfil.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Permanecem as seguintes limitações: ausência de conectividade e MQTT; relógio sem sincronização (`timestamp_coleta` vazio e `hora_valida=0`); identificadores provisórios; e ausência de retenção das amostras quando o cartão falha. Zero pulsos não distingue água parada de sensor desconectado ou travado. Limites de consumo, suspeita de vazamento e indicadores ESG ficam a cargo da plataforma. A gravação local não valida o buffer com retransmissão do RF03 nem a exportação pela interface do RF13.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O CT24 indicou 0,866 L para três passagens de 0,500 L, com erro global de 42,3% e reprovação na tolerância adotada. Esse resultado exige investigar a montagem hidráulica, a aquisição de pulsos e a calibração antes de afirmar precisão adequada. As instruções de preparação, compilação e gravação estão no [README do protótipo físico](../src/firmware/prototipo-fisico/README.md#preparar-e-gravar-o-firmware).
+
+#### 3.4.2.5. Casos de teste e evidências
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os casos continuam a numeração do Wokwi a partir do CT23 e incluem situações de sucesso, limite e falha. Cada bloco reúne pré-condição, procedimento, resultado esperado, resultado obtido, status e evidências disponíveis. Os ensaios ainda não realizados permanecem pendentes ou planejados; os executados apresentam os resultados relatados pela equipe, incluindo aprovações e reprovações.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Salvo indicação contrária, os testes partem do perfil de água, com cartão FAT32 inserido, água fechada e Monitor Serial em 115200 baud. Antes de alterar fios, fecham-se a água e todas as fontes de alimentação são desligadas; as conexões são restauradas entre ensaios. A eletrônica deve permanecer protegida da água. Nos testes de precisão, adota-se o limite de ±10% registrado nos respectivos critérios, sem presumir seu atendimento pelo protótipo.
 
 <details>
 <summary><strong>CT23 - Inicialização, teste de lâmpadas e estrutura do registro | Aprovado</strong></summary>
