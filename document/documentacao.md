@@ -533,7 +533,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 &nbsp;&nbsp;&nbsp;&nbsp;A seleção dos itens partiu de três critérios: (i) cobrir as grandezas exigidas pelo MVP do TAPI [<sup>1</sup>](#r1), que são consumo de água, temperatura, corrente elétrica e vibração, com geração de alertas e exportação de dados; (ii) reaproveitar o material que a equipe já possui; e (iii) limitar a compra ao mínimo necessário, dado o orçamento restrito do projeto.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Como o protótipo é montado em protoboard, sem placa de circuito impresso, as categorias do template foram adaptadas. Em vez de capacitores e circuitos integrados SMD, os itens estão organizados por função: microcontrolador, sensores, atuador e demonstração de água, sinalização e interface, componentes passivos e diversos. A coluna de referências usa os mesmos identificadores do esquema do Wokwi (E01 a E06 e S01 a S07), de modo que cada linha da lista corresponde a um ponto do circuito.
+&nbsp;&nbsp;&nbsp;&nbsp;Como o protótipo é montado em protoboard, sem placa de circuito impresso, as categorias do template foram adaptadas. Em vez de capacitores e circuitos integrados SMD, os itens estão organizados por função: microcontrolador, sensores, atuador e demonstração de água, sinalização e interface, armazenamento local, componentes passivos e diversos. A coluna de referências usa os mesmos identificadores do esquema do Wokwi (E01 a E06 e S01 a S07), de modo que cada linha da lista corresponde a um ponto do circuito.
 
 #### Lista de componentes
 
@@ -547,7 +547,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 | **Autor** | Grupo HydroVolt |
 | **Número do documento** | S/N |
 | **Revisão** | 0.0 |
-| **Total de componentes do protótipo** | 50 |
+| **Total de componentes do protótipo** | 52 |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -591,6 +591,10 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 | Display LCD 16x2 (HD44780) | 1 | S07 | LCD 1602 (fundo azul) | 20,00 | 20,00 |
 | Módulo adaptador I2C para LCD (PCF8574) | 1 | S07 | PCF8574 backpack (I2C 0x27) | 8,00 | 8,00 |
 | *Somatório* | — | — | — | **34,70** | — |
+| **Armazenamento local** | | | | | |
+| Módulo leitor de cartão microSD (SPI) | 1 | SD1 | Módulo micro SD card SPI | 50,00 | 50,00 |
+| Cartão microSD | 1 | - | Cartão recebido pela equipe | 0,00 | 0,00 |
+| *Somatório* | — | — | — | **50,00** | — |
 | **Componentes passivos** | | | | | |
 | Resistor 330Ω 1/4W (LEDs) | 5 | R1 a R5 | Resistor 330Ω 5% | 0,50 | 0,10 |
 | Resistor 10kΩ 1/4W (bias do SCT-013) | 2 | R6, R7 | Resistor 10kΩ 5% | 0,20 | 0,10 |
@@ -606,7 +610,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 | Conector P2 3,5mm fêmea (breakout) para SCT-013 | 1 | J1 | Jack P2 estéreo fêmea p/ protoboard | 3,00 | 3,00 |
 | Cabo USB para ESP32 (micro-USB ou USB-C) | 1 | - | Cabo USB dados | 10,00 | 10,00 |
 | *Somatório* | — | — | — | **57,00** | — |
-| **TOTAL GERAL** | **50** | — | — | **R$ 432,90** | — |
+| **TOTAL GERAL** | **52** | — | — | **R$ 482,90** | — |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -618,7 +622,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 - **Itens simulados por entradas manuais:** o potenciômetro (E06) e os botões E01, E02 e E05 permitem simular carga, vibração, temperatura e vazão em bancada, o que facilita testar os alertas sem depender de carga real. Esses itens são mantidos mesmo com os sensores reais instalados.
 - **Consumo de energia:** o SCT-013 mede apenas corrente. O consumo em kWh será estimado com tensão nominal e fator de potência fixos, declarados como premissa. A medição real de tensão ficou fora do escopo, por exigir ligação direta à rede elétrica.
-- **Armazenamento em caso de queda de rede (RF03):** será feito na memória flash do próprio ESP32, sem uso de cartão microSD.
+- **Armazenamento em caso de queda de rede (RF03):** será feito em um cartão microSD, por meio de um módulo leitor SPI ligado ao ESP32.
 - **Resistor de 33 Ω:** necessário apenas se o modelo do SCT-013 for o de saída em corrente (-000). Nos modelos com saída em tensão, o resistor já é interno ao sensor.
 - **Segurança:** o SCT-013 é não invasivo e deve abraçar um único condutor de uma carga controlada. O protótipo não deve ser ligado diretamente à rede elétrica.
 
@@ -644,7 +648,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 <div align="center">
 <sub>Figura 5 – Persona 1: Pedro Vaz, Consultor de Sustentabilidade</sub><br>
-<img src="../assets/personas/sustentabilidade.png" alt="Template da persona Pedro Vaz, Consultor de Sustentabilidade" width="100%"><br>
+<img src="../assets/ux/sustentabilidade.png" alt="Template da persona Pedro Vaz, Consultor de Sustentabilidade" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
@@ -739,7 +743,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 <div align="center">
 <sub>Figura 6 – Persona 2: Juliana Ribeiro, Coordenadora de <i>Facilities</i></sub><br>
-<img src="../assets/personas/coordenadora.png" alt="Template da persona Juliana Ribeiro, Coordenadora de Facilities" width="100%"><br>
+<img src="../assets/ux/coordenadora.png" alt="Template da persona Juliana Ribeiro, Coordenadora de Facilities" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
@@ -838,7 +842,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 <div align="center">
 <sub>Figura 7 – Persona 3: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
-<img src="../assets/personas/tecnico.png" alt="Template da persona Marcos Oliveira, Técnico de Manutenção Predial" width="100%"><br>
+<img src="../assets/ux/tecnico.png" alt="Template da persona Marcos Oliveira, Técnico de Manutenção Predial" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
@@ -931,12 +935,23 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 ### 3.2.2. Jornada do Usuário e Storyboard (sprint 2)	
 
+#### Metodologia e Processo de Construção dos Artefatos de UX
+
+&nbsp;&nbsp;&nbsp;&nbsp;O mapeamento da experiência do usuário no projeto EcoFluxo foi concebido com base nos preceitos do *Design Thinking* e do design centrado no usuário (*User-Centered Design*, UCD) [<sup>16, 27</sup>](#r16), com foco exclusivo nas demandas operacionais da persona principal, **Marcos Oliveira** (Técnico de Manutenção Predial), e suas interações com as personas secundárias **Juliana Ribeiro** (Coordenadora de *Facilities*) e **Pedro Vaz** (Consultor de Sustentabilidade).
+
+&nbsp;&nbsp;&nbsp;&nbsp;Para assegurar profundidade analítica, rastreabilidade técnica e coerência narrativa, o processo de construção dos artefatos seguiu quatro etapas estruturadas:
+
+1. **Definição de escopo e recorte operacional:** A equipe delimitou o início da jornada no momento da abertura do turno técnico matutino (inspeção e leitura de utilidades) e o término no fechamento do chamado técnico (registro formal da ocorrência). Esse recorte permitiu capturar o ciclo completo de um dia de trabalho real, desde a rotina preventiva até o tratamento de anomalias críticas em campo;
+2. **Construção e customização dos templates de jornada:** Em vez de utilizar modelos genéricos de mercado, a equipe elaborou um template específico para o contexto predial e IoT industrial, estruturado em cinco fases cronológicas e avaliado em nove dimensões sistemáticas: o que muda entre os cenários, ações executadas, interferência de outros atores, pensamento verbalizado, sentimento na escala de Likert de -2 (vale de frustração) a +2 (pico de satisfação), *touchpoints* tecnológicos, resposta esperada da plataforma, pontos de atenção para testes de campo e melhorias ancoradas diretamente nos Requisitos Funcionais ([RF01] a [RF13]);
+3. **Desenvolvimento do roteiro textual do storyboard:** Com base no mapa da jornada futura, foi elaborado um roteiro sequencial em seis cenas cronológicas (seguindo as diretrizes metodológicas do Nielsen Norman Group e de Buxton [<sup>27, 28</sup>](#r27)), detalhando o ambiente físico (iluminação, ruído, sinal Wi-Fi), as circunstâncias de uso com EPIs em campo, as decisões técnicas da persona, o comportamento reativo da aplicação móvel/IoT e as diretrizes estéticas e de enquadramento para a posterior ilustração gráfica dos quadros;
+4. **Validação cruzada e matriz de transformação (De ➔ Para):** Os artefatos foram confrontados em uma matriz comparativa de transformação operacional (Quadro 1), assegurando que cada dor diagnosticada na jornada atual possua uma resposta funcional explícita na jornada futura e no storyboard.
+
 #### Jornada Atual do Usuário: Marcos Oliveira (Técnico de Manutenção Predial)
 
 &nbsp;&nbsp;&nbsp;&nbsp;O mapeamento da jornada atual retrata a rotina operacional de **Marcos Oliveira** (34 anos, Técnico de Manutenção Predial residente em um edifício corporativo atendido pela JLL em São Paulo) **antes da implementação da plataforma EcoFluxo**. A análise evidencia como a ausência de monitoramento contínuo e a dependência de controles manuais impactam sua tomada de decisão em campo e se conectam às demais personas da operação: **Juliana Ribeiro** (Coordenadora de *Facilities*) e **Pedro Vaz** (Consultor de Sustentabilidade). A Figura 8 apresenta o mapa visual consolidado dessa experiência.
 
 <div align="center">
-<sub>Figura 8 – Mapa visual da jornada atual: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
+<sub>Figura 8: Mapa visual da jornada atual: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
 <img src="../assets/ux/mapa-jornada-atual-marcos.png" alt="Mapa visual da jornada atual de Marcos Oliveira, Técnico de Manutenção Predial" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -950,63 +965,291 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 **Detalhamento das fases da jornada atual**
 
-1. **Etapa 1 — Ronda e leituras**
+1. **Etapa 1: Ronda e leituras**
    - **Ações realizadas:** percorre as áreas técnicas do edifício no início do turno e anota à mão o consumo de água e energia diretamente nos medidores para posterior transcrição;
    - **Quem interfere:** **Juliana** envia mudanças de prioridade pelo WhatsApp enquanto Marcos já está em deslocamento, obrigando-o a reorganizar a ronda no meio do percurso; **Pedro** depende dessas anotações manuais de consumo, de modo que qualquer erro de leitura ou digitação chega diretamente ao relatório ESG;
    - **Pensamento:** *“Preciso registrar cada leitura corretamente.”*;
    - **Sentimento (escala de -2 a +2):** **Sobrecarregado (-1)**, pelo acúmulo entre a coleta manual de medidores e o redirecionamento constante de tarefas via mensagens;
    - **Touchpoints utilizados:** papel (prancheta de anotação) e planilhas de controle;
    - **Principais dificuldades (dores):** o consumo é anotado manualmente em campo e transcrito depois, fazendo com que um erro humano de leitura ou digitação se torne dado oficial da operação;
-   - **Oportunidade de melhoria:** coletar automaticamente o consumo de água e energia, eliminando a leitura manual em prancheta.
+   - **Oportunidade de melhoria:** coletar automaticamente o consumo de água e energia, eliminando a leitura manual em prancheta ([RF03](#rf03), [RF04](#rf04)).
 
-2. **Etapa 2 — Preventiva do calendário**
+2. **Etapa 2: Preventiva do calendário**
    - **Ações realizadas:** executa a manutenção preventiva prevista no cronograma periódico do edifício, mesmo em ativos que operam sem sinais de anomalia ou necessidade real de intervenção;
    - **Quem interfere:** **Juliana** exige o cumprimento estrito do calendário contratual do cliente, levando Marcos a realizar a intervenção preventiva ainda que a considere desnecessária naquele momento;
    - **Pensamento:** *“Este equipamento não apresentava desvio de consumo.”*;
    - **Sentimento (escala de -2 a +2):** **Neutro (0)**, por cumprir um procedimento rotineiro e previsível, porém sem percepção de ganho prático imediato;
    - **Touchpoints utilizados:** multímetro e alicate amperímetro;
    - **Principais dificuldades (dores):** o calendário fixo de manutenção ignora a condição real de operação e de consumo dos equipamentos, consumindo tempo técnico em ativos saudáveis enquanto desvios em outros pontos não são monitorados;
-   - **Oportunidade de melhoria:** definir a prioridade de atuação técnica com base na condição operacional real dos ativos.
+   - **Oportunidade de melhoria:** definir a prioridade de atuação técnica com base na condição operacional real dos ativos ([RF07](#rf07), [RF08](#rf08)).
 
-3. **Etapa 3 (Crítica) — Desvio de consumo**
+3. **Etapa 3 (Crítica): Desvio de consumo**
    - **Ações realizadas:** só identifica a ocorrência de um desvio de consumo ou falha operacional depois que o problema já se instalou e afetou o edifício;
-   - **Quem interfere:** um **ocupante** relata anormalidade no fornecimento de água, energia ou climatização — sendo essa reclamação a única forma pela qual Marcos toma conhecimento do desvio — e **Juliana** telefona imediatamente para cobrar uma solução, fazendo com que Marcos interrompa a preventiva em andamento e se desloque às pressas;
+   - **Quem interfere:** um **ocupante** relata anormalidade no fornecimento de água, energia ou climatização (sendo essa reclamação a única forma pela qual Marcos toma conhecimento do desvio), e **Juliana** telefona imediatamente para cobrar uma solução, fazendo com que Marcos interrompa a preventiva em andamento e se desloque às pressas;
    - **Pensamento:** *“Eu deveria ter sido avisado antes.”*;
-   - **Sentimento (escala de -2 a +2):** **Vale de frustração — Pressionado (-2)**, por atuar de forma puramente reativa e sob cobrança direta da coordenação e dos ocupantes;
+   - **Sentimento (escala de -2 a +2):** **Vale de frustração: Pressionado (-2)**, por atuar de forma puramente reativa e sob cobrança direta da coordenação e dos ocupantes;
    - **Touchpoints utilizados:** celular e WhatsApp;
    - **Principais dificuldades (dores):** inexistência de aviso prévio antes que o desvio se agrave, gerando risco direto de interrupção no fornecimento ou parada de ativos críticos (*Tier 1*);
-   - **Oportunidade de melhoria:** emitir alerta direto no celular do técnico assim que o desvio for detectado, antes que o problema interrompa a operação.
+   - **Oportunidade de melhoria:** emitir alerta direto no celular do técnico assim que o desvio for detectado, antes que o problema interrompa a operação ([RF08](#rf08)).
 
-4. **Etapa 4 — Diagnóstico em campo**
+4. **Etapa 4: Diagnóstico em campo**
    - **Ações realizadas:** desloca-se até a casa de máquinas ou subsolo e consulta o manual técnico do equipamento, em ambiente com sinal de rede fraco, para tentar localizar a causa da anormalidade;
    - **Quem interfere:** o **fornecedor** demora a atender o telefone para suporte especializado, deixando Marcos parado aguardando retorno, enquanto **Juliana** solicita uma previsão de normalização para a qual ele ainda não tem resposta;
    - **Pensamento:** *“O problema é do equipamento ou do sensor?”*;
    - **Sentimento (escala de -2 a +2):** **Inseguro (-1)**, pela dificuldade de comunicação no subsolo e pela dúvida entre um defeito físico real do ativo e uma falha de leitura instrumental;
    - **Touchpoints utilizados:** manual técnico, sistema de automação predial (BMS) e multímetro;
    - **Principais dificuldades (dores):** sinal de conectividade fraco nas áreas técnicas e ausência de distinção clara entre falha de sensor e desvio real de consumo ou operação do equipamento;
-   - **Oportunidade de melhoria:** separar automaticamente falhas de leitura/sensor de anomalias reais do equipamento, mantendo as informações acessíveis mesmo em locais com oscilação de rede.
+   - **Oportunidade de melhoria:** separar automaticamente falhas de leitura/sensor de anomalias reais do equipamento, mantendo as informações acessíveis mesmo em locais com oscilação de rede ([RF03](#rf03), [RF06](#rf06)).
 
-5. **Etapa 5 — Registro**
+5. **Etapa 5: Registro**
    - **Ações realizadas:** após restabelecer a normalidade do ativo, registra a mesma ocorrência em três canais distintos: no WhatsApp para a coordenação, no sistema corporativo de ordens de serviço (OS) e no formulário em papel;
    - **Quem interfere:** **Juliana** solicita o relatório detalhado da ocorrência para acompanhamento gerencial, exigindo que Marcos repita o preenchimento das informações em mais um local;
    - **Pensamento:** *“Preciso registrar a mesma ocorrência novamente.”*;
-   - **Sentimento (escala de -2 a +2):** **Pico relativo de alívio — Aliviado, porém cansado (+1)**, pois a falha técnica foi contornada em campo, mas o encerramento do chamado impõe retrabalho administrativo no fim do atendimento;
+   - **Sentimento (escala de -2 a +2):** **Pico relativo de alívio: Aliviado, porém cansado (+1)**, pois a falha técnica foi contornada em campo, mas o encerramento do chamado impõe retrabalho administrativo no fim do atendimento;
    - **Touchpoints utilizados:** WhatsApp, sistema de OS da JLL e papel;
    - **Principais dificuldades (dores):** fragmentação e triplicidade de registro da mesma ocorrência em vários canais desconectados;
-   - **Oportunidade de melhoria:** registrar as informações da ocorrência uma única vez por meio de uma ficha técnica padronizada que apoie o lançamento na OS sem criar fluxos paralelos.
+   - **Oportunidade de melhoria:** registrar as informações da ocorrência uma única vez por meio de uma ficha técnica padronizada que apoie o lançamento na OS sem criar fluxos paralelos ([RF09](#rf09)).
 
 **Picos de satisfação e vales de frustração**
 
-- **Vale de frustração (-2, Pressionado — Etapa 3):** ocorre quando o desvio de consumo ou falha só é descoberto a partir da reclamação de um ocupante e da ligação de cobrança da coordenação. A ausência de alertas preventivos expõe o técnico ao desgaste de interromper sua rotina sob urgência para conter um problema que já impactou o edifício;
-- **Pico relativo de satisfação/alívio (+1, Aliviado, porém cansado — Etapa 5):** ocorre na conclusão do reparo e no encerramento do chamado. Embora haja satisfação pelo restabelecimento do serviço técnico, a experiência não atinge satisfação plena (+2) devido ao desgaste acumulado no diagnóstico às cegas (Etapa 4) e à obrigação de repetir o mesmo registro no WhatsApp, no sistema de OS e no papel.
+- **Vale de frustração (-2, Pressionado, na Etapa 3):** ocorre quando o desvio de consumo ou falha só é descoberto a partir da reclamação de um ocupante e da ligação de cobrança da coordenação. A ausência de alertas preventivos expõe o técnico ao desgaste de interromper sua rotina sob urgência para conter um problema que já impactou o edifício;
+- **Pico relativo de satisfação/alívio (+1, Aliviado, porém cansado, na Etapa 5):** ocorre na conclusão do reparo e no encerramento do chamado. Embora haja satisfação pelo restabelecimento do serviço técnico, a experiência não atinge satisfação plena (+2) devido ao desgaste acumulado no diagnóstico às cegas (Etapa 4) e à obrigação de repetir o mesmo registro no WhatsApp, no sistema de OS e no papel.
 
 **Insights extraídos da jornada atual**
 
 - **Diagnóstico (atuação reativa):** na rotina atual, Marcos só toma conhecimento do desvio de consumo ou da falha operacional quando alguém reclama, chegando ao equipamento depois que a anomalia já escalou;
 - **Emoção (cobrança sem visibilidade):** o momento mais crítico da experiência do usuário em campo é ser cobrado por uma anormalidade que ele não dispunha de meios para enxergar antecipadamente;
-- **Direcionamento para a solução:** para transformar essa jornada sem sobrecarregar a operação, a solução deve avisar o técnico no celular antes que o desvio se torne crítico, diferenciar falha de sensor de anomalia real do equipamento e consolidar os dados do evento para que o registro seja feito uma única vez.
+- **Direcionamento para a solução:** para transformar essa jornada sem sobrecarregar a operação, a solução deve avisar o técnico no celular antes que o desvio se torne crítico ([RF08](#rf08)), diferenciar falha de sensor de anomalia real do equipamento ([RF06](#rf06)) e consolidar os dados do evento para que o registro seja feito uma única vez ([RF09](#rf09)).
 
-_Coloque aqui seu Storyboard (seguindo as instruções na descrição do artefato)_
+#### Jornada Futura do Usuário: Marcos Oliveira (Técnico de Manutenção Predial)
+
+&nbsp;&nbsp;&nbsp;&nbsp;O mapeamento da jornada futura retrata a rotina operacional de **Marcos Oliveira** (34 anos, Técnico de Manutenção Predial) **após a implementação da plataforma EcoFluxo**. A análise demonstra a transformação do seu trabalho diário: a rotina física e os procedimentos técnicos essenciais são preservados, mas a atuação reativa dá lugar à previsibilidade e à priorização orientada a dados em tempo real. Os dados de consumo e integridade dos ativos críticos fluem diretamente para o celular do técnico e para o painel de **Juliana Ribeiro** (Coordenadora de *Facilities*), alimentando simultaneamente a base estratégica de sustentabilidade acompanhada por **Pedro Vaz** (Consultor de Sustentabilidade). A Figura 9 apresenta o mapa visual consolidado dessa experiência futura.
+
+<div align="center">
+<sub>Figura 9: Mapa visual da jornada futura: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
+<img src="../assets/ux/jornada-futura-tecnico.png" alt="Mapa visual da jornada futura de Marcos Oliveira, Técnico de Manutenção Predial" width="100%"><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+**Escopo e recorte da jornada futura**
+
+- **Persona principal:** Marcos Oliveira, Técnico de Manutenção Predial (*“Preciso saber na hora que um equipamento saiu do normal, para agir antes que ele pare.”*);
+- **Contexto operacional:** sensores nos equipamentos críticos enviam continuamente dados de consumo de água e energia e alertas ao celular do técnico;
+- **Início da jornada (Começa):** início do turno, na saída para a ronda técnica;
+- **Final da jornada (Termina):** conclusão do registro formal do atendimento (registro único).
+
+**Detalhamento das fases da jornada futura**
+
+1. **Etapa 1: Ronda sem prancheta (Automatizada)**
+   - **O que muda:** coleta de dados de utilidades automatizada, eliminando a apuração manual em campo;
+   - **Ações realizadas:** realiza a ronda técnica de inspeção física sem prancheta;
+   - **Quem interfere:** **Juliana** consulta o resumo do consumo do dia anterior diretamente no painel gerencial e dispensa o envio da planilha, permitindo que Marcos ganhe tempo na ronda; **Pedro** recebe dados de consumo padronizados e validados, de modo que o erro humano de anotação e transcrição deixa de existir;
+   - **Pensamento:** *“A ronda não exige mais prancheta.”*;
+   - **Sentimento (escala de -2 a +2):** **Confiante (+1)**, pelo ganho de produtividade e pelo fim do controle burocrático em papel;
+   - **Touchpoints utilizados:** celular e aplicativo com notificações/alertas do EcoFluxo;
+   - **Resposta da plataforma EcoFluxo:** consumo de água e energia coletado automaticamente pelos sensores;
+   - **Pontos de atenção:** cobertura de telemetria automatizada limitada aos equipamentos instrumentados com sensores;
+   - **Melhorias alcançadas:** fim da apuração manual de medidores (meta de 95% de coleta automática, ancorada em [RF03](#rf03) e [RF04](#rf04)).
+
+2. **Etapa 2: Prioridade pela condição real (Otimizada)**
+   - **O que muda:** fila de atuação técnica definida pelo estado operacional real dos ativos, superando a rigidez do calendário fixo;
+   - **Ações realizadas:** segue a fila de alertas priorizada gerada pelo sistema;
+   - **Quem interfere:** **Juliana** distribui as demandas operacionais orientando-se pelo mesmo estado dos equipamentos que Marcos visualiza, garantindo que as prioridades da coordenação e a fila de trabalho do técnico coincidam;
+   - **Pensamento:** *“A fila coincide com as prioridades da coordenação.”*;
+   - **Sentimento (escala de -2 a +2):** **No controle (+1)**, sabendo exatamente quais equipamentos demandam intervenção preventiva ou corretiva;
+   - **Touchpoints utilizados:** celular e alertas;
+   - **Resposta da plataforma EcoFluxo:** fila ordenada com o alerta mais grave sempre posicionado no topo, sem alarmes repetidos ou redundâncias;
+   - **Pontos de atenção:** alertas automatizados para manutenções preventivas baseadas em desgaste/ciclo de operação ficam previstos para a evolução pós-MVP;
+   - **Melhorias alcançadas:** atendimento priorizado pela condição física e operacional real dos ativos ([RF07](#rf07), [RF08](#rf08)).
+
+3. **Etapa 3 (Era Crítica): Alerta antes do desvio (Transformada)**
+   - **O que muda:** o alerta preditivo chega antes do agravamento da falha ou desvio, convertendo uma atuação antes caótica em preventiva;
+   - **Ações realizadas:** confirma a ciência do alerta recebido com poucos toques no celular, em tela pensada para uso mesmo com luvas;
+   - **Quem interfere:** **Juliana** visualiza simultaneamente o mesmo alerta no painel de controle e não precisa telefonar para cobrar Marcos; caso ele não confirme o recebimento do alerta em até 30 minutos, Juliana é avisada automaticamente pelo sistema para acionar apoio técnico;
+   - **Pensamento:** *“Há tempo para agir.”*;
+   - **Sentimento (escala de -2 a +2):** **Pico de satisfação: No controle (+2)**, revertendo o antigo vale emocional (-2) ao atuar de forma proativa antes que o problema cause impacto no edifício;
+   - **Touchpoints utilizados:** celular e alertas;
+   - **Resposta da plataforma EcoFluxo:** alerta detalhado identificando o equipamento, sua localização, o valor medido e o nível de gravidade;
+   - **Pontos de atenção:** os limites de disparo e o prazo de tolerância de 30 minutos são preliminares e serão calibrados durante os testes práticos;
+   - **Melhorias alcançadas:** menor risco de interrupção no fornecimento e mitigação de paradas não programadas em ativos críticos (*Tier 1*) via alertas preditivos antecipados ([RF08](#rf08)).
+
+4. **Etapa 4: Diagnóstico direcionado (Aprimorada)**
+   - **O que muda:** a causa raiz da anormalidade é identificada com maior segurança e rapidez;
+   - **Ações realizadas:** diagnostica a anomalia em campo já sabendo previamente o que investigar;
+   - **Quem interfere:** o **fornecedor** de manutenção especializada só é acionado quando o problema é comprovadamente de defeito do equipamento, permitindo que Marcos telefone sabendo exatamente o que solicitar;
+   - **Pensamento:** *“Já sei o que investigar.”*;
+   - **Sentimento (escala de -2 a +2):** **Seguro (+1)**, respaldado por dados objetivos sobre o estado dos componentes;
+   - **Touchpoints utilizados:** celular e módulo de estado dos ativos;
+   - **Resposta da plataforma EcoFluxo:** classificação do status operacional do ativo (*Normal*, *Atenção*, *Crítico* ou *Desconectado*);
+   - **Pontos de atenção:** a usabilidade e sincronização em áreas de conectividade restrita (subsolo e casa de máquinas) ainda dependem de validação presencial com a JLL;
+   - **Melhorias alcançadas:** falha de leitura de sensor claramente separada de anomalia real do equipamento ([RF06](#rf06)), com tolerância a oscilação de sinal via buffer offline ([RF03](#rf03)).
+
+5. **Etapa 5: Registro único (Simplificada)**
+   - **O que muda:** registro da intervenção técnica executado uma única vez, eliminando retrabalhos administrativos;
+   - **Ações realizadas:** gera a ficha técnica do atendimento e registra a conclusão na ordem de serviço (OS) corporativa da JLL;
+   - **Quem interfere:** **Juliana** acompanha a confirmação registrada em tempo real no painel de *facilities*, sem necessidade de exigir relatório manual por WhatsApp; **Pedro** utiliza o histórico automatizado de consumo e eventos, sem demandar repasse manual de dados por Marcos;
+   - **Pensamento:** *“Registro uma única vez e concluo.”*;
+   - **Sentimento (escala de -2 a +2):** **Aliviado (+1)**, com a finalização do chamado de forma rápida e sem burocracia duplicada;
+   - **Touchpoints utilizados:** computador do prédio e sistema corporativo de OS da JLL;
+   - **Resposta da plataforma EcoFluxo:** ficha técnica consolidada do alerta disponível para consulta e impressão;
+   - **Pontos de atenção:** a plataforma EcoFluxo não substitui o sistema de OS corporativo da JLL, funcionando como integradora e geradora da evidência técnica;
+   - **Melhorias alcançadas:** registro único e padronizado via emissão de ficha técnica ([RF09](#rf09)), eliminando a triplicidade e o repasse manual de informações para relatórios corporativos ([RF10](#rf10), [RF13](#rf13)).
+
+**Picos de satisfação e estabilidade emocional**
+
+- **Pico de satisfação (+2, No controle, na Etapa 3):** representa a grande virada operacional proporcionada pela solução. Ao receber o alerta com antecedência, Marcos deixa de ser surpreendido por ligações de cobrança decorrentes de queixas de ocupantes, obtendo controle total da situação antes da ocorrência de paradas críticas;
+- **Consistência emocional positiva (+1):** diferentemente da jornada atual (que acumulava sentimentos negativos e sobrecarga), todas as demais etapas sustentam percepção positiva (+1: Confiante, No controle, Seguro e Aliviado), refletindo a eliminação da prancheta, alinhamento transparente com a coordenação e encerramento sem retrabalho.
+
+**Insights extraídos da jornada futura**
+
+- **Transição (mesma rotina, com aviso antecipado):** a rotina de ronda e inspeção física é mantida sem rupturas bruscas, sendo enriquecida por avisos imediatos e priorização clara;
+- **Papel da solução (o técnico deixa de ser o último a saber):** a plataforma inverte o fluxo de comunicação operacional, garantindo que o técnico de campo tome ciência da anomalia antes da coordenação e dos ocupantes ([RF08](#rf08));
+- **Riscos e validações nos testes:** os ganhos operacionais projetados, os parâmetros de tolerância (como o prazo de 30 minutos) e a estabilidade da transmissão de dados em áreas de subsolo deverão ser comprovados durante as fases de testes em campo.
+
+#### Matriz Comparativa de Transformação Operacional (De ➔ Para)
+
+&nbsp;&nbsp;&nbsp;&nbsp;A matriz a seguir consolida a comparação direta entre a rotina operacional atual e a experiência proporcionada pela plataforma EcoFluxo, evidenciando as métricas de impacto, a redução de fricção e a rastreabilidade direta com os requisitos funcionais do projeto (seção 3.3.1).
+
+<div align="center">
+<sub>Quadro 1: Matriz comparativa de transformação operacional: Jornada Atual vs. Jornada Futura</sub>
+</div>
+
+| Etapa da jornada | Como opera hoje (Jornada Atual) | Como opera com o EcoFluxo (Jornada Futura) | Impacto operacional e rastreabilidade funcional |
+| :--- | :--- | :--- | :--- |
+| **1. Ronda e inspeção** | Leitura manual de medidores em prancheta de papel; posterior transcrição em planilhas sujeita a erro humano de digitação (-1). | Ronda técnica sem prancheta; telemetria contínua com meta de 95% de coleta automática de água e energia (+1). | Elimina a transcrição manual na raiz e libera tempo técnico para foco em inspeções visuais preventivas ([**RF03**](#rf03), [**RF04**](#rf04), [**RF06**](#rf06)). |
+| **2. Priorização técnica** | Manutenção guiada por calendário cronológico estático, consumindo tempo em equipamentos saudáveis sem visibilidade de desvios (0). | Fila de atendimento priorizada dinamicamente pelo estado operacional real dos ativos, com o equipamento mais crítico no topo (+1). | Redução de horas técnicas gastas em preventivas desnecessárias; alinhamento automático com as prioridades da coordenação ([**RF07**](#rf07), [**RF08**](#rf08)). |
+| **3. Tratamento de desvio (Crítica)** | Desvio identificado apenas após queixa de ocupantes e ligação de cobrança da coordenação; atuação puramente reativa e sob pressão (-2). | Alerta preditivo no celular do técnico com identificador, local, valor e gravidade antes da falha; prazo de 30 min para aceite (+2). | Reversão do vale de estresse em pico de controle; resposta ágil que previne a indisponibilidade de ativos críticos *Tier 1* ([**RF08**](#rf08)). |
+| **4. Diagnóstico em campo** | Busca manual de causas em manuais físicos e no subsolo com sinal oscilante; dúvida se o defeito é mecânico ou erro de sensor (-1). | Diagnóstico direcionado com separação explícita entre anomalia física do ativo e falha instrumental do sensor (+1). | Redução do tempo médio de reparo (MTTR); chamados a fornecedores especializados realizados com dados técnicos precisos ([**RF03**](#rf03), [**RF06**](#rf06)). |
+| **5. Registro e encerramento** | Triplicidade de apontamento da mesma ocorrência: mensagem no WhatsApp, ficha em papel e sistema de OS corporativo (+1 mas exausto). | Geração de ficha técnica padronizada em um clique para lançamento oficial e direto na OS corporativa da JLL (+1 aliviado). | Eliminação do retrabalho burocrático no encerramento do chamado; dados padronizados e imediatos para a governança ESG ([**RF09**](#rf09), [**RF10**](#rf10), [**RF13**](#rf13)). |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;A evolução mapeada entre a jornada atual e a futura fundamenta diretamente a arquitetura de requisitos da solução: a eliminação da coleta manual ancora os requisitos de telemetria e cadastro de dispositivos ([**RF02**](#rf02), [**RF03**](#rf03), [**RF04**](#rf04)); a detecção antecipada sustenta as regras de alarme, a fila operacional e o escalonamento ([**RF07**](#rf07), [**RF08**](#rf08)); e a unificação do registro subsidia a centralização de indicadores de consumo, a emissão de fichas técnicas padronizadas e os relatórios corporativos ([**RF06**](#rf06), [**RF09**](#rf09), [**RF10**](#rf10), [**RF13**](#rf13)).
+
+#### Storyboard da Experiência com a Solução: Marcos Oliveira (Técnico de Manutenção Predial)
+
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 10 apresenta o storyboard visual da experiência futura de **Marcos Oliveira** ao longo de um turno de trabalho com a plataforma EcoFluxo, ilustrando em seis cenas sequenciais (*1. Contexto*, *2. Problema*, *3. Decisão de agir*, *4. Atendimento*, *5. Registro* e *6. Resultado*) o ambiente operacional, as interações e decisões do técnico, a articulação com os demais atores (**Juliana Ribeiro**, **Pedro Vaz**, **fornecedor** e **ocupante**) e as respostas automatizadas da solução [<sup>27, 28</sup>](#r27).
+
+<div align="center">
+<sub>Figura 10: Storyboard da experiência com a plataforma EcoFluxo: um turno de Marcos Oliveira</sub><br>
+<img src="../assets/ux/storyboard-solucao-marcos.png" alt="Storyboard de um turno de Marcos Oliveira utilizando a plataforma EcoFluxo em 6 cenas" width="100%"><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;O roteiro textual a seguir sintetiza de forma objetiva a transição da manutenção reativa para a preditiva ao longo das seis cenas ilustradas, detalhando as circunstâncias reais de uso, as decisões práticas do técnico, as respostas da plataforma e a relação com os requisitos e testes do projeto.
+
+**Contexto geral e ambientação**
+
+- **Ambiente:** Edifício corporativo em São Paulo (SP), incluindo subsolo técnico, casa de máquinas no 12º pavimento e oficina operacional;
+- **Circunstâncias:** Ruído de maquinário, oscilação de conectividade em áreas subterrâneas e uso obrigatório de EPIs (como luvas de proteção);
+- **Gatilho inicial:** Início do turno matutino (07h45), momento em que antes era realizada a anotação manual de medidores em papel;
+- **Personagens:** Marcos Oliveira (técnico de manutenção, protagonista), em alinhamento operacional com Juliana Ribeiro (coordenadora de *facilities*), Pedro Vaz (consultor de sustentabilidade), fornecedor especializado e ocupantes do prédio.
+
+---
+
+**Roteiro sequencial das cenas**
+
+1. **Cena 1: Início de turno e ronda sem prancheta**
+   - **Ambiente:** Corredor técnico e sala de barramentos no subsolo;
+   - **Ação e decisão da persona:** No início do turno, Marcos calça as luvas de proteção e consulta o smartphone corporativo antes de iniciar a ronda de inspeção, decidindo começar a verificação pelo ativo sinalizado em *Atenção*;
+   - **Quem interfere:** Juliana define e acompanha a prioridade do dia no painel consolidado, alinhando a fila de trabalho de Marcos antes que qualquer falha ocorra;
+   - **Interação e resposta da plataforma:** No aplicativo EcoFluxo, visualiza que a telemetria não invasiva já consolidou automaticamente as leituras ([RF03](#rf03), [RF04](#rf04)), indicando 95% dos pontos medidos sem desvios e listando os ativos ordenados por criticidade ([RF07](#rf07));
+   - **Relação com requisitos e testes:** Requisitos [**RF01**](#rf01), [**RF03**](#rf03), [**RF04**](#rf04) e [**RF07**](#rf07); Regras [**RN01**](#rn01), [**RN03**](#rn03), [**RN07**](#rn07), [**RP01**](#rp01) e [**RP10**](#rp10); Casos de Teste [**CT01**](#ct01) (autoteste e operação normal), [**CT18**](#ct18) (coleta periódica de água) e [**CT22**](#ct22) (leitura de carga operacional);
+   - **Sentimento e pensamento:** Confiante (+1): *"Ronda liberada e sem papelada. Posso focar direto na checagem visual dos equipamentos"*;
+   - **Orientação visual:** Plano médio de Marcos sorrindo ao olhar o smartphone no subsolo. Ao fundo, medidores com o gancho de prancheta vazio. Tela do celular em close-up com gráficos verdes estáveis e carimbo de conferência;
+   - *Legenda:* Quadro 1: Ronda sem prancheta. A telemetria automática consolida água e energia, liberando Marcos de anotações manuais.
+
+2. **Cena 2: Notificação preditiva em tempo real**
+   - **Ambiente:** Circulação do 8º pavimento, durante inspeção de rotina;
+   - **Ação e decisão da persona:** O smartphone vibra com sinal sonoro prioritário. Marcos interrompe a caminhada e acessa o alerta na tela de bloqueio, decidindo priorizar o atendimento imediato;
+   - **Quem interfere:** Juliana está em visita a outro edifício corporativo, mas visualiza simultaneamente o mesmo alerta no painel gerencial, dando segurança a Marcos de que a coordenação já está ciente sem necessidade de telefonemas;
+   - **Interação e resposta da plataforma:** O EcoFluxo exibe notificação crítica para o equipamento `HVAC-01` (12º andar), com corrente de 28,4 A (nominal: 18,0 A) e vibração mecânica excessiva ([RF07](#rf07), [RF08](#rf08)). O sistema descarta falha de sensor (`STATUS_SENSOR_FAULT` falso, [RF06](#rf06)) e abre janela de 30 minutos para aceite antes de escalar à coordenação;
+   - **Relação com requisitos e testes:** Requisitos [**RF05**](#rf05), [**RF06**](#rf06), [**RF07**](#rf07) e [**RF08**](#rf08); Regras [**RN01**](#rn01), [**RN03**](#rn03), [**RP01**](#rp01), [**RP02**](#rp02), [**RP11**](#rp11) e [**RP12**](#rp12); Casos de Teste [**CT02**](#ct02) (detecção de anomalia com alerta ao técnico), [**CT05**](#ct05) e [**CT10**](#ct10) (múltiplos desvios gerando crítico), [**CT13**](#ct13) (agravamento em atendimento), [**CT19**](#ct19) (consumo alto) e [**CT20**](#ct20) (suspeita de vazamento contínuo);
+   - **Sentimento e pensamento:** Atento e proativo (+1): *"O ar-condicionado do 12º andar está sobrecarregando. Vou intervir antes que pare e os escritórios esquentem"*;
+   - **Orientação visual:** Primeiro plano do smartphone vibrando na mão de Marcos, com escritórios ao fundo funcionando normalmente. Tela exibindo alerta vermelho, dados anômalos e identificador do ativo;
+   - *Legenda:* Quadro 2: Detecção antecipada. O EcoFluxo alerta Marcos sobre a anomalia no HVAC-01 antes que a falha afete os ocupantes.
+
+3. **Cena 3: Aceite ágil e alinhamento com a coordenação**
+   - **Ambiente:** Hall da escadaria técnica em direção ao 12º andar;
+   - **Ação e decisão da persona:** Usando luvas de proteção em deslocamento rápido, Marcos assume a ocorrência com um único toque antes do prazo limite de escalonamento;
+   - **Quem interfere:** Juliana acompanha no painel que Marcos assumiu o chamado no prazo, cancelando o escalonamento automático sem necessidade de cobrança por telefone;
+   - **Interação e resposta da plataforma:** Marcos clica no botão amplo *"Confirmar Atendimento"*. O status muda para *"Em atendimento"*, o temporizador de SLA é interrompido e o painel de Juliana Ribeiro é atualizado em tempo real ([RF01](#rf01), [RF08](#rf08)), dispensando mensagens paralelas;
+   - **Relação com requisitos e testes:** Requisitos [**RF01**](#rf01) e [**RF08**](#rf08); Regras [**RN01**](#rn01), [**RN02**](#rn02), [**RP03**](#rp03), [**RP04**](#rp04) e [**RP08**](#rp08); Casos de Teste [**CT03**](#ct03) (confirmação no prazo cancelando aviso ao gestor), [**CT06**](#ct06) (assunção de evento crítico), [**CT07**](#ct07) (limite de 15 s com escalonamento), [**CT08**](#ct08) (prevenção de repetição de alerta), [**CT09**](#ct09) (confirmação dupla idempotente) e [**CT12**](#ct12) (confirmação sem ocorrência);
+   - **Sentimento e pensamento:** No controle (+2): *"Assumi com um toque. A coordenação já está alinhada e sei exatamente o que está acontecendo"*;
+   - **Orientação visual:** Divisão de tela (*split-screen*): à esquerda, Marcos de luvas clica no botão verde no celular; à direita, Juliana em sua mesa visualiza o chamado assumido no monitor;
+   - *Legenda:* Quadro 3: Triagem instantânea. Com um toque, Marcos assume o atendimento no celular, sincronizando o status com a coordenação sem mensagens paralelas.
+
+4. **Cena 4: Diagnóstico em campo e operação offline**
+   - **Ambiente:** Casa de máquinas do 12º andar, ruidosa e com sinal Wi-Fi oscilante;
+   - **Ação e decisão da persona:** Marcos inspeciona direto o conjunto motor-correia do HVAC-01, sabendo previamente que o status é anomalia física real do maquinário (*Crítico*) e não falha instrumental de sensor (*STATUS_SENSOR_FAULT*), decidindo consultar o fornecedor;
+   - **Quem interfere:** O fornecedor especializado orienta de forma assertiva sobre a peça a partir dos dados precisos repassados por Marcos, permitindo o reparo imediato sem espera por visita presencial;
+   - **Interação e resposta da plataforma:** Com a oscilação de rede, o aplicativo ativa o modo contingencial com dados em cache local (*buffer offline*, [RF03](#rf03)). Marcos constata folga na correia de transmissão e executa o retensionamento mecânico, com os dados protegidos de perda ([RF06](#rf06));
+   - **Relação com requisitos e testes:** Requisitos [**RF03**](#rf03), [**RF06**](#rf06) e [**RF07**](#rf07); Regras [**RN07**](#rn07), [**RN08**](#rn08), [**RP05**](#rp05), [**RP06**](#rp06), [**RP07**](#rp07), [**RP09**](#rp09) e [**RP14**](#rp14); Casos de Teste [**CT04**](#ct04) (reparo, retorno ao normal e cálculo do MTTR), [**CT11**](#ct11), [**CT14**](#ct14) e [**CT15**](#ct15) (isolamento de leitura em falha de sensor), [**CT16**](#ct16) e [**CT17**](#ct17) (recuperação de comunicação) e [**CT21**](#ct21) (normalização após intervenção);
+   - **Sentimento e pensamento:** Seguro e focado (+1): *"Diagnóstico certeiro. O defeito era na correia e corrigi a tempo, antes de danificar o motor"*;
+   - **Orientação visual:** Plano médio de Marcos ajustando a correia mecânica com ferramentas. Celular posicionado em suporte magnético indicando modo offline ativo com histórico estável;
+   - *Legenda:* Quadro 4: Diagnóstico assertivo. Ciente de que os sensores estavam corretos, Marcos atua direto na correia mecânica, com o app acessível mesmo sem sinal de rede.
+
+5. **Cena 5: Validação imediata do reparo**
+   - **Ambiente:** Painel de comando elétrico do HVAC-01 na casa de máquinas;
+   - **Ação e decisão da persona:** Concluído o reparo físico, Marcos recoloca as proteções, religa o disjuntor e decide aguardar a confirmação de telemetria antes de deixar o local;
+   - **Quem interfere:** O fornecedor valida remotamente os parâmetros elétricos reportados, dispensando abertura de chamado adicional;
+   - **Interação e resposta da plataforma:** Com a recuperação de rede, o dispositivo descarrega os registros acumulados em ordem cronológica ([RF03](#rf03)). O LED verde acende no protótipo e o app exibe corrente caindo para 17,6 A e vibração estável, alterando o status para *Normal* ([RF07](#rf07));
+   - **Relação com requisitos e testes:** Requisitos [**RF03**](#rf03), [**RF04**](#rf04) e [**RF07**](#rf07); Regras [**RN03**](#rn03), [**RN07**](#rn07), [**RP05**](#rp05) e [**RP07**](#rp07); Casos de Teste [**CT04**](#ct04) (retorno a normal com duração registrada), [**CT16**](#ct16) (comunicação restabelecida) e [**CT21**](#ct21) (estabilização do consumo);
+   - **Sentimento e pensamento:** Satisfeito e validado (+2): *"Corrente normalizada em 17,6 A. O equipamento voltou ao padrão nominal e o reparo está comprovado na hora"*;
+   - **Orientação visual:** Primeiro plano de Marcos observando o painel iluminado com LEDs verdes e a curva de corrente no celular estabilizando na faixa verde;
+   - *Legenda:* Quadro 5: Validação em tempo real. O EcoFluxo comprova o retorno aos parâmetros nominais antes de Marcos deixar a casa de máquinas.
+
+6. **Cena 6: Encerramento com registro único**
+   - **Ambiente:** Posto técnico de manutenção, em bancada com computador corporativo;
+   - **Ação e decisão da persona:** Marcos acessa a plataforma no computador para formalizar o encerramento do chamado na ordem de serviço (OS) corporativa da JLL de uma só vez;
+   - **Quem interfere:** Juliana acompanha o fechamento em tempo real no dashboard gerencial e não solicita relatórios paralelos via WhatsApp; Pedro Vaz recebe os dados auditáveis de sustentabilidade sem erros de digitação ([RF13](#rf13)); os ocupantes seguem suas atividades sem perceber nenhuma interrupção;
+   - **Interação e resposta da plataforma:** Marcos clica em *"Exportar Ficha Técnica"* no EcoFluxo e vincula o relatório padronizado à OS ([RF09](#rf09), [RF10](#rf10)). A plataforma mantém o histórico consolidado em D-1, calcula os indicadores WUI/EUI ([RF12](#rf12)) e exporta séries temporais completas ([RF13](#rf13));
+   - **Relação com requisitos e testes:** Requisitos [**RF09**](#rf09), [**RF10**](#rf10), [**RF11**](#rf11), [**RF12**](#rf12) e [**RF13**](#rf13); Regras [**RN01**](#rn01), [**RN02**](#rn02), [**RN05**](#rn05), [**RN06**](#rn06), [**RN08**](#rn08), [**RP05**](#rp05), [**RP10**](#rp10) e [**RP13**](#rp13); Casos de Teste [**CT04**](#ct04) (registro formal do histórico), [**CT18**](#ct18) (totalização e WUI no Serial) e [**CT21**](#ct21) (consumo estabilizado);
+   - **Sentimento e pensamento:** Aliviado e valorizado (+1): *"Tudo resolvido e registrado de primeira em um único lugar, sem relatórios em papel ou retrabalho"*;
+   - **Orientação visual:** Plano médio de Marcos à mesa de trabalho, visualizando a ficha técnica concluída no monitor com selo verde de fechamento e integração com a OS corporativa;
+   - *Legenda:* Quadro 6: Registro único e integrado. A emissão da ficha técnica encerra o chamado em um clique, integrando coordenação e governança ESG sem retrabalho.
+
+---
+
+**Matriz sequencial e rastreabilidade do storyboard**
+
+&nbsp;&nbsp;&nbsp;&nbsp;O Quadro 2 consolida a matriz sequencial de rastreabilidade do *storyboard*, conectando cada cena visual às ações da persona, à resposta da plataforma EcoFluxo, aos Requisitos Funcionais (seção 3.3.1), às Regras de Negócio e do Protótipo (seções 3.3.2 e 3.4.1.5) e aos Casos de Teste validados (seção 3.4.1.10).
+
+<div align="center">
+<sub>Quadro 2: Matriz sequencial e rastreabilidade do storyboard: narrativa, interações, requisitos e testes</sub>
+</div>
+
+| Cena | Etapa da jornada | Ambiente | Estado emocional | Ação da persona (Marcos) | Resposta da plataforma EcoFluxo | Requisitos e Regras (`RF` / `RN` / `RP`) | Casos de Teste relacionados (seção 3.4.1.10) |
+| :---: | :--- | :--- | :---: | :--- | :--- | :---: | :---: |
+| **1** | Ronda sem prancheta | Subsolo técnico | Confiante (+1) | Confere fechamento matinal no smartphone e inicia inspeção visual sem prancheta. | Apresenta consumo consolidado automaticamente por telemetria não invasiva e lista ativos por criticidade. | [**RF01**](#rf01), [**RF03**](#rf03), [**RF04**](#rf04), [**RF07**](#rf07)<br>[**RN01**](#rn01), [**RN03**](#rn03), [**RN07**](#rn07)<br>[**RP01**](#rp01), [**RP10**](#rp10) | [**CT01**](#ct01), [**CT18**](#ct18), [**CT22**](#ct22) |
+| **2** | Alerta antes do desvio | Circulação (8º andar) | Atento (+1) | Interrompe o trajeto ao receber vibração e som prioritário no celular. | Emite alerta crítico com parâmetros anômalos no HVAC-01 antes de parada física ou queixas de ocupantes. | [**RF05**](#rf05), [**RF06**](#rf06), [**RF07**](#rf07), [**RF08**](#rf08)<br>[**RN01**](#rn01), [**RN03**](#rn03)<br>[**RP01**](#rp01), [**RP02**](#rp02), [**RP11**](#rp11), [**RP12**](#rp12) | [**CT02**](#ct02), [**CT05**](#ct05), [**CT10**](#ct10), [**CT13**](#ct13), [**CT19**](#ct19), [**CT20**](#ct20) |
+| **3** | Decisão de agir | Escadaria de serviço | No controle (+2) | Pressiona botão amplo de aceite no celular mesmo calçando luvas de proteção. | Trava contador de SLA, assume ocorrência, cancela escalonamento e sincroniza em tempo real com Juliana. | [**RF01**](#rf01), [**RF08**](#rf08)<br>[**RN01**](#rn01), [**RN02**](#rn02)<br>[**RP03**](#rp03), [**RP04**](#rp04), [**RP08**](#rp08) | [**CT03**](#ct03), [**CT06**](#ct06), [**CT07**](#ct07), [**CT08**](#ct08), [**CT09**](#ct09), [**CT12**](#ct12) |
+| **4** | Diagnóstico direcionado | Casa de Máquinas (12º andar) | Seguro (+1) | Acessa dados em cache offline, checa integridade de sensores e ajusta correia mecânica. | Mantém dados acessíveis via buffer offline, descarta falha instrumental e isola erro real do ativo. | [**RF03**](#rf03), [**RF06**](#rf06), [**RF07**](#rf07)<br>[**RN07**](#rn07), [**RN08**](#rn08)<br>[**RP05**](#rp05), [**RP06**](#rp06), [**RP07**](#rp07), [**RP09**](#rp09), [**RP14**](#rp14) | [**CT04**](#ct04), [**CT11**](#ct11), [**CT14**](#ct14), [**CT15**](#ct15), [**CT16**](#ct16), [**CT17**](#ct17), [**CT21**](#ct21) |
+| **5** | Validação do reparo | Casa de Máquinas (painel) | Satisfeito (+2) | Religa equipamento e acompanha estabilização de grandezas no app e display. | Faz flush do buffer após reconexão, acende LED verde e altera status para Normal com duração registrada. | [**RF03**](#rf03), [**RF04**](#rf04), [**RF07**](#rf07)<br>[**RN03**](#rn03), [**RN07**](#rn07)<br>[**RP05**](#rp05), [**RP07**](#rp07) | [**CT04**](#ct04), [**CT16**](#ct16), [**CT21**](#ct21) |
+| **6** | Registro único | Posto de manutenção | Aliviado (+1) | Emite Ficha Técnica padronizada em um clique e conclui OS corporativa. | Gera evidência técnica consolidada com telemetria, atualizando coordenação e dados ESG sem retrabalho. | [**RF09**](#rf09), [**RF10**](#rf10), [**RF11**](#rf11), [**RF12**](#rf12), [**RF13**](#rf13)<br>[**RN01**](#rn01), [**RN02**](#rn02), [**RN05**](#rn05), [**RN06**](#rn06), [**RN08**](#rn08)<br>[**RP05**](#rp05), [**RP10**](#rp10), [**RP13**](#rp13) | [**CT04**](#ct04), [**CT18**](#ct18), [**CT21**](#ct21) |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+**Benefícios operacionais evidenciados**
+
+1. **Atuação preventiva:** Alerta antecipado no celular antes do desvio térmico nos escritórios, evitando chamados de emergência sob pressão;
+2. **Diagnóstico rápido:** Distinção entre falhas de leitura e anomalias físicas ([RF06](#rf06)), reduzindo o tempo médio de reparo (MTTR);
+3. **Resiliência em campo:** Operação estável mesmo com oscilação de sinal via buffer offline ([RF03](#rf03));
+4. **Comunicação unificada:** Eliminação de ligações e mensagens paralelas via sincronização direta com o painel de coordenação;
+5. **Registro sem retrabalho:** Substituição de apontamentos triplos por ficha técnica única padronizada ([RF09](#rf09)), municiando os indicadores corporativos ([RF10](#rf10), [RF13](#rf13)).
+
+#### Documentação do Uso de Inteligência Artificial no Storyboard da Solução
+
+&nbsp;&nbsp;&nbsp;&nbsp;Em conformidade com as diretrizes de transparência acadêmica do projeto, a equipe documenta que utilizou ferramentas de **Inteligência Artificial generativa** como recurso de apoio na construção do storyboard da solução (Card 4 da Sprint 2), distribuindo seu uso em duas frentes controladas:
+
+1. **Geração das ilustrações visuais (Figura 10):** os quadros ilustrados das seis cenas foram gerados por síntese de imagem assistida por IA a partir de *prompts* descritivos elaborados pela equipe. Os comandos especificaram o personagem principal (Marcos Oliveira), o uniforme técnico com EPIs, os cenários operacionais (subsolo técnico, escadaria de serviço, casa de máquinas e posto de manutenção), os elementos de interface (alertas mobile em vermelho e verde, semáforo de status no equipamento e ficha técnica no computador) e a progressão narrativa. Todas as imagens geradas passaram por rigorosa curadoria, refinamento e composição gráfica manual pela equipe para assegurar consistência visual e fidelidade à rotina predial da JLL;
+2. **Revisão gramatical e refinamento textual:** modelos de linguagem de grande porte (LLMs) foram empregados como apoio para revisão ortográfica, adequação gramatical e fluidez dos textos descritivos das cenas e das legendas do *storyboard*, garantindo coesão e padronização da linguagem acadêmica formal.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Todo o conteúdo narrativo, incluindo o roteiro sequencial das seis cenas, as ações e tomadas de decisão da persona em campo, os pontos de interferência entre os atores (Juliana Ribeiro, Pedro Vaz, fornecedor especializado e ocupantes) e as respostas automatizadas da plataforma, foi concebido, redigido e validado criticamente pelo grupo a partir do TAPI [<sup>1</sup>](#r1) e dos testes do protótipo físico e simulado.
 
 ## 3.3. Solução Técnica	
 
@@ -1024,19 +1267,19 @@ _Coloque aqui seu Storyboard (seguindo as instruções na descrição do artefat
 
 | ID | Nome | Descrição | Ator ou componente | Entradas | Saídas | Critério de aceitação | Prioridade | Regra de negócio relacionada |
 |:---:|:---|:---|:---|:---|:---|:---|:---:|:---:|
-| **RF01** | **Autenticação, Chave de Identificação de Usuário e Controle de Acesso por Perfil (RBAC)** | O sistema deve autenticar usuários mediante **definição de chave de identificação de usuário** (credenciais corporativas exclusivas via e-mail corporativo e senha) e controlar o **acesso a plataformas de dashboard** gerenciais e rotas operacionais conforme o perfil atribuído (`Técnico de Manutenção`, `Coordenador de Facilities`, `Consultor de Sustentabilidade`). | Módulo de Controle de Acesso / Usuário | Identificador de usuário (e-mail corporativo), senha de acesso e rota/operação requisitada na interface. | Sessão autenticada ativa com concessão de acesso ao escopo autorizado e liberação da interface correspondente, ou recusa com mensagem informativa / código HTTP 403 (Acesso Negado) para rotas não autorizadas. | O sistema valida a identidade contra o repositório de usuários, autorizando exclusivamente credenciais ativas e corretas; o perfil `Técnico de Manutenção` acessa exclusivamente a interface móvel com a fila operacional de alertas e chamados; o perfil `Coordenador de Facilities` acessa o painel gerencial desktop com dashboards analíticos, histórico e consolidações; o perfil `Consultor de Sustentabilidade` acessa os indicadores ESG, o benchmarking entre propriedades e a exportação de dados em `.csv`; qualquer tentativa de acesso a recursos fora do escopo do perfil resulta em bloqueio com código HTTP 403. | Alta (MVP) | `RN01` |
-| **RF02** | **Cadastro, Definição de Devices na Plataforma e Associação de Ativos Prediais** | O sistema deve permitir a **definição de devices dentro da plataforma** por meio do registro unívoco de dispositivos IoT em campo (`device_id` e endereço MAC) e sua associação lógica aos respectivos sensores instalados, aos ativos prediais monitorados (HVAC/chillers, bombas de água, quadros de energia, ramais/hidrômetros) e à localização física hierárquica (propriedade, bloco, andar e ambiente). | Coordenador de Facilities / Administrador do Sistema | Identificador exclusivo do dispositivo (`device_id`), endereço físico MAC, lista de sensores acoplados com tipos de grandeza, identificador do ativo (`asset_id`), classificação de criticidade (Tier 1 ou standard) e localização física. | Registro persistido no catálogo de dispositivos e mapeamento relacional entre ativo, device e sensor gravado na base de dados. | O sistema recusa o cadastro e sinaliza erro (código HTTP 409 – Conflito) caso o `device_id` ou o endereço MAC já existam na base de dados; toda telemetria recebida com um dado par (`device_id`, `sensor_id`) é resolvida pelo backend para a correta definição de device e ativo predial cadastrado (`asset_id`) e sua localização física correspondente. | Alta (MVP) | `RN03`, `RN07` |
-| **RF03** | **Conectividade Wi-Fi e Contingência com Buffer Offline** | O dispositivo IoT deve manter conexão sem fio com a rede Wi-Fi corporativa configurada, executar tentativas periódicas automáticas de reconexão sob perda de enlace e armazenar localmente as medições em memória não volátil (buffer offline) durante períodos de desconexão, retransmitindo o lote retido em ordem cronológica com marcação temporal original após a recuperação da rede. | Dispositivo IoT / Firmware do Microcontrolador | Credenciais de rede Wi-Fi (SSID e senha), status do enlace de rede e leituras de telemetria adquiridas durante a desconexão. | Enlace Wi-Fi restabelecido, descarregamento (*flush*) sequencial das telemetrias acumuladas contendo os timestamps originais de aquisição e identificadores de sequência para evitar duplicações no backend. | Durante a desconexão da rede Wi-Fi, o dispositivo continua registrando amostras com timestamps originais de aquisição gerados localmente e armazena os dados em memória não volátil (capacidade preliminar dimensionada para até 1.000 amostras); após a reconexão, as telemetrias retidas são retransmitidas em ordem cronológica (FIFO), contendo identificador único de mensagem ou timestamp que permite ao backend registrar as leituras sem criar entradas duplicadas no banco de dados. | Alta (MVP) | `RN07` |
-| **RF04** | **Coleta Não Invasiva de Leituras Operacionais e Utilities** | O sistema deve coletar periodicamente, por meio de sensoriamento estritamente não invasivo em campo, grandezas operacionais de maquinários críticos e consumos de utilidades, contemplando: temperatura de superfície/carcaça (°C), corrente elétrica eficaz/RMS (A), vibração mecânica (aceleração em g ou velocidade RMS em mm/s), vazão instantânea de água (m³/h ou L/min), volume acumulado de água (m³) e consumo acumulado de energia elétrica ativa (kWh), além da temperatura e da umidade do ambiente (°C e %) e da contagem de pessoas no ambiente (número de ocupantes). | Sensores / Dispositivo IoT (Hardware de Campo) | Sinais analógicos ou digitais gerados por transdutores compatíveis (transformadores de corrente split-core, sensores térmicos de contato, acelerômetros, medidores de pulso volumétrico, medidores elétricos de energia, sensores ambientais e sensores de distância para contagem de pessoas) e relógio do microcontrolador. | Estrutura interna contendo identificador do sensor (`sensor_id`), tipo da grandeza física (`tipo_medicao`), valor quantificado (`valor`), unidade padronizada (`unidade`), horário da captura (`timestamp_coleta`) e indicador de falha (`status`). | O sensoriamento adquire cada grandeza com transdutor compatível sem abertura estrutural ou perfuração invasiva que viole garantias de fábrica de chillers, bombas ou quadros elétricos; leituras com valores elétricos fora da escala ou falha de transdutor (como nulos/NaN) não são descartadas pelo firmware, sendo transmitidas com indicação de falha (`status = 'STATUS_SENSOR_FAULT'`) para isolamento pelo backend (RF06); o ciclo nominal de amostragem opera no intervalo preliminar de 30 segundos (parametrizável conforme o tipo de ativo). | Alta (MVP) | `RN03` |
-| **RF05** | **Formatação, Publicação e Ingestão de Telemetria MQTT** | O dispositivo IoT deve empacotar os registros de telemetria coletados em mensagens leves no formato JSON e publicá-las em tópicos no broker MQTT, cabendo à plataforma central subscrever os tópicos correspondentes, decodificar a mensagem, extrair os metadados de identificação e persistir os registros para processamento. | Dispositivo IoT (Publicador MQTT) / Plataforma Central (Assinante MQTT) | Dados estruturados no dispositivo contendo identificador do dispositivo (`device_id`), identificador do sensor (`sensor_id`), carimbo de data/hora de coleta (`timestamp_coleta`), vetor de medições com tipo, valor numérico e unidade, e código de diagnóstico de integridade do hardware (`status`). | Mensagem publicada no broker MQTT e registros decodificados persistidos na camada de armazenamento da plataforma. | A mensagem transmitida pelo dispositivo contém payload JSON válido com todos os campos obrigatórios (`device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade`, `status`); a plataforma central decodifica a mensagem recebida e persiste os dados associados à origem; a adoção de QoS 1 com PUBACK, a estrutura de tópicos `jll/{propriedade}/{ativo}/telemetria` e a base de séries temporais constituem escolhas arquiteturais preliminares do projeto para o MVP, pendentes de homologação final de infraestrutura. | Alta (MVP) | `RN07`, `RN08` |
-| **RF06** | **Validação de Dados e Isolamento de Falhas de Sensoriamento** | O sistema deve validar sintática e semanticamente todas as telemetrias recebidas na ingestão, diferenciando leituras fisicamente impossíveis ou corrompidas (falha de hardware/sensor) de leituras atípicas que representem anomalias operacionais reais, atribuindo a flag `STATUS_SENSOR_FAULT` aos dados impossíveis, mantendo o registro bruto para auditoria e excluindo-os dos cálculos de consumo e benchmarking. | Pipeline de Validação de Dados (Backend) | Pacotes brutos de telemetria ingeridos e tabela de limites físicos absolutos de sensoriamento (e.g. temperatura entre -20°C e 150°C, corrente RMS dentro da capacidade nominal do sensor). | Registros válidos liberados para o pipeline analítico; registros com falha física marcados com `STATUS_SENSOR_FAULT`, armazenados em log de auditoria técnica e excluídos dos totalizadores de consumo. | O validador intercepta valores fisicamente impossíveis, pacotes já recebidos com indicação de falha do firmware ou leituras ausentes/desconexões, gravando o registro bruto com a flag `STATUS_SENSOR_FAULT` em log de falhas de hardware; consultas e rotinas de cálculo de médias, consumo acumulado e indicadores ESG excluem os registros com essa flag, sem descartar a linha bruta necessária para auditoria; leituras atípicas porém fisicamente plausíveis (e.g., sobrecorrente de pico) não recebem a flag de falha de sensor e são encaminhadas para avaliação de anomalia operacional. | Alta (MVP) | `RN08` |
-| **RF07** | **Monitoramento em Tempo Real do Estado de Ativos Críticos** | O sistema deve monitorar e apresentar o estado operacional dos ativos prediais (com prioridade para equipamentos críticos Tier 1 como HVAC, chillers e bombas) e a conectividade dos dispositivos de campo, categorizando a condição do equipamento nos estados `Normal`, `Atenção`, `Crítico` ou `Desconectado`, com base em regras de transição explícitas. | Módulo de Monitoramento / Equipe Técnica e Gestores | Telemetrias validadas recebidas dos sensores, limiares operacionais cadastrados do ativo e timestamp da última mensagem de telemetria transmitida (*heartbeat*). | Indicador visual de estado do ativo atualizado na interface (`Normal`, `Atenção`, `Crítico` ou `Desconectado`) acompanhado da data/hora da última comunicação. | O sistema avalia as regras de transição de estado: transita para `Normal` quando todos os parâmetros monitorados estão dentro da faixa nominal; transita para `Atenção` quando qualquer parâmetro atinge o limiar de atenção do RF08; transita para `Crítico` quando parâmetros atingem o limiar crítico do RF08; transita para `Desconectado` quando o tempo decorrido desde a última transmissão ultrapassa o limiar de tolerância configurado (parâmetro preliminar de 3 ciclos nominais sem telemetria); a interface reflete a nova condição de estado assim que processada pelo backend. | Alta (MVP) | `RN03`, `RN07` |
-| **RF08** | **Detecção de Anomalias Operacionais e Geração de Alertas** | O sistema deve avaliar continuamente as telemetrias válidas recebidas frente aos parâmetros operacionais cadastrados para cada ativo, detectando violações de limiares de segurança, gerando eventos de alerta com nível de severidade e notificando os usuários conforme seus papéis (fila de trabalho móvel para técnicos e painel gerencial para gestores). | Motor de Regras e Alertas (Backend) / Técnicos e Gestores | Telemetrias operacionais aprovadas pelo validador e limiares de severidade cadastrados para o ativo. | Evento de alerta gerado com identificador único, ativo associado, grandeza violada, valor medido, nível de severidade e notificação visual direcionada na interface. | A identificação de parâmetro fora dos limites nominais gera um registro de alerta no banco de dados e adiciona a notificação visual na lista de ocorrências do usuário; os limiares de referência adotados no *kickoff* para HVAC (+10% para atenção, +15% ou temperatura > 85°C para crítico) constituem parâmetros preliminares de calibração que devem ser parametrizáveis por tipo de equipamento; alertas classificados como críticos são apresentados com destaque visual imediato para a equipe técnica de campo; disparos repetidos para a mesma anomalia do mesmo ativo são suprimidos por uma janela de histerese preliminar de 60 minutos; o técnico confirma o recebimento do alerta na interface móvel, com registro do horário da confirmação, e um alerta que não for confirmado em 30 minutos (prazo preliminar, configurável por ativo) passa a `Crítico` e é notificado ao `Coordenador de Facilities`. | Alta (MVP) | `RN01`, `RN02`, `RN03` |
-| **RF09** | **Emissão de Ficha Técnica Padronizada e Histórico de Eventos** | O sistema deve permitir a consulta ao histórico de anomalias e eventos operacionais por meio de filtros e disponibilizar a geração de uma ficha técnica padronizada em formato para impressão/PDF ao selecionar um alerta, contendo dados do ativo, localização, leitura anômala causadora e formulário para registro manual de atendimento pela equipe de manutenção, sem criar workflow autônomo de ordens de serviço. | Módulo Operacional / Técnico de Manutenção ou Coordenador de Facilities | Parâmetros de busca (intervalo de datas, ativo, severidade) ou seleção de um alerta específico. | Tabela paginada com registros históricos de ocorrências ou documento formatado (layout para impressão/PDF) contendo os dados do ativo, localização predial (edifício, bloco, andar), valor medido no disparo, data/hora da ocorrência e campos para anotação da intervenção física. | O histórico retorna os eventos filtrados correspondentes aos critérios de busca; a geração da ficha padronizada renderiza todos os campos de identificação do evento e do equipamento sem acionar chamadas a sistemas externos de ordens de serviço ou criar concorrência com o sistema corporativo legado de chamados da JLL, atendendo integralmente à restrição de negócio da `RN02`. | Média (MVP) | `RN02` |
-| **RF10** | **Consolidação Diária de Consumos e Desempenho em D-1** | O sistema deve executar rotina automática de consolidação diária agregando os volumes de consumo de água (m³), o consumo de energia elétrica (kWh) e as horas de operação dos ativos por setor e propriedade, referenciada ao fuso horário oficial de Brasília (BRT, UTC-3), tratando dados que cheguem com atraso e prevenindo duplicidades em reprocessamentos. | Serviço Agendador de Consolidação (Backend) | Amostras válidas de telemetria coletadas na janela compreendida entre as 00:00:00 e as 23:59:59 (BRT) do dia anterior (D-1). | Registros consolidados diários persistidos na base analítica por ativo, setor e edifício para disponibilização gerencial. | A rotina consolida os dados válidos do dia D-1 utilizando o fuso horário oficial (BRT); registros de telemetria que cheguem com atraso (decorrentes de descarregamento de buffer offline) são integrados aos totais diários correspondentes por recálculo completo do agregado do dia a partir dos dados brutos deduplicados, com sobrescrita do registro (upsert); o horário de execução às 00:00:00 BRT e a disponibilização dos relatórios às 06:00:00 BRT representam parâmetros preliminares de negócio da equipe, sujeitos a confirmação com as rotinas operacionais da JLL. | Alta (MVP) | `RN01` |
-| **RF11** | **Dashboards Gerenciais e Representação Gráfica dos Dados Coletados** | O sistema deve fornecer painéis de controle visuais (dashboards) em ambiente web apresentando a **representação gráfica dos dados coletados** (gráficos de séries temporais de parâmetros operacionais como temperatura, corrente e vibração, e consumo de utilidades como água em m³ e energia em kWh), permitindo a seleção de ativos, grandezas e intervalos de tempo, e exibindo os eventos de anomalia sobrepostos à curva de consumo na mesma linha temporal quando houver dados suficientes. | Módulo de Dashboards (Frontend Web) / Coordenador de Facilities | Seleção de propriedade, ativo, grandezas físicas e intervalo de datas desejado. | Gráficos interativos de séries temporais (linhas e barras) com eixos dimensionados, unidades de engenharia identificadas e marcadores visuais de ocorrências de anomalia mecânica sobre a linha do tempo de consumo. | O painel renderiza os dados históricos solicitados exibindo com precisão a representação gráfica dos dados coletados (valor numérico, data/hora e unidade de medida em cada ponto da série temporal); quando existirem eventos de anomalia registrados no período, o gráfico apresenta marcadores visuais sobrepostos à curva de consumo para permitir análise comparativa pela equipe técnica, sem inferir causalidade definitiva de forma automatizada no escopo do MVP. | Alta (MVP) | `RN01`, `RN03`, `RN06` |
-| **RF12** | **Indicadores ESG Normalizados e Benchmarking de Consumo** | O sistema deve calcular indicadores de intensidade de consumo energético e hídrico aplicando normalização por ocupante e por área construída, e disponibilizar funcionalidade de comparação básica de desempenho (*benchmarking*) entre propriedades do portfólio da JLL que compartilhem a mesma metodologia de apuração. | Módulo de Sustentabilidade / Consultor JLL e Coordenador de Facilities | Consumo mensal consolidado de energia (kWh) e água (m³), total médio de colaboradores alocados e área construída útil (m²) de cada edifício selecionado. | Indicadores de intensidade calculados (energético per capita em $\text{kWh/colaborador}$, energético por área em $\text{kWh/m}^2$, hídrico per capita em $\text{m}^3\text{/colaborador}$ e hídrico por área em $\text{m}^3\text{/m}^2$) e gráfico comparativo com classificação de eficiência entre propriedades com dados compatíveis. | O sistema calcula separadamente os indicadores per capita e por área conforme os critérios definidos na regra de negócio RN05; caso os dados de ocupação não estejam disponíveis para um edifício, o sistema omite o cálculo per capita e sinaliza explicitamente a ausência do dado, restringindo o benchmarking entre propriedades exclusivamente à métrica comum disponível (ou per capita, ou área), prevenindo rankings distorcidos ou incomparáveis. | Alta (MVP) | `RN05` |
-| **RF13** | **Exportação de Séries Históricas e Telemetria em Formato .CSV** | O sistema deve permitir a exportação dos dados de medições de telemetria, indicadores consolidados de utilidades e histórico de anomalias em arquivos tabulares padronizados com extensão `.csv`, contendo metadados de identificação, cabeçalhos explicativos e codificação de caracteres padronizada para auditorias externas e análises em ferramentas de BI. | Usuário (Coordenador de Facilities / Consultor de Sustentabilidade) / Módulo de Exportação | Seleção de propriedade, intervalo de datas, tipo de conjunto de dados a exportar (telemetria de ativos, consumo de utilidades ou histórico de alertas) e comando de exportação. | Arquivo tabular com extensão `.csv` em codificação UTF-8 e delimitador padronizado disponibilizado para download. | O arquivo gerado contém cabeçalho estruturado com colunas para identificador do ativo/dispositivo, data/hora em formato ISO 8601, grandeza, unidade de medida, valor numérico e rótulo de validação (`STATUS_NORMAL` ou `STATUS_SENSOR_FAULT`), sendo legível e interpretável sem truncamento de caracteres em softwares de planilha convencionais; a funcionalidade é parte integrante do escopo mínimo sustentado pelo TAPI da JLL. | Alta (MVP) | N/A (Funcionalidade sustentada diretamente pela especificação do MVP no documento TAPI da JLL) |
+| <a id="rf01"></a>**RF01** | **Autenticação, Chave de Identificação de Usuário e Controle de Acesso por Perfil (RBAC)** | O sistema deve autenticar usuários mediante **definição de chave de identificação de usuário** (credenciais corporativas exclusivas via e-mail corporativo e senha) e controlar o **acesso a plataformas de dashboard** gerenciais e rotas operacionais conforme o perfil atribuído (`Técnico de Manutenção`, `Coordenador de Facilities`, `Consultor de Sustentabilidade`). | Módulo de Controle de Acesso / Usuário | Identificador de usuário (e-mail corporativo), senha de acesso e rota/operação requisitada na interface. | Sessão autenticada ativa com concessão de acesso ao escopo autorizado e liberação da interface correspondente, ou recusa com mensagem informativa / código HTTP 403 (Acesso Negado) para rotas não autorizadas. | O sistema valida a identidade contra o repositório de usuários, autorizando exclusivamente credenciais ativas e corretas; o perfil `Técnico de Manutenção` acessa exclusivamente a interface móvel com a fila operacional de alertas e chamados; o perfil `Coordenador de Facilities` acessa o painel gerencial desktop com dashboards analíticos, histórico e consolidações; o perfil `Consultor de Sustentabilidade` acessa os indicadores ESG, o benchmarking entre propriedades e a exportação de dados em `.csv`; qualquer tentativa de acesso a recursos fora do escopo do perfil resulta em bloqueio com código HTTP 403. | Alta (MVP) | [**RN01**](#rn01) |
+| <a id="rf02"></a>**RF02** | **Cadastro, Definição de Devices na Plataforma e Associação de Ativos Prediais** | O sistema deve permitir a **definição de devices dentro da plataforma** por meio do registro unívoco de dispositivos IoT em campo (`device_id` e endereço MAC) e sua associação lógica aos respectivos sensores instalados, aos ativos prediais monitorados (HVAC/chillers, bombas de água, quadros de energia, ramais/hidrômetros) e à localização física hierárquica (propriedade, bloco, andar e ambiente). | Coordenador de Facilities / Administrador do Sistema | Identificador exclusivo do dispositivo (`device_id`), endereço físico MAC, lista de sensores acoplados com tipos de grandeza, identificador do ativo (`asset_id`), classificação de criticidade (Tier 1 ou standard) e localização física. | Registro persistido no catálogo de dispositivos e mapeamento relacional entre ativo, device e sensor gravado na base de dados. | O sistema recusa o cadastro e sinaliza erro (código HTTP 409 – Conflito) caso o `device_id` ou o endereço MAC já existam na base de dados; toda telemetria recebida com um dado par (`device_id`, `sensor_id`) é resolvida pelo backend para a correta definição de device e ativo predial cadastrado (`asset_id`) e sua localização física correspondente. | Alta (MVP) | [**RN03**](#rn03), [**RN07**](#rn07) |
+| <a id="rf03"></a>**RF03** | **Conectividade Wi-Fi e Contingência com Buffer Offline** | O dispositivo IoT deve manter conexão sem fio com a rede Wi-Fi corporativa configurada, executar tentativas periódicas automáticas de reconexão sob perda de enlace e armazenar localmente as medições em memória não volátil (buffer offline) durante períodos de desconexão, retransmitindo o lote retido em ordem cronológica com marcação temporal original após a recuperação da rede. | Dispositivo IoT / Firmware do Microcontrolador | Credenciais de rede Wi-Fi (SSID e senha), status do enlace de rede e leituras de telemetria adquiridas durante a desconexão. | Enlace Wi-Fi restabelecido, descarregamento (*flush*) sequencial das telemetrias acumuladas contendo os timestamps originais de aquisição e identificadores de sequência para evitar duplicações no backend. | Durante a desconexão da rede Wi-Fi, o dispositivo continua registrando amostras com timestamps originais de aquisição gerados localmente e armazena os dados em memória não volátil (capacidade preliminar dimensionada para até 1.000 amostras); após a reconexão, as telemetrias retidas são retransmitidas em ordem cronológica (FIFO), contendo identificador único de mensagem ou timestamp que permite ao backend registrar as leituras sem criar entradas duplicadas no banco de dados. | Alta (MVP) | [**RN07**](#rn07) |
+| <a id="rf04"></a>**RF04** | **Coleta Não Invasiva de Leituras Operacionais e Utilities** | O sistema deve coletar periodicamente, por meio de sensoriamento estritamente não invasivo em campo, grandezas operacionais de maquinários críticos e consumos de utilidades, contemplando: temperatura de superfície/carcaça (°C), corrente elétrica eficaz/RMS (A), vibração mecânica (aceleração em g ou velocidade RMS em mm/s), vazão instantânea de água (m³/h ou L/min), volume acumulado de água (m³) e consumo acumulado de energia elétrica ativa (kWh), além da temperatura e da umidade do ambiente (°C e %) e da contagem de pessoas no ambiente (número de ocupantes). | Sensores / Dispositivo IoT (Hardware de Campo) | Sinais analógicos ou digitais gerados por transdutores compatíveis (transformadores de corrente split-core, sensores térmicos de contato, acelerômetros, medidores de pulso volumétrico, medidores elétricos de energia, sensores ambientais e sensores de distância para contagem de pessoas) e relógio do microcontrolador. | Estrutura interna contendo identificador do sensor (`sensor_id`), tipo da grandeza física (`tipo_medicao`), valor quantificado (`valor`), unidade padronizada (`unidade`), horário da captura (`timestamp_coleta`) e indicador de falha (`status`). | O sensoriamento adquire cada grandeza com transdutor compatível sem abertura estrutural ou perfuração invasiva que viole garantias de fábrica de chillers, bombas ou quadros elétricos; leituras com valores elétricos fora da escala ou falha de transdutor (como nulos/NaN) não são descartadas pelo firmware, sendo transmitidas com indicação de falha (`status = 'STATUS_SENSOR_FAULT'`) para isolamento pelo backend (RF06); o ciclo nominal de amostragem opera no intervalo preliminar de 30 segundos (parametrizável conforme o tipo de ativo). | Alta (MVP) | [**RN03**](#rn03) |
+| <a id="rf05"></a>**RF05** | **Formatação, Publicação e Ingestão de Telemetria MQTT** | O dispositivo IoT deve empacotar os registros de telemetria coletados em mensagens leves no formato JSON e publicá-las em tópicos no broker MQTT, cabendo à plataforma central subscrever os tópicos correspondentes, decodificar a mensagem, extrair os metadados de identificação e persistir os registros para processamento. | Dispositivo IoT (Publicador MQTT) / Plataforma Central (Assinante MQTT) | Dados estruturados no dispositivo contendo identificador do dispositivo (`device_id`), identificador do sensor (`sensor_id`), carimbo de data/hora de coleta (`timestamp_coleta`), vetor de medições com tipo, valor numérico e unidade, e código de diagnóstico de integridade do hardware (`status`). | Mensagem publicada no broker MQTT e registros decodificados persistidos na camada de armazenamento da plataforma. | A mensagem transmitida pelo dispositivo contém payload JSON válido com todos os campos obrigatórios (`device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade`, `status`); a plataforma central decodifica a mensagem recebida e persiste os dados associados à origem; a adoção de QoS 1 com PUBACK, a estrutura de tópicos `jll/{propriedade}/{ativo}/telemetria` e a base de séries temporais constituem escolhas arquiteturais preliminares do projeto para o MVP, pendentes de homologação final de infraestrutura. | Alta (MVP) | [**RN07**](#rn07), [**RN08**](#rn08) |
+| <a id="rf06"></a>**RF06** | **Validação de Dados e Isolamento de Falhas de Sensoriamento** | O sistema deve validar sintática e semanticamente todas as telemetrias recebidas na ingestão, diferenciando leituras fisicamente impossíveis ou corrompidas (falha de hardware/sensor) de leituras atípicas que representem anomalias operacionais reais, atribuindo a flag `STATUS_SENSOR_FAULT` aos dados impossíveis, mantendo o registro bruto para auditoria e excluindo-os dos cálculos de consumo e benchmarking. | Pipeline de Validação de Dados (Backend) | Pacotes brutos de telemetria ingeridos e tabela de limites físicos absolutos de sensoriamento (e.g. temperatura entre -20°C e 150°C, corrente RMS dentro da capacidade nominal do sensor). | Registros válidos liberados para o pipeline analítico; registros com falha física marcados com `STATUS_SENSOR_FAULT`, armazenados em log de auditoria técnica e excluídos dos totalizadores de consumo. | O validador intercepta valores fisicamente impossíveis, pacotes já recebidos com indicação de falha do firmware ou leituras ausentes/desconexões, gravando o registro bruto com a flag `STATUS_SENSOR_FAULT` em log de falhas de hardware; consultas e rotinas de cálculo de médias, consumo acumulado e indicadores ESG excluem os registros com essa flag, sem descartar a linha bruta necessária para auditoria; leituras atípicas porém fisicamente plausíveis (e.g., sobrecorrente de pico) não recebem a flag de falha de sensor e são encaminhadas para avaliação de anomalia operacional. | Alta (MVP) | [**RN08**](#rn08) |
+| <a id="rf07"></a>**RF07** | **Monitoramento em Tempo Real do Estado de Ativos Críticos** | O sistema deve monitorar e apresentar o estado operacional dos ativos prediais (com prioridade para equipamentos críticos Tier 1 como HVAC, chillers e bombas) e a conectividade dos dispositivos de campo, categorizando a condição do equipamento nos estados `Normal`, `Atenção`, `Crítico` ou `Desconectado`, com base em regras de transição explícitas. | Módulo de Monitoramento / Equipe Técnica e Gestores | Telemetrias validadas recebidas dos sensores, limiares operacionais cadastrados do ativo e timestamp da última mensagem de telemetria transmitida (*heartbeat*). | Indicador visual de estado do ativo atualizado na interface (`Normal`, `Atenção`, `Crítico` ou `Desconectado`) acompanhado da data/hora da última comunicação. | O sistema avalia as regras de transição de estado: transita para `Normal` quando todos os parâmetros monitorados estão dentro da faixa nominal; transita para `Atenção` quando qualquer parâmetro atinge o limiar de atenção do RF08; transita para `Crítico` quando parâmetros atingem o limiar crítico do RF08; transita para `Desconectado` quando o tempo decorrido desde a última transmissão ultrapassa o limiar de tolerância configurado (parâmetro preliminar de 3 ciclos nominais sem telemetria); a interface reflete a nova condição de estado assim que processada pelo backend. | Alta (MVP) | [**RN03**](#rn03), [**RN07**](#rn07) |
+| <a id="rf08"></a>**RF08** | **Detecção de Anomalias Operacionais e Geração de Alertas** | O sistema deve avaliar continuamente as telemetrias válidas recebidas frente aos parâmetros operacionais cadastrados para cada ativo, detectando violações de limiares de segurança, gerando eventos de alerta com nível de severidade e notificando os usuários conforme seus papéis (fila de trabalho móvel para técnicos e painel gerencial para gestores). | Motor de Regras e Alertas (Backend) / Técnicos e Gestores | Telemetrias operacionais aprovadas pelo validador e limiares de severidade cadastrados para o ativo. | Evento de alerta gerado com identificador único, ativo associado, grandeza violada, valor medido, nível de severidade e notificação visual direcionada na interface. | A identificação de parâmetro fora dos limites nominais gera um registro de alerta no banco de dados e adiciona a notificação visual na lista de ocorrências do usuário; os limiares de referência adotados no *kickoff* para HVAC (+10% para atenção, +15% ou temperatura > 85°C para crítico) constituem parâmetros preliminares de calibração que devem ser parametrizáveis por tipo de equipamento; alertas classificados como críticos são apresentados com destaque visual imediato para a equipe técnica de campo; disparos repetidos para a mesma anomalia do mesmo ativo são suprimidos por uma janela de histerese preliminar de 60 minutos; o técnico confirma o recebimento do alerta na interface móvel, com registro do horário da confirmação, e um alerta que não for confirmado em 30 minutos (prazo preliminar, configurável por ativo) passa a `Crítico` e é notificado ao `Coordenador de Facilities`. | Alta (MVP) | [**RN01**](#rn01), [**RN02**](#rn02), [**RN03**](#rn03) |
+| <a id="rf09"></a>**RF09** | **Emissão de Ficha Técnica Padronizada e Histórico de Eventos** | O sistema deve permitir a consulta ao histórico de anomalias e eventos operacionais por meio de filtros e disponibilizar a geração de uma ficha técnica padronizada em formato para impressão/PDF ao selecionar um alerta, contendo dados do ativo, localização, leitura anômala causadora e formulário para registro manual de atendimento pela equipe de manutenção, sem criar workflow autônomo de ordens de serviço. | Módulo Operacional / Técnico de Manutenção ou Coordenador de Facilities | Parâmetros de busca (intervalo de datas, ativo, severidade) ou seleção de um alerta específico. | Tabela paginada com registros históricos de ocorrências ou documento formatado (layout para impressão/PDF) contendo os dados do ativo, localização predial (edifício, bloco, andar), valor medido no disparo, data/hora da ocorrência e campos para anotação da intervenção física. | O histórico retorna os eventos filtrados correspondentes aos critérios de busca; a geração da ficha padronizada renderiza todos os campos de identificação do evento e do equipamento sem acionar chamadas a sistemas externos de ordens de serviço ou criar concorrência com o sistema corporativo legado de chamados da JLL, atendendo integralmente à restrição de negócio da [**RN02**](#rn02). | Média (MVP) | [**RN02**](#rn02) |
+| <a id="rf10"></a>**RF10** | **Consolidação Diária de Consumos e Desempenho em D-1** | O sistema deve executar rotina automática de consolidação diária agregando os volumes de consumo de água (m³), o consumo de energia elétrica (kWh) e as horas de operação dos ativos por setor e propriedade, referenciada ao fuso horário oficial de Brasília (BRT, UTC-3), tratando dados que cheguem com atraso e prevenindo duplicidades em reprocessamentos. | Serviço Agendador de Consolidação (Backend) | Amostras válidas de telemetria coletadas na janela compreendida entre as 00:00:00 e as 23:59:59 (BRT) do dia anterior (D-1). | Registros consolidados diários persistidos na base analítica por ativo, setor e edifício para disponibilização gerencial. | A rotina consolida os dados válidos do dia D-1 utilizando o fuso horário oficial (BRT); registros de telemetria que cheguem com atraso (decorrentes de descarregamento de buffer offline) são integrados aos totais diários correspondentes por recálculo completo do agregado do dia a partir dos dados brutos deduplicados, com sobrescrita do registro (upsert); o horário de execução às 00:00:00 BRT e a disponibilização dos relatórios às 06:00:00 BRT representam parâmetros preliminares de negócio da equipe, sujeitos a confirmação com as rotinas operacionais da JLL. | Alta (MVP) | [**RN01**](#rn01) |
+| <a id="rf11"></a>**RF11** | **Dashboards Gerenciais e Representação Gráfica dos Dados Coletados** | O sistema deve fornecer painéis de controle visuais (dashboards) em ambiente web apresentando a **representação gráfica dos dados coletados** (gráficos de séries temporais de parâmetros operacionais como temperatura, corrente e vibração, e consumo de utilidades como água em m³ e energia em kWh), permitindo a seleção de ativos, grandezas e intervalos de tempo, e exibindo os eventos de anomalia sobrepostos à curva de consumo na mesma linha temporal quando houver dados suficientes. | Módulo de Dashboards (Frontend Web) / Coordenador de Facilities | Seleção de propriedade, ativo, grandezas físicas e intervalo de datas desejado. | Gráficos interativos de séries temporais (linhas e barras) com eixos dimensionados, unidades de engenharia identificadas e marcadores visuais de ocorrências de anomalia mecânica sobre a linha do tempo de consumo. | O painel renderiza os dados históricos solicitados exibindo com precisão a representação gráfica dos dados coletados (valor numérico, data/hora e unidade de medida em cada ponto da série temporal); quando existirem eventos de anomalia registrados no período, o gráfico apresenta marcadores visuais sobrepostos à curva de consumo para permitir análise comparativa pela equipe técnica, sem inferir causalidade definitiva de forma automatizada no escopo do MVP. | Alta (MVP) | [**RN01**](#rn01), [**RN03**](#rn03), [**RN06**](#rn06) |
+| <a id="rf12"></a>**RF12** | **Indicadores ESG Normalizados e Benchmarking de Consumo** | O sistema deve calcular indicadores de intensidade de consumo energético e hídrico aplicando normalização por ocupante e por área construída, e disponibilizar funcionalidade de comparação básica de desempenho (*benchmarking*) entre propriedades do portfólio da JLL que compartilhem a mesma metodologia de apuração. | Módulo de Sustentabilidade / Consultor JLL e Coordenador de Facilities | Consumo mensal consolidado de energia (kWh) e água (m³), total médio de colaboradores alocados e área construída útil (m²) de cada edifício selecionado. | Indicadores de intensidade calculados (energético per capita em $\text{kWh/colaborador}$, energético por área em $\text{kWh/m}^2$, hídrico per capita em $\text{m}^3\text{/colaborador}$ e hídrico por área em $\text{m}^3\text{/m}^2$) e gráfico comparativo com classificação de eficiência entre propriedades com dados compatíveis. | O sistema calcula separadamente os indicadores per capita e por área conforme os critérios definidos na regra de negócio RN05; caso os dados de ocupação não estejam disponíveis para um edifício, o sistema omite o cálculo per capita e sinaliza explicitamente a ausência do dado, restringindo o benchmarking entre propriedades exclusivamente à métrica comum disponível (ou per capita, ou área), prevenindo rankings distorcidos ou incomparáveis. | Alta (MVP) | [**RN05**](#rn05) |
+| <a id="rf13"></a>**RF13** | **Exportação de Séries Históricas e Telemetria em Formato .CSV** | O sistema deve permitir a exportação dos dados de medições de telemetria, indicadores consolidados de utilidades e histórico de anomalias em arquivos tabulares padronizados com extensão `.csv`, contendo metadados de identificação, cabeçalhos explicativos e codificação de caracteres padronizada para auditorias externas e análises em ferramentas de BI. | Usuário (Coordenador de Facilities / Consultor de Sustentabilidade) / Módulo de Exportação | Seleção de propriedade, intervalo de datas, tipo de conjunto de dados a exportar (telemetria de ativos, consumo de utilidades ou histórico de alertas) e comando de exportação. | Arquivo tabular com extensão `.csv` em codificação UTF-8 e delimitador padronizado disponibilizado para download. | O arquivo gerado contém cabeçalho estruturado com colunas para identificador do ativo/dispositivo, data/hora em formato ISO 8601, grandeza, unidade de medida, valor numérico e rótulo de validação (`STATUS_NORMAL` ou `STATUS_SENSOR_FAULT`), sendo legível e interpretável sem truncamento de caracteres em softwares de planilha convencionais; a funcionalidade é parte integrante do escopo mínimo sustentado pelo TAPI da JLL. | Alta (MVP) | N/A (Funcionalidade sustentada diretamente pela especificação do MVP no documento TAPI da JLL) |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -1052,14 +1295,14 @@ _Coloque aqui seu Storyboard (seguindo as instruções na descrição do artefat
 
 | ID | Regra de Negócio (Enunciado Normativo) | RF(s) Relacionado(s) | Condição de Aplicação | Entradas & Saídas | Restrições & Exceções de Negócio | Critério de Validação | Status de Homologação |
 |:---:|---|:---:|---|---|---|---|:---:|
-| **RN01** | **Política de Consolidação Temporal e Segregação Operacional da Informação:** O sistema DEVE segregar a disponibilização dos dados conforme a função operacional: para o atendimento técnico em campo, as informações operacionais e alertas acionáveis devem ser fornecidos em tempo real; para a gestão estratégica de contratos e facilities, os dados de desempenho, consumo e indicadores ESG devem ser consolidados em **D-1** (fechamento diário), assegurando bases históricas auditáveis e sem flutuações intradiárias transitórias. | `RF01`<br>`RF08`<br>`RF10`<br>`RF11` | Autenticação do usuário e rotinas de exibição/processamento de dados na plataforma. | **E:** Perfil do usuário (`Técnico de Manutenção`, `Coordenador de Facilities` ou `Consultor de Sustentabilidade`), telemetrias em tempo real e base histórica agregada.<br>**S:** Fila de alertas em tempo real (visão de campo) ou relatórios/dashboards consolidados em D-1 (visão gestora). | Vedada a alteração retroativa de consolidações já fechadas sem registro de reprocessamento em log de auditoria. Diretriz de usabilidade: interfaces de campo devem priorizar visualização leve e acionável. | Verificação de permissões e conferência de que relatórios gerenciais utilizam exclusivamente a base fechada D-1. | **Preliminar** |
-| **RN02** | **Desacoplamento e Não Intervenção no Workflow Corporativo de Ordens de Serviço (OS):** Ao identificar anomalias ou violações de parâmetros operacionais, a plataforma DEVE gerar eventos de alerta e disponibilizar a emissão de ficha técnica padronizada para atendimento, sendo VEDADA a criação autônoma de workflow completo de OS no escopo da plataforma, de modo a prevenir conflito, redundância ou descontinuidade no sistema corporativo legado de chamados da JLL. | `RF08`<br>`RF09` | Detecção de anomalia ou ultrapassagem de limiares operacionais cadastrados. | **E:** Registro de anomalia (`asset_id`, grandeza violada, severidade, timestamp de disparo).<br>**S:** Notificação de alerta na plataforma e ficha técnica padronizada para impressão/PDF. | A integração automatizada via API com o ERP/sistema de chamados da JLL é tratada como evolução futura, fora do escopo do MVP. | Confirmação de que o ciclo do alerta gera notificação e ficha descritiva sem acionar criação de chamado em software externo. | **Preliminar** |
-| **RN03** | **Priorização Crítica de Sistemas HVAC / Climatização:** Equipamentos de ar-condicionado central, chillers e bombas de água gelada DEVEM ser classificados com nível de criticidade máxima (*Tier 1*). O monitoramento contínuo desses ativos tem prioridade operacional absoluta de processamento e resposta, tolerando desvios térmicos e mecânicos apenas dentro de faixas estritas de segurança para assegurar a continuidade de ambientes corporativos críticos. | `RF02`<br>`RF04`<br>`RF07`<br>`RF08`<br>`RF11` | Cadastro de equipamentos, processamento contínuo de regras de alerta e categorização de risco. | **E:** Tipo de ativo (`HVAC_CHILLER`, `BOMBA`), telemetrias operacionais (temperatura de carcaça, corrente RMS, vibração mecânica).<br>**S:** Classificação 'Tier 1' no catálogo de ativos, estado operacional atualizado e alertas prioritários. | Restrições de instalação física: o sensoriamento deve ser estritamente não invasivo (sensores de contato e split-core), sem desmontagem ou perfuração que viole garantias do maquinário. | Simulação de anomalia térmica em chiller gerando notificação crítica prioritária em tempo hábil para a equipe técnica. | **Preliminar** |
-| **RN04** | **Alinhamento à Periodicidade Contratual de Manutenção Preventiva:** O acompanhamento preditivo e o histórico de intervenções operacionais DEVEM sincronizar-se com os ciclos de manutenção preventiva padronizados adotados pela JLL: **trimestral (3 meses), semestral (6 meses) e anual (12 meses)**, emitindo avisos de antecedência para viabilizar o planejamento prévio de suprimentos e equipes. | *N/A (Backlog Futuro / Pós-MVP)* | Módulo de gestão de ativos, horímetros e acompanhamento de planos de manutenção. | **E:** Data da última preventiva realizada, horímetro acumulado do ativo e ciclo contratual cadastrado.<br>**S:** Contagem regressiva para a próxima intervenção e avisos preventivos programados. | **Restrição de escopo do MVP:** O cálculo automatizado de contagem regressiva por datas ou horímetros não foi contemplado no escopo funcional do MVP (Sprint 1), sendo mantida como regra de referência de governança para o backlog de sprints futuras. | Aferição documental de conformidade dos ciclos em caso de desenvolvimento de módulo preventivo futuro; no MVP, atua como especificação de governança contratual. | **Planejada (Backlog Futuro)** |
-| **RN05** | **Normalização de Consumo por Ocupação e Área Útil (Benchmarking ESG):** As comparações de consumo de utilidades (energia em kWh e água em m³) entre diferentes edifícios corporativos DEVEM ser normalizadas pelo volume de colaboradores alocados (Índice Per Capita), neutralizando distorções provocadas pelo trabalho híbrido. Na indisponibilidade comprovada de contagem de ocupantes, admite-se provisoriamente a normalização por área útil ($m^2$), com sinalização mandatória de ressalva. | `RF12` | Geração de relatórios de sustentabilidade, auditorias ambientais (e.g. LEED) e rankings ESG. | **E:** Consumo total mensal medido (energia em kWh e água em m³), média de colaboradores alocados e área útil ($m^2$).<br>**S:** Indicadores per capita (kWh/colaborador e m³/colaborador), indicadores por área (kWh/m² e m³/m²) e benchmarking homogêneo. | Vedada a comparação direta de ranking entre edifícios avaliados sob bases métricas heterogêneas (per capita versus área útil). | Conferência dos cálculos dos indicadores e bloqueio de comparabilidade quando as bases métricas forem incompatíveis. | **Preliminar** |
-| **RN06** | **Correlação Temporal entre Degradação Eletromecânica e Desperdício de Utilidades:** O sistema DEVE evidenciar a relação temporal e quantitativa entre a ocorrência de anomalias em equipamentos e os desvios de consumo energético e hídrico. No escopo do MVP, a análise fundamenta-se na sobreposição temporal entre os eventos de falha e a curva física de consumo ($\Delta\text{kWh}$ e $\Delta\text{m}^3$), sem arbitrar valores monetários fictícios na ausência de tarifas contratuais homologadas. | `RF11` | Módulo analítico de correlação e relatórios consolidados de facilities. | **E:** Histórico de eventos de anomalia mecânica/térmica e séries temporais de consumo de utilidades.<br>**S:** Painel de correlação temporal demonstrando o desvio físico de consumo antes, durante e após a anomalia. | A estimativa financeira em Reais exige tarifas contratuais homologadas pela JLL; sem essas tarifas, o sistema expressa apenas o impacto físico ($\Delta\text{kWh}$, $\Delta\text{m}^3$). | Verificação no front-end da sobreposição correta dos marcadores de anomalia sobre a série temporal de consumo. | **Preliminar** |
-| **RN07** | **Continuidade Operacional e Preservação Cronológica sob Falhas de Conectividade:** A plataforma DEVE garantir resiliência e integridade na coleta de dados em ambientes prediais remotos ou de baixa cobertura de rede, exigindo que os dispositivos retenham as amostras localmente durante quedas de sinal e as retransmitam em estrita ordem cronológica após a recuperação da rede, sem perdas ou lacunas na série histórica. | `RF02`<br>`RF03`<br>`RF05`<br>`RF07` | Aquisição, enfileiramento e transmissão de telemetrias em ambientes prediais (subsolos, casas de máquinas). | **E:** Amostras de telemetria coletadas na ponta e sinal de status do enlace de rede.<br>**S:** Transmissão em tempo real sob rede disponível; retenção local autônoma sob falha e descarregamento sequencial ordenado na reconexão. | As especificações dos mecanismos eletrônicos de armazenamento local e protocolos de comunicação são detalhadas nos requisitos técnicos. | Simulação de interrupção de enlace em bancada por período controlado, comprovando retransmissão integral sem lacunas temporais. | **Preliminar** |
-| **RN08** | **Isolamento de Telemetrias Espúrias e Integridade da Base Analítica:** Leituras que apresentem valores fora dos limites físicos plausíveis ou corrompidas DEVEM receber imediatamente o rótulo `STATUS_SENSOR_FAULT`, ser registradas em log técnico de instrumentação e ser **excluídas compulsoriamente dos cálculos de médias prediais, totalizadores de consumo e benchmarking ESG**, preservando a integridade das auditorias. | `RF05`<br>`RF06` | Ingestão e validação sintático-semântica de telemetria no pipeline de backend. | **E:** Registros de telemetria recebidos e tabela de limites físicos absolutos de sensoriamento.<br>**S:** Registros válidos homologados; registros inválidos rotulados com `STATUS_SENSOR_FAULT` e descartados dos cálculos de utilidades. | O método definitivo de imputação ou interpolação estatística de dados ausentes permanece formalmente como pendência técnica pós-MVP. | Testes comprovando que registros marcados com `STATUS_SENSOR_FAULT` não afetam os totalizadores diários nem as médias de consumo. | **Preliminar** |
+| <a id="rn01"></a>**RN01** | **Política de Consolidação Temporal e Segregação Operacional da Informação:** O sistema DEVE segregar a disponibilização dos dados conforme a função operacional: para o atendimento técnico em campo, as informações operacionais e alertas acionáveis devem ser fornecidos em tempo real; para a gestão estratégica de contratos e facilities, os dados de desempenho, consumo e indicadores ESG devem ser consolidados em **D-1** (fechamento diário), assegurando bases históricas auditáveis e sem flutuações intradiárias transitórias. | `RF01`<br>`RF08`<br>`RF10`<br>`RF11` | Autenticação do usuário e rotinas de exibição/processamento de dados na plataforma. | **E:** Perfil do usuário (`Técnico de Manutenção`, `Coordenador de Facilities` ou `Consultor de Sustentabilidade`), telemetrias em tempo real e base histórica agregada.<br>**S:** Fila de alertas em tempo real (visão de campo) ou relatórios/dashboards consolidados em D-1 (visão gestora). | Vedada a alteração retroativa de consolidações já fechadas sem registro de reprocessamento em log de auditoria. Diretriz de usabilidade: interfaces de campo devem priorizar visualização leve e acionável. | Verificação de permissões e conferência de que relatórios gerenciais utilizam exclusivamente a base fechada D-1. | **Preliminar** |
+| <a id="rn02"></a>**RN02** | **Desacoplamento e Não Intervenção no Workflow Corporativo de Ordens de Serviço (OS):** Ao identificar anomalias ou violações de parâmetros operacionais, a plataforma DEVE gerar eventos de alerta e disponibilizar a emissão de ficha técnica padronizada para atendimento, sendo VEDADA a criação autônoma de workflow completo de OS no escopo da plataforma, de modo a prevenir conflito, redundância ou descontinuidade no sistema corporativo legado de chamados da JLL. | `RF08`<br>`RF09` | Detecção de anomalia ou ultrapassagem de limiares operacionais cadastrados. | **E:** Registro de anomalia (`asset_id`, grandeza violada, severidade, timestamp de disparo).<br>**S:** Notificação de alerta na plataforma e ficha técnica padronizada para impressão/PDF. | A integração automatizada via API com o ERP/sistema de chamados da JLL é tratada como evolução futura, fora do escopo do MVP. | Confirmação de que o ciclo do alerta gera notificação e ficha descritiva sem acionar criação de chamado em software externo. | **Preliminar** |
+| <a id="rn03"></a>**RN03** | **Priorização Crítica de Sistemas HVAC / Climatização:** Equipamentos de ar-condicionado central, chillers e bombas de água gelada DEVEM ser classificados com nível de criticidade máxima (*Tier 1*). O monitoramento contínuo desses ativos tem prioridade operacional absoluta de processamento e resposta, tolerando desvios térmicos e mecânicos apenas dentro de faixas estritas de segurança para assegurar a continuidade de ambientes corporativos críticos. | `RF02`<br>`RF04`<br>`RF07`<br>`RF08`<br>`RF11` | Cadastro de equipamentos, processamento contínuo de regras de alerta e categorização de risco. | **E:** Tipo de ativo (`HVAC_CHILLER`, `BOMBA`), telemetrias operacionais (temperatura de carcaça, corrente RMS, vibração mecânica).<br>**S:** Classificação 'Tier 1' no catálogo de ativos, estado operacional atualizado e alertas prioritários. | Restrições de instalação física: o sensoriamento deve ser estritamente não invasivo (sensores de contato e split-core), sem desmontagem ou perfuração que viole garantias do maquinário. | Simulação de anomalia térmica em chiller gerando notificação crítica prioritária em tempo hábil para a equipe técnica. | **Preliminar** |
+| <a id="rn04"></a>**RN04** | **Alinhamento à Periodicidade Contratual de Manutenção Preventiva:** O acompanhamento preditivo e o histórico de intervenções operacionais DEVEM sincronizar-se com os ciclos de manutenção preventiva padronizados adotados pela JLL: **trimestral (3 meses), semestral (6 meses) e anual (12 meses)**, emitindo avisos de antecedência para viabilizar o planejamento prévio de suprimentos e equipes. | *N/A (Backlog Futuro / Pós-MVP)* | Módulo de gestão de ativos, horímetros e acompanhamento de planos de manutenção. | **E:** Data da última preventiva realizada, horímetro acumulado do ativo e ciclo contratual cadastrado.<br>**S:** Contagem regressiva para a próxima intervenção e avisos preventivos programados. | **Restrição de escopo do MVP:** O cálculo automatizado de contagem regressiva por datas ou horímetros não foi contemplado no escopo funcional do MVP (Sprint 1), sendo mantida como regra de referência de governança para o backlog de sprints futuras. | Aferição documental de conformidade dos ciclos em caso de desenvolvimento de módulo preventivo futuro; no MVP, atua como especificação de governança contratual. | **Planejada (Backlog Futuro)** |
+| <a id="rn05"></a>**RN05** | **Normalização de Consumo por Ocupação e Área Útil (Benchmarking ESG):** As comparações de consumo de utilidades (energia em kWh e água em m³) entre diferentes edifícios corporativos DEVEM ser normalizadas pelo volume de colaboradores alocados (Índice Per Capita), neutralizando distorções provocadas pelo trabalho híbrido. Na indisponibilidade comprovada de contagem de ocupantes, admite-se provisoriamente a normalização por área útil ($m^2$), com sinalização mandatória de ressalva. | `RF12` | Geração de relatórios de sustentabilidade, auditorias ambientais (e.g. LEED) e rankings ESG. | **E:** Consumo total mensal medido (energia em kWh e água em m³), média de colaboradores alocados e área útil ($m^2$).<br>**S:** Indicadores per capita (kWh/colaborador e m³/colaborador), indicadores por área (kWh/m² e m³/m²) e benchmarking homogêneo. | Vedada a comparação direta de ranking entre edifícios avaliados sob bases métricas heterogêneas (per capita versus área útil). | Conferência dos cálculos dos indicadores e bloqueio de comparabilidade quando as bases métricas forem incompatíveis. | **Preliminar** |
+| <a id="rn06"></a>**RN06** | **Correlação Temporal entre Degradação Eletromecânica e Desperdício de Utilidades:** O sistema DEVE evidenciar a relação temporal e quantitativa entre a ocorrência de anomalias em equipamentos e os desvios de consumo energético e hídrico. No escopo do MVP, a análise fundamenta-se na sobreposição temporal entre os eventos de falha e a curva física de consumo ($\Delta\text{kWh}$ e $\Delta\text{m}^3$), sem arbitrar valores monetários fictícios na ausência de tarifas contratuais homologadas. | `RF11` | Módulo analítico de correlação e relatórios consolidados de facilities. | **E:** Histórico de eventos de anomalia mecânica/térmica e séries temporais de consumo de utilidades.<br>**S:** Painel de correlação temporal demonstrando o desvio físico de consumo antes, durante e após a anomalia. | A estimativa financeira em Reais exige tarifas contratuais homologadas pela JLL; sem essas tarifas, o sistema expressa apenas o impacto físico ($\Delta\text{kWh}$, $\Delta\text{m}^3$). | Verificação no front-end da sobreposição correta dos marcadores de anomalia sobre a série temporal de consumo. | **Preliminar** |
+| <a id="rn07"></a>**RN07** | **Continuidade Operacional e Preservação Cronológica sob Falhas de Conectividade:** A plataforma DEVE garantir resiliência e integridade na coleta de dados em ambientes prediais remotos ou de baixa cobertura de rede, exigindo que os dispositivos retenham as amostras localmente durante quedas de sinal e as retransmitam em estrita ordem cronológica após a recuperação da rede, sem perdas ou lacunas na série histórica. | `RF02`<br>`RF03`<br>`RF05`<br>`RF07` | Aquisição, enfileiramento e transmissão de telemetrias em ambientes prediais (subsolos, casas de máquinas). | **E:** Amostras de telemetria coletadas na ponta e sinal de status do enlace de rede.<br>**S:** Transmissão em tempo real sob rede disponível; retenção local autônoma sob falha e descarregamento sequencial ordenado na reconexão. | As especificações dos mecanismos eletrônicos de armazenamento local e protocolos de comunicação são detalhadas nos requisitos técnicos. | Simulação de interrupção de enlace em bancada por período controlado, comprovando retransmissão integral sem lacunas temporais. | **Preliminar** |
+| <a id="rn08"></a>**RN08** | **Isolamento de Telemetrias Espúrias e Integridade da Base Analítica:** Leituras que apresentem valores fora dos limites físicos plausíveis ou corrompidas DEVEM receber imediatamente o rótulo `STATUS_SENSOR_FAULT`, ser registradas em log técnico de instrumentação e ser **excluídas compulsoriamente dos cálculos de médias prediais, totalizadores de consumo e benchmarking ESG**, preservando a integridade das auditorias. | `RF05`<br>`RF06` | Ingestão e validação sintático-semântica de telemetria no pipeline de backend. | **E:** Registros de telemetria recebidos e tabela de limites físicos absolutos de sensoriamento.<br>**S:** Registros válidos homologados; registros inválidos rotulados com `STATUS_SENSOR_FAULT` e descartados dos cálculos de utilidades. | O método definitivo de imputação ou interpolação estatística de dados ausentes permanece formalmente como pendência técnica pós-MVP. | Testes comprovando que registros marcados com `STATUS_SENSOR_FAULT` não afetam os totalizadores diários nem as médias de consumo. | **Preliminar** |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -1067,21 +1310,21 @@ _Coloque aqui seu Storyboard (seguindo as instruções na descrição do artefat
 
 ### 3.3.3. Requisitos Não Funcionais — 8 Eixos ISO/IEC 25010 (sprints 2 a 5)
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os requisitos não funcionais (RNFs) definem como o sistema deve se comportar, e não o que ele faz, estabelecendo restrições e níveis de qualidade que podem ser medidos [<sup>27</sup>](#r27). Na plataforma da JLL, eles se aplicam ao dispositivo de campo com os sensores reais, à comunicação com a plataforma e à plataforma web que recebe os dados e dispara os alertas.
+&nbsp;&nbsp;&nbsp;&nbsp;Os requisitos não funcionais (RNFs) definem como o sistema deve se comportar, e não o que ele faz, estabelecendo restrições e níveis de qualidade que podem ser medidos [<sup>29</sup>](#r29). Na plataforma da JLL, eles se aplicam ao dispositivo de campo com os sensores reais, à comunicação com a plataforma e à plataforma web que recebe os dados e dispara os alertas.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os RNFs foram organizados segundo a norma ISO/IEC 25010, que divide a qualidade de um sistema em oito características: adequação funcional, eficiência de desempenho, compatibilidade, usabilidade, confiabilidade, segurança, manutenibilidade e portabilidade [<sup>28</sup>](#r28). A norma foi adotada por oferecer um vocabulário comum à equipe e à JLL e por garantir que nenhuma dimensão de qualidade fique sem requisito. Cada RNF corresponde a uma característica, possui uma métrica ou critério de teste e indica os RFs e as RNs que sustenta, o que permite incorporá-lo à matriz de rastreabilidade da seção 3.3.4. Os requisitos estão descritos na Tabela 6.
+&nbsp;&nbsp;&nbsp;&nbsp;Os RNFs foram organizados segundo a norma ISO/IEC 25010:2011, que divide a qualidade de um sistema em oito características: adequação funcional, eficiência de desempenho, compatibilidade, usabilidade, confiabilidade, segurança, manutenibilidade e portabilidade [<sup>30</sup>](#r30). A norma foi adotada por oferecer um vocabulário comum à equipe e à JLL e por garantir que nenhuma dimensão de qualidade fique sem requisito. Cada RNF corresponde a uma característica, possui uma métrica ou critério de teste e indica os RFs e as RNs que sustenta, o que permite incorporá-lo à matriz de rastreabilidade da seção 3.3.4. Os requisitos estão descritos na Tabela 6.
 
 <div align="center">
-<sub>Tabela 6 – Requisitos não funcionais segundo a ISO/IEC 25010</sub>
+<sub>Tabela 6 – Requisitos não funcionais segundo a ISO/IEC 25010:2011</sub>
 </div>
 
 | ID | Característica e subcaracterística ISO/IEC 25010 | Requisito | Métrica ou critério de teste | Justificativa de negócio | RF/RN relacionados |
 |:---:|:---|:---|:---|:---|:---:|
-| **RNF01** | **Adequação funcional**<br>Subcaracterística: a definir | A definir | A definir | A definir | A definir |
-| **RNF02** | **Eficiência de desempenho**<br>Subcaracterística: a definir | A definir | A definir | A definir | A definir |
-| **RNF03** | **Compatibilidade**<br>Subcaracterística: a definir | A definir | A definir | A definir | A definir |
-| **RNF04** | **Usabilidade**<br>Subcaracterísticas: operabilidade e apreensibilidade | Cada perfil deve conseguir concluir as tarefas principais da sua rotina na primeira vez que usa a plataforma, sem ajuda e sem treinamento prévio, no dispositivo que usa no dia a dia: o `Técnico de Manutenção`, no celular e em campo, encontra e confirma o alerta mais grave em poucos toques; o `Coordenador de Facilities`, no computador, identifica o estado dos edifícios e os alertas pendentes; o `Consultor de Sustentabilidade`, no computador, compara os indicadores normalizados e exporta o histórico em `.csv`. | Teste de usabilidade moderado, por tarefas, com **5 participantes por perfil (15 no total)**. Como cada perfil usa uma interface própria, cada um é testado como um grupo separado de 5 pessoas, número que costuma revelar a maior parte dos problemas de usabilidade de uma interface [<sup>29</sup>](#r29). Cada participante testa só um perfil, sem demonstração prévia da plataforma. Os participantes são técnicos e gestores de *facilities* indicados pela JLL ou, na falta deles, estudantes do Inteli de fora do grupo, que recebem o cenário da persona correspondente (seção 3.2.1).<br>**Técnico (celular, em pé):** T1 dizer o equipamento, o local, o valor medido e a gravidade do alerta mais grave da fila; T2 confirmar o recebimento desse alerta; T3 dizer se outro alerta da fila é do equipamento, do sensor (`STATUS_SENSOR_FAULT`) ou da conexão (`Desconectado`).<br>**Coordenador (computador):** T1 dizer quais ativos de um edifício estão em `Crítico` ou `Desconectado`; T2 encontrar o consumo de energia e água do dia anterior (D-1) de um edifício e apontar no gráfico o momento de uma anomalia; T3 localizar um alerta elevado a `Crítico` por falta de confirmação.<br>**Consultor (computador):** T1 comparar dois edifícios pelo indicador kWh/m²; T2 apontar um edifício sem indicador per capita e dizer por quê; T3 exportar em `.csv` o consumo de um edifício em um período.<br>**Tarefa concluída sem ajuda:** resultado correto, em até 5 minutos e sem intervenção do moderador.<br>**Metas:** (1) pelo menos 80% das tarefas concluídas sem ajuda **em cada perfil**, ou seja, 12 de 15 (Tabela 1); (2) no técnico, mediana de até 30 segundos e no máximo 3 toques entre a exibição do alerta crítico na tela e o registro da confirmação (T2). | Os três perfis usam a plataforma em contextos diferentes (seção 3.1.3.3). Marcos Oliveira, o técnico, tem letramento digital básico em três áreas do DigComp, trabalha em pé, muitas vezes de luvas, e precisa entender o alerta em poucos segundos (seção 3.2.1); por isso a meta de tempo e de toques recai sobre a confirmação no celular, da qual depende a elevação do alerta após 30 minutos (`RF08`). Juliana Ribeiro, a coordenadora, divide a atenção entre ligações e reuniões e precisa ver o essencial primeiro. Pedro Vaz, o consultor, domina gráficos e filtros, mas precisa entender de onde vem cada indicador antes de levá-lo a um relatório. A `RN01` pede que as interfaces de campo priorizem uma visualização leve e acionável, e a meta de 80% vem do critério de sucesso "ser fácil de usar para cada perfil" (Tabela 1). | `RF01`, `RF06`, `RF07`, `RF08`, `RF10`, `RF11`, `RF12`, `RF13`<br>`RN01` |
-| **RNF05** | **Confiabilidade**<br>Subcaracterística: a definir | A definir | A definir | A definir | A definir |
+| **RNF01** | **Adequação funcional**<br>Subcaracterística: correção funcional | Os resultados que a JLL usa para decidir devem estar corretos: os indicadores ESG, os totais de consumo e a severidade dos alertas. | Para 30 dias de dados do protótipo físico, que formam o mês consolidado usado pela RF12, os totais de consumo da consolidação D-1 e os indicadores calculados pela plataforma são iguais, até a 2ª casa decimal, a um cálculo manual em planilha feito com as mesmas leituras. Leituras com `STATUS_SENSOR_FAULT` inseridas de propósito não alteram os totais. 100% dos casos de teste de alerta saem com a severidade correta (Tabela 1). | Os indicadores vão para relatórios ESG de clientes e investidores, e o consultor Pedro Vaz confere a validade dos dados para não apresentar números distorcidos (seção 3.2.1). Isso depende da normalização da RN05 e da exclusão de leituras inválidas da RN08. | RF06, RF08, RF10, RF12<br>RN05, RN08 |
+| **RNF02** | **Eficiência de desempenho**<br>Subcaracterística: comportamento em relação ao tempo | Com a rede disponível, todo alerta de uma leitura fora do limite deve aparecer na interface do técnico em até 10 s após a coleta, e, quando houver alertas ao mesmo tempo, os de ativos Tier 1 devem ficar no topo da lista. | Em 30 disparos no protótipo físico forçando o DS18B20 ou o MPU-6050 acima do limite, 100% dos alertas aparecem em até 10 s (valor proposto, a confirmar com a JLL), medidos entre o `timestamp_coleta` e a exibição do alerta, com o ESP32 e o computador de teste sincronizados por NTP. Em 10 disparos simultâneos de um alerta de ativo Tier 1 e de um alerta de ativo não Tier 1, o alerta Tier 1 aparece no topo da lista em 100% dos casos. | O técnico Marcos Oliveira tem como metas ficar sabendo na hora quando um equipamento sair do normal e atender primeiro o que é mais grave, e precisa de alertas no celular, na hora (seção 3.2.1). RN01 e RN03 exigem alertas em tempo real com prioridade para Tier 1. | RF05, RF07, RF08<br>RN01, RN03 |
+| **RNF03** | **Compatibilidade**<br>Subcaracterísticas: interoperabilidade e coexistência | Os dados devem sair da plataforma em formatos abertos e documentados, para uso em outras ferramentas da JLL, e a plataforma deve conviver com o sistema de chamados da JLL sem acioná-lo. | Em 10 exportações, o `.csv`, gerado em UTF-8 com BOM e com `;` como delimitador, abre com duplo clique no Excel em pt-BR e é importado no Power BI sem perder acentos nem deslocar colunas. Em 1 hora de operação do protótipo, 100% das mensagens MQTT trazem os campos obrigatórios da RF05 (`device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade` e `status`). Em todos os casos de teste de alerta, nenhuma requisição sai da plataforma para o sistema de chamados. | Alguns parceiros atuais não liberam acesso aos dados por API, o que impede cruzá-los com outros sistemas (seção 3.1.1.1). A RN02 proíbe substituir o sistema de chamados da JLL, e os relatórios ESG são montados em ferramentas como Excel e Power BI. | RF05, RF09, RF13<br>RN02 |
+| **RNF04** | **Usabilidade**<br>Subcaracterísticas: operabilidade e apreensibilidade | Cada perfil deve conseguir concluir as tarefas principais da sua rotina na primeira vez que usa a plataforma, sem ajuda e sem treinamento prévio, no dispositivo que usa no dia a dia: o `Técnico de Manutenção`, no celular e em campo, encontra e confirma o alerta mais grave em poucos toques; o `Coordenador de Facilities`, no computador, identifica o estado dos edifícios e os alertas pendentes; o `Consultor de Sustentabilidade`, no computador, compara os indicadores normalizados e exporta o histórico em `.csv`. | Teste de usabilidade moderado, por tarefas, com **5 participantes por perfil (15 no total)**. Como cada perfil usa uma interface própria, cada um é testado como um grupo separado de 5 pessoas, número que costuma revelar a maior parte dos problemas de usabilidade de uma interface [<sup>31</sup>](#r31). Cada participante testa só um perfil, sem demonstração prévia da plataforma. Os participantes são técnicos e gestores de *facilities* indicados pela JLL ou, na falta deles, estudantes do Inteli de fora do grupo, que recebem o cenário da persona correspondente (seção 3.2.1).<br>**Técnico (celular, em pé):** T1 dizer o equipamento, o local, o valor medido e a gravidade do alerta mais grave da fila; T2 confirmar o recebimento desse alerta; T3 dizer se outro alerta da fila é do equipamento, do sensor (`STATUS_SENSOR_FAULT`) ou da conexão (`Desconectado`).<br>**Coordenador (computador):** T1 dizer quais ativos de um edifício estão em `Crítico` ou `Desconectado`; T2 encontrar o consumo de energia e água do dia anterior (D-1) de um edifício e apontar no gráfico o momento de uma anomalia; T3 localizar um alerta elevado a `Crítico` por falta de confirmação.<br>**Consultor (computador):** T1 comparar dois edifícios pelo indicador kWh/m²; T2 apontar um edifício sem indicador per capita e dizer por quê; T3 exportar em `.csv` o consumo de um edifício em um período.<br>**Tarefa concluída sem ajuda:** resultado correto, em até 5 minutos e sem intervenção do moderador.<br>**Metas:** (1) pelo menos 80% das tarefas concluídas sem ajuda **em cada perfil**, ou seja, 12 de 15 (Tabela 1); (2) no técnico, mediana de até 30 segundos e no máximo 3 toques entre a exibição do alerta crítico na tela e o registro da confirmação (T2). | Os três perfis usam a plataforma em contextos diferentes (seção 3.1.3.3). Marcos Oliveira, o técnico, tem letramento digital básico em três áreas do DigComp, trabalha em pé, muitas vezes de luvas, e precisa entender o alerta em poucos segundos (seção 3.2.1); por isso a meta de tempo e de toques recai sobre a confirmação no celular, da qual depende a elevação do alerta após 30 minutos (`RF08`). Juliana Ribeiro, a coordenadora, divide a atenção entre ligações e reuniões e precisa ver o essencial primeiro. Pedro Vaz, o consultor, domina gráficos e filtros, mas precisa entender de onde vem cada indicador antes de levá-lo a um relatório. A `RN01` pede que as interfaces de campo priorizem uma visualização leve e acionável, e a meta de 80% vem do critério de sucesso "ser fácil de usar para cada perfil" (Tabela 1). | `RF01`, `RF06`, `RF07`, `RF08`, `RF10`, `RF11`, `RF12`, `RF13`<br>`RN01` |
+| **RNF05** | **Confiabilidade**<br>Subcaracterística: tolerância a falhas e recuperabilidade | Durante quedas de rede de até 50 minutos, o dispositivo deve continuar coletando e guardar as leituras no buffer do RF03 e, ao reconectar, reenviá-las em ordem, sem perdas nem duplicidades. O limite vem da capacidade de 1.000 amostras do buffer, que, com cerca de 9 grandezas por ciclo de 30 s, cobre perto de 55 minutos de coleta. | Após 5 quedas de Wi-Fi de 10 minutos e 1 queda de 50 minutos (valores propostos, a confirmar com a JLL), 100% das leituras do log do ESP32 estão na base, em ordem e sem duplicidade. Em 24 horas de operação, pelo menos 95% das leituras esperadas são recebidas, sem contar as marcadas com `STATUS_SENSOR_FAULT`, a mesma regra da medida da Tabela 1. | A RN07 exige coleta sem lacunas, e o sinal é fraco nas casas de máquinas e subsolos (seção 3.2.1). O critério de sucesso de 95% das leituras (Tabela 1) depende disso. | RF03, RF04, RF05, RF10<br>RN07 |
 | **RNF06** | **Segurança**<br>Subcaracterísticas: confidencialidade, integridade, autenticidade e responsabilização | A plataforma deve proteger os dados operacionais dos clientes da JLL e as credenciais dos usuários, de forma que cada perfil acesse apenas o seu escopo e que os dados não fiquem expostos em trânsito, no banco ou no repositório:<br>**(a) Acesso por perfil:** toda rota de página e de API fora do escopo do perfil é bloqueada no servidor, e não apenas escondida na interface;<br>**(b) Senhas:** guardadas somente como *hash* com sal (bcrypt, padrão do Supabase Auth), nunca em texto puro;<br>**(c) Comunicação cifrada:** a plataforma web só responde por HTTPS, e os dispositivos publicam no broker MQTT por TLS (porta 8883), cada um com credencial própria;<br>**(d) Registro de acessos:** cada login, com sucesso ou não, e cada acesso negado geram um registro com usuário, data e hora, rota e resultado;<br>**(e) Controle dos dados da JLL:** o banco só é acessado por usuários autenticados e conforme o perfil, e as chaves de acesso ao banco e ao broker ficam fora do código do *frontend* e do repositório. | **(a)** Roteiro automatizado de requisições que, autenticado com cada uma das três contas fictícias, chama todas as rotas fora do escopo do perfil (ex.: o técnico pedindo a exportação `.csv` ou o painel de indicadores ESG). Meta: 100% das chamadas retornam HTTP 403, sem dados no corpo da resposta; sem sessão, as rotas retornam HTTP 401 ou levam à tela de login.<br>**(b)** Consulta à tabela de usuários do Supabase: 100% das senhas aparecem como *hash* bcrypt (prefixo `$2`); a busca pelas senhas das contas de teste no repositório e nos logs retorna zero ocorrências.<br>**(c)** Uma requisição por `http://` é redirecionada para `https://` com certificado válido; um cliente MQTT de teste que tenta conectar sem TLS ou sem credencial é recusado pelo broker; o log do broker mostra o dispositivo conectado pela porta 8883.<br>**(d)** Para cada perfil, executar um login correto, um login com senha errada e um acesso negado. Meta: 100% desses eventos aparecem no log com os quatro campos.<br>**(e)** Consulta no Supabase mostra a política de acesso por linha (RLS) ativa em 100% das tabelas; uma consulta direta às tabelas com a chave pública e sem login retorna vazio; a varredura do repositório não encontra chaves secretas. | A `RN01` separa a informação por função, e o `RF01` implementa essa separação por perfil; o bloqueio precisa valer no servidor, porque esconder um botão não impede o acesso. A seção 3.1.3.4 aponta como benefício estratégico manter com a JLL o controle sobre os dados dos clientes, algo que a empresa não tem hoje com parceiros terceiros (seção 3.1.3.1), e a seção 3.1.6.9 proíbe divulgar os dados operacionais sem autorização. As personas mostram que essa proteção precisa estar no sistema, e não no cuidado de quem usa: Marcos Oliveira tem letramento básico em segurança e pode compartilhar informações do cliente sem pensar no sigilo, e Pedro Vaz exporta dados de todo o portfólio (seção 3.2.1). Todas as medidas constam da política de privacidade (seção 3.1.6.10) e atendem ao art. 46 da LGPD [<sup>13</sup>](#r13). | `RF01`, `RF05`, `RF13`<br>`RN01` |
 | **RNF07** | **Manutenibilidade**<br>Subcaracterística: a definir | A definir | A definir | A definir | A definir |
 | **RNF08** | **Portabilidade**<br>Subcaracterística: a definir | A definir | A definir | A definir | A definir |
@@ -1090,7 +1333,7 @@ _Coloque aqui seu Storyboard (seguindo as instruções na descrição do artefat
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;Com essa estrutura, cada característica da norma passa a ter um requisito verificável, ligado às regras de negócio da JLL e aos requisitos funcionais que o implementam. Os critérios de teste definidos para cada RNF serão aplicados nos protótipos físico e online, e seus resultados serão registrados nas seções 3.4.2 a 3.4.5.
+&nbsp;&nbsp;&nbsp;&nbsp;Com essa estrutura, cada característica da norma passará a ter um requisito verificável, ligado às regras de negócio da JLL e aos requisitos funcionais que o implementam. Nesta versão, estão definidos os RNFs de adequação funcional, eficiência de desempenho, compatibilidade, usabilidade, confiabilidade e segurança, e os de manutenibilidade e portabilidade (RNF07 e RNF08) serão preenchidos nas próximas entregas. Os critérios de teste definidos para cada RNF serão aplicados nos protótipos físico e online, e seus resultados serão registrados nas seções 3.4.2 a 3.4.5.
 
 ### 3.3.4. Matriz de Rastreabilidade (RTM) (sprints 1 a 5)
 
@@ -1279,20 +1522,20 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 | ID | Regra | Rastreabilidade |
 |:---:|:---|:---:|
-| **RP01** | Um problema no HVAC (vibração ou temperatura) coloca o equipamento em alerta e avisa o técnico. | `RF07`, `RF08` |
-| **RP02** | Dois problemas ao mesmo tempo colocam o equipamento em situação crítica e avisam o técnico e o gestor. | `RF07`, `RF08`, `RN03` |
-| **RP03** | Se o técnico não confirmar um alerta em 15 segundos, a situação passa a crítica e o gestor é avisado. O prazo representa, de forma reduzida, o tempo de atendimento previsto em contrato (30 minutos no RF08). | `RF08` |
-| **RP04** | Quando o técnico confirma o alerta (E03), o aviso ao gestor é cancelado, a situação passa a "em atendimento" e o tempo de resposta fica registrado. | `RF08` |
-| **RP05** | Quando todos os problemas são resolvidos, o equipamento volta ao normal e o sistema registra quanto tempo o problema durou, o que permite calcular o tempo médio de reparo. | `RF07`, `RF09` |
-| **RP06** | Durante uma falha de sensor, os botões de vibração e temperatura são ignorados, e o sistema registra que essas leituras foram descartadas. | `RF06`, `RN08` |
-| **RP07** | Quando a comunicação volta, o sistema reavalia a situação com base nos problemas que continuam ativos, sem voltar direto ao normal. | `RF07`, `RN07` |
-| **RP08** | Se o técnico confirmar sem haver nenhum alerta, nada muda, e o sistema registra que não havia evento ativo. | `RF08` |
-| **RP09** | Toques muito rápidos ou acidentais são ignorados, e segurar o botão pressionado conta como um único toque, evitando leituras falsas. | `RF06` |
-| **RP10** | Cada pulso de água soma 10 litros ao consumo total. A cada 10 segundos, o sistema registra o consumo do período e o total acumulado. | `RF04`, `RF13` |
-| **RP11** | Consumo de 50 litros ou mais em 10 segundos é considerado alto, e o técnico e o time de sustentabilidade são avisados. | `RF08` |
-| **RP12** | Se o consumo não zera por três períodos seguidos, há suspeita de vazamento, e o técnico e o gestor são avisados. Em um prédio sem vazamento, sempre há momentos sem consumo. | `RF08`, `RN06` |
-| **RP13** | A cada 10 segundos, o sistema calcula o consumo de água por metro quadrado (WUI), dividindo o total de litros pela área do prédio (2.000 m², valor fictício). Esse indicador permite comparar prédios de tamanhos diferentes. | `RF12`, `RN05` |
-| **RP14** | Durante uma falha de sensor, os pulsos de água são ignorados e não entram no consumo, e o sistema registra que foram descartados. | `RF06`, `RN08` |
+| <a id="rp01"></a>**RP01** | Um problema no HVAC (vibração ou temperatura) coloca o equipamento em alerta e avisa o técnico. | [**RF07**](#rf07), [**RF08**](#rf08) |
+| <a id="rp02"></a>**RP02** | Dois problemas ao mesmo tempo colocam o equipamento em situação crítica e avisam o técnico e o gestor. | [**RF07**](#rf07), [**RF08**](#rf08), [**RN03**](#rn03) |
+| <a id="rp03"></a>**RP03** | Se o técnico não confirmar um alerta em 15 segundos, a situação passa a crítica e o gestor é avisado. O prazo representa, de forma reduzida, o tempo de atendimento previsto em contrato (30 minutos no RF08). | [**RF08**](#rf08) |
+| <a id="rp04"></a>**RP04** | Quando o técnico confirma o alerta (E03), o aviso ao gestor é cancelado, a situação passa a "em atendimento" e o tempo de resposta fica registrado. | [**RF08**](#rf08) |
+| <a id="rp05"></a>**RP05** | Quando todos os problemas são resolvidos, o equipamento volta ao normal e o sistema registra quanto tempo o problema durou, o que permite calcular o tempo médio de reparo. | [**RF07**](#rf07), [**RF09**](#rf09) |
+| <a id="rp06"></a>**RP06** | Durante uma falha de sensor, os botões de vibração e temperatura são ignorados, e o sistema registra que essas leituras foram descartadas. | [**RF06**](#rf06), [**RN08**](#rn08) |
+| <a id="rp07"></a>**RP07** | Quando a comunicação volta, o sistema reavalia a situação com base nos problemas que continuam ativos, sem voltar direto ao normal. | [**RF07**](#rf07), [**RN07**](#rn07) |
+| <a id="rp08"></a>**RP08** | Se o técnico confirmar sem haver nenhum alerta, nada muda, e o sistema registra que não havia evento ativo. | [**RF08**](#rf08) |
+| <a id="rp09"></a>**RP09** | Toques muito rápidos ou acidentais são ignorados, e segurar o botão pressionado conta como um único toque, evitando leituras falsas. | [**RF06**](#rf06) |
+| <a id="rp10"></a>**RP10** | Cada pulso de água soma 10 litros ao consumo total. A cada 10 segundos, o sistema registra o consumo do período e o total acumulado. | [**RF04**](#rf04), [**RF13**](#rf13) |
+| <a id="rp11"></a>**RP11** | Consumo de 50 litros ou mais em 10 segundos é considerado alto, e o técnico e o time de sustentabilidade são avisados. | [**RF08**](#rf08) |
+| <a id="rp12"></a>**RP12** | Se o consumo não zera por três períodos seguidos, há suspeita de vazamento, e o técnico e o gestor são avisados. Em um prédio sem vazamento, sempre há momentos sem consumo. | [**RF08**](#rf08), [**RN06**](#rn06) |
+| <a id="rp13"></a>**RP13** | A cada 10 segundos, o sistema calcula o consumo de água por metro quadrado (WUI), dividindo o total de litros pela área do prédio (2.000 m², valor fictício). Esse indicador permite comparar prédios de tamanhos diferentes. | [**RF12**](#rf12), [**RN05**](#rn05) |
+| <a id="rp14"></a>**RP14** | Durante uma falha de sensor, os pulsos de água são ignorados e não entram no consumo, e o sistema registra que foram descartados. | [**RF06**](#rf06), [**RN08**](#rn08) |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -1331,10 +1574,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 #### 3.4.1.7. Circuito no Wokwi
 
-&nbsp;&nbsp;&nbsp;&nbsp;O circuito montado no simulador está apresentado na Figura 9. Os cinco botões (E01 a E05) ficam na parte de baixo da protoboard e os cinco LEDs (S01 a S04 e S06) na parte de cima, cada um com um resistor de 330 Ω. O potenciômetro de carga (E06) e o display LCD (S07) ficam ligados diretamente ao ESP32, e todos os componentes compartilham o mesmo terra (GND).
+&nbsp;&nbsp;&nbsp;&nbsp;O circuito montado no simulador está apresentado na Figura 11. Os cinco botões (E01 a E05) ficam na parte de baixo da protoboard e os cinco LEDs (S01 a S04 e S06) na parte de cima, cada um com um resistor de 330 Ω. O potenciômetro de carga (E06) e o display LCD (S07) ficam ligados diretamente ao ESP32, e todos os componentes compartilham o mesmo terra (GND).
 
 <div align="center">
-<sub>Figura 9 – Circuito do protótipo HVAC-01 + AGUA-01 no Wokwi</sub><br>
+<sub>Figura 11 – Circuito do protótipo HVAC-01 + AGUA-01 no Wokwi</sub><br>
 <img src="../assets/computacao/prototipo-wokwi/circuito-wokwi-hvac01-agua01.png" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -1343,10 +1586,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 &nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa foi construída a estrutura base do código, que organiza as entradas e saídas do protótipo e serve de ponto de partida para as regras descritas na seção 3.4.1.5. O código já identifica cada botão pressionado e registra o evento no Serial Monitor, faz o autoteste dos LEDs ao ligar e mantém o LED azul piscando para indicar que o sistema está em funcionamento. A versão atual do código, que já inclui o comportamento funcional descrito na seção 3.4.1.9, está disponível em [src/firmware/prototipo-wokwi/sketch.ino](../src/firmware/prototipo-wokwi/sketch.ino), junto com o circuito (`diagram.json`) e a lista de bibliotecas (`libraries.txt`) exportados do Wokwi.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O código foi dividido em duas classes, `Botao` e `Led`, que representam os componentes físicos do protótipo e são usadas em `setup()` e `loop()`, e em quatro funções auxiliares, cada uma com uma responsabilidade específica: `registrar()` escreve as mensagens no Serial Monitor, `autoteste()` acende todos os LEDs por 1 segundo ao ligar, `lerEntradas()` verifica quais botões foram pressionados e `indicarFuncionamento()` faz o LED azul piscar sem travar a leitura dos botões. Os nomes seguem os mesmos identificadores usados nesta seção, como `PINO_E01_VIBRACAO` e `PINO_S04_AZUL`, e estão em português, como no restante do projeto. O resultado da execução no simulador está apresentado na Figura 10.
+&nbsp;&nbsp;&nbsp;&nbsp;O código foi dividido em duas classes, `Botao` e `Led`, que representam os componentes físicos do protótipo e são usadas em `setup()` e `loop()`, e em quatro funções auxiliares, cada uma com uma responsabilidade específica: `registrar()` escreve as mensagens no Serial Monitor, `autoteste()` acende todos os LEDs por 1 segundo ao ligar, `lerEntradas()` verifica quais botões foram pressionados e `indicarFuncionamento()` faz o LED azul piscar sem travar a leitura dos botões. Os nomes seguem os mesmos identificadores usados nesta seção, como `PINO_E01_VIBRACAO` e `PINO_S04_AZUL`, e estão em português, como no restante do projeto. O resultado da execução no simulador está apresentado na Figura 12.
 
 <div align="center">
-<sub>Figura 10 – Execução da arquitetura inicial do código no Wokwi</sub><br>
+<sub>Figura 12 – Execução da arquitetura inicial do código no Wokwi</sub><br>
 <img src="../assets/computacao/prototipo-wokwi/arquitetura-inicial.png" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -1355,10 +1598,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 &nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, o código passou a aplicar as situações e regras definidas nas seções 3.4.1.4 e 3.4.1.5. Para isso, foram criadas duas novas classes, uma para cada equipamento monitorado: `MonitorHVAC`, que decide a situação do HVAC-01, controla o prazo de 15 segundos para o técnico confirmar e calcula o tempo médio de reparo, e `MedidorAgua`, que soma os pulsos, fecha um período a cada 10 segundos, identifica consumo alto e suspeita de vazamento e calcula o WUI. A classe `Botao` passou a ignorar toques instáveis ou com menos de 30 milissegundos, a classe `Led` passou a funcionar por modos (apagado, aceso, piscando devagar e piscando rápido), e novas funções passaram a ler a carga do potenciômetro, atualizar os LEDs e atualizar o display. A cada repetição do `loop()`, o sistema lê os botões, verifica os prazos, atualiza os LEDs e o display e registra no Serial Monitor cada mudança de situação, indicando quem deve ser avisado e a situação atual dos dois equipamentos.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A Figura 11 mostra o sistema durante uma falha de sensor, com o display indicando "SEM LEITURA" e o pulso de água sendo descartado.
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 13 mostra o sistema durante uma falha de sensor, com o display indicando "SEM LEITURA" e o pulso de água sendo descartado.
 
 <div align="center">
-<sub>Figura 11 – Comportamento do protótipo durante uma falha de sensor no Wokwi</sub><br>
+<sub>Figura 13 – Comportamento do protótipo durante uma falha de sensor no Wokwi</sub><br>
 <img src="../assets/computacao/prototipo-wokwi/comportamento-funcional.png" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -1373,28 +1616,28 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 | CT | Tipo | Situação no prédio | Entrada | Procedimento | Saída esperada | Critério de aprovação |
 |:---:|:---:|:---|:---:|:---|:---|:---|
-| **CT01** | Sucesso | Sistema ligado no início do expediente | Nenhuma | Iniciar a simulação sem tocar nos botões | Todos os LEDs acendem por 1 s, depois verde aceso, azul piscando e display com NORMAL | Nenhum LED falha no autoteste e o sistema termina em Normal |
-| **CT02** | Sucesso | Chiller começa a vibrar acima do normal | E01 | Apertar E01 uma vez | Amarelo aceso, display com ALERTA e aviso ao técnico no Serial | Apenas o amarelo do semáforo aceso e um único aviso ao técnico |
-| **CT03** | Sucesso | Técnico assume o atendimento | E03 | A partir do CT02, apertar E03 antes de 15 s | Amarelo piscando devagar, tempo de resposta registrado e aviso ao gestor cancelado | Gestor não é avisado e o tempo de resposta aparece no Serial |
-| **CT04** | Sucesso | Equipamento reparado | E01 | A partir do CT03, apertar E01 novamente | Verde aceso, duração da ocorrência e tempo médio de reparo registrados | Sistema volta a Normal e a duração é registrada |
-| **CT05** | Sucesso | Vibração e temperatura altas no mesmo equipamento | E01 e E02 | Apertar E01 e, em seguida, E02 | Vermelho aceso e aviso ao técnico e ao gestor | Amarelo apaga e apenas o vermelho fica aceso |
-| **CT06** | Sucesso | Técnico assume uma situação crítica | E03 | A partir do CT05, apertar E03 | Vermelho piscando devagar e gestor avisado de que o técnico assumiu | Vermelho deixa de ficar aceso fixo e passa a piscar devagar |
-| **CT07** | Limite | Técnico não responde dentro do prazo | E01 | Apertar E01 e aguardar 15 s sem apertar E03 | Aos 15 s, vermelho aceso, prazo expirado e aviso ao gestor | Amarelo permanece até 14 s e a mudança ocorre aos 15 s |
-| **CT08** | Limite | Botão mantido pressionado | E01 | Segurar E01 por 3 s e soltar | Um único registro de problema detectado e amarelo aceso | Soltar o botão não desfaz o alerta nem gera novo registro |
-| **CT09** | Limite | Técnico confirma duas vezes | E03 | A partir do CT03, apertar E03 de novo | Nada muda e o Serial informa que o evento já está em atendimento | Tempo de resposta não é registrado novamente |
-| **CT10** | Limite | Dois sensores disparam juntos | E01 e E02 | Apertar E01 e E02 ao mesmo tempo | Vermelho aceso e aviso ao técnico e ao gestor | Situação final é Crítico, com apenas o vermelho aceso |
-| **CT11** | Limite | Vibração detectada logo após a perda de comunicação | E04 e E01 | Apertar E04 e, em seguida, E01 | Vermelho piscando rápido e leitura de vibração descartada | A vibração não gera alerta enquanto a falha estiver ativa |
-| **CT12** | Falha | Confirmação sem nenhuma ocorrência | E03 | Com tudo normal, apertar E03 | Nada muda e o Serial informa que não havia evento ativo | Nenhum LED muda de estado |
-| **CT13** | Falha | Novo problema durante o atendimento | E02 | A partir do CT03, apertar E02 | Vermelho aceso, agravamento registrado e aviso ao técnico e ao gestor | Sistema exige nova confirmação com E03 |
-| **CT14** | Falha | Gateway perde a comunicação durante um alerta | E04 | A partir do CT02, apertar E04 | Vermelho piscando rápido, azul e LED de água apagados, display com SEM LEITURA e aviso ao técnico | Nenhum outro LED do semáforo aceso e status marcado como sem leitura |
-| **CT15** | Falha | Leituras chegam sem comunicação | E02 e E05 | A partir do CT14, apertar E02 e E05 | Nenhum LED muda e o Serial registra leitura e pulso descartados | Situação e total de água permanecem iguais |
-| **CT16** | Falha | Comunicação restabelecida dentro do prazo | E04 | A partir do CT14, antes de 15 s do início do alerta, apertar E04 | Amarelo aceso, azul volta a piscar e medição de água recomeça | Sistema volta a Alerta, e não a Normal |
-| **CT17** | Limite | Comunicação restabelecida após o prazo | E04 | Repetir o CT16 apertando E04 depois de 15 s do início do alerta | Vermelho aceso e aviso ao técnico e ao gestor | Prazo de 15 s continua contando durante a falha |
-| **CT18** | Sucesso | Uso normal de água no prédio | E05 | Apertar E05 três vezes em um mesmo período de 10 s | LED de água pisca 3 vezes e o Serial registra 30 L e o WUI | Total igual a 30 L e consumo normal |
-| **CT19** | Limite | Consumo no limite do esperado | E05 | Apertar E05 quatro vezes em um período e cinco vezes no seguinte | Com 40 L, consumo normal. Com 50 L, LED de água aceso e aviso ao técnico e à sustentabilidade | Consumo alto aparece somente a partir de 50 L |
-| **CT20** | Falha | Vazamento na tubulação | E05 | Apertar E05 uma vez em cada período, por três períodos seguidos | LED de água piscando rápido e aviso ao técnico e ao gestor | Suspeita aparece somente no terceiro período |
-| **CT21** | Falha | Vazamento interrompido | Nenhuma | A partir do CT20, aguardar um período sem apertar E05 | LED de água deixa de piscar e consumo volta ao normal | Volta a Consumo normal no primeiro período sem consumo |
-| **CT22** | Sucesso | Carga do equipamento varia ao longo do dia | E06 | Girar o potenciômetro de 0 a 100% | Display mostra a carga e o Serial registra cada mudança de 5% ou mais | Situação do HVAC não muda com a carga |
+| <a id="ct01"></a>**CT01** | Sucesso | Sistema ligado no início do expediente | Nenhuma | Iniciar a simulação sem tocar nos botões | Todos os LEDs acendem por 1 s, depois verde aceso, azul piscando e display com NORMAL | Nenhum LED falha no autoteste e o sistema termina em Normal |
+| <a id="ct02"></a>**CT02** | Sucesso | Chiller começa a vibrar acima do normal | E01 | Apertar E01 uma vez | Amarelo aceso, display com ALERTA e aviso ao técnico no Serial | Apenas o amarelo do semáforo aceso e um único aviso ao técnico |
+| <a id="ct03"></a>**CT03** | Sucesso | Técnico assume o atendimento | E03 | A partir do CT02, apertar E03 antes de 15 s | Amarelo piscando devagar, tempo de resposta registrado e aviso ao gestor cancelado | Gestor não é avisado e o tempo de resposta aparece no Serial |
+| <a id="ct04"></a>**CT04** | Sucesso | Equipamento reparado | E01 | A partir do CT03, apertar E01 novamente | Verde aceso, duração da ocorrência e tempo médio de reparo registrados | Sistema volta a Normal e a duração é registrada |
+| <a id="ct05"></a>**CT05** | Sucesso | Vibração e temperatura altas no mesmo equipamento | E01 e E02 | Apertar E01 e, em seguida, E02 | Vermelho aceso e aviso ao técnico e ao gestor | Amarelo apaga e apenas o vermelho fica aceso |
+| <a id="ct06"></a>**CT06** | Sucesso | Técnico assume uma situação crítica | E03 | A partir do CT05, apertar E03 | Vermelho piscando devagar e gestor avisado de que o técnico assumiu | Vermelho deixa de ficar aceso fixo e passa a piscar devagar |
+| <a id="ct07"></a>**CT07** | Limite | Técnico não responde dentro do prazo | E01 | Apertar E01 e aguardar 15 s sem apertar E03 | Aos 15 s, vermelho aceso, prazo expirado e aviso ao gestor | Amarelo permanece até 14 s e a mudança ocorre aos 15 s |
+| <a id="ct08"></a>**CT08** | Limite | Botão mantido pressionado | E01 | Segurar E01 por 3 s e soltar | Um único registro de problema detectado e amarelo aceso | Soltar o botão não desfaz o alerta nem gera novo registro |
+| <a id="ct09"></a>**CT09** | Limite | Técnico confirma duas vezes | E03 | A partir do CT03, apertar E03 de novo | Nada muda e o Serial informa que o evento já está em atendimento | Tempo de resposta não é registrado novamente |
+| <a id="ct10"></a>**CT10** | Limite | Dois sensores disparam juntos | E01 e E02 | Apertar E01 e E02 ao mesmo tempo | Vermelho aceso e aviso ao técnico e ao gestor | Situação final é Crítico, com apenas o vermelho aceso |
+| <a id="ct11"></a>**CT11** | Limite | Vibração detectada logo após a perda de comunicação | E04 e E01 | Apertar E04 e, em seguida, E01 | Vermelho piscando rápido e leitura de vibração descartada | A vibração não gera alerta enquanto a falha estiver ativa |
+| <a id="ct12"></a>**CT12** | Falha | Confirmação sem nenhuma ocorrência | E03 | Com tudo normal, apertar E03 | Nada muda e o Serial informa que não havia evento ativo | Nenhum LED muda de estado |
+| <a id="ct13"></a>**CT13** | Falha | Novo problema durante o atendimento | E02 | A partir do CT03, apertar E02 | Vermelho aceso, agravamento registrado e aviso ao técnico e ao gestor | Sistema exige nova confirmação com E03 |
+| <a id="ct14"></a>**CT14** | Falha | Gateway perde a comunicação durante um alerta | E04 | A partir do CT02, apertar E04 | Vermelho piscando rápido, azul e LED de água apagados, display com SEM LEITURA e aviso ao técnico | Nenhum outro LED do semáforo aceso e status marcado como sem leitura |
+| <a id="ct15"></a>**CT15** | Falha | Leituras chegam sem comunicação | E02 e E05 | A partir do CT14, apertar E02 e E05 | Nenhum LED muda e o Serial registra leitura e pulso descartados | Situação e total de água permanecem iguais |
+| <a id="ct16"></a>**CT16** | Falha | Comunicação restabelecida dentro do prazo | E04 | A partir do CT14, antes de 15 s do início do alerta, apertar E04 | Amarelo aceso, azul volta a piscar e medição de água recomeça | Sistema volta a Alerta, e não a Normal |
+| <a id="ct17"></a>**CT17** | Limite | Comunicação restabelecida após o prazo | E04 | Repetir o CT16 apertando E04 depois de 15 s do início do alerta | Vermelho aceso e aviso ao técnico e ao gestor | Prazo de 15 s continua contando durante a falha |
+| <a id="ct18"></a>**CT18** | Sucesso | Uso normal de água no prédio | E05 | Apertar E05 três vezes em um mesmo período de 10 s | LED de água pisca 3 vezes e o Serial registra 30 L e o WUI | Total igual a 30 L e consumo normal |
+| <a id="ct19"></a>**CT19** | Limite | Consumo no limite do esperado | E05 | Apertar E05 quatro vezes em um período e cinco vezes no seguinte | Com 40 L, consumo normal. Com 50 L, LED de água aceso e aviso ao técnico e à sustentabilidade | Consumo alto aparece somente a partir de 50 L |
+| <a id="ct20"></a>**CT20** | Falha | Vazamento na tubulação | E05 | Apertar E05 uma vez em cada período, por três períodos seguidos | LED de água piscando rápido e aviso ao técnico e ao gestor | Suspeita aparece somente no terceiro período |
+| <a id="ct21"></a>**CT21** | Falha | Vazamento interrompido | Nenhuma | A partir do CT20, aguardar um período sem apertar E05 | LED de água deixa de piscar e consumo volta ao normal | Volta a Consumo normal no primeiro período sem consumo |
+| <a id="ct22"></a>**CT22** | Sucesso | Carga do equipamento varia ao longo do dia | E06 | Girar o potenciômetro de 0 a 100% | Display mostra a carga e o Serial registra cada mudança de 5% ou mais | Situação do HVAC não muda com a carga |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -1404,12 +1647,316 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 ### 3.4.2. Protótipo Físico do Projeto (offline) (sprint 2)	
 
-_Aqui você deve registrar diversas situações de teste, indicando exemplos de leitura (entrada) e escrita (saída) apresentadas pelo seu sistema físico. Estes registros serão utilizados para testar seus componentes, portanto, descreva várias situações, incluindo não apenas casos de sucesso, mas também de possíveis falhas nas leituras de entradas e saídas. <br>
-Siga as nomenclaturas e convenções já utilizadas anteriormente, e não se esqueça dos alinhamentos de negócios e experiência do usuário para pensar em situações representativas. Inclua figuras do protótipo físico e descrições dos testes realizados para ilustrar o funcionamento do protótipo. Continue a numeração de CT a partir da tabela anterior. A tabela a seguir serve como exemplo._
+&nbsp;&nbsp;&nbsp;&nbsp;Nesta sprint, a equipe montou em bancada o protótipo físico, com os componentes reais listados no BOM (seção 3.1.7). Conforme o que foi planejado, os casos de teste a seguir verificam as leituras (entradas) e as escritas (saídas) do protótipo e partem de situações do dia a dia do técnico de manutenção, como o acompanhamento do consumo de água do prédio. Eles seguem a mesma classificação da seção 3.4.1.10, em **sucesso**, **limite** e **falha**, e cobrem também falhas na leitura do sensor, no display e na gravação do cartão. A numeração continua a partir do CT23. Cada caso é apresentado em um bloco expansível, com o resultado esperado, o resultado obtido, o status e o registro em vídeo e foto da execução no protótipo.
 
-**CT#** | **Descrição** | **Pré-condição** | **Procedimento de teste** | **Pós-condição/Resultado esperado** | **Observações** (opcional)
-|----------|----------|----------|----------|----------|----------|
-|CT11|ex. Verificação de conexão de rede bem-sucedida. | ex. O dispositivo está desligado.| ex. Ligue o dispositivo, aguarde alguns segundos e verifique se ele estabelece uma conexão bem-sucedida com a rede Wi-Fi. | ex. O LED verde indicador de conexão acende de forma contínua, sinalizando uma conexão bem-sucedida à rede. |
+&ensp;Os casos abaixo seguem a numeração da seção 3.4.1.10 (CT01 a CT22), continuando a partir do CT23. O campo "Resultado obtido" de cada caso está sem preenchimento: os testes ainda não foram executados na bancada. Cada caso parte do sistema recém-ligado, no perfil de água, com cartão microSD formatado em FAT32 inserido e água fechada, exceto quando indica outro ponto de partida.
+
+&ensp;Condições gerais de todos os casos:
+
+- conferir alimentação, níveis elétricos e organização das conexões;
+- manter a eletrônica protegida da água e usar o resistor adequado em cada LED, incluindo o branco;
+- usar cartão FAT32 com backup do conteúdo e abrir o Monitor Serial em 115200 baud;
+- fechar a água e desligar todas as fontes antes de retirar ou recolocar fios, e restaurar as conexões entre os ensaios;
+- o LED branco identifica o perfil compilado e não a integridade do sensor: no perfil de água permanece aceso durante toda a operação, com ou sem fluxo e com ou sem falhas (verificado no CT35);
+- a tolerância de ±10% é a precisão do sensor, e o fator nominal é de 450 pulsos por litro.
+
+<details>
+<summary><strong>CT23 - Inicialização, teste de lâmpadas e estrutura do registro | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT23 |
+| **Descrição** | Ligar o dispositivo com cartão sem arquivo de telemetria e observar a inicialização, o teste de lâmpadas e a estrutura do CSV criado, sem passar água. |
+| **Objetivo** | Validar a inicialização, o teste dos 5 LEDs, a criação do `/telemetria_agua.csv` e a ausência de contagem sem fluxo. |
+| **Pré-condição** | Cartão microSD FAT32 sem `/telemetria_agua.csv` e água fechada. |
+| **Procedimento de teste** | 1. Ligar o ESP32 e observar o LCD e os LEDs.<br>2. Observar o LCD, os 5 LEDs e o Monitor Serial por 30 s, sem passar água (3 ciclos).<br>3. Desligar, retirar o cartão e conferir o arquivo. |
+| **Pós-condição / Resultado esperado** | - Teste de lâmpadas com os 5 LEDs e, depois, branco e verde acesos.<br>- LCD com `SD: OK` e, em seguida, `P:0.000L NORMAL` com `T:` constante.<br>- CSV com cabeçalho de 12 colunas e 3 linhas por ciclo (vazão, volume do período e volume acumulado por último), com a mesma `amostra` nas três, unidades `L/min` e `L`, `STATUS_NORMAL`, `pulsos` igual a 0, `timestamp_coleta` vazio e `hora_valida` igual a 0.<br>- Monitor Serial com `SD=OK` e ciclos a cada cerca de 10 s.<br>**Critério de aprovação:** Todos os itens atendidos, `boot_id` e `uptime_s` preenchidos e nenhum reset espontâneo. |
+| **Resultado obtido** | Não executado na bancada. |
+| **Status** | Pendente |
+| **Observações** | Tipo: Sucesso. Evidências: vídeo da inicialização, CSV e captura de um ciclo completo. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao caso de teste](assets/caso-teste/CT23.mp4)
+
+</details>
+
+<details>
+<summary><strong>CT24 - Medição de 1 litro | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT24 |
+| **Descrição** | Passar um litro de água de referência pelo sensor e comparar com o incremento do acumulado. |
+| **Objetivo** | Avaliar a precisão da medição com volume de referência. |
+| **Pré-condição** | Tubulação preenchida, ar eliminado e total estabilizado. |
+| **Procedimento de teste** | 1. Anotar o total inicial.<br>2. Passar exatamente 1,000 L e fechar a água.<br>3. Aguardar 2 ciclos e calcular o incremento e o erro.<br>4. Repetir 3 vezes. |
+| **Pós-condição / Resultado esperado** | - `pulsos` próximo de 450 e incremento do acumulado próximo de 1,000 L, com `STATUS_NORMAL`.<br>**Critério de aprovação:** Erro dentro de ±10% (precisão do sensor) em cada repetição. |
+| **Resultado obtido** | Não executado na bancada. |
+| **Status** | Pendente |
+| **Observações** | Tipo: Sucesso. Evidências: recipiente de medição, LCD, Monitor Serial e CSV. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao caso de teste](assets/caso-teste/CT24.mp4)
+
+</details>
+
+<details>
+<summary><strong>CT25 - Diferentes vazões constantes | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT25 |
+| **Descrição** | Medir volumes com vazões baixa, média e alta dentro da faixa do sensor. |
+| **Objetivo** | Verificar a resposta do medidor a intensidades diferentes de consumo. |
+| **Pré-condição** | Bancada estável e água disponível. |
+| **Procedimento de teste** | 1. Estabilizar uma vazão baixa, uma média e uma alta dentro da faixa de 1 a 30 L/min (valores a registrar).<br>2. Manter cada vazão por pelo menos 30 s.<br>3. Medir volume e tempo e comparar com janelas inteiramente estáveis. |
+| **Pós-condição / Resultado esperado** | - Pulsos, vazão e volumes acompanham o fluxo, com `STATUS_NORMAL` e LED verde.<br>**Critério de aprovação:** Erro dentro de ±10% nas três vazões. |
+| **Resultado obtido** | Não executado na bancada. |
+| **Status** | Pendente |
+| **Observações** | Tipo: Sucesso. Evidências: tabela de volume e tempo, Monitor Serial e CSV. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao caso de teste](assets/caso-teste/CT25.mp4)
+
+</details>
+
+<details>
+<summary><strong>CT26 - Operação integrada por dez minutos | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT26 |
+| **Descrição** | Alternar fluxo e repouso por dez minutos e comparar o volume de referência com o LCD, o acumulado e o CSV. |
+| **Objetivo** | Validar medição, LCD e armazenamento em uso representativo, incluindo a parada do fluxo. |
+| **Pré-condição** | Total inicial anotado. |
+| **Procedimento de teste** | 1. Alternar aberturas e fechamentos da água por 10 min, registrando os horários.<br>2. Medir todo o volume coletado.<br>3. Fechar a água, aguardar 2 ciclos e comparar referência, LCD, acumulado e CSV. |
+| **Pós-condição / Resultado esperado** | - Contagem durante o fluxo e zero pulsos nos períodos inteiramente sem fluxo.<br>- LCD coerente com o CSV, considerando o arredondamento.<br>- Acumulado estabiliza após o fechamento.<br>**Critério de aprovação:** Sem resets, travamentos ou vazamentos e erro total dentro de ±10%. |
+| **Resultado obtido** | Não executado na bancada. |
+| **Status** | Pendente |
+| **Observações** | Tipo: Sucesso. Evidências: vídeo, horários e volumes, Monitor Serial e CSV. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao caso de teste](assets/caso-teste/CT26.mp4)
+
+</details>
+
+<details>
+<summary><strong>CT27 - Reinício, queda de energia e restauração | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT27 |
+| **Descrição** | Reiniciar o dispositivo por três vias (botão EN, queda de energia e CSV com última linha cortada) e conferir a restauração da contagem. |
+| **Objetivo** | Verificar a recuperação do histórico a partir do cartão. |
+| **Pré-condição** | Histórico válido e último ciclo gravado. Anotar acumulado, `amostra` e `boot_id` antes de cada variante. |
+| **Procedimento de teste** | 1. Variante A: pressionar EN/RESET.<br>2. Variante B: desligar o USB e qualquer outra fonte, aguardar alguns segundos e religar.<br>3. Variante C: com o equipamento desligado, cortar a última linha do CSV em um computador, recolocar o cartão e ligar.<br>4. Em cada variante, aguardar 2 ciclos e comparar os registros. |
+| **Pós-condição / Resultado esperado** | - Variantes A e B: `uptime_s` reinicia, `boot_id` aumenta em 1, `amostra` continua e o acumulado parte do valor anterior. Na B, LCD e LEDs ficam apagados enquanto não há alimentação.<br>- Variante C: a restauração usa a última linha `volume_acumulado` completa.<br>- Teste de lâmpadas e retorno ao verde.<br>**Critério de aprovação:** Histórico preservado, sem duplicação e sem travamento. |
+| **Resultado obtido** | Não executado na bancada. |
+| **Status** | Pendente |
+| **Observações** | Tipo: Sucesso. Limitação: não testa corte de energia durante a escrita real. Evidências: vídeo, Monitor Serial e CSV antes e depois. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao caso de teste](assets/caso-teste/CT27.mp4)
+
+</details>
+
+<details>
+<summary><strong>CT28 - Vazão acima de 30 L/min e recuperação | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT28 |
+| **Descrição** | Injetar pulsos abaixo e acima do limite de 30 L/min com um gerador de sinais e observar a falha de sensor e a recuperação. |
+| **Objetivo** | Validar `STATUS_SENSOR_FAULT` por vazão acima do limite (RF04, RF06 e RN08). |
+| **Pré-condição** | Gerador de sinais ligado ao GPIO 27, com nível máximo de 3,3 V. |
+| **Procedimento de teste** | 1. Injetar pulsos abaixo do limite (por exemplo 200 Hz, cerca de 26,7 L/min) por 1 período.<br>2. Injetar pulsos acima do limite (por exemplo 250 Hz, cerca de 33,3 L/min) por 2 períodos.<br>3. Cessar a injeção e aguardar 1 período. |
+| **Pós-condição / Resultado esperado** | - Passo 1: `STATUS_NORMAL` e total somado.<br>- Passo 2: `STATUS_SENSOR_FAULT`, LEDs R + Z (vermelho piscando) e LCD `SEM LEITURA`, com as linhas gravadas com a flag.<br>- Passo 3: `STATUS_NORMAL`, LED verde e LCD `NORMAL`.<br>**Critério de aprovação:** Os três comportamentos ocorrem nos períodos indicados e o `volume_acumulado` não aumenta no passo 2. |
+| **Resultado obtido** | Não executado na bancada. |
+| **Status** | Pendente |
+| **Observações** | Tipo: Limite. Evidências: vídeo, Monitor Serial e CSV. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao caso de teste](assets/caso-teste/CT28.mp4)
+
+</details>
+
+<details>
+<summary><strong>CT29 - Janela atrasada e watchdog | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT29 |
+| **Descrição** | Provocar, com alteração temporária do código, um atraso de 16 s e um travamento do `loop()`. |
+| **Objetivo** | Validar a falha por janela maior que 15 s e o reinício pelo watchdog. |
+| **Pré-condição** | Alteração temporária do código para cada variante, removida ao final. |
+| **Procedimento de teste** | 1. Variante A: inserir um atraso de cerca de 16 s no `loop()`.<br>2. Variante B: inserir um laço infinito no `loop()`. |
+| **Pós-condição / Resultado esperado** | - Variante A: período com `STATUS_SENSOR_FAULT`, LEDs A + R e LCD `SEM LEITURA`, sem somar ao total.<br>- Variante B: o ESP32 reinicia após cerca de 20 s.<br>**Critério de aprovação:** Na variante A, a falha é sinalizada. Na variante B, `boot_id` aumenta em 1 e a contagem é restaurada do cartão. |
+| **Resultado obtido** | Não executado na bancada. |
+| **Status** | Pendente |
+| **Observações** | Tipo: Falha. Evidências: vídeo, Monitor Serial e CSV. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao caso de teste](assets/caso-teste/CT29.mp4)
+
+</details>
+
+<details>
+<summary><strong>CT30 - Falha do LCD (I2C) e recuperação | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT30 |
+| **Descrição** | Desconectar o SDA e, depois, o SCL do LCD e observar a sinalização, a aquisição e a recuperação. |
+| **Objetivo** | Verificar a falha do display sem perda de aquisição. |
+| **Pré-condição** | Equipamento desligado. |
+| **Procedimento de teste** | 1. Variante A: retirar o GPIO 21 (SDA) do LCD. Variante B: recolocar o SDA e retirar o GPIO 22 (SCL).<br>2. Em cada variante, religar, aguardar 2 ciclos, passar água e conferir os registros.<br>3. Desligar, restaurar a conexão, religar, passar água e observar 2 ciclos. |
+| **Pós-condição / Resultado esperado** | - Com a falha: LCD sem atualização, LEDs V + Z, Monitor Serial com `LCD=ERRO` e gravação no CSV mantida.<br>- Após a recuperação: LCD atualizado, LED verde e Monitor Serial com `LCD=OK`.<br>**Critério de aprovação:** Falha sinalizada sem interromper a aquisição e exibição recuperada. |
+| **Resultado obtido** | Não executado na bancada. |
+| **Status** | Pendente |
+| **Observações** | Tipo: Falha. Evidências: foto da interrupção, vídeo dos LEDs, Monitor Serial e CSV. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao caso de teste](assets/caso-teste/CT30.mp4)
+
+</details>
+
+<details>
+<summary><strong>CT31 - Cartão ausente, inserido e removido | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT31 |
+| **Descrição** | Ligar sem cartão, inseri-lo e removê-lo com o sistema ligado e conferir a sinalização e a retomada da gravação. |
+| **Objetivo** | Verificar a operação sem armazenamento e a retomada da gravação. |
+| **Pré-condição** | Cartão com histórico válido. |
+| **Procedimento de teste** | 1. Ligar sem o cartão e aguardar 2 ciclos passando água.<br>2. Com o sistema ligado, inserir o cartão e aguardar 3 ciclos.<br>3. Com o sistema ligado, remover o cartão e aguardar 2 ciclos.<br>4. Desligar, recolocar o cartão, religar e aguardar 3 ciclos. |
+| **Pós-condição / Resultado esperado** | - Sem cartão: LCD `SD: ERRO` e, depois, `SD!` na linha 2, `T:` continua aumentando, LEDs V + A e Monitor Serial com `SD=ERRO`.<br>- Cartão inserido: `SD!` some e as gravações recomeçam, com lacuna visível em `amostra`.<br>- Cartão removido: `SD!`, V + A e `SD=ERRO`.<br>- Final: `SD=OK` e novas linhas acrescentadas.<br>**Critério de aprovação:** Nenhum travamento nem reinício do ESP32 e histórico sem apagar nem duplicar. |
+| **Resultado obtido** | Não executado na bancada. |
+| **Status** | Pendente |
+| **Observações** | Tipo: Falha. Evidências: slot vazio, vídeo, Monitor Serial e CSV antes e depois. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao caso de teste](assets/caso-teste/CT31.mp4)
+
+</details>
+
+<details>
+<summary><strong>CT32 - Interrupção das linhas SPI do cartão | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT32 |
+| **Descrição** | Desconectar, uma por vez, as linhas CS, SCK, MOSI e MISO do módulo microSD. |
+| **Objetivo** | Avaliar a falha de comunicação com o cartão. |
+| **Pré-condição** | Equipamento desligado e cartão inserido. |
+| **Procedimento de teste** | 1. Retirar uma das linhas: GPIO 5 (CS), GPIO 18 (SCK), GPIO 23 (MOSI) ou GPIO 19 (MISO), em testes separados.<br>2. Religar, aguardar 2 ciclos e passar água.<br>3. Restaurar a conexão e confirmar a retomada da gravação. |
+| **Pós-condição / Resultado esperado** | - Medição continua, LEDs V + A e Monitor Serial com `SD=ERRO`.<br>- Após restaurar, `SD=OK`.<br>**Critério de aprovação:** Falha identificada em cada linha, sem travamento. |
+| **Resultado obtido** | Não executado na bancada. |
+| **Status** | Pendente |
+| **Observações** | Tipo: Falha. Limitação: o CS desconectado pode flutuar conforme o módulo, e as intermitências devem ser registradas. Evidências: foto de cada interrupção, vídeo e Monitor Serial. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao caso de teste](assets/caso-teste/CT32.mp4)
+
+</details>
+
+<details>
+<summary><strong>CT33 - Sensor desconectado | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT33 |
+| **Descrição** | Desconectar o sinal do sensor e, em outro teste, todos os fios do sensor, e registrar o comportamento. |
+| **Objetivo** | Documentar o comportamento do firmware com perda do sinal do sensor. |
+| **Pré-condição** | Equipamento desligado e GPIO 27 referenciado ao GND pelo divisor. |
+| **Procedimento de teste** | 1. Variante A: retirar o fio amarelo (sinal), preservando o divisor e o GPIO 27. Variante B: retirar alimentação, GND e sinal do sensor, preservando o divisor.<br>2. Em cada variante, religar, passar água e observar 2 ciclos.<br>3. Restaurar as conexões e confirmar a contagem. |
+| **Pós-condição / Resultado esperado** | - Nenhum pulso, volumes do período zerados, acumulado constante, `STATUS_NORMAL` e LED verde.<br>- O firmware não diagnostica a desconexão (limitação conhecida).<br>**Critério de aprovação:** Comportamento igual ao esperado e contagem normal após restaurar. |
+| **Resultado obtido** | Não executado na bancada. |
+| **Status** | Pendente |
+| **Observações** | Tipo: Falha. Evidências: conexão interrompida, água passando com leitura zerada e Monitor Serial. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao caso de teste](assets/caso-teste/CT33.mp4)
+
+</details>
+
+<details>
+<summary><strong>CT34 - Falhas simultâneas de LCD e SD | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT34 |
+| **Descrição** | Desconectar o SDA do LCD e remover o cartão ao mesmo tempo e observar a alternância das sinalizações. |
+| **Objetivo** | Verificar a sinalização de múltiplas falhas ao mesmo tempo. |
+| **Pré-condição** | Equipamento desligado. |
+| **Procedimento de teste** | 1. Retirar o GPIO 21 (SDA) e remover o cartão.<br>2. Religar e passar água.<br>3. Observar por 30 s e conferir o Monitor Serial.<br>4. Desligar, restaurar as conexões e conferir o funcionamento. |
+| **Pós-condição / Resultado esperado** | - Aquisição continua, Monitor Serial com `LCD=ERRO` e `SD=ERRO`, e LEDs alternando entre V + Z e V + A a cada cerca de 2 s.<br>**Critério de aprovação:** Ambas as falhas representadas e aquisição mantida. |
+| **Resultado obtido** | Não executado na bancada. |
+| **Status** | Pendente |
+| **Observações** | Tipo: Falha. Evidências: vídeo da alternância, foto e Monitor Serial. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao caso de teste](assets/caso-teste/CT34.mp4)
+
+</details>
+
+<details>
+<summary><strong>CT35 - Identificação do perfil de água (LED branco) | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT35 |
+| **Descrição** | Conferir que o LED branco permanece aceso no perfil de água, com e sem fluxo. |
+| **Objetivo** | Verificar que o LED branco representa o perfil de água, independente do fluxo. |
+| **Pré-condição** | `PERFIL_AGUA` definido em `config.h`. |
+| **Procedimento de teste** | 1. Confirmar o perfil compilado por informação independente do LED (`config.h` ou Monitor Serial).<br>2. Observar o LED branco sem fluxo.<br>3. Passar água e observar.<br>4. Fechar a água e observar novamente. |
+| **Pós-condição / Resultado esperado** | - LED branco aceso com e sem fluxo, LED verde e medições compatíveis com água.<br>**Critério de aprovação:** Indicação coerente com o perfil e independente do fluxo. |
+| **Resultado obtido** | Não executado na bancada. |
+| **Status** | Pendente |
+| **Observações** | Tipo: Sucesso. Evidências: configuração, vídeo do LED branco e registros. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao caso de teste](assets/caso-teste/CT35.mp4)
+
+</details>
+
+<details>
+<summary><strong>CT36 - Identificação do perfil de energia (LED branco) | Planejado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT36 |
+| **Descrição** | Conferir que o LED branco permanece apagado no perfil de energia, com o sistema em funcionamento. |
+| **Objetivo** | Verificar que o LED branco apagado corresponde ao perfil de energia. |
+| **Pré-condição** | Sensor de energia implementado (sprint 3). Até lá, o `PERFIL_ENERGIA` interrompe a compilação. |
+| **Procedimento de teste** | 1. A definir após a implementação do sensor de energia. |
+| **Pós-condição / Resultado esperado** | - LED branco apagado com o sistema comprovadamente ligado e executando, e registros de energia, não de vazão ou volume de água.<br>**Critério de aprovação:** Identificação coerente e sem confusão entre os perfis. |
+| **Resultado obtido** | Não executado na bancada. |
+| **Status** | Planejado |
+| **Observações** | Tipo: Sucesso. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao caso de teste](assets/caso-teste/CT36.mp4)
+
+</details>
+
+&ensp;Nota: não há caso de teste que exija a detecção automática de fio rompido, desconexão ou circuito aberto no sensor, porque o firmware não consegue distinguir esses defeitos de um período sem consumo. O YF-S201 só altera o nível do GPIO 27 quando há passagem de água, e, sem fluxo, o sinal permanece parado tanto com o sensor ligado quanto com o fio rompido. Com o hardware atual, essa distinção só seria possível com circuito adicional de supervisão da linha. O CT33 registra esse comportamento como limitação conhecida, e o aviso de inatividade prolongada será tratado na plataforma.
+
+&ensp;Não foi incluído caso de teste para o detector de bomba ligada sem pulsos, porque ele não foi implementado.
 
 ### 3.4.3. Protótipo do Projeto com MQTT e I2C (sprint 3)	
 
@@ -1489,8 +2036,12 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 
 <a id="r26"></a>[26] BROWN, Maddie. **Personas are living documents**: design them to evolve. Fremont: Nielsen Norman Group, 7 ago. 2024. 1 vídeo (3 min). Disponível em: https://www.nngroup.com/videos/personas-are-living-documents/. Acesso em: 19 out. 2026.
 
-<a id="r27"></a>[27] WASHIZAKI, Hironori (ed.). **Guide to the Software Engineering Body of Knowledge (SWEBOK Guide)**: version 4.0. Los Alamitos: IEEE Computer Society, 2024. Disponível em: https://www.computer.org/education/bodies-of-knowledge/software-engineering. Acesso em: 27 out. 2026.
+<a id="r27"></a>[27] HARLEY, Aurora. **Storyboards to help visualize UX in 7 steps**. Fremont: Nielsen Norman Group, 16 fev. 2014. Disponível em: https://www.nngroup.com/articles/storyboards-visualize-ideas/. Acesso em: 29 out. 2026.
 
-<a id="r28"></a>[28] INTERNATIONAL ORGANIZATION FOR STANDARDIZATION (ISO); INTERNATIONAL ELECTROTECHNICAL COMMISSION (IEC). **ISO/IEC 25010**: systems and software engineering: systems and software Quality Requirements and Evaluation (SQuaRE): system and software quality models. Geneva: ISO, 2011.
+<a id="r28"></a>[28] BUXTON, Bill. **Sketching User Experiences**: getting the design right and the right design. San Francisco: Morgan Kaufmann, 2007.
 
-<a id="r29"></a>[29] NIELSEN, Jakob. **Why you only need to test with 5 users**. Fremont: Nielsen Norman Group, 18 mar. 2000. Disponível em: https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/. Acesso em: 28 out. 2026.
+<a id="r29"></a>[29] WASHIZAKI, Hironori (ed.). **Guide to the Software Engineering Body of Knowledge (SWEBOK Guide)**: version 4.0. Los Alamitos: IEEE Computer Society, 2024. Disponível em: https://www.computer.org/education/bodies-of-knowledge/software-engineering. Acesso em: 27 out. 2026.
+
+<a id="r30"></a>[30] INTERNATIONAL ORGANIZATION FOR STANDARDIZATION (ISO); INTERNATIONAL ELECTROTECHNICAL COMMISSION (IEC). **ISO/IEC 25010**: systems and software engineering: systems and software Quality Requirements and Evaluation (SQuaRE): system and software quality models. Geneva: ISO, 2011.
+
+<a id="r31"></a>[31] NIELSEN, Jakob. **Why you only need to test with 5 users**. Fremont: Nielsen Norman Group, 18 mar. 2000. Disponível em: https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/. Acesso em: 28 out. 2026.
