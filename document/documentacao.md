@@ -1961,7 +1961,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 - a tolerância de ±10% é a precisão do sensor, e o fator nominal é de 450 pulsos por litro.
 
 <details>
-<summary><strong>CT23 - Inicialização, teste de lâmpadas e estrutura do registro | Pendente</strong></summary>
+<summary><strong>CT23 - Inicialização, teste de lâmpadas e estrutura do registro | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -1971,13 +1971,13 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | **Pré-condição** | Cartão microSD FAT32 sem `/telemetria_agua.csv` e água fechada. |
 | **Procedimento de teste** | 1. Ligar o ESP32 e observar o LCD e os LEDs.<br>2. Observar o LCD, os 5 LEDs e o Monitor Serial por 30 s, sem passar água (3 ciclos).<br>3. Desligar, retirar o cartão e conferir o arquivo. |
 | **Pós-condição / Resultado esperado** | - Teste de lâmpadas com os 5 LEDs e, depois, branco e verde acesos.<br>- LCD com `SD: OK` e, em seguida, `P:0.000L NORMAL` com `T:` constante.<br>- CSV com cabeçalho de 12 colunas e 3 linhas por ciclo (vazão, volume do período e volume acumulado por último), com a mesma `amostra` nas três, unidades `L/min` e `L`, `STATUS_NORMAL`, `pulsos` igual a 0, `timestamp_coleta` vazio e `hora_valida` igual a 0.<br>- Monitor Serial com `SD=OK` e ciclos a cada cerca de 10 s.<br>**Critério de aprovação:** Todos os itens atendidos, `boot_id` e `uptime_s` preenchidos e nenhum reset espontâneo. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências: vídeo da inicialização, CSV e captura de um ciclo completo. |
+| **Resultado obtido** | Ao ligar o dispositivo com o cartão microSD inserido, o sistema inicializou corretamente. Após a inicialização, os LEDs branco e verde permaneceram acesos. Ao verificar o cartão no computador, a equipe constatou que a telemetria havia sido registrada corretamente. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Evidências: vídeo da inicialização e captura de um ciclo completo. |
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT23.mp4)
+[▶ Assistir ao CT23 — Inicialização, teste de lâmpadas e estrutura do registro](https://www.youtube.com/shorts/AcSNSjKL7cY)
 
 </details>
 
