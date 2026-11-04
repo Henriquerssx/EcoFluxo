@@ -2288,9 +2288,9 @@ Clique em uma imagem para abrir o arquivo original.
 | **Pré-condição** | Equipamento desligado e cartão inserido. |
 | **Procedimento de teste** | 1. Retirar uma das linhas: GPIO 5 (CS), GPIO 18 (SCK), GPIO 23 (MOSI) ou GPIO 19 (MISO), em testes separados.<br>2. Religar, aguardar 2 ciclos e passar água.<br>3. Restaurar a conexão e confirmar a retomada da gravação. |
 | **Pós-condição / Resultado esperado** | - Medição continua, LEDs V + A e Monitor Serial com `SD=ERRO`.<br>- Após restaurar, `SD=OK`.<br>**Critério de aprovação:** Falha identificada em cada linha, sem travamento. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Limitação: o CS desconectado pode flutuar conforme o módulo, e as intermitências devem ser registradas. Evidências: foto de cada interrupção, vídeo e Monitor Serial. |
+| **Resultado obtido** | Com cada linha desconectada, o sistema sinalizou `SD!` no LCD e `SD=ERRO` no Monitor Serial e continuou medindo, sem travamento.<br><br>Ao restaurar a conexão com o sistema ligado, as linhas MOSI e MISO retomaram a gravação sozinhas. Já na linha CS, a gravação só voltou após reiniciar o sistema, e na linha SCK só voltou após retirar e reinserir o cartão, mesmo depois de reiniciar. Ao verificar o cartão no computador, a equipe constatou que o histórico anterior estava intacto, sem amostras duplicadas, e que as novas gravações continuaram a numeração, com lacunas nos períodos sem comunicação. Assim, as linhas MOSI e MISO atenderam a todos os itens, e as linhas CS e SCK falharam na retomada da gravação. |
+| **Status** | Reprovado parcialmente |
+| **Observações** | Tipo: Falha. Evidências: foto de cada interrupção, vídeo, Monitor Serial de cada linha e CSV antes e depois. |
 
 **Evidência em vídeo:**
 
