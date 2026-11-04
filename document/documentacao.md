@@ -2234,7 +2234,7 @@ Clique em uma imagem para abrir o arquivo original.
 </details>
 
 <details>
-<summary><strong>CT34 - Falhas simultâneas de LCD e SD | Pendente</strong></summary>
+<summary><strong>CT34 - Falhas simultâneas de LCD e SD | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -2244,18 +2244,18 @@ Clique em uma imagem para abrir o arquivo original.
 | **Pré-condição** | Equipamento desligado. |
 | **Procedimento de teste** | 1. Retirar o GPIO 21 (SDA) e remover o cartão.<br>2. Religar e passar água.<br>3. Observar por 30 s e conferir o Monitor Serial.<br>4. Desligar, restaurar as conexões e conferir o funcionamento. |
 | **Pós-condição / Resultado esperado** | - Aquisição continua, Monitor Serial com `LCD=ERRO` e `SD=ERRO`, e LEDs alternando entre V + Z e V + A a cada cerca de 2 s.<br>**Critério de aprovação:** Ambas as falhas representadas e aquisição mantida. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências: vídeo da alternância, foto e Monitor Serial. |
+| **Resultado obtido** | Com o fio do GPIO 21 (SDA do LCD) desconectado e o cartão microSD removido, os LEDs azul e amarelo alternaram, enquanto os LEDs verde e branco permaneceram acesos. O Monitor Serial apresentou erros de LCD e SD. Confirmou-se que a aquisição continuou durante a falha, com atualização da contagem e do acumulado na RAM durante a passagem de água. Após restaurar a conexão do SDA e recolocar o cartão, o sistema voltou ao funcionamento normal. |
+| **Status** | Aprovado: ambas as falhas foram sinalizadas, a aquisição foi mantida e o funcionamento normal foi recuperado após restaurar as conexões, conforme confirmação da equipe. |
+| **Observações** | Tipo: Falha. Evidência em vídeo abaixo. O LED branco permaneceu aceso, identificando o perfil de água. A continuidade da aquisição durante a indisponibilidade de LCD e SD foi confirmada pela equipe. Com o cartão removido, não se espera gravação no CSV durante esse intervalo. |
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT34.mp4)
+[▶ Assistir ao CT34 — Falhas simultâneas de LCD e SD](https://www.youtube.com/shorts/vT2m4JVR98A)
 
 </details>
 
 <details>
-<summary><strong>CT35 - Identificação do perfil de água (LED branco) | Pendente</strong></summary>
+<summary><strong>CT35 - Identificação do perfil de água (LED branco) | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -2265,13 +2265,13 @@ Clique em uma imagem para abrir o arquivo original.
 | **Pré-condição** | `PERFIL_AGUA` definido em `config.h`. |
 | **Procedimento de teste** | 1. Confirmar o perfil compilado por informação independente do LED (`config.h` ou Monitor Serial).<br>2. Observar o LED branco sem fluxo.<br>3. Passar água e observar.<br>4. Fechar a água e observar novamente. |
 | **Pós-condição / Resultado esperado** | - LED branco aceso com e sem fluxo, LED verde e medições compatíveis com água.<br>**Critério de aprovação:** Indicação coerente com o perfil e independente do fluxo. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
+| **Resultado obtido** | A equipe verificou que a configuração em config.h corresponde ao sensor de água instalado. O LED branco permaneceu aceso tanto durante a passagem de água quanto sem fluxo, indicando o perfil de água selecionado independentemente da presença de consumo. |
+| **Status** | Aprovado: configuração compatível com o sensor de água e LED branco aceso com e sem fluxo, conforme confirmação da equipe. |
 | **Observações** | Tipo: Sucesso. Evidências: configuração, vídeo do LED branco e registros. |
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT35.mp4)
+[▶ Assistir ao CT35 — Identificação do perfil de água (LED branco)](https://www.youtube.com/shorts/UvBiL8HfiME)
 
 </details>
 
