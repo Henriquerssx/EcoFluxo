@@ -2015,28 +2015,28 @@ Clique em uma imagem para abrir o arquivo original.
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/medicao_inicial.png"><img src="../assets/computacao/prototipo-fisico/medicao_inicial.png" alt="CT24 — Leitura acumulada inicial" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_inicial.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_inicial.png" alt="CT24 — Leitura acumulada inicial" width="280"></a><br>
       <strong>Inicial — 0,191 L</strong>
     </td>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/medicao_1.png"><img src="../assets/computacao/prototipo-fisico/medicao_1.png" alt="CT24 — Primeira leitura acumulada" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_1.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_1.png" alt="CT24 — Primeira leitura acumulada" width="280"></a><br>
       <strong>Primeira — 0,427 L</strong>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <a href="../assets/computacao/prototipo-fisico/medicao_2.png"><img src="../assets/computacao/prototipo-fisico/medicao_2.png" alt="CT24 — Segunda leitura acumulada" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_2.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_2.png" alt="CT24 — Segunda leitura acumulada" width="280"></a><br>
       <strong>Segunda — 0,796 L</strong>
     </td>
     <td align="center">
-      <a href="../assets/computacao/prototipo-fisico/medicao_3.png"><img src="../assets/computacao/prototipo-fisico/medicao_3.png" alt="CT24 — Leitura acumulada final confirmada pela equipe" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_3.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_3.png" alt="CT24 — Leitura acumulada final confirmada pela equipe" width="280"></a><br>
       <strong>Final — 1,057 L</strong>
     </td>
   </tr>
 </table>
 
 <p align="center">
-  <a href="../assets/computacao/prototipo-fisico/teste_garrafa.png"><img src="../assets/computacao/prototipo-fisico/teste_garrafa.png" alt="CT24 — Execução da passagem de água pelo sensor" width="420"></a><br>
+  <a href="../assets/computacao/prototipo-fisico/caso_teste_24/teste_garrafa.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/teste_garrafa.png" alt="CT24 — Execução da passagem de água pelo sensor" width="420"></a><br>
   <em>Execução: água despejada de uma garrafa na tubulação conectada ao sensor. Volume de referência informado pela equipe: 0,500 L por passagem.</em>
 </p>
 
@@ -2145,7 +2145,39 @@ Clique em uma imagem para abrir o arquivo original.
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT29.mp4)
+[▶ Assistir ao CT29 — Janela atrasada e watchdog](https://www.youtube.com/shorts/ypZ31RsZz1c)
+
+**Evidências fotográficas:**
+
+<details>
+<summary><strong>Ver imagens do CT29 — Preparação e execução</strong></summary>
+
+Clique nas imagens para abrir os arquivos originais. As fotos registram a alteração temporária do código, o Monitor Serial e o protótipo; a aprovação das variantes depende da conferência dos critérios descritos acima.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/imagem1.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/imagem1.png" alt="CT29 — Preparação do ensaio" width="280"></a><br>
+      <strong>Preparação do ensaio</strong><br><em>Código e Monitor Serial durante a preparação.</em>
+    </td>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/imagem2.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/imagem2.png" alt="CT29 — Protótipo durante o ensaio" width="280"></a><br>
+      <strong>Protótipo durante o ensaio</strong><br><em>Montagem, LCD e LEDs durante a execução.</em>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/imagem3.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/imagem3.png" alt="CT29 — Atraso temporário no código" width="280"></a><br>
+      <strong>Atraso temporário no código</strong><br><em>Detalhe do atraso de 16 segundos e das leituras no Monitor Serial.</em>
+    </td>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/imagem5.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/imagem5.png" alt="CT29 — Acompanhamento da execução" width="280"></a><br>
+      <strong>Acompanhamento da execução</strong><br><em>Visão do código e do Monitor Serial.</em>
+    </td>
+  </tr>
+</table>
+
+</details>
 
 </details>
 
