@@ -1982,23 +1982,65 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 </details>
 
 <details>
-<summary><strong>CT24 - Medição de 1 litro | Pendente</strong></summary>
+<summary><strong>CT24 - Medição de meio litro | Reprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CT24 |
-| **Descrição** | Passar um litro de água de referência pelo sensor e comparar com o incremento do acumulado. |
+| **Descrição** | Passar meio litro de água de referência pelo sensor e comparar com o incremento do acumulado. |
 | **Objetivo** | Avaliar a precisão da medição com volume de referência. |
 | **Pré-condição** | Tubulação preenchida, ar eliminado e total estabilizado. |
-| **Procedimento de teste** | 1. Anotar o total inicial.<br>2. Passar exatamente 1,000 L e fechar a água.<br>3. Aguardar 2 ciclos e calcular o incremento e o erro.<br>4. Repetir 3 vezes. |
-| **Pós-condição / Resultado esperado** | - `pulsos` próximo de 450 e incremento do acumulado próximo de 1,000 L, com `STATUS_NORMAL`.<br>**Critério de aprovação:** Erro dentro de ±10% (precisão do sensor) em cada repetição. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências: recipiente de medição, LCD, Monitor Serial e CSV. |
+| **Procedimento de teste** | 1. Anotar o total inicial.<br>2. Passar exatamente 0,500 L e fechar a água.<br>3. Aguardar 2 ciclos e calcular o incremento e o erro.<br>4. Repetir 3 vezes. |
+| **Pós-condição / Resultado esperado** | - Soma dos pulsos da passagem próxima de 225 (fator nominal de 450 pulsos/L) e incremento do acumulado próximo de 0,500 L, com `STATUS_NORMAL`.<br>**Critério de aprovação:** Erro dentro de ±10% (precisão do sensor) em cada repetição. |
+| **Resultado obtido** | O sistema apresentou aumento progressivo do acumulado nas três passagens de 0,500 L. O incremento total foi de 0,866 L para 1,500 L de referência, com erro global de aproximadamente 42,3%. O detalhamento de cada passagem consta na tabela abaixo. |
+| **Status** | Reprovado no critério de precisão: as três repetições ultrapassaram o limite de ±10%. |
+| **Observações** | Tipo do cenário: Sucesso. Os volumes indicados foram calculados pela diferença entre leituras acumuladas consecutivas, informadas e confirmadas pela equipe. As evidências estão disponíveis na galeria expansível abaixo. |
 
-**Evidência em vídeo:**
+**Medições obtidas:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT24.mp4)
+| Passagem | Volume de referência | Acumulado inicial | Acumulado final | Volume indicado | Erro absoluto percentual |
+|---|---:|---:|---:|---:|---:|
+| 1 | 0,500 L | 0,191 L | 0,427 L | 0,236 L | 52,8% |
+| 2 | 0,500 L | 0,427 L | 0,796 L | 0,369 L | 26,2% |
+| 3 | 0,500 L | 0,796 L | 1,057 L | 0,261 L | 47,8% |
+| **Total** | **1,500 L** | **0,191 L** | **1,057 L** | **0,866 L** | **42,3%** |
+
+**Conclusão:** As três repetições ultrapassaram a tolerância de ±10%; portanto, o CT24 foi reprovado no critério de precisão. Investigar as condições hidráulicas, a aquisição de pulsos e a calibração antes do reteste.
+
+<details>
+<summary><strong>Ver evidências fotográficas do CT24</strong></summary>
+
+Clique em uma imagem para abrir o arquivo original.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/medicao_inicial.png"><img src="../assets/computacao/prototipo-fisico/medicao_inicial.png" alt="CT24 — Leitura acumulada inicial" width="280"></a><br>
+      <strong>Inicial — 0,191 L</strong>
+    </td>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/medicao_1.png"><img src="../assets/computacao/prototipo-fisico/medicao_1.png" alt="CT24 — Primeira leitura acumulada" width="280"></a><br>
+      <strong>Primeira — 0,427 L</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="../assets/computacao/prototipo-fisico/medicao_2.png"><img src="../assets/computacao/prototipo-fisico/medicao_2.png" alt="CT24 — Segunda leitura acumulada" width="280"></a><br>
+      <strong>Segunda — 0,796 L</strong>
+    </td>
+    <td align="center">
+      <a href="../assets/computacao/prototipo-fisico/medicao_3.png"><img src="../assets/computacao/prototipo-fisico/medicao_3.png" alt="CT24 — Leitura acumulada final confirmada pela equipe" width="280"></a><br>
+      <strong>Final — 1,057 L</strong>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="../assets/computacao/prototipo-fisico/teste_garrafa.png"><img src="../assets/computacao/prototipo-fisico/teste_garrafa.png" alt="CT24 — Execução da passagem de água pelo sensor" width="420"></a><br>
+  <em>Execução: água despejada de uma garrafa na tubulação conectada ao sensor. Volume de referência informado pela equipe: 0,500 L por passagem.</em>
+</p>
+
+</details>
 
 </details>
 
