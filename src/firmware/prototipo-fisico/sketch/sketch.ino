@@ -1,0 +1,170 @@
+// Medidor com ESP32 + sensores do perfil (config.h) + 4 LEDs de estado + LCD 16x2 I2C + microSD
+// Registra a cada periodo (INTERVALO_MS) as medicoes de cada sensor do perfil
+// no CSV do sensor (ex.: /telemetria_agua.csv) no cartao microSD, no formato de colunas dos RF04, RF05 e RF13.
+// Leitura fisicamente impossivel recebe STATUS_SENSOR_FAULT: e gravada (nao descartada)
+// e nao entra no volume acumulado (RF04, RF06, RN08, RP14).
+// O limite de consumo e os alertas sao calculados na plataforma, nao aqui.
+// Hora real: so estrutura (ver pendencias). Sem hora valida, timestamp_coleta fica vazio
+// e o par boot_id + uptime_s permite ao backend reconstruir a hora depois.
+//
+// Organizacao do codigo (cada arquivo na mesma pasta e compilado junto com este):
+//   sketch.ino          esqueleto: ciclo de medicao, watchdog, setup e loop (nao conhece sensores)
+//   config.h            perfil do dispositivo (agua, energia ou dev) e parametros do ciclo
+//   sensor.h            contrato que todo sensor cumpre (struct Sensor)
+//   sensores.*          lista dos sensores do perfil escolhido
+//   sensor_agua.*       sensor de agua YF-S201 (pino, calibracao, vazao, volume, falhas)
+//   armazenamento.*     cartao microSD: CSV, gravacao e restauracao da contagem
+//   saidas.*            LCD, LEDs de estado e logica de falhas
+//   hora.*              fuso horario e timestamp
+//   ciclo.h             identificacao de um periodo fechado
+//
+// Sensor de agua YF-S201: fio amarelo (sinal, passando pelo divisor de tensao) -> GPIO 27
+// LCD I2C: GND -> GND | VCC -> 5V (VIN) | SDA -> GPIO 21 | SCL -> GPIO 22
+// Modulo microSD (SPI): CS -> GPIO 5 | SCK -> GPIO 18 | MOSI -> GPIO 23 | MISO -> GPIO 19
+//                       VCC -> 5V | GND -> GND
+// LEDs (cada um com resistor proprio, catodo no GND):
+//   verde GPIO 33 | amarelo GPIO 25 | vermelho GPIO 26 | azul GPIO 32 | branco GPIO 4
+// Biblioteca: "LiquidCrystal I2C" (Frank de Brabander)
+// SD, SPI, Wire e esp_task_wdt ja vem com o pacote ESP32.
+// O cartao deve estar formatado em FAT32.
+//
+// Combinacoes dos LEDs (V verde, A amarelo, R vermelho, Z azul):
+//   V      sistema saudavel e ciclo gravado
+//   V+A    funcionando, mas sem gravar no cartao (ausente, FAT32 errado, erro ao abrir)
+//   V+A+Z  funcionando, gravacao incompleta no cartao (ex.: cartao cheio)
+//   V+Z    funcionando, LCD sem resposta no I2C
+//   R+Z    falha de medicao do sensor de agua: vazao acima de 30 L/min
+//   A+R    falha de medicao: janela de medicao maior que 15 s
+//   V+A+R+Z+B so no teste de lampadas, logo apos a inicializacao
+//   nenhum aceso: sem energia ou ESP32 travado
+// O branco (B) nao faz parte das combinacoes: indica o perfil compilado (config.h) e diz a quais
+// sensores as demais luzes se referem. Aceso fixo: so agua. Apagado: so energia. Piscando: os dois.
+// O vermelho pisca rapido (S03) dentro das combinacoes que o usam; os demais ficam fixos.
+// Com mais de uma falha ativa, as combinacoes se alternam a cada ROTACAO_LED_MS.
+// Reservadas (ainda nao detectaveis): A, A+Z (conexao/envio), R (sensor sem sinal).
+
+#include <esp_task_wdt.h>
+#include <esp_system.h>
+#include "config.h"
+#include "ciclo.h"
+#include "sensores.h"
+#include "armazenamento.h"
+#include "hora.h"
+#include "saidas.h"
+
+uint32_t amostraBoot = 0;                      // periodos fechados desde este boot
+uint32_t inicioJanela = 0;
+
+bool falhaJanela = false;                      // lida por saidas.cpp para escolher os LEDs
+
+// ---------- Ciclo de medicao ----------
+
+void fechaPeriodo(uint32_t agora) {
+  uint32_t decorrido = agora - inicioJanela;
+  inicioJanela = agora;
+
+  // Janela muito atrasada (amostra perdida ou loop travado) invalida a leitura de todos os sensores.
+  falhaJanela = decorrido > TOLERANCIA_JANELA_MS;
+
+  // Cada sensor fecha a sua contagem antes do cartao ser consultado.
+  for (uint8_t i = 0; i < NUM_SENSORES; i++) SENSORES[i]->captura(decorrido, falhaJanela);
+
+  // Tenta o cartao antes de montar as medicoes, para a base restaurada entrar no total deste ciclo.
+  if (!sdOk) sdOk = iniciaSD();
+
+  amostraBoot++;
+
+  Ciclo c;
+  c.amostra = amostraBase + amostraBoot;
+  c.uptimeS = agora / 1000;
+  montaTimestamp(c);
+
+  Leitura leituras[NUM_SENSORES] = {};
+  for (uint8_t i = 0; i < NUM_SENSORES; i++) SENSORES[i]->fecha(leituras[i]);
+
+  gravaCiclo(c, leituras);
+
+  // O LCD mostra um sensor por periodo, em rodizio (com um sensor so, sempre o mesmo).
+  verificaLcd();
+  const Leitura& exibida = leituras[c.amostra % NUM_SENSORES];
+  atualizaLcd(exibida.lcd[0], exibida.lcd[1]);
+
+  Serial.print("amostra=");
+  Serial.print(c.amostra);
+  for (uint8_t i = 0; i < NUM_SENSORES; i++) {
+    for (uint8_t j = 0; j < leituras[i].n; j++) {
+      const Medicao& m = leituras[i].med[j];
+      Serial.print(' ');
+      Serial.print(m.tipo);
+      Serial.print('=');
+      Serial.print(m.valor, m.casas);
+      Serial.print(' ');
+      Serial.print(m.unidade);
+    }
+    Serial.print(' ');
+    Serial.print(leituras[i].falha ? STATUS_FALHA : STATUS_NORMAL);
+  }
+  Serial.print(" SD=");
+  Serial.print(sdOk ? (gravacaoIncompleta ? "INCOMPLETO" : "OK") : "ERRO");
+  Serial.print(" LCD=");
+  Serial.println(lcdOk ? "OK" : "ERRO");
+}
+
+// ---------- Setup e loop ----------
+
+void iniciaWatchdog() {
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  esp_task_wdt_config_t cfg = {};
+  cfg.timeout_ms = WDT_TIMEOUT_S * 1000;
+  cfg.idle_core_mask = 0;
+  cfg.trigger_panic = true;
+  if (esp_task_wdt_reconfigure(&cfg) != ESP_OK) esp_task_wdt_init(&cfg);
+#else
+  esp_task_wdt_init(WDT_TIMEOUT_S, true);
+#endif
+  esp_task_wdt_add(NULL);   // monitora a tarefa do loop()
+}
+
+// Motivo do ultimo reinicio, so para diagnostico no Monitor Serial (literais ficam na flash).
+static const char* motivoReinicio() {
+  switch (esp_reset_reason()) {
+    case ESP_RST_POWERON:   return "energia ligada";
+    case ESP_RST_EXT:       return "pino EN/RESET";
+    case ESP_RST_SW:        return "reinicio por software";
+    case ESP_RST_PANIC:     return "falha do programa (panic)";
+    case ESP_RST_INT_WDT:   return "WATCHDOG de interrupcao";
+    case ESP_RST_TASK_WDT:  return "WATCHDOG de tarefa";
+    case ESP_RST_WDT:       return "WATCHDOG";
+    case ESP_RST_BROWNOUT:  return "queda de tensao (brownout)";
+    case ESP_RST_DEEPSLEEP: return "saida do deep sleep";
+    default:                return "desconhecido";
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  Serial.print("Reinicio: ");
+  Serial.println(motivoReinicio());
+  iniciaHora();
+
+  iniciaLeds();
+  for (uint8_t i = 0; i < NUM_SENSORES; i++) SENSORES[i]->inicia();
+
+  iniciaLcd();
+
+  iniciaWatchdog();
+
+  sdOk = iniciaSD();
+  mostraInicio(sdOk);
+  Serial.println(sdOk ? "SD iniciado" : "!!! Falha ao iniciar o SD (confira fiacao e FAT32)");
+
+  inicioJanela = millis();
+  iniciaTesteLampadas(inicioJanela);
+}
+
+void loop() {
+  esp_task_wdt_reset();
+  uint32_t agora = millis();
+  if (agora - inicioJanela >= INTERVALO_MS) fechaPeriodo(agora);
+  atualizaLeds(agora);
+}
