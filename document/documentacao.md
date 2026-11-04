@@ -2255,9 +2255,8 @@ Clique em uma imagem para abrir o arquivo original.
 [▶ Assistir ao CT30 — Falha do LCD (I2C) e recuperação](https://www.youtube.com/shorts/KppoMFEsx0I)
 
 </details>
-
 <details>
-<summary><strong>CT31 - Cartão ausente, inserido e removido | Pendente</strong></summary>
+<summary><strong>CT31 - Cartão ausente, inserido e removido | Reprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -2267,9 +2266,10 @@ Clique em uma imagem para abrir o arquivo original.
 | **Pré-condição** | Cartão com histórico válido. |
 | **Procedimento de teste** | 1. Ligar sem o cartão e aguardar 2 ciclos passando água.<br>2. Com o sistema ligado, inserir o cartão e aguardar 3 ciclos.<br>3. Com o sistema ligado, remover o cartão e aguardar 2 ciclos.<br>4. Desligar, recolocar o cartão, religar e aguardar 3 ciclos. |
 | **Pós-condição / Resultado esperado** | - Sem cartão: LCD `SD: ERRO` e, depois, `SD!` na linha 2, `T:` continua aumentando, LEDs V + A e Monitor Serial com `SD=ERRO`.<br>- Cartão inserido: `SD!` some e as gravações recomeçam, com lacuna visível em `amostra`.<br>- Cartão removido: `SD!`, V + A e `SD=ERRO`.<br>- Final: `SD=OK` e novas linhas acrescentadas.<br>**Critério de aprovação:** Nenhum travamento nem reinício do ESP32 e histórico sem apagar nem duplicar. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências: slot vazio, vídeo, Monitor Serial e CSV antes e depois. |
+| **Resultado obtido** | Na primeira execução, o cartão não foi reconhecido em nenhum momento devido a mau contato nos fios do módulo SD. Após reencaixar os fios, a equipe repetiu o teste.<br><br>Na segunda execução, ao ligar sem o cartão, o sistema sinalizou `SD!` no LCD e `SD=ERRO` no Monitor Serial e continuou medindo. Ao inserir o cartão com o sistema ligado, as gravações recomeçaram com lacuna visível em `amostra` e, ao removê-lo, a sinalização de erro voltou sem travamento. Porém, ao desligar, recolocar o cartão e religar, o `SD!` permaneceu e nenhuma linha nova foi gravada. Ao verificar o cartão no computador, a equipe constatou que o histórico anterior estava intacto, mas que a primeira linha gravada após a inserção repetiu a amostra 5 de um boot anterior, com `volume_acumulado` de 1,111 L em vez de 26,462 L. |
+| **Status** | Reprovado |
+| **Observações** | Tipo: Falha. Evidências: slot vazio, vídeo, Monitor Serial e CSV antes e depois das duas execuções. A falha ao religar com o cartão se repetiu nas duas execuções, e a duplicação parece intermitente. Vazões acima de cerca de 30 L/min geraram `STATUS_SENSOR_FAULT`, sem relação com o armazenamento. |
+
 
 **Evidência em vídeo:**
 
