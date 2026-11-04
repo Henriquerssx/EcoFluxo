@@ -199,7 +199,9 @@ V no GPIO 27 = 5 V × R2 ÷ (R1 + R2) = 5 × 20 ÷ (10 + 20) = 3,33 V
 
 ### 4.7 Hora real
 
-&ensp;Nesta versão existe apenas a estrutura: o relógio ainda não é sincronizado, de modo que `timestamp_coleta` fica vazio e `hora_valida` é 0. O backend poderá reconstruir a hora das linhas pelo par `boot_id` e `uptime_s`. A sincronização por NTP via Wi-Fi está prevista para a sprint 3, junto com o MQTT.
+&ensp;**Implementado:** o fuso horário BRT (-03:00), a montagem do `timestamp_coleta` em ISO 8601, a validação da hora e o registro de `boot_id`, `uptime_s`, `timestamp_coleta` e `hora_valida` no CSV.
+
+&ensp;**A implementar:** a referência de hora, que será implementada junto da conexão. Até lá, o relógio não é sincronizado, de modo que `timestamp_coleta` fica vazio e `hora_valida` é 0. O backend poderá reconstruir a hora das linhas pelo par `boot_id` e `uptime_s`.
 
 ### 4.8 Watchdog
 
