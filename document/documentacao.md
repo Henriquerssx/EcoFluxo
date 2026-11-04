@@ -628,9 +628,13 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 &nbsp;&nbsp;&nbsp;&nbsp;Uma persona é uma representação fictícia, porém realista, de um grupo de usuários da solução [<sup>16</sup>](#r16), construída a partir de informações reais sobre esse público [<sup>17</sup>](#r17). Neste projeto, as personas orientam a priorização dos requisitos funcionais e das regras de negócio (seções 3.3.1 e 3.3.2) e sustentam a rastreabilidade entre persona, requisito e teste na Matriz de Rastreabilidade (seção 3.3.4). Foram definidas três personas, do nível estratégico ao operacional: Consultor de Sustentabilidade, Coordenador de *Facilities* e Técnico de Manutenção.
 
-&nbsp;&nbsp;&nbsp;&nbsp;As três são protopersonas: registram o conhecimento disponível e as inferências da equipe, sem pesquisa direta com usuários [<sup>18</sup>](#r18). Para reduzir a parte especulativa, partem do Termo de Abertura do Projeto do Inteli (TAPI) [<sup>1</sup>](#r1), da reunião de *kickoff* com a JLL e de dois frameworks. O O*NET OnLine, base ocupacional do Departamento do Trabalho dos Estados Unidos [<sup>19</sup>](#r19), fornece tarefas, contexto de trabalho, tecnologias e formação típica das ocupações mais próximas, adaptados ao contexto brasileiro: *Facilities Managers* (11-3013.00) [<sup>20</sup>](#r20) e *First-Line Supervisors of Mechanics, Installers, and Repairers* (49-1011.00) [<sup>21</sup>](#r21) para o Coordenador de *Facilities*, *Heating, Air Conditioning, and Refrigeration Mechanics and Installers* (49-9021.00) [<sup>22</sup>](#r22) e *Maintenance and Repair Workers, General* (49-9071.00) [<sup>23</sup>](#r23) para o Técnico de Manutenção e *Sustainability Specialists* (13-1199.05) [<sup>24</sup>](#r24) para o Consultor de Sustentabilidade. O DigComp 3.0, quadro de competência digital da Comissão Europeia [<sup>25</sup>](#r25), serve para estimar o nível de cada persona em suas cinco áreas e orientar a complexidade de cada interface.
+&nbsp;&nbsp;&nbsp;&nbsp;As três são protopersonas: registram o conhecimento disponível e as inferências da equipe, sem pesquisa direta inicial com usuários [<sup>18</sup>](#r18). Para reduzir a parte especulativa, combinam insumos levantados com a JLL (Termo de Abertura do Projeto - TAPI [<sup>1</sup>](#r1) e reunião de *kickoff*) com os *frameworks* O*NET OnLine [<sup>19</sup>](#r19) e DigComp 3.0 [<sup>25</sup>](#r25).
 
-&nbsp;&nbsp;&nbsp;&nbsp;Como nada disso foi validado com usuários reais, as personas são hipóteses de trabalho [<sup>18</sup>](#r18). Cada ficha termina com as suposições mais arriscadas e a forma de validá-las (algumas já validadas), e as fichas serão revisadas a cada sprint, à medida que houver contato com usuários, *feedback* da JLL ou testes de usabilidade [<sup>26</sup>](#r26).
+&nbsp;&nbsp;&nbsp;&nbsp;A escolha do O*NET OnLine frente à Classificação Brasileira de Ocupações (CBO) [<sup>29</sup>](#r29) justifica-se pela finalidade de cada base. Enquanto a CBO possui caráter administrativo e fiscal, voltado a registros contratuais com descrições sumárias, o O*NET oferece uma estrutura analítica detalhada sobre rotinas de trabalho, ferramentas tecnológicas e zonas ocupacionais. Esse nível de profundidade serviu de base para mapear os perfis de Consultor (*Sustainability Specialists* [<sup>24</sup>](#r24)), Coordenadora (*Facilities Managers* [<sup>20</sup>](#r20) e *First-Line Supervisors* [<sup>21</sup>](#r21)) e Técnico (*HVAC Mechanics* [<sup>22</sup>](#r22) e *Maintenance Workers* [<sup>23</sup>](#r23)). Como o referencial reflete o mercado norte-americano, os perfis foram ajustados à legislação e ao mercado de trabalho brasileiro, incorporando as normas de segurança NR-10 e NR-35 e a formação técnica SENAI para o nível operacional, além do regime de contratação CLT e a atuação de técnicos residentes em edifícios corporativos em São Paulo. Essa mesma lógica orientou o uso do DigComp 3.0 [<sup>25</sup>](#r25), adotado por suprir a falta de um referencial nacional para competências digitais na força de trabalho e adaptado à realidade local por meio do uso do WhatsApp como ferramenta operacional e do foco em telas simples e diretas para o trabalho em campo.
+
+&nbsp;&nbsp;&nbsp;&nbsp;A construção das personas também integrou os dados operacionais levantados com a JLL no TAPI [<sup>1</sup>](#r1) e na reunião de *kickoff*, assegurando rastreabilidade direta entre as demandas do parceiro e cada campo das fichas. A hierarquia de gestão predial da empresa definiu a divisão em três níveis de atuação nos campos de cargo e local. A rotina de apuração manual de água e energia fundamentou as dores e metas de todos os perfis, enquanto a criticidade dos sistemas de climatização, os riscos de paradas em contratos corporativos e o modelo de manutenção preventiva por calendário fixo orientaram as necessidades e desafios da coordenação e do técnico. Por fim, as métricas de sustentabilidade em D-1, a priorização do impacto físico em kWh e m³ antes da homologação tarifária, a regra de escalonamento de alertas em 30 minutos e a convivência com o sistema corporativo de ordens de serviço da JLL foram incorporadas aos cenários e requisitos das personas, estando devidamente sinalizadas com a referência [<sup>1</sup>](#r1).
+
+&nbsp;&nbsp;&nbsp;&nbsp;Como nada disso foi validado diretamente com usuários reais, as personas são hipóteses de trabalho [<sup>18</sup>](#r18). Cada ficha termina com as suposições mais arriscadas e a forma de validá-las (algumas já validadas), e as fichas serão revisadas a cada sprint, à medida que houver contato com usuários, *feedback* da JLL ou testes de usabilidade [<sup>26</sup>](#r26).
 
 &nbsp;&nbsp;&nbsp;&nbsp;A equipe usou ferramentas de inteligência artificial generativa como apoio na redação, para revisar e aprimorar os textos das fichas. O conteúdo das personas, isto é, os dados de perfil, as dores, as necessidades e os cenários, foi definido pela equipe a partir das fontes citadas acima, e todo texto sugerido pela ferramenta foi revisado antes de entrar na documentação.
 
@@ -639,7 +643,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 &nbsp;&nbsp;&nbsp;&nbsp;A Figura 5 apresenta Pedro Vaz, persona que representa o perfil Consultor de Sustentabilidade, nível estratégico da solução.
 
 <div align="center">
-<sub>Figura 5 – Persona 1: Pedro Vaz, Consultor de Sustentabilidade</sub><br>
+<sub>Figura 5: Persona 1: Pedro Vaz, Consultor de Sustentabilidade</sub><br>
 <img src="../assets/ux/sustentabilidade.png" alt="Template da persona Pedro Vaz, Consultor de Sustentabilidade" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -647,13 +651,13 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 **Informações**
 
 - **Idade:** 38 anos;
-- **Local de atuação:** escritório da JLL, com análise do portfólio de vários edifícios;
-- **Cargo:** Consultor de Sustentabilidade na equipe de Sustentabilidade e ESG da JLL, responde ao Gerente da área;
-- **Escolaridade:** graduação em Engenharia Civil e pós-graduação em Construção Sustentável (a ocupação de referência costuma exigir bacharelado ou mestrado para novos contratados) [<sup>24</sup>](#r24);
+- **Local de atuação:** escritório da JLL, com análise do portfólio de vários edifícios [<sup>1</sup>](#r1);
+- **Cargo:** Consultor de Sustentabilidade na equipe de Sustentabilidade e ESG da JLL, responde ao Gerente da área [<sup>1, 24</sup>](#r1);
+- **Escolaridade:** graduação em Engenharia Civil e pós-graduação em Construção Sustentável (ocupação de referência no O*NET adaptada ao mercado brasileiro e alinhada à CBO) [<sup>24, 29</sup>](#r24);
 - **Experiência:** 14 anos de carreira, 8 deles em sustentabilidade de edifícios (ESG predial); a ocupação de referência pertence à Job Zone 4, que pressupõe vários anos de experiência [<sup>24</sup>](#r24);
 - **Letramento digital:** avançado em quatro das cinco áreas e intermediário em uma (DigComp 3.0) [<sup>25</sup>](#r25).
 
-&nbsp;&nbsp;&nbsp;&nbsp;Pedro Vaz tem 38 anos e é engenheiro civil com pós-graduação em Construção Sustentável. Integra a equipe de Sustentabilidade e ESG da JLL, trabalha no escritório, em ambiente climatizado e com jornada regular de 40 horas semanais, e acompanha os indicadores de intensidade de consumo de energia e água de vários edifícios do portfólio, normalizados por área e por ocupante. Com base em séries históricas exportadas, elabora relatórios, apoia metas de descarbonização e subsidia certificações como o LEED. Usa e-mail, telefone e conversas presenciais todos os dias e coordena outras pessoas sem ser seu supervisor. Sua rotina é dificultada porque a apuração do consumo ocorre de forma manual, descentralizada e fragmentada, o que torna trabalhosa a comparação entre edifícios e a comprovação dos números apresentados. Como a precisão das informações é muito importante, pois erros têm consequências relevantes [<sup>24</sup>](#r24), ele precisa poder comprovar cada número que utiliza.
+&nbsp;&nbsp;&nbsp;&nbsp;Pedro Vaz tem 38 anos e é engenheiro civil com pós-graduação em Construção Sustentável. Integra a equipe de Sustentabilidade e ESG da JLL, trabalha no escritório, em ambiente climatizado e com jornada regular de 40 horas semanais, e acompanha os indicadores de intensidade de consumo de energia e água de vários edifícios do portfólio, normalizados por área e por ocupante [<sup>1</sup>](#r1). Com base em séries históricas exportadas, elabora relatórios, apoia metas de descarbonização e subsidia certificações como o LEED. Usa e-mail, telefone e conversas presenciais todos os dias e coordena outras pessoas sem ser seu supervisor. Sua rotina é dificultada porque a apuração do consumo ocorre de forma manual, descentralizada e fragmentada, o que torna trabalhosa a comparação entre edifícios e a comprovação dos números apresentados [<sup>1</sup>](#r1). Como a precisão das informações é muito importante, pois erros têm consequências relevantes [<sup>24</sup>](#r24), ele precisa poder comprovar cada número que utiliza.
 
 > “Preciso comparar os edifícios com a mesma régua e conseguir comprovar cada número que levo para um relatório ou uma certificação.”
 >
@@ -661,54 +665,54 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 **Metas**
 
-- Comparar o consumo de energia e água dos edifícios na mesma base;
+- Comparar o consumo de energia e água dos edifícios na mesma base [<sup>1</sup>](#r1);
 - Exportar séries históricas padronizadas para analisá-las em ferramentas de BI;
-- Dimensionar o desvio físico de energia e água quando um edifício consome fora do esperado;
+- Dimensionar o desvio físico de energia e água quando um edifício consome fora do esperado [<sup>1</sup>](#r1);
 - Conhecer a completude e a validade dos dados antes de apresentá-los;
-- Comprovar os números levados a relatórios e certificações.
+- Comprovar os números levados a relatórios e certificações [<sup>1</sup>](#r1).
 
 **Necessidades**
 
 - Acesso por perfil próprio de Consultor de Sustentabilidade;
-- Dados de desempenho, consumo e indicadores ESG consolidados do dia anterior (D-1), disponibilizados às 06:00 BRT;
-- Indicadores de energia e água normalizados por ocupante e por área, com comparação restrita a edifícios de mesma base métrica;
-- Anomalias dos equipamentos sobrepostas à curva de consumo, expressas em impacto físico (kWh e m³);
-- Exportação de séries históricas, indicadores consolidados e histórico de anomalias em formato `.csv`;
+- Dados de desempenho, consumo e indicadores ESG consolidados do dia anterior (D-1), disponibilizados às 06:00 BRT [<sup>1</sup>](#r1);
+- Indicadores de energia e água normalizados por ocupante e por área, com comparação restrita a edifícios de mesma base métrica [<sup>1</sup>](#r1);
+- Anomalias dos equipamentos sobrepostas à curva de consumo, expressas em impacto físico (kWh e m³) [<sup>1</sup>](#r1);
+- Exportação de séries históricas, indicadores consolidados e histórico de anomalias em formato `.csv` [<sup>1</sup>](#r1);
 - Sinalização de dados incompletos ou insuficientes e de métrica provisória.
 
 **Desafios e dores**
 
-- Apuração do consumo de utilidades manual, descentralizada e fragmentada;
-- Dificuldade de comparar o desempenho entre edifícios (*benchmarking*);
-- Dificuldade de comprovar a conformidade com critérios de certificações como o LEED;
-- Ausência de medições contínuas, que torna invisíveis os desperdícios de água e energia;
-- Dificuldade de comprovar métricas ambientais exigidas por clientes e investidores;
-- Uso de ferramentas isoladas e fragmentadas de múltiplos fornecedores.
+- Apuração do consumo de utilidades manual, descentralizada e fragmentada [<sup>1</sup>](#r1);
+- Dificuldade de comparar o desempenho entre edifícios (*benchmarking*) [<sup>1</sup>](#r1);
+- Dificuldade de comprovar a conformidade com critérios de certificações como o LEED [<sup>1</sup>](#r1);
+- Ausência de medições contínuas, que torna invisíveis os desperdícios de água e energia [<sup>1</sup>](#r1);
+- Dificuldade de comprovar métricas ambientais exigidas por clientes e investidores [<sup>1</sup>](#r1);
+- Uso de ferramentas isoladas e fragmentadas de múltiplos fornecedores [<sup>1</sup>](#r1).
 
 **Responsabilidades** [<sup>24</sup>](#r24)
 
-- Monitorar indicadores de consumo de energia e água;
-- Comparar o desempenho entre edifícios do portfólio (*benchmarking*);
+- Monitorar indicadores de consumo de energia e água [<sup>1</sup>](#r1);
+- Comparar o desempenho entre edifícios do portfólio (*benchmarking*) [<sup>1</sup>](#r1);
 - Exportar séries históricas e elaborar relatórios e apresentações;
-- Apoiar metas de descarbonização e certificações como o LEED;
+- Apoiar metas de descarbonização e certificações como o LEED [<sup>1</sup>](#r1);
 - Avaliar iniciativas de sustentabilidade por custo, viabilidade técnica e aceitação;
 - Pesquisar questões regulatórias, técnicas e de mercado relacionadas à sustentabilidade;
 - Criar e manter planos e documentos de projetos de sustentabilidade;
 - Ministrar treinamentos sobre sustentabilidade aos colaboradores.
 
-**Ferramentas que usa hoje** [<sup>24</sup>](#r24)
+**Ferramentas que usa hoje** [<sup>1, 24</sup>](#r1)
 
-- Excel, Power BI, Tableau e SQL, para análise de dados;
-- Outlook, Word, PowerPoint e SharePoint, para comunicação e documentos.
+- Excel, Power BI, Tableau e SQL, para análise de dados [<sup>24</sup>](#r24);
+- Outlook, Word, PowerPoint e SharePoint, para comunicação e documentos [<sup>1, 24</sup>](#r1).
 
 **Cenários de uso**
 
 &nbsp;&nbsp;&nbsp;&nbsp;Pedro usa a plataforma no escritório, em computador, com tempo para analisar os dados:
 
-- **Fechamento da apuração mensal:** precisa de indicadores de energia e água normalizados por ocupante e por área para comparar os edifícios na mesma base;
-- **Relatório ou auditoria de certificação:** exporta séries históricas padronizadas em `.csv` para analisá-las em ferramentas de BI e comprovar os números apresentados;
-- **Consumo fora do esperado em um edifício:** vê as anomalias dos equipamentos sobre a curva de consumo para dimensionar o desvio físico de energia e água;
-- **Apresentação de resultados:** confere a completude e a validade dos dados para não levar números distorcidos a clientes e investidores.
+- **Fechamento da apuração mensal:** precisa de indicadores de energia e água normalizados por ocupante e por área para comparar os edifícios na mesma base [<sup>1</sup>](#r1);
+- **Relatório ou auditoria de certificação:** exporta séries históricas padronizadas em `.csv` para analisá-las em ferramentas de BI e comprovar os números apresentados [<sup>1</sup>](#r1);
+- **Consumo fora do esperado em um edifício:** vê as anomalias dos equipamentos sobre a curva de consumo para dimensionar o desvio físico de energia e água [<sup>1</sup>](#r1);
+- **Apresentação de resultados:** confere a completude e a validade dos dados para não levar números distorcidos a clientes e investidores [<sup>1</sup>](#r1).
 
 **Letramento digital**
 
@@ -727,14 +731,14 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 &nbsp;&nbsp;&nbsp;&nbsp;Por ser uma protopersona, as características de Pedro Vaz são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>18</sup>](#r18). As suposições de maior risco são:
 
 - Pedro usa hoje as ferramentas típicas da ocupação de referência no O*NET. *Como validar:* perguntar à JLL quais ferramentas a equipe de Sustentabilidade e ESG utiliza;
-- Ele precisa de valores do impacto físico em kWh e m³, o que depende da homologação de tarifas pela JLL, pendência já registrada na documentação (seção 3.1.3.2, que apresenta o impacto em kWh e m³ enquanto não houver tarifas homologadas, e regra de negócio `RN06`, na seção 3.3.2.1, que condiciona a estimativa em reais a tarifas contratuais homologadas). *Como validar:* confirmar com a JLL a homologação das tarifas;
+- Ele precisa de valores do impacto físico em kWh e m³, o que depende da homologação de tarifas pela JLL, pendência já registrada na documentação (seção 3.1.3.2, que apresenta o impacto em kWh e m³ enquanto não houver tarifas homologadas, e regra de negócio `RN06`, na seção 3.3.2.1, que condiciona a estimativa em reais a tarifas contratuais homologadas) [<sup>1</sup>](#r1). *Como validar:* confirmar com a JLL a homologação das tarifas;
 
 #### Persona 2: Juliana Ribeiro, Coordenadora de *Facilities*
 
 &nbsp;&nbsp;&nbsp;&nbsp;A Figura 6 apresenta Juliana Ribeiro, persona que representa o perfil Coordenadora de *Facilities*, nível intermediário entre o estratégico e o operacional.
 
 <div align="center">
-<sub>Figura 6 – Persona 2: Juliana Ribeiro, Coordenadora de <i>Facilities</i></sub><br>
+<sub>Figura 6: Persona 2: Juliana Ribeiro, Coordenadora de <i>Facilities</i></sub><br>
 <img src="../assets/ux/coordenadora.png" alt="Template da persona Juliana Ribeiro, Coordenadora de Facilities" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -742,13 +746,13 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 **Informações**
 
 - **Idade:** 38 anos;
-- **Local de atuação:** São Paulo (SP), onde coordena três edifícios corporativos atendidos pela JLL;
-- **Cargo:** Coordenadora de *Facilities*, responde ao Gestor de Contratos;
-- **Escolaridade:** graduação em Administração e pós-graduação em Gestão de *Facilities*;
-- **Experiência:** 15 anos em *facilities*, 5 deles na coordenação;
+- **Local de atuação:** São Paulo (SP), onde coordena três edifícios corporativos atendidos pela JLL [<sup>1</sup>](#r1);
+- **Cargo:** Coordenadora de *Facilities*, responde ao Gestor de Contratos [<sup>1, 20, 21</sup>](#r1);
+- **Escolaridade:** graduação em Administração e pós-graduação em Gestão de *Facilities* (ocupação de referência no O*NET adaptada ao contexto brasileiro e alinhada à CBO) [<sup>20, 29</sup>](#r20);
+- **Experiência:** 15 anos em *facilities*, 5 deles na coordenação (Job Zone 4 no O*NET) [<sup>20</sup>](#r20);
 - **Letramento digital:** avançado em duas das cinco áreas e intermediário em três (DigComp 3.0) [<sup>25</sup>](#r25).
 
-&nbsp;&nbsp;&nbsp;&nbsp;Juliana Ribeiro tem 38 anos e é coordenadora de *facilities* na JLL, responsável pela operação de três edifícios corporativos em São Paulo. Começou como analista, foi supervisora de manutenção e hoje divide a semana entre o edifício onde fica sua base e visitas aos outros dois. Acompanha o plano de manutenção preventiva de cada cliente, distribui as demandas entre as equipes técnicas e reúne os números de consumo e de ocorrências que viram relatório para o gestor de contratos e para o cliente. No escritório trabalha no notebook; em campo, no celular.
+&nbsp;&nbsp;&nbsp;&nbsp;Juliana Ribeiro tem 38 anos e é coordenadora de *facilities* na JLL, responsável pela operação de três edifícios corporativos em São Paulo [<sup>1</sup>](#r1). Começou como analista, foi supervisora de manutenção e hoje divide a semana entre o edifício onde fica sua base e visitas aos outros dois. Acompanha o plano de manutenção preventiva de cada cliente, distribui as demandas entre as equipes técnicas e reúne os números de consumo e de ocorrências que viram relatório para o gestor de contratos e para o cliente. No escritório trabalha no notebook; em campo, no celular.
 
 > “Quero começar o dia sabendo como está cada edifício e ser avisada antes que um problema pare a operação.”
 >
@@ -756,65 +760,65 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 **Metas**
 
-- Começar o dia sabendo como cada edifício fechou o dia anterior, para definir prioridades sem montar planilhas;
-- Ser avisada na hora quando um problema puder parar a operação de um cliente;
-- Entender por que o consumo de um edifício subiu, se por vazamento, defeito em equipamento ou mais pessoas no prédio;
-- Comparar seus edifícios de forma justa, levando em conta quantas pessoas usam cada um.
+- Começar o dia sabendo como cada edifício fechou o dia anterior, para definir prioridades sem montar planilhas [<sup>1</sup>](#r1);
+- Ser avisada na hora quando um problema puder parar a operação de um cliente [<sup>1</sup>](#r1);
+- Entender por que o consumo de um edifício subiu, se por vazamento, defeito em equipamento ou mais pessoas no prédio [<sup>1</sup>](#r1);
+- Comparar seus edifícios de forma justa, levando em conta quantas pessoas usam cada um [<sup>1</sup>](#r1).
 
 **Necessidades**
 
-- Um resumo diário de cada edifício, com o consumo de água e energia e o funcionamento dos equipamentos no dia anterior;
+- Um resumo diário de cada edifício, com o consumo de água e energia e o funcionamento dos equipamentos no dia anterior [<sup>1</sup>](#r1);
 - Gráficos do consumo ao longo do tempo, com marcação dos momentos em que algum equipamento apresentou problema;
-- Receber os alertas críticos também fora do escritório e ser avisada de novo quando ninguém tiver respondido;
-- Ver o estado dos equipamentos de todos os edifícios em uma única tela;
-- Comparar o consumo entre edifícios por pessoa e por área, e cruzar com a ocupação de cada dia da semana;
-- Separar o que é vazamento do que é consumo normal;
-- Definir o que é crítico para cada cliente, já que isso muda de contrato para contrato;
+- Receber os alertas críticos também fora do escritório e ser avisada de novo quando ninguém tiver respondido (regra de escalonamento em 30 min) [<sup>1</sup>](#r1);
+- Ver o estado dos equipamentos de todos os edifícios em uma única tela [<sup>1</sup>](#r1);
+- Comparar o consumo entre edifícios por pessoa e por área, e cruzar com a ocupação de cada dia da semana [<sup>1</sup>](#r1);
+- Separar o que é vazamento do que é consumo normal [<sup>1</sup>](#r1);
+- Definir o que é crítico para cada cliente, já que isso muda de contrato para contrato [<sup>1</sup>](#r1);
 - Confiar nos números, sabendo quando um dia ficou com dados incompletos ou quando um sensor falhou;
-- Exportar os dados para montar os relatórios do cliente.
+- Exportar os dados para montar os relatórios do cliente [<sup>1</sup>](#r1).
 
 **Desafios e dores**
 
-- O consumo ainda é levantado à mão pelos técnicos e chega até ela em planilhas soltas;
-- Nas plataformas dos parceiros, vazamento e consumo aparecem misturados;
-- Cada edifício depende de ferramentas de fornecedores diferentes, com custo, idioma e prioridades que a JLL não controla;
-- Falhas no ar-condicionado, o equipamento que mais causa paradas, costumam ser descobertas tarde; já houve uma falha séria no *data center* de um cliente;
-- A manutenção preventiva segue um calendário fixo, de 3, 6 ou 12 meses, mesmo quando o equipamento não precisa, e não evita as falhas entre um ciclo e outro;
-- É difícil comparar edifícios de tamanhos e ocupações diferentes.
+- O consumo ainda é levantado à mão pelos técnicos e chega até ela em planilhas soltas [<sup>1</sup>](#r1);
+- Nas plataformas dos parceiros, vazamento e consumo aparecem misturados [<sup>1</sup>](#r1);
+- Cada edifício depende de ferramentas de fornecedores diferentes, com custo, idioma e prioridades que a JLL não controla [<sup>1</sup>](#r1);
+- Falhas no ar-condicionado, o equipamento que mais causa paradas, costumam ser descobertas tarde; já houve uma falha séria no *data center* de um cliente [<sup>1</sup>](#r1);
+- A manutenção preventiva segue um calendário fixo, de 3, 6 ou 12 meses, mesmo quando o equipamento não precisa, e não evita as falhas entre um ciclo e outro [<sup>1</sup>](#r1);
+- É difícil comparar edifícios de tamanhos e ocupações diferentes [<sup>1</sup>](#r1).
 
-**Responsabilidades**
+**Responsabilidades** [<sup>20, 21</sup>](#r20)
 
-- Garantir que os edifícios estejam seguros e bem mantidos;
-- Supervisionar a manutenção dos equipamentos, com atenção especial à climatização;
-- Definir prioridades e distribuir as demandas entre os técnicos;
-- Acompanhar o plano de manutenção preventiva de cada cliente;
-- Preparar os relatórios de operação e de consumo para o gestor de contratos e para o cliente;
-- Controlar o orçamento de contratos, equipamentos e materiais;
-- Treinar a equipe nos procedimentos.
+- Garantir que os edifícios estejam seguros e bem mantidos [<sup>20</sup>](#r20);
+- Supervisionar a manutenção dos equipamentos, com atenção especial à climatização [<sup>1, 21</sup>](#r1);
+- Definir prioridades e distribuir as demandas entre os técnicos [<sup>21</sup>](#r21);
+- Acompanhar o plano de manutenção preventiva de cada cliente [<sup>1, 21</sup>](#r1);
+- Preparar os relatórios de operação e de consumo para o gestor de contratos e para o cliente [<sup>1, 20</sup>](#r1);
+- Controlar o orçamento de contratos, equipamentos e materiais [<sup>20</sup>](#r20);
+- Treinar a equipe nos procedimentos [<sup>21</sup>](#r21).
 
-**Ferramentas que usa hoje**
+**Ferramentas que usa hoje** [<sup>1, 20</sup>](#r1)
 
-- Notebook com planilhas, apresentações e e-mail;
-- Sistema de ordens de serviço da JLL, para acompanhar os chamados;
-- Plataformas de monitoramento de parceiros, nos edifícios que as possuem;
-- Sistema de automação predial (BMS), quando o edifício tem;
-- WhatsApp, para falar com técnicos e fornecedores.
+- Notebook com planilhas, apresentações e e-mail [<sup>20</sup>](#r20);
+- Sistema de ordens de serviço da JLL, para acompanhar os chamados [<sup>1</sup>](#r1);
+- Plataformas de monitoramento de parceiros, nos edifícios que as possuem [<sup>1</sup>](#r1);
+- Sistema de automação predial (BMS), quando o edifício tem [<sup>1, 20</sup>](#r1);
+- WhatsApp, para falar com técnicos e fornecedores (adaptação ao contexto brasileiro de comunicação operacional) [<sup>1</sup>](#r1).
 
 **Cenários de uso**
 
 &nbsp;&nbsp;&nbsp;&nbsp;Juliana usa a plataforma em momentos diferentes do dia, entre o escritório e as visitas aos edifícios:
 
-- **Início do dia, no escritório (notebook):** confere como cada edifício fechou o dia anterior, vê se algum consumo saiu do esperado e define as prioridades da equipe;
-- **Alerta crítico durante o dia:** quando um equipamento importante entra em estado crítico, o técnico recebe o alerta no celular e Juliana o vê no painel. Se ninguém confirmar o alerta, ela é avisada de novo e decide se aciona apoio;
-- **Visita a outro edifício (celular):** consulta o estado dos equipamentos daquele prédio antes de conversar com a equipe local;
-- **Fechamento do mês (notebook):** compara o consumo dos edifícios por pessoa e por área e exporta os dados para o relatório do cliente.
+- **Início do dia, no escritório (notebook):** confere como cada edifício fechou o dia anterior, vê se algum consumo saiu do esperado e define as prioridades da equipe [<sup>1</sup>](#r1);
+- **Alerta crítico durante o dia:** quando um equipamento importante entra em estado crítico, o técnico recebe o alerta no celular e Juliana o vê no painel. Se ninguém confirmar o alerta em 30 minutos, ela é avisada de novo e decide se aciona apoio [<sup>1</sup>](#r1);
+- **Visita a outro edifício (celular):** consulta o estado dos equipamentos daquele prédio antes de conversar com a equipe local [<sup>1</sup>](#r1);
+- **Fechamento do mês (notebook):** compara o consumo dos edifícios por pessoa e por área e exporta os dados para o relatório do cliente [<sup>1</sup>](#r1).
 
 **Letramento digital**
 
 &nbsp;&nbsp;&nbsp;&nbsp;Juliana está no nível avançado do DigComp 3.0 em duas das cinco áreas e no intermediário em três [<sup>25</sup>](#r25). Na prática:
 
 - **Busca, avaliação e gestão de informação (intermediário):** reúne sozinha as planilhas dos técnicos e os dados das plataformas dos parceiros nos relatórios de rotina, mas recorre à equipe técnica quando precisa investigar um número que não fecha;
-- **Comunicação e colaboração (avançado):** coordena técnicos, fornecedores, gestor e cliente por e-mail, telefone, mensagens e reuniões on-line;
+- **Comunicação e colaboração (avançado):** coordena técnicos, fornecedores, gestor e cliente por e-mail, telefone, mensagens (WhatsApp) e reuniões on-line;
 - **Criação de conteúdo (intermediário):** monta relatórios e apresentações a partir de modelos, sem automatizar a coleta dos dados;
 - **Segurança, bem-estar e uso responsável (intermediário):** segue as regras da empresa sobre acesso e sigilo dos dados dos clientes;
 - **Identificação e resolução de problemas (avançado):** escolhe e combina ferramentas digitais com autonomia para resolver problemas variados, como buscar outra fonte de dados quando a plataforma de um parceiro falha ou montar um controle próprio em planilha, mas não configura sistemas.
@@ -824,16 +828,16 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 **Hipóteses a validar**
 
 &nbsp;&nbsp;&nbsp;&nbsp;Por ser uma protopersona, as características de Juliana Ribeiro são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>18</sup>](#r18). As suposições de maior risco são:
-- O que a JLL considera crítico, aquilo que para o negócio, é o mesmo que a plataforma classifica como crítico. *Como validar:* pedir à JLL os critérios de criticidade de um cliente;
-- É a coordenação que compara edifícios de clientes diferentes, e não o gestor de contratos. *Como validar:* perguntar à JLL quem usa essa comparação e para qual decisão;
-- A forma proposta para tratar dados ausentes dos sensores atende a coordenação, já que a JLL deixou o tema em aberto. *Como validar:* mostrar à JLL um exemplo de dia com dados incompletos.
+- O que a JLL considera crítico, aquilo que para o negócio, é o mesmo que a plataforma classifica como crítico [<sup>1</sup>](#r1). *Como validar:* pedir à JLL os critérios de criticidade de um cliente;
+- É a coordenação que compara edifícios de clientes diferentes, e não o gestor de contratos [<sup>1</sup>](#r1). *Como validar:* perguntar à JLL quem usa essa comparação e para qual decisão;
+- A forma proposta para tratar dados ausentes dos sensores atende a coordenação, já que a JLL deixou o tema em aberto [<sup>1</sup>](#r1). *Como validar:* mostrar à JLL um exemplo de dia com dados incompletos.
 
 #### Persona 3: Marcos Oliveira, Técnico de Manutenção Predial
 
 &nbsp;&nbsp;&nbsp;&nbsp;A Figura 7 apresenta Marcos Oliveira, persona que representa o perfil Técnico de Manutenção Predial, nível operacional da solução.
 
 <div align="center">
-<sub>Figura 7 – Persona 3: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
+<sub>Figura 7: Persona 3: Marcos Oliveira, Técnico de Manutenção Predial</sub><br>
 <img src="../assets/ux/tecnico.png" alt="Template da persona Marcos Oliveira, Técnico de Manutenção Predial" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -841,13 +845,13 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 **Informações**
 
 - **Idade:** 34 anos;
-- **Local de atuação:** edifício corporativo atendido pela JLL em São Paulo (SP), onde atua como residente;
-- **Cargo:** Técnico de Manutenção Predial (elétrica, hidráulica e climatização), responde à Coordenadora de *Facilities*;
-- **Escolaridade:** curso técnico em Refrigeração e Climatização, com os treinamentos de segurança em eletricidade (NR-10) e de trabalho em altura (NR-35); cursa Eletrotécnica à noite;
-- **Experiência:** 14 anos em manutenção predial, 10 deles como técnico;
+- **Local de atuação:** edifício corporativo atendido pela JLL em São Paulo (SP), onde atua como residente [<sup>1</sup>](#r1);
+- **Cargo:** Técnico de Manutenção Predial (elétrica, hidráulica e climatização), responde à Coordenadora de *Facilities* [<sup>1, 22, 23</sup>](#r1);
+- **Escolaridade:** curso técnico em Refrigeração e Climatização, com os treinamentos de segurança em eletricidade (NR-10) e de trabalho em altura (NR-35); cursa Eletrotécnica à noite (habilitação técnica brasileira adaptada do O*NET e alinhada à CBO) [<sup>22, 23, 29</sup>](#r22);
+- **Experiência:** 14 anos em manutenção predial, 10 deles como técnico (Job Zone 3 no O*NET) [<sup>23</sup>](#r23);
 - **Letramento digital:** intermediário em duas das cinco áreas e básico em três (DigComp 3.0) [<sup>25</sup>](#r25).
 
-&nbsp;&nbsp;&nbsp;&nbsp;Marcos Oliveira tem 34 anos e é técnico de manutenção residente em um edifício corporativo atendido pela JLL em São Paulo. Começou como auxiliar de manutenção e, depois do curso técnico, passou a trabalhar com ar-condicionado em prédios de escritórios. Hoje executa as manutenções preventivas, atende as ocorrências do prédio e anota à mão o consumo de água e energia nos medidores. Passa a maior parte do turno em casa de máquinas, subsolos e áreas técnicas, com o celular como principal canal com a coordenação.
+&nbsp;&nbsp;&nbsp;&nbsp;Marcos Oliveira tem 34 anos e é técnico de manutenção residente em um edifício corporativo atendido pela JLL em São Paulo [<sup>1</sup>](#r1). Começou como auxiliar de manutenção e, depois do curso técnico, passou a trabalhar com ar-condicionado em prédios de escritórios. Hoje executa as manutenções preventivas, atende as ocorrências do prédio e anota à mão o consumo de água e energia nos medidores [<sup>1</sup>](#r1). Passa a maior parte do turno em casa de máquinas, subsolos e áreas técnicas, com o celular como principal canal com a coordenação [<sup>1</sup>](#r1).
 
 > “Preciso saber na hora que um equipamento saiu do normal, para agir antes que ele pare.”
 >
@@ -855,57 +859,57 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 **Metas**
 
-- Ficar sabendo na hora quando um equipamento sair do normal, para chegar antes que ele pare;
-- Atender primeiro o que é mais grave, sem receber o mesmo alerta várias vezes;
+- Ficar sabendo na hora quando um equipamento sair do normal, para chegar antes que ele pare [<sup>1</sup>](#r1);
+- Atender primeiro o que é mais grave, sem receber o mesmo alerta várias vezes [<sup>1</sup>](#r1);
 - Saber, antes de descer à casa de máquinas, se o problema está no equipamento ou no sensor;
-- Deixar de anotar o consumo à mão.
+- Deixar de anotar o consumo à mão [<sup>1</sup>](#r1).
 
 **Necessidades**
 
-- Alertas no celular, na hora, com o equipamento, o local, o valor medido e a gravidade;
+- Alertas no celular, na hora, com o equipamento, o local, o valor medido e a gravidade [<sup>1</sup>](#r1);
 - Uma tela simples, só com a lista de alertas, sem gráficos;
-- Alertas críticos em destaque, com prioridade para ar-condicionado, *chillers* e bombas;
+- Alertas críticos em destaque, com prioridade para ar-condicionado, *chillers* e bombas [<sup>1</sup>](#r1);
 - Saber se o problema é do equipamento, do sensor ou da conexão;
-- Ser avisado mesmo com o celular no bolso, por som ou vibração;
-- Conseguir usar a plataforma com sinal fraco;
-- Confirmar que viu o alerta com poucos toques, mesmo de luvas;
-- Imprimir uma ficha do alerta no computador do prédio e consultar o histórico do equipamento, sem abrir uma ordem de serviço paralela.
+- Ser avisado mesmo com o celular no bolso, por som ou vibração [<sup>1</sup>](#r1);
+- Conseguir usar a plataforma com sinal fraco em subsolos e áreas técnicas [<sup>1</sup>](#r1);
+- Confirmar que viu o alerta com poucos toques, mesmo de luvas de proteção (EPI) [<sup>1</sup>](#r1);
+- Imprimir uma ficha do alerta no computador do prédio e consultar o histórico do equipamento, sem abrir uma ordem de serviço paralela no sistema da JLL [<sup>1</sup>](#r1).
 
 **Desafios e dores**
 
-- O consumo de água e energia ainda é levantado à mão nos medidores;
-- Falhas no ar-condicionado costumam ser descobertas quando o equipamento já parou;
-- A manutenção preventiva segue um calendário fixo, mesmo quando o equipamento não precisa;
-- O sinal de celular e de internet é fraco em várias áreas do prédio;
+- O consumo de água e energia ainda é levantado à mão nos medidores [<sup>1</sup>](#r1);
+- Falhas no ar-condicionado costumam ser descobertas quando o equipamento já parou [<sup>1</sup>](#r1);
+- A manutenção preventiva segue um calendário fixo de 3, 6 ou 12 meses, mesmo quando o equipamento não precisa [<sup>1</sup>](#r1);
+- O sinal de celular e de internet é fraco em várias áreas do prédio (subsolos e casas de máquinas) [<sup>1</sup>](#r1);
 - Ferramentas com muitos gráficos e telas cheias não funcionam no celular em campo; ele prefere algo simples, focado em alertas;
-- A mesma ocorrência precisa ser registrada em vários lugares: na mensagem para a coordenação, no sistema de ordens de serviço e no papel.
+- A mesma ocorrência precisa ser registrada em vários lugares: na mensagem para a coordenação, no sistema de ordens de serviço da JLL e no papel [<sup>1</sup>](#r1).
 
-**Responsabilidades**
+**Responsabilidades** [<sup>22, 23</sup>](#r22)
 
-- Executar o plano de manutenção preventiva do cliente, em ciclos de 3, 6 ou 12 meses, com inspeção de motores e correias, troca de filtros e limpeza do ar-condicionado;
-- Diagnosticar falhas, consultando manuais e diagramas dos fabricantes;
-- Testar circuitos e componentes elétricos e trocar o que estiver com defeito;
-- Procurar vazamentos em tubulações e conexões;
-- Conversar com os ocupantes sobre problemas de climatização;
-- Registrar os serviços no sistema de ordens de serviço e imprimir o chamado quando necessário;
-- Levantar o consumo de água e energia nos medidores.
+- Executar o plano de manutenção preventiva do cliente, em ciclos de 3, 6 ou 12 meses, com inspeção de motores e correias, troca de filtros e limpeza do ar-condicionado [<sup>1, 22</sup>](#r1);
+- Diagnosticar falhas, consultando manuais e diagramas dos fabricantes [<sup>22, 23</sup>](#r22);
+- Testar circuitos e componentes elétricos e trocar o que estiver com defeito [<sup>23</sup>](#r23);
+- Procurar vazamentos em tubulações e conexões [<sup>23</sup>](#r23);
+- Conversar com os ocupantes sobre problemas de climatização [<sup>22</sup>](#r22);
+- Registrar os serviços no sistema de ordens de serviço e imprimir o chamado quando necessário [<sup>1</sup>](#r1);
+- Levantar o consumo de água e energia nos medidores [<sup>1</sup>](#r1).
 
-**Ferramentas que usa hoje**
+**Ferramentas que usa hoje** [<sup>1, 22, 23</sup>](#r1)
 
-- Celular, com WhatsApp e e-mail;
-- Computador do prédio, para consultar e imprimir chamados no sistema de ordens de serviço da JLL;
-- Planilhas, para lançar as leituras de consumo;
-- Sistema de automação predial (BMS), quando o prédio tem;
-- Multímetro, alicate amperímetro e termômetro.
+- Celular, com WhatsApp e e-mail (adaptação ao contexto brasileiro de comunicação operacional) [<sup>1</sup>](#r1);
+- Computador do prédio, para consultar e imprimir chamados no sistema de ordens de serviço da JLL [<sup>1</sup>](#r1);
+- Planilhas, para lançar as leituras de consumo [<sup>1</sup>](#r1);
+- Sistema de automação predial (BMS), quando o prédio tem [<sup>1, 22</sup>](#r1);
+- Multímetro, alicate amperímetro e termômetro [<sup>22, 23</sup>](#r22).
 
 **Cenários de uso**
 
 &nbsp;&nbsp;&nbsp;&nbsp;Marcos usa a plataforma quase sempre no celular, em pé e entre um atendimento e outro:
 
-- **Ronda e preventivas (celular):** está com as mãos ocupadas, muitas vezes de luvas, e só olha o celular quando ele vibra. Precisa entender o alerta em poucos segundos;
-- **Alerta crítico (celular):** quando um *chiller* ou uma bomba entra em estado crítico, recebe o alerta na hora, com o local e o valor medido, e confirma que vai atender. A coordenadora vê o mesmo alerta no painel dela;
-- **Casa de máquinas ou subsolo (barulho e sinal fraco):** precisa ver o último estado do equipamento mesmo quando a conexão cai;
-- **Depois do atendimento (computador do prédio):** imprime a ficha do alerta para registrar o atendimento no sistema de ordens de serviço da JLL.
+- **Ronda e preventivas (celular):** está com as mãos ocupadas, muitas vezes de luvas, e só olha o celular quando ele vibra. Precisa entender o alerta em poucos segundos [<sup>1</sup>](#r1);
+- **Alerta crítico (celular):** quando um *chiller* ou uma bomba entra em estado crítico, recebe o alerta na hora, com o local e o valor medido, e confirma que vai atender. A coordenadora vê o mesmo alerta no painel dela [<sup>1</sup>](#r1);
+- **Casa de máquinas ou subsolo (barulho e sinal fraco):** precisa ver o último estado do equipamento mesmo quando a conexão cai [<sup>1</sup>](#r1);
+- **Depois do atendimento (computador do prédio):** imprime a ficha do alerta para registrar o atendimento no sistema de ordens de serviço da JLL [<sup>1</sup>](#r1).
 
 **Letramento digital**
 
@@ -923,7 +927,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 &nbsp;&nbsp;&nbsp;&nbsp;Por ser uma protopersona, as características de Marcos Oliveira são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>18</sup>](#r18). A suposição de maior risco é:
 
-- Há sinal suficiente na casa de máquinas e no subsolo para receber alertas. *Como validar:* perguntar à JLL;
+- Há sinal suficiente na casa de máquinas e no subsolo para receber alertas. *Como validar:* perguntar à JLL [<sup>1</sup>](#r1);
 
 ### 3.2.2. Jornada do Usuário e Storyboard (sprint 2)	
 
@@ -2020,3 +2024,5 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 <a id="r27"></a>[27] HARLEY, Aurora. **Storyboards to help visualize UX in 7 steps**. Fremont: Nielsen Norman Group, 16 fev. 2014. Disponível em: https://www.nngroup.com/articles/storyboards-visualize-ideas/. Acesso em: 29 out. 2026.
 
 <a id="r28"></a>[28] BUXTON, Bill. **Sketching User Experiences**: getting the design right and the right design. San Francisco: Morgan Kaufmann, 2007.
+
+<a id="r29"></a>[29] BRASIL. Ministério do Trabalho e Emprego (MTE). **Classificação Brasileira de Ocupações (CBO)**. Brasília, DF: MTE, 2026. Disponível em: https://cbo.mte.gov.br/. Acesso em: 24 out. 2026.
