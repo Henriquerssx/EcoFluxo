@@ -2129,7 +2129,7 @@ Clique em uma imagem para abrir o arquivo original.
 </details>
 
 <details>
-<summary><strong>CT29 - Janela atrasada e watchdog | Pendente</strong></summary>
+<summary><strong>CT29 - Janela atrasada e watchdog | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -2139,20 +2139,18 @@ Clique em uma imagem para abrir o arquivo original.
 | **Pré-condição** | Alteração temporária do código para cada variante, removida ao final. |
 | **Procedimento de teste** | 1. Variante A: inserir um atraso de cerca de 16 s no `loop()`.<br>2. Variante B: inserir um laço infinito no `loop()`. |
 | **Pós-condição / Resultado esperado** | - Variante A: período com `STATUS_SENSOR_FAULT`, LEDs A + R e LCD `SEM LEITURA`, sem somar ao total.<br>- Variante B: o ESP32 reinicia após cerca de 20 s.<br>**Critério de aprovação:** Na variante A, a falha é sinalizada. Na variante B, `boot_id` aumenta em 1 e a contagem é restaurada do cartão. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências: vídeo, Monitor Serial e CSV. |
+| **Resultado obtido** | <br>**Variante A — janela atrasada:** o atraso provocou STATUS_SENSOR_FAULT, sinalização pelos LEDs amarelo e vermelho e a mensagem SEM LEITURA no LCD, sem incorporar o volume da janela inválida ao acumulado.<br>**Variante B — watchdog:** o ESP32 reiniciou após aproximadamente 20 s de travamento; o boot_id aumentou em 1 e a contagem foi restaurada a partir do cartão. |
+| **Status** | Aprovado: todos os resultados esperados das variantes A e B foram alcançados. |
+| **Observações** | Tipo: Falha. Evidências: vídeo,imagens e Monitor Serial. |
 
 **Evidência em vídeo:**
 
 [▶ Assistir ao CT29 — Janela atrasada e watchdog](https://www.youtube.com/shorts/ypZ31RsZz1c)
 
-**Evidências fotográficas:**
-
 <details>
-<summary><strong>Ver imagens do CT29 — Preparação e execução</strong></summary>
+<summary><strong>Ver evidências fotográficas do CT29</strong></summary>
 
-Clique nas imagens para abrir os arquivos originais. As fotos registram a alteração temporária do código, o Monitor Serial e o protótipo; a aprovação das variantes depende da conferência dos critérios descritos acima.
+Clique em uma imagem para abrir o arquivo original.
 
 <table>
   <tr>
