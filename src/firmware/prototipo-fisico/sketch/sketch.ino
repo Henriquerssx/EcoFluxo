@@ -1,6 +1,6 @@
 // Medidor com ESP32 + sensores do perfil (config.h) + 4 LEDs de estado + LCD 16x2 I2C + microSD
 // Registra a cada periodo (INTERVALO_MS) as medicoes de cada sensor do perfil
-// em /telemetria.csv no cartao microSD, no formato de colunas dos RF04, RF05 e RF13.
+// no CSV do sensor (ex.: /telemetria_agua.csv) no cartao microSD, no formato de colunas dos RF04, RF05 e RF13.
 // Leitura fisicamente impossivel recebe STATUS_SENSOR_FAULT: e gravada (nao descartada)
 // e nao entra no volume acumulado (RF04, RF06, RN08, RP14).
 // O limite de consumo e os alertas sao calculados na plataforma, nao aqui.
@@ -44,6 +44,7 @@
 // Reservadas (ainda nao detectaveis): A, A+Z (conexao/envio), R (sensor sem sinal).
 
 #include <esp_task_wdt.h>
+#include <esp_system.h>
 #include "config.h"
 #include "ciclo.h"
 #include "sensores.h"
@@ -124,8 +125,26 @@ void iniciaWatchdog() {
   esp_task_wdt_add(NULL);   // monitora a tarefa do loop()
 }
 
+// Motivo do ultimo reinicio, so para diagnostico no Monitor Serial (literais ficam na flash).
+static const char* motivoReinicio() {
+  switch (esp_reset_reason()) {
+    case ESP_RST_POWERON:   return "energia ligada";
+    case ESP_RST_EXT:       return "pino EN/RESET";
+    case ESP_RST_SW:        return "reinicio por software";
+    case ESP_RST_PANIC:     return "falha do programa (panic)";
+    case ESP_RST_INT_WDT:   return "WATCHDOG de interrupcao";
+    case ESP_RST_TASK_WDT:  return "WATCHDOG de tarefa";
+    case ESP_RST_WDT:       return "WATCHDOG";
+    case ESP_RST_BROWNOUT:  return "queda de tensao (brownout)";
+    case ESP_RST_DEEPSLEEP: return "saida do deep sleep";
+    default:                return "desconhecido";
+  }
+}
+
 void setup() {
   Serial.begin(115200);
+  Serial.print("Reinicio: ");
+  Serial.println(motivoReinicio());
   iniciaHora();
 
   iniciaLeds();

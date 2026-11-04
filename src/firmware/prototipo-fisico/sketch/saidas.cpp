@@ -42,6 +42,7 @@ static bool testaLcd() {
 void iniciaLcd() {
   Wire.begin(21, 22);   // SDA = 21, SCL = 22
   lcdOk = testaLcd();
+  if (!lcdOk) Serial.println("!!! LCD sem resposta no I2C (confira SDA/SCL, alimentacao e endereco)");
   lcd.init();
   lcd.backlight();
 }
@@ -56,6 +57,9 @@ void mostraInicio(bool sd) {
 void verificaLcd() {
   bool lcdAntes = lcdOk;
   lcdOk = testaLcd();
+  if (lcdOk != lcdAntes) {   // avisa so na mudanca de estado, para nao poluir a serial
+    Serial.println(lcdOk ? "LCD voltou a responder no I2C" : "!!! LCD parou de responder no I2C");
+  }
   if (lcdOk && !lcdAntes) {
     lcd.init();
     lcd.backlight();

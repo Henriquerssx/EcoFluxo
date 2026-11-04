@@ -24,7 +24,7 @@ A pasta será preenchida a partir da sprint 2, acompanhando as seções 3.4.2 (p
 | Cartão microSD formatado em FAT32 | 1 |
 | Protoboard e fios | 1 conjunto |
 
-&ensp;O módulo microSD ainda não consta no BOM da documentação principal (ver pendências).
+&ensp;O módulo microSD e o cartão constam na Tabela 3 do BOM (seção 3.1.7 da documentação principal).
 
 ## 2. Esquema de ligação
 
@@ -134,6 +134,8 @@ V no GPIO 27 = 5 V × R2 ÷ (R1 + R2) = 5 × 20 ÷ (10 + 20) = 3,33 V
 
 &ensp;A ausência de pulsos não é tratada como falha, pois representa consumo zero, situação normal. Por isso, sensor desconectado, hélice travada e pino preso em nível fixo não são detectados apenas com a contagem de pulsos (ver pendências).
 
+&ensp;Vazão abaixo da faixa garantida: quando o período tem pulsos, mas a vazão calculada fica abaixo de 1 L/min (`VAZAO_MIN_LMIN`), a precisão do sensor não é assegurada pelo fabricante. Nesse caso, os pulsos continuam somados ao volume acumulado e o status permanece `STATUS_NORMAL`. O firmware apenas imprime um aviso no Monitor Serial quando a condição começa e quando termina. Não há alteração no CSV, no LCD nem nos LEDs. Período sem pulsos (consumo zero) não gera o aviso.
+
 #### 4.4.1 Limitação na detecção de sensor inoperante
 
 &ensp;O YF-S201 gera pulsos somente quando há passagem de água pela hélice. Assim, um período sem pulsos pode indicar tanto ausência de consumo (por exemplo, no período noturno ou em fins de semana) quanto um defeito no sensor, como fio de sinal rompido, perda de alimentação ou hélice travada. Do ponto de vista do ESP32, as duas situações produzem o mesmo resultado: contagem igual a zero. Por esse motivo, o dispositivo não consegue afirmar, apenas com a contagem de pulsos, se o sensor está funcionando ou não.
@@ -145,8 +147,8 @@ V no GPIO 27 = 5 V × R2 ÷ (R1 + R2) = 5 × 20 ÷ (10 + 20) = 3,33 V
 - **LCD 16x2:** atualizado a cada período. Linha 1: `P:x.xxxL NORMAL` (volume do período e status) ou `SEM LEITURA` durante a falha. Linha 2: `T:x.xxx L` (volume acumulado), seguida de `SD!` quando o ciclo não foi gravado por ausência ou erro do cartão.
 - **LEDs de estado:** verde (GPIO 33), amarelo (GPIO 25), vermelho (GPIO 26) e azul (GPIO 32), acesos em combinações que indicam o estado do sistema, conforme a tabela abaixo.
 - **LED branco (GPIO 4):** indica o perfil compilado no dispositivo (`config.h`) e, portanto, a quais sensores os demais LEDs se referem. Não faz parte das combinações de falha.
-- **Cartão microSD:** arquivo `/telemetria.csv`, descrito na seção 4.6.
-- **Monitor Serial (115200 baud):** uma linha por período, com o número da amostra, as medições de cada sensor (tipo, valor e unidade), o status do sensor e a situação do SD e do LCD. Para a água: `vazao_instantanea`, `volume_periodo` e `volume_acumulado`.
+- **Cartão microSD:** um arquivo CSV por sensor (`/telemetria_agua.csv` para o sensor de água e `/telemetria_energia.csv` para o de energia, quando existir), descritos na seção 4.6.
+- **Monitor Serial (115200 baud):** na inicialização, uma linha `Reinicio:` com o motivo do último reinício (por exemplo energia ligada, pino EN/RESET ou watchdog) e, se o LCD não responder no I2C, uma mensagem de diagnóstico (repetida só quando o estado do LCD muda). Quando a vazão de um período com pulsos fica abaixo de 1 L/min, imprime também um aviso (seção 4.4), igualmente só na mudança de estado. Depois, uma linha por período, com o número da amostra, as medições de cada sensor (tipo, valor e unidade), o status do sensor e a situação do SD e do LCD. Para a água: `vazao_instantanea`, `volume_periodo` e `volume_acumulado`.
 
 &ensp;Combinações dos LEDs (V verde, A amarelo, R vermelho, Z azul):
 
@@ -175,7 +177,7 @@ V no GPIO 27 = 5 V × R2 ÷ (R1 + R2) = 5 × 20 ÷ (10 + 20) = 3,33 V
 
 ### 4.6 Registro no cartão microSD
 
-&ensp;O arquivo `/telemetria.csv` é criado com cabeçalho caso não exista. O `/dados.csv` de versões anteriores do firmware tem outro esquema de colunas e não é alterado. A cada período são gravadas três linhas (vazão, volume do período e volume acumulado), com uma única abertura do arquivo:
+&ensp;Cada sensor grava no seu próprio arquivo: `/telemetria_agua.csv` para o sensor de água e `/telemetria_energia.csv` para o de energia (previsto para a sprint 3). Os dois têm o mesmo cabeçalho e as mesmas colunas, e cada arquivo é criado com cabeçalho caso não exista. O `/dados.csv` de versões anteriores do firmware tem outro esquema de colunas e não é alterado. Nesta versão existe apenas o arquivo de água, e a cada período são gravadas nele três linhas (vazão, volume do período e volume acumulado), com uma única abertura do arquivo:
 
 | Coluna | Conteúdo |
 |---|---|
@@ -191,7 +193,7 @@ V no GPIO 27 = 5 V × R2 ÷ (R1 + R2) = 5 × 20 ÷ (10 + 20) = 3,33 V
 | `status` | `STATUS_NORMAL` ou `STATUS_SENSOR_FAULT` |
 | `pulsos` | Pulsos que originam o valor (do período, ou o total acumulado válido) |
 
-&ensp;A linha `volume_acumulado` é sempre a última do ciclo. Ao iniciar, o firmware lê o fim do arquivo, localiza a última linha completa dessa medição e restaura o número da amostra, o total de pulsos e o `boot_id` (somando 1). Com isso, a contagem sobrevive a reinícios sem gravar nada na memória flash do ESP32. Se o cartão for inserido depois do boot, a restauração é feita na primeira gravação bem-sucedida.
+&ensp;A linha `volume_acumulado` é sempre a última do ciclo. Ao iniciar, o firmware lê o fim do arquivo de cada sensor, localiza a última linha completa dessa medição e restaura o total de pulsos de cada sensor. O número da amostra e o `boot_id` são únicos para o dispositivo e valem a maior amostra e o maior `boot_id` (somando 1) encontrados nos arquivos. Com isso, a contagem sobrevive a reinícios sem gravar nada na memória flash do ESP32. Se o cartão for inserido depois do boot, a restauração é feita na primeira gravação bem-sucedida.
 
 &ensp;Estimativa de escrita: cerca de 330 bytes a cada 10 segundos (cerca de 2,8 MB por dia).
 
@@ -201,7 +203,7 @@ V no GPIO 27 = 5 V × R2 ÷ (R1 + R2) = 5 × 20 ÷ (10 + 20) = 3,33 V
 
 ### 4.8 Watchdog
 
-&ensp;O firmware usa o Task Watchdog do ESP32, com timeout provisório de 20 segundos, alimentado a cada passagem do `loop()`. Se o programa travar, por exemplo em uma operação do cartão, o ESP32 reinicia e a contagem é restaurada do cartão.
+&ensp;O firmware usa o Task Watchdog do ESP32, com timeout provisório de 20 segundos, alimentado a cada passagem do `loop()`. Se o programa travar, por exemplo em uma operação do cartão, o ESP32 reinicia e a contagem é restaurada do cartão. Na inicialização, o firmware imprime no Monitor Serial o motivo do último reinício (`esp_reset_reason()`), o que permite distinguir um reinício por watchdog de uma queda de energia. O motivo não é gravado no CSV nem na memória do ESP32.
 
 ### 4.9 Organização do código
 
@@ -220,11 +222,64 @@ V no GPIO 27 = 5 V × R2 ÷ (R1 + R2) = 5 × 20 ÷ (10 + 20) = 3,33 V
 | `hora.h` / `.cpp` | Fuso horário (BRT) e montagem do `timestamp_coleta` |
 | `ciclo.h` | Identificação de um período fechado (amostra, uptime e hora) |
 
-&ensp;O esqueleto (`sketch.ino`, `armazenamento` e `saidas`) trabalha apenas com a lista de sensores do perfil e com o contrato de `sensor.h`. Tudo o que é específico de um sensor fica no arquivo `sensor_xxx` correspondente. Cada sensor informa o seu `sensor_id`, as medições de cada período, o texto das duas linhas do LCD, as combinações de LEDs das suas falhas e a medição usada para restaurar a contagem após um reinício. Um novo sensor é incluído criando o seu arquivo e acrescentando uma linha em `sensores.cpp`, sem alterar o esqueleto.
+&ensp;O esqueleto (`sketch.ino`, `armazenamento` e `saidas`) trabalha apenas com a lista de sensores do perfil e com o contrato de `sensor.h`. Tudo o que é específico de um sensor fica no arquivo `sensor_xxx` correspondente. Cada sensor informa o seu `sensor_id`, o seu arquivo CSV, as medições de cada período, o texto das duas linhas do LCD, as combinações de LEDs das suas falhas e a medição usada para restaurar a contagem após um reinício. Um novo sensor é incluído criando o seu arquivo e acrescentando uma linha em `sensores.cpp`, sem alterar o esqueleto.
 
 &ensp;O perfil é escolhido em tempo de compilação, em `config.h`. Somente o código dos sensores do perfil entra no binário, e nada sobre o perfil é gravado na memória persistente do ESP32. Nesta versão apenas o perfil `PERFIL_AGUA` está disponível. Os perfis `PERFIL_ENERGIA` e `PERFIL_DEV` interrompem a compilação com uma mensagem, pois o sensor de energia ainda não existe. Quando houver mais de um sensor no perfil, o LCD exibe um sensor por período, em rodízio.
 
 &ensp;A estrutura completa de arquivos, o contrato de sensor e o procedimento para incluir o sensor de energia estão na seção 8.3.
+
+### 4.10 Display LCD 16x2 I2C
+
+&ensp;Instale pela Arduino IDE a biblioteca **LiquidCrystal I2C**, de Frank de Brabander.
+
+&ensp;O módulo I2C do display é ligado ao ESP32 com quatro fios:
+
+| Pino do display | ESP32 |
+|---|---|
+| SCL | GPIO 22 |
+| SDA | GPIO 21 |
+| VCC | VIN / 5 V |
+| GND | GND |
+
+&ensp;O LCD é atualizado a cada período de 10 segundos. Na primeira linha mostra o volume do período e o status (`P:x.xxxL NORMAL`, ou `SEM LEITURA` durante a falha) e, na segunda, o volume acumulado (`T:x.xxx L`), conforme a seção 4.5. O limite de consumo não é tratado no dispositivo. O firmware usa o endereço I2C `0x27`; se o display não for encontrado, troque o endereço por `0x3F` em `LCD_ENDERECO` (`saidas.cpp`). O firmware verifica periodicamente se o LCD responde nesse endereço e sinaliza a ausência de resposta pelos LEDs (seção 4.5).
+
+&ensp;O sensor YF-S201 fornece aproximadamente 450 pulsos por litro. Esse valor é aproximado e pode exigir calibração (seção 5). Antes de ligar, confirme que os sinais I2C não ultrapassam o nível de tensão permitido pelo ESP32; use conversor de nível lógico se necessário.
+
+&ensp;Se o display não mostrar texto, confira SDA (GPIO 21), SCL (GPIO 22), alimentação, endereço I2C e jumper do backlight; ajuste o contraste pelo potenciômetro azul e reinicie o ESP32 pelo botão EN.
+
+### 4.11 Módulo leitor de cartão microSD
+
+&ensp;O módulo leitor de cartão microSD é o armazenamento local do protótipo, previsto no RF03 e no RN07. Ele grava no cartão as medições de cada período, de modo que os dados ficam guardados mesmo quando o ESP32 é desligado ou reiniciado.
+
+&ensp;Nesta versão, o protótipo funciona totalmente offline: como ainda não há conexão de rede nem MQTT, todas as medições ficam registradas apenas no cartão. Quando a conectividade for implementada, o cartão passará a ser o buffer offline do RF03, guardando as leituras durante as quedas de rede para que sejam retransmitidas depois. Essa retransmissão ainda não está implementada.
+
+&ensp;Não é necessário instalar biblioteca: as bibliotecas `SD` e `SPI` já vêm com o pacote ESP32 da Arduino IDE.
+
+&ensp;O módulo é ligado ao barramento SPI padrão do ESP32 (VSPI) com seis fios:
+
+| Pino do módulo | ESP32 |
+|---|---|
+| CS | GPIO 5 |
+| SCK | GPIO 18 |
+| MOSI | GPIO 23 |
+| MISO | GPIO 19 |
+| VCC | VIN / 5 V |
+| GND | GND |
+
+&ensp;Antes do primeiro uso, o cartão deve ser formatado em FAT32.
+
+&ensp;No código, o cartão é usado em dois momentos:
+
+- **Inicialização (`iniciaSD()`):** chamada no `setup()` e, se o cartão estiver ausente, repetida a cada período, libera qualquer montagem anterior (`SD.end()`, também após uma tentativa que falha), inicia o barramento SPI com os pinos da tabela, monta o cartão pelo pino CS e cria o arquivo CSV de cada sensor do perfil (`/telemetria_agua.csv` no perfil de água) com o cabeçalho, caso ele ainda não exista. Na primeira inicialização bem-sucedida, restaura a contagem de cada sensor lendo o fim do arquivo dele (seção 4.6).
+- **Gravação (`gravaCiclo()`):** ao fim de cada período de 10 segundos, para cada sensor do perfil, abre o arquivo dele em modo de acréscimo (`FILE_APPEND`), escreve uma linha para cada medição do sensor (no perfil de água, três linhas: vazão, volume do período e volume acumulado) e fecha o arquivo. Se o cartão estiver ausente, tenta iniciá-lo novamente. As colunas estão descritas na seção 4.6.
+
+&ensp;A Figura 1 mostra o protótipo físico montado, com o módulo microSD no canto superior direito da protoboard, acima do ESP32, junto do display LCD e dos quatro LEDs de estado.
+
+<div align="center">
+<sub>Figura 1 – Protótipo físico com o módulo leitor de cartão microSD</sub><br>
+<img src="../../../assets/computacao/prototipo-fisico/prototipo-micro-sd.jpg" width="100%"><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 &ensp;O Arduino IDE exige que a pasta do sketch tenha o mesmo nome do arquivo `.ino` principal, por isso a pasta se chama `sketch/`. Os arquivos `.h` e `.cpp` devem permanecer nela.
 
@@ -244,10 +299,11 @@ arduino-cli upload -p <PORTA> sketch
 
 - O valor de 450 pulsos por litro é aproximado. Para calibrar, deve-se passar exatamente 1 litro pelo sensor e anotar a quantidade de pulsos contados.
 - A faixa de vazão do sensor é de cerca de 1 a 30 L/min, e a precisão listada pelos fabricantes é de ±10%.
+- Não há detecção automática de fio rompido, desconexão ou circuito aberto no sensor: um período sem pulsos é indistinguível de um período sem consumo, e a verificação dessas falhas depende de inspeção no local ou do aviso de inatividade da plataforma (seção 4.4.1).
 - Não há filtro de ruído no protótipo. Ruído só é percebido se a vazão calculada ultrapassar o limite de 30 L/min.
 - Se o cartão microSD estiver ausente ou falhar, as medições do período não são retidas em memória. O número da amostra continua aumentando, o que deixa a lacuna visível na série.
 - Não há Wi-Fi, MQTT nem hora real nesta versão (sprints 3 e 4).
-- O código foi compilado e testado no ESP32. Os casos de teste da seção 7 ainda não tiveram os resultados registrados.
+- O código foi compilado e testado no ESP32. Os casos de teste, descritos na seção 3.4.2 da documentação, ainda não tiveram os resultados registrados.
 - Uma lâmpada de tomada (110/220 V) não pode ser ligada diretamente ao ESP32 e exigiria um módulo relé, com os cuidados de segurança inerentes à rede elétrica.
 
 ## 6. Sinalizações
@@ -270,30 +326,6 @@ arduino-cli upload -p <PORTA> sketch
 
 &ensp;Dados que existem apenas no cartão e no Monitor Serial, sem exibição no LCD: vazão instantânea, `boot_id`, `hora_valida` e `timestamp_coleta`. O LCD tem apenas 2 linhas de 16 caracteres, e a vazão não é mostrada porque o volume do período já representa o consumo (RP10).
 
-## 7. Casos de teste
-
-&ensp;Os casos abaixo seguem a numeração da seção 3.4.1 (CT01 a CT22), continuando a partir do CT23, e servem de base para a seção 3.4.2 da documentação. A coluna "Resultado obtido" está em branco: os testes ainda não foram executados na bancada. Cada caso parte do sistema recém-ligado com cartão microSD formatado em FAT32, exceto quando indica outro caso como ponto de partida.
-
-| CT | Tipo | Situação | Procedimento | Saída esperada | Critério de aprovação | Resultado obtido |
-|:---:|:---:|:---|:---|:---|:---|:---|
-| **CT23** | Sucesso | Inicialização com cartão | Ligar o ESP32 com o cartão inserido | LCD com `SD: OK`, e `/telemetria.csv` criado com o cabeçalho | Arquivo existe e a 1ª linha é o cabeçalho de 12 colunas | |
-| **CT24** | Sucesso | Sem consumo de água | Aguardar 2 períodos (20 s) sem passar água | Linhas com vazão 0,00, volume 0,000 e `STATUS_NORMAL`; LCD `P:0.000L NORMAL` | 3 linhas por período, status normal, total inalterado | |
-| **CT25** | Sucesso | Consumo de 1 litro | Passar 1 L de água pelo sensor | `pulsos` do período próximo de 450 e `volume_acumulado` próximo de 1,000 L | Volume dentro de ±10% (precisão do sensor) | |
-| **CT26** | Sucesso | Leitura em planilha | Abrir o CSV em um software de planilha | Colunas separadas por vírgula, sem perda de caracteres | Arquivo abre sem erro e as 12 colunas ficam legíveis | |
-| **CT27** | Limite | Hora não sincronizada | Ligar o ESP32 e ler o CSV | `timestamp_coleta` vazio e `hora_valida` igual a 0 | `boot_id` e `uptime_s` preenchidos | |
-| **CT28** | Falha | Vazão acima de 30 L/min | Injetar pulsos acima de 225 Hz no GPIO 27 (gerador de sinais) | `STATUS_SENSOR_FAULT`, LED vermelho piscando e LCD `SEM LEITURA` | Linhas gravadas com a flag e `volume_acumulado` inalterado | |
-| **CT29** | Falha | Recuperação após falha | A partir do CT28, cessar a injeção e aguardar 1 período | LED apaga e LCD volta a `NORMAL` | Status volta a `STATUS_NORMAL` no período seguinte | |
-| **CT30** | Falha | Fio amarelo desconectado | Remover o fio amarelo do GPIO 27 com o sistema ligado | Sem pulsos; status `STATUS_NORMAL` (limitação conhecida, ver pendências) | Registrar o comportamento observado | |
-| **CT31** | Falha | Alimentação do sensor removida | Desligar o fio vermelho e depois o preto do sensor, em testes separados | Sem pulsos; status `STATUS_NORMAL` (limitação conhecida) | Registrar o nível do pino e o comportamento | |
-| **CT32** | Falha | Cartão ausente na inicialização | Ligar o ESP32 sem o cartão | LCD `SD: ERRO` e, depois, `SD!` na linha 2 | Nenhum travamento e `SD=ERRO` no Serial | |
-| **CT33** | Falha | Cartão inserido depois | A partir do CT32, inserir o cartão | `SD!` some e as gravações recomeçam | Arquivo criado e `amostra` com lacuna visível | |
-| **CT34** | Falha | Cartão removido em operação | Remover o cartão durante o funcionamento | `SD!` no LCD e `SD=ERRO` no Serial | Sem travamento e sem reinício do ESP32 | |
-| **CT35** | Sucesso | Reinício com restauração | Passar água, anotar o total, reiniciar pelo botão EN e aguardar 1 período | `boot_id` aumenta em 1, `amostra` continua e o total parte do valor anterior | Total e `amostra` coerentes com os anteriores | |
-| **CT36** | Falha | Linha incompleta no fim do CSV | Cortar a energia durante a gravação e religar | A restauração usa a última linha `volume_acumulado` completa | Sem travamento e contagem retomada | |
-| **CT37** | Falha | Watchdog | Inserir temporariamente um laço infinito no `loop()` | O ESP32 reinicia após cerca de 20 s | `boot_id` aumenta em 1 e a contagem é restaurada | |
-
-&ensp;Não foi incluído caso de teste para o detector de bomba ligada sem pulsos, porque ele não foi implementado (ver pendências).
-
 ## 8. Modularização do firmware: perfis de sensor (água, energia e dev)
 
 &ensp;Esta seção explica como o firmware do protótipo físico está organizado para que um mesmo código sirva a ESP32 diferentes: um dedicado ao sensor de água, outro dedicado ao sensor de energia e um terceiro com os dois sensores no mesmo dispositivo (modo dev). Descreve também o que já está pronto, o que falta e as decisões que dependem da equipe.
@@ -312,7 +344,7 @@ arduino-cli upload -p <PORTA> sketch
 
 1. Escolher o perfil no arquivo `config.h` (por exemplo, `#define PERFIL PERFIL_AGUA`).
 2. Compilar e gravar.
-3. O compilador, por meio de `#if` e `#ifdef`, ignora o código dos sensores que não pertencem ao perfil.
+3. O compilador, por meio de `#if`, ignora o código dos sensores que não pertencem ao perfil.
 4. O binário gravado no ESP32 contém só o que o perfil pede.
 
 &ensp;Dentro de cada arquivo de sensor, o conteúdo fica protegido por uma diretiva, como no exemplo:
@@ -320,7 +352,7 @@ arduino-cli upload -p <PORTA> sketch
 ```cpp
 // sensor_energia.cpp (previsto para a sprint 3)
 #include "config.h"
-#ifdef USA_ENERGIA
+#if USA_ENERGIA
   // ... código do sensor de energia ...
 #endif
 ```
@@ -344,7 +376,6 @@ arduino-cli upload -p <PORTA> sketch
 ```
 src/firmware/prototipo-fisico/
 ├── README.md
-├── pendencias-prototipo-fisico.md
 └── sketch/                  (pasta aberta no Arduino IDE)
     ├── sketch.ino           esqueleto: ciclo de medição, watchdog, setup e loop
     ├── sketch.yaml          placa padrão para o arduino-cli
@@ -364,7 +395,7 @@ src/firmware/prototipo-fisico/
 
 &ensp;O esqueleto é formado por `sketch.ino`, `armazenamento` e `saidas`. Ele não conhece nenhum sensor: só percorre a lista `SENSORES` e usa o contrato de `sensor.h`. Cada sensor é uma peça que "personaliza" o esqueleto, informando:
 
-- o `sensor_id` gravado no CSV;
+- o `sensor_id` gravado no CSV e o arquivo CSV do sensor (`arquivo`);
 - as medições de cada período (tipo, valor, unidade, casas decimais e a coluna `pulsos`);
 - se a leitura teve falha (a leitura com falha é gravada com `STATUS_SENSOR_FAULT` e fica fora dos totais);
 - as duas linhas de texto do LCD;
@@ -378,6 +409,7 @@ src/firmware/prototipo-fisico/
 ```cpp
 struct Sensor {
   const char* id;                  // sensor_id no CSV
+  const char* arquivo;             // CSV do sensor no cartão
   const char* tipoRestauro;        // última medição do período, usada na restauração
   uint8_t nFalhas;
   const uint8_t* mascaraFalha;     // combinação de LEDs de cada falha
@@ -403,9 +435,9 @@ const Sensor* const SENSORES[NUM_SENSORES] = {
 
 &ensp;O mesmo código comum atende aos três perfis. O perfil apenas define quantos sensores entram na lista. Não existe um programa para o modo dev e outro para os demais.
 
-#### 8.3.4 Como incluir o sensor de energia
+#### 8.3.4 Para incluir o sensor de energia
 
-1. Criar `sensor_energia.h/.cpp` com uma constante `Sensor sensorEnergia`, envolvida em `#if USA_ENERGIA`.
+1. Criar `sensor_energia.h/.cpp` com uma constante `Sensor sensorEnergia` (com o arquivo `/telemetria_energia.csv`), envolvida em `#if USA_ENERGIA`.
 2. Em `sensores.cpp`, acrescentar `&sensorEnergia` à lista, também sob `#if USA_ENERGIA`.
 3. Em `config.h`, definir `USA_ENERGIA` para os perfis `PERFIL_ENERGIA` e `PERFIL_DEV` e remover o `#error` correspondente.
 
@@ -421,9 +453,10 @@ const Sensor* const SENSORES[NUM_SENSORES] = {
 | `sensor_agua.*` | Sensor de água completo, cumprindo o contrato. |
 | `sensor_energia.*` | Não existe (previsto para a sprint 3). |
 
-&ensp;Comportamento adotado para vários sensores no mesmo dispositivo, com decisão ainda em aberto (ver pendências):
+&ensp;Decidido para vários sensores no mesmo dispositivo: cada sensor grava no seu próprio CSV (`/telemetria_agua.csv` e `/telemetria_energia.csv`), e a restauração após reinício lê o fim do arquivo de cada sensor. A amostra e o `boot_id` seguem únicos para o dispositivo.
 
-- um único `/telemetria.csv` para todos os sensores;
+&ensp;Comportamento adotado para vários sensores no mesmo dispositivo:
+
 - o LCD mostra um sensor por período, em rodízio;
 - a janela de medição atrasada invalida a leitura de todos os sensores.
 
@@ -431,40 +464,23 @@ const Sensor* const SENSORES[NUM_SENSORES] = {
 
 &ensp;O perfil `PERFIL_ENERGIA` e o `PERFIL_DEV` ainda interrompem a compilação, pois o sensor de energia não existe (previsto para a sprint 3).
 
-### 8.5 Plano de etapas
-
-1. Separar `armazenamento`, `saidas` e `hora` do `sketch.ino`. (concluída)
-2. Extrair `sensor_agua` e criar o contrato comum de sensor. (concluída)
-3. Generalizar `armazenamento` e `saidas` para trabalharem com uma lista de sensores. (concluída)
-4. Criar o `config.h` e a seleção de perfil. (concluída)
-5. Adicionar `sensor_energia`, após a definição do sensor (sprint 3). O procedimento está na seção 8.3.4.
-
-### 8.6 Impacto em memória
+### 8.5 Impacto em memória
 
 &ensp;Valores medidos na compilação para o perfil atual, com a placa "ESP32 Dev Module" (core 3.3.12) e a tabela de partições padrão:
 
 | Recurso | Usado | Limite do perfil | Uso |
 |---|---|---|---|
-| Flash (programa) | 373.205 bytes | 1.310.720 bytes | 28% |
+| Flash (programa) | 374.029 bytes | 1.310.720 bytes | 28% |
 | RAM estática | 25.640 bytes | 327.680 bytes | 7% |
 
 &ensp;Antes da separação em arquivos e do contrato de sensor, o mesmo firmware de água ocupava 372.837 bytes de flash e 25.624 bytes de RAM estática. A organização modular custou 368 bytes de flash (0,03% do limite) e 16 bytes de RAM estática.
 
-&ensp;Os buffers do ciclo (`Leitura` por sensor, cerca de 140 bytes cada) ficam na pilha da tarefa do `loop()` e existem só durante o fechamento do período. O trecho de restauração do cartão lê do fim do CSV `200 + 400 x NUM_SENSORES` bytes, também na pilha (600 bytes com um sensor).
+&ensp;Os buffers do ciclo (`Leitura` por sensor, cerca de 140 bytes cada) ficam na pilha da tarefa do `loop()` e existem só durante o fechamento do período. O trecho de restauração do cartão lê do fim do CSV de cada sensor, um arquivo por vez, 600 bytes (`200 + 400`), também na pilha. O tamanho não cresce com o número de sensores.
 
 &ensp;Ressalvas:
 
 - Os limites são os do perfil "ESP32 Dev Module", não necessariamente os do módulo físico usado. O modelo exato do módulo e o tamanho da flash devem ser confirmados no datasheet ou na etiqueta.
-- A RAM estática não inclui o heap em uso nem a pilha. Esses valores só podem ser medidos em execução, com `ESP.getFreeHeap()`, `ESP.getMinFreeHeap()` e `uxTaskGetStackHighWaterMark(NULL)`.
+- A RAM estática não inclui o heap em uso nem a pilha. Esses valores só podem ser medidos em execução.
 - A estrutura em arquivos, o `config.h` e o contrato por ponteiros de função não usam `malloc`, `String` nem `virtual`. A tabela do contrato (`Sensor`) fica na flash.
-- O maior consumo futuro de memória tende a vir do enlace celular (chip SIM) e do MQTT previstos para a sprint 3, e não da modularização. Também depende do sensor de energia, cuja biblioteca ainda não é conhecida.
+- O maior consumo futuro de memória tende a vir do Wi-Fi e do MQTT previstos para a sprint 3, e não da modularização. Também depende do sensor de energia, cuja biblioteca ainda não é conhecida.
 
-### 8.7 Decisões pendentes da equipe
-
-1. **Modelo do sensor de energia.** Define pinos, interface (ADC, UART ou I2C) e eventual conflito com o I2C do LCD.
-2. **Medições do sensor de energia.** Por exemplo tensão, corrente, potência e energia acumulada. Define as linhas do CSV e o que precisa ser restaurado após reinício.
-3. **Um CSV ou dois.** O formato atual já tem `sensor_id` e `tipo_medicao`, então um único `/telemetria.csv` serve aos dois. Em contrapartida, a restauração precisa recuperar o estado de cada sensor. Um arquivo por sensor simplifica a restauração, mas duplica a abertura do arquivo.
-4. **LCD e LEDs no modo dev.** Com dois sensores, o display precisa alternar entre eles, e as falhas de cada sensor precisam entrar na lógica de combinação dos LEDs.
-
-
-&ensp;Sem as respostas 1 e 2, é possível deixar o contrato genérico (lista de medições por sensor, sem assumir pulsos) e testá-lo com a água. Há o risco de ser necessário ajustá-lo quando o sensor de energia for definido.

@@ -14,6 +14,7 @@ static const uint8_t PINO_SENSOR = 27;   // fio amarelo (passando pelo divisor d
 // YF-S201 (datasheets de fabricantes): F(Hz) = 7,5 x Q(L/min), faixa de 1 a 30 L/min.
 static const float PULSOS_POR_LITRO = 450.0f;         // valor aproximado, calibrar com 1 L real
 static const float PULSOS_POR_SEG_POR_LMIN = 7.5f;
+static const float VAZAO_MIN_LMIN = 1.0f;             // abaixo disso a precisao nao e garantida pelo fabricante
 static const float VAZAO_MAX_LMIN = 30.0f;            // acima disso a leitura e fisicamente impossivel
 
 static volatile uint32_t pulsos = 0;                  // contador bruto do sensor (so a ISR escreve)
@@ -26,6 +27,7 @@ static uint32_t deltaPeriodo = 0;
 static float vazaoPeriodo = 0.0f;
 static bool falhaPeriodo = false;
 static bool falhaVazao = false;
+static bool abaixoFaixaAntes = false;
 
 static void IRAM_ATTR contaPulso() {
   pulsos++;
@@ -48,6 +50,16 @@ static void captura(uint32_t decorridoMs, bool janelaAtrasada) {
   falhaVazao = vazaoPeriodo > VAZAO_MAX_LMIN;
   falhaPeriodo = janelaAtrasada || falhaVazao;
   if (!falhaPeriodo) pulsosValidosBoot += deltaPeriodo;   // RN08, RP14: leitura com falha fora do total
+
+  // Abaixo da faixa garantida (1 L/min) a precisao nao e assegurada. Os pulsos continuam
+  // contando no total (pode ser vazamento pequeno) e o aviso vai so ao Monitor Serial,
+  // na mudanca de estado, sem alterar o status do CSV nem os LEDs.
+  bool abaixoFaixa = deltaPeriodo > 0 && vazaoPeriodo < VAZAO_MIN_LMIN;
+  if (abaixoFaixa != abaixoFaixaAntes) {
+    Serial.println(abaixoFaixa ? "AVISO: vazao abaixo de 1 L/min, precisao do sensor nao garantida"
+                               : "Vazao de volta a faixa do sensor ou sem fluxo");
+    abaixoFaixaAntes = abaixoFaixa;
+  }
 }
 
 static void fecha(Leitura& r) {
@@ -83,6 +95,7 @@ static const uint8_t MASCARA_FALHA_AGUA[] = {
 
 const Sensor sensorAgua = {
   SENSOR_ID,
+  "/telemetria_agua.csv",
   "volume_acumulado",
   sizeof(MASCARA_FALHA_AGUA),
   MASCARA_FALHA_AGUA,

@@ -10,8 +10,8 @@ const uint8_t SD_SCK  = 18;
 const uint8_t SD_MISO = 19;
 const uint8_t SD_MOSI = 23;
 
-// Arquivo novo: o /dados.csv antigo tem outro esquema de colunas e nao e alterado.
-const char ARQUIVO_LOG[] = "/telemetria.csv";
+// Cada sensor grava no seu proprio arquivo (Sensor::arquivo), todos com o mesmo cabecalho.
+// O /dados.csv antigo tem outro esquema de colunas e nao e alterado.
 const char CSV_CABECALHO[] =
   "amostra,boot_id,uptime_s,timestamp_coleta,hora_valida,device_id,sensor_id,"
   "tipo_medicao,valor,unidade,status,pulsos";
@@ -22,8 +22,8 @@ const char DEVICE_ID[] = "DEVICE_PENDENTE";
 const char STATUS_NORMAL[] = "STATUS_NORMAL";
 const char STATUS_FALHA[]  = "STATUS_SENSOR_FAULT";
 
-// Bytes lidos do fim do CSV para restaurar a contagem: o ciclo de cada sensor deve caber.
-const size_t TAM_CAUDA = 200 + 400 * NUM_SENSORES;
+// Bytes lidos do fim do CSV de um sensor para restaurar a contagem: o ciclo dele deve caber.
+const size_t TAM_CAUDA = 200 + 400;
 const uint8_t NUM_CAMPOS = 12;
 
 bool sdOk = false;
@@ -55,11 +55,12 @@ static bool interpretaLinha(char* linha, uint32_t* amostra, uint32_t* boot, cons
   return true;
 }
 
-// Le o fim do CSV e procura, de tras para frente, a ultima linha completa de tipoRestauro
-// de cada sensor. Assim a contagem sobrevive a reinicios sem gravar nada na flash do ESP32.
-static void restauraDoCartao() {
-  File f = SD.open(ARQUIVO_LOG, FILE_READ);
-  if (!f) return;
+// Le o fim do CSV do sensor e procura, de tras para frente, a ultima linha completa do seu
+// tipoRestauro. Assim a contagem sobrevive a reinicios sem gravar nada na flash do ESP32.
+// Devolve a amostra e o boot_id dessa linha; o sensor recebe o seu estado (Sensor::restaura).
+static bool restauraSensor(const Sensor* sensor, uint32_t* amostra, uint32_t* boot) {
+  File f = SD.open(sensor->arquivo, FILE_READ);
+  if (!f) return false;
   size_t tam = f.size();
   size_t lerN = tam > TAM_CAUDA ? TAM_CAUDA : tam;
   char buf[TAM_CAUDA + 1];
@@ -67,12 +68,8 @@ static void restauraDoCartao() {
   size_t n = f.read((uint8_t*)buf, lerN);
   f.close();
 
-  bool feito[NUM_SENSORES] = {};
-  uint8_t faltam = NUM_SENSORES;
-  bool primeira = true;
-
   size_t fim = n;
-  while (fim > 0 && faltam > 0) {
+  while (fim > 0) {
     while (fim > 0 && (buf[fim - 1] == '\n' || buf[fim - 1] == '\r')) fim--;
     if (fim == 0) break;
     size_t ini = fim;
@@ -85,32 +82,42 @@ static void restauraDoCartao() {
       linha[len] = 0;
       uint32_t a, b, p;
       const char* tipo;
-      if (interpretaLinha(linha, &a, &b, &tipo, &p)) {
-        for (uint8_t i = 0; i < NUM_SENSORES; i++) {
-          if (feito[i] || strcmp(tipo, SENSORES[i]->tipoRestauro) != 0) continue;
-          if (primeira) {   // a linha mais recente define a amostra e o boot_id
-            amostraBase = a;
-            bootId = b + 1;
-            primeira = false;
-          }
-          SENSORES[i]->restaura(p);
-          feito[i] = true;
-          faltam--;
-          break;
-        }
+      if (interpretaLinha(linha, &a, &b, &tipo, &p) && strcmp(tipo, sensor->tipoRestauro) == 0) {
+        *amostra = a;
+        *boot = b;
+        sensor->restaura(p);
+        return true;
       }
     }
     fim = ini;
   }
+  return false;
+}
+
+// Restaura cada sensor a partir do seu arquivo. A amostra e o boot_id continuam unicos para
+// o dispositivo: valem a maior amostra e o maior boot_id encontrados nos arquivos.
+static void restauraDoCartao() {
+  for (uint8_t i = 0; i < NUM_SENSORES; i++) {
+    uint32_t a, b;
+    if (!restauraSensor(SENSORES[i], &a, &b)) continue;
+    if (a > amostraBase) amostraBase = a;
+    if (b + 1 > bootId) bootId = b + 1;
+  }
 }
 
 bool iniciaSD() {
+  // Libera o estado anterior antes de cada nova tentativa (sem efeito se nada estiver montado),
+  // para que repetir a cada ciclo nao acumule recursos do driver nem do heap.
+  SD.end();
   SPI.begin(SD_SCK, SD_MISO, SD_MOSI, SD_CS);
-  if (!SD.begin(SD_CS, SPI)) return false;
-  if (SD.cardType() == CARD_NONE) return false;
+  if (!SD.begin(SD_CS, SPI) || SD.cardType() == CARD_NONE) {
+    SD.end();
+    return false;
+  }
 
-  if (!SD.exists(ARQUIVO_LOG)) {
-    File f = SD.open(ARQUIVO_LOG, FILE_WRITE);
+  for (uint8_t i = 0; i < NUM_SENSORES; i++) {
+    if (SD.exists(SENSORES[i]->arquivo)) continue;
+    File f = SD.open(SENSORES[i]->arquivo, FILE_WRITE);
     if (!f) return false;
     f.println(CSV_CABECALHO);
     f.close();
@@ -140,7 +147,8 @@ static bool escreveLinha(File& f, const Ciclo& c, const char* sensorId, bool fal
   return f.write((const uint8_t*)linha, n) == (size_t)n;
 }
 
-// A ultima medicao de cada sensor e o tipoRestauro (usada na restauracao apos reinicio).
+// Cada sensor grava no seu arquivo, com uma abertura por arquivo. A ultima medicao de cada
+// sensor e o tipoRestauro (usada na restauracao apos reinicio).
 void gravaCiclo(const Ciclo& c, const Leitura* leituras) {
   gravacaoIncompleta = false;
   if (!sdOk) {
@@ -148,19 +156,18 @@ void gravaCiclo(const Ciclo& c, const Leitura* leituras) {
     if (!sdOk) return;
   }
 
-  File f = SD.open(ARQUIVO_LOG, FILE_APPEND);
-  if (!f) {
-    Serial.println("!!! Erro ao abrir arquivo no SD");
-    sdOk = false;
-    return;
-  }
-
   bool ok = true;
   for (uint8_t i = 0; i < NUM_SENSORES; i++) {
+    File f = SD.open(SENSORES[i]->arquivo, FILE_APPEND);
+    if (!f) {
+      Serial.println("!!! Erro ao abrir arquivo no SD");
+      sdOk = false;
+      return;
+    }
     for (uint8_t j = 0; j < leituras[i].n; j++) {
       ok = escreveLinha(f, c, SENSORES[i]->id, leituras[i].falha, leituras[i].med[j]) && ok;
     }
+    f.close();
   }
-  f.close();
   gravacaoIncompleta = !ok;
 }
