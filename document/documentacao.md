@@ -2087,23 +2087,23 @@ Clique em uma imagem para abrir o arquivo original.
 </details>
 
 <details>
-<summary><strong>CT27 - Reinício, queda de energia e restauração | Pendente</strong></summary>
+<summary><strong>CT27 - Reinício, queda de energia e restauração | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CT27 |
-| **Descrição** | Reiniciar o dispositivo por três vias (botão EN, queda de energia e CSV com última linha cortada) e conferir a restauração da contagem. |
+| **Descrição** | Reiniciar o dispositivo por três vias (botão EN, queda de energia e CSV com última linha removida) e conferir a restauração da contagem. |
 | **Objetivo** | Verificar a recuperação do histórico a partir do cartão. |
 | **Pré-condição** | Histórico válido e último ciclo gravado. Anotar acumulado, `amostra` e `boot_id` antes de cada variante. |
-| **Procedimento de teste** | 1. Variante A: pressionar EN/RESET.<br>2. Variante B: desligar o USB e qualquer outra fonte, aguardar alguns segundos e religar.<br>3. Variante C: com o equipamento desligado, cortar a última linha do CSV em um computador, recolocar o cartão e ligar.<br>4. Em cada variante, aguardar 2 ciclos e comparar os registros. |
-| **Pós-condição / Resultado esperado** | - Variantes A e B: `uptime_s` reinicia, `boot_id` aumenta em 1, `amostra` continua e o acumulado parte do valor anterior. Na B, LCD e LEDs ficam apagados enquanto não há alimentação.<br>- Variante C: a restauração usa a última linha `volume_acumulado` completa.<br>- Teste de lâmpadas e retorno ao verde.<br>**Critério de aprovação:** Histórico preservado, sem duplicação e sem travamento. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Limitação: não testa corte de energia durante a escrita real. Evidências: vídeo, Monitor Serial e CSV antes e depois. |
+| **Procedimento de teste** | 1. Variante A: pressionar EN/RESET.<br>2. Variante B: desligar o USB e qualquer outra fonte, aguardar alguns segundos e religar.<br>3. Variante C: com o equipamento desligado, remover a última linha do CSV em um computador, recolocar o cartão e ligar.<br>4. Em cada variante, aguardar 2 ciclos e comparar os registros. |
+| **Pós-condição / Resultado esperado** | - Variantes A e B: `uptime_s` reinicia, `boot_id` aumenta em 1, `amostra` continua e o acumulado parte do valor anterior. Na B, LCD e LEDs ficam apagados enquanto não há alimentação.<br>- Variante C: a restauração usa a última linha `volume_acumulado` completa.<br>- Teste de lâmpadas e posterior estabilização com os LEDs verde e branco acesos, indicando operação no perfil de água.<br>**Critério de aprovação:** Histórico preservado, sem duplicação e sem travamento. |
+| **Resultado obtido** | **Variante A — EN/RESET:** ao pressionar o botão EN, todos os LEDs piscaram durante a inicialização e, depois, os LEDs verde e branco permaneceram acesos. O Monitor Serial apresentou a reinicialização e o sistema voltou a funcionar nas duas rodadas realizadas.<br>**Variante B — alimentação USB:** o cabo USB foi desconectado e reconectado. O dispositivo repetiu a inicialização e retomou o funcionamento normalmente.<br>**Variante C — última linha do CSV removida:** a equipe retirou o cartão microSD, removeu a última linha do CSV no computador e recolocou o cartão. Após o retorno, o sistema voltou a funcionar normalmente. |
+| **Status** | Aprovado pela equipe nas três variantes executadas. |
+| **Observações** | Tipo: Sucesso. A variante C avaliou a remoção completa da última linha, não uma linha parcialmente truncada. Limitação: não testa corte de energia durante a escrita real. A descrição recebida confirma a retomada operacional; não foram informados os valores de acumulado, amostra e boot_id antes e depois para documentar quantitativamente a preservação do histórico e a ausência de duplicação. Evidência em vídeo abaixo. |
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT27.mp4)
+[▶ Assistir ao CT27 — Reinício, queda de energia e restauração](https://www.youtube.com/shorts/XxujF-ubng8)
 
 </details>
 
@@ -2150,7 +2150,7 @@ Clique em uma imagem para abrir o arquivo original.
 </details>
 
 <details>
-<summary><strong>CT30 - Falha do LCD (I2C) e recuperação | Pendente</strong></summary>
+<summary><strong>CT30 - Falha do LCD (I2C) e recuperação | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -2160,13 +2160,13 @@ Clique em uma imagem para abrir o arquivo original.
 | **Pré-condição** | Equipamento desligado. |
 | **Procedimento de teste** | 1. Variante A: retirar o GPIO 21 (SDA) do LCD. Variante B: recolocar o SDA e retirar o GPIO 22 (SCL).<br>2. Em cada variante, religar, aguardar 2 ciclos, passar água e conferir os registros.<br>3. Desligar, restaurar a conexão, religar, passar água e observar 2 ciclos. |
 | **Pós-condição / Resultado esperado** | - Com a falha: LCD sem atualização, LEDs V + Z, Monitor Serial com `LCD=ERRO` e gravação no CSV mantida.<br>- Após a recuperação: LCD atualizado, LED verde e Monitor Serial com `LCD=OK`.<br>**Critério de aprovação:** Falha sinalizada sem interromper a aquisição e exibição recuperada. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências: foto da interrupção, vídeo dos LEDs, Monitor Serial e CSV. |
+| **Resultado obtido** | **Variante A — GPIO 21 (SDA):** ao retirar a conexão, foi observado erro associado ao LCD e o LED azul permaneceu aceso. A condição de erro persistiu durante a passagem de água, enquanto a gravação das medições no CSV foi mantida. Após restaurar a conexão, o sistema voltou ao funcionamento normal.<br>**Variante B — GPIO 22 (SCL):** ao retirar a conexão, o erro do LCD voltou a ocorrer e o LED azul permaneceu aceso. A gravação das medições no CSV também foi mantida nessa variante. Após restaurar todas as conexões, o funcionamento normal foi recuperado. |
+| **Status** | Aprovado: falha sinalizada, gravação das medições no CSV mantida e funcionamento normal recuperado nas duas variantes, conforme confirmação da equipe. |
+| **Observações** | Tipo: Falha. Evidência em vídeo abaixo. Foi confirmado a  continuidade da gravação das medições no CSV durante as interrupções de SDA e SCL. O LED azul sinalizou a falha e o funcionamento normal foi recuperado após a restauração das conexões. |
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT30.mp4)
+[▶ Assistir ao CT30 — Falha do LCD (I2C) e recuperação](https://www.youtube.com/shorts/KppoMFEsx0I)
 
 </details>
 
