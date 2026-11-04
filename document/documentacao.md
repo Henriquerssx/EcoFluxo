@@ -1591,38 +1591,357 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os casos de teste verificam no Wokwi as situações e regras descritas nas seções anteriores, cobrindo a inicialização, cada botão e cada sinalização dos LEDs e do display. Eles são classificados em **sucesso** (funcionamento esperado), **limite** (prazos, quantidades e botões segurados, repetidos ou acionados juntos) e **falha** (ações inválidas, perda de comunicação e recuperação). Cada caso parte do sistema recém-ligado, exceto quando indica outro caso como ponto de partida, e está descrito na Tabela 13.
 
-<div align="center">
-<sub>Tabela 13 – Casos de teste do protótipo no Wokwi</sub>
-</div>
+<a id="ct01"></a>
+<details>
+<summary><strong>CT01 - Sistema ligado no início do expediente | Aprovado</strong></summary>
 
-| CT | Tipo | Situação no prédio | Entrada | Procedimento | Saída esperada | Critério de aprovação |
-|:---:|:---:|:---|:---:|:---|:---|:---|
-| <a id="ct01"></a>**CT01** | Sucesso | Sistema ligado no início do expediente | Nenhuma | Iniciar a simulação sem tocar nos botões | Todos os LEDs acendem por 1 s, depois verde aceso, azul piscando e display com NORMAL | Nenhum LED falha no autoteste e o sistema termina em Normal |
-| <a id="ct02"></a>**CT02** | Sucesso | Chiller começa a vibrar acima do normal | E01 | Apertar E01 uma vez | Amarelo aceso, display com ALERTA e aviso ao técnico no Serial | Apenas o amarelo do semáforo aceso e um único aviso ao técnico |
-| <a id="ct03"></a>**CT03** | Sucesso | Técnico assume o atendimento | E03 | A partir do CT02, apertar E03 antes de 15 s | Amarelo piscando devagar, tempo de resposta registrado e aviso ao gestor cancelado | Gestor não é avisado e o tempo de resposta aparece no Serial |
-| <a id="ct04"></a>**CT04** | Sucesso | Equipamento reparado | E01 | A partir do CT03, apertar E01 novamente | Verde aceso, duração da ocorrência e tempo médio de reparo registrados | Sistema volta a Normal e a duração é registrada |
-| <a id="ct05"></a>**CT05** | Sucesso | Vibração e temperatura altas no mesmo equipamento | E01 e E02 | Apertar E01 e, em seguida, E02 | Vermelho aceso e aviso ao técnico e ao gestor | Amarelo apaga e apenas o vermelho fica aceso |
-| <a id="ct06"></a>**CT06** | Sucesso | Técnico assume uma situação crítica | E03 | A partir do CT05, apertar E03 | Vermelho piscando devagar e gestor avisado de que o técnico assumiu | Vermelho deixa de ficar aceso fixo e passa a piscar devagar |
-| <a id="ct07"></a>**CT07** | Limite | Técnico não responde dentro do prazo | E01 | Apertar E01 e aguardar 15 s sem apertar E03 | Aos 15 s, vermelho aceso, prazo expirado e aviso ao gestor | Amarelo permanece até 14 s e a mudança ocorre aos 15 s |
-| <a id="ct08"></a>**CT08** | Limite | Botão mantido pressionado | E01 | Segurar E01 por 3 s e soltar | Um único registro de problema detectado e amarelo aceso | Soltar o botão não desfaz o alerta nem gera novo registro |
-| <a id="ct09"></a>**CT09** | Limite | Técnico confirma duas vezes | E03 | A partir do CT03, apertar E03 de novo | Nada muda e o Serial informa que o evento já está em atendimento | Tempo de resposta não é registrado novamente |
-| <a id="ct10"></a>**CT10** | Limite | Dois sensores disparam juntos | E01 e E02 | Apertar E01 e E02 ao mesmo tempo | Vermelho aceso e aviso ao técnico e ao gestor | Situação final é Crítico, com apenas o vermelho aceso |
-| <a id="ct11"></a>**CT11** | Limite | Vibração detectada logo após a perda de comunicação | E04 e E01 | Apertar E04 e, em seguida, E01 | Vermelho piscando rápido e leitura de vibração descartada | A vibração não gera alerta enquanto a falha estiver ativa |
-| <a id="ct12"></a>**CT12** | Falha | Confirmação sem nenhuma ocorrência | E03 | Com tudo normal, apertar E03 | Nada muda e o Serial informa que não havia evento ativo | Nenhum LED muda de estado |
-| <a id="ct13"></a>**CT13** | Falha | Novo problema durante o atendimento | E02 | A partir do CT03, apertar E02 | Vermelho aceso, agravamento registrado e aviso ao técnico e ao gestor | Sistema exige nova confirmação com E03 |
-| <a id="ct14"></a>**CT14** | Falha | Gateway perde a comunicação durante um alerta | E04 | A partir do CT02, apertar E04 | Vermelho piscando rápido, azul e LED de água apagados, display com SEM LEITURA e aviso ao técnico | Nenhum outro LED do semáforo aceso e status marcado como sem leitura |
-| <a id="ct15"></a>**CT15** | Falha | Leituras chegam sem comunicação | E02 e E05 | A partir do CT14, apertar E02 e E05 | Nenhum LED muda e o Serial registra leitura e pulso descartados | Situação e total de água permanecem iguais |
-| <a id="ct16"></a>**CT16** | Falha | Comunicação restabelecida dentro do prazo | E04 | A partir do CT14, antes de 15 s do início do alerta, apertar E04 | Amarelo aceso, azul volta a piscar e medição de água recomeça | Sistema volta a Alerta, e não a Normal |
-| <a id="ct17"></a>**CT17** | Limite | Comunicação restabelecida após o prazo | E04 | Repetir o CT16 apertando E04 depois de 15 s do início do alerta | Vermelho aceso e aviso ao técnico e ao gestor | Prazo de 15 s continua contando durante a falha |
-| <a id="ct18"></a>**CT18** | Sucesso | Uso normal de água no prédio | E05 | Apertar E05 três vezes em um mesmo período de 10 s | LED de água pisca 3 vezes e o Serial registra 30 L e o WUI | Total igual a 30 L e consumo normal |
-| <a id="ct19"></a>**CT19** | Limite | Consumo no limite do esperado | E05 | Apertar E05 quatro vezes em um período e cinco vezes no seguinte | Com 40 L, consumo normal. Com 50 L, LED de água aceso e aviso ao técnico e à sustentabilidade | Consumo alto aparece somente a partir de 50 L |
-| <a id="ct20"></a>**CT20** | Falha | Vazamento na tubulação | E05 | Apertar E05 uma vez em cada período, por três períodos seguidos | LED de água piscando rápido e aviso ao técnico e ao gestor | Suspeita aparece somente no terceiro período |
-| <a id="ct21"></a>**CT21** | Falha | Vazamento interrompido | Nenhuma | A partir do CT20, aguardar um período sem apertar E05 | LED de água deixa de piscar e consumo volta ao normal | Volta a Consumo normal no primeiro período sem consumo |
-| <a id="ct22"></a>**CT22** | Sucesso | Carga do equipamento varia ao longo do dia | E06 | Girar o potenciômetro de 0 a 100% | Display mostra a carga e o Serial registra cada mudança de 5% ou mais | Situação do HVAC não muda com a carga |
+| Campo | Descrição |
+|---|---|
+| **ID** | CT01 |
+| **Descrição** | Sistema ligado no início do expediente |
+| **Procedimento de teste** | Iniciar a simulação sem tocar nos botões |
+| **Pós-condição / Resultado esperado** | - Todos os LEDs acendem por 1 s, depois verde aceso, azul piscando e display com NORMAL<br>**Critério de aprovação:** Nenhum LED falha no autoteste e o sistema termina em Normal |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Entrada: Nenhuma. |
 
-<div align="center">
-<sup>Fonte: elaborado pelos autores (2026).</sup>
-</div>
+</details>
+
+<a id="ct02"></a>
+<details>
+<summary><strong>CT02 - Chiller começa a vibrar acima do normal | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT02 |
+| **Descrição** | Chiller começa a vibrar acima do normal |
+| **Procedimento de teste** | Apertar E01 uma vez |
+| **Pós-condição / Resultado esperado** | - Amarelo aceso, display com ALERTA e aviso ao técnico no Serial<br>**Critério de aprovação:** Apenas o amarelo do semáforo aceso e um único aviso ao técnico |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Entrada: E01. |
+
+</details>
+
+<a id="ct03"></a>
+<details>
+<summary><strong>CT03 - Técnico assume o atendimento | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT03 |
+| **Descrição** | Técnico assume o atendimento |
+| **Procedimento de teste** | A partir do CT02, apertar E03 antes de 15 s |
+| **Pós-condição / Resultado esperado** | - Amarelo piscando devagar, tempo de resposta registrado e aviso ao gestor cancelado<br>**Critério de aprovação:** Gestor não é avisado e o tempo de resposta aparece no Serial |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Entrada: E03. |
+
+</details>
+
+<a id="ct04"></a>
+<details>
+<summary><strong>CT04 - Equipamento reparado | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT04 |
+| **Descrição** | Equipamento reparado |
+| **Procedimento de teste** | A partir do CT03, apertar E01 novamente |
+| **Pós-condição / Resultado esperado** | - Verde aceso, duração da ocorrência e tempo médio de reparo registrados<br>**Critério de aprovação:** Sistema volta a Normal e a duração é registrada |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Entrada: E01. |
+
+</details>
+
+<a id="ct05"></a>
+<details>
+<summary><strong>CT05 - Vibração e temperatura altas no mesmo equipamento | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT05 |
+| **Descrição** | Vibração e temperatura altas no mesmo equipamento |
+| **Procedimento de teste** | Apertar E01 e, em seguida, E02 |
+| **Pós-condição / Resultado esperado** | - Vermelho aceso e aviso ao técnico e ao gestor<br>**Critério de aprovação:** Amarelo apaga e apenas o vermelho fica aceso |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Entrada: E01 e E02. |
+
+</details>
+
+<a id="ct06"></a>
+<details>
+<summary><strong>CT06 - Técnico assume uma situação crítica | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT06 |
+| **Descrição** | Técnico assume uma situação crítica |
+| **Procedimento de teste** | A partir do CT05, apertar E03 |
+| **Pós-condição / Resultado esperado** | - Vermelho piscando devagar e gestor avisado de que o técnico assumiu<br>**Critério de aprovação:** Vermelho deixa de ficar aceso fixo e passa a piscar devagar |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Entrada: E03. |
+
+</details>
+
+<a id="ct07"></a>
+<details>
+<summary><strong>CT07 - Técnico não responde dentro do prazo | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT07 |
+| **Descrição** | Técnico não responde dentro do prazo |
+| **Procedimento de teste** | Apertar E01 e aguardar 15 s sem apertar E03 |
+| **Pós-condição / Resultado esperado** | - Aos 15 s, vermelho aceso, prazo expirado e aviso ao gestor<br>**Critério de aprovação:** Amarelo permanece até 14 s e a mudança ocorre aos 15 s |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Limite. Entrada: E01. |
+
+</details>
+
+<a id="ct08"></a>
+<details>
+<summary><strong>CT08 - Botão mantido pressionado | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT08 |
+| **Descrição** | Botão mantido pressionado |
+| **Procedimento de teste** | Segurar E01 por 3 s e soltar |
+| **Pós-condição / Resultado esperado** | - Um único registro de problema detectado e amarelo aceso<br>**Critério de aprovação:** Soltar o botão não desfaz o alerta nem gera novo registro |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Limite. Entrada: E01. |
+
+</details>
+
+<a id="ct09"></a>
+<details>
+<summary><strong>CT09 - Técnico confirma duas vezes | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT09 |
+| **Descrição** | Técnico confirma duas vezes |
+| **Procedimento de teste** | A partir do CT03, apertar E03 de novo |
+| **Pós-condição / Resultado esperado** | - Nada muda e o Serial informa que o evento já está em atendimento<br>**Critério de aprovação:** Tempo de resposta não é registrado novamente |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Limite. Entrada: E03. |
+
+</details>
+
+<a id="ct10"></a>
+<details>
+<summary><strong>CT10 - Dois sensores disparam juntos | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT10 |
+| **Descrição** | Dois sensores disparam juntos |
+| **Procedimento de teste** | Apertar E01 e E02 ao mesmo tempo |
+| **Pós-condição / Resultado esperado** | - Vermelho aceso e aviso ao técnico e ao gestor<br>**Critério de aprovação:** Situação final é Crítico, com apenas o vermelho aceso |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Limite. Entrada: E01 e E02. |
+
+</details>
+
+<a id="ct11"></a>
+<details>
+<summary><strong>CT11 - Vibração detectada logo após a perda de comunicação | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT11 |
+| **Descrição** | Vibração detectada logo após a perda de comunicação |
+| **Procedimento de teste** | Apertar E04 e, em seguida, E01 |
+| **Pós-condição / Resultado esperado** | - Vermelho piscando rápido e leitura de vibração descartada<br>**Critério de aprovação:** A vibração não gera alerta enquanto a falha estiver ativa |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Limite. Entrada: E04 e E01. |
+
+</details>
+
+<a id="ct12"></a>
+<details>
+<summary><strong>CT12 - Confirmação sem nenhuma ocorrência | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT12 |
+| **Descrição** | Confirmação sem nenhuma ocorrência |
+| **Procedimento de teste** | Com tudo normal, apertar E03 |
+| **Pós-condição / Resultado esperado** | - Nada muda e o Serial informa que não havia evento ativo<br>**Critério de aprovação:** Nenhum LED muda de estado |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Entrada: E03. |
+
+</details>
+
+<a id="ct13"></a>
+<details>
+<summary><strong>CT13 - Novo problema durante o atendimento | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT13 |
+| **Descrição** | Novo problema durante o atendimento |
+| **Procedimento de teste** | A partir do CT03, apertar E02 |
+| **Pós-condição / Resultado esperado** | - Vermelho aceso, agravamento registrado e aviso ao técnico e ao gestor<br>**Critério de aprovação:** Sistema exige nova confirmação com E03 |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Entrada: E02. |
+
+</details>
+
+<a id="ct14"></a>
+<details>
+<summary><strong>CT14 - Gateway perde a comunicação durante um alerta | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT14 |
+| **Descrição** | Gateway perde a comunicação durante um alerta |
+| **Procedimento de teste** | A partir do CT02, apertar E04 |
+| **Pós-condição / Resultado esperado** | - Vermelho piscando rápido, azul e LED de água apagados, display com SEM LEITURA e aviso ao técnico<br>**Critério de aprovação:** Nenhum outro LED do semáforo aceso e status marcado como sem leitura |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Entrada: E04. |
+
+</details>
+
+<a id="ct15"></a>
+<details>
+<summary><strong>CT15 - Leituras chegam sem comunicação | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT15 |
+| **Descrição** | Leituras chegam sem comunicação |
+| **Procedimento de teste** | A partir do CT14, apertar E02 e E05 |
+| **Pós-condição / Resultado esperado** | - Nenhum LED muda e o Serial registra leitura e pulso descartados<br>**Critério de aprovação:** Situação e total de água permanecem iguais |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Entrada: E02 e E05. |
+
+</details>
+
+<a id="ct16"></a>
+<details>
+<summary><strong>CT16 - Comunicação restabelecida dentro do prazo | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT16 |
+| **Descrição** | Comunicação restabelecida dentro do prazo |
+| **Procedimento de teste** | A partir do CT14, antes de 15 s do início do alerta, apertar E04 |
+| **Pós-condição / Resultado esperado** | - Amarelo aceso, azul volta a piscar e medição de água recomeça<br>**Critério de aprovação:** Sistema volta a Alerta, e não a Normal |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Entrada: E04. |
+
+</details>
+
+<a id="ct17"></a>
+<details>
+<summary><strong>CT17 - Comunicação restabelecida após o prazo | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT17 |
+| **Descrição** | Comunicação restabelecida após o prazo |
+| **Procedimento de teste** | Repetir o CT16 apertando E04 depois de 15 s do início do alerta |
+| **Pós-condição / Resultado esperado** | - Vermelho aceso e aviso ao técnico e ao gestor<br>**Critério de aprovação:** Prazo de 15 s continua contando durante a falha |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Limite. Entrada: E04. |
+
+</details>
+
+<a id="ct18"></a>
+<details>
+<summary><strong>CT18 - Uso normal de água no prédio | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT18 |
+| **Descrição** | Uso normal de água no prédio |
+| **Procedimento de teste** | Apertar E05 três vezes em um mesmo período de 10 s |
+| **Pós-condição / Resultado esperado** | - LED de água pisca 3 vezes e o Serial registra 30 L e o WUI<br>**Critério de aprovação:** Total igual a 30 L e consumo normal |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Entrada: E05. |
+
+</details>
+
+<a id="ct19"></a>
+<details>
+<summary><strong>CT19 - Consumo no limite do esperado | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT19 |
+| **Descrição** | Consumo no limite do esperado |
+| **Procedimento de teste** | Apertar E05 quatro vezes em um período e cinco vezes no seguinte |
+| **Pós-condição / Resultado esperado** | - Com 40 L, consumo normal. Com 50 L, LED de água aceso e aviso ao técnico e à sustentabilidade<br>**Critério de aprovação:** Consumo alto aparece somente a partir de 50 L |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Limite. Entrada: E05. |
+
+</details>
+
+<a id="ct20"></a>
+<details>
+<summary><strong>CT20 - Vazamento na tubulação | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT20 |
+| **Descrição** | Vazamento na tubulação |
+| **Procedimento de teste** | Apertar E05 uma vez em cada período, por três períodos seguidos |
+| **Pós-condição / Resultado esperado** | - LED de água piscando rápido e aviso ao técnico e ao gestor<br>**Critério de aprovação:** Suspeita aparece somente no terceiro período |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Entrada: E05. |
+
+</details>
+
+<a id="ct21"></a>
+<details>
+<summary><strong>CT21 - Vazamento interrompido | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT21 |
+| **Descrição** | Vazamento interrompido |
+| **Procedimento de teste** | A partir do CT20, aguardar um período sem apertar E05 |
+| **Pós-condição / Resultado esperado** | - LED de água deixa de piscar e consumo volta ao normal<br>**Critério de aprovação:** Volta a Consumo normal no primeiro período sem consumo |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Entrada: Nenhuma. |
+
+</details>
+
+<a id="ct22"></a>
+<details>
+<summary><strong>CT22 - Carga do equipamento varia ao longo do dia | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT22 |
+| **Descrição** | Carga do equipamento varia ao longo do dia |
+| **Procedimento de teste** | Girar o potenciômetro de 0 a 100% |
+| **Pós-condição / Resultado esperado** | - Display mostra a carga e o Serial registra cada mudança de 5% ou mais<br>**Critério de aprovação:** Situação do HVAC não muda com a carga |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Entrada: E06. |
+
+</details>
 
 &nbsp;&nbsp;&nbsp;&nbsp;Todos os casos foram executados no Wokwi e aprovados. Os prazos foram medidos pelos horários do Serial Monitor, que seguem o relógio do ESP32 e não dependem da velocidade da simulação no navegador.
 
