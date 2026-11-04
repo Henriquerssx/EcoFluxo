@@ -630,7 +630,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 &nbsp;&nbsp;&nbsp;&nbsp;As três são protopersonas: registram o conhecimento disponível e as inferências da equipe, sem pesquisa direta inicial com usuários [<sup>18</sup>](#r18). Para reduzir a parte especulativa, combinam insumos levantados com a JLL (Termo de Abertura do Projeto - TAPI [<sup>1</sup>](#r1) e reunião de *kickoff*) com os *frameworks* O*NET OnLine [<sup>19</sup>](#r19) e DigComp 3.0 [<sup>25</sup>](#r25).
 
-&nbsp;&nbsp;&nbsp;&nbsp;A escolha do O*NET OnLine frente à Classificação Brasileira de Ocupações (CBO) [<sup>29</sup>](#r29) justifica-se pela finalidade de cada base. Enquanto a CBO possui caráter administrativo e fiscal, voltado a registros contratuais com descrições sumárias, o O*NET oferece uma estrutura analítica detalhada sobre rotinas de trabalho, ferramentas tecnológicas e zonas ocupacionais. Esse nível de profundidade serviu de base para mapear os perfis de Consultor (*Sustainability Specialists* [<sup>24</sup>](#r24)), Coordenadora (*Facilities Managers* [<sup>20</sup>](#r20) e *First-Line Supervisors* [<sup>21</sup>](#r21)) e Técnico (*HVAC Mechanics* [<sup>22</sup>](#r22) e *Maintenance Workers* [<sup>23</sup>](#r23)). Como o referencial reflete o mercado norte-americano, os perfis foram ajustados à legislação e ao mercado de trabalho brasileiro, incorporando as normas de segurança NR-10 e NR-35 e a formação técnica SENAI para o nível operacional, além do regime de contratação CLT e a atuação de técnicos residentes em edifícios corporativos em São Paulo. Essa mesma lógica orientou o uso do DigComp 3.0 [<sup>25</sup>](#r25), adotado por suprir a falta de um referencial nacional para competências digitais na força de trabalho e adaptado à realidade local por meio do uso do WhatsApp como ferramenta operacional e do foco em telas simples e diretas para o trabalho em campo.
+&nbsp;&nbsp;&nbsp;&nbsp;A escolha do O*NET OnLine frente à Classificação Brasileira de Ocupações (CBO) [<sup>31</sup>](#r31) justifica-se pela finalidade de cada base. Enquanto a CBO possui caráter administrativo e fiscal, voltado a registros contratuais com descrições sumárias, o O*NET oferece uma estrutura analítica detalhada sobre rotinas de trabalho, ferramentas tecnológicas e zonas ocupacionais. Esse nível de profundidade serviu de base para mapear os perfis de Consultor (*Sustainability Specialists* [<sup>24</sup>](#r24)), Coordenadora (*Facilities Managers* [<sup>20</sup>](#r20) e *First-Line Supervisors* [<sup>21</sup>](#r21)) e Técnico (*HVAC Mechanics* [<sup>22</sup>](#r22) e *Maintenance Workers* [<sup>23</sup>](#r23)). Como o referencial reflete o mercado norte-americano, os perfis foram ajustados à legislação e ao mercado de trabalho brasileiro, incorporando as normas de segurança NR-10 e NR-35 e a formação técnica SENAI para o nível operacional, além do regime de contratação CLT e a atuação de técnicos residentes em edifícios corporativos em São Paulo. Essa mesma lógica orientou o uso do DigComp 3.0 [<sup>25</sup>](#r25), adotado por suprir a falta de um referencial nacional para competências digitais na força de trabalho e adaptado à realidade local por meio do uso do WhatsApp como ferramenta operacional e do foco em telas simples e diretas para o trabalho em campo.
 
 &nbsp;&nbsp;&nbsp;&nbsp;A construção das personas também integrou os dados operacionais levantados com a JLL no TAPI [<sup>1</sup>](#r1) e na reunião de *kickoff*, assegurando rastreabilidade direta entre as demandas do parceiro e cada campo das fichas. A hierarquia de gestão predial da empresa definiu a divisão em três níveis de atuação nos campos de cargo e local. A rotina de apuração manual de água e energia fundamentou as dores e metas de todos os perfis, enquanto a criticidade dos sistemas de climatização, os riscos de paradas em contratos corporativos e o modelo de manutenção preventiva por calendário fixo orientaram as necessidades e desafios da coordenação e do técnico. Por fim, as métricas de sustentabilidade em D-1, a priorização do impacto físico em kWh e m³ antes da homologação tarifária, a regra de escalonamento de alertas em 30 minutos e a convivência com o sistema corporativo de ordens de serviço da JLL foram incorporadas aos cenários e requisitos das personas, estando devidamente sinalizadas com a referência [<sup>1</sup>](#r1).
 
@@ -653,7 +653,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 - **Idade:** 38 anos;
 - **Local de atuação:** escritório da JLL, com análise do portfólio de vários edifícios [<sup>1</sup>](#r1);
 - **Cargo:** Consultor de Sustentabilidade na equipe de Sustentabilidade e ESG da JLL, responde ao Gerente da área [<sup>1, 24</sup>](#r1);
-- **Escolaridade:** graduação em Engenharia Civil e pós-graduação em Construção Sustentável (ocupação de referência no O*NET adaptada ao mercado brasileiro e alinhada à CBO) [<sup>24, 29</sup>](#r24);
+- **Escolaridade:** graduação em Engenharia Civil e pós-graduação em Construção Sustentável (ocupação de referência no O*NET adaptada ao mercado brasileiro e alinhada à CBO) [<sup>24, 31</sup>](#r24);
 - **Experiência:** 14 anos de carreira, 8 deles em sustentabilidade de edifícios (ESG predial); a ocupação de referência pertence à Job Zone 4, que pressupõe vários anos de experiência [<sup>24</sup>](#r24);
 - **Letramento digital:** avançado em quatro das cinco áreas e intermediário em uma (DigComp 3.0) [<sup>25</sup>](#r25).
 
@@ -748,7 +748,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 - **Idade:** 38 anos;
 - **Local de atuação:** São Paulo (SP), onde coordena três edifícios corporativos atendidos pela JLL [<sup>1</sup>](#r1);
 - **Cargo:** Coordenadora de *Facilities*, responde ao Gestor de Contratos [<sup>1, 20, 21</sup>](#r1);
-- **Escolaridade:** graduação em Administração e pós-graduação em Gestão de *Facilities* (ocupação de referência no O*NET adaptada ao contexto brasileiro e alinhada à CBO) [<sup>20, 29</sup>](#r20);
+- **Escolaridade:** graduação em Administração e pós-graduação em Gestão de *Facilities* (ocupação de referência no O*NET adaptada ao contexto brasileiro e alinhada à CBO) [<sup>20, 31</sup>](#r20);
 - **Experiência:** 15 anos em *facilities*, 5 deles na coordenação (Job Zone 4 no O*NET) [<sup>20</sup>](#r20);
 - **Letramento digital:** avançado em duas das cinco áreas e intermediário em três (DigComp 3.0) [<sup>25</sup>](#r25).
 
@@ -847,7 +847,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 - **Idade:** 34 anos;
 - **Local de atuação:** edifício corporativo atendido pela JLL em São Paulo (SP), onde atua como residente [<sup>1</sup>](#r1);
 - **Cargo:** Técnico de Manutenção Predial (elétrica, hidráulica e climatização), responde à Coordenadora de *Facilities* [<sup>1, 22, 23</sup>](#r1);
-- **Escolaridade:** curso técnico em Refrigeração e Climatização, com os treinamentos de segurança em eletricidade (NR-10) e de trabalho em altura (NR-35); cursa Eletrotécnica à noite (habilitação técnica brasileira adaptada do O*NET e alinhada à CBO) [<sup>22, 23, 29</sup>](#r22);
+- **Escolaridade:** curso técnico em Refrigeração e Climatização, com os treinamentos de segurança em eletricidade (NR-10) e de trabalho em altura (NR-35); cursa Eletrotécnica à noite (habilitação técnica brasileira adaptada do O*NET e alinhada à CBO) [<sup>22, 23, 31</sup>](#r22);
 - **Experiência:** 14 anos em manutenção predial, 10 deles como técnico (Job Zone 3 no O*NET) [<sup>23</sup>](#r23);
 - **Letramento digital:** intermediário em duas das cinco áreas e básico em três (DigComp 3.0) [<sup>25</sup>](#r25).
 
@@ -1306,26 +1306,37 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 ### 3.3.3. Requisitos Não Funcionais — 8 Eixos ISO/IEC 25010 (sprints 2 a 5)
 
-*Preencha os 8 eixos. Cada eixo deve ter ao menos um RNF verificável (com métrica, limite ou critério concreto) ou justificativa explícita de ausência. Evolua do conceitual (sprint 2) ao técnico mensurável (sprint 5).*
+&nbsp;&nbsp;&nbsp;&nbsp;Os requisitos não funcionais (RNFs) definem como o sistema deve se comportar, e não o que ele faz, estabelecendo restrições e níveis de qualidade que podem ser medidos [<sup>29</sup>](#r29). Na plataforma da JLL, eles se aplicam ao dispositivo de campo com os sensores reais, à comunicação com a plataforma e à plataforma web que recebe os dados e dispara os alertas.
 
-| Eixo                     | Requisito | Métrica / Critério | Justificativa |
-|--------------------------|-----------|--------------------|---------------|
-| USAB — Usabilidade       | ...       | ...                | ...           |
-| CONF — Confiabilidade    | ...       | ...                | ...           |
-| DES — Desempenho         | ...       | p95 < X ms         | ...           |
-| SUP — Suportabilidade    | ...       | ...                | ...           |
-| SEG — Segurança          | ...       | ...                | ...           |
-| CAP — Capacidade         | ...       | ...                | ...           |
-| REST — Restrições Design | ...       | ...                | ...           |
-| ORG — Organizacionais    | ...       | ...                | ...           |
+&nbsp;&nbsp;&nbsp;&nbsp;Os RNFs foram organizados segundo a norma ISO/IEC 25010:2011, que divide a qualidade de um sistema em oito características: adequação funcional, eficiência de desempenho, compatibilidade, usabilidade, confiabilidade, segurança, manutenibilidade e portabilidade [<sup>30</sup>](#r30). A norma foi adotada por oferecer um vocabulário comum à equipe e à JLL e por garantir que nenhuma dimensão de qualidade fique sem requisito. Cada RNF corresponde a uma característica, possui uma métrica ou critério de teste e indica os RFs e as RNs que sustenta, o que permite incorporá-lo à matriz de rastreabilidade da seção 3.3.4. Os requisitos estão descritos na Tabela 6.
 
+<div align="center">
+<sub>Tabela 6 – Requisitos não funcionais segundo a ISO/IEC 25010:2011</sub>
+</div>
+
+| ID | Característica e subcaracterística ISO/IEC 25010 | Requisito | Métrica ou critério de teste | Justificativa de negócio | RF/RN relacionados |
+|:---:|:---|:---|:---|:---|:---:|
+| **RNF01** | **Adequação funcional**<br>Subcaracterística: correção funcional | Os resultados que a JLL usa para decidir devem estar corretos: os indicadores ESG, os totais de consumo e a severidade dos alertas. | Para 30 dias de dados do protótipo físico, que formam o mês consolidado usado pela RF12, os totais de consumo da consolidação D-1 e os indicadores calculados pela plataforma são iguais, até a 2ª casa decimal, a um cálculo manual em planilha feito com as mesmas leituras. Leituras com `STATUS_SENSOR_FAULT` inseridas de propósito não alteram os totais. 100% dos casos de teste de alerta saem com a severidade correta (Tabela 1). | Os indicadores vão para relatórios ESG de clientes e investidores, e o consultor Pedro Vaz confere a validade dos dados para não apresentar números distorcidos (seção 3.2.1). Isso depende da normalização da RN05 e da exclusão de leituras inválidas da RN08. | RF06, RF08, RF10, RF12<br>RN05, RN08 |
+| **RNF02** | **Eficiência de desempenho**<br>Subcaracterística: comportamento em relação ao tempo | Com a rede disponível, todo alerta de uma leitura fora do limite deve aparecer na interface do técnico em até 10 s após a coleta, e, quando houver alertas ao mesmo tempo, os de ativos Tier 1 devem ficar no topo da lista. | Em 30 disparos no protótipo físico forçando o DS18B20 ou o MPU-6050 acima do limite, 100% dos alertas aparecem em até 10 s (valor proposto, a confirmar com a JLL), medidos entre o `timestamp_coleta` e a exibição do alerta, com o ESP32 e o computador de teste sincronizados por NTP. Em 10 disparos simultâneos de um alerta de ativo Tier 1 e de um alerta de ativo não Tier 1, o alerta Tier 1 aparece no topo da lista em 100% dos casos. | O técnico Marcos Oliveira tem como metas ficar sabendo na hora quando um equipamento sair do normal e atender primeiro o que é mais grave, e precisa de alertas no celular, na hora (seção 3.2.1). RN01 e RN03 exigem alertas em tempo real com prioridade para Tier 1. | RF05, RF07, RF08<br>RN01, RN03 |
+| **RNF03** | **Compatibilidade**<br>Subcaracterísticas: interoperabilidade e coexistência | Os dados devem sair da plataforma em formatos abertos e documentados, para uso em outras ferramentas da JLL, e a plataforma deve conviver com o sistema de chamados da JLL sem acioná-lo. | Em 10 exportações, o `.csv`, gerado em UTF-8 com BOM e com `;` como delimitador, abre com duplo clique no Excel em pt-BR e é importado no Power BI sem perder acentos nem deslocar colunas. Em 1 hora de operação do protótipo, 100% das mensagens MQTT trazem os campos obrigatórios da RF05 (`device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade` e `status`). Em todos os casos de teste de alerta, nenhuma requisição sai da plataforma para o sistema de chamados. | Alguns parceiros atuais não liberam acesso aos dados por API, o que impede cruzá-los com outros sistemas (seção 3.1.1.1). A RN02 proíbe substituir o sistema de chamados da JLL, e os relatórios ESG são montados em ferramentas como Excel e Power BI. | RF05, RF09, RF13<br>RN02 |
+| **RNF04** | **Usabilidade**<br>Subcaracterística: a definir | A definir | A definir | A definir | A definir |
+| **RNF05** | **Confiabilidade**<br>Subcaracterística: tolerância a falhas e recuperabilidade | Durante quedas de rede de até 50 minutos, o dispositivo deve continuar coletando e guardar as leituras no buffer do RF03 e, ao reconectar, reenviá-las em ordem, sem perdas nem duplicidades. O limite vem da capacidade de 1.000 amostras do buffer, que, com cerca de 9 grandezas por ciclo de 30 s, cobre perto de 55 minutos de coleta. | Após 5 quedas de Wi-Fi de 10 minutos e 1 queda de 50 minutos (valores propostos, a confirmar com a JLL), 100% das leituras do log do ESP32 estão na base, em ordem e sem duplicidade. Em 24 horas de operação, pelo menos 95% das leituras esperadas são recebidas, sem contar as marcadas com `STATUS_SENSOR_FAULT`, a mesma regra da medida da Tabela 1. | A RN07 exige coleta sem lacunas, e o sinal é fraco nas casas de máquinas e subsolos (seção 3.2.1). O critério de sucesso de 95% das leituras (Tabela 1) depende disso. | RF03, RF04, RF05, RF10<br>RN07 |
+| **RNF06** | **Segurança**<br>Subcaracterística: a definir | A definir | A definir | A definir | A definir |
+| **RNF07** | **Manutenibilidade**<br>Subcaracterística: a definir | A definir | A definir | A definir | A definir |
+| **RNF08** | **Portabilidade**<br>Subcaracterística: a definir | A definir | A definir | A definir | A definir |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;Com essa estrutura, cada característica da norma passará a ter um requisito verificável, ligado às regras de negócio da JLL e aos requisitos funcionais que o implementam. Nesta versão, estão definidos os RNFs de adequação funcional, eficiência de desempenho, compatibilidade e confiabilidade, e os de usabilidade, segurança, manutenibilidade e portabilidade (RNF04, RNF06, RNF07 e RNF08) serão preenchidos nas próximas entregas. Os critérios de teste definidos para cada RNF serão aplicados nos protótipos físico e online, e seus resultados serão registrados nas seções 3.4.2 a 3.4.5.
 
 ### 3.3.4. Matriz de Rastreabilidade (RTM) (sprints 1 a 5)
 
-&nbsp;&nbsp;&nbsp;&nbsp;A Matriz de Rastreabilidade de Requisitos (RTM) consolida a rastreabilidade bidirecional da solução IoT desenvolvida para a **JLL**, vinculando as Personas atendidas, os Requisitos Funcionais (RFs), as Regras de Negócio corporativas (RNs), os critérios objetivos de aceitação, os Casos de Teste (CTs) e as evidências planejadas para validação do sistema ao longo das sprints. Os casos de teste são os executados no protótipo do Wokwi (seção 3.4.1), ligados a cada RF pelas regras do protótipo (RP). Os RFs que dependem de conexão Wi-Fi, MQTT, banco de dados ou interface web ainda não têm teste no protótipo e serão verificados nas próximas sprints. A Tabela 6 apresenta a matriz.
+&nbsp;&nbsp;&nbsp;&nbsp;A Matriz de Rastreabilidade de Requisitos (RTM) consolida a rastreabilidade bidirecional da solução IoT desenvolvida para a **JLL**, vinculando as Personas atendidas, os Requisitos Funcionais (RFs), as Regras de Negócio corporativas (RNs), os critérios objetivos de aceitação, os Casos de Teste (CTs) e as evidências planejadas para validação do sistema ao longo das sprints. Os casos de teste são os executados no protótipo do Wokwi (seção 3.4.1), ligados a cada RF pelas regras do protótipo (RP). Os RFs que dependem de conexão Wi-Fi, MQTT, banco de dados ou interface web ainda não têm teste no protótipo e serão verificados nas próximas sprints. A Tabela 7 apresenta a matriz.
 
 <div align="center">
-<sub>Tabela 6 – Matriz de rastreabilidade de requisitos</sub>
+<sub>Tabela 7 – Matriz de rastreabilidade de requisitos</sub>
 </div>
 
 | Persona / Ator | RF | RN(s) Relacionada(s) | Critério de Aceite / Comportamento Esperado | Regra do protótipo → Caso de teste (seção 3.4.1) | Evidência Planejada |
@@ -1417,10 +1428,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 #### 3.4.1.2. Entradas
 
-&nbsp;&nbsp;&nbsp;&nbsp;As entradas representam o que, no prédio real, seria detectado por um sensor ou feito pelo técnico. Os cinco botões e o potenciômetro de carga do protótipo estão descritos na Tabela 7.
+&nbsp;&nbsp;&nbsp;&nbsp;As entradas representam o que, no prédio real, seria detectado por um sensor ou feito pelo técnico. Os cinco botões e o potenciômetro de carga do protótipo estão descritos na Tabela 8.
 
 <div align="center">
-<sub>Tabela 7 – Entradas do protótipo</sub>
+<sub>Tabela 8 – Entradas do protótipo</sub>
 </div>
 
 | ID | Componente | Pino | O que representa | Como funciona |
@@ -1438,10 +1449,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 #### 3.4.1.3. Saídas
 
-&nbsp;&nbsp;&nbsp;&nbsp;As saídas mostram ao técnico, no próprio local, a situação do equipamento e do consumo de água, e registram os avisos que seriam enviados à plataforma. Os LEDs, o display e o Serial Monitor estão descritos na Tabela 8.
+&nbsp;&nbsp;&nbsp;&nbsp;As saídas mostram ao técnico, no próprio local, a situação do equipamento e do consumo de água, e registram os avisos que seriam enviados à plataforma. Os LEDs, o display e o Serial Monitor estão descritos na Tabela 9.
 
 <div align="center">
-<sub>Tabela 8 – Saídas do protótipo</sub>
+<sub>Tabela 9 – Saídas do protótipo</sub>
 </div>
 
 | ID | Componente | Pino | O que indica |
@@ -1462,10 +1473,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 &nbsp;&nbsp;&nbsp;&nbsp;O sistema acompanha o HVAC e o consumo de água de forma independente: um problema em um não altera o outro. A única exceção é a falha de sensor (E04), que afeta os dois.
 
-&nbsp;&nbsp;&nbsp;&nbsp;As situações possíveis do HVAC-01 estão descritas na Tabela 9. Quando duas acontecem ao mesmo tempo, vale a mais grave, nesta ordem: falha de sensor, crítico, alerta ou em atendimento, normal.
+&nbsp;&nbsp;&nbsp;&nbsp;As situações possíveis do HVAC-01 estão descritas na Tabela 10. Quando duas acontecem ao mesmo tempo, vale a mais grave, nesta ordem: falha de sensor, crítico, alerta ou em atendimento, normal.
 
 <div align="center">
-<sub>Tabela 9 – Situações do HVAC-01</sub>
+<sub>Tabela 10 – Situações do HVAC-01</sub>
 </div>
 
 | Situação | Quando acontece | Sinalização | Quem é avisado | Para onde pode ir |
@@ -1480,10 +1491,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;As situações do medidor AGUA-01 estão descritas na Tabela 10. O consumo é avaliado a cada 10 segundos e, se houver duas situações, vale a mais grave, nesta ordem: sem leitura, suspeita de vazamento, consumo alto, consumo normal.
+&nbsp;&nbsp;&nbsp;&nbsp;As situações do medidor AGUA-01 estão descritas na Tabela 11. O consumo é avaliado a cada 10 segundos e, se houver duas situações, vale a mais grave, nesta ordem: sem leitura, suspeita de vazamento, consumo alto, consumo normal.
 
 <div align="center">
-<sub>Tabela 10 – Situações do medidor AGUA-01</sub>
+<sub>Tabela 11 – Situações do medidor AGUA-01</sub>
 </div>
 
 | Situação | Quando acontece | LED de água | Quem é avisado | Para onde pode ir |
@@ -1499,10 +1510,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 #### 3.4.1.5. Regras do Protótipo
 
-&nbsp;&nbsp;&nbsp;&nbsp;As regras definem o que o sistema faz entre a leitura das entradas e o acionamento das saídas, e indicam quando cada mudança de situação acontece. Cada regra está ligada ao requisito funcional (RF) ou à regra de negócio (RN) da JLL que representa, conforme descrito na Tabela 11.
+&nbsp;&nbsp;&nbsp;&nbsp;As regras definem o que o sistema faz entre a leitura das entradas e o acionamento das saídas, e indicam quando cada mudança de situação acontece. Cada regra está ligada ao requisito funcional (RF) ou à regra de negócio (RN) da JLL que representa, conforme descrito na Tabela 12.
 
 <div align="center">
-<sub>Tabela 11 – Regras do protótipo</sub>
+<sub>Tabela 12 – Regras do protótipo</sub>
 </div>
 
 | ID | Regra | Rastreabilidade |
@@ -1528,10 +1539,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 #### 3.4.1.6. Relação entre Entrada, Processamento e Saída
 
-&nbsp;&nbsp;&nbsp;&nbsp;Para verificar o funcionamento do protótipo, cada ação nas entradas foi relacionada à regra aplicada e ao resultado esperado nas saídas. Essas situações, que servem de base para os casos de teste, estão descritas na Tabela 12.
+&nbsp;&nbsp;&nbsp;&nbsp;Para verificar o funcionamento do protótipo, cada ação nas entradas foi relacionada à regra aplicada e ao resultado esperado nas saídas. Essas situações, que servem de base para os casos de teste, estão descritas na Tabela 13.
 
 <div align="center">
-<sub>Tabela 12 – Relação entre entrada, processamento e saída</sub>
+<sub>Tabela 13 – Relação entre entrada, processamento e saída</sub>
 </div>
 
 | O que é feito | Regra aplicada | Resultado esperado |
@@ -1593,10 +1604,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 #### 3.4.1.10. Casos de Teste
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os casos de teste verificam no Wokwi as situações e regras descritas nas seções anteriores, cobrindo a inicialização, cada botão e cada sinalização dos LEDs e do display. Eles são classificados em **sucesso** (funcionamento esperado), **limite** (prazos, quantidades e botões segurados, repetidos ou acionados juntos) e **falha** (ações inválidas, perda de comunicação e recuperação). Cada caso parte do sistema recém-ligado, exceto quando indica outro caso como ponto de partida, e está descrito na Tabela 13.
+&nbsp;&nbsp;&nbsp;&nbsp;Os casos de teste verificam no Wokwi as situações e regras descritas nas seções anteriores, cobrindo a inicialização, cada botão e cada sinalização dos LEDs e do display. Eles são classificados em **sucesso** (funcionamento esperado), **limite** (prazos, quantidades e botões segurados, repetidos ou acionados juntos) e **falha** (ações inválidas, perda de comunicação e recuperação). Cada caso parte do sistema recém-ligado, exceto quando indica outro caso como ponto de partida, e está descrito na Tabela 14.
 
 <div align="center">
-<sub>Tabela 13 – Casos de teste do protótipo no Wokwi</sub>
+<sub>Tabela 14 – Casos de teste do protótipo no Wokwi</sub>
 </div>
 
 | CT | Tipo | Situação no prédio | Entrada | Procedimento | Saída esperada | Critério de aprovação |
@@ -2025,4 +2036,8 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 
 <a id="r28"></a>[28] BUXTON, Bill. **Sketching User Experiences**: getting the design right and the right design. San Francisco: Morgan Kaufmann, 2007.
 
-<a id="r29"></a>[29] BRASIL. Ministério do Trabalho e Emprego (MTE). **Classificação Brasileira de Ocupações (CBO)**. Brasília, DF: MTE, 2026. Disponível em: https://cbo.mte.gov.br/. Acesso em: 24 out. 2026.
+<a id="r29"></a>[29] WASHIZAKI, Hironori (ed.). **Guide to the Software Engineering Body of Knowledge (SWEBOK Guide)**: version 4.0. Los Alamitos: IEEE Computer Society, 2024. Disponível em: https://www.computer.org/education/bodies-of-knowledge/software-engineering. Acesso em: 27 out. 2026.
+
+<a id="r30"></a>[30] INTERNATIONAL ORGANIZATION FOR STANDARDIZATION (ISO); INTERNATIONAL ELECTROTECHNICAL COMMISSION (IEC). **ISO/IEC 25010**: systems and software engineering: systems and software Quality Requirements and Evaluation (SQuaRE): system and software quality models. Geneva: ISO, 2011.
+
+<a id="r31"></a>[31] BRASIL. Ministério do Trabalho e Emprego (MTE). **Classificação Brasileira de Ocupações (CBO)**. Brasília, DF: MTE, 2026. Disponível em: https://cbo.mte.gov.br/. Acesso em: 24 out. 2026.
