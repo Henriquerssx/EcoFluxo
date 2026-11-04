@@ -1302,26 +1302,37 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 ### 3.3.3. Requisitos Não Funcionais — 8 Eixos ISO/IEC 25010 (sprints 2 a 5)
 
-*Preencha os 8 eixos. Cada eixo deve ter ao menos um RNF verificável (com métrica, limite ou critério concreto) ou justificativa explícita de ausência. Evolua do conceitual (sprint 2) ao técnico mensurável (sprint 5).*
+&nbsp;&nbsp;&nbsp;&nbsp;Os requisitos não funcionais (RNFs) definem como o sistema deve se comportar, e não o que ele faz, estabelecendo restrições e níveis de qualidade que podem ser medidos [<sup>29</sup>](#r29). Na plataforma da JLL, eles se aplicam ao dispositivo de campo com os sensores reais, à comunicação com a plataforma e à plataforma web que recebe os dados e dispara os alertas.
 
-| Eixo                     | Requisito | Métrica / Critério | Justificativa |
-|--------------------------|-----------|--------------------|---------------|
-| USAB — Usabilidade       | ...       | ...                | ...           |
-| CONF — Confiabilidade    | ...       | ...                | ...           |
-| DES — Desempenho         | ...       | p95 < X ms         | ...           |
-| SUP — Suportabilidade    | ...       | ...                | ...           |
-| SEG — Segurança          | ...       | ...                | ...           |
-| CAP — Capacidade         | ...       | ...                | ...           |
-| REST — Restrições Design | ...       | ...                | ...           |
-| ORG — Organizacionais    | ...       | ...                | ...           |
+&nbsp;&nbsp;&nbsp;&nbsp;Os RNFs foram organizados segundo a norma ISO/IEC 25010, que divide a qualidade de um sistema em oito características: adequação funcional, eficiência de desempenho, compatibilidade, usabilidade, confiabilidade, segurança, manutenibilidade e portabilidade [<sup>30</sup>](#r30). A norma foi adotada por oferecer um vocabulário comum à equipe e à JLL e por garantir que nenhuma dimensão de qualidade fique sem requisito. Cada RNF corresponde a uma característica, possui uma métrica ou critério de teste e indica os RFs e as RNs que sustenta, o que permite incorporá-lo à matriz de rastreabilidade da seção 3.3.4. Os requisitos estão descritos na Tabela 6.
 
+<div align="center">
+<sub>Tabela 6 – Requisitos não funcionais segundo a ISO/IEC 25010</sub>
+</div>
+
+| ID | Característica e subcaracterística ISO/IEC 25010 | Requisito | Métrica ou critério de teste | Justificativa de negócio | RF/RN relacionados |
+|:---:|:---|:---|:---|:---|:---:|
+| **RNF01** | **Adequação funcional**<br>Subcaracterística: correção funcional | Os resultados que a JLL usa para decidir devem estar corretos: os indicadores ESG, os totais de consumo e a severidade dos alertas. | Para 7 dias de dados do protótipo físico, os indicadores calculados pela plataforma diferem no máximo 1% (valor proposto, a confirmar com a JLL) de um cálculo manual em planilha, e leituras com `STATUS_SENSOR_FAULT` inseridas de propósito não alteram os totais. 100% dos casos de teste de alerta saem com a severidade correta (Tabela 1). | Os indicadores vão para relatórios ESG de clientes e investidores, e o consultor Pedro Vaz confere a validade dos dados para não apresentar números distorcidos (seção 3.2.1). Isso depende da normalização da RN05 e da exclusão de leituras inválidas da RN08. | RF06, RF08, RF12<br>RN05, RN08 |
+| **RNF02** | **Eficiência de desempenho**<br>Subcaracterística: comportamento em relação ao tempo | Com a rede disponível, o alerta de uma leitura fora do limite deve aparecer na interface do técnico em até 10 s após a coleta, com os ativos Tier 1 exibidos primeiro. | p95 menor ou igual a 10 s (valor proposto, a confirmar com a JLL) entre o `timestamp_coleta` e a exibição do alerta, em 30 disparos no protótipo físico forçando o DS18B20 ou o MPU-6050 acima do limite. | RN01 e RN03 exigem alertas em tempo real com prioridade para Tier 1, e o técnico Marcos Oliveira precisa entender o alerta em poucos segundos (seção 3.2.1). | RF05, RF07, RF08<br>RN01, RN03 |
+| **RNF03** | **Compatibilidade**<br>Subcaracterísticas: interoperabilidade e coexistência | Os dados devem sair da plataforma em formatos abertos e documentados, para uso em outras ferramentas da JLL, e a plataforma deve conviver com o sistema de chamados da JLL sem acioná-lo. | Em 10 exportações, o `.csv` abre no Excel e no Power BI sem perder acentos nem deslocar colunas. Em 1 hora de operação do protótipo, 100% das mensagens MQTT seguem o esquema JSON documentado. Em todos os casos de teste de alerta, nenhuma requisição sai da plataforma para o sistema de chamados. | Parceiros atuais não liberam os dados, o que impede cruzá-los com outros sistemas (seção 3.1.3.1). A RN02 proíbe substituir o sistema de chamados da JLL, e os relatórios ESG são montados em ferramentas como Excel e Power BI. | RF05, RF09, RF13<br>RN02 |
+| **RNF04** | **Usabilidade**<br>Subcaracterística: a definir | A definir | A definir | A definir | A definir |
+| **RNF05** | **Confiabilidade**<br>Subcaracterística: tolerância a falhas e recuperabilidade | Durante uma queda de rede, o dispositivo deve continuar coletando e guardar as leituras no buffer do RF03 e, ao reconectar, reenviá-las em ordem, sem perdas nem duplicidades. | Após 5 quedas de Wi-Fi de 10 minutos (valor proposto, a confirmar com a JLL), 100% das leituras do log do ESP32 estão na base, em ordem e sem duplicidade. Em 24 horas de operação, pelo menos 95% das leituras esperadas são recebidas (Tabela 1). | A RN07 exige coleta sem lacunas, e o sinal é fraco nas casas de máquinas e subsolos (seção 3.2.1). O critério de sucesso de 95% das leituras (Tabela 1) depende disso. | RF03, RF04, RF05, RF10<br>RN07 |
+| **RNF06** | **Segurança**<br>Subcaracterística: a definir | A definir | A definir | A definir | A definir |
+| **RNF07** | **Manutenibilidade**<br>Subcaracterística: a definir | A definir | A definir | A definir | A definir |
+| **RNF08** | **Portabilidade**<br>Subcaracterística: a definir | A definir | A definir | A definir | A definir |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;Com essa estrutura, cada característica da norma passa a ter um requisito verificável, ligado às regras de negócio da JLL e aos requisitos funcionais que o implementam. Os critérios de teste definidos para cada RNF serão aplicados nos protótipos físico e online, e seus resultados serão registrados nas seções 3.4.2 a 3.4.5.
 
 ### 3.3.4. Matriz de Rastreabilidade (RTM) (sprints 1 a 5)
 
-&nbsp;&nbsp;&nbsp;&nbsp;A Matriz de Rastreabilidade de Requisitos (RTM) consolida a rastreabilidade bidirecional da solução IoT desenvolvida para a **JLL**, vinculando as Personas atendidas, os Requisitos Funcionais (RFs), as Regras de Negócio corporativas (RNs), os critérios objetivos de aceitação, os Casos de Teste (CTs) e as evidências planejadas para validação do sistema ao longo das sprints. Os casos de teste são os executados no protótipo do Wokwi (seção 3.4.1), ligados a cada RF pelas regras do protótipo (RP). Os RFs que dependem de conexão Wi-Fi, MQTT, banco de dados ou interface web ainda não têm teste no protótipo e serão verificados nas próximas sprints. A Tabela 6 apresenta a matriz.
+&nbsp;&nbsp;&nbsp;&nbsp;A Matriz de Rastreabilidade de Requisitos (RTM) consolida a rastreabilidade bidirecional da solução IoT desenvolvida para a **JLL**, vinculando as Personas atendidas, os Requisitos Funcionais (RFs), as Regras de Negócio corporativas (RNs), os critérios objetivos de aceitação, os Casos de Teste (CTs) e as evidências planejadas para validação do sistema ao longo das sprints. Os casos de teste são os executados no protótipo do Wokwi (seção 3.4.1), ligados a cada RF pelas regras do protótipo (RP). Os RFs que dependem de conexão Wi-Fi, MQTT, banco de dados ou interface web ainda não têm teste no protótipo e serão verificados nas próximas sprints. A Tabela 7 apresenta a matriz.
 
 <div align="center">
-<sub>Tabela 6 – Matriz de rastreabilidade de requisitos</sub>
+<sub>Tabela 7 – Matriz de rastreabilidade de requisitos</sub>
 </div>
 
 | Persona / Ator | RF | RN(s) Relacionada(s) | Critério de Aceite / Comportamento Esperado | Regra do protótipo → Caso de teste (seção 3.4.1) | Evidência Planejada |
@@ -1413,10 +1424,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 #### 3.4.1.2. Entradas
 
-&nbsp;&nbsp;&nbsp;&nbsp;As entradas representam o que, no prédio real, seria detectado por um sensor ou feito pelo técnico. Os cinco botões e o potenciômetro de carga do protótipo estão descritos na Tabela 7.
+&nbsp;&nbsp;&nbsp;&nbsp;As entradas representam o que, no prédio real, seria detectado por um sensor ou feito pelo técnico. Os cinco botões e o potenciômetro de carga do protótipo estão descritos na Tabela 8.
 
 <div align="center">
-<sub>Tabela 7 – Entradas do protótipo</sub>
+<sub>Tabela 8 – Entradas do protótipo</sub>
 </div>
 
 | ID | Componente | Pino | O que representa | Como funciona |
@@ -1434,10 +1445,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 #### 3.4.1.3. Saídas
 
-&nbsp;&nbsp;&nbsp;&nbsp;As saídas mostram ao técnico, no próprio local, a situação do equipamento e do consumo de água, e registram os avisos que seriam enviados à plataforma. Os LEDs, o display e o Serial Monitor estão descritos na Tabela 8.
+&nbsp;&nbsp;&nbsp;&nbsp;As saídas mostram ao técnico, no próprio local, a situação do equipamento e do consumo de água, e registram os avisos que seriam enviados à plataforma. Os LEDs, o display e o Serial Monitor estão descritos na Tabela 9.
 
 <div align="center">
-<sub>Tabela 8 – Saídas do protótipo</sub>
+<sub>Tabela 9 – Saídas do protótipo</sub>
 </div>
 
 | ID | Componente | Pino | O que indica |
@@ -1458,10 +1469,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 &nbsp;&nbsp;&nbsp;&nbsp;O sistema acompanha o HVAC e o consumo de água de forma independente: um problema em um não altera o outro. A única exceção é a falha de sensor (E04), que afeta os dois.
 
-&nbsp;&nbsp;&nbsp;&nbsp;As situações possíveis do HVAC-01 estão descritas na Tabela 9. Quando duas acontecem ao mesmo tempo, vale a mais grave, nesta ordem: falha de sensor, crítico, alerta ou em atendimento, normal.
+&nbsp;&nbsp;&nbsp;&nbsp;As situações possíveis do HVAC-01 estão descritas na Tabela 10. Quando duas acontecem ao mesmo tempo, vale a mais grave, nesta ordem: falha de sensor, crítico, alerta ou em atendimento, normal.
 
 <div align="center">
-<sub>Tabela 9 – Situações do HVAC-01</sub>
+<sub>Tabela 10 – Situações do HVAC-01</sub>
 </div>
 
 | Situação | Quando acontece | Sinalização | Quem é avisado | Para onde pode ir |
@@ -1476,10 +1487,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;As situações do medidor AGUA-01 estão descritas na Tabela 10. O consumo é avaliado a cada 10 segundos e, se houver duas situações, vale a mais grave, nesta ordem: sem leitura, suspeita de vazamento, consumo alto, consumo normal.
+&nbsp;&nbsp;&nbsp;&nbsp;As situações do medidor AGUA-01 estão descritas na Tabela 11. O consumo é avaliado a cada 10 segundos e, se houver duas situações, vale a mais grave, nesta ordem: sem leitura, suspeita de vazamento, consumo alto, consumo normal.
 
 <div align="center">
-<sub>Tabela 10 – Situações do medidor AGUA-01</sub>
+<sub>Tabela 11 – Situações do medidor AGUA-01</sub>
 </div>
 
 | Situação | Quando acontece | LED de água | Quem é avisado | Para onde pode ir |
@@ -1495,10 +1506,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 #### 3.4.1.5. Regras do Protótipo
 
-&nbsp;&nbsp;&nbsp;&nbsp;As regras definem o que o sistema faz entre a leitura das entradas e o acionamento das saídas, e indicam quando cada mudança de situação acontece. Cada regra está ligada ao requisito funcional (RF) ou à regra de negócio (RN) da JLL que representa, conforme descrito na Tabela 11.
+&nbsp;&nbsp;&nbsp;&nbsp;As regras definem o que o sistema faz entre a leitura das entradas e o acionamento das saídas, e indicam quando cada mudança de situação acontece. Cada regra está ligada ao requisito funcional (RF) ou à regra de negócio (RN) da JLL que representa, conforme descrito na Tabela 12.
 
 <div align="center">
-<sub>Tabela 11 – Regras do protótipo</sub>
+<sub>Tabela 12 – Regras do protótipo</sub>
 </div>
 
 | ID | Regra | Rastreabilidade |
@@ -1524,10 +1535,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 #### 3.4.1.6. Relação entre Entrada, Processamento e Saída
 
-&nbsp;&nbsp;&nbsp;&nbsp;Para verificar o funcionamento do protótipo, cada ação nas entradas foi relacionada à regra aplicada e ao resultado esperado nas saídas. Essas situações, que servem de base para os casos de teste, estão descritas na Tabela 12.
+&nbsp;&nbsp;&nbsp;&nbsp;Para verificar o funcionamento do protótipo, cada ação nas entradas foi relacionada à regra aplicada e ao resultado esperado nas saídas. Essas situações, que servem de base para os casos de teste, estão descritas na Tabela 13.
 
 <div align="center">
-<sub>Tabela 12 – Relação entre entrada, processamento e saída</sub>
+<sub>Tabela 13 – Relação entre entrada, processamento e saída</sub>
 </div>
 
 | O que é feito | Regra aplicada | Resultado esperado |
@@ -1589,10 +1600,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 #### 3.4.1.10. Casos de Teste
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os casos de teste verificam no Wokwi as situações e regras descritas nas seções anteriores, cobrindo a inicialização, cada botão e cada sinalização dos LEDs e do display. Eles são classificados em **sucesso** (funcionamento esperado), **limite** (prazos, quantidades e botões segurados, repetidos ou acionados juntos) e **falha** (ações inválidas, perda de comunicação e recuperação). Cada caso parte do sistema recém-ligado, exceto quando indica outro caso como ponto de partida, e está descrito na Tabela 13.
+&nbsp;&nbsp;&nbsp;&nbsp;Os casos de teste verificam no Wokwi as situações e regras descritas nas seções anteriores, cobrindo a inicialização, cada botão e cada sinalização dos LEDs e do display. Eles são classificados em **sucesso** (funcionamento esperado), **limite** (prazos, quantidades e botões segurados, repetidos ou acionados juntos) e **falha** (ações inválidas, perda de comunicação e recuperação). Cada caso parte do sistema recém-ligado, exceto quando indica outro caso como ponto de partida, e está descrito na Tabela 14.
 
 <div align="center">
-<sub>Tabela 13 – Casos de teste do protótipo no Wokwi</sub>
+<sub>Tabela 14 – Casos de teste do protótipo no Wokwi</sub>
 </div>
 
 | CT | Tipo | Situação no prédio | Entrada | Procedimento | Saída esperada | Critério de aprovação |
@@ -1732,3 +1743,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 <a id="r27"></a>[27] HARLEY, Aurora. **Storyboards to help visualize UX in 7 steps**. Fremont: Nielsen Norman Group, 16 fev. 2014. Disponível em: https://www.nngroup.com/articles/storyboards-visualize-ideas/. Acesso em: 29 out. 2026.
 
 <a id="r28"></a>[28] BUXTON, Bill. **Sketching User Experiences**: getting the design right and the right design. San Francisco: Morgan Kaufmann, 2007.
+
+<a id="r29"></a>[29] WASHIZAKI, Hironori (ed.). **Guide to the Software Engineering Body of Knowledge (SWEBOK Guide)**: version 4.0. Los Alamitos: IEEE Computer Society, 2024. Disponível em: https://www.computer.org/education/bodies-of-knowledge/software-engineering. Acesso em: 27 out. 2026.
+
+<a id="r30"></a>[30] INTERNATIONAL ORGANIZATION FOR STANDARDIZATION (ISO); INTERNATIONAL ELECTROTECHNICAL COMMISSION (IEC). **ISO/IEC 25010**: systems and software engineering: systems and software Quality Requirements and Evaluation (SQuaRE): system and software quality models. Geneva: ISO, 2011.
