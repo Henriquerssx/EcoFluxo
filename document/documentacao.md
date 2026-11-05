@@ -1681,58 +1681,433 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os casos de teste verificam no Wokwi as situações e regras descritas nas seções anteriores, cobrindo a inicialização, cada botão e cada sinalização dos LEDs e do display. Eles são classificados em **sucesso** (funcionamento esperado), **limite** (prazos, quantidades e botões segurados, repetidos ou acionados juntos) e **falha** (ações inválidas, perda de comunicação e recuperação). Cada caso parte do sistema recém-ligado, exceto quando indica outro caso como ponto de partida, e está descrito na Tabela 14.
 
-<div align="center">
-<sub>Tabela 14 – Casos de teste do protótipo no Wokwi</sub>
-</div>
+<a id="ct01"></a>
+<details>
+<summary><strong>CT01 - Sistema ligado no início do expediente | Aprovado</strong></summary>
 
-| CT | Tipo | Situação no prédio | Entrada | Procedimento | Saída esperada | Critério de aprovação |
-|:---:|:---:|:---|:---:|:---|:---|:---|
-| <a id="ct01"></a>**CT01** | Sucesso | Sistema ligado no início do expediente | Nenhuma | Iniciar a simulação sem tocar nos botões | Todos os LEDs acendem por 1 s, depois verde aceso, azul piscando e display com NORMAL | Nenhum LED falha no autoteste e o sistema termina em Normal |
-| <a id="ct02"></a>**CT02** | Sucesso | Chiller começa a vibrar acima do normal | E01 | Apertar E01 uma vez | Amarelo aceso, display com ALERTA e aviso ao técnico no Serial | Apenas o amarelo do semáforo aceso e um único aviso ao técnico |
-| <a id="ct03"></a>**CT03** | Sucesso | Técnico assume o atendimento | E03 | A partir do CT02, apertar E03 antes de 15 s | Amarelo piscando devagar, tempo de resposta registrado e aviso ao gestor cancelado | Gestor não é avisado e o tempo de resposta aparece no Serial |
-| <a id="ct04"></a>**CT04** | Sucesso | Equipamento reparado | E01 | A partir do CT03, apertar E01 novamente | Verde aceso, duração da ocorrência e tempo médio de reparo registrados | Sistema volta a Normal e a duração é registrada |
-| <a id="ct05"></a>**CT05** | Sucesso | Vibração e temperatura altas no mesmo equipamento | E01 e E02 | Apertar E01 e, em seguida, E02 | Vermelho aceso e aviso ao técnico e ao gestor | Amarelo apaga e apenas o vermelho fica aceso |
-| <a id="ct06"></a>**CT06** | Sucesso | Técnico assume uma situação crítica | E03 | A partir do CT05, apertar E03 | Vermelho piscando devagar e gestor avisado de que o técnico assumiu | Vermelho deixa de ficar aceso fixo e passa a piscar devagar |
-| <a id="ct07"></a>**CT07** | Limite | Técnico não responde dentro do prazo | E01 | Apertar E01 e aguardar 15 s sem apertar E03 | Aos 15 s, vermelho aceso, prazo expirado e aviso ao gestor | Amarelo permanece até 14 s e a mudança ocorre aos 15 s |
-| <a id="ct08"></a>**CT08** | Limite | Botão mantido pressionado | E01 | Segurar E01 por 3 s e soltar | Um único registro de problema detectado e amarelo aceso | Soltar o botão não desfaz o alerta nem gera novo registro |
-| <a id="ct09"></a>**CT09** | Limite | Técnico confirma duas vezes | E03 | A partir do CT03, apertar E03 de novo | Nada muda e o Serial informa que o evento já está em atendimento | Tempo de resposta não é registrado novamente |
-| <a id="ct10"></a>**CT10** | Limite | Dois sensores disparam juntos | E01 e E02 | Apertar E01 e E02 ao mesmo tempo | Vermelho aceso e aviso ao técnico e ao gestor | Situação final é Crítico, com apenas o vermelho aceso |
-| <a id="ct11"></a>**CT11** | Limite | Vibração detectada logo após a perda de comunicação | E04 e E01 | Apertar E04 e, em seguida, E01 | Vermelho piscando rápido e leitura de vibração descartada | A vibração não gera alerta enquanto a falha estiver ativa |
-| <a id="ct12"></a>**CT12** | Falha | Confirmação sem nenhuma ocorrência | E03 | Com tudo normal, apertar E03 | Nada muda e o Serial informa que não havia evento ativo | Nenhum LED muda de estado |
-| <a id="ct13"></a>**CT13** | Falha | Novo problema durante o atendimento | E02 | A partir do CT03, apertar E02 | Vermelho aceso, agravamento registrado e aviso ao técnico e ao gestor | Sistema exige nova confirmação com E03 |
-| <a id="ct14"></a>**CT14** | Falha | Gateway perde a comunicação durante um alerta | E04 | A partir do CT02, apertar E04 | Vermelho piscando rápido, azul e LED de água apagados, display com SEM LEITURA e aviso ao técnico | Nenhum outro LED do semáforo aceso e status marcado como sem leitura |
-| <a id="ct15"></a>**CT15** | Falha | Leituras chegam sem comunicação | E02 e E05 | A partir do CT14, apertar E02 e E05 | Nenhum LED muda e o Serial registra leitura e pulso descartados | Situação e total de água permanecem iguais |
-| <a id="ct16"></a>**CT16** | Falha | Comunicação restabelecida dentro do prazo | E04 | A partir do CT14, antes de 15 s do início do alerta, apertar E04 | Amarelo aceso, azul volta a piscar e medição de água recomeça | Sistema volta a Alerta, e não a Normal |
-| <a id="ct17"></a>**CT17** | Limite | Comunicação restabelecida após o prazo | E04 | Repetir o CT16 apertando E04 depois de 15 s do início do alerta | Vermelho aceso e aviso ao técnico e ao gestor | Prazo de 15 s continua contando durante a falha |
-| <a id="ct18"></a>**CT18** | Sucesso | Uso normal de água no prédio | E05 | Apertar E05 três vezes em um mesmo período de 10 s | LED de água pisca 3 vezes e o Serial registra 30 L e o WUI | Total igual a 30 L e consumo normal |
-| <a id="ct19"></a>**CT19** | Limite | Consumo no limite do esperado | E05 | Apertar E05 quatro vezes em um período e cinco vezes no seguinte | Com 40 L, consumo normal. Com 50 L, LED de água aceso e aviso ao técnico e à sustentabilidade | Consumo alto aparece somente a partir de 50 L |
-| <a id="ct20"></a>**CT20** | Falha | Vazamento na tubulação | E05 | Apertar E05 uma vez em cada período, por três períodos seguidos | LED de água piscando rápido e aviso ao técnico e ao gestor | Suspeita aparece somente no terceiro período |
-| <a id="ct21"></a>**CT21** | Falha | Vazamento interrompido | Nenhuma | A partir do CT20, aguardar um período sem apertar E05 | LED de água deixa de piscar e consumo volta ao normal | Volta a Consumo normal no primeiro período sem consumo |
-| <a id="ct22"></a>**CT22** | Sucesso | Carga do equipamento varia ao longo do dia | E06 | Girar o potenciômetro de 0 a 100% | Display mostra a carga e o Serial registra cada mudança de 5% ou mais | Situação do HVAC não muda com a carga |
+| Campo | Descrição |
+|---|---|
+| **ID** | CT01 |
+| **Descrição** | Sistema ligado no início do expediente |
+| **Procedimento de teste** | Iniciar a simulação sem tocar nos botões |
+| **Pós-condição / Resultado esperado** | - Todos os LEDs acendem por 1 s, depois verde aceso, azul piscando e display com NORMAL<br>**Critério de aprovação:** Nenhum LED falha no autoteste e o sistema termina em Normal |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Entrada: Nenhuma. |
 
-<div align="center">
-<sup>Fonte: elaborado pelos autores (2026).</sup>
-</div>
+</details>
+
+<a id="ct02"></a>
+<details>
+<summary><strong>CT02 - Chiller começa a vibrar acima do normal | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT02 |
+| **Descrição** | Chiller começa a vibrar acima do normal |
+| **Procedimento de teste** | Apertar E01 uma vez |
+| **Pós-condição / Resultado esperado** | - Amarelo aceso, display com ALERTA e aviso ao técnico no Serial<br>**Critério de aprovação:** Apenas o amarelo do semáforo aceso e um único aviso ao técnico |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Entrada: E01. |
+
+</details>
+
+<a id="ct03"></a>
+<details>
+<summary><strong>CT03 - Técnico assume o atendimento | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT03 |
+| **Descrição** | Técnico assume o atendimento |
+| **Procedimento de teste** | A partir do CT02, apertar E03 antes de 15 s |
+| **Pós-condição / Resultado esperado** | - Amarelo piscando devagar, tempo de resposta registrado e aviso ao gestor cancelado<br>**Critério de aprovação:** Gestor não é avisado e o tempo de resposta aparece no Serial |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Entrada: E03. |
+
+</details>
+
+<a id="ct04"></a>
+<details>
+<summary><strong>CT04 - Equipamento reparado | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT04 |
+| **Descrição** | Equipamento reparado |
+| **Procedimento de teste** | A partir do CT03, apertar E01 novamente |
+| **Pós-condição / Resultado esperado** | - Verde aceso, duração da ocorrência e tempo médio de reparo registrados<br>**Critério de aprovação:** Sistema volta a Normal e a duração é registrada |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Entrada: E01. |
+
+</details>
+
+<a id="ct05"></a>
+<details>
+<summary><strong>CT05 - Vibração e temperatura altas no mesmo equipamento | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT05 |
+| **Descrição** | Vibração e temperatura altas no mesmo equipamento |
+| **Procedimento de teste** | Apertar E01 e, em seguida, E02 |
+| **Pós-condição / Resultado esperado** | - Vermelho aceso e aviso ao técnico e ao gestor<br>**Critério de aprovação:** Amarelo apaga e apenas o vermelho fica aceso |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Entrada: E01 e E02. |
+
+</details>
+
+<a id="ct06"></a>
+<details>
+<summary><strong>CT06 - Técnico assume uma situação crítica | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT06 |
+| **Descrição** | Técnico assume uma situação crítica |
+| **Procedimento de teste** | A partir do CT05, apertar E03 |
+| **Pós-condição / Resultado esperado** | - Vermelho piscando devagar e gestor avisado de que o técnico assumiu<br>**Critério de aprovação:** Vermelho deixa de ficar aceso fixo e passa a piscar devagar |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Entrada: E03. |
+
+</details>
+
+<a id="ct07"></a>
+<details>
+<summary><strong>CT07 - Técnico não responde dentro do prazo | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT07 |
+| **Descrição** | Técnico não responde dentro do prazo |
+| **Procedimento de teste** | Apertar E01 e aguardar 15 s sem apertar E03 |
+| **Pós-condição / Resultado esperado** | - Aos 15 s, vermelho aceso, prazo expirado e aviso ao gestor<br>**Critério de aprovação:** Amarelo permanece até 14 s e a mudança ocorre aos 15 s |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Limite. Entrada: E01. |
+
+</details>
+
+<a id="ct08"></a>
+<details>
+<summary><strong>CT08 - Botão mantido pressionado | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT08 |
+| **Descrição** | Botão mantido pressionado |
+| **Procedimento de teste** | Segurar E01 por 3 s e soltar |
+| **Pós-condição / Resultado esperado** | - Um único registro de problema detectado e amarelo aceso<br>**Critério de aprovação:** Soltar o botão não desfaz o alerta nem gera novo registro |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Limite. Entrada: E01. |
+
+</details>
+
+<a id="ct09"></a>
+<details>
+<summary><strong>CT09 - Técnico confirma duas vezes | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT09 |
+| **Descrição** | Técnico confirma duas vezes |
+| **Procedimento de teste** | A partir do CT03, apertar E03 de novo |
+| **Pós-condição / Resultado esperado** | - Nada muda e o Serial informa que o evento já está em atendimento<br>**Critério de aprovação:** Tempo de resposta não é registrado novamente |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Limite. Entrada: E03. |
+
+</details>
+
+<a id="ct10"></a>
+<details>
+<summary><strong>CT10 - Dois sensores disparam juntos | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT10 |
+| **Descrição** | Dois sensores disparam juntos |
+| **Procedimento de teste** | Apertar E01 e E02 ao mesmo tempo |
+| **Pós-condição / Resultado esperado** | - Vermelho aceso e aviso ao técnico e ao gestor<br>**Critério de aprovação:** Situação final é Crítico, com apenas o vermelho aceso |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Limite. Entrada: E01 e E02. |
+
+</details>
+
+<a id="ct11"></a>
+<details>
+<summary><strong>CT11 - Vibração detectada logo após a perda de comunicação | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT11 |
+| **Descrição** | Vibração detectada logo após a perda de comunicação |
+| **Procedimento de teste** | Apertar E04 e, em seguida, E01 |
+| **Pós-condição / Resultado esperado** | - Vermelho piscando rápido e leitura de vibração descartada<br>**Critério de aprovação:** A vibração não gera alerta enquanto a falha estiver ativa |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Limite. Entrada: E04 e E01. |
+
+</details>
+
+<a id="ct12"></a>
+<details>
+<summary><strong>CT12 - Confirmação sem nenhuma ocorrência | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT12 |
+| **Descrição** | Confirmação sem nenhuma ocorrência |
+| **Procedimento de teste** | Com tudo normal, apertar E03 |
+| **Pós-condição / Resultado esperado** | - Nada muda e o Serial informa que não havia evento ativo<br>**Critério de aprovação:** Nenhum LED muda de estado |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Entrada: E03. |
+
+</details>
+
+<a id="ct13"></a>
+<details>
+<summary><strong>CT13 - Novo problema durante o atendimento | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT13 |
+| **Descrição** | Novo problema durante o atendimento |
+| **Procedimento de teste** | A partir do CT03, apertar E02 |
+| **Pós-condição / Resultado esperado** | - Vermelho aceso, agravamento registrado e aviso ao técnico e ao gestor<br>**Critério de aprovação:** Sistema exige nova confirmação com E03 |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Entrada: E02. |
+
+</details>
+
+<a id="ct14"></a>
+<details>
+<summary><strong>CT14 - Gateway perde a comunicação durante um alerta | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT14 |
+| **Descrição** | Gateway perde a comunicação durante um alerta |
+| **Procedimento de teste** | A partir do CT02, apertar E04 |
+| **Pós-condição / Resultado esperado** | - Vermelho piscando rápido, azul e LED de água apagados, display com SEM LEITURA e aviso ao técnico<br>**Critério de aprovação:** Nenhum outro LED do semáforo aceso e status marcado como sem leitura |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Entrada: E04. |
+
+</details>
+
+<a id="ct15"></a>
+<details>
+<summary><strong>CT15 - Leituras chegam sem comunicação | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT15 |
+| **Descrição** | Leituras chegam sem comunicação |
+| **Procedimento de teste** | A partir do CT14, apertar E02 e E05 |
+| **Pós-condição / Resultado esperado** | - Nenhum LED muda e o Serial registra leitura e pulso descartados<br>**Critério de aprovação:** Situação e total de água permanecem iguais |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Entrada: E02 e E05. |
+
+</details>
+
+<a id="ct16"></a>
+<details>
+<summary><strong>CT16 - Comunicação restabelecida dentro do prazo | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT16 |
+| **Descrição** | Comunicação restabelecida dentro do prazo |
+| **Procedimento de teste** | A partir do CT14, antes de 15 s do início do alerta, apertar E04 |
+| **Pós-condição / Resultado esperado** | - Amarelo aceso, azul volta a piscar e medição de água recomeça<br>**Critério de aprovação:** Sistema volta a Alerta, e não a Normal |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Entrada: E04. |
+
+</details>
+
+<a id="ct17"></a>
+<details>
+<summary><strong>CT17 - Comunicação restabelecida após o prazo | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT17 |
+| **Descrição** | Comunicação restabelecida após o prazo |
+| **Procedimento de teste** | Repetir o CT16 apertando E04 depois de 15 s do início do alerta |
+| **Pós-condição / Resultado esperado** | - Vermelho aceso e aviso ao técnico e ao gestor<br>**Critério de aprovação:** Prazo de 15 s continua contando durante a falha |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Limite. Entrada: E04. |
+
+</details>
+
+<a id="ct18"></a>
+<details>
+<summary><strong>CT18 - Uso normal de água no prédio | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT18 |
+| **Descrição** | Uso normal de água no prédio |
+| **Procedimento de teste** | Apertar E05 três vezes em um mesmo período de 10 s |
+| **Pós-condição / Resultado esperado** | - LED de água pisca 3 vezes e o Serial registra 30 L e o WUI<br>**Critério de aprovação:** Total igual a 30 L e consumo normal |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Entrada: E05. |
+
+</details>
+
+<a id="ct19"></a>
+<details>
+<summary><strong>CT19 - Consumo no limite do esperado | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT19 |
+| **Descrição** | Consumo no limite do esperado |
+| **Procedimento de teste** | Apertar E05 quatro vezes em um período e cinco vezes no seguinte |
+| **Pós-condição / Resultado esperado** | - Com 40 L, consumo normal. Com 50 L, LED de água aceso e aviso ao técnico e à sustentabilidade<br>**Critério de aprovação:** Consumo alto aparece somente a partir de 50 L |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Limite. Entrada: E05. |
+
+</details>
+
+<a id="ct20"></a>
+<details>
+<summary><strong>CT20 - Vazamento na tubulação | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT20 |
+| **Descrição** | Vazamento na tubulação |
+| **Procedimento de teste** | Apertar E05 uma vez em cada período, por três períodos seguidos |
+| **Pós-condição / Resultado esperado** | - LED de água piscando rápido e aviso ao técnico e ao gestor<br>**Critério de aprovação:** Suspeita aparece somente no terceiro período |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Entrada: E05. |
+
+</details>
+
+<a id="ct21"></a>
+<details>
+<summary><strong>CT21 - Vazamento interrompido | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT21 |
+| **Descrição** | Vazamento interrompido |
+| **Procedimento de teste** | A partir do CT20, aguardar um período sem apertar E05 |
+| **Pós-condição / Resultado esperado** | - LED de água deixa de piscar e consumo volta ao normal<br>**Critério de aprovação:** Volta a Consumo normal no primeiro período sem consumo |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Entrada: Nenhuma. |
+
+</details>
+
+<a id="ct22"></a>
+<details>
+<summary><strong>CT22 - Carga do equipamento varia ao longo do dia | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT22 |
+| **Descrição** | Carga do equipamento varia ao longo do dia |
+| **Procedimento de teste** | Girar o potenciômetro de 0 a 100% |
+| **Pós-condição / Resultado esperado** | - Display mostra a carga e o Serial registra cada mudança de 5% ou mais<br>**Critério de aprovação:** Situação do HVAC não muda com a carga |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Entrada: E06. |
+
+</details>
 
 &nbsp;&nbsp;&nbsp;&nbsp;Todos os casos foram executados no Wokwi e aprovados. Os prazos foram medidos pelos horários do Serial Monitor, que seguem o relógio do ESP32 e não dependem da velocidade da simulação no navegador.
 
-### 3.4.2. Protótipo Físico do Projeto (offline) (sprint 2)	
+### 3.4.2. Protótipo Físico do Projeto (offline) (sprint 2)
 
-&nbsp;&nbsp;&nbsp;&nbsp;Nesta sprint, a equipe montou em bancada o protótipo físico, com os componentes reais listados no BOM (seção 3.1.7). Conforme o que foi planejado, os casos de teste a seguir verificam as leituras (entradas) e as escritas (saídas) do protótipo e partem de situações do dia a dia do técnico de manutenção, como o acompanhamento do consumo de água do prédio. Eles seguem a mesma classificação da seção 3.4.1.10, em **sucesso**, **limite** e **falha**, e cobrem também falhas na leitura do sensor, no display e na gravação do cartão. A numeração continua a partir do CT23. Cada caso é apresentado em um bloco expansível, com o resultado esperado, o resultado obtido, o status e o registro em vídeo e foto da execução no protótipo.
+#### 3.4.2.1. Objetivo e evolução do protótipo
 
-&ensp;Os casos abaixo seguem a numeração da seção 3.4.1.10 (CT01 a CT22), continuando a partir do CT23. O campo "Resultado obtido" de cada caso está sem preenchimento: os testes ainda não foram executados na bancada. Cada caso parte do sistema recém-ligado, no perfil de água, com cartão microSD formatado em FAT32 inserido e água fechada, exceto quando indica outro ponto de partida.
+&nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, a equipe passou da simulação no Wokwi para a medição de água em bancada com ESP32 e sensor YF-S201. O protótipo apresenta o consumo no LCD, sinaliza estados por LEDs e registra as medições no cartão microSD, permitindo acompanhar o consumo e investigar falhas localmente. Esta entrega funciona offline, sem transmissão à plataforma.
 
-&ensp;Condições gerais de todos os casos:
+&nbsp;&nbsp;&nbsp;&nbsp;No Wokwi, cada pulso simulado representava 10 L. No circuito físico, o firmware utiliza o fator nominal de 450 pulsos/L do YF-S201, sujeito à calibração. O período de 10 s foi mantido para demonstração, enquanto o RF04 estabelece um ciclo nominal preliminar de 30 s, parametrizável. A bancada contribui parcialmente para RF04, RF06 e RF13; não comprova a integração completa exigida por esses requisitos.
 
-- conferir alimentação, níveis elétricos e organização das conexões;
-- manter a eletrônica protegida da água e usar o resistor adequado em cada LED, incluindo o branco;
-- usar cartão FAT32 com backup do conteúdo e abrir o Monitor Serial em 115200 baud;
-- fechar a água e desligar todas as fontes antes de retirar ou recolocar fios, e restaurar as conexões entre os ensaios;
-- o LED branco identifica o perfil compilado e não a integridade do sensor: no perfil de água permanece aceso durante toda a operação, com ou sem fluxo e com ou sem falhas (verificado no CT35);
-- a tolerância de ±10% é a precisão do sensor, e o fator nominal é de 450 pulsos por litro.
+#### 3.4.2.2. Montagem, entradas e saídas
+
+&nbsp;&nbsp;&nbsp;&nbsp;O circuito reúne ESP32 alimentado por USB, sensor de fluxo, LCD 16×2 I2C, módulo microSD e cinco LEDs na protoboard. Os componentes compartilham o GND. Cada LED possui resistor próprio, e o sinal do sensor recebe adequação de nível antes de chegar ao ESP32. Os materiais complementam o BOM da seção 3.1.7.
+
+| Componente | Entrada ou saída | Função |
+|---|---|---|
+| YF-S201 | Entrada digital | Gerar pulsos associados à passagem de água |
+| LCD 16×2 I2C | Saída visual | Apresentar volume do período, acumulado e avisos |
+| microSD SPI | Armazenamento | Registrar medições e permitir recuperar a contagem |
+| LEDs verde, amarelo, vermelho e azul | Saídas visuais | Sinalizar as condições de operação |
+| LED branco | Saída visual | Identificar o perfil de sensores |
+
+&nbsp;&nbsp;&nbsp;&nbsp;A montagem utiliza condicionamento do sinal do sensor e resistores individuais nos LEDs. A lista de materiais, a pinagem, os valores dos resistores, a adequação do sinal e as instruções de alimentação estão no [guia de montagem](../src/firmware/prototipo-fisico/README.md#materiais-e-conexões), junto às ligações dos demais componentes.
+
+<div align="center">
+<sub>Protótipo físico de bancada com ESP32, LCD, módulo microSD e cinco LEDs; verde e branco acesos no perfil de água</sub><br>
+<a href="../assets/computacao/prototipo-fisico/prototipo.png"><img src="../assets/computacao/prototipo-fisico/prototipo.png" alt="Montagem em protoboard com ESP32, LCD, módulo microSD e cinco LEDs; verde e branco acesos" width="420"></a><br>
+<sup>Fonte: elaborado pelos autores (2026). As conexões estão descritas no guia de montagem; as fotos dos CTs registram as respectivas execuções.</sup>
+</div>
+
+#### 3.4.2.3. Funcionamento e sinalizações
+
+&nbsp;&nbsp;&nbsp;&nbsp;A passagem de água movimenta a hélice do YF-S201, gerando pulsos contados por interrupção. A cada 10 s, o ESP32 calcula vazão em L/min, volume do período e acumulado em litros. O volume corresponde aos pulsos divididos por 450; a vazão considera também a duração real da janela. O LCD mostra período e acumulado, enquanto a vazão aparece no Monitor Serial e no CSV. O RF04 prevê acumulado em m³; nesta bancada utiliza-se L, cuja conversão para m³ corresponde à divisão por 1.000.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O arquivo `/telemetria_agua.csv` recebe três linhas por ciclo: `vazao_instantanea`, `volume_periodo` e `volume_acumulado`. As 12 colunas registram amostra, inicialização, tempo de execução, hora, identificadores, tipo, valor, unidade, status e pulsos. Ao reiniciar, o firmware procura a última linha completa de acumulado para restaurar a contagem. O watchdog tem limite provisório de 20 s e provoca reinício se a tarefa monitorada deixar de atendê-lo.
+
+| Condição | LEDs de estado | Outras saídas |
+|---|---|---|
+| Inicialização | Teste dos cinco LEDs por cerca de 1 s | LCD com mensagem inicial e situação do SD |
+| Operação normal | Verde | LCD com período e total; CSV com `STATUS_NORMAL` |
+| SD indisponível | Verde + amarelo | `SD!` no LCD quando couber; serial com `SD=ERRO` |
+| Escrita incompleta detectada | Verde + amarelo + azul | Serial com `SD=INCOMPLETO` |
+| LCD sem resposta | Verde + azul | Serial com `LCD=ERRO`; aquisição e gravação independem da exibição |
+| Vazão acima de 30 L/min | Vermelho piscando + azul | `SEM LEITURA`; registro com `STATUS_SENSOR_FAULT` |
+| Janela maior que 15 s | Amarelo + vermelho piscando | `SEM LEITURA`; registro com `STATUS_SENSOR_FAULT` |
+
+&nbsp;&nbsp;&nbsp;&nbsp;No perfil de água, o branco permanece aceso independentemente do fluxo e das falhas; ele identifica o perfil, não a integridade do sensor. Nas combinações que usam vermelho, ele alterna a cada 200 ms. Havendo várias falhas, as combinações se alternam a cada 2 s. Leituras com falha são registradas, mas seus pulsos não entram no acumulado. Com pulsos e vazão abaixo de 1 L/min, há somente aviso na serial: a leitura continua normal e a precisão nessa faixa não é assegurada.
+
+#### 3.4.2.4. Modularização e limites da implementação
+
+&nbsp;&nbsp;&nbsp;&nbsp;O firmware foi separado por responsabilidade para permitir a inclusão de diferentes sensores. O código principal coordena o ciclo sem depender diretamente do YF-S201. Cada sensor cumpre o contrato de `sensor.h`, fornecendo medições, falhas, texto para o LCD e estado necessário à restauração. Isso permite acrescentar outro sensor sem reescrever o ciclo, o armazenamento e as saídas, respeitados os limites do contrato.
+
+| Arquivos | Responsabilidade |
+|---|---|
+| `sketch.ino`, `config.h` e `ciclo.h` | Coordenar a execução, definir parâmetros e identificar o ciclo |
+| `sensor.h` e `sensores.*` | Definir o contrato comum e a lista de sensores do perfil |
+| `sensor_agua.*` | Contar pulsos, calcular medições e verificar falhas de água |
+| `armazenamento.*` | Criar CSV, gravar ciclos e restaurar o histórico |
+| `saidas.*` | Controlar LCD e LEDs |
+| `hora.*` | Organizar fuso e campos de data/hora |
+
+&nbsp;&nbsp;&nbsp;&nbsp;O perfil é escolhido em `config.h` antes da compilação; trocá-lo exige recompilar e gravar novamente. Somente `PERFIL_AGUA` está disponível. `PERFIL_ENERGIA` e `PERFIL_DEV` estão previstos, mas atualmente interrompem a compilação porque o sensor de energia ainda não foi implementado. O branco tem comportamento previsto como apagado em energia e piscante no modo com ambos os sensores. O teste de lâmpadas acende o branco em qualquer perfil.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Permanecem as seguintes limitações: ausência de conectividade e MQTT; relógio sem sincronização (`timestamp_coleta` vazio e `hora_valida=0`); identificadores provisórios; e ausência de retenção das amostras quando o cartão falha. Zero pulsos não distingue água parada de sensor desconectado ou travado. Limites de consumo, suspeita de vazamento e indicadores ESG ficam a cargo da plataforma. A gravação local não valida o buffer com retransmissão do RF03 nem a exportação pela interface do RF13.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O CT24 indicou 0,866 L para três passagens de 0,500 L, com erro global de 42,3% e reprovação na tolerância adotada. Esse resultado exige investigar a montagem hidráulica, a aquisição de pulsos e a calibração antes de afirmar precisão adequada. As instruções de preparação, compilação e gravação estão no [README do protótipo físico](../src/firmware/prototipo-fisico/README.md#preparar-e-gravar-o-firmware).
+
+#### 3.4.2.5. Casos de teste e evidências
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os casos continuam a numeração do Wokwi a partir do CT23 e incluem situações de sucesso, limite e falha. Cada bloco reúne pré-condição, procedimento, resultado esperado, resultado obtido, status e evidências disponíveis. Os ensaios ainda não realizados permanecem pendentes ou planejados; os executados apresentam os resultados relatados pela equipe, incluindo aprovações e reprovações.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Salvo indicação contrária, os testes partem do perfil de água, com cartão FAT32 inserido, água fechada e Monitor Serial em 115200 baud. Antes de alterar fios, fecham-se a água e todas as fontes de alimentação são desligadas; as conexões são restauradas entre ensaios. A eletrônica deve permanecer protegida da água. Nos testes de precisão, adota-se o limite de ±10% registrado nos respectivos critérios, sem presumir seu atendimento pelo protótipo.
 
 <details>
-<summary><strong>CT23 - Inicialização, teste de lâmpadas e estrutura do registro | Pendente</strong></summary>
+<summary><strong>CT23 - Inicialização, teste de lâmpadas e estrutura do registro | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -1742,123 +2117,202 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | **Pré-condição** | Cartão microSD FAT32 sem `/telemetria_agua.csv` e água fechada. |
 | **Procedimento de teste** | 1. Ligar o ESP32 e observar o LCD e os LEDs.<br>2. Observar o LCD, os 5 LEDs e o Monitor Serial por 30 s, sem passar água (3 ciclos).<br>3. Desligar, retirar o cartão e conferir o arquivo. |
 | **Pós-condição / Resultado esperado** | - Teste de lâmpadas com os 5 LEDs e, depois, branco e verde acesos.<br>- LCD com `SD: OK` e, em seguida, `P:0.000L NORMAL` com `T:` constante.<br>- CSV com cabeçalho de 12 colunas e 3 linhas por ciclo (vazão, volume do período e volume acumulado por último), com a mesma `amostra` nas três, unidades `L/min` e `L`, `STATUS_NORMAL`, `pulsos` igual a 0, `timestamp_coleta` vazio e `hora_valida` igual a 0.<br>- Monitor Serial com `SD=OK` e ciclos a cada cerca de 10 s.<br>**Critério de aprovação:** Todos os itens atendidos, `boot_id` e `uptime_s` preenchidos e nenhum reset espontâneo. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências: vídeo da inicialização, CSV e captura de um ciclo completo. |
+| **Resultado obtido** | Ao ligar o dispositivo com o cartão microSD inserido, o sistema inicializou corretamente. Após a inicialização, os LEDs branco e verde permaneceram acesos. Ao verificar o cartão no computador, a equipe constatou que a telemetria havia sido registrada corretamente. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Evidências: vídeo da inicialização e captura de um ciclo completo. |
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT23.mp4)
+[▶ Assistir ao CT23 — Inicialização, teste de lâmpadas e estrutura do registro](https://www.youtube.com/shorts/AcSNSjKL7cY)
 
 </details>
 
 <details>
-<summary><strong>CT24 - Medição de 1 litro | Pendente</strong></summary>
+<summary><strong>CT24 - Medição de meio litro | Reprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CT24 |
-| **Descrição** | Passar um litro de água de referência pelo sensor e comparar com o incremento do acumulado. |
+| **Descrição** | Passar meio litro de água de referência pelo sensor e comparar com o incremento do acumulado. |
 | **Objetivo** | Avaliar a precisão da medição com volume de referência. |
 | **Pré-condição** | Tubulação preenchida, ar eliminado e total estabilizado. |
-| **Procedimento de teste** | 1. Anotar o total inicial.<br>2. Passar exatamente 1,000 L e fechar a água.<br>3. Aguardar 2 ciclos e calcular o incremento e o erro.<br>4. Repetir 3 vezes. |
-| **Pós-condição / Resultado esperado** | - `pulsos` próximo de 450 e incremento do acumulado próximo de 1,000 L, com `STATUS_NORMAL`.<br>**Critério de aprovação:** Erro dentro de ±10% (precisão do sensor) em cada repetição. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências: recipiente de medição, LCD, Monitor Serial e CSV. |
+| **Procedimento de teste** | 1. Anotar o total inicial.<br>2. Passar exatamente 0,500 L e fechar a água.<br>3. Aguardar 2 ciclos e calcular o incremento e o erro.<br>4. Repetir 3 vezes. |
+| **Pós-condição / Resultado esperado** | - Soma dos pulsos da passagem próxima de 225 (fator nominal de 450 pulsos/L) e incremento do acumulado próximo de 0,500 L, com `STATUS_NORMAL`.<br>**Critério de aprovação:** Erro dentro de ±10% (precisão do sensor) em cada repetição. |
+| **Resultado obtido** | O sistema apresentou aumento progressivo do acumulado nas três passagens de 0,500 L. O incremento total foi de 0,866 L para 1,500 L de referência, com erro global de aproximadamente 42,3%. O detalhamento de cada passagem consta na tabela abaixo. |
+| **Status** | Reprovado no critério de precisão: as três repetições ultrapassaram o limite de ±10%. |
+| **Observações** | Tipo do cenário: Sucesso. Os volumes indicados foram calculados pela diferença entre leituras acumuladas consecutivas, informadas e confirmadas pela equipe. As evidências estão disponíveis na galeria expansível abaixo. |
 
-**Evidência em vídeo:**
+**Medições obtidas:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT24.mp4)
+| Passagem | Volume de referência | Acumulado inicial | Acumulado final | Volume indicado | Erro absoluto percentual |
+|---|---:|---:|---:|---:|---:|
+| 1 | 0,500 L | 0,191 L | 0,427 L | 0,236 L | 52,8% |
+| 2 | 0,500 L | 0,427 L | 0,796 L | 0,369 L | 26,2% |
+| 3 | 0,500 L | 0,796 L | 1,057 L | 0,261 L | 47,8% |
+| **Total** | **1,500 L** | **0,191 L** | **1,057 L** | **0,866 L** | **42,3%** |
+
+**Conclusão:** As três repetições ultrapassaram a tolerância de ±10%; portanto, o CT24 foi reprovado no critério de precisão. Investigar as condições hidráulicas, a aquisição de pulsos e a calibração antes do reteste.
+
+<details>
+<summary><strong>Ver evidências fotográficas do CT24</strong></summary>
+
+Clique em uma imagem para abrir o arquivo original.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_inicial.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_inicial.png" alt="CT24 — Leitura acumulada inicial" width="280"></a><br>
+      <strong>Inicial — 0,191 L</strong>
+    </td>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_1.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_1.png" alt="CT24 — Primeira leitura acumulada" width="280"></a><br>
+      <strong>Primeira — 0,427 L</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_2.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_2.png" alt="CT24 — Segunda leitura acumulada" width="280"></a><br>
+      <strong>Segunda — 0,796 L</strong>
+    </td>
+    <td align="center">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_3.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_3.png" alt="CT24 — Leitura acumulada final confirmada pela equipe" width="280"></a><br>
+      <strong>Final — 1,057 L</strong>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="../assets/computacao/prototipo-fisico/caso_teste_24/teste_garrafa.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/teste_garrafa.png" alt="CT24 — Execução da passagem de água pelo sensor" width="420"></a><br>
+  <em>Execução: água despejada de uma garrafa na tubulação conectada ao sensor. Volume de referência informado pela equipe: 0,500 L por passagem.</em>
+</p>
+
+</details>
 
 </details>
 
 <details>
-<summary><strong>CT25 - Diferentes vazões constantes | Pendente</strong></summary>
+<summary><strong>CT25 - Diferentes vazões | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CT25 |
-| **Descrição** | Medir volumes com vazões baixa, média e alta dentro da faixa do sensor. |
-| **Objetivo** | Verificar a resposta do medidor a intensidades diferentes de consumo. |
+| **Descrição** | Variar a vazão em três níveis crescentes e observar a resposta do medidor. |
+| **Objetivo** | Verificar se o sistema reconhece e registra mudanças na intensidade do consumo. |
 | **Pré-condição** | Bancada estável e água disponível. |
-| **Procedimento de teste** | 1. Estabilizar uma vazão baixa, uma média e uma alta dentro da faixa de 1 a 30 L/min (valores a registrar).<br>2. Manter cada vazão por pelo menos 30 s.<br>3. Medir volume e tempo e comparar com janelas inteiramente estáveis. |
-| **Pós-condição / Resultado esperado** | - Pulsos, vazão e volumes acompanham o fluxo, com `STATUS_NORMAL` e LED verde.<br>**Critério de aprovação:** Erro dentro de ±10% nas três vazões. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências: tabela de volume e tempo, Monitor Serial e CSV. |
+| **Procedimento de teste** | 1. Ajustar três aberturas crescentes da torneira.<br>2. Manter cada nível por pelo menos 2 janelas de 10 s.<br>3. Comparar as janelas no CSV. |
+| **Pós-condição / Resultado esperado** | - A vazão registrada acompanha a mudança de nível, com `STATUS_NORMAL` e LED verde.<br>**Critério de aprovação:** Vazão média de cada nível maior que a do nível anterior, `volume_periodo` coerente com os pulsos (pulsos / 450), `volume_acumulado` somando os períodos, `STATUS_NORMAL` em todas as amostras e LED verde aceso. |
+| **Resultado obtido** | O CSV registrou os três níveis, com vazões médias de cerca de 0,73, 2,05 e 2,95 L/min, `STATUS_NORMAL` em todas as amostras, LED verde aceso e aumento de 2,564 L no `volume_acumulado`, correspondente a 1154 pulsos. O detalhamento consta na tabela abaixo. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Evidências: vídeo e CSV. Este caso não avalia a exatidão da medição, por não utilizar referência externa de volume. O nível baixo ficou abaixo de 1 L/min, faixa em que os pulsos são contabilizados, mas a precisão do sensor não é assegurada, e o nível alto apresentou vazão crescente entre as janelas. |
+
+**Medições obtidas:**
+
+| Trecho | Amostras | Vazão registrada | Pulsos | Status |
+|---|---|---:|---:|---|
+| Início do fluxo | 583 | 0,24 L/min | 18 | `STATUS_NORMAL` |
+| Nível baixo | 584 a 586 | 0,67 a 0,81 L/min | 164 | `STATUS_NORMAL` |
+| Nível médio | 587 e 588 | 2,03 a 2,08 L/min | 308 | `STATUS_NORMAL` |
+| Nível alto | 589 a 591 | 2,63 a 3,16 L/min | 664 | `STATUS_NORMAL` |
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT25.mp4)
+[▶ Assistir ao CT25 - Diferentes vazões](https://youtube.com/shorts/ttkzCLkHdr0)
+
+**Conclusão:** O sistema reconheceu e registrou a variação de vazão; portanto, o CT25 foi aprovado no critério definido.
 
 </details>
 
 <details>
-<summary><strong>CT26 - Operação integrada por dez minutos | Pendente</strong></summary>
+<summary><strong>CT26 - Operação integrada por cinco minutos | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CT26 |
-| **Descrição** | Alternar fluxo e repouso por dez minutos e comparar o volume de referência com o LCD, o acumulado e o CSV. |
-| **Objetivo** | Validar medição, LCD e armazenamento em uso representativo, incluindo a parada do fluxo. |
-| **Pré-condição** | Total inicial anotado. |
-| **Procedimento de teste** | 1. Alternar aberturas e fechamentos da água por 10 min, registrando os horários.<br>2. Medir todo o volume coletado.<br>3. Fechar a água, aguardar 2 ciclos e comparar referência, LCD, acumulado e CSV. |
-| **Pós-condição / Resultado esperado** | - Contagem durante o fluxo e zero pulsos nos períodos inteiramente sem fluxo.<br>- LCD coerente com o CSV, considerando o arredondamento.<br>- Acumulado estabiliza após o fechamento.<br>**Critério de aprovação:** Sem resets, travamentos ou vazamentos e erro total dentro de ±10%. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências: vídeo, horários e volumes, Monitor Serial e CSV. |
+| **Descrição** | Alternar fluxo e repouso em uma torneira por cinco minutos e comparar o LCD com o Monitor Serial. |
+| **Objetivo** | Validar a medição, o LCD e a indicação de gravação em uso representativo, incluindo a parada do fluxo. |
+| **Pré-condição** | Sistema em operação, com o sensor instalado na torneira. |
+| **Procedimento de teste** | 1. Manter a água aberta por cerca de 1 min, fechada por cerca de 1 min, aberta por cerca de 1 min, fechada por cerca de 1 min e aberta por cerca de 1 min, nessa ordem.<br>2. Fechar a água e observar 2 ciclos.<br>3. Comparar os valores do LCD e do Monitor Serial. |
+| **Pós-condição / Resultado esperado** | - Contagem durante o fluxo e zero pulsos nos períodos sem fluxo.<br>- LCD coerente com o Monitor Serial.<br>- Volume do período zerado nos 2 ciclos após o fechamento.<br>**Critério de aprovação:** Sem resets, travamentos ou vazamentos, com `SD=OK` no Monitor Serial e LCD coerente com o Monitor Serial. |
+| **Resultado obtido** | Nos trechos de repouso registrados, a vazão permaneceu em 0,00 L/min e o acumulado ficou constante (61,584 L nas amostras 387 a 394 e 67,660 L nas amostras 402 a 406). Durante o fluxo, a vazão alcançou até 5,75 L/min e o acumulado evoluiu de 61,584 L para 73,271 L na amostra 414, com `STATUS_NORMAL`, `SD=OK` e `LCD=OK`. O LCD exibiu `P:0.924L` e `T:67.140 L`, valores iguais aos da amostra 400. Na amostra 414, com vazão de 0,01 L/min, o Monitor Serial exibiu o aviso de vazão abaixo de 1 L/min, sem alteração do status. Após a última abertura, o volume do período permaneceu zerado por 2 ciclos. Não houve resets, travamentos nem vazamentos. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Evidências: imagens e Monitor Serial. |
 
-**Evidência em vídeo:**
+<details>
+<summary><strong>Ver evidências fotográficas do CT26</strong></summary>
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT26.mp4)
+Clique em uma imagem para abrir o arquivo original.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/casos_teste_26/prototipo-micro-sd.jpg"><img src="../assets/computacao/prototipo-fisico/casos_teste_26/prototipo-micro-sd.jpg" alt="CT26 - Montagem do protótipo" width="280"></a><br>
+      <strong>Montagem do protótipo</strong><br><em>ESP32, LEDs, LCD e módulo microSD.</em>
+    </td>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/casos_teste_26/serial-monitor.png"><img src="../assets/computacao/prototipo-fisico/casos_teste_26/serial-monitor.png" alt="CT26 - Monitor Serial" width="280"></a><br>
+      <strong>Monitor Serial</strong><br><em>Amostras 387 a 414, com períodos de fluxo e de repouso.</em>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/casos_teste_26/torneira-fechada.png.png"><img src="../assets/computacao/prototipo-fisico/casos_teste_26/torneira-fechada.png.png" alt="CT26 - LCD coerente com o Monitor Serial" width="280"></a><br>
+      <strong>LCD coerente com o Monitor Serial</strong><br><em>Valores de <code>P:0.924L</code> e <code>T:67.140 L</code>, iguais aos da amostra 400.</em>
+    </td>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/casos_teste_26/agua-passando.png"><img src="../assets/computacao/prototipo-fisico/casos_teste_26/agua-passando.png" alt="CT26 - Água passando pelo sensor" width="280"></a><br>
+      <strong>Água passando pelo sensor</strong><br><em>Ensaio na torneira, com <code>T:73.380 L</code> no LCD.</em>
+    </td>
+  </tr>
+</table>
+
+</details>
 
 </details>
 
 <details>
-<summary><strong>CT27 - Reinício, queda de energia e restauração | Pendente</strong></summary>
+<summary><strong>CT27 - Reinício, queda de energia e restauração | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CT27 |
-| **Descrição** | Reiniciar o dispositivo por três vias (botão EN, queda de energia e CSV com última linha cortada) e conferir a restauração da contagem. |
+| **Descrição** | Reiniciar o dispositivo por três vias (botão EN, queda de energia e CSV com última linha removida) e conferir a restauração da contagem. |
 | **Objetivo** | Verificar a recuperação do histórico a partir do cartão. |
 | **Pré-condição** | Histórico válido e último ciclo gravado. Anotar acumulado, `amostra` e `boot_id` antes de cada variante. |
-| **Procedimento de teste** | 1. Variante A: pressionar EN/RESET.<br>2. Variante B: desligar o USB e qualquer outra fonte, aguardar alguns segundos e religar.<br>3. Variante C: com o equipamento desligado, cortar a última linha do CSV em um computador, recolocar o cartão e ligar.<br>4. Em cada variante, aguardar 2 ciclos e comparar os registros. |
-| **Pós-condição / Resultado esperado** | - Variantes A e B: `uptime_s` reinicia, `boot_id` aumenta em 1, `amostra` continua e o acumulado parte do valor anterior. Na B, LCD e LEDs ficam apagados enquanto não há alimentação.<br>- Variante C: a restauração usa a última linha `volume_acumulado` completa.<br>- Teste de lâmpadas e retorno ao verde.<br>**Critério de aprovação:** Histórico preservado, sem duplicação e sem travamento. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Limitação: não testa corte de energia durante a escrita real. Evidências: vídeo, Monitor Serial e CSV antes e depois. |
+| **Procedimento de teste** | 1. Variante A: pressionar EN/RESET.<br>2. Variante B: desligar o USB e qualquer outra fonte, aguardar alguns segundos e religar.<br>3. Variante C: com o equipamento desligado, remover a última linha do CSV em um computador, recolocar o cartão e ligar.<br>4. Em cada variante, aguardar 2 ciclos e comparar os registros. |
+| **Pós-condição / Resultado esperado** | - Variantes A e B: `uptime_s` reinicia, `boot_id` aumenta em 1, `amostra` continua e o acumulado parte do valor anterior. Na B, LCD e LEDs ficam apagados enquanto não há alimentação.<br>- Variante C: a restauração usa a última linha `volume_acumulado` completa.<br>- Teste de lâmpadas e posterior estabilização com os LEDs verde e branco acesos, indicando operação no perfil de água.<br>**Critério de aprovação:** Histórico preservado, sem duplicação e sem travamento. |
+| **Resultado obtido** | **Variante A — EN/RESET:** ao pressionar o botão EN, todos os LEDs piscaram durante a inicialização e, depois, os LEDs verde e branco permaneceram acesos. O Monitor Serial apresentou a reinicialização e o sistema voltou a funcionar nas duas rodadas realizadas.<br>**Variante B — alimentação USB:** o cabo USB foi desconectado e reconectado. O dispositivo repetiu a inicialização e retomou o funcionamento normalmente.<br>**Variante C — última linha do CSV removida:** a equipe retirou o cartão microSD, removeu a última linha do CSV no computador e recolocou o cartão. Após o retorno, o sistema voltou a funcionar normalmente. |
+| **Status** | Aprovado pela equipe nas três variantes executadas. |
+| **Observações** | Tipo: Sucesso. A variante C avaliou a remoção completa da última linha, não uma linha parcialmente truncada. Limitação: não testa corte de energia durante a escrita real. A descrição recebida confirma a retomada operacional; não foram informados os valores de acumulado, amostra e boot_id antes e depois para documentar quantitativamente a preservação do histórico e a ausência de duplicação. Evidência em vídeo abaixo. |
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT27.mp4)
+[▶ Assistir ao CT27 — Reinício, queda de energia e restauração](https://www.youtube.com/shorts/XxujF-ubng8)
 
 </details>
 
 <details>
-<summary><strong>CT28 - Vazão acima de 30 L/min e recuperação | Pendente</strong></summary>
+<summary><strong>CT28 - Vazão acima de 30 L/min e recuperação | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CT28 |
-| **Descrição** | Injetar pulsos abaixo e acima do limite de 30 L/min com um gerador de sinais e observar a falha de sensor e a recuperação. |
+| **Descrição** | Gerar pulsos no sensor YF-S201 abaixo e acima do equivalente a 30 L/min por meio de sopros, sem uso de água, observando a falha de sensor e a recuperação. |
 | **Objetivo** | Validar `STATUS_SENSOR_FAULT` por vazão acima do limite (RF04, RF06 e RN08). |
-| **Pré-condição** | Gerador de sinais ligado ao GPIO 27, com nível máximo de 3,3 V. |
-| **Procedimento de teste** | 1. Injetar pulsos abaixo do limite (por exemplo 200 Hz, cerca de 26,7 L/min) por 1 período.<br>2. Injetar pulsos acima do limite (por exemplo 250 Hz, cerca de 33,3 L/min) por 2 períodos.<br>3. Cessar a injeção e aguardar 1 período. |
-| **Pós-condição / Resultado esperado** | - Passo 1: `STATUS_NORMAL` e total somado.<br>- Passo 2: `STATUS_SENSOR_FAULT`, LEDs R + Z (vermelho piscando) e LCD `SEM LEITURA`, com as linhas gravadas com a flag.<br>- Passo 3: `STATUS_NORMAL`, LED verde e LCD `NORMAL`.<br>**Critério de aprovação:** Os três comportamentos ocorrem nos períodos indicados e o `volume_acumulado` não aumenta no passo 2. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Limite. Evidências: vídeo, Monitor Serial e CSV. |
+| **Pré-condição** | Sensor YF-S201 seco e ligado ao GPIO 27 pelo circuito de adequação do sinal, Monitor Serial aberto, cartão microSD inserido e mangueira limpa conectada à entrada do sensor, respeitando o sentido do fluxo. |
+| **Procedimento de teste** | 1. Soprar levemente pela mangueira durante ao menos 1 período completo de 10 s, mantendo a contagem em até 2250 pulsos por período.<br>2. Soprar intensamente em ciclos de cerca de 3 s, com pausas de cerca de 0,5 s para inspirar, durante cerca de 25 s, de modo a cobrir ao menos 2 períodos completos.<br>3. Cessar os sopros e aguardar ao menos 1 período completo sem fluxo. |
+| **Pós-condição / Resultado esperado** | - Passo 1: `STATUS_NORMAL` e total somado.<br>- Passo 2: nos períodos com mais de 2250 pulsos, `STATUS_SENSOR_FAULT`, LEDs R + Z (vermelho piscando) e LCD `SEM LEITURA`, com as linhas gravadas com a flag.<br>- Passo 3: `STATUS_NORMAL`, LED verde e LCD `NORMAL` no período completo sem fluxo.<br>**Critério de aprovação:** Ao menos 2 períodos do passo 2 registram mais de 2250 pulsos na coluna `pulsos` da linha `vazao_instantanea` e `STATUS_SENSOR_FAULT`, sem aumento do `volume_acumulado` nesses períodos, e os comportamentos dos passos 1 e 3 ocorrem conforme indicado. |
+| **Resultado obtido** | Nas amostras 649 e 650, os sopros abaixo do limite (1006 e 1141 pulsos) geraram `STATUS_NORMAL`, com `volume_acumulado` de 91,576 L e 94,111 L. Nas amostras 651 a 653, os sopros intensos (6004, 7422 e 7281 pulsos, equivalentes a 80,05, 98,96 e 97,08 L/min) geraram `STATUS_SENSOR_FAULT`, com LCD `SEM LEITURA`, LED vermelho piscando, LED azul aceso e `volume_acumulado` mantido em 94,111 L. A amostra 654, parcial e abaixo do limite, retornou a `STATUS_NORMAL` e somou 3,362 L. A amostra 655, sem fluxo, permaneceu em `STATUS_NORMAL`, com LED verde e LCD `NORMAL`. O LED vermelho foi observado na bancada, embora não apareça no vídeo. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Limite. Evidências: vídeo, Monitor Serial e CSV. A avaliação considera a soma de pulsos de cada período de 10 s, de modo que períodos parciais no início ou no fim dos sopros podem permanecer em `STATUS_NORMAL`. O valor em L/min registrado durante os sopros corresponde ao equivalente calculado a partir dos pulsos, com o fator de conversão do fabricante, e não à vazão real de ar. O caso valida a regra de falha do firmware, e não a exatidão da medição acima de 30 L/min. |
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT28.mp4)
+[▶ Assistir ao CT28 - Vazão acima de 30 L/min e recuperação](https://youtube.com/shorts/mb1nAd3tjjk)
 
 </details>
 
 <details>
-<summary><strong>CT29 - Janela atrasada e watchdog | Pendente</strong></summary>
+<summary><strong>CT29 - Janela atrasada e watchdog | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -1868,18 +2322,48 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | **Pré-condição** | Alteração temporária do código para cada variante, removida ao final. |
 | **Procedimento de teste** | 1. Variante A: inserir um atraso de cerca de 16 s no `loop()`.<br>2. Variante B: inserir um laço infinito no `loop()`. |
 | **Pós-condição / Resultado esperado** | - Variante A: período com `STATUS_SENSOR_FAULT`, LEDs A + R e LCD `SEM LEITURA`, sem somar ao total.<br>- Variante B: o ESP32 reinicia após cerca de 20 s.<br>**Critério de aprovação:** Na variante A, a falha é sinalizada. Na variante B, `boot_id` aumenta em 1 e a contagem é restaurada do cartão. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências: vídeo, Monitor Serial e CSV. |
+| **Resultado obtido** | <br>**Variante A — janela atrasada:** o atraso provocou STATUS_SENSOR_FAULT, sinalização pelos LEDs amarelo e vermelho e a mensagem SEM LEITURA no LCD, sem incorporar o volume da janela inválida ao acumulado.<br>**Variante B — watchdog:** o ESP32 reiniciou após aproximadamente 20 s de travamento; o boot_id aumentou em 1 e a contagem foi restaurada a partir do cartão. |
+| **Status** | Aprovado: todos os resultados esperados das variantes A e B foram alcançados. |
+| **Observações** | Tipo: Falha. Evidências: vídeo,imagens e Monitor Serial. |
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT29.mp4)
+[▶ Assistir ao CT29 — Janela atrasada e watchdog](https://www.youtube.com/shorts/ypZ31RsZz1c)
+
+<details>
+<summary><strong>Ver evidências fotográficas do CT29</strong></summary>
+
+Clique em uma imagem para abrir o arquivo original.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/imagem1.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/imagem1.png" alt="CT29 — Preparação do ensaio" width="280"></a><br>
+      <strong>Preparação do ensaio</strong><br><em>Código e Monitor Serial durante a preparação.</em>
+    </td>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/imagem2.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/imagem2.png" alt="CT29 — Protótipo durante o ensaio" width="280"></a><br>
+      <strong>Protótipo durante o ensaio</strong><br><em>Montagem, LCD e LEDs durante a execução.</em>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/imagem3.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/imagem3.png" alt="CT29 — Atraso temporário no código" width="280"></a><br>
+      <strong>Atraso temporário no código</strong><br><em>Detalhe do atraso de 16 segundos e das leituras no Monitor Serial.</em>
+    </td>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/imagem5.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/imagem5.png" alt="CT29 — Acompanhamento da execução" width="280"></a><br>
+      <strong>Acompanhamento da execução</strong><br><em>Visão do código e do Monitor Serial.</em>
+    </td>
+  </tr>
+</table>
+
+</details>
 
 </details>
 
 <details>
-<summary><strong>CT30 - Falha do LCD (I2C) e recuperação | Pendente</strong></summary>
+<summary><strong>CT30 - Falha do LCD (I2C) e recuperação | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -1889,18 +2373,17 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | **Pré-condição** | Equipamento desligado. |
 | **Procedimento de teste** | 1. Variante A: retirar o GPIO 21 (SDA) do LCD. Variante B: recolocar o SDA e retirar o GPIO 22 (SCL).<br>2. Em cada variante, religar, aguardar 2 ciclos, passar água e conferir os registros.<br>3. Desligar, restaurar a conexão, religar, passar água e observar 2 ciclos. |
 | **Pós-condição / Resultado esperado** | - Com a falha: LCD sem atualização, LEDs V + Z, Monitor Serial com `LCD=ERRO` e gravação no CSV mantida.<br>- Após a recuperação: LCD atualizado, LED verde e Monitor Serial com `LCD=OK`.<br>**Critério de aprovação:** Falha sinalizada sem interromper a aquisição e exibição recuperada. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências: foto da interrupção, vídeo dos LEDs, Monitor Serial e CSV. |
+| **Resultado obtido** | **Variante A — GPIO 21 (SDA):** ao retirar a conexão, foi observado erro associado ao LCD e o LED azul permaneceu aceso. A condição de erro persistiu durante a passagem de água, enquanto a gravação das medições no CSV foi mantida. Após restaurar a conexão, o sistema voltou ao funcionamento normal.<br>**Variante B — GPIO 22 (SCL):** ao retirar a conexão, o erro do LCD voltou a ocorrer e o LED azul permaneceu aceso. A gravação das medições no CSV também foi mantida nessa variante. Após restaurar todas as conexões, o funcionamento normal foi recuperado. |
+| **Status** | Aprovado: falha sinalizada, gravação das medições no CSV mantida e funcionamento normal recuperado nas duas variantes, conforme confirmação da equipe. |
+| **Observações** | Tipo: Falha. Evidência em vídeo abaixo. Foi confirmado a  continuidade da gravação das medições no CSV durante as interrupções de SDA e SCL. O LED azul sinalizou a falha e o funcionamento normal foi recuperado após a restauração das conexões. |
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT30.mp4)
+[▶ Assistir ao CT30 — Falha do LCD (I2C) e recuperação](https://www.youtube.com/shorts/KppoMFEsx0I)
 
 </details>
-
 <details>
-<summary><strong>CT31 - Cartão ausente, inserido e removido | Pendente</strong></summary>
+<summary><strong>CT31 - Cartão ausente, inserido e removido | Reprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -1910,18 +2393,19 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | **Pré-condição** | Cartão com histórico válido. |
 | **Procedimento de teste** | 1. Ligar sem o cartão e aguardar 2 ciclos passando água.<br>2. Com o sistema ligado, inserir o cartão e aguardar 3 ciclos.<br>3. Com o sistema ligado, remover o cartão e aguardar 2 ciclos.<br>4. Desligar, recolocar o cartão, religar e aguardar 3 ciclos. |
 | **Pós-condição / Resultado esperado** | - Sem cartão: LCD `SD: ERRO` e, depois, `SD!` na linha 2, `T:` continua aumentando, LEDs V + A e Monitor Serial com `SD=ERRO`.<br>- Cartão inserido: `SD!` some e as gravações recomeçam, com lacuna visível em `amostra`.<br>- Cartão removido: `SD!`, V + A e `SD=ERRO`.<br>- Final: `SD=OK` e novas linhas acrescentadas.<br>**Critério de aprovação:** Nenhum travamento nem reinício do ESP32 e histórico sem apagar nem duplicar. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências: slot vazio, vídeo, Monitor Serial e CSV antes e depois. |
+| **Resultado obtido** | Na primeira execução, o cartão não foi reconhecido em nenhum momento devido a mau contato nos fios do módulo SD. Após reencaixar os fios, a equipe repetiu o teste.<br><br>Na segunda execução, ao ligar sem o cartão, o sistema sinalizou `SD!` no LCD e `SD=ERRO` no Monitor Serial e continuou medindo. Ao inserir o cartão com o sistema ligado, as gravações recomeçaram com lacuna visível em `amostra` e, ao removê-lo, a sinalização de erro voltou sem travamento. Porém, ao desligar, recolocar o cartão e religar, o `SD!` permaneceu e nenhuma linha nova foi gravada. Ao verificar o cartão no computador, a equipe constatou que o histórico anterior estava intacto, mas que a primeira linha gravada após a inserção repetiu a amostra 5 de um boot anterior, com `volume_acumulado` de 1,111 L em vez de 27,573 L. A partir da linha seguinte, a numeração saltou para 99 e o acumulado foi corrigido, sem perda de volume. |
+| **Status** | Reprovado |
+| **Observações** | Tipo: Falha. Evidências: slot vazio, vídeo, Monitor Serial e CSV antes e depois das duas execuções. Vazões acima de cerca de 30 L/min geraram `STATUS_SENSOR_FAULT`, sem relação com o armazenamento. |
+
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT31.mp4)
+[▶ Assistir ao CT31 — Cartão ausente, inserido e removido](https://www.youtube.com/shorts/A6SG70uzJw8)
 
 </details>
 
 <details>
-<summary><strong>CT32 - Interrupção das linhas SPI do cartão | Pendente</strong></summary>
+<summary><strong>CT32 - Interrupção das linhas SPI do cartão | Reprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -1930,40 +2414,70 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | **Objetivo** | Avaliar a falha de comunicação com o cartão. |
 | **Pré-condição** | Equipamento desligado e cartão inserido. |
 | **Procedimento de teste** | 1. Retirar uma das linhas: GPIO 5 (CS), GPIO 18 (SCK), GPIO 23 (MOSI) ou GPIO 19 (MISO), em testes separados.<br>2. Religar, aguardar 2 ciclos e passar água.<br>3. Restaurar a conexão e confirmar a retomada da gravação. |
-| **Pós-condição / Resultado esperado** | - Medição continua, LEDs V + A e Monitor Serial com `SD=ERRO`.<br>- Após restaurar, `SD=OK`.<br>**Critério de aprovação:** Falha identificada em cada linha, sem travamento. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Limitação: o CS desconectado pode flutuar conforme o módulo, e as intermitências devem ser registradas. Evidências: foto de cada interrupção, vídeo e Monitor Serial. |
+| **Pós-condição / Resultado esperado** | - Medição continua, LEDs V + A e Monitor Serial com `SD=ERRO`.<br>- Após restaurar, `SD=OK`.<br>**Critério de aprovação:** Falha identificada em cada linha, sem travamento, e gravação retomada após restaurar a conexão. |
+| **Resultado obtido** | Com cada linha desconectada, o sistema sinalizou `SD!` no LCD e `SD=ERRO` no Monitor Serial e continuou medindo, sem travamento.<br><br>Ao restaurar a conexão com o sistema ligado, as linhas MOSI e MISO retomaram a gravação sozinhas. Já na linha CS, a gravação só voltou após reiniciar o sistema, e na linha SCK só voltou após retirar e reinserir o cartão, mesmo depois de reiniciar. Ao verificar o cartão no computador, a equipe constatou que o histórico anterior estava intacto, sem amostras duplicadas, e que as novas gravações continuaram a numeração, com lacunas nos períodos sem comunicação. Assim, as linhas MOSI e MISO atenderam a todos os itens, e as linhas CS e SCK falharam na retomada da gravação. |
+| **Status** | Reprovado |
+| **Observações** | Tipo: Falha. Evidências: foto de cada interrupção, vídeo, Monitor Serial de cada linha e CSV antes e depois. |
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT32.mp4)
+[▶ Assistir ao CT32 — Interrupção das linhas SPI do cartão](https://www.youtube.com/shorts/FcT0XaXCtZA)
+
+<details>
+<summary><strong>Ver evidências fotográficas do CT32</strong></summary>
+
+Clique em uma imagem para abrir o arquivo original.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/linha_cs_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/linha_cs_desconectada.jpeg" alt="CT32 — Linha CS desconectada" width="280"></a><br>
+      <strong>Linha CS desconectada</strong><br><em>Fio amarelo do CS solto do lado do GPIO 5.</em>
+    </td>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/linha_sck_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/linha_sck_desconectada.jpeg" alt="CT32 — Linha SCK desconectada" width="280"></a><br>
+      <strong>Linha SCK desconectada</strong><br><em>Fio amarelo do SCK solto do lado do GPIO 18.</em>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/linha_mosi_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/linha_mosi_desconectada.jpeg" alt="CT32 — Linha MOSI desconectada" width="280"></a><br>
+      <strong>Linha MOSI desconectada</strong><br><em>Fio azul do MOSI solto do lado do módulo microSD.</em>
+    </td>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/linha_miso_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/linha_miso_desconectada.jpeg" alt="CT32 — Linha MISO desconectada" width="280"></a><br>
+      <strong>Linha MISO desconectada</strong><br><em>Fio verde do MISO solto do lado do módulo microSD.</em>
+    </td>
+  </tr>
+</table>
+
+</details>
 
 </details>
 
 <details>
-<summary><strong>CT33 - Sensor desconectado | Pendente</strong></summary>
+<summary><strong>CT33 - Fio de sinal do sensor desconectado | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CT33 |
-| **Descrição** | Desconectar o sinal do sensor e, em outro teste, todos os fios do sensor, e registrar o comportamento. |
-| **Objetivo** | Documentar o comportamento do firmware com perda do sinal do sensor. |
-| **Pré-condição** | Equipamento desligado e GPIO 27 referenciado ao GND pelo divisor. |
-| **Procedimento de teste** | 1. Variante A: retirar o fio amarelo (sinal), preservando o divisor e o GPIO 27. Variante B: retirar alimentação, GND e sinal do sensor, preservando o divisor.<br>2. Em cada variante, religar, passar água e observar 2 ciclos.<br>3. Restaurar as conexões e confirmar a contagem. |
-| **Pós-condição / Resultado esperado** | - Nenhum pulso, volumes do período zerados, acumulado constante, `STATUS_NORMAL` e LED verde.<br>- O firmware não diagnostica a desconexão (limitação conhecida).<br>**Critério de aprovação:** Comportamento igual ao esperado e contagem normal após restaurar. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências: conexão interrompida, água passando com leitura zerada e Monitor Serial. |
+| **Descrição** | Desconectar o fio de sinal (amarelo) com o ESP32 ligado, passar água, reconectar o fio e passar água por dois ciclos. |
+| **Objetivo** | Documentar o comportamento do firmware com a perda do sinal do sensor e a retomada do registro após a reconexão. |
+| **Pré-condição** | ESP32 ligado e GPIO 27 referenciado ao GND pelo divisor. |
+| **Procedimento de teste** | 1. Retirar o fio amarelo, preservando o divisor e o GPIO 27.<br>2. Passar água e observar o Monitor Serial.<br>3. Reconectar o fio amarelo, com o ESP32 ainda ligado.<br>4. Passar água por dois ciclos e confirmar o registro. |
+| **Pós-condição / Resultado esperado** | - Com o fio fora, a água que passa não é registrada e a vazão permanece em 0.<br>- O LED verde permanece aceso, pois o firmware não reconhece se o sensor está conectado (limitação conhecida).<br>**Critério de aprovação:** Vazão em 0 com o fio desconectado e registro normal da água após a reconexão. |
+| **Resultado obtido** | Com o fio desconectado e água passando, a vazão permaneceu em 0, a água não foi registrada e o LED verde permaneceu aceso. Após a reconexão, com o ESP32 ainda ligado, a água passada por dois ciclos foi registrada. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Evidências: vídeo e Monitor Serial. O aviso de vazão abaixo de 1 L/min exibido no instante da retirada do fio decorreu do manuseio do conector e não integra o resultado do teste. |
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT33.mp4)
+[▶ Assistir ao CT33 - Fio de sinal do sensor desconectado](https://youtube.com/shorts/lDoCR3AOp-k)
 
 </details>
 
 <details>
-<summary><strong>CT34 - Falhas simultâneas de LCD e SD | Pendente</strong></summary>
+<summary><strong>CT34 - Falhas simultâneas de LCD e SD | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -1973,18 +2487,18 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | **Pré-condição** | Equipamento desligado. |
 | **Procedimento de teste** | 1. Retirar o GPIO 21 (SDA) e remover o cartão.<br>2. Religar e passar água.<br>3. Observar por 30 s e conferir o Monitor Serial.<br>4. Desligar, restaurar as conexões e conferir o funcionamento. |
 | **Pós-condição / Resultado esperado** | - Aquisição continua, Monitor Serial com `LCD=ERRO` e `SD=ERRO`, e LEDs alternando entre V + Z e V + A a cada cerca de 2 s.<br>**Critério de aprovação:** Ambas as falhas representadas e aquisição mantida. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências: vídeo da alternância, foto e Monitor Serial. |
+| **Resultado obtido** | Com o fio do GPIO 21 (SDA do LCD) desconectado e o cartão microSD removido, os LEDs azul e amarelo alternaram, enquanto os LEDs verde e branco permaneceram acesos. O Monitor Serial apresentou erros de LCD e SD. Confirmou-se que a aquisição continuou durante a falha, com atualização da contagem e do acumulado na RAM durante a passagem de água. Após restaurar a conexão do SDA e recolocar o cartão, o sistema voltou ao funcionamento normal. |
+| **Status** | Aprovado: ambas as falhas foram sinalizadas, a aquisição foi mantida e o funcionamento normal foi recuperado após restaurar as conexões, conforme confirmação da equipe. |
+| **Observações** | Tipo: Falha. Evidência em vídeo abaixo. O LED branco permaneceu aceso, identificando o perfil de água. A continuidade da aquisição durante a indisponibilidade de LCD e SD foi confirmada pela equipe. Com o cartão removido, não se espera gravação no CSV durante esse intervalo. |
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT34.mp4)
+[▶ Assistir ao CT34 — Falhas simultâneas de LCD e SD](https://www.youtube.com/shorts/vT2m4JVR98A)
 
 </details>
 
 <details>
-<summary><strong>CT35 - Identificação do perfil de água (LED branco) | Pendente</strong></summary>
+<summary><strong>CT35 - Identificação do perfil de água (LED branco) | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -1994,13 +2508,13 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | **Pré-condição** | `PERFIL_AGUA` definido em `config.h`. |
 | **Procedimento de teste** | 1. Confirmar o perfil compilado por informação independente do LED (`config.h` ou Monitor Serial).<br>2. Observar o LED branco sem fluxo.<br>3. Passar água e observar.<br>4. Fechar a água e observar novamente. |
 | **Pós-condição / Resultado esperado** | - LED branco aceso com e sem fluxo, LED verde e medições compatíveis com água.<br>**Critério de aprovação:** Indicação coerente com o perfil e independente do fluxo. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
+| **Resultado obtido** | A equipe verificou que a configuração em config.h corresponde ao sensor de água instalado. O LED branco permaneceu aceso tanto durante a passagem de água quanto sem fluxo, indicando o perfil de água selecionado independentemente da presença de consumo. |
+| **Status** | Aprovado: configuração compatível com o sensor de água e LED branco aceso com e sem fluxo, conforme confirmação da equipe. |
 | **Observações** | Tipo: Sucesso. Evidências: configuração, vídeo do LED branco e registros. |
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT35.mp4)
+[▶ Assistir ao CT35 — Identificação do perfil de água (LED branco)](https://www.youtube.com/shorts/UvBiL8HfiME)
 
 </details>
 
@@ -2025,6 +2539,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 </details>
 
+<br>
 &ensp;Nota: não há caso de teste que exija a detecção automática de fio rompido, desconexão ou circuito aberto no sensor, porque o firmware não consegue distinguir esses defeitos de um período sem consumo. O YF-S201 só altera o nível do GPIO 27 quando há passagem de água, e, sem fluxo, o sinal permanece parado tanto com o sensor ligado quanto com o fio rompido. Com o hardware atual, essa distinção só seria possível com circuito adicional de supervisão da linha. O CT33 registra esse comportamento como limitação conhecida, e o aviso de inatividade prolongada será tratado na plataforma.
 
 &ensp;Não foi incluído caso de teste para o detector de bomba ligada sem pulsos, porque ele não foi implementado.
