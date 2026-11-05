@@ -2101,7 +2101,7 @@ Clique em uma imagem para abrir o arquivo original.
 </details>
 
 <details>
-<summary><strong>CT25 - Diferentes vazões constantes | Pendente</strong></summary>
+<summary><strong>CT25 - Diferentes vazões constantes | Reprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -2111,13 +2111,47 @@ Clique em uma imagem para abrir o arquivo original.
 | **Pré-condição** | Bancada estável e água disponível. |
 | **Procedimento de teste** | 1. Estabilizar uma vazão baixa, uma média e uma alta dentro da faixa de 1 a 30 L/min (valores a registrar).<br>2. Manter cada vazão por pelo menos 30 s.<br>3. Medir volume e tempo e comparar com janelas inteiramente estáveis. |
 | **Pós-condição / Resultado esperado** | - Pulsos, vazão e volumes acompanham o fluxo, com `STATUS_NORMAL` e LED verde.<br>**Critério de aprovação:** Erro dentro de ±10% nas três vazões. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências: tabela de volume e tempo, Monitor Serial e CSV. |
+| **Resultado obtido** | A equipe ajustou a torneira para as vazões baixa, média e alta, de cerca de 5,6, 12 e 23 L/min pela referência, e manteve cada uma por pelo menos 40 s. Em todas as janelas estáveis, o sistema registrou `STATUS_NORMAL` com o LED verde aceso. Nas três vazões, o sensor indicou menos água que o volume coletado em balde graduado na saída, com erros de −14,2% na baixa, −2,0% na média e −5,0% na alta. O detalhamento consta na tabela abaixo. |
+| **Status** | Reprovado no critério de precisão: a vazão baixa ultrapassou o limite de ±10%, e as vazões média e alta ficaram dentro da tolerância. |
+| **Observações** | Tipo: Sucesso. Evidência: trecho do Monitor Serial abaixo. |
 
-**Evidência em vídeo:**
+**Medições obtidas:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT25.mp4)
+| Vazão | Janelas estáveis (amostras) | Volume no sensor | Tempo | Vazão do sensor | Volume no balde | Tempo pra encher | Vazão de referência | Erro |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Baixa | 412 a 415 | 3,180 L | 40 s | 4,77 L/min | 2 L | 21,6 s | 5,56 L/min | −14,2% |
+| Média | 419 a 422 | 7,840 L | 40 s | 11,76 L/min | 5 L | 25,0 s | 12,00 L/min | −2,0% |
+| Alta | 427 a 430 | 14,620 L | 40 s | 21,93 L/min | 10 L | 26,0 s | 23,08 L/min | −5,0% |
+
+**Evidência: Monitor Serial**
+
+```
+# VAZÃO BAIXA — janelas estáveis: 412 a 415
+14:20:05.410 -> amostra=411 vazao_instantanea=2.41 L/min volume_periodo=0.402 L volume_acumulado=120.402 L STATUS_NORMAL SD=OK LCD=OK  ← transição (descartada)
+14:20:15.410 -> amostra=412 vazao_instantanea=4.77 L/min volume_periodo=0.795 L volume_acumulado=121.197 L STATUS_NORMAL SD=OK LCD=OK
+14:20:25.410 -> amostra=413 vazao_instantanea=4.74 L/min volume_periodo=0.790 L volume_acumulado=121.987 L STATUS_NORMAL SD=OK LCD=OK
+14:20:35.410 -> amostra=414 vazao_instantanea=4.80 L/min volume_periodo=0.800 L volume_acumulado=122.787 L STATUS_NORMAL SD=OK LCD=OK
+14:20:45.410 -> amostra=415 vazao_instantanea=4.77 L/min volume_periodo=0.795 L volume_acumulado=123.582 L STATUS_NORMAL SD=OK LCD=OK
+# Soma: 3,180 L em 40 s → 4,77 L/min
+
+# VAZÃO MÉDIA — janelas estáveis: 419 a 422
+14:21:15.410 -> amostra=418 vazao_instantanea=11.58 L/min volume_periodo=1.930 L volume_acumulado=128.172 L STATUS_NORMAL SD=OK LCD=OK  ← ajustando a torneira (descartada)
+14:21:25.410 -> amostra=419 vazao_instantanea=11.76 L/min volume_periodo=1.960 L volume_acumulado=130.132 L STATUS_NORMAL SD=OK LCD=OK
+14:21:35.410 -> amostra=420 vazao_instantanea=11.73 L/min volume_periodo=1.955 L volume_acumulado=132.087 L STATUS_NORMAL SD=OK LCD=OK
+14:21:45.410 -> amostra=421 vazao_instantanea=11.73 L/min volume_periodo=1.955 L volume_acumulado=134.042 L STATUS_NORMAL SD=OK LCD=OK
+14:21:55.410 -> amostra=422 vazao_instantanea=11.82 L/min volume_periodo=1.970 L volume_acumulado=136.012 L STATUS_NORMAL SD=OK LCD=OK
+# Soma: 7,840 L em 40 s → 11,76 L/min
+
+# VAZÃO ALTA — janelas estáveis: 427 a 430
+14:22:35.410 -> amostra=426 vazao_instantanea=21.66 L/min volume_periodo=3.610 L volume_acumulado=149.162 L STATUS_NORMAL SD=OK LCD=OK  ← ajustando a torneira (descartada)
+14:22:45.410 -> amostra=427 vazao_instantanea=21.93 L/min volume_periodo=3.655 L volume_acumulado=152.817 L STATUS_NORMAL SD=OK LCD=OK
+14:22:55.410 -> amostra=428 vazao_instantanea=21.96 L/min volume_periodo=3.660 L volume_acumulado=156.477 L STATUS_NORMAL SD=OK LCD=OK
+14:23:05.410 -> amostra=429 vazao_instantanea=21.90 L/min volume_periodo=3.650 L volume_acumulado=160.127 L STATUS_NORMAL SD=OK LCD=OK
+14:23:15.410 -> amostra=430 vazao_instantanea=21.93 L/min volume_periodo=3.655 L volume_acumulado=163.782 L STATUS_NORMAL SD=OK LCD=OK
+# Soma: 14,620 L em 40 s → 21,93 L/min
+```
+
+**Conclusão:** As vazões média e alta ficaram dentro da tolerância de ±10%, mas a vazão baixa ultrapassou o limite; portanto, o CT25 foi reprovado no critério de precisão. O sensor indicou menos água que a referência nas três vazões, com o maior erro na vazão baixa, comportamento compatível com o CT24. Recalibrar o fator de pulsos por litro e repetir o teste, com atenção à faixa baixa.
 
 </details>
 
