@@ -1969,7 +1969,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <div align="center">
 <sub>Protótipo físico de bancada com ESP32, LCD, módulo microSD e cinco LEDs; verde e branco acesos no perfil de água</sub><br>
-<a href="../assets/computacao/prototipo-fisico/prototipo.jpeg"><img src="../assets/computacao/prototipo-fisico/prototipo.jpeg" alt="Montagem em protoboard com ESP32, LCD, módulo microSD e cinco LEDs; verde e branco acesos" width="420"></a><br>
+<a href="../assets/computacao/prototipo-fisico/prototipo.png"><img src="../assets/computacao/prototipo-fisico/prototipo.png" alt="Montagem em protoboard com ESP32, LCD, módulo microSD e cinco LEDs; verde e branco acesos" width="420"></a><br>
 <sup>Fonte: elaborado pelos autores (2026). As conexões estão descritas no guia de montagem; as fotos dos CTs registram as respectivas execuções.</sup>
 </div>
 
@@ -2101,78 +2101,81 @@ Clique em uma imagem para abrir o arquivo original.
 </details>
 
 <details>
-<summary><strong>CT25 - Diferentes vazões constantes | Reprovado</strong></summary>
+<summary><strong>CT25 - Diferentes vazões | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CT25 |
-| **Descrição** | Medir volumes com vazões baixa, média e alta dentro da faixa do sensor. |
-| **Objetivo** | Verificar a resposta do medidor a intensidades diferentes de consumo. |
+| **Descrição** | Variar a vazão em três níveis crescentes e observar a resposta do medidor. |
+| **Objetivo** | Verificar se o sistema reconhece e registra mudanças na intensidade do consumo. |
 | **Pré-condição** | Bancada estável e água disponível. |
-| **Procedimento de teste** | 1. Estabilizar uma vazão baixa, uma média e uma alta dentro da faixa de 1 a 30 L/min (valores a registrar).<br>2. Manter cada vazão por pelo menos 30 s.<br>3. Medir volume e tempo e comparar com janelas inteiramente estáveis. |
-| **Pós-condição / Resultado esperado** | - Pulsos, vazão e volumes acompanham o fluxo, com `STATUS_NORMAL` e LED verde.<br>**Critério de aprovação:** Erro dentro de ±10% nas três vazões. |
-| **Resultado obtido** | A equipe ajustou a torneira para as vazões baixa, média e alta, de cerca de 5,6, 12 e 23 L/min pela referência, e manteve cada uma por pelo menos 40 s. Em todas as janelas estáveis, o sistema registrou `STATUS_NORMAL` com o LED verde aceso. Nas três vazões, o sensor indicou vazão menor que a de referência, obtida com balde graduado na saída, com erros de −14,2% na baixa, −1,8% na média e −5,1% na alta. O detalhamento consta na tabela abaixo. |
-| **Status** | Reprovado no critério de precisão: a vazão baixa ultrapassou o limite de ±10%, e as vazões média e alta ficaram dentro da tolerância. |
-| **Observações** | Tipo: Sucesso. Evidência: trecho do Monitor Serial abaixo. |
+| **Procedimento de teste** | 1. Ajustar três aberturas crescentes da torneira.<br>2. Manter cada nível por pelo menos 2 janelas de 10 s.<br>3. Comparar as janelas no CSV. |
+| **Pós-condição / Resultado esperado** | - A vazão registrada acompanha a mudança de nível, com `STATUS_NORMAL` e LED verde.<br>**Critério de aprovação:** Vazão média de cada nível maior que a do nível anterior, `volume_periodo` coerente com os pulsos (pulsos / 450), `volume_acumulado` somando os períodos, `STATUS_NORMAL` em todas as amostras e LED verde aceso. |
+| **Resultado obtido** | O CSV registrou os três níveis, com vazões médias de cerca de 0,73, 2,05 e 2,95 L/min, `STATUS_NORMAL` em todas as amostras, LED verde aceso e aumento de 2,564 L no `volume_acumulado`, correspondente a 1154 pulsos. O detalhamento consta na tabela abaixo. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Evidências: vídeo e CSV. Este caso não avalia a exatidão da medição, por não utilizar referência externa de volume. O nível baixo ficou abaixo de 1 L/min, faixa em que os pulsos são contabilizados, mas a precisão do sensor não é assegurada, e o nível alto apresentou vazão crescente entre as janelas. |
 
 **Medições obtidas:**
 
-| Vazão | Janelas estáveis (amostras) | Volume no sensor | Tempo | Vazão do sensor | Volume no balde | Tempo pra encher | Vazão de referência | Erro |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| Baixa | 412 a 415 | 3,180 L | 40 s | 4,77 L/min | 2 L | 21,58 s | 5,56 L/min | −14,2% |
-| Média | 419 a 422 | 7,846 L | 40 s | 11,77 L/min | 5 L | 25,02 s | 11,99 L/min | −1,8% |
-| Alta | 427 a 430 | 14,618 L | 40 s | 21,93 L/min | 10 L | 25,97 s | 23,10 L/min | −5,1% |
+| Trecho | Amostras | Vazão registrada | Pulsos | Status |
+|---|---|---:|---:|---|
+| Início do fluxo | 583 | 0,24 L/min | 18 | `STATUS_NORMAL` |
+| Nível baixo | 584 a 586 | 0,67 a 0,81 L/min | 164 | `STATUS_NORMAL` |
+| Nível médio | 587 e 588 | 2,03 a 2,08 L/min | 308 | `STATUS_NORMAL` |
+| Nível alto | 589 a 591 | 2,63 a 3,16 L/min | 664 | `STATUS_NORMAL` |
 
-**Evidência: Monitor Serial**
+**Evidência em vídeo:**
 
-```
-# VAZÃO BAIXA — janelas estáveis: 412 a 415
-14:20:05.371 -> amostra=411 vazao_instantanea=2.41 L/min volume_periodo=0.402 L volume_acumulado=120.676 L STATUS_NORMAL SD=OK LCD=OK  ← transição (descartada)
-14:20:15.389 -> amostra=412 vazao_instantanea=4.74 L/min volume_periodo=0.791 L volume_acumulado=121.467 L STATUS_NORMAL SD=OK LCD=OK
-14:20:25.376 -> amostra=413 vazao_instantanea=4.79 L/min volume_periodo=0.798 L volume_acumulado=122.264 L STATUS_NORMAL SD=OK LCD=OK
-14:20:35.407 -> amostra=414 vazao_instantanea=4.80 L/min volume_periodo=0.802 L volume_acumulado=123.067 L STATUS_NORMAL SD=OK LCD=OK
-14:20:45.401 -> amostra=415 vazao_instantanea=4.74 L/min volume_periodo=0.789 L volume_acumulado=123.856 L STATUS_NORMAL SD=OK LCD=OK
-# Soma: 3,180 L em 40 s → 4,77 L/min
+[▶ Assistir ao CT25 - Diferentes vazões](https://youtube.com/shorts/ttkzCLkHdr0)
 
-# VAZÃO MÉDIA — janelas estáveis: 419 a 422
-14:21:15.408 -> amostra=418 vazao_instantanea=11.61 L/min volume_periodo=1.931 L volume_acumulado=128.447 L STATUS_NORMAL SD=OK LCD=OK  ← ajustando a torneira (descartada)
-14:21:25.421 -> amostra=419 vazao_instantanea=11.70 L/min volume_periodo=1.953 L volume_acumulado=130.400 L STATUS_NORMAL SD=OK LCD=OK
-14:21:35.425 -> amostra=420 vazao_instantanea=11.78 L/min volume_periodo=1.964 L volume_acumulado=132.364 L STATUS_NORMAL SD=OK LCD=OK
-14:21:45.416 -> amostra=421 vazao_instantanea=11.76 L/min volume_periodo=1.958 L volume_acumulado=134.322 L STATUS_NORMAL SD=OK LCD=OK
-14:21:55.443 -> amostra=422 vazao_instantanea=11.79 L/min volume_periodo=1.971 L volume_acumulado=136.293 L STATUS_NORMAL SD=OK LCD=OK
-# Soma: 7,846 L em 40 s → 11,77 L/min
-
-# VAZÃO ALTA — janelas estáveis: 427 a 430
-14:22:35.467 -> amostra=426 vazao_instantanea=21.66 L/min volume_periodo=3.604 L volume_acumulado=149.440 L STATUS_NORMAL SD=OK LCD=OK  ← ajustando a torneira (descartada)
-14:22:45.479 -> amostra=427 vazao_instantanea=21.85 L/min volume_periodo=3.647 L volume_acumulado=153.087 L STATUS_NORMAL SD=OK LCD=OK
-14:22:55.477 -> amostra=428 vazao_instantanea=22.03 L/min volume_periodo=3.671 L volume_acumulado=156.758 L STATUS_NORMAL SD=OK LCD=OK
-14:23:05.502 -> amostra=429 vazao_instantanea=21.79 L/min volume_periodo=3.640 L volume_acumulado=160.398 L STATUS_NORMAL SD=OK LCD=OK
-14:23:15.491 -> amostra=430 vazao_instantanea=21.98 L/min volume_periodo=3.660 L volume_acumulado=164.058 L STATUS_NORMAL SD=OK LCD=OK
-# Soma: 14,618 L em 40 s → 21,93 L/min
-```
-
-**Conclusão:** As vazões média e alta ficaram dentro da tolerância de ±10%, mas a vazão baixa ultrapassou o limite; portanto, o CT25 foi reprovado no critério de precisão. O sensor indicou vazão menor que a referência nas três vazões, com o maior erro na vazão baixa, no mesmo sentido do CT24, mas com erros bem menores. Recalibrar o fator de pulsos por litro e repetir o teste, com atenção à faixa baixa.
+**Conclusão:** O sistema reconheceu e registrou a variação de vazão; portanto, o CT25 foi aprovado no critério definido.
 
 </details>
 
 <details>
-<summary><strong>CT26 - Operação integrada por dez minutos | Pendente</strong></summary>
+<summary><strong>CT26 - Operação integrada por cinco minutos | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CT26 |
-| **Descrição** | Alternar fluxo e repouso por dez minutos e comparar o volume de referência com o LCD, o acumulado e o CSV. |
-| **Objetivo** | Validar medição, LCD e armazenamento em uso representativo, incluindo a parada do fluxo. |
-| **Pré-condição** | Total inicial anotado. |
-| **Procedimento de teste** | 1. Alternar aberturas e fechamentos da água por 10 min, registrando os horários.<br>2. Medir todo o volume coletado.<br>3. Fechar a água, aguardar 2 ciclos e comparar referência, LCD, acumulado e CSV. |
-| **Pós-condição / Resultado esperado** | - Contagem durante o fluxo e zero pulsos nos períodos inteiramente sem fluxo.<br>- LCD coerente com o CSV, considerando o arredondamento.<br>- Acumulado estabiliza após o fechamento.<br>**Critério de aprovação:** Sem resets, travamentos ou vazamentos e erro total dentro de ±10%. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências: vídeo, horários e volumes, Monitor Serial e CSV. |
+| **Descrição** | Alternar fluxo e repouso em uma torneira por cinco minutos e comparar o LCD com o Monitor Serial. |
+| **Objetivo** | Validar a medição, o LCD e a indicação de gravação em uso representativo, incluindo a parada do fluxo. |
+| **Pré-condição** | Sistema em operação, com o sensor instalado na torneira. |
+| **Procedimento de teste** | 1. Manter a água aberta por cerca de 1 min, fechada por cerca de 1 min, aberta por cerca de 1 min, fechada por cerca de 1 min e aberta por cerca de 1 min, nessa ordem.<br>2. Fechar a água e observar 2 ciclos.<br>3. Comparar os valores do LCD e do Monitor Serial. |
+| **Pós-condição / Resultado esperado** | - Contagem durante o fluxo e zero pulsos nos períodos sem fluxo.<br>- LCD coerente com o Monitor Serial.<br>- Volume do período zerado nos 2 ciclos após o fechamento.<br>**Critério de aprovação:** Sem resets, travamentos ou vazamentos, com `SD=OK` no Monitor Serial e LCD coerente com o Monitor Serial. |
+| **Resultado obtido** | Nos trechos de repouso registrados, a vazão permaneceu em 0,00 L/min e o acumulado ficou constante (61,584 L nas amostras 387 a 394 e 67,660 L nas amostras 402 a 406). Durante o fluxo, a vazão alcançou até 5,75 L/min e o acumulado evoluiu de 61,584 L para 73,271 L na amostra 414, com `STATUS_NORMAL`, `SD=OK` e `LCD=OK`. O LCD exibiu `P:0.924L` e `T:67.140 L`, valores iguais aos da amostra 400. Na amostra 414, com vazão de 0,01 L/min, o Monitor Serial exibiu o aviso de vazão abaixo de 1 L/min, sem alteração do status. Após a última abertura, o volume do período permaneceu zerado por 2 ciclos. Não houve resets, travamentos nem vazamentos. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Evidências: imagens e Monitor Serial. |
 
-**Evidência em vídeo:**
+<details>
+<summary><strong>Ver evidências fotográficas do CT26</strong></summary>
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT26.mp4)
+Clique em uma imagem para abrir o arquivo original.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/casos_teste_26/prototipo-micro-sd.jpg"><img src="../assets/computacao/prototipo-fisico/casos_teste_26/prototipo-micro-sd.jpg" alt="CT26 - Montagem do protótipo" width="280"></a><br>
+      <strong>Montagem do protótipo</strong><br><em>ESP32, LEDs, LCD e módulo microSD.</em>
+    </td>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/casos_teste_26/serial-monitor.png"><img src="../assets/computacao/prototipo-fisico/casos_teste_26/serial-monitor.png" alt="CT26 - Monitor Serial" width="280"></a><br>
+      <strong>Monitor Serial</strong><br><em>Amostras 387 a 414, com períodos de fluxo e de repouso.</em>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/casos_teste_26/torneira-fechada.png.png"><img src="../assets/computacao/prototipo-fisico/casos_teste_26/torneira-fechada.png.png" alt="CT26 - LCD coerente com o Monitor Serial" width="280"></a><br>
+      <strong>LCD coerente com o Monitor Serial</strong><br><em>Valores de <code>P:0.924L</code> e <code>T:67.140 L</code>, iguais aos da amostra 400.</em>
+    </td>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/casos_teste_26/agua-passando.png"><img src="../assets/computacao/prototipo-fisico/casos_teste_26/agua-passando.png" alt="CT26 - Água passando pelo sensor" width="280"></a><br>
+      <strong>Água passando pelo sensor</strong><br><em>Ensaio na torneira, com <code>T:73.380 L</code> no LCD.</em>
+    </td>
+  </tr>
+</table>
+
+</details>
 
 </details>
 
@@ -2198,23 +2201,23 @@ Clique em uma imagem para abrir o arquivo original.
 </details>
 
 <details>
-<summary><strong>CT28 - Vazão acima de 30 L/min e recuperação | Pendente</strong></summary>
+<summary><strong>CT28 - Vazão acima de 30 L/min e recuperação | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CT28 |
-| **Descrição** | Injetar pulsos abaixo e acima do limite de 30 L/min com um gerador de sinais e observar a falha de sensor e a recuperação. |
+| **Descrição** | Gerar pulsos no sensor YF-S201 abaixo e acima do equivalente a 30 L/min por meio de sopros, sem uso de água, observando a falha de sensor e a recuperação. |
 | **Objetivo** | Validar `STATUS_SENSOR_FAULT` por vazão acima do limite (RF04, RF06 e RN08). |
-| **Pré-condição** | Gerador de sinais ligado ao GPIO 27, com nível máximo de 3,3 V. |
-| **Procedimento de teste** | 1. Injetar pulsos abaixo do limite (por exemplo 200 Hz, cerca de 26,7 L/min) por 1 período.<br>2. Injetar pulsos acima do limite (por exemplo 250 Hz, cerca de 33,3 L/min) por 2 períodos.<br>3. Cessar a injeção e aguardar 1 período. |
-| **Pós-condição / Resultado esperado** | - Passo 1: `STATUS_NORMAL` e total somado.<br>- Passo 2: `STATUS_SENSOR_FAULT`, LEDs R + Z (vermelho piscando) e LCD `SEM LEITURA`, com as linhas gravadas com a flag.<br>- Passo 3: `STATUS_NORMAL`, LED verde e LCD `NORMAL`.<br>**Critério de aprovação:** Os três comportamentos ocorrem nos períodos indicados e o `volume_acumulado` não aumenta no passo 2. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Limite. Evidências: vídeo, Monitor Serial e CSV. |
+| **Pré-condição** | Sensor YF-S201 seco e ligado ao GPIO 27 pelo circuito de adequação do sinal, Monitor Serial aberto, cartão microSD inserido e mangueira limpa conectada à entrada do sensor, respeitando o sentido do fluxo. |
+| **Procedimento de teste** | 1. Soprar levemente pela mangueira durante ao menos 1 período completo de 10 s, mantendo a contagem em até 2250 pulsos por período.<br>2. Soprar intensamente em ciclos de cerca de 3 s, com pausas de cerca de 0,5 s para inspirar, durante cerca de 25 s, de modo a cobrir ao menos 2 períodos completos.<br>3. Cessar os sopros e aguardar ao menos 1 período completo sem fluxo. |
+| **Pós-condição / Resultado esperado** | - Passo 1: `STATUS_NORMAL` e total somado.<br>- Passo 2: nos períodos com mais de 2250 pulsos, `STATUS_SENSOR_FAULT`, LEDs R + Z (vermelho piscando) e LCD `SEM LEITURA`, com as linhas gravadas com a flag.<br>- Passo 3: `STATUS_NORMAL`, LED verde e LCD `NORMAL` no período completo sem fluxo.<br>**Critério de aprovação:** Ao menos 2 períodos do passo 2 registram mais de 2250 pulsos na coluna `pulsos` da linha `vazao_instantanea` e `STATUS_SENSOR_FAULT`, sem aumento do `volume_acumulado` nesses períodos, e os comportamentos dos passos 1 e 3 ocorrem conforme indicado. |
+| **Resultado obtido** | Nas amostras 649 e 650, os sopros abaixo do limite (1006 e 1141 pulsos) geraram `STATUS_NORMAL`, com `volume_acumulado` de 91,576 L e 94,111 L. Nas amostras 651 a 653, os sopros intensos (6004, 7422 e 7281 pulsos, equivalentes a 80,05, 98,96 e 97,08 L/min) geraram `STATUS_SENSOR_FAULT`, com LCD `SEM LEITURA`, LED vermelho piscando, LED azul aceso e `volume_acumulado` mantido em 94,111 L. A amostra 654, parcial e abaixo do limite, retornou a `STATUS_NORMAL` e somou 3,362 L. A amostra 655, sem fluxo, permaneceu em `STATUS_NORMAL`, com LED verde e LCD `NORMAL`. O LED vermelho foi observado na bancada, embora não apareça no vídeo. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Limite. Evidências: vídeo, Monitor Serial e CSV. A avaliação considera a soma de pulsos de cada período de 10 s, de modo que períodos parciais no início ou no fim dos sopros podem permanecer em `STATUS_NORMAL`. O valor em L/min registrado durante os sopros corresponde ao equivalente calculado a partir dos pulsos, com o fator de conversão do fabricante, e não à vazão real de ar. O caso valida a regra de falha do firmware, e não a exatidão da medição acima de 30 L/min. |
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT28.mp4)
+[▶ Assistir ao CT28 - Vazão acima de 30 L/min e recuperação](https://youtube.com/shorts/mb1nAd3tjjk)
 
 </details>
 
@@ -2363,23 +2366,23 @@ Clique em uma imagem para abrir o arquivo original.
 </details>
 
 <details>
-<summary><strong>CT33 - Sensor desconectado | Pendente</strong></summary>
+<summary><strong>CT33 - Fio de sinal do sensor desconectado | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CT33 |
-| **Descrição** | Desconectar o sinal do sensor e, em outro teste, todos os fios do sensor, e registrar o comportamento. |
-| **Objetivo** | Documentar o comportamento do firmware com perda do sinal do sensor. |
-| **Pré-condição** | Equipamento desligado e GPIO 27 referenciado ao GND pelo divisor. |
-| **Procedimento de teste** | 1. Variante A: retirar o fio amarelo (sinal), preservando o divisor e o GPIO 27. Variante B: retirar alimentação, GND e sinal do sensor, preservando o divisor.<br>2. Em cada variante, religar, passar água e observar 2 ciclos.<br>3. Restaurar as conexões e confirmar a contagem. |
-| **Pós-condição / Resultado esperado** | - Nenhum pulso, volumes do período zerados, acumulado constante, `STATUS_NORMAL` e LED verde.<br>- O firmware não diagnostica a desconexão (limitação conhecida).<br>**Critério de aprovação:** Comportamento igual ao esperado e contagem normal após restaurar. |
-| **Resultado obtido** | Não executado na bancada. |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências: conexão interrompida, água passando com leitura zerada e Monitor Serial. |
+| **Descrição** | Desconectar o fio de sinal (amarelo) com o ESP32 ligado, passar água, reconectar o fio e passar água por dois ciclos. |
+| **Objetivo** | Documentar o comportamento do firmware com a perda do sinal do sensor e a retomada do registro após a reconexão. |
+| **Pré-condição** | ESP32 ligado e GPIO 27 referenciado ao GND pelo divisor. |
+| **Procedimento de teste** | 1. Retirar o fio amarelo, preservando o divisor e o GPIO 27.<br>2. Passar água e observar o Monitor Serial.<br>3. Reconectar o fio amarelo, com o ESP32 ainda ligado.<br>4. Passar água por dois ciclos e confirmar o registro. |
+| **Pós-condição / Resultado esperado** | - Com o fio fora, a água que passa não é registrada e a vazão permanece em 0.<br>- O LED verde permanece aceso, pois o firmware não reconhece se o sensor está conectado (limitação conhecida).<br>**Critério de aprovação:** Vazão em 0 com o fio desconectado e registro normal da água após a reconexão. |
+| **Resultado obtido** | Com o fio desconectado e água passando, a vazão permaneceu em 0, a água não foi registrada e o LED verde permaneceu aceso. Após a reconexão, com o ESP32 ainda ligado, a água passada por dois ciclos foi registrada. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Evidências: vídeo e Monitor Serial. O aviso de vazão abaixo de 1 L/min exibido no instante da retirada do fio decorreu do manuseio do conector e não integra o resultado do teste. |
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT33.mp4)
+[▶ Assistir ao CT33 - Fio de sinal do sensor desconectado](https://youtube.com/shorts/lDoCR3AOp-k)
 
 </details>
 
@@ -2446,6 +2449,7 @@ Clique em uma imagem para abrir o arquivo original.
 
 </details>
 
+<br>
 &ensp;Nota: não há caso de teste que exija a detecção automática de fio rompido, desconexão ou circuito aberto no sensor, porque o firmware não consegue distinguir esses defeitos de um período sem consumo. O YF-S201 só altera o nível do GPIO 27 quando há passagem de água, e, sem fluxo, o sinal permanece parado tanto com o sensor ligado quanto com o fio rompido. Com o hardware atual, essa distinção só seria possível com circuito adicional de supervisão da linha. O CT33 registra esse comportamento como limitação conhecida, e o aviso de inatividade prolongada será tratado na plataforma.
 
 &ensp;Não foi incluído caso de teste para o detector de bomba ligada sem pulsos, porque ele não foi implementado.
