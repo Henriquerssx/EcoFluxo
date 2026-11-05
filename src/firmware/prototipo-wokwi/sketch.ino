@@ -24,10 +24,10 @@ const uint8_t PINO_S03_VERMELHO = 32;
 const uint8_t PINO_S04_AZUL     = 23;
 const uint8_t PINO_S06_AGUA     = 19;
 
-// Parâmetros de tolerância elétrica do ADC (12 bits: 0 a 4095)
-// Detecta circuito aberto, cabo rompido ou pino flutuante sem botão de teste
-const int ADC_LIMIAR_MIN_VALIDO = 40;
-const int ADC_LIMIAR_MAX_VALIDO = 4055;
+// Parâmetros de calibração do ADC (12 bits: 0 a 4095)
+// Faixa completa para permitir variação de 0 a 100% no simulador (CT22)
+const int ADC_MIN_POT = 0;
+const int ADC_MAX_POT = 4095;
 
 // Parâmetros das regras do protótipo (RP)
 const unsigned long DEBOUNCE_MS             = 30;     // RP09
@@ -520,33 +520,15 @@ void lerCarga(unsigned long agora) {
 
   int leituraRaw = analogRead(PINO_E06_CARGA);
 
-  // Detecção de falha física de hardware sem depender de botão manual
-  if (leituraRaw < ADC_LIMIAR_MIN_VALIDO || leituraRaw > ADC_LIMIAR_MAX_VALIDO) {
-    if (!falhaSensorFisico) {
-      falhaSensorFisico = true;
-      char diagBuf[96];
-      snprintf(diagBuf, sizeof(diagBuf), "Cabo rompido ou circuito aberto no pino ADC (raw: %d)", leituraRaw);
-      registrar("HARDWARE", "FALHA FISICA SENSOR", "Tecnico", diagBuf);
-      hvac.definirFalhaSensor(true, agora);
-      agua.definirFalhaSensor(true, agora);
-    }
-  } else {
-    if (falhaSensorFisico) {
-      falhaSensorFisico = false;
-      registrar("HARDWARE", "SENSOR RECONECTADO", "Tecnico", "Sinal eletrico ADC normalizado no sensor");
-      if (!falhaSensorManual) {
-        hvac.definirFalhaSensor(false, agora);
-        agua.definirFalhaSensor(false, agora);
-      }
-    }
+  // Mapeia linearmente 0 a 4095 para 0 a 100% sem disparar falso alarme nos extremos
+  cargaPct = map(leituraRaw, ADC_MIN_POT, ADC_MAX_POT, 0, 100);
+  cargaPct = constrain(cargaPct, 0, 100);
 
-    cargaPct = map(leituraRaw, ADC_LIMIAR_MIN_VALIDO, ADC_LIMIAR_MAX_VALIDO, 0, 100);
-    if (abs(cargaPct - cargaRegistrada) >= VARIACAO_MIN_CARGA) {
-      cargaRegistrada = cargaPct;
-      char bufCarga[80];
-      snprintf(bufCarga, sizeof(bufCarga), "Carga do HVAC: %d%% (apenas registro, nao altera a situacao)", cargaPct);
-      registrar("HVAC-01", "CARGA", "-", bufCarga);
-    }
+  if (abs(cargaPct - cargaRegistrada) >= VARIACAO_MIN_CARGA) {
+    cargaRegistrada = cargaPct;
+    char bufCarga[80];
+    snprintf(bufCarga, sizeof(bufCarga), "Carga do HVAC: %d%% (apenas registro, nao altera a situacao)", cargaPct);
+    registrar("HVAC-01", "CARGA", "-", bufCarga);
   }
 }
 
@@ -582,6 +564,11 @@ void atualizarSaidas(unsigned long agora) {
     case HVAC_CRITICO:        vermelho = LED_ACESO; break;
     case HVAC_FALHA_SENSOR:   vermelho = LED_PISCA_RAPIDO; break;
   }
+  // Se o barramento I2C falhar na inicialização, mantém o LED de emergência piscando (CT26)
+  if (!lcdConectado) {
+    vermelho = LED_PISCA_RAPIDO;
+  }
+
   ledVerde.definirModo(verde);
   ledAmarelo.definirModo(amarelo);
   ledVermelho.definirModo(vermelho);
@@ -612,8 +599,10 @@ void atualizarDisplay(unsigned long agora) {
   char novaLinha1[17];
   char novaLinha2[17];
 
-  bool emFalha = falhaSensorManual || falhaSensorFisico;
-  if (emFalha) {
+  if (falhaSensorFisico) {
+    snprintf(novaLinha1, sizeof(novaLinha1), "%-16s", "CABO ROMPIDO/ADC");
+    snprintf(novaLinha2, sizeof(novaLinha2), "%-16s", "FALHA ELETRICA");
+  } else if (falhaSensorManual) {
     snprintf(novaLinha1, sizeof(novaLinha1), "%-16s", "HVAC SEM LEITURA");
     snprintf(novaLinha2, sizeof(novaLinha2), "%-16s", "AGUA SEM LEITURA");
   } else {
