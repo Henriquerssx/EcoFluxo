@@ -564,7 +564,7 @@ void atualizarSaidas(unsigned long agora) {
     case HVAC_CRITICO:        vermelho = LED_ACESO; break;
     case HVAC_FALHA_SENSOR:   vermelho = LED_PISCA_RAPIDO; break;
   }
-  // Se o barramento I2C falhar na inicialização, mantém o LED de emergência piscando (CT26)
+  // Se o barramento I2C falhar na inicialização, mantém o LED de emergência piscando (CT40)
   if (!lcdConectado) {
     vermelho = LED_PISCA_RAPIDO;
   }
