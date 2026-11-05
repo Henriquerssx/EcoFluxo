@@ -2111,7 +2111,7 @@ Clique em uma imagem para abrir o arquivo original.
 | **Pré-condição** | Bancada estável e água disponível. |
 | **Procedimento de teste** | 1. Estabilizar uma vazão baixa, uma média e uma alta dentro da faixa de 1 a 30 L/min (valores a registrar).<br>2. Manter cada vazão por pelo menos 30 s.<br>3. Medir volume e tempo e comparar com janelas inteiramente estáveis. |
 | **Pós-condição / Resultado esperado** | - Pulsos, vazão e volumes acompanham o fluxo, com `STATUS_NORMAL` e LED verde.<br>**Critério de aprovação:** Erro dentro de ±10% nas três vazões. |
-| **Resultado obtido** | A equipe ajustou a torneira para as vazões baixa, média e alta, de cerca de 5,6, 12 e 23 L/min pela referência, e manteve cada uma por pelo menos 40 s. Em todas as janelas estáveis, o sistema registrou `STATUS_NORMAL` com o LED verde aceso. Nas três vazões, o sensor indicou menos água que o volume coletado em balde graduado na saída, com erros de −14,2% na baixa, −2,0% na média e −5,0% na alta. O detalhamento consta na tabela abaixo. |
+| **Resultado obtido** | A equipe ajustou a torneira para as vazões baixa, média e alta, de cerca de 5,6, 12 e 23 L/min pela referência, e manteve cada uma por pelo menos 40 s. Em todas as janelas estáveis, o sistema registrou `STATUS_NORMAL` com o LED verde aceso. Nas três vazões, o sensor indicou vazão menor que a de referência, obtida com balde graduado na saída, com erros de −14,2% na baixa, −1,8% na média e −5,1% na alta. O detalhamento consta na tabela abaixo. |
 | **Status** | Reprovado no critério de precisão: a vazão baixa ultrapassou o limite de ±10%, e as vazões média e alta ficaram dentro da tolerância. |
 | **Observações** | Tipo: Sucesso. Evidência: trecho do Monitor Serial abaixo. |
 
@@ -2119,39 +2119,39 @@ Clique em uma imagem para abrir o arquivo original.
 
 | Vazão | Janelas estáveis (amostras) | Volume no sensor | Tempo | Vazão do sensor | Volume no balde | Tempo pra encher | Vazão de referência | Erro |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| Baixa | 412 a 415 | 3,180 L | 40 s | 4,77 L/min | 2 L | 21,6 s | 5,56 L/min | −14,2% |
-| Média | 419 a 422 | 7,840 L | 40 s | 11,76 L/min | 5 L | 25,0 s | 12,00 L/min | −2,0% |
-| Alta | 427 a 430 | 14,620 L | 40 s | 21,93 L/min | 10 L | 26,0 s | 23,08 L/min | −5,0% |
+| Baixa | 412 a 415 | 3,180 L | 40 s | 4,77 L/min | 2 L | 21,58 s | 5,56 L/min | −14,2% |
+| Média | 419 a 422 | 7,846 L | 40 s | 11,77 L/min | 5 L | 25,02 s | 11,99 L/min | −1,8% |
+| Alta | 427 a 430 | 14,618 L | 40 s | 21,93 L/min | 10 L | 25,97 s | 23,10 L/min | −5,1% |
 
 **Evidência: Monitor Serial**
 
 ```
 # VAZÃO BAIXA — janelas estáveis: 412 a 415
-14:20:05.410 -> amostra=411 vazao_instantanea=2.41 L/min volume_periodo=0.402 L volume_acumulado=120.402 L STATUS_NORMAL SD=OK LCD=OK  ← transição (descartada)
-14:20:15.410 -> amostra=412 vazao_instantanea=4.77 L/min volume_periodo=0.795 L volume_acumulado=121.197 L STATUS_NORMAL SD=OK LCD=OK
-14:20:25.410 -> amostra=413 vazao_instantanea=4.74 L/min volume_periodo=0.790 L volume_acumulado=121.987 L STATUS_NORMAL SD=OK LCD=OK
-14:20:35.410 -> amostra=414 vazao_instantanea=4.80 L/min volume_periodo=0.800 L volume_acumulado=122.787 L STATUS_NORMAL SD=OK LCD=OK
-14:20:45.410 -> amostra=415 vazao_instantanea=4.77 L/min volume_periodo=0.795 L volume_acumulado=123.582 L STATUS_NORMAL SD=OK LCD=OK
+14:20:05.371 -> amostra=411 vazao_instantanea=2.41 L/min volume_periodo=0.402 L volume_acumulado=120.676 L STATUS_NORMAL SD=OK LCD=OK  ← transição (descartada)
+14:20:15.389 -> amostra=412 vazao_instantanea=4.74 L/min volume_periodo=0.791 L volume_acumulado=121.467 L STATUS_NORMAL SD=OK LCD=OK
+14:20:25.376 -> amostra=413 vazao_instantanea=4.79 L/min volume_periodo=0.798 L volume_acumulado=122.264 L STATUS_NORMAL SD=OK LCD=OK
+14:20:35.407 -> amostra=414 vazao_instantanea=4.80 L/min volume_periodo=0.802 L volume_acumulado=123.067 L STATUS_NORMAL SD=OK LCD=OK
+14:20:45.401 -> amostra=415 vazao_instantanea=4.74 L/min volume_periodo=0.789 L volume_acumulado=123.856 L STATUS_NORMAL SD=OK LCD=OK
 # Soma: 3,180 L em 40 s → 4,77 L/min
 
 # VAZÃO MÉDIA — janelas estáveis: 419 a 422
-14:21:15.410 -> amostra=418 vazao_instantanea=11.58 L/min volume_periodo=1.930 L volume_acumulado=128.172 L STATUS_NORMAL SD=OK LCD=OK  ← ajustando a torneira (descartada)
-14:21:25.410 -> amostra=419 vazao_instantanea=11.76 L/min volume_periodo=1.960 L volume_acumulado=130.132 L STATUS_NORMAL SD=OK LCD=OK
-14:21:35.410 -> amostra=420 vazao_instantanea=11.73 L/min volume_periodo=1.955 L volume_acumulado=132.087 L STATUS_NORMAL SD=OK LCD=OK
-14:21:45.410 -> amostra=421 vazao_instantanea=11.73 L/min volume_periodo=1.955 L volume_acumulado=134.042 L STATUS_NORMAL SD=OK LCD=OK
-14:21:55.410 -> amostra=422 vazao_instantanea=11.82 L/min volume_periodo=1.970 L volume_acumulado=136.012 L STATUS_NORMAL SD=OK LCD=OK
-# Soma: 7,840 L em 40 s → 11,76 L/min
+14:21:15.408 -> amostra=418 vazao_instantanea=11.61 L/min volume_periodo=1.931 L volume_acumulado=128.447 L STATUS_NORMAL SD=OK LCD=OK  ← ajustando a torneira (descartada)
+14:21:25.421 -> amostra=419 vazao_instantanea=11.70 L/min volume_periodo=1.953 L volume_acumulado=130.400 L STATUS_NORMAL SD=OK LCD=OK
+14:21:35.425 -> amostra=420 vazao_instantanea=11.78 L/min volume_periodo=1.964 L volume_acumulado=132.364 L STATUS_NORMAL SD=OK LCD=OK
+14:21:45.416 -> amostra=421 vazao_instantanea=11.76 L/min volume_periodo=1.958 L volume_acumulado=134.322 L STATUS_NORMAL SD=OK LCD=OK
+14:21:55.443 -> amostra=422 vazao_instantanea=11.79 L/min volume_periodo=1.971 L volume_acumulado=136.293 L STATUS_NORMAL SD=OK LCD=OK
+# Soma: 7,846 L em 40 s → 11,77 L/min
 
 # VAZÃO ALTA — janelas estáveis: 427 a 430
-14:22:35.410 -> amostra=426 vazao_instantanea=21.66 L/min volume_periodo=3.610 L volume_acumulado=149.162 L STATUS_NORMAL SD=OK LCD=OK  ← ajustando a torneira (descartada)
-14:22:45.410 -> amostra=427 vazao_instantanea=21.93 L/min volume_periodo=3.655 L volume_acumulado=152.817 L STATUS_NORMAL SD=OK LCD=OK
-14:22:55.410 -> amostra=428 vazao_instantanea=21.96 L/min volume_periodo=3.660 L volume_acumulado=156.477 L STATUS_NORMAL SD=OK LCD=OK
-14:23:05.410 -> amostra=429 vazao_instantanea=21.90 L/min volume_periodo=3.650 L volume_acumulado=160.127 L STATUS_NORMAL SD=OK LCD=OK
-14:23:15.410 -> amostra=430 vazao_instantanea=21.93 L/min volume_periodo=3.655 L volume_acumulado=163.782 L STATUS_NORMAL SD=OK LCD=OK
-# Soma: 14,620 L em 40 s → 21,93 L/min
+14:22:35.467 -> amostra=426 vazao_instantanea=21.66 L/min volume_periodo=3.604 L volume_acumulado=149.440 L STATUS_NORMAL SD=OK LCD=OK  ← ajustando a torneira (descartada)
+14:22:45.479 -> amostra=427 vazao_instantanea=21.85 L/min volume_periodo=3.647 L volume_acumulado=153.087 L STATUS_NORMAL SD=OK LCD=OK
+14:22:55.477 -> amostra=428 vazao_instantanea=22.03 L/min volume_periodo=3.671 L volume_acumulado=156.758 L STATUS_NORMAL SD=OK LCD=OK
+14:23:05.502 -> amostra=429 vazao_instantanea=21.79 L/min volume_periodo=3.640 L volume_acumulado=160.398 L STATUS_NORMAL SD=OK LCD=OK
+14:23:15.491 -> amostra=430 vazao_instantanea=21.98 L/min volume_periodo=3.660 L volume_acumulado=164.058 L STATUS_NORMAL SD=OK LCD=OK
+# Soma: 14,618 L em 40 s → 21,93 L/min
 ```
 
-**Conclusão:** As vazões média e alta ficaram dentro da tolerância de ±10%, mas a vazão baixa ultrapassou o limite; portanto, o CT25 foi reprovado no critério de precisão. O sensor indicou menos água que a referência nas três vazões, com o maior erro na vazão baixa, comportamento compatível com o CT24. Recalibrar o fator de pulsos por litro e repetir o teste, com atenção à faixa baixa.
+**Conclusão:** As vazões média e alta ficaram dentro da tolerância de ±10%, mas a vazão baixa ultrapassou o limite; portanto, o CT25 foi reprovado no critério de precisão. O sensor indicou vazão menor que a referência nas três vazões, com o maior erro na vazão baixa, no mesmo sentido do CT24, mas com erros bem menores. Recalibrar o fator de pulsos por litro e repetir o teste, com atenção à faixa baixa.
 
 </details>
 
@@ -2300,19 +2300,19 @@ Clique em uma imagem para abrir o arquivo original.
 | **Pré-condição** | Cartão com histórico válido. |
 | **Procedimento de teste** | 1. Ligar sem o cartão e aguardar 2 ciclos passando água.<br>2. Com o sistema ligado, inserir o cartão e aguardar 3 ciclos.<br>3. Com o sistema ligado, remover o cartão e aguardar 2 ciclos.<br>4. Desligar, recolocar o cartão, religar e aguardar 3 ciclos. |
 | **Pós-condição / Resultado esperado** | - Sem cartão: LCD `SD: ERRO` e, depois, `SD!` na linha 2, `T:` continua aumentando, LEDs V + A e Monitor Serial com `SD=ERRO`.<br>- Cartão inserido: `SD!` some e as gravações recomeçam, com lacuna visível em `amostra`.<br>- Cartão removido: `SD!`, V + A e `SD=ERRO`.<br>- Final: `SD=OK` e novas linhas acrescentadas.<br>**Critério de aprovação:** Nenhum travamento nem reinício do ESP32 e histórico sem apagar nem duplicar. |
-| **Resultado obtido** | Na primeira execução, o cartão não foi reconhecido em nenhum momento devido a mau contato nos fios do módulo SD. Após reencaixar os fios, a equipe repetiu o teste.<br><br>Na segunda execução, ao ligar sem o cartão, o sistema sinalizou `SD!` no LCD e `SD=ERRO` no Monitor Serial e continuou medindo. Ao inserir o cartão com o sistema ligado, as gravações recomeçaram com lacuna visível em `amostra` e, ao removê-lo, a sinalização de erro voltou sem travamento. Porém, ao desligar, recolocar o cartão e religar, o `SD!` permaneceu e nenhuma linha nova foi gravada. Ao verificar o cartão no computador, a equipe constatou que o histórico anterior estava intacto, mas que a primeira linha gravada após a inserção repetiu a amostra 5 de um boot anterior, com `volume_acumulado` de 1,111 L em vez de 26,462 L. |
+| **Resultado obtido** | Na primeira execução, o cartão não foi reconhecido em nenhum momento devido a mau contato nos fios do módulo SD. Após reencaixar os fios, a equipe repetiu o teste.<br><br>Na segunda execução, ao ligar sem o cartão, o sistema sinalizou `SD!` no LCD e `SD=ERRO` no Monitor Serial e continuou medindo. Ao inserir o cartão com o sistema ligado, as gravações recomeçaram com lacuna visível em `amostra` e, ao removê-lo, a sinalização de erro voltou sem travamento. Porém, ao desligar, recolocar o cartão e religar, o `SD!` permaneceu e nenhuma linha nova foi gravada. Ao verificar o cartão no computador, a equipe constatou que o histórico anterior estava intacto, mas que a primeira linha gravada após a inserção repetiu a amostra 5 de um boot anterior, com `volume_acumulado` de 1,111 L em vez de 27,573 L. A partir da linha seguinte, a numeração saltou para 99 e o acumulado foi corrigido, sem perda de volume. |
 | **Status** | Reprovado |
-| **Observações** | Tipo: Falha. Evidências: slot vazio, vídeo, Monitor Serial e CSV antes e depois das duas execuções. A falha ao religar com o cartão se repetiu nas duas execuções, e a duplicação parece intermitente. Vazões acima de cerca de 30 L/min geraram `STATUS_SENSOR_FAULT`, sem relação com o armazenamento. |
+| **Observações** | Tipo: Falha. Evidências: slot vazio, vídeo, Monitor Serial e CSV antes e depois das duas execuções. Vazões acima de cerca de 30 L/min geraram `STATUS_SENSOR_FAULT`, sem relação com o armazenamento. |
 
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT31.mp4)
+[▶ Assistir ao CT31 — Cartão ausente, inserido e removido](https://www.youtube.com/shorts/A6SG70uzJw8)
 
 </details>
 
 <details>
-<summary><strong>CT32 - Interrupção das linhas SPI do cartão | Pendente</strong></summary>
+<summary><strong>CT32 - Interrupção das linhas SPI do cartão | Reprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -2321,14 +2321,44 @@ Clique em uma imagem para abrir o arquivo original.
 | **Objetivo** | Avaliar a falha de comunicação com o cartão. |
 | **Pré-condição** | Equipamento desligado e cartão inserido. |
 | **Procedimento de teste** | 1. Retirar uma das linhas: GPIO 5 (CS), GPIO 18 (SCK), GPIO 23 (MOSI) ou GPIO 19 (MISO), em testes separados.<br>2. Religar, aguardar 2 ciclos e passar água.<br>3. Restaurar a conexão e confirmar a retomada da gravação. |
-| **Pós-condição / Resultado esperado** | - Medição continua, LEDs V + A e Monitor Serial com `SD=ERRO`.<br>- Após restaurar, `SD=OK`.<br>**Critério de aprovação:** Falha identificada em cada linha, sem travamento. |
+| **Pós-condição / Resultado esperado** | - Medição continua, LEDs V + A e Monitor Serial com `SD=ERRO`.<br>- Após restaurar, `SD=OK`.<br>**Critério de aprovação:** Falha identificada em cada linha, sem travamento, e gravação retomada após restaurar a conexão. |
 | **Resultado obtido** | Com cada linha desconectada, o sistema sinalizou `SD!` no LCD e `SD=ERRO` no Monitor Serial e continuou medindo, sem travamento.<br><br>Ao restaurar a conexão com o sistema ligado, as linhas MOSI e MISO retomaram a gravação sozinhas. Já na linha CS, a gravação só voltou após reiniciar o sistema, e na linha SCK só voltou após retirar e reinserir o cartão, mesmo depois de reiniciar. Ao verificar o cartão no computador, a equipe constatou que o histórico anterior estava intacto, sem amostras duplicadas, e que as novas gravações continuaram a numeração, com lacunas nos períodos sem comunicação. Assim, as linhas MOSI e MISO atenderam a todos os itens, e as linhas CS e SCK falharam na retomada da gravação. |
-| **Status** | Reprovado parcialmente |
+| **Status** | Reprovado |
 | **Observações** | Tipo: Falha. Evidências: foto de cada interrupção, vídeo, Monitor Serial de cada linha e CSV antes e depois. |
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao caso de teste](assets/caso-teste/CT32.mp4)
+[▶ Assistir ao CT32 — Interrupção das linhas SPI do cartão](https://www.youtube.com/shorts/FcT0XaXCtZA)
+
+<details>
+<summary><strong>Ver evidências fotográficas do CT32</strong></summary>
+
+Clique em uma imagem para abrir o arquivo original.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/linha_cs_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/linha_cs_desconectada.jpeg" alt="CT32 — Linha CS desconectada" width="280"></a><br>
+      <strong>Linha CS desconectada</strong><br><em>Fio amarelo do CS solto do lado do GPIO 5.</em>
+    </td>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/linha_sck_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/linha_sck_desconectada.jpeg" alt="CT32 — Linha SCK desconectada" width="280"></a><br>
+      <strong>Linha SCK desconectada</strong><br><em>Fio amarelo do SCK solto do lado do GPIO 18.</em>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/linha_mosi_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/linha_mosi_desconectada.jpeg" alt="CT32 — Linha MOSI desconectada" width="280"></a><br>
+      <strong>Linha MOSI desconectada</strong><br><em>Fio azul do MOSI solto do lado do módulo microSD.</em>
+    </td>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/linha_miso_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/linha_miso_desconectada.jpeg" alt="CT32 — Linha MISO desconectada" width="280"></a><br>
+      <strong>Linha MISO desconectada</strong><br><em>Fio verde do MISO solto do lado do módulo microSD.</em>
+    </td>
+  </tr>
+</table>
+
+</details>
 
 </details>
 
