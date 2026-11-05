@@ -1434,7 +1434,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-> **Nota de Rastreabilidade sobre a RN04 (Governança e Backlog Futuro):** A regra corporativa **RN04 (Alinhamento à Periodicidade Contratual de Manutenção Preventiva)** estabelece as diretrizes contratuais da JLL para ciclos de manutenção (trimestral, semestral e anual). A contagem regressiva automatizada e os avisos preventivos continuam previstos para depois do MVP, mas a regra já se apoia em dados coletados no MVP: as horas de operação dos ativos, consolidadas pelo RF10, formam o horímetro, e o histórico de eventos do RF09 registra as intervenções.
+> **Nota de rastreabilidade:** a [**RN04**](#rn04) (alinhamento à periodicidade contratual de manutenção preventiva) estabelece os ciclos de manutenção da JLL, trimestral, semestral e anual, e segue fora do MVP, por isso não tem RNF nem caso de teste próprio. A contagem regressiva e os avisos preventivos ficam para depois do MVP, mas a regra já se apoia em dados coletados no MVP: as horas de operação dos ativos, consolidadas pelo [**RF10**](#rf10), formam o horímetro, e o histórico de eventos do [**RF09**](#rf09) registra as intervenções.
 
 ### 3.3.5. Arquitetura da Solução (sprint 3)
 
