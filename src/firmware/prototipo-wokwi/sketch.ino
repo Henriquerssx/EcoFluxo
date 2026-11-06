@@ -462,7 +462,6 @@ LiquidCrystal_I2C lcd(0x27, 16, 2);
 bool lcdConectado = false;
 
 bool falhaSensorManual = false;
-bool falhaSensorFisico = false;
 int cargaPct = 0;
 int cargaRegistrada = -100;
 unsigned long tLeituraCarga = 0;
@@ -542,11 +541,10 @@ void processarEntradas(unsigned long agora) {
 
   if (falhaBtn) {
     falhaSensorManual = !falhaSensorManual;
-    bool falhaGeral = falhaSensorManual || falhaSensorFisico;
-    registrar("SISTEMA", falhaGeral ? "COMUNICACAO PERDIDA" : "COMUNICACAO RESTABELECIDA", "-",
-              falhaGeral ? "E04: sensores sem comunicacao (simulacao)" : "E04: sensores voltaram a comunicar");
-    hvac.definirFalhaSensor(falhaGeral, agora);
-    agua.definirFalhaSensor(falhaGeral, agora);
+    registrar("SISTEMA", falhaSensorManual ? "COMUNICACAO PERDIDA" : "COMUNICACAO RESTABELECIDA", "-",
+              falhaSensorManual ? "E04: sensores sem comunicacao (simulacao)" : "E04: sensores voltaram a comunicar");
+    hvac.definirFalhaSensor(falhaSensorManual, agora);
+    agua.definirFalhaSensor(falhaSensorManual, agora);
   }
   if (vib)   hvac.alternarVibracao(agora);
   if (temp)  hvac.alternarTemperatura(agora);
@@ -573,8 +571,7 @@ void atualizarSaidas(unsigned long agora) {
   ledAmarelo.definirModo(amarelo);
   ledVermelho.definirModo(vermelho);
 
-  bool emFalha = falhaSensorManual || falhaSensorFisico;
-  ledAzul.definirModo(emFalha ? LED_APAGADO : LED_PISCA_LENTO);
+  ledAzul.definirModo(falhaSensorManual ? LED_APAGADO : LED_PISCA_LENTO);
 
   switch (agua.estado()) {
     case AGUA_NORMAL:      ledAgua.definirModo(LED_APAGADO); break;
@@ -599,10 +596,7 @@ void atualizarDisplay(unsigned long agora) {
   char novaLinha1[17];
   char novaLinha2[17];
 
-  if (falhaSensorFisico) {
-    snprintf(novaLinha1, sizeof(novaLinha1), "%-16s", "CABO ROMPIDO/ADC");
-    snprintf(novaLinha2, sizeof(novaLinha2), "%-16s", "FALHA ELETRICA");
-  } else if (falhaSensorManual) {
+  if (falhaSensorManual) {
     snprintf(novaLinha1, sizeof(novaLinha1), "%-16s", "HVAC SEM LEITURA");
     snprintf(novaLinha2, sizeof(novaLinha2), "%-16s", "AGUA SEM LEITURA");
   } else {
@@ -662,7 +656,6 @@ void setup() {
 
   hvac.iniciar();
   falhaSensorManual = false;
-  falhaSensorFisico = false;
 
   Serial.println(F("Prototipo JLL | HVAC-01 + AGUA-01 | formato: [tempo] ativo | evento | detalhe | situacao atual"));
   autoteste();
