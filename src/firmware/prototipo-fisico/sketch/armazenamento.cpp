@@ -68,7 +68,10 @@ static bool restauraSensor(const Sensor* sensor, uint32_t* amostra, uint32_t* bo
   size_t n = f.read((uint8_t*)buf, lerN);
   f.close();
 
+  // Descarta o trecho final sem '\n': e uma linha cortada (ex.: queda de energia durante a escrita).
   size_t fim = n;
+  while (fim > 0 && buf[fim - 1] != '\n') fim--;
+
   while (fim > 0) {
     while (fim > 0 && (buf[fim - 1] == '\n' || buf[fim - 1] == '\r')) fim--;
     if (fim == 0) break;
@@ -151,10 +154,9 @@ static bool escreveLinha(File& f, const Ciclo& c, const char* sensorId, bool fal
 // sensor e o tipoRestauro (usada na restauracao apos reinicio).
 void gravaCiclo(const Ciclo& c, const Leitura* leituras) {
   gravacaoIncompleta = false;
-  if (!sdOk) {
-    sdOk = iniciaSD();
-    if (!sdOk) return;
-  }
+  // A nova tentativa de montar o cartao fica so em fechaPeriodo(), antes de montar as medicoes.
+  // Repeti-la aqui gravaria o ciclo com amostra e total anteriores a restauracao.
+  if (!sdOk) return;
 
   bool ok = true;
   for (uint8_t i = 0; i < NUM_SENSORES; i++) {
