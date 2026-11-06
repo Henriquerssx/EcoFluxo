@@ -10,6 +10,12 @@ src/
     │   ├── diagram.json
     │   └── libraries.txt
     └── prototipo-fisico/    # Sprint 2 em diante · seções 3.4.2 a 3.4.5 · ESP32 em bancada
+        ├── prototipo-documentacao.md   # Guia de montagem e gravação
+        └── sketch/          # Pasta do sketch (aberta no Arduino IDE)
+            ├── sketch.ino, sketch.yaml, config.h
+            ├── sensor.h, sensores.h/.cpp, sensor_agua.h/.cpp
+            ├── armazenamento.h/.cpp, saidas.h/.cpp
+            └── hora.h/.cpp, ciclo.h
 ```
 
 ## firmware/prototipo-wokwi
@@ -26,7 +32,43 @@ Para executar, abra o projeto em https://wokwi.com/projects/478420812394755073 o
 
 ## firmware/prototipo-fisico
 
-Firmware do protótipo de bancada com os sensores reais do BOM (seção 3.1.7). Será preenchido a partir da sprint 2.
+Firmware do protótipo de bancada com os sensores reais do BOM (seção 3.1.7). Na sprint 2, o protótipo físico implementa o medidor de água: um ESP32 mede o volume que passa por um sensor de fluxo YF-S201 e, a cada 10 segundos, exibe o consumo do período, o volume acumulado e o status da leitura em um display LCD 16x2 I2C, além de gravar as medições em um arquivo CSV no cartão microSD. Cinco LEDs sinalizam o estado do sistema. O limite de consumo, os alertas e os indicadores (como o WUI) não são calculados no dispositivo: ficam a cargo da plataforma. A documentação está em [`document/documentacao.md`](../document/documentacao.md). O guia de montagem e gravação está em [`prototipo-documentacao.md`](firmware/prototipo-fisico/prototipo-documentacao.md).
+
+| Item | Conteúdo |
+|---|---|
+| Microcontrolador | ESP32 (placa padrão `esp32:esp32:esp32`, core 3.3.12) |
+| Sensor | Fluxo de água YF-S201 no GPIO 27, com divisor de tensão (R1 interno de 10 kΩ e R2 externo de 20 kΩ) que reduz o sinal de 5 V para cerca de 3,3 V |
+| Saídas | LCD 16x2 I2C (GPIO 21 e 22, endereço `0x27`), LEDs verde (33), amarelo (25), vermelho (26), azul (32) e branco (4, indica o perfil compilado) |
+| Armazenamento | Cartão microSD via SPI (CS 5, SCK 18, MOSI 23, MISO 19), formatado em FAT32 |
+| Amostragem | A cada 10 s (RP10 e RP13), com vazão, volume do período e volume acumulado |
+| Registro | `/telemetria_agua.csv`, três linhas por período, nas colunas dos RF04, RF05 e RF13 |
+| Status | `STATUS_NORMAL` ou `STATUS_SENSOR_FAULT` |
+
+| Arquivo (`sketch/`) | Conteúdo |
+|---|---|
+| `sketch.ino` | Esqueleto: fechamento do período, watchdog, `setup()` e `loop()` |
+| `config.h` | Perfil do dispositivo e parâmetros do ciclo (`INTERVALO_MS`, tolerância da janela, watchdog) |
+| `sensor.h` | Contrato comum de sensor (`Sensor`, `Medicao` e `Leitura`) |
+| `sensores.h` / `.cpp` | Lista dos sensores do perfil escolhido |
+| `sensor_agua.h` / `.cpp` | Sensor YF-S201: contagem de pulsos, calibração, vazão, volume e falha de vazão |
+| `armazenamento.h` / `.cpp` | Cartão microSD: criação do CSV, gravação do ciclo e restauração da contagem |
+| `saidas.h` / `.cpp` | LCD, LEDs de estado e lógica de combinação das falhas |
+| `hora.h` / `.cpp` | Fuso horário (BRT) e montagem do `timestamp_coleta` |
+| `ciclo.h` | Identificação de um período fechado (amostra, uptime e hora) |
+| `sketch.yaml` | Placa padrão para o `arduino-cli` |
+
+Dependência externa: biblioteca **LiquidCrystal I2C** (Frank de Brabander). As bibliotecas `SD` e `SPI` já vêm com o pacote ESP32.
+
+Para compilar e gravar, abra `firmware/prototipo-fisico/sketch/sketch.ino` no Arduino IDE com a placa "ESP32 Dev Module", ou, a partir de `src/firmware/prototipo-fisico`, use o `arduino-cli`:
+
+```
+arduino-cli compile sketch
+arduino-cli upload -p <PORTA> sketch
+```
+
+Impacto em memória (perfil de água, compilação com a placa "ESP32 Dev Module"): 374.017 bytes de flash (28% do limite do perfil) e 25.640 bytes de RAM estática (7%).
+
+Limitações desta versão: sem conectividade (Wi-Fi, MQTT ou chip SIM) nem hora real, sem filtro de ruído e sem detecção de fio rompido, pois um período sem pulsos é indistinguível de um período sem consumo. Se o cartão estiver ausente ou falhar, as medições do período não são retidas em memória.
 
 ## Próximas camadas
 
