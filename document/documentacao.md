@@ -1272,7 +1272,7 @@ Não há dispersão para escopos alheios à operação predial B2B (como automa�
    - **Ação e decisão da persona:** O smartphone vibra com sinal sonoro prioritário. Marcos interrompe a ronda e acessa o alerta na tela de bloqueio, decidindo priorizar o atendimento imediato;
    - **Quem interfere:** Juliana está em visita a outro edifício corporativo, mas recebe o mesmo alerta, dando segurança a Marcos de que a coordenação já está ciente sem necessidade de telefonemas;
    - **Interação e resposta da plataforma:** Os sensores medem o consumo do equipamento, que foge do padrão antes da falha, e o EcoFluxo exibe notificação crítica para o equipamento `HVAC-01` (12º andar), com corrente de 28,4 A (nominal: 18,0 A) e vibração mecânica excessiva ([RF07](#rf07), [RF08](#rf08)). O sistema descarta falha de sensor (`STATUS_SENSOR_FAULT` falso, [RF06](#rf06)) e abre janela de 30 minutos para aceite antes de escalar à coordenação;
-   - **Funcionamento Sistêmico da Plataforma (Arquitetura em Ação):** A amostragem do sensor de corrente acoplado ao motor do HVAC-01 atinge 28,4 A (ultrapassando em >15% a corrente nominal de 18,0 A). O firmware do ESP32 avalia a faixa de tensão do pino analógico: como a leitura está entre 50 mV e 3250 mV, o algoritmo descarta falha de circuito aberto ou cabo rompido (`STATUS_SENSOR_FAULT = false`). O firmware publica o payload de anomalia no tópico de alarme. O motor de regras do backend (*Rule Engine*) recebe a telemetria, identifica a persistência da sobrecorrente por mais de 3 ciclos consecutivos de amostragem, classifica a severidade como *Crítica* e envia o alerta com prioridade alta para o smartphone de Marcos, acionando simultaneamente o relé/LED vermelho de advertência no painel físico do dispositivo;
+   - **Funcionamento Sistêmico da Plataforma (Arquitetura em Ação):** A amostragem do sensor de corrente acoplado ao motor do HVAC-01 atinge 28,4 A (ultrapassando em >15% a corrente nominal de 18,0 A). O firmware do ESP32 avalia a faixa de tensão do pino analógico: como a leitura está entre 50 mV e 3250 mV, o algoritmo descarta falha de circuito aberto ou cabo rompido (`STATUS_SENSOR_FAULT = false`). O firmware publica o payload de anomalia no tópico de alarme. O motor de regras do backend (*Rule Engine*) recebe a telemetria, compara a leitura com os limiares cadastrados, classifica a severidade como *Crítica* e envia o alerta com prioridade alta para o smartphone de Marcos, acionando simultaneamente o relé/LED vermelho de advertência no painel físico do dispositivo;
    - **Relação com requisitos e testes:** Requisitos [**RF05**](#rf05), [**RF06**](#rf06), [**RF07**](#rf07) e [**RF08**](#rf08); Regras [**RN01**](#rn01), [**RN03**](#rn03), [**RP01**](#rp01), [**RP02**](#rp02), [**RP11**](#rp11) e [**RP12**](#rp12); Casos de Teste [**CT02**](#ct02) (detecção de anomalia com alerta ao técnico), [**CT05**](#ct05) e [**CT10**](#ct10) (múltiplos desvios gerando crítico), [**CT13**](#ct13) (agravamento em atendimento), [**CT19**](#ct19) (consumo alto) e [**CT20**](#ct20) (suspeita de vazamento contínuo);
    - **Sentimento e pensamento:** Atento e proativo (+1): *"O ar-condicionado do 12º andar está sobrecarregando. Vou intervir antes que pare e os escritórios esquentem"*;
    - **Orientação visual:** Primeiro plano de Marcos diante de um medidor, com ícones de água e energia em alta;
@@ -1294,7 +1294,7 @@ Não há dispersão para escopos alheios à operação predial B2B (como automa�
    - **Ação e decisão da persona:** Marcos inspeciona direto o conjunto motor-correia do HVAC-01, sabendo previamente que o status é anomalia física real do maquinário (*Crítico*) e não falha instrumental de sensor (*STATUS_SENSOR_FAULT*), decidindo consultar o fornecedor;
    - **Quem interfere:** O fornecedor especializado orienta de forma assertiva sobre a peça a partir dos dados precisos repassados por Marcos, permitindo o reparo imediato sem espera por visita presencial;
    - **Interação e resposta da plataforma:** Com a oscilação de rede, o aplicativo ativa o modo contingencial com dados em cache local (*buffer offline*, [RF03](#rf03)). Marcos vê o estado *Crítico*, e não *Desconectado*, constata folga na correia de transmissão e executa o retensionamento mecânico, com os dados protegidos de perda ([RF06](#rf06));
-   - **Funcionamento Sistêmico da Plataforma (Arquitetura em Ação):** Ao entrar na casa de máquinas no subsolo ou em piso técnico blindado, o microcontrolador ESP32 detecta a perda de sinal do ponto de acesso Wi-Fi (`WiFi.status() != WL_CONNECTED`). Imediatamente, a máquina de estados do firmware entra no modo de contingência local: as leituras do sensor continuam sendo amostradas e são enfileiradas em um buffer FIFO no cartão microSD, com o horário original de coleta. Simultaneamente, o display LCD 16x2 acoplado via barramento I2C protegido contra travamentos (`Wire.setTimeOut(50)`) exibe localmente os dados vitais: `"HVAC-01: 28.4A / CRITICO"`. No celular, o aplicativo web progressivo (PWA) opera com *Service Worker* e *IndexedDB*, permitindo a Marcos consultar o histórico prévio de curvas e manuais técnicos mesmo em offline absoluto, diagnosticando com precisão a folga mecânica na correia do rotor;
+   - **Funcionamento Sistêmico da Plataforma (Arquitetura em Ação):** Ao entrar na casa de máquinas no subsolo ou em piso técnico blindado, o microcontrolador ESP32 detecta a perda de sinal do ponto de acesso Wi-Fi (`WiFi.status() != WL_CONNECTED`). Imediatamente, a máquina de estados do firmware entra no modo de contingência local: as leituras do sensor continuam sendo amostradas e são enfileiradas em um buffer FIFO no cartão microSD, com o horário original de coleta. Simultaneamente, o display LCD 16x2 acoplado via barramento I2C protegido contra travamentos (`Wire.setTimeOut(50)`) exibe localmente os dados vitais: `"HVAC-01: 28.4A / CRITICO"`. No celular, o aplicativo web progressivo (PWA) opera com *Service Worker* e *IndexedDB*, permitindo a Marcos consultar o último estado do equipamento e o histórico de eventos mesmo em offline absoluto, diagnosticando com precisão a folga mecânica na correia do rotor;
    - **Funcionamento Sistêmico após o reparo (Arquitetura em Ação):** Com a correia retensionada e o disjuntor rearmado, o motor elétrico é reinicializado. O firmware do ESP32 detecta o restabelecimento do sinal Wi-Fi e reconecta automaticamente ao broker MQTT. Antes de publicar a telemetria ao vivo, o algoritmo de sincronização executa o descarregamento (*flush*) sequencial das amostras armazenadas no buffer FIFO local, garantindo integridade temporal sem perda de pacotes ou duplicidades. Na sequência, a leitura em tempo real reporta corrente estabilizada em 17,6 A (nominal). O microcontrolador comuta o semáforo de status: o LED vermelho apaga e o LED verde acende, enquanto o display LCD I2C atualiza para `"STATUS: NORMAL / 17.6A"`. O backend recebe o pacote de estabilização, atualiza o banco de dados e calcula o tempo total de resposta e reparo (MTTR = 24 minutos);
    - **Relação com requisitos e testes:** Requisitos [**RF03**](#rf03), [**RF04**](#rf04), [**RF06**](#rf06) e [**RF07**](#rf07); Regras [**RN03**](#rn03), [**RN07**](#rn07), [**RN08**](#rn08), [**RP05**](#rp05), [**RP06**](#rp06), [**RP07**](#rp07), [**RP09**](#rp09) e [**RP14**](#rp14); Casos de Teste [**CT04**](#ct04) (reparo, retorno ao normal e cálculo do MTTR), [**CT11**](#ct11), [**CT14**](#ct14) e [**CT15**](#ct15) (isolamento de leitura em falha de sensor), [**CT16**](#ct16) e [**CT17**](#ct17) (recuperação de comunicação) e [**CT21**](#ct21) (normalização após intervenção);
    - **Sentimento e pensamento:** Seguro e focado (+1): *"Diagnóstico certeiro. O defeito era na correia e corrigi a tempo, antes de danificar o motor"*;
@@ -2326,28 +2326,28 @@ Clique em uma imagem para abrir o arquivo original.
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_inicial.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_inicial.png" alt="CT27 — Leitura acumulada inicial" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_27/medicao_inicial.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_27/medicao_inicial.png" alt="CT27 — Leitura acumulada inicial" width="280"></a><br>
       <strong>Inicial — 0,191 L</strong>
     </td>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_1.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_1.png" alt="CT27 — Primeira leitura acumulada" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_27/medicao_1.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_27/medicao_1.png" alt="CT27 — Primeira leitura acumulada" width="280"></a><br>
       <strong>Primeira — 0,427 L</strong>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_2.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_2.png" alt="CT27 — Segunda leitura acumulada" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_27/medicao_2.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_27/medicao_2.png" alt="CT27 — Segunda leitura acumulada" width="280"></a><br>
       <strong>Segunda — 0,796 L</strong>
     </td>
     <td align="center">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_3.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_3.png" alt="CT27 — Leitura acumulada final confirmada pela equipe" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_27/medicao_3.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_27/medicao_3.png" alt="CT27 — Leitura acumulada final confirmada pela equipe" width="280"></a><br>
       <strong>Final — 1,057 L</strong>
     </td>
   </tr>
 </table>
 
 <p align="center">
-  <a href="../assets/computacao/prototipo-fisico/caso_teste_24/teste_garrafa.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/teste_garrafa.png" alt="CT27 — Execução da passagem de água pelo sensor" width="420"></a><br>
+  <a href="../assets/computacao/prototipo-fisico/caso_teste_27/teste_garrafa.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_27/teste_garrafa.png" alt="CT27 — Execução da passagem de água pelo sensor" width="420"></a><br>
   <em>Execução: água despejada de uma garrafa na tubulação conectada ao sensor. Volume de referência informado pela equipe: 0,500 L por passagem.</em>
 </p>
 
@@ -2414,21 +2414,21 @@ Clique em uma imagem para abrir o arquivo original.
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/casos_teste_26/prototipo-micro-sd.jpg"><img src="../assets/computacao/prototipo-fisico/casos_teste_26/prototipo-micro-sd.jpg" alt="CT29 - Montagem do protótipo" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/prototipo-micro-sd.jpg"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/prototipo-micro-sd.jpg" alt="CT29 - Montagem do protótipo" width="280"></a><br>
       <strong>Montagem do protótipo</strong><br><em>ESP32, LEDs, LCD e módulo microSD.</em>
     </td>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/casos_teste_26/serial-monitor.png"><img src="../assets/computacao/prototipo-fisico/casos_teste_26/serial-monitor.png" alt="CT29 - Monitor Serial" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/serial-monitor.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/serial-monitor.png" alt="CT29 - Monitor Serial" width="280"></a><br>
       <strong>Monitor Serial</strong><br><em>Amostras 387 a 414, com períodos de fluxo e de repouso.</em>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/casos_teste_26/torneira-fechada.png.png"><img src="../assets/computacao/prototipo-fisico/casos_teste_26/torneira-fechada.png.png" alt="CT29 - LCD coerente com o Monitor Serial" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/torneira-fechada.png.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/torneira-fechada.png.png" alt="CT29 - LCD coerente com o Monitor Serial" width="280"></a><br>
       <strong>LCD coerente com o Monitor Serial</strong><br><em>Valores de <code>P:0.924L</code> e <code>T:67.140 L</code>, iguais aos da amostra 400.</em>
     </td>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/casos_teste_26/agua-passando.png"><img src="../assets/computacao/prototipo-fisico/casos_teste_26/agua-passando.png" alt="CT29 - Água passando pelo sensor" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/agua-passando.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/agua-passando.png" alt="CT29 - Água passando pelo sensor" width="280"></a><br>
       <strong>Água passando pelo sensor</strong><br><em>Ensaio na torneira, com <code>T:73.380 L</code> no LCD.</em>
     </td>
   </tr>
@@ -2513,21 +2513,21 @@ Clique em uma imagem para abrir o arquivo original.
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/imagem1.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/imagem1.png" alt="CT32 — Preparação do ensaio" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/imagem1.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/imagem1.png" alt="CT32 — Preparação do ensaio" width="280"></a><br>
       <strong>Preparação do ensaio</strong><br><em>Código e Monitor Serial durante a preparação.</em>
     </td>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/imagem2.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/imagem2.png" alt="CT32 — Protótipo durante o ensaio" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/imagem2.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/imagem2.png" alt="CT32 — Protótipo durante o ensaio" width="280"></a><br>
       <strong>Protótipo durante o ensaio</strong><br><em>Montagem, LCD e LEDs durante a execução.</em>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/imagem3.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/imagem3.png" alt="CT32 — Atraso temporário no código" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/imagem3.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/imagem3.png" alt="CT32 — Atraso temporário no código" width="280"></a><br>
       <strong>Atraso temporário no código</strong><br><em>Detalhe do atraso de 16 segundos e das leituras no Monitor Serial.</em>
     </td>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/imagem5.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/imagem5.png" alt="CT32 — Acompanhamento da execução" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/imagem5.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/imagem5.png" alt="CT32 — Acompanhamento da execução" width="280"></a><br>
       <strong>Acompanhamento da execução</strong><br><em>Visão do código e do Monitor Serial.</em>
     </td>
   </tr>
@@ -2612,21 +2612,21 @@ Clique em uma imagem para abrir o arquivo original.
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/linha_cs_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/linha_cs_desconectada.jpeg" alt="CT35 — Linha CS desconectada" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_35/linha_cs_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_35/linha_cs_desconectada.jpeg" alt="CT35 — Linha CS desconectada" width="280"></a><br>
       <strong>Linha CS desconectada</strong><br><em>Fio amarelo do CS solto do lado do GPIO 5.</em>
     </td>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/linha_sck_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/linha_sck_desconectada.jpeg" alt="CT35 — Linha SCK desconectada" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_35/linha_sck_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_35/linha_sck_desconectada.jpeg" alt="CT35 — Linha SCK desconectada" width="280"></a><br>
       <strong>Linha SCK desconectada</strong><br><em>Fio amarelo do SCK solto do lado do GPIO 18.</em>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/linha_mosi_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/linha_mosi_desconectada.jpeg" alt="CT35 — Linha MOSI desconectada" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_35/linha_mosi_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_35/linha_mosi_desconectada.jpeg" alt="CT35 — Linha MOSI desconectada" width="280"></a><br>
       <strong>Linha MOSI desconectada</strong><br><em>Fio azul do MOSI solto do lado do módulo microSD.</em>
     </td>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/linha_miso_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/linha_miso_desconectada.jpeg" alt="CT35 — Linha MISO desconectada" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_35/linha_miso_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_35/linha_miso_desconectada.jpeg" alt="CT35 — Linha MISO desconectada" width="280"></a><br>
       <strong>Linha MISO desconectada</strong><br><em>Fio verde do MISO solto do lado do módulo microSD.</em>
     </td>
   </tr>

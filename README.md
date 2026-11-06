@@ -44,7 +44,7 @@
 
 **2. Coleta segura e resiliente (RF02, RF03, RF04 / RN03, RN07)**
 - **Não invasiva:** sensores de contato e *split-core*, que não violam a garantia de *chillers*, bombas e quadros elétricos, com leituras a cada 30 segundos.
-- **Contingência offline:** se o Wi-Fi cair, o ESP32 guarda até 1.000 medições e, ao reconectar, retransmite tudo em ordem cronológica (FIFO), sem duplicar registros no banco.
+- **Contingência offline:** se o Wi-Fi cair, o ESP32 guarda as leituras no cartão microSD durante quedas de até 24 horas e, ao reconectar, retransmite tudo em ordem cronológica (FIFO), sem duplicar registros no banco. O reenvio ainda não está implementado: o protótipo físico atual não tem Wi-Fi nem MQTT e só grava as leituras no cartão.
 
 **3. Filtro de dados espúrios (RF05, RF06 / RN08)**
 - Leituras fisicamente impossíveis ou de sensores desconectados recebem a marcação `STATUS_SENSOR_FAULT`.
