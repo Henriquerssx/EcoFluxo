@@ -108,6 +108,7 @@ static void restauraDoCartao() {
   }
 }
 
+// Monta o cartao, cria os CSVs que faltam e restaura a contagem uma unica vez.
 bool iniciaSD() {
   // Libera o estado anterior antes de cada nova tentativa (sem efeito se nada estiver montado),
   // para que repetir a cada ciclo nao acumule recursos do driver nem do heap.

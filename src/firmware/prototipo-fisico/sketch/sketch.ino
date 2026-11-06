@@ -59,6 +59,7 @@ bool falhaJanela = false;                      // lida por saidas.cpp para escol
 
 // ---------- Ciclo de medicao ----------
 
+// Fecha a janela de medicao: captura os sensores, grava o ciclo e atualiza o LCD e a serial.
 void fechaPeriodo(uint32_t agora) {
   uint32_t decorrido = agora - inicioJanela;
   inicioJanela = agora;
@@ -112,6 +113,7 @@ void fechaPeriodo(uint32_t agora) {
 
 // ---------- Setup e loop ----------
 
+// Configura o watchdog para reiniciar o ESP32 se o loop() travar.
 void iniciaWatchdog() {
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
   esp_task_wdt_config_t cfg = {};
@@ -141,6 +143,7 @@ static const char* motivoReinicio() {
   }
 }
 
+// Inicia a serial, a hora, os LEDs, os sensores, o LCD, o watchdog e o cartao.
 void setup() {
   Serial.begin(115200);
   Serial.print("Reinicio: ");
@@ -162,6 +165,7 @@ void setup() {
   iniciaTesteLampadas(inicioJanela);
 }
 
+// Alimenta o watchdog, fecha o periodo no tempo certo e atualiza os LEDs.
 void loop() {
   esp_task_wdt_reset();
   uint32_t agora = millis();

@@ -39,6 +39,7 @@ static bool testaLcd() {
   return Wire.endTransmission() == 0;
 }
 
+// Inicia o barramento I2C e o LCD e verifica se ele responde.
 void iniciaLcd() {
   Wire.begin(21, 22);   // SDA = 21, SCL = 22
   lcdOk = testaLcd();
@@ -47,6 +48,7 @@ void iniciaLcd() {
   lcd.backlight();
 }
 
+// Mostra a tela de abertura com a situacao do cartao.
 void mostraInicio(bool sd) {
   lcd.setCursor(0, 0);
   lcd.print(TITULO_LCD);
@@ -54,6 +56,7 @@ void mostraInicio(bool sd) {
   lcd.print(sd ? "SD: OK          " : "SD: ERRO        ");
 }
 
+// Testa o LCD a cada ciclo e reinicia o display quando ele volta a responder.
 void verificaLcd() {
   bool lcdAntes = lcdOk;
   lcdOk = testaLcd();
@@ -66,6 +69,7 @@ void verificaLcd() {
   }
 }
 
+// Escreve as duas linhas do LCD, com o aviso "SD!" quando o cartao nao esta gravando.
 void atualizaLcd(const char* linha1, const char* linha2) {
   char tmp[24];
   char buf[17];
@@ -86,6 +90,7 @@ void atualizaLcd(const char* linha1, const char* linha2) {
 
 // ---------- LEDs ----------
 
+// Configura os pinos dos LEDs e comeca com todos apagados.
 void iniciaLeds() {
   for (uint8_t i = 0; i < NUM_LEDS; i++) {
     pinMode(PINOS_LED[i], OUTPUT);
@@ -93,10 +98,12 @@ void iniciaLeds() {
   }
 }
 
+// Marca ate quando todos os LEDs ficam acesos no teste de lampadas.
 void iniciaTesteLampadas(uint32_t agora) {
   fimTesteLampadas = agora + TESTE_LAMPADAS_MS;
 }
 
+// Aplica a mascara aos pinos, sem reescrever se nada mudou.
 static void escreveLeds(uint8_t mascara) {
   if (mascara == ultimaMascara) return;
   ultimaMascara = mascara;
@@ -117,6 +124,7 @@ static uint8_t mascaraBranco(uint32_t agora) {
 #endif
 }
 
+// Escolhe a combinacao de LEDs conforme as falhas ativas, sem bloquear o loop.
 void atualizaLeds(uint32_t agora) {
   uint8_t mascara;
   if (agora < fimTesteLampadas) {
