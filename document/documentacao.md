@@ -1224,7 +1224,7 @@ Não há dispersão para escopos alheios à operação predial B2B (como automa�
 | **1. Ronda sem prancheta** | Leitura manual de medidores com prancheta e caneta; sinalização inexistente de inconsistências até a digitação em planilha. | Ronda técnica visual sem prancheta; consumo de água e energia coletado automaticamente (meta: 95% das leituras esperadas). | **Sobrecarregado (-1)** ➔ **Confiante (+1)** | Elimina a transcrição manual na raiz, extingue erros de caneta e libera horas para foco em inspeções visuais preventivas ([**RF03**](#rf03), [**RF04**](#rf04), [**RF06**](#rf06); [**CT01**](#ct01), [**CT18**](#ct18)). |
 | **2. Prioridade pela condição real** | Manutenção guiada por calendário estático; desvios silenciosos não são sinalizados, consumindo tempo em maquinário sadio. | Fila operacional priorizada pelo estado real de integridade dos ativos; equipamentos em anomalia destacados no topo. | **Neutro (0)** ➔ **No controle (+1)** | Reduz horas gastas em preventivas desnecessárias; alinha a rota de campo de Marcos com o painel gerencial de Juliana ([**RF07**](#rf07), [**RF08**](#rf08); [**CT22**](#ct22)). |
 | **3. Alerta antes do desvio (Era Crítica)** | Sinalização tardia e reativa: ocupantes ligam irritados relatando ar quente após parada total do chiller; coordenação liga cobrando. | Sinalização antecipada: alerta preditivo no celular antes do agravamento do desvio, com 30 min para confirmação. | **Pressionado (-2)** ➔ **No controle (+2)** *(Pico Operacional)* | Reverte o vale de estresse máximo em maestria técnica; previne paradas catastróficas em ativos *Tier 1* e multas contratuais ([**RF08**](#rf08); [**CT02**](#ct02), [**CT03**](#ct03), [**CT06**](#ct06)). |
-| **4. Diagnóstico direcionado** | Sinalização ambígua em subsolo escuro e sem rede; técnico hesita sem saber se a falha é mecânica real ou erro instrumental de sensor. | Diagnóstico preciso com isolamento automático de falha de sensor (`STATUS_SENSOR_FAULT`); dados retidos em buffer offline e LCD 16x2. | **Inseguro (-1)** ➔ **Seguro (+1)** | Reduz o MTTR; evita abertura de chamados falsos a fornecedores externos e assegura diagnóstico correto mesmo sem sinal Wi-Fi ([**RF03**](#rf03), [**RF06**](#rf06); [**CT04**](#ct04), [**CT39**](#ct39)). |
+| **4. Diagnóstico direcionado** | Sinalização ambígua em subsolo escuro e sem rede; técnico hesita sem saber se a falha é mecânica real ou erro instrumental de sensor. | Diagnóstico preciso com isolamento automático de falha de sensor (`STATUS_SENSOR_FAULT`); dados retidos em buffer offline e LCD 16x2. | **Inseguro (-1)** ➔ **Seguro (+1)** | Reduz o MTTR; evita abertura de chamados falsos a fornecedores externos e assegura diagnóstico correto mesmo sem sinal Wi-Fi ([**RF03**](#rf03), [**RF06**](#rf06); [**CT04**](#ct04), [**CT23**](#ct23)). |
 | **5. Registro único** | Sinalização fragmentada e burocracia triplicada: mensagem no WhatsApp, formulário físico em papel e digitação posterior na OS JLL. | Impressão da Ficha Técnica padronizada para o registro na OS da JLL; dados agregados em D-1 para relatório ESG. | **Aliviado, porém cansado (+1)** ➔ **Aliviado (+1)** | Elimina retrabalho de digitação manual; dados auditáveis de água e energia alimentam diretamente os relatórios de Pedro Vaz ([**RF09**](#rf09), [**RF10**](#rf10), [**RF13**](#rf13); [**CT18**](#ct18)). |
 
 <div align="center">
@@ -1386,7 +1386,7 @@ Não há dispersão para escopos alheios à operação predial B2B (como automa�
 | <a id="rf03"></a>**RF03** | **Conectividade Wi-Fi e Contingência com Buffer Offline** | O dispositivo IoT deve manter conexão sem fio com a rede Wi-Fi corporativa configurada, executar tentativas periódicas automáticas de reconexão sob perda de enlace e armazenar localmente as medições em memória não volátil (buffer offline em cartão microSD) durante períodos de desconexão, retransmitindo o lote retido em ordem cronológica com marcação temporal original após a recuperação da rede. No MVP, a conexão usa a rede Wi-Fi do edifício; como a JLL informou na Sprint Review 1 que parte dos seus clientes não libera acesso à rede, as alternativas que ela indicou, chip de dados individual, rede *mesh* e LoRa, ficam registradas para a evolução da solução. | Dispositivo IoT / Firmware do Microcontrolador | Credenciais de rede Wi-Fi (SSID e senha), status do enlace de rede e leituras de telemetria adquiridas durante a desconexão. | Enlace Wi-Fi restabelecido, descarregamento (*flush*) sequencial das telemetrias acumuladas contendo os timestamps originais de aquisição e identificadores de sequência para evitar duplicações no backend. | Durante a desconexão da rede Wi-Fi, o dispositivo continua registrando amostras com timestamps originais de aquisição gerados localmente e armazena os dados no cartão microSD durante as quedas de rede previstas no [**RNF05**](#rnf05); após a reconexão, as telemetrias retidas são retransmitidas em ordem cronológica (FIFO), contendo identificador único de mensagem ou timestamp que permite ao backend registrar as leituras sem criar entradas duplicadas no banco de dados. | Alta (MVP) | [**RN07**](#rn07) |
 | <a id="rf04"></a>**RF04** | **Coleta Não Invasiva de Leituras Operacionais e Utilities** | O sistema deve coletar periodicamente, por meio de sensoriamento estritamente não invasivo em campo, grandezas operacionais de maquinários críticos e consumos de utilidades, contemplando: temperatura de superfície/carcaça (°C), corrente elétrica eficaz/RMS (A), vibração mecânica (aceleração em g ou velocidade RMS em mm/s), vazão instantânea de água (m³/h ou L/min), volume acumulado de água (m³) e consumo acumulado de energia elétrica ativa (kWh), além da temperatura e da umidade do ambiente (°C e %) e da contagem de pessoas no ambiente (número de ocupantes). | Sensores / Dispositivo IoT (Hardware de Campo) | Sinais analógicos ou digitais gerados por transdutores compatíveis (transformadores de corrente split-core, sensores térmicos de contato, acelerômetros, medidores de pulso volumétrico, medidores elétricos de energia, sensores ambientais e sensores de distância para contagem de pessoas) e relógio do microcontrolador. | Estrutura interna contendo identificador do sensor (`sensor_id`), tipo da grandeza física (`tipo_medicao`), valor quantificado (`valor`), unidade padronizada (`unidade`), horário da captura (`timestamp_coleta`) e indicador de falha (`status`). | O sensoriamento adquire cada grandeza com transdutor compatível sem abertura estrutural ou perfuração invasiva que viole garantias de fábrica de chillers, bombas ou quadros elétricos, como pediu a JLL no *kickoff*; leituras com valores elétricos fora da escala ou falha de transdutor (como nulos/NaN) não são descartadas pelo firmware, sendo transmitidas com indicação de falha (`status = 'STATUS_SENSOR_FAULT'`) para isolamento pelo backend (RF06); o ciclo nominal de amostragem opera no intervalo preliminar de 30 segundos, parametrizável conforme o tipo de ativo, porque a JLL ainda não definiu a frequência de leitura necessária. | Alta (MVP) | [**RN03**](#rn03) |
 | <a id="rf05"></a>**RF05** | **Formatação, Publicação e Ingestão de Telemetria MQTT** | O dispositivo IoT deve empacotar os registros de telemetria coletados em mensagens leves no formato JSON e publicá-las em tópicos no broker MQTT, cabendo à plataforma central subscrever os tópicos correspondentes, decodificar a mensagem, extrair os metadados de identificação e persistir os registros para processamento. | Dispositivo IoT (Publicador MQTT) / Plataforma Central (Assinante MQTT) | Dados estruturados no dispositivo contendo identificador do dispositivo (`device_id`), identificador do sensor (`sensor_id`), carimbo de data/hora de coleta (`timestamp_coleta`), vetor de medições com tipo, valor numérico e unidade, e código de diagnóstico de integridade do hardware (`status`). | Mensagem publicada no broker MQTT e registros decodificados persistidos na camada de armazenamento da plataforma. | A mensagem transmitida pelo dispositivo contém payload JSON válido com todos os campos obrigatórios (`device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade`, `status`); a plataforma central decodifica a mensagem recebida e persiste os dados associados à origem; a adoção de QoS 1 com PUBACK e a estrutura de tópicos `jll/{propriedade}/{ativo}/telemetria` seguem como escolhas preliminares da equipe, a confirmar na arquitetura da solução (seção 3.3.5), que também define a base de dados; a cifragem da comunicação e a permissão de tópico por dispositivo seguem o [**RNF06**](#rnf06), e o tempo entre a coleta e o alerta, o [**RNF02**](#rnf02). | Alta (MVP) | [**RN07**](#rn07), [**RN08**](#rn08) |
-| <a id="rf06"></a>**RF06** | **Validação de Dados e Isolamento de Falhas de Sensoriamento** | O sistema deve validar sintática e semanticamente todas as telemetrias recebidas na ingestão, diferenciando leituras fisicamente impossíveis ou corrompidas (falha de hardware/sensor) de leituras atípicas que representem anomalias operacionais reais, atribuindo a flag `STATUS_SENSOR_FAULT` aos dados impossíveis, mantendo o registro bruto para auditoria e excluindo-os dos cálculos de consumo e benchmarking. | Pipeline de Validação de Dados (Backend) | Pacotes brutos de telemetria ingeridos e tabela de limites físicos absolutos de sensoriamento (e.g. temperatura entre -20°C e 150°C, corrente RMS dentro da capacidade nominal do sensor). | Registros válidos liberados para o pipeline analítico; registros com falha física marcados com `STATUS_SENSOR_FAULT`, armazenados em log de auditoria técnica e excluídos dos totalizadores de consumo. | O validador intercepta valores fisicamente impossíveis, pacotes já recebidos com indicação de falha do firmware ou leituras ausentes/desconexões, gravando o registro bruto com a flag `STATUS_SENSOR_FAULT` em log de falhas de hardware; consultas e rotinas de cálculo de médias, consumo acumulado e indicadores ESG excluem os registros com essa flag, sem descartar a linha bruta necessária para auditoria; leituras atípicas porém fisicamente plausíveis (e.g., sobrecorrente de pico) não recebem a flag de falha de sensor e são encaminhadas para avaliação de anomalia operacional; um medidor de água sem pulsos por mais tempo que o prazo configurado para o ativo gera um aviso de inatividade prolongada, porque o firmware não distingue o sensor desconectado de um período sem consumo (CT33, seção 3.4.2); o tratamento das leituras ausentes é uma proposta da equipe, porque a JLL deixou o tema em aberto no *kickoff*. | Alta (MVP) | [**RN08**](#rn08) |
+| <a id="rf06"></a>**RF06** | **Validação de Dados e Isolamento de Falhas de Sensoriamento** | O sistema deve validar sintática e semanticamente todas as telemetrias recebidas na ingestão, diferenciando leituras fisicamente impossíveis ou corrompidas (falha de hardware/sensor) de leituras atípicas que representem anomalias operacionais reais, atribuindo a flag `STATUS_SENSOR_FAULT` aos dados impossíveis, mantendo o registro bruto para auditoria e excluindo-os dos cálculos de consumo e benchmarking. | Pipeline de Validação de Dados (Backend) | Pacotes brutos de telemetria ingeridos e tabela de limites físicos absolutos de sensoriamento (e.g. temperatura entre -20°C e 150°C, corrente RMS dentro da capacidade nominal do sensor). | Registros válidos liberados para o pipeline analítico; registros com falha física marcados com `STATUS_SENSOR_FAULT`, armazenados em log de auditoria técnica e excluídos dos totalizadores de consumo. | O validador intercepta valores fisicamente impossíveis, pacotes já recebidos com indicação de falha do firmware ou leituras ausentes/desconexões, gravando o registro bruto com a flag `STATUS_SENSOR_FAULT` em log de falhas de hardware; consultas e rotinas de cálculo de médias, consumo acumulado e indicadores ESG excluem os registros com essa flag, sem descartar a linha bruta necessária para auditoria; leituras atípicas porém fisicamente plausíveis (e.g., sobrecorrente de pico) não recebem a flag de falha de sensor e são encaminhadas para avaliação de anomalia operacional; um medidor de água sem pulsos por mais tempo que o prazo configurado para o ativo gera um aviso de inatividade prolongada, porque o firmware não distingue o sensor desconectado de um período sem consumo (CT36, seção 3.4.2); o tratamento das leituras ausentes é uma proposta da equipe, porque a JLL deixou o tema em aberto no *kickoff*. | Alta (MVP) | [**RN08**](#rn08) |
 | <a id="rf07"></a>**RF07** | **Monitoramento em Tempo Real do Estado de Ativos Críticos** | O sistema deve monitorar e apresentar o estado operacional dos ativos prediais (com prioridade para equipamentos críticos Tier 1 como HVAC, chillers e bombas) e a conectividade dos dispositivos de campo, categorizando a condição do equipamento nos estados `Normal`, `Atenção`, `Crítico` ou `Desconectado`, com base em regras de transição explícitas. | Módulo de Monitoramento / Técnico de Manutenção e Coordenador de Facilities | Telemetrias validadas recebidas dos sensores, limiares operacionais cadastrados do ativo e timestamp da última mensagem de telemetria transmitida (*heartbeat*). | Indicador visual de estado do ativo atualizado na interface (`Normal`, `Atenção`, `Crítico` ou `Desconectado`) acompanhado da data/hora da última comunicação. | O sistema avalia as regras de transição de estado: transita para `Normal` quando todos os parâmetros monitorados estão dentro da faixa nominal; transita para `Atenção` quando qualquer parâmetro atinge o limiar de atenção do RF08; transita para `Crítico` quando parâmetros atingem o limiar crítico do RF08; transita para `Desconectado` quando o tempo decorrido desde a última transmissão ultrapassa o limiar de tolerância configurado (parâmetro preliminar de 3 ciclos nominais sem telemetria); a interface reflete a nova condição de estado assim que processada pelo backend (ver [**RNF02**](#rnf02)); a interface do técnico separa os ativos em abas por especialidade (elétrica, climatização e manutenção geral), e todo técnico acessa todas as abas, como pediu a JLL na Sprint Review 1. | Alta (MVP) | [**RN03**](#rn03), [**RN07**](#rn07) |
 | <a id="rf08"></a>**RF08** | **Detecção de Anomalias Operacionais e Geração de Alertas** | O sistema deve avaliar continuamente as telemetrias válidas recebidas frente aos parâmetros operacionais cadastrados para cada ativo, detectando violações de limiares de segurança, gerando eventos de alerta com nível de severidade e notificando o técnico pela fila de alertas no celular e o `Coordenador de Facilities` apenas pelos alertas críticos. | Motor de Regras e Alertas (Backend) / Técnico de Manutenção e Coordenador de Facilities | Telemetrias operacionais aprovadas pelo validador e limiares de severidade cadastrados para o ativo. | Evento de alerta gerado com identificador único, ativo associado, localização, grandeza violada, valor medido, nível de severidade e notificação visual direcionada na interface. | A identificação de parâmetro fora dos limites nominais gera um registro de alerta no banco de dados e adiciona o alerta à fila do técnico, ordenada pela severidade, com o alerta mais grave no topo e, entre alertas da mesma severidade, os de ativos Tier 1 primeiro (ver [**RNF02**](#rnf02)); a ordem da fila e a localização do ativo no alerta seguem as etapas 2 e 3 da jornada futura (seção 3.2.2); como a JLL informou no *kickoff* que os limites de falha variam de cliente para cliente, os limiares são cadastrados pelo `Coordenador de Facilities` por tipo de equipamento em cada cliente, sem regravar o firmware (ver [**RNF07**](#rnf07)); para HVAC, +10% para atenção e +15% ou temperatura > 85°C para crítico seguem como valores iniciais preliminares, e, nos quadros elétricos, a corrente acima da capacidade do circuito também gera alerta; alertas classificados como críticos são apresentados com destaque visual para a equipe técnica de campo; disparos repetidos para a mesma anomalia do mesmo ativo são suprimidos por uma janela de histerese preliminar de 60 minutos; o técnico confirma o recebimento do alerta na interface móvel, com registro do horário da confirmação (ver [**RNF04**](#rnf04)), e um alerta que não for confirmado em 30 minutos (prazo preliminar, configurável por ativo) passa a `Crítico`; o `Coordenador de Facilities` é notificado apenas dos alertas `Crítico`, como indicou a JLL no *kickoff*, inclusive os elevados por falta de confirmação, e acompanha os demais pela fila, só para leitura (Quadro 3). | Alta (MVP) | [**RN01**](#rn01), [**RN02**](#rn02), [**RN03**](#rn03) |
 | <a id="rf09"></a>**RF09** | **Emissão de Ficha Técnica Padronizada e Histórico de Eventos** | O sistema deve permitir a consulta ao histórico de anomalias e eventos operacionais por meio de filtros e disponibilizar a geração de uma ficha técnica padronizada em formato para impressão/PDF ao selecionar um alerta, contendo dados do ativo, localização, leitura anômala causadora e formulário para registro manual de atendimento pela equipe de manutenção, sem criar workflow autônomo de ordens de serviço. | Módulo Operacional / Técnico de Manutenção ou Coordenador de Facilities | Parâmetros de busca (intervalo de datas, ativo, severidade) ou seleção de um alerta específico. | Tabela paginada com registros históricos de ocorrências ou documento formatado (layout para impressão/PDF) contendo os dados do ativo, localização predial (edifício, bloco, andar), valor medido no disparo, data/hora da ocorrência e campos para anotação da intervenção física. | O histórico retorna os eventos filtrados correspondentes aos critérios de busca; a geração da ficha padronizada renderiza todos os campos de identificação do evento e do equipamento sem acionar chamadas a sistemas externos de ordens de serviço ou criar concorrência com o sistema corporativo legado de chamados da JLL, atendendo integralmente à restrição de negócio da [**RN02**](#rn02) (ver [**RNF03**](#rnf03)); a ficha pode ser impressa pelo computador do edifício, como pediu a JLL no *kickoff*. | Média (MVP) | [**RN02**](#rn02), [**RN04**](#rn04) |
@@ -1518,7 +1518,7 @@ Não há dispersão para escopos alheios à operação predial B2B (como automa�
 
 &nbsp;&nbsp;&nbsp;&nbsp;A Matriz de Rastreabilidade de Requisitos (RTM) consolida a rastreabilidade bidirecional da solução IoT desenvolvida para a **JLL**. Cada requisito funcional (RF) é ligado à persona ou ao ator que o usa, às regras de negócio (RNs) que implementa, aos requisitos não funcionais (RNFs) que o sustentam, ao critério de aceite, ao caso de teste que o verifica e à evidência planejada. Os atores seguem a Tabela 4, e os perfis com acesso a cada área seguem o Quadro 3 (seção 3.3.3.2). Os RNFs de cada RF são os mesmos da coluna "RF/RN relacionados" da Tabela 6, por isso a ligação vale nos dois sentidos, e todos os RNFs aparecem em pelo menos um RF.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os casos de teste do protótipo do Wokwi (seção 3.4.1) são ligados a cada RF pelas regras do protótipo (RP), e os do protótipo físico (seção 3.4.2) verificam a coleta de água e o armazenamento local no cartão microSD. Os RFs que dependem de Wi-Fi, MQTT, banco de dados ou interface web, que os protótipos ainda não cobrem integralmente na bancada física, apontam para os ensaios simulados de resiliência e conectividade (CT37 a CT42 da seção 3.4.1.10) e para os testes de RNFs correspondentes: o roteiro das seções 3.3.3.1 a 3.3.3.4, no caso do [**RNF04**](#rnf04), do [**RNF06**](#rnf06), do [**RNF07**](#rnf07) e do [**RNF08**](#rnf08), ou a métrica da Tabela 6, no caso do [**RNF01**](#rnf01), do [**RNF02**](#rnf02), do [**RNF03**](#rnf03) e do [**RNF05**](#rnf05). Os CT01 a CT22 do Wokwi são preservados. Os CT23 a CT36 da bancada estão vinculados abaixo, com links para os procedimentos, resultados e evidências. Cada vínculo representa cobertura parcial ou apoio técnico ao requisito completo, não sua aprovação integral. Os resultados e as limitações conhecidos ficam registrados na linha do RF afetado. A Tabela 7 apresenta a matriz.
+&nbsp;&nbsp;&nbsp;&nbsp;Os casos de teste do protótipo do Wokwi (seção 3.4.1) são ligados a cada RF pelas regras do protótipo (RP), e os do protótipo físico (seção 3.4.2) verificam a coleta de água e o armazenamento local no cartão microSD. Os RFs que dependem de Wi-Fi, MQTT, banco de dados ou interface web, que os protótipos ainda não cobrem integralmente na bancada física, apontam para os ensaios simulados de resiliência (CT23 a CT25 da seção 3.4.1.10) e para os testes de RNFs correspondentes: o roteiro das seções 3.3.3.1 a 3.3.3.4, no caso do [**RNF04**](#rnf04), do [**RNF06**](#rnf06), do [**RNF07**](#rnf07) e do [**RNF08**](#rnf08), ou a métrica da Tabela 6, no caso do [**RNF01**](#rnf01), do [**RNF02**](#rnf02), do [**RNF03**](#rnf03) e do [**RNF05**](#rnf05). Os CT01 a CT25 do Wokwi são preservados. Os CT26 a CT39 da bancada estão vinculados abaixo, com links para os procedimentos, resultados e evidências. Cada vínculo representa cobertura parcial ou apoio técnico ao requisito completo, não sua aprovação integral. Os resultados e as limitações conhecidos ficam registrados na linha do RF afetado. A Tabela 7 apresenta a matriz.
 
 <div align="center">
 <sub>Tabela 7 – Matriz de rastreabilidade de requisitos</sub>
@@ -1528,17 +1528,17 @@ Não há dispersão para escopos alheios à operação predial B2B (como automa�
 |---|:---:|:---:|:---:|---|---|---|
 | **Técnico de Manutenção**, **Coordenador de Facilities**, **Consultor de Sustentabilidade** | [**RF01**](#rf01) | [**RN01**](#rn01) | [**RNF04**](#rnf04), [**RNF06**](#rnf06), [**RNF08**](#rnf08) | Login com e-mail corporativo e senha, recusado com credenciais incorretas ou inativas; cada perfil acessa só as áreas do Quadro 3: o Técnico de Manutenção, a fila de alertas com a confirmação, o estado dos ativos em tempo real e a ficha técnica com o histórico; o Coordenador de Facilities, essas mesmas áreas (a fila só para leitura), os painéis consolidados em D-1, os indicadores ESG e o *benchmarking*, a exportação em `.csv` e o cadastro de dispositivos, ativos e limiares; o Consultor de Sustentabilidade, os painéis consolidados em D-1, os indicadores ESG e o *benchmarking* e a exportação em `.csv`; rota fora do perfil ou alteração em área só de leitura retorna HTTP 403, rota sem sessão retorna HTTP 401 ou leva ao login, e todo login e acesso negado fica no registro de acessos. | Teste do [**RNF06**](#rnf06) (seção 3.3.3.2): verificações (a) acesso por perfil, (b) senhas, (c) sessão e (f) registro de acessos<br>Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): três tarefas de cada perfil concluídas sem ajuda<br>Teste do [**RNF08**](#rnf08) (seção 3.3.3.4): verificação (c), telas de cada perfil nos navegadores e larguras definidos | Relatório do roteiro automatizado de requisições por perfil, captura de tela do bloqueio HTTP 403 e extrato do registro de acessos com usuário, endereço IP, data e hora, rota e resultado. |
 | **Coordenador de Facilities** (único perfil com acesso ao cadastro no Quadro 3) | [**RF02**](#rf02) | [**RN03**](#rn03), [**RN07**](#rn07) | [**RNF07**](#rnf07), [**RNF08**](#rnf08) | Cadastro do dispositivo (`device_id` e endereço MAC), dos sensores, do ativo (`asset_id`), da criticidade (Tier 1 ou standard) e da localização (propriedade, bloco, andar e ambiente), recusado com HTTP 409 se o `device_id` ou o MAC já existirem; cada telemetria com o par (`device_id`, `sensor_id`) é ligada ao ativo e à localização cadastrados; um dispositivo novo é instalado e cadastrado em até 30 minutos, e um edifício ou um tipo de ativo novo passa a funcionar só por cadastro, sem mudança de código. | Teste do [**RNF08**](#rnf08) (seção 3.3.3.4): verificações (a) instalação de dispositivos e (b) novos edifícios e equipamentos<br>Teste do [**RNF07**](#rnf07) (seção 3.3.3.3): verificação (c), edifício cadastrado só com HVAC | Script de migração do banco com as restrições de unicidade, resposta HTTP 409 no cadastro duplicado, tempos das três instalações do [**RNF08**](#rnf08) e teste unitário da ligação entre dispositivo, sensor e ativo. |
-| **Dispositivo IoT** (firmware do ESP32) | [**RF03**](#rf03) | [**RN07**](#rn07) | [**RNF05**](#rnf05), [**RNF08**](#rnf08) | Com a rede Wi-Fi configurada, o dispositivo tenta reconectar automaticamente após a perda do enlace; durante a desconexão, continua registrando as amostras com o horário original de coleta (`timestamp_coleta`) no cartão microSD, com capacidade para pelo menos 24 horas de leituras; ao reconectar, reenvia as leituras retidas em ordem cronológica (FIFO), com identificador ou horário que permite ao backend gravá-las sem duplicidade; após 5 quedas de 10 minutos e 1 de 24 horas, 100% das leituras gravadas no cartão estão na base, em ordem. | Wokwi: RP15 → CT37 (contingência de buffer local em memória)<br>Protótipo físico: [CT23](#ct23) (inicialização e arquivo local, aprovado), [CT26](#ct26) (operação integrada e indicação SD=OK, aprovado), [CT27](#ct27) e [CT29](#ct29) (reinício e restauração, aprovados), [CT31](#ct31) e [CT32](#ct32) (indisponibilidade e recuperação do SD, reprovados)<br>Teste do [**RNF05**](#rnf05) (Tabela 6): quedas de Wi-Fi de 10 minutos e de 24 horas<br>Teste do [**RNF08**](#rnf08) (seção 3.3.3.4): verificação (a), configuração da rede Wi-Fi na instalação<br>**Limitação:** o protótipo físico ainda não tem Wi-Fi nem relógio sincronizado, por isso o CT23 espera `timestamp_coleta` vazio e `hora_valida` igual a 0, e a ordem das leituras é dada pelas colunas `amostra`, `boot_id` e `uptime_s`; a reconexão e o reenvio só serão testados com o protótipo com MQTT (seção 3.4.3). No CT31, as leituras sem cartão não são gravadas; houve também amostra repetida, acumulado inicial inconsistente e falha de gravação após religar. No CT32, CS e SCK exigiram intervenções adicionais para retomar a gravação. O relato do CT27 (reinício por EN e por queda de energia) confirma retomada, mas não apresenta os valores antes/depois para comprovar quantitativamente ausência de duplicação; a restauração a partir de CSV com linha removida ou truncada não tem caso de teste. Esses ensaios não executam o critério de quedas de rede e retransmissão do RNF05. | Arquivo `/telemetria_agua.csv` antes e depois dos CT27 e CT31, log serial do ESP32 durante o corte controlado de rede e conferência, na base, das leituras reenviadas na reconexão. |
-| **Sensores** e **Dispositivo IoT** (hardware de campo) | [**RF04**](#rf04) | [**RN03**](#rn03) | [**RNF05**](#rnf05), [**RNF08**](#rnf08) | Coleta, com sensores fixados por fora do equipamento, sem abrir nem perfurar o maquinário, de temperatura de carcaça (°C), corrente RMS (A), vibração (g ou mm/s), vazão (m³/h ou L/min) e volume de água (m³), energia (kWh), temperatura e umidade do ambiente (°C e %) e contagem de pessoas; ciclo preliminar de 30 segundos, parametrizável por tipo de ativo; leituras fora da escala ou com falha do transdutor não são descartadas pelo firmware e seguem com `STATUS_SENSOR_FAULT` ([**RF06**](#rf06)); a coleta continua durante as quedas de rede. | Wokwi: RP10 → CT18; leitura da carga → CT22<br>Protótipo físico: [CT24](#ct24) (volume de referência, reprovado no critério de precisão), [CT25](#ct25) (resposta a três níveis de vazão, aprovado), [CT26](#ct26) (fluxo e repouso em cinco minutos, aprovado), [CT28](#ct28) (falha por vazão calculada acima de 30 L/min, aprovado), [CT30](#ct30) e [CT34](#ct34) (aquisição mantida durante falhas de saída, aprovados), [CT33](#ct33) (ausência de sinal e retomada, aprovado para o comportamento documentado) e [CT35](#ct35) (identificação do perfil de água, aprovado)<br>Teste do [**RNF08**](#rnf08) (seção 3.3.3.4): verificação (a), instalação sem abrir nem perfurar o equipamento<br>Teste do [**RNF05**](#rnf05) (Tabela 6): pelo menos 95% das leituras esperadas em 24 horas<br>**Limitação:** os protótipos usam ciclo de 10 s, e o físico mede só água; o [CT36](#ct36) (perfil de energia) permanece planejado e não executado. CT24 apresentou erro global de 42,3%; CT25 e CT26 não avaliam exatidão com referência externa. O CT28 usa sopros para gerar pulsos, sem calibração volumétrica. Os ensaios não comprovam todos os sensores nem a instalação não invasiva em campo. | Tabela de leituras brutas dos sensores de bancada, volume de referência e imagens do CT24, vídeo e CSV do CT25 e imagens e Monitor Serial do CT26 e fotos da instalação não invasiva. |
-| **Dispositivo IoT** (publicador MQTT) e **Plataforma Central** (assinante MQTT) | [**RF05**](#rf05) | [**RN07**](#rn07), [**RN08**](#rn08) | [**RNF02**](#rnf02), [**RNF03**](#rnf03), [**RNF05**](#rnf05), [**RNF06**](#rnf06), [**RNF08**](#rnf08) | Mensagem JSON com os campos obrigatórios `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade` e `status`, publicada no tópico `jll/{propriedade}/{ativo}/telemetria` com QoS 1 (escolhas preliminares), por TLS e com credencial e permissão de tópico próprias de cada dispositivo; a plataforma decodifica a mensagem, liga a leitura à origem e a grava sem duplicidade; em 1 hora de operação, 100% das mensagens trazem os campos obrigatórios. | Wokwi: RP16 → CT38 (publicação MQTT e aviso de contingência LWT)<br>Teste do [**RNF03**](#rnf03) (Tabela 6): campos obrigatórios em 100% das mensagens em 1 hora<br>Teste do [**RNF02**](#rnf02) (Tabela 6): tempo entre a coleta e o alerta, com p95 de até 5 s<br>Teste do [**RNF06**](#rnf06) (seção 3.3.3.2): verificação (d), TLS e lista de controle de acesso (ACL) do broker<br>Teste do [**RNF08**](#rnf08) (seção 3.3.3.4): verificação (b), dispositivo novo publicando nesse formato<br>Teste do [**RNF05**](#rnf05) (Tabela 6): reenvio sem perda nem duplicidade<br>**Limitação:** os protótipos ainda não publicam por MQTT; esses testes dependem dos protótipos com MQTT (seção 3.4.3) e online (seção 3.4.4). | Payload JSON capturado no broker MQTT, log do broker com as conexões pela porta 8883 e log de inserção sem duplicidade na base. |
-| **Pipeline de Validação de Dados** (backend) | [**RF06**](#rf06) | [**RN08**](#rn08) | [**RNF01**](#rnf01), [**RNF04**](#rnf04), [**RNF07**](#rnf07) | Leituras fisicamente impossíveis (por exemplo, temperatura fora da faixa de -20 °C a 150 °C), já marcadas com falha pelo firmware ou ausentes recebem `STATUS_SENSOR_FAULT`, ficam no log de falhas com o registro bruto e são excluídas das médias, do consumo acumulado e dos indicadores ESG; leituras atípicas, mas plausíveis, como um pico de corrente, não recebem a flag e seguem para a avaliação de anomalia ([**RF08**](#rf08)); leituras com a flag inseridas de propósito não alteram os totais. | Wokwi: RP06, RP09, RP14 → CT08, CT11, CT14, CT15, CT39<br>Protótipo físico: [CT28](#ct28) (vazão calculada acima de 30 L/min) e [CT29](#ct29) (janela maior que 15 s), aprovados quanto à sinalização de falha e exclusão do acumulado local; [CT33](#ct33) (sinal desconectado e retomada) documenta uma limitação de diagnóstico<br>Teste do [**RNF01**](#rnf01) (Tabela 6): leituras com a flag não alteram os totais<br>Teste do [**RNF07**](#rnf07) (seção 3.3.3.3): verificação (b), cobertura do módulo de validação<br>Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefa T3 do técnico, que distingue falha do equipamento, do sensor e da conexão<br>**Limitação:** o CT33 foi aprovado para o comportamento descrito de vazão zero e retomada, mas não valida a detecção de desconexão exigida por RF06. O aviso de inatividade é previsto, não validado. A auditoria e a exclusão dos dados inválidos dos cálculos do backend, bem como o critério completo do RNF01, permanecem pendentes. | Log de telemetrias com `STATUS_SENSOR_FAULT`, CSV do CT28 com as linhas marcadas e teste automatizado comprovando que essas leituras não entram nos totais de consumo. |
-| **Técnico de Manutenção**, **Coordenador de Facilities** | [**RF07**](#rf07) | [**RN03**](#rn03), [**RN07**](#rn07) | [**RNF02**](#rnf02), [**RNF04**](#rnf04) | Estado de cada ativo, com prioridade para os Tier 1, em `Normal` (parâmetros na faixa nominal), `Atenção` ou `Crítico` (limiares do [**RF08**](#rf08)) e `Desconectado` (3 ciclos nominais sem telemetria, ou 90 segundos com o ciclo de 30 s), com a data e a hora da última comunicação; a interface mostra o novo estado assim que o backend o processa. | Wokwi: autoteste → CT01; RP01, RP02, RP05, RP07 → CT02, CT04, CT05, CT08, CT10, CT13, CT16, CT17<br>Protótipo físico: [CT23](#ct23) (inicialização), [CT30](#ct30) (erro do LCD), [CT34](#ct34) (alternância de falhas simultâneas) e [CT35](#ct35) (perfil de água), aprovados como apoio à sinalização local; não validam classificação dos ativos na interface nem usabilidade com os participantes do RNF04<br>Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefa T1 do coordenador e T3 do técnico<br>Teste do [**RNF02**](#rnf02) (Tabela 6): tempo entre a coleta e a exibição na interface<br>**Limitação:** no Wokwi, a perda de comunicação é simulada pelo botão E04 (CT14 a CT17), e o prazo de 3 ciclos sem telemetria para `Desconectado` só será testado no protótipo online (seção 3.4.4). | Gravação de tela das transições de estado na interface web e teste do tempo limite de desconexão (*heartbeat*). |
+| **Dispositivo IoT** (firmware do ESP32) | [**RF03**](#rf03) | [**RN07**](#rn07) | [**RNF05**](#rnf05), [**RNF08**](#rnf08) | Com a rede Wi-Fi configurada, o dispositivo tenta reconectar automaticamente após a perda do enlace; durante a desconexão, continua registrando as amostras com o horário original de coleta (`timestamp_coleta`) no cartão microSD, com capacidade para pelo menos 24 horas de leituras; ao reconectar, reenvia as leituras retidas em ordem cronológica (FIFO), com identificador ou horário que permite ao backend gravá-las sem duplicidade; após 5 quedas de 10 minutos e 1 de 24 horas, 100% das leituras gravadas no cartão estão na base, em ordem. | Protótipo físico: [CT26](#ct26) (inicialização e arquivo local, aprovado), [CT29](#ct29) (operação integrada e indicação SD=OK, aprovado), [CT30](#ct30) e [CT32](#ct32) (reinício e restauração, aprovados), [CT34](#ct34) e [CT35](#ct35) (indisponibilidade e recuperação do SD, reprovados)<br>Teste do [**RNF05**](#rnf05) (Tabela 6): quedas de Wi-Fi de 10 minutos e de 24 horas<br>Teste do [**RNF08**](#rnf08) (seção 3.3.3.4): verificação (a), configuração da rede Wi-Fi na instalação<br>**Limitação:** o protótipo físico ainda não tem Wi-Fi nem relógio sincronizado, por isso o CT26 espera `timestamp_coleta` vazio e `hora_valida` igual a 0, e a ordem das leituras é dada pelas colunas `amostra`, `boot_id` e `uptime_s`; a reconexão e o reenvio só serão testados com o protótipo com MQTT (seção 3.4.3). No CT34, as leituras sem cartão não são gravadas; houve também amostra repetida, acumulado inicial inconsistente e falha de gravação após religar. No CT35, CS e SCK exigiram intervenções adicionais para retomar a gravação. O relato do CT30 (reinício por EN e por queda de energia) confirma retomada, mas não apresenta os valores antes/depois para comprovar quantitativamente ausência de duplicação; a restauração a partir de CSV com linha removida ou truncada não tem caso de teste. Esses ensaios não executam o critério de quedas de rede e retransmissão do RNF05. | Arquivo `/telemetria_agua.csv` antes e depois dos CT30 e CT34, log serial do ESP32 durante o corte controlado de rede e conferência, na base, das leituras reenviadas na reconexão. |
+| **Sensores** e **Dispositivo IoT** (hardware de campo) | [**RF04**](#rf04) | [**RN03**](#rn03) | [**RNF05**](#rnf05), [**RNF08**](#rnf08) | Coleta, com sensores fixados por fora do equipamento, sem abrir nem perfurar o maquinário, de temperatura de carcaça (°C), corrente RMS (A), vibração (g ou mm/s), vazão (m³/h ou L/min) e volume de água (m³), energia (kWh), temperatura e umidade do ambiente (°C e %) e contagem de pessoas; ciclo preliminar de 30 segundos, parametrizável por tipo de ativo; leituras fora da escala ou com falha do transdutor não são descartadas pelo firmware e seguem com `STATUS_SENSOR_FAULT` ([**RF06**](#rf06)); a coleta continua durante as quedas de rede. | Wokwi: RP10 → CT18; leitura da carga → CT22<br>Protótipo físico: [CT27](#ct27) (volume de referência, reprovado no critério de precisão), [CT28](#ct28) (resposta a três níveis de vazão, aprovado), [CT29](#ct29) (fluxo e repouso em cinco minutos, aprovado), [CT31](#ct31) (falha por vazão calculada acima de 30 L/min, aprovado), [CT33](#ct33) e [CT37](#ct37) (aquisição mantida durante falhas de saída, aprovados), [CT36](#ct36) (ausência de sinal e retomada, aprovado para o comportamento documentado) e [CT38](#ct38) (identificação do perfil de água, aprovado)<br>Teste do [**RNF08**](#rnf08) (seção 3.3.3.4): verificação (a), instalação sem abrir nem perfurar o equipamento<br>Teste do [**RNF05**](#rnf05) (Tabela 6): pelo menos 95% das leituras esperadas em 24 horas<br>**Limitação:** os protótipos usam ciclo de 10 s, e o físico mede só água; o [CT39](#ct39) (perfil de energia) permanece planejado e não executado. CT27 apresentou erro global de 42,3%; CT28 e CT29 não avaliam exatidão com referência externa. O CT31 usa sopros para gerar pulsos, sem calibração volumétrica. Os ensaios não comprovam todos os sensores nem a instalação não invasiva em campo. | Tabela de leituras brutas dos sensores de bancada, volume de referência e imagens do CT27, vídeo e CSV do CT28 e imagens e Monitor Serial do CT29 e fotos da instalação não invasiva. |
+| **Dispositivo IoT** (publicador MQTT) e **Plataforma Central** (assinante MQTT) | [**RF05**](#rf05) | [**RN07**](#rn07), [**RN08**](#rn08) | [**RNF02**](#rnf02), [**RNF03**](#rnf03), [**RNF05**](#rnf05), [**RNF06**](#rnf06), [**RNF08**](#rnf08) | Mensagem JSON com os campos obrigatórios `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade` e `status`, publicada no tópico `jll/{propriedade}/{ativo}/telemetria` com QoS 1 (escolhas preliminares), por TLS e com credencial e permissão de tópico próprias de cada dispositivo; a plataforma decodifica a mensagem, liga a leitura à origem e a grava sem duplicidade; em 1 hora de operação, 100% das mensagens trazem os campos obrigatórios. | Teste do [**RNF03**](#rnf03) (Tabela 6): campos obrigatórios em 100% das mensagens em 1 hora<br>Teste do [**RNF02**](#rnf02) (Tabela 6): tempo entre a coleta e o alerta, com p95 de até 5 s<br>Teste do [**RNF06**](#rnf06) (seção 3.3.3.2): verificação (d), TLS e lista de controle de acesso (ACL) do broker<br>Teste do [**RNF08**](#rnf08) (seção 3.3.3.4): verificação (b), dispositivo novo publicando nesse formato<br>Teste do [**RNF05**](#rnf05) (Tabela 6): reenvio sem perda nem duplicidade<br>**Limitação:** os protótipos ainda não publicam por MQTT; esses testes dependem dos protótipos com MQTT (seção 3.4.3) e online (seção 3.4.4). | Payload JSON capturado no broker MQTT, log do broker com as conexões pela porta 8883 e log de inserção sem duplicidade na base. |
+| **Pipeline de Validação de Dados** (backend) | [**RF06**](#rf06) | [**RN08**](#rn08) | [**RNF01**](#rnf01), [**RNF04**](#rnf04), [**RNF07**](#rnf07) | Leituras fisicamente impossíveis (por exemplo, temperatura fora da faixa de -20 °C a 150 °C), já marcadas com falha pelo firmware ou ausentes recebem `STATUS_SENSOR_FAULT`, ficam no log de falhas com o registro bruto e são excluídas das médias, do consumo acumulado e dos indicadores ESG; leituras atípicas, mas plausíveis, como um pico de corrente, não recebem a flag e seguem para a avaliação de anomalia ([**RF08**](#rf08)); leituras com a flag inseridas de propósito não alteram os totais. | Wokwi: RP06, RP09, RP14 → CT08, CT11, CT14, CT15, CT23<br>Protótipo físico: [CT31](#ct31) (vazão calculada acima de 30 L/min) e [CT32](#ct32) (janela maior que 15 s), aprovados quanto à sinalização de falha e exclusão do acumulado local; [CT36](#ct36) (sinal desconectado e retomada) documenta uma limitação de diagnóstico<br>Teste do [**RNF01**](#rnf01) (Tabela 6): leituras com a flag não alteram os totais<br>Teste do [**RNF07**](#rnf07) (seção 3.3.3.3): verificação (b), cobertura do módulo de validação<br>Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefa T3 do técnico, que distingue falha do equipamento, do sensor e da conexão<br>**Limitação:** o CT36 foi aprovado para o comportamento descrito de vazão zero e retomada, mas não valida a detecção de desconexão exigida por RF06. O aviso de inatividade é previsto, não validado. A auditoria e a exclusão dos dados inválidos dos cálculos do backend, bem como o critério completo do RNF01, permanecem pendentes. | Log de telemetrias com `STATUS_SENSOR_FAULT`, CSV do CT31 com as linhas marcadas e teste automatizado comprovando que essas leituras não entram nos totais de consumo. |
+| **Técnico de Manutenção**, **Coordenador de Facilities** | [**RF07**](#rf07) | [**RN03**](#rn03), [**RN07**](#rn07) | [**RNF02**](#rnf02), [**RNF04**](#rnf04) | Estado de cada ativo, com prioridade para os Tier 1, em `Normal` (parâmetros na faixa nominal), `Atenção` ou `Crítico` (limiares do [**RF08**](#rf08)) e `Desconectado` (3 ciclos nominais sem telemetria, ou 90 segundos com o ciclo de 30 s), com a data e a hora da última comunicação; a interface mostra o novo estado assim que o backend o processa. | Wokwi: autoteste → CT01; RP01, RP02, RP05, RP07 → CT02, CT04, CT05, CT08, CT10, CT13, CT16, CT17<br>Protótipo físico: [CT26](#ct26) (inicialização), [CT33](#ct33) (erro do LCD), [CT37](#ct37) (alternância de falhas simultâneas) e [CT38](#ct38) (perfil de água), aprovados como apoio à sinalização local; não validam classificação dos ativos na interface nem usabilidade com os participantes do RNF04<br>Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefa T1 do coordenador e T3 do técnico<br>Teste do [**RNF02**](#rnf02) (Tabela 6): tempo entre a coleta e a exibição na interface<br>**Limitação:** no Wokwi, a perda de comunicação é simulada pelo botão E04 (CT14 a CT17), e o prazo de 3 ciclos sem telemetria para `Desconectado` só será testado no protótipo online (seção 3.4.4). | Gravação de tela das transições de estado na interface web e teste do tempo limite de desconexão (*heartbeat*). |
 | **Técnico de Manutenção**, **Coordenador de Facilities** (só leitura na fila; cadastra os limiares) | [**RF08**](#rf08) | [**RN01**](#rn01), [**RN02**](#rn02), [**RN03**](#rn03) | [**RNF01**](#rnf01), [**RNF02**](#rnf02), [**RNF04**](#rnf04), [**RNF07**](#rnf07) | Alerta de `Atenção` com desvio de +10% e `Crítico` com +15% ou temperatura de carcaça acima de 85 °C (limiares preliminares de HVAC, ajustáveis por tipo de equipamento na própria plataforma); alerta registrado com ativo, grandeza, valor medido e severidade, sem abrir chamado no sistema da JLL ([**RN02**](#rn02)); com a rede disponível, o alerta aparece ao técnico em até 5 s no p95, e o de ativo Tier 1 fica no topo da lista; disparos repetidos da mesma anomalia são suprimidos por 60 minutos; o técnico confirma o recebimento, com o horário registrado, e, sem confirmação em 30 minutos, o alerta passa a `Crítico` e é notificado ao Coordenador de Facilities. | Wokwi: RP01, RP02, RP03, RP04, RP08, RP11, RP12 → CT02, CT03, CT05, CT06, CT07, CT08, CT09, CT10, CT12, CT13, CT17, CT19, CT20, CT21<br>Teste do [**RNF07**](#rnf07) (seção 3.3.3.3): verificação (a), limiar e prazo de confirmação alterados na plataforma em até 5 minutos<br>Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefas T1 e T2 do técnico, com a confirmação de luvas em até 30 s e 3 toques, e T3 do coordenador<br>Teste do [**RNF02**](#rnf02) (Tabela 6): p95 de até 5 s e alerta Tier 1 no topo<br>Teste do [**RNF01**](#rnf01) (Tabela 6): 100% dos casos de alerta com a severidade correta<br>**Limitação:** no Wokwi, o prazo de confirmação é reduzido a 15 s (RP03) e os problemas são simulados por botões, sem os limiares de +10% e +15%; a supressão por 60 minutos ainda não tem caso de teste. | Registro do alerta no banco com a severidade correta, horário da confirmação, log de supressão dos disparos repetidos e log da elevação a `Crítico` com o aviso ao coordenador. |
 | **Técnico de Manutenção**, **Coordenador de Facilities** | [**RF09**](#rf09) | [**RN02**](#rn02), [**RN04**](#rn04) (pós-MVP, ver nota) | [**RNF03**](#rnf03) | Histórico de eventos filtrado por intervalo de datas, ativo e severidade; ao selecionar um alerta, ficha técnica para impressão ou PDF com o ativo, a localização (edifício, bloco e andar), o valor medido, a data e a hora da ocorrência e campos para anotar o atendimento; nenhuma requisição sai da plataforma para o sistema de chamados da JLL ([**RN02**](#rn02)). | Wokwi: RP05 → CT04 (duração da ocorrência e tempo médio de reparo registrados)<br>Teste do [**RNF03**](#rnf03) (Tabela 6): nenhuma requisição ao sistema de chamados nos casos de teste de alerta<br>**Limitação:** a ficha técnica e os filtros do histórico só poderão ser testados com a interface web (seção 3.4.4). | Arquivo PDF gerado com os dados do evento e log de rede sem chamada à API de ordens de serviço externa. |
 | **Serviço Agendador de Consolidação** (backend), com os dados para o **Coordenador de Facilities** e o **Consultor de Sustentabilidade** | [**RF10**](#rf10) | [**RN01**](#rn01), [**RN04**](#rn04) (pós-MVP, ver nota) | [**RNF01**](#rnf01), [**RNF04**](#rnf04), [**RNF05**](#rnf05), [**RNF07**](#rnf07) | Rotina diária, às 00:00 BRT (UTC-3), que consolida por ativo, setor e edifício o consumo de água (m³) e de energia (kWh) e as horas de operação dos ativos das 00:00:00 às 23:59:59 do dia anterior (D-1), com os relatórios disponíveis às 06:00 BRT (horários preliminares); leituras atrasadas, vindas do cartão microSD após uma queda de rede, refazem o total do dia a partir dos dados brutos, sem duplicidade (*upsert*); leituras com `STATUS_SENSOR_FAULT` ficam fora dos totais; em 30 dias de dados, os totais são iguais, até a 2ª casa decimal, ao cálculo manual em planilha. | Teste do [**RNF01**](#rnf01) (Tabela 6): totais da consolidação D-1 iguais ao cálculo em planilha<br>Teste do [**RNF05**](#rnf05) (Tabela 6): queda de 24 horas absorvida pela consolidação D-1<br>Teste do [**RNF07**](#rnf07) (seção 3.3.3.3): verificação (b), cobertura do módulo de consolidação<br>Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefa T2 do coordenador, encontrar o consumo D-1 de um edifício | Registros da tabela agregada diária, log de execução da rotina às 00:00 BRT e planilha de conferência dos totais. |
 | **Coordenador de Facilities**, **Consultor de Sustentabilidade** | [**RF11**](#rf11) | [**RN01**](#rn01), [**RN03**](#rn03), [**RN06**](#rn06) | [**RNF04**](#rnf04), [**RNF07**](#rnf07), [**RNF08**](#rnf08) | Painéis gerenciais com a base consolidada em D-1 e gráficos de séries temporais de temperatura, corrente, vibração e consumo de água (m³) e energia (kWh), com seleção de propriedade, ativo, grandeza e período e com valor, data e hora e unidade em cada ponto; quando houver anomalias no período, marcadores sobre a curva de consumo mostram o desvio físico ($\Delta\text{kWh}$ e $\Delta\text{m}^3$), sem valores em reais e sem inferir a causa de forma automática; um edifício sem medidor de água mostra o painel de HVAC e informa que não há medição de água; telas sem rolagem horizontal a partir de 360 px. | Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefa T2 do coordenador, apontar no gráfico o momento de uma anomalia<br>Teste do [**RNF07**](#rnf07) (seção 3.3.3.3): verificação (c), edifício só com HVAC<br>Teste do [**RNF08**](#rnf08) (seção 3.3.3.4): verificação (c), navegadores e telas | Captura de tela do gráfico com o marcador da anomalia e o desvio físico, e capturas das telas nas larguras de 360, 768 e 1366 px. |
 | **Consultor de Sustentabilidade**, **Coordenador de Facilities** | [**RF12**](#rf12) | [**RN05**](#rn05) | [**RNF01**](#rnf01), [**RNF04**](#rnf04), [**RNF06**](#rnf06), [**RNF07**](#rnf07) | Indicadores calculados separadamente por ocupante (kWh/colaborador e m³/colaborador) e por área útil (kWh/m² e m³/m²) a partir do consumo mensal consolidado; sem dado de ocupação, o indicador per capita é omitido e a ausência é sinalizada, e o *benchmarking* usa só a métrica comum aos edifícios, sem comparar per capita com área; em 30 dias de dados, os indicadores são iguais, até a 2ª casa decimal, ao cálculo manual em planilha. | Wokwi: RP13 → CT18 (consumo de água por m²)<br>Teste do [**RNF01**](#rnf01) (Tabela 6): indicadores iguais ao cálculo em planilha<br>Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefas T1 e T2 do consultor<br>Teste do [**RNF06**](#rnf06) (seção 3.3.3.2): verificação (a), indicadores negados ao técnico<br>Teste do [**RNF07**](#rnf07) (seção 3.3.3.3): verificação (b), cobertura do módulo de indicadores<br>**Limitação:** o Wokwi calcula só o consumo de água por m², com a área fictícia de 2.000 m²; o indicador per capita e o bloqueio de comparação entre bases diferentes dependem da plataforma. | Relatório de sustentabilidade com memorial de cálculo, planilha de conferência e mensagem de bloqueio de comparação entre bases diferentes. |
-| **Coordenador de Facilities**, **Consultor de Sustentabilidade** | [**RF13**](#rf13) | *N/A (sustentado pelo TAPI da JLL)* | [**RNF03**](#rnf03), [**RNF04**](#rnf04), [**RNF06**](#rnf06) | Exportação em `.csv` da telemetria, do consumo consolidado ou do histórico de alertas, por propriedade e período, em UTF-8 com BOM e com `;` como delimitador, com colunas de ativo ou dispositivo, data e hora em ISO 8601, grandeza, unidade, valor e rótulo de validação (`STATUS_NORMAL` ou `STATUS_SENSOR_FAULT`); em 10 exportações, o arquivo abre com duplo clique no Excel em pt-BR e é importado no Power BI sem perder acentos nem deslocar colunas. | Wokwi: RP10 → CT18 (consumo do período e total acumulado registrados)<br>Protótipo físico: [CT23](#ct23) (criação e estrutura do CSV, aprovado); [CT27](#ct27) e [CT30](#ct30) (apoio à persistência, aprovados); [CT31](#ct31) e [CT32](#ct32) (recuperação do armazenamento, reprovados)<br>**Limitação:** arquivo local, com vírgula como delimitador, sem hora sincronizada e com identificadores provisórios; não comprova exportação por propriedade/período pela interface, UTF-8 com BOM e ponto e vírgula, nem os ensaios Excel/Power BI do RNF03<br>Teste do [**RNF03**](#rnf03) (Tabela 6): 10 exportações abertas no Excel e no Power BI<br>Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefa T3 do consultor<br>Teste do [**RNF06**](#rnf06) (seção 3.3.3.2): verificação (a), exportação negada ao técnico | Arquivo `.csv` exportado, capturas da abertura no Excel e no Power BI e teste automatizado das colunas e da codificação. |
+| **Coordenador de Facilities**, **Consultor de Sustentabilidade** | [**RF13**](#rf13) | *N/A (sustentado pelo TAPI da JLL)* | [**RNF03**](#rnf03), [**RNF04**](#rnf04), [**RNF06**](#rnf06) | Exportação em `.csv` da telemetria, do consumo consolidado ou do histórico de alertas, por propriedade e período, em UTF-8 com BOM e com `;` como delimitador, com colunas de ativo ou dispositivo, data e hora em ISO 8601, grandeza, unidade, valor e rótulo de validação (`STATUS_NORMAL` ou `STATUS_SENSOR_FAULT`); em 10 exportações, o arquivo abre com duplo clique no Excel em pt-BR e é importado no Power BI sem perder acentos nem deslocar colunas. | Wokwi: RP10 → CT18 (consumo do período e total acumulado registrados)<br>Protótipo físico: [CT26](#ct26) (criação e estrutura do CSV, aprovado); [CT30](#ct30) e [CT33](#ct33) (apoio à persistência, aprovados); [CT34](#ct34) e [CT35](#ct35) (recuperação do armazenamento, reprovados)<br>**Limitação:** arquivo local, com vírgula como delimitador, sem hora sincronizada e com identificadores provisórios; não comprova exportação por propriedade/período pela interface, UTF-8 com BOM e ponto e vírgula, nem os ensaios Excel/Power BI do RNF03<br>Teste do [**RNF03**](#rnf03) (Tabela 6): 10 exportações abertas no Excel e no Power BI<br>Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefa T3 do consultor<br>Teste do [**RNF06**](#rnf06) (seção 3.3.3.2): verificação (a), exportação negada ao técnico | Arquivo `.csv` exportado, capturas da abertura no Excel e no Power BI e teste automatizado das colunas e da codificação. |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -1546,7 +1546,7 @@ Não há dispersão para escopos alheios à operação predial B2B (como automa�
 
 > **Nota de rastreabilidade:** a [**RN04**](#rn04) (alinhamento à periodicidade contratual de manutenção preventiva) estabelece os ciclos de manutenção da JLL, trimestral, semestral e anual, e segue fora do MVP, por isso não tem RNF nem caso de teste próprio. A contagem regressiva e os avisos preventivos ficam para depois do MVP, mas a regra já se apoia em dados coletados no MVP: as horas de operação dos ativos, consolidadas pelo [**RF10**](#rf10), formam o horímetro, e o histórico de eventos do [**RF09**](#rf09) registra as intervenções.
 
-**Leitura dos resultados da bancada:** os CT23 a CT36 totalizam 10 aprovados, 3 reprovados (CT24, CT31 e CT32) e 1 planejado (CT36), conforme a seção 3.4.2. Aprovação do CT não equivale a atendimento integral do requisito. Os vínculos aos RNFs mantêm seus critérios completos da seção 3.3.3: os testes locais fornecem evidências de apoio, mas não substituem ensaios de plataforma, segurança, usabilidade, desempenho, portabilidade ou retransmissão. Os resultados e as evidências permanecem nos CTs vinculados.
+**Leitura dos resultados da bancada:** os CT26 a CT39 totalizam 10 aprovados, 3 reprovados (CT27, CT34 e CT35) e 1 planejado (CT39), conforme a seção 3.4.2. Aprovação do CT não equivale a atendimento integral do requisito. Os vínculos aos RNFs mantêm seus critérios completos da seção 3.3.3: os testes locais fornecem evidências de apoio, mas não substituem ensaios de plataforma, segurança, usabilidade, desempenho, portabilidade ou retransmissão. Os resultados e as evidências permanecem nos CTs vinculados.
 
 ### 3.3.5. Arquitetura da Solução (sprint 3)
 
@@ -1719,8 +1719,6 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | <a id="rp12"></a>**RP12** | Se o consumo não zera por três períodos seguidos, há suspeita de vazamento, e o técnico e o gestor são avisados. Em um prédio sem vazamento, sempre há momentos sem consumo. | [**RF08**](#rf08), [**RN06**](#rn06) |
 | <a id="rp13"></a>**RP13** | A cada 10 segundos, o sistema calcula o consumo de água por metro quadrado (WUI), dividindo o total de litros pela área do prédio (2.000 m², valor fictício). Esse indicador permite comparar prédios de tamanhos diferentes. | [**RF12**](#rf12), [**RN05**](#rn05) |
 | <a id="rp14"></a>**RP14** | Durante uma falha de sensor, os pulsos de água são ignorados e não entram no consumo, e o sistema registra que foram descartados. | [**RF06**](#rf06), [**RN08**](#rn08) |
-| <a id="rp15"></a>**RP15** | Durante períodos de perda ou oscilação do enlace Wi-Fi, as medições de telemetria são enfileiradas em memória não volátil (buffer local FIFO); após a reconexão, as amostras retidas são transmitidas em estrita ordem cronológica com marcação temporal original, sem perdas ou duplicidades. | [**RF03**](#rf03), [**RN04**](#rn04), [**RN07**](#rn07) |
-| <a id="rp16"></a>**RP16** | As mensagens de telemetria são transmitidas via MQTT em payload JSON com metadados obrigatórios e chave de unicidade; caso ocorra queda abrupta de alimentação ou falha de conectividade, o broker publica o aviso de contingência Last Will and Testament (LWT) para sinalizar o ativo como desconectado. | [**RF05**](#rf05), [**RN04**](#rn04), [**RN07**](#rn07), [**RN08**](#rn08) |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -1752,8 +1750,6 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | Fim de cada período de 10 segundos | RP13 | Registro do consumo do período, do total e do consumo por m², com o display atualizado |
 | Apertar Pulso de água durante a falha de sensor | RP14 | O consumo total não muda, os pulsos são registrados como descartados |
 | Girar o potenciômetro de carga | Leitura da carga | Display mostra a nova carga e o valor passa a constar no histórico, sem mudar a situação do HVAC |
-| Queda de sinal Wi-Fi durante coletas | RP15 | Amostras retidas em buffer local com timestamp; descarregamento cronológico sequencial após reconexão |
-| Desconexão abrupta da alimentação do ESP32 | RP16 | Broker MQTT detecta ausência de heartbeat e publica mensagem LWT, registrando o ativo como Desconectado no painel |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -1799,11 +1795,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct01"></a>
 <details>
-<summary><strong>CT01 - Sistema ligado no início do expediente | Aprovado</strong></summary>
+<summary><strong>CT01 - WOKWI - Sistema ligado no início do expediente | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT01 |
+| **ID** | CT01 - WOKWI |
 | **Descrição** | Sistema ligado no início do expediente |
 | **Procedimento de teste** | Iniciar a simulação sem tocar nos botões |
 | **Pós-condição / Resultado esperado** | - Todos os LEDs acendem por 1 s, depois verde aceso, azul piscando e display com NORMAL<br>**Critério de aprovação:** Nenhum LED falha no autoteste e o sistema termina em Normal |
@@ -1815,11 +1811,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct02"></a>
 <details>
-<summary><strong>CT02 - Chiller começa a vibrar acima do normal | Aprovado</strong></summary>
+<summary><strong>CT02 - WOKWI - Chiller começa a vibrar acima do normal | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT02 |
+| **ID** | CT02 - WOKWI |
 | **Descrição** | Chiller começa a vibrar acima do normal |
 | **Procedimento de teste** | Apertar E01 uma vez |
 | **Pós-condição / Resultado esperado** | - Amarelo aceso, display com ALERTA e aviso ao técnico no Serial<br>**Critério de aprovação:** Apenas o amarelo do semáforo aceso e um único aviso ao técnico |
@@ -1831,11 +1827,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct03"></a>
 <details>
-<summary><strong>CT03 - Técnico assume o atendimento | Aprovado</strong></summary>
+<summary><strong>CT03 - WOKWI - Técnico assume o atendimento | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT03 |
+| **ID** | CT03 - WOKWI |
 | **Descrição** | Técnico assume o atendimento |
 | **Procedimento de teste** | A partir do CT02, apertar E03 antes de 15 s |
 | **Pós-condição / Resultado esperado** | - Amarelo piscando devagar, tempo de resposta registrado e aviso ao gestor cancelado<br>**Critério de aprovação:** Gestor não é avisado e o tempo de resposta aparece no Serial |
@@ -1847,11 +1843,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct04"></a>
 <details>
-<summary><strong>CT04 - Equipamento reparado | Aprovado</strong></summary>
+<summary><strong>CT04 - WOKWI - Equipamento reparado | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT04 |
+| **ID** | CT04 - WOKWI |
 | **Descrição** | Equipamento reparado |
 | **Procedimento de teste** | A partir do CT03, apertar E01 novamente |
 | **Pós-condição / Resultado esperado** | - Verde aceso, duração da ocorrência e tempo médio de reparo registrados<br>**Critério de aprovação:** Sistema volta a Normal e a duração é registrada |
@@ -1863,11 +1859,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct05"></a>
 <details>
-<summary><strong>CT05 - Vibração e temperatura altas no mesmo equipamento | Aprovado</strong></summary>
+<summary><strong>CT05 - WOKWI - Vibração e temperatura altas no mesmo equipamento | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT05 |
+| **ID** | CT05 - WOKWI |
 | **Descrição** | Vibração e temperatura altas no mesmo equipamento |
 | **Procedimento de teste** | Apertar E01 e, em seguida, E02 |
 | **Pós-condição / Resultado esperado** | - Vermelho aceso e aviso ao técnico e ao gestor<br>**Critério de aprovação:** Amarelo apaga e apenas o vermelho fica aceso |
@@ -1879,11 +1875,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct06"></a>
 <details>
-<summary><strong>CT06 - Técnico assume uma situação crítica | Aprovado</strong></summary>
+<summary><strong>CT06 - WOKWI - Técnico assume uma situação crítica | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT06 |
+| **ID** | CT06 - WOKWI |
 | **Descrição** | Técnico assume uma situação crítica |
 | **Procedimento de teste** | A partir do CT05, apertar E03 |
 | **Pós-condição / Resultado esperado** | - Vermelho piscando devagar e gestor avisado de que o técnico assumiu<br>**Critério de aprovação:** Vermelho deixa de ficar aceso fixo e passa a piscar devagar |
@@ -1895,11 +1891,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct07"></a>
 <details>
-<summary><strong>CT07 - Técnico não responde dentro do prazo | Aprovado</strong></summary>
+<summary><strong>CT07 - WOKWI - Técnico não responde dentro do prazo | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT07 |
+| **ID** | CT07 - WOKWI |
 | **Descrição** | Técnico não responde dentro do prazo |
 | **Procedimento de teste** | Apertar E01 e aguardar 15 s sem apertar E03 |
 | **Pós-condição / Resultado esperado** | - Aos 15 s, vermelho aceso, prazo expirado e aviso ao gestor<br>**Critério de aprovação:** Amarelo permanece até 14 s e a mudança ocorre aos 15 s |
@@ -1911,11 +1907,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct08"></a>
 <details>
-<summary><strong>CT08 - Botão mantido pressionado | Aprovado</strong></summary>
+<summary><strong>CT08 - WOKWI - Botão mantido pressionado | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT08 |
+| **ID** | CT08 - WOKWI |
 | **Descrição** | Botão mantido pressionado |
 | **Procedimento de teste** | Segurar E01 por 3 s e soltar |
 | **Pós-condição / Resultado esperado** | - Um único registro de problema detectado e amarelo aceso<br>**Critério de aprovação:** Soltar o botão não desfaz o alerta nem gera novo registro |
@@ -1927,11 +1923,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct09"></a>
 <details>
-<summary><strong>CT09 - Técnico confirma duas vezes | Aprovado</strong></summary>
+<summary><strong>CT09 - WOKWI - Técnico confirma duas vezes | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT09 |
+| **ID** | CT09 - WOKWI |
 | **Descrição** | Técnico confirma duas vezes |
 | **Procedimento de teste** | A partir do CT03, apertar E03 de novo |
 | **Pós-condição / Resultado esperado** | - Nada muda e o Serial informa que o evento já está em atendimento<br>**Critério de aprovação:** Tempo de resposta não é registrado novamente |
@@ -1943,11 +1939,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct10"></a>
 <details>
-<summary><strong>CT10 - Dois sensores disparam juntos | Aprovado</strong></summary>
+<summary><strong>CT10 - WOKWI - Dois sensores disparam juntos | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT10 |
+| **ID** | CT10 - WOKWI |
 | **Descrição** | Dois sensores disparam juntos |
 | **Procedimento de teste** | Apertar E01 e E02 ao mesmo tempo |
 | **Pós-condição / Resultado esperado** | - Vermelho aceso e aviso ao técnico e ao gestor<br>**Critério de aprovação:** Situação final é Crítico, com apenas o vermelho aceso |
@@ -1959,11 +1955,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct11"></a>
 <details>
-<summary><strong>CT11 - Vibração detectada logo após a perda de comunicação | Aprovado</strong></summary>
+<summary><strong>CT11 - WOKWI - Vibração detectada logo após a perda de comunicação | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT11 |
+| **ID** | CT11 - WOKWI |
 | **Descrição** | Vibração detectada logo após a perda de comunicação |
 | **Procedimento de teste** | Apertar E04 e, em seguida, E01 |
 | **Pós-condição / Resultado esperado** | - Vermelho piscando rápido e leitura de vibração descartada<br>**Critério de aprovação:** A vibração não gera alerta enquanto a falha estiver ativa |
@@ -1975,11 +1971,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct12"></a>
 <details>
-<summary><strong>CT12 - Confirmação sem nenhuma ocorrência | Aprovado</strong></summary>
+<summary><strong>CT12 - WOKWI - Confirmação sem nenhuma ocorrência | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT12 |
+| **ID** | CT12 - WOKWI |
 | **Descrição** | Confirmação sem nenhuma ocorrência |
 | **Procedimento de teste** | Com tudo normal, apertar E03 |
 | **Pós-condição / Resultado esperado** | - Nada muda e o Serial informa que não havia evento ativo<br>**Critério de aprovação:** Nenhum LED muda de estado |
@@ -1991,11 +1987,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct13"></a>
 <details>
-<summary><strong>CT13 - Novo problema durante o atendimento | Aprovado</strong></summary>
+<summary><strong>CT13 - WOKWI - Novo problema durante o atendimento | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT13 |
+| **ID** | CT13 - WOKWI |
 | **Descrição** | Novo problema durante o atendimento |
 | **Procedimento de teste** | A partir do CT03, apertar E02 |
 | **Pós-condição / Resultado esperado** | - Vermelho aceso, agravamento registrado e aviso ao técnico e ao gestor<br>**Critério de aprovação:** Sistema exige nova confirmação com E03 |
@@ -2007,11 +2003,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct14"></a>
 <details>
-<summary><strong>CT14 - Gateway perde a comunicação durante um alerta | Aprovado</strong></summary>
+<summary><strong>CT14 - WOKWI - Gateway perde a comunicação durante um alerta | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT14 |
+| **ID** | CT14 - WOKWI |
 | **Descrição** | Gateway perde a comunicação durante um alerta |
 | **Procedimento de teste** | A partir do CT02, apertar E04 |
 | **Pós-condição / Resultado esperado** | - Vermelho piscando rápido, azul e LED de água apagados, display com SEM LEITURA e aviso ao técnico<br>**Critério de aprovação:** Nenhum outro LED do semáforo aceso e status marcado como sem leitura |
@@ -2023,11 +2019,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct15"></a>
 <details>
-<summary><strong>CT15 - Leituras chegam sem comunicação | Aprovado</strong></summary>
+<summary><strong>CT15 - WOKWI - Leituras chegam sem comunicação | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT15 |
+| **ID** | CT15 - WOKWI |
 | **Descrição** | Leituras chegam sem comunicação |
 | **Procedimento de teste** | A partir do CT14, apertar E02 e E05 |
 | **Pós-condição / Resultado esperado** | - Nenhum LED muda e o Serial registra leitura e pulso descartados<br>**Critério de aprovação:** Situação e total de água permanecem iguais |
@@ -2039,11 +2035,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct16"></a>
 <details>
-<summary><strong>CT16 - Comunicação restabelecida dentro do prazo | Aprovado</strong></summary>
+<summary><strong>CT16 - WOKWI - Comunicação restabelecida dentro do prazo | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT16 |
+| **ID** | CT16 - WOKWI |
 | **Descrição** | Comunicação restabelecida dentro do prazo |
 | **Procedimento de teste** | A partir do CT14, antes de 15 s do início do alerta, apertar E04 |
 | **Pós-condição / Resultado esperado** | - Amarelo aceso, azul volta a piscar e medição de água recomeça<br>**Critério de aprovação:** Sistema volta a Alerta, e não a Normal |
@@ -2055,11 +2051,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct17"></a>
 <details>
-<summary><strong>CT17 - Comunicação restabelecida após o prazo | Aprovado</strong></summary>
+<summary><strong>CT17 - WOKWI - Comunicação restabelecida após o prazo | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT17 |
+| **ID** | CT17 - WOKWI |
 | **Descrição** | Comunicação restabelecida após o prazo |
 | **Procedimento de teste** | Repetir o CT16 apertando E04 depois de 15 s do início do alerta |
 | **Pós-condição / Resultado esperado** | - Vermelho aceso e aviso ao técnico e ao gestor<br>**Critério de aprovação:** Prazo de 15 s continua contando durante a falha |
@@ -2071,11 +2067,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct18"></a>
 <details>
-<summary><strong>CT18 - Uso normal de água no prédio | Aprovado</strong></summary>
+<summary><strong>CT18 - WOKWI - Uso normal de água no prédio | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT18 |
+| **ID** | CT18 - WOKWI |
 | **Descrição** | Uso normal de água no prédio |
 | **Procedimento de teste** | Apertar E05 três vezes em um mesmo período de 10 s |
 | **Pós-condição / Resultado esperado** | - LED de água pisca 3 vezes e o Serial registra 30 L e o WUI<br>**Critério de aprovação:** Total igual a 30 L e consumo normal |
@@ -2087,11 +2083,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct19"></a>
 <details>
-<summary><strong>CT19 - Consumo no limite do esperado | Aprovado</strong></summary>
+<summary><strong>CT19 - WOKWI - Consumo no limite do esperado | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT19 |
+| **ID** | CT19 - WOKWI |
 | **Descrição** | Consumo no limite do esperado |
 | **Procedimento de teste** | Apertar E05 quatro vezes em um período e cinco vezes no seguinte |
 | **Pós-condição / Resultado esperado** | - Com 40 L, consumo normal. Com 50 L, LED de água aceso e aviso ao técnico e à sustentabilidade<br>**Critério de aprovação:** Consumo alto aparece somente a partir de 50 L |
@@ -2103,11 +2099,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct20"></a>
 <details>
-<summary><strong>CT20 - Vazamento na tubulação | Aprovado</strong></summary>
+<summary><strong>CT20 - WOKWI - Vazamento na tubulação | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT20 |
+| **ID** | CT20 - WOKWI |
 | **Descrição** | Vazamento na tubulação |
 | **Procedimento de teste** | Apertar E05 uma vez em cada período, por três períodos seguidos |
 | **Pós-condição / Resultado esperado** | - LED de água piscando rápido e aviso ao técnico e ao gestor<br>**Critério de aprovação:** Suspeita aparece somente no terceiro período |
@@ -2119,11 +2115,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct21"></a>
 <details>
-<summary><strong>CT21 - Vazamento interrompido | Aprovado</strong></summary>
+<summary><strong>CT21 - WOKWI - Vazamento interrompido | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT21 |
+| **ID** | CT21 - WOKWI |
 | **Descrição** | Vazamento interrompido |
 | **Procedimento de teste** | A partir do CT20, aguardar um período sem apertar E05 |
 | **Pós-condição / Resultado esperado** | - LED de água deixa de piscar e consumo volta ao normal<br>**Critério de aprovação:** Volta a Consumo normal no primeiro período sem consumo |
@@ -2135,11 +2131,11 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 <a id="ct22"></a>
 <details>
-<summary><strong>CT22 - Carga do equipamento varia ao longo do dia | Aprovado</strong></summary>
+<summary><strong>CT22 - WOKWI - Carga do equipamento varia ao longo do dia | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT22 |
+| **ID** | CT22 - WOKWI |
 | **Descrição** | Carga do equipamento varia ao longo do dia |
 | **Procedimento de teste** | Girar o potenciômetro de 0 a 100% |
 | **Pós-condição / Resultado esperado** | - Display mostra a carga e o Serial registra cada mudança de 5% ou mais<br>**Critério de aprovação:** Situação do HVAC não muda com a carga |
@@ -2149,61 +2145,29 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 </details>
 
-<a id="ct37"></a>
+<a id="ct23"></a>
 <details>
-<summary><strong>CT37 - Conectividade Wi-Fi e Contingência de Buffer Local (RF03) | Aprovado</strong></summary>
+<summary><strong>CT23 - WOKWI - Detecção e Isolamento de Falha Instrumental com Preservação de Excursão de Carga (RF06) | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT37 |
-| **Descrição** | Conectividade Wi-Fi e Contingência de Buffer Local (RF03) |
-| **Procedimento de teste** | Interromper sinal do AP Wi-Fi por 60 s durante coletas e restabelecer em seguida |
-| **Pós-condição / Resultado esperado** | - Amostras retidas em buffer com timestamp original; ao reconectar, dados são descarregados em ordem FIFO sem duplicatas<br>**Critério de aprovação:** Zero perda de telemetrias durante a janela de desconexão e transmissão sequencial na reconexão |
-| **Resultado obtido** | Executado no Wokwi e aprovado. |
-| **Status** | Aprovado |
-| **Observações** | Tipo: Sucesso / Limite. Entrada: Firmware / Wi-Fi. |
-
-</details>
-
-<a id="ct38"></a>
-<details>
-<summary><strong>CT38 - Publicação MQTT e Notificação de Queda via LWT (RF05) | Aprovado</strong></summary>
-
-| Campo | Descrição |
-|---|---|
-| **ID** | CT38 |
-| **Descrição** | Publicação MQTT e Notificação de Queda via LWT (RF05) |
-| **Procedimento de teste** | Desconectar subitamente a alimentação do ESP32 |
-| **Pós-condição / Resultado esperado** | - Broker identifica perda de heartbeat e dispara mensagem Last Will and Testament (LWT) para a central da JLL<br>**Critério de aprovação:** Status do ativo no painel transita para Desconectado e log de auditoria registra o horário exato da queda |
-| **Resultado obtido** | Executado no Wokwi e aprovado. |
-| **Status** | Aprovado |
-| **Observações** | Tipo: Sucesso / Falha. Entrada: Broker MQTT. |
-
-</details>
-
-<a id="ct39"></a>
-<details>
-<summary><strong>CT39 - Detecção e Isolamento de Falha Instrumental com Preservação de Excursão de Carga (RF06) | Aprovado</strong></summary>
-
-| Campo | Descrição |
-|---|---|
-| **ID** | CT39 |
+| **ID** | CT23 - WOKWI |
 | **Descrição** | Detecção e Isolamento de Falha Instrumental com Preservação de Excursão de Carga (RF06) |
 | **Procedimento de teste** | Acionar simulação de falha instrumental via E04 durante monitoramento de carga em 0% e 100% |
-| **Pós-condição / Resultado esperado** | - Firmware isola falha com STATUS_SENSOR_FAULT; display exibe 'HVAC SEM LEITURA' e 'AGUA SEM LEITURA'; LED vermelho pisca rápido e leituras espúrias são bloqueadas, sem conflito com o curso de carga<br>**Critério de aprovação:** Falha instrumental é isolada sem gerar falso alarme nos limites do potenciômetro (0% e 100%), garantindo coexistência com CT22 |
+| **Pós-condição / Resultado esperado** | - Firmware isola a falha; display exibe 'HVAC SEM LEITURA' e 'AGUA SEM LEITURA'; LED vermelho pisca rápido e leituras espúrias são bloqueadas, sem conflito com o curso de carga<br>**Critério de aprovação:** Falha instrumental é isolada sem gerar falso alarme nos limites do potenciômetro (0% e 100%), garantindo coexistência com CT22 |
 | **Resultado obtido** | Executado no Wokwi e aprovado. |
 | **Status** | Aprovado |
-| **Observações** | Tipo: Falha. Entrada: E04 / Firmware. |
+| **Observações** | Tipo: Falha. Entrada: E04 / Firmware. A falha é simulada pelo botão E04: o firmware do Wokwi não detecta fio rompido nem pino flutuante. |
 
 </details>
 
-<a id="ct40"></a>
+<a id="ct24"></a>
 <details>
-<summary><strong>CT40 - Verificação e Diagnóstico I2C na Inicialização do Display LCD | Aprovado</strong></summary>
+<summary><strong>CT24 - WOKWI - Verificação e Diagnóstico I2C na Inicialização do Display LCD | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT40 |
+| **ID** | CT24 - WOKWI |
 | **Descrição** | Verificação e Diagnóstico I2C na Inicialização do Display LCD |
 | **Procedimento de teste** | Iniciar o microcontrolador com os pinos SDA/SCL desconectados do display LCD |
 | **Pós-condição / Resultado esperado** | - Função setup() detecta ausência de ACK no endereço 0x27, emite log crítico no Serial Monitor e sinaliza falha física no LED de emergência<br>**Critério de aprovação:** Falha no periférico I2C é diagnosticada imediatamente no boot, prevenindo travamento do laço principal |
@@ -2213,35 +2177,19 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 </details>
 
-<a id="ct41"></a>
+<a id="ct25"></a>
 <details>
-<summary><strong>CT41 - Recuperação Automática do Sistema via Watchdog Timer (WDT) | Aprovado</strong></summary>
+<summary><strong>CT25 - WOKWI - Recuperação Automática do Sistema via Watchdog Timer (WDT) | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT41 |
+| **ID** | CT25 - WOKWI |
 | **Descrição** | Recuperação Automática do Sistema via Watchdog Timer (WDT) |
 | **Procedimento de teste** | Injetar laço infinito deliberado (while(1)) no laço principal do firmware |
 | **Pós-condição / Resultado esperado** | - Laço cessa a alimentação do cão de guarda; após 5 segundos, o Watchdog Timer nativo reseta o ESP32 e restabelece a execução normal<br>**Critério de aprovação:** Sistema reinicia autonomamente em tempo $\le 5	ext{ s}$ e retoma a leitura dos sensores sem intervenção física |
 | **Resultado obtido** | Executado no Wokwi e aprovado. |
 | **Status** | Aprovado |
 | **Observações** | Tipo: Falha. Entrada: CPU / Software. |
-
-</details>
-
-<a id="ct42"></a>
-<details>
-<summary><strong>CT42 - Antecipação Preditiva de Falha por Tendência de Queda de Pressão (CT-NEG-003) | Aprovado</strong></summary>
-
-| Campo | Descrição |
-|---|---|
-| **ID** | CT42 |
-| **Descrição** | Antecipação Preditiva de Falha por Tendência de Queda de Pressão (CT-NEG-003) |
-| **Procedimento de teste** | Injetar microvazamento de 0,6 L/min e queda linear de 0,08 bar/hora entre 01h15 e 02h05 |
-| **Pós-condição / Resultado esperado** | - Sistema detecta tendência de anomalia contínua às 02h05 e emite alerta preditivo com 5h55 de antecedência antes da abertura do prédio (08h00)<br>**Critério de aprovação:** Alerta preditivo emitido com severidade média e antecedência temporal suficiente para reparo sem parada predial |
-| **Resultado obtido** | Executado no Wokwi e aprovado. |
-| **Status** | Aprovado |
-| **Observações** | Tipo: Sucesso / Preditivo. Entrada: Sensores / Algoritmo. |
 
 </details>
 
@@ -2311,22 +2259,22 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 &nbsp;&nbsp;&nbsp;&nbsp;Permanecem as seguintes limitações: ausência de conectividade e MQTT; relógio sem sincronização (`timestamp_coleta` vazio e `hora_valida=0`); identificadores provisórios; e ausência de retenção das amostras quando o cartão falha. Zero pulsos não distingue água parada de sensor desconectado ou travado. Limites de consumo, suspeita de vazamento e indicadores ESG ficam a cargo da plataforma. A gravação local não valida o buffer com retransmissão do RF03 nem a exportação pela interface do RF13.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O CT24 indicou 0,866 L para três passagens de 0,500 L, com erro global de 42,3% e reprovação na tolerância adotada. Esse resultado exige investigar a montagem hidráulica, a aquisição de pulsos e a calibração antes de afirmar precisão adequada. As instruções de preparação, compilação e gravação estão no [guia do protótipo físico](../src/firmware/prototipo-fisico/prototipo-documentacao.md#preparar-e-gravar-o-firmware).
+&nbsp;&nbsp;&nbsp;&nbsp;O CT27 indicou 0,866 L para três passagens de 0,500 L, com erro global de 42,3% e reprovação na tolerância adotada. Esse resultado exige investigar a montagem hidráulica, a aquisição de pulsos e a calibração antes de afirmar precisão adequada. As instruções de preparação, compilação e gravação estão no [guia do protótipo físico](../src/firmware/prototipo-fisico/prototipo-documentacao.md#preparar-e-gravar-o-firmware).
 
 #### 3.4.2.5. Casos de teste e evidências
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os casos de teste do protótipo físico em bancada compreendem o intervalo **CT23 a CT36**, dando continuidade aos ensaios funcionais do simulador (**CT01 a CT22**) e complementando os testes avançados de conectividade e resiliência simulados (**CT37 a CT42** da seção 3.4.1.10). Cada bloco reúne pré-condição, procedimento, resultado esperado, resultado obtido, status e evidências disponíveis. Os ensaios ainda não realizados permanecem pendentes ou planejados; os executados apresentam os resultados relatados pela equipe, incluindo aprovações e reprovações.
+&nbsp;&nbsp;&nbsp;&nbsp;Os casos de teste do protótipo físico em bancada compreendem o intervalo **CT26 a CT39**, dando continuidade aos ensaios funcionais do simulador (**CT01 a CT22**) e complementando os testes de resiliência simulados (**CT23 a CT25** da seção 3.4.1.10). Cada bloco reúne pré-condição, procedimento, resultado esperado, resultado obtido, status e evidências disponíveis. Os ensaios ainda não realizados permanecem pendentes ou planejados; os executados apresentam os resultados relatados pela equipe, incluindo aprovações e reprovações.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Salvo indicação contrária, os testes partem do perfil de água, com cartão FAT32 inserido, água fechada e Monitor Serial em 115200 baud. Antes de alterar fios, fecham-se a água e todas as fontes de alimentação são desligadas; as conexões são restauradas entre ensaios. A eletrônica deve permanecer protegida da água. Nos testes de precisão, adota-se o limite de ±10% registrado nos respectivos critérios, sem presumir seu atendimento pelo protótipo.
 
-<a id="ct23"></a>
+<a id="ct26"></a>
 
 <details>
-<summary><strong>CT23 - Inicialização, teste de lâmpadas e estrutura do registro | Aprovado</strong></summary>
+<summary><strong>CT26 - FÍSICO - Inicialização, teste de lâmpadas e estrutura do registro | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT23 |
+| **ID** | CT26 - FÍSICO |
 | **Descrição** | Ligar o dispositivo com cartão sem arquivo de telemetria e observar a inicialização, o teste de lâmpadas e a estrutura do CSV criado, sem passar água. |
 | **Objetivo** | Validar a inicialização, o teste dos 5 LEDs, a criação do `/telemetria_agua.csv` e a ausência de contagem sem fluxo. |
 | **Pré-condição** | Cartão microSD FAT32 sem `/telemetria_agua.csv` e água fechada. |
@@ -2338,18 +2286,18 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao CT23 — Inicialização, teste de lâmpadas e estrutura do registro](https://www.youtube.com/shorts/AcSNSjKL7cY)
+[▶ Assistir ao CT26 — Inicialização, teste de lâmpadas e estrutura do registro](https://www.youtube.com/shorts/AcSNSjKL7cY)
 
 </details>
 
-<a id="ct24"></a>
+<a id="ct27"></a>
 
 <details>
-<summary><strong>CT24 - Medição de meio litro | Reprovado</strong></summary>
+<summary><strong>CT27 - FÍSICO - Medição de meio litro | Reprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT24 |
+| **ID** | CT27 - FÍSICO |
 | **Descrição** | Passar meio litro de água de referência pelo sensor e comparar com o incremento do acumulado. |
 | **Objetivo** | Avaliar a precisão da medição com volume de referência. |
 | **Pré-condição** | Tubulação preenchida, ar eliminado e total estabilizado. |
@@ -2368,38 +2316,38 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | 3 | 0,500 L | 0,796 L | 1,057 L | 0,261 L | 47,8% |
 | **Total** | **1,500 L** | **0,191 L** | **1,057 L** | **0,866 L** | **42,3%** |
 
-**Conclusão:** As três repetições ultrapassaram a tolerância de ±10%; portanto, o CT24 foi reprovado no critério de precisão. Investigar as condições hidráulicas, a aquisição de pulsos e a calibração antes do reteste.
+**Conclusão:** As três repetições ultrapassaram a tolerância de ±10%; portanto, o CT27 foi reprovado no critério de precisão. Investigar as condições hidráulicas, a aquisição de pulsos e a calibração antes do reteste.
 
 <details>
-<summary><strong>Ver evidências fotográficas do CT24</strong></summary>
+<summary><strong>Ver evidências fotográficas do CT27</strong></summary>
 
 Clique em uma imagem para abrir o arquivo original.
 
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_inicial.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_inicial.png" alt="CT24 — Leitura acumulada inicial" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_inicial.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_inicial.png" alt="CT27 — Leitura acumulada inicial" width="280"></a><br>
       <strong>Inicial — 0,191 L</strong>
     </td>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_1.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_1.png" alt="CT24 — Primeira leitura acumulada" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_1.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_1.png" alt="CT27 — Primeira leitura acumulada" width="280"></a><br>
       <strong>Primeira — 0,427 L</strong>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_2.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_2.png" alt="CT24 — Segunda leitura acumulada" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_2.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_2.png" alt="CT27 — Segunda leitura acumulada" width="280"></a><br>
       <strong>Segunda — 0,796 L</strong>
     </td>
     <td align="center">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_3.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_3.png" alt="CT24 — Leitura acumulada final confirmada pela equipe" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_3.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/medicao_3.png" alt="CT27 — Leitura acumulada final confirmada pela equipe" width="280"></a><br>
       <strong>Final — 1,057 L</strong>
     </td>
   </tr>
 </table>
 
 <p align="center">
-  <a href="../assets/computacao/prototipo-fisico/caso_teste_24/teste_garrafa.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/teste_garrafa.png" alt="CT24 — Execução da passagem de água pelo sensor" width="420"></a><br>
+  <a href="../assets/computacao/prototipo-fisico/caso_teste_24/teste_garrafa.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_24/teste_garrafa.png" alt="CT27 — Execução da passagem de água pelo sensor" width="420"></a><br>
   <em>Execução: água despejada de uma garrafa na tubulação conectada ao sensor. Volume de referência informado pela equipe: 0,500 L por passagem.</em>
 </p>
 
@@ -2407,14 +2355,14 @@ Clique em uma imagem para abrir o arquivo original.
 
 </details>
 
-<a id="ct25"></a>
+<a id="ct28"></a>
 
 <details>
-<summary><strong>CT25 - Diferentes vazões | Aprovado</strong></summary>
+<summary><strong>CT28 - FÍSICO - Diferentes vazões | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT25 |
+| **ID** | CT28 - FÍSICO |
 | **Descrição** | Variar a vazão em três níveis crescentes e observar a resposta do medidor. |
 | **Objetivo** | Verificar se o sistema reconhece e registra mudanças na intensidade do consumo. |
 | **Pré-condição** | Bancada estável e água disponível. |
@@ -2435,20 +2383,20 @@ Clique em uma imagem para abrir o arquivo original.
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao CT25 - Diferentes vazões](https://youtube.com/shorts/ttkzCLkHdr0)
+[▶ Assistir ao CT28 - Diferentes vazões](https://youtube.com/shorts/ttkzCLkHdr0)
 
-**Conclusão:** O sistema reconheceu e registrou a variação de vazão; portanto, o CT25 foi aprovado no critério definido.
+**Conclusão:** O sistema reconheceu e registrou a variação de vazão; portanto, o CT28 foi aprovado no critério definido.
 
 </details>
 
-<a id="ct26"></a>
+<a id="ct29"></a>
 
 <details>
-<summary><strong>CT26 - Operação integrada por cinco minutos | Aprovado</strong></summary>
+<summary><strong>CT29 - FÍSICO - Operação integrada por cinco minutos | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT26 |
+| **ID** | CT29 - FÍSICO |
 | **Descrição** | Alternar fluxo e repouso em uma torneira por cinco minutos e comparar o LCD com o Monitor Serial. |
 | **Objetivo** | Validar a medição, o LCD e a indicação de gravação em uso representativo, incluindo a parada do fluxo. |
 | **Pré-condição** | Sistema em operação, com o sensor instalado na torneira. |
@@ -2459,105 +2407,6 @@ Clique em uma imagem para abrir o arquivo original.
 | **Observações** | Tipo: Sucesso. Evidências: imagens e Monitor Serial. |
 
 <details>
-<summary><strong>Ver evidências fotográficas do CT26</strong></summary>
-
-Clique em uma imagem para abrir o arquivo original.
-
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/casos_teste_26/prototipo-micro-sd.jpg"><img src="../assets/computacao/prototipo-fisico/casos_teste_26/prototipo-micro-sd.jpg" alt="CT26 - Montagem do protótipo" width="280"></a><br>
-      <strong>Montagem do protótipo</strong><br><em>ESP32, LEDs, LCD e módulo microSD.</em>
-    </td>
-    <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/casos_teste_26/serial-monitor.png"><img src="../assets/computacao/prototipo-fisico/casos_teste_26/serial-monitor.png" alt="CT26 - Monitor Serial" width="280"></a><br>
-      <strong>Monitor Serial</strong><br><em>Amostras 387 a 414, com períodos de fluxo e de repouso.</em>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/casos_teste_26/torneira-fechada.png.png"><img src="../assets/computacao/prototipo-fisico/casos_teste_26/torneira-fechada.png.png" alt="CT26 - LCD coerente com o Monitor Serial" width="280"></a><br>
-      <strong>LCD coerente com o Monitor Serial</strong><br><em>Valores de <code>P:0.924L</code> e <code>T:67.140 L</code>, iguais aos da amostra 400.</em>
-    </td>
-    <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/casos_teste_26/agua-passando.png"><img src="../assets/computacao/prototipo-fisico/casos_teste_26/agua-passando.png" alt="CT26 - Água passando pelo sensor" width="280"></a><br>
-      <strong>Água passando pelo sensor</strong><br><em>Ensaio na torneira, com <code>T:73.380 L</code> no LCD.</em>
-    </td>
-  </tr>
-</table>
-
-</details>
-
-</details>
-
-<a id="ct27"></a>
-
-<details>
-<summary><strong>CT27 - Reinício, queda de energia e restauração | Aprovado</strong></summary>
-
-| Campo | Descrição |
-|---|---|
-| **ID** | CT27 |
-| **Descrição** | Reiniciar o dispositivo por duas vias (botão EN e queda de energia) e conferir a restauração da contagem. |
-| **Objetivo** | Verificar a recuperação do histórico a partir do cartão. |
-| **Pré-condição** | Histórico válido e último ciclo gravado. Anotar acumulado, `amostra` e `boot_id` antes de cada variante. |
-| **Procedimento de teste** | 1. Variante A: pressionar EN/RESET.<br>2. Variante B: desligar o USB e qualquer outra fonte, aguardar alguns segundos e religar.<br>3. Em cada variante, aguardar 2 ciclos e comparar os registros. |
-| **Pós-condição / Resultado esperado** | - Variantes A e B: `uptime_s` reinicia, `boot_id` aumenta em 1, `amostra` continua e o acumulado parte do valor anterior. Na B, LCD e LEDs ficam apagados enquanto não há alimentação.<br>- Teste de lâmpadas e posterior estabilização com os LEDs verde e branco acesos, indicando operação no perfil de água.<br>**Critério de aprovação:** Histórico preservado, sem duplicação e sem travamento. |
-| **Resultado obtido** | **Variante A — EN/RESET:** ao pressionar o botão EN, todos os LEDs piscaram durante a inicialização e, depois, os LEDs verde e branco permaneceram acesos. O Monitor Serial apresentou a reinicialização e o sistema voltou a funcionar nas duas rodadas realizadas.<br>**Variante B — alimentação USB:** o cabo USB foi desconectado e reconectado. O dispositivo repetiu a inicialização e retomou o funcionamento normalmente. |
-| **Status** | Aprovado pela equipe nas duas variantes executadas. |
-| **Observações** | Tipo: Sucesso. Limitação: não testa corte de energia durante a escrita real nem restauração a partir de CSV com linha removida ou truncada. A descrição recebida confirma a retomada operacional; não foram informados os valores de acumulado, amostra e boot_id antes e depois para documentar quantitativamente a preservação do histórico e a ausência de duplicação. Evidência em vídeo abaixo. |
-
-**Evidência em vídeo:**
-
-[▶ Assistir ao CT27 — Reinício, queda de energia e restauração](https://www.youtube.com/shorts/XxujF-ubng8)
-
-</details>
-
-<a id="ct28"></a>
-
-<details>
-<summary><strong>CT28 - Vazão acima de 30 L/min e recuperação | Aprovado</strong></summary>
-
-| Campo | Descrição |
-|---|---|
-| **ID** | CT28 |
-| **Descrição** | Gerar pulsos no sensor YF-S201 abaixo e acima do equivalente a 30 L/min por meio de sopros, sem uso de água, observando a falha de sensor e a recuperação. |
-| **Objetivo** | Validar `STATUS_SENSOR_FAULT` por vazão acima do limite (RF04, RF06 e RN08). |
-| **Pré-condição** | Sensor YF-S201 seco e ligado ao GPIO 27 pelo circuito de adequação do sinal, Monitor Serial aberto, cartão microSD inserido e mangueira limpa conectada à entrada do sensor, respeitando o sentido do fluxo. |
-| **Procedimento de teste** | 1. Soprar levemente pela mangueira durante ao menos 1 período completo de 10 s, mantendo a contagem em até 2250 pulsos por período.<br>2. Soprar intensamente em ciclos de cerca de 3 s, com pausas de cerca de 0,5 s para inspirar, durante cerca de 25 s, de modo a cobrir ao menos 2 períodos completos.<br>3. Cessar os sopros e aguardar ao menos 1 período completo sem fluxo. |
-| **Pós-condição / Resultado esperado** | - Passo 1: `STATUS_NORMAL` e total somado.<br>- Passo 2: nos períodos com mais de 2250 pulsos, `STATUS_SENSOR_FAULT`, LEDs R + Z (vermelho piscando) e LCD `SEM LEITURA`, com as linhas gravadas com a flag.<br>- Passo 3: `STATUS_NORMAL`, LED verde e LCD `NORMAL` no período completo sem fluxo.<br>**Critério de aprovação:** Ao menos 2 períodos do passo 2 registram mais de 2250 pulsos na coluna `pulsos` da linha `vazao_instantanea` e `STATUS_SENSOR_FAULT`, sem aumento do `volume_acumulado` nesses períodos, e os comportamentos dos passos 1 e 3 ocorrem conforme indicado. |
-| **Resultado obtido** | Nas amostras 649 e 650, os sopros abaixo do limite (1006 e 1141 pulsos) geraram `STATUS_NORMAL`, com `volume_acumulado` de 91,576 L e 94,111 L. Nas amostras 651 a 653, os sopros intensos (6004, 7422 e 7281 pulsos, equivalentes a 80,05, 98,96 e 97,08 L/min) geraram `STATUS_SENSOR_FAULT`, com LCD `SEM LEITURA`, LED vermelho piscando, LED azul aceso e `volume_acumulado` mantido em 94,111 L. A amostra 654, parcial e abaixo do limite, retornou a `STATUS_NORMAL` e somou 3,362 L. A amostra 655, sem fluxo, permaneceu em `STATUS_NORMAL`, com LED verde e LCD `NORMAL`. O LED vermelho foi observado na bancada, embora não apareça no vídeo. |
-| **Status** | Aprovado |
-| **Observações** | Tipo: Limite. Evidências: vídeo, Monitor Serial e CSV. A avaliação considera a soma de pulsos de cada período de 10 s, de modo que períodos parciais no início ou no fim dos sopros podem permanecer em `STATUS_NORMAL`. O valor em L/min registrado durante os sopros corresponde ao equivalente calculado a partir dos pulsos, com o fator de conversão do fabricante, e não à vazão real de ar. O caso valida a regra de falha do firmware, e não a exatidão da medição acima de 30 L/min. |
-
-**Evidência em vídeo:**
-
-[▶ Assistir ao CT28 - Vazão acima de 30 L/min e recuperação](https://youtube.com/shorts/mb1nAd3tjjk)
-
-</details>
-
-<a id="ct29"></a>
-
-<details>
-<summary><strong>CT29 - Janela atrasada e watchdog | Aprovado</strong></summary>
-
-| Campo | Descrição |
-|---|---|
-| **ID** | CT29 |
-| **Descrição** | Provocar, com alteração temporária do código, um atraso de 16 s e um travamento do `loop()`. |
-| **Objetivo** | Validar a falha por janela maior que 15 s e o reinício pelo watchdog. |
-| **Pré-condição** | Alteração temporária do código para cada variante, removida ao final. |
-| **Procedimento de teste** | 1. Variante A: inserir um atraso de cerca de 16 s no `loop()`.<br>2. Variante B: inserir um laço infinito no `loop()`. |
-| **Pós-condição / Resultado esperado** | - Variante A: período com `STATUS_SENSOR_FAULT`, LEDs A + R e LCD `SEM LEITURA`, sem somar ao total.<br>- Variante B: o ESP32 reinicia após cerca de 20 s.<br>**Critério de aprovação:** Na variante A, a falha é sinalizada. Na variante B, `boot_id` aumenta em 1 e a contagem é restaurada do cartão. |
-| **Resultado obtido** | <br>**Variante A — janela atrasada:** o atraso provocou STATUS_SENSOR_FAULT, sinalização pelos LEDs amarelo e vermelho e a mensagem SEM LEITURA no LCD, sem incorporar o volume da janela inválida ao acumulado.<br>**Variante B — watchdog:** o ESP32 reiniciou após aproximadamente 20 s de travamento; o boot_id aumentou em 1 e a contagem foi restaurada a partir do cartão. |
-| **Status** | Aprovado: todos os resultados esperados das variantes A e B foram alcançados. |
-| **Observações** | Tipo: Falha. Evidências: vídeo,imagens e Monitor Serial. |
-
-**Evidência em vídeo:**
-
-[▶ Assistir ao CT29 — Janela atrasada e watchdog](https://www.youtube.com/shorts/ypZ31RsZz1c)
-
-<details>
 <summary><strong>Ver evidências fotográficas do CT29</strong></summary>
 
 Clique em uma imagem para abrir o arquivo original.
@@ -2565,22 +2414,22 @@ Clique em uma imagem para abrir o arquivo original.
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/imagem1.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/imagem1.png" alt="CT29 — Preparação do ensaio" width="280"></a><br>
-      <strong>Preparação do ensaio</strong><br><em>Código e Monitor Serial durante a preparação.</em>
+      <a href="../assets/computacao/prototipo-fisico/casos_teste_26/prototipo-micro-sd.jpg"><img src="../assets/computacao/prototipo-fisico/casos_teste_26/prototipo-micro-sd.jpg" alt="CT29 - Montagem do protótipo" width="280"></a><br>
+      <strong>Montagem do protótipo</strong><br><em>ESP32, LEDs, LCD e módulo microSD.</em>
     </td>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/imagem2.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/imagem2.png" alt="CT29 — Protótipo durante o ensaio" width="280"></a><br>
-      <strong>Protótipo durante o ensaio</strong><br><em>Montagem, LCD e LEDs durante a execução.</em>
+      <a href="../assets/computacao/prototipo-fisico/casos_teste_26/serial-monitor.png"><img src="../assets/computacao/prototipo-fisico/casos_teste_26/serial-monitor.png" alt="CT29 - Monitor Serial" width="280"></a><br>
+      <strong>Monitor Serial</strong><br><em>Amostras 387 a 414, com períodos de fluxo e de repouso.</em>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/imagem3.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/imagem3.png" alt="CT29 — Atraso temporário no código" width="280"></a><br>
-      <strong>Atraso temporário no código</strong><br><em>Detalhe do atraso de 16 segundos e das leituras no Monitor Serial.</em>
+      <a href="../assets/computacao/prototipo-fisico/casos_teste_26/torneira-fechada.png.png"><img src="../assets/computacao/prototipo-fisico/casos_teste_26/torneira-fechada.png.png" alt="CT29 - LCD coerente com o Monitor Serial" width="280"></a><br>
+      <strong>LCD coerente com o Monitor Serial</strong><br><em>Valores de <code>P:0.924L</code> e <code>T:67.140 L</code>, iguais aos da amostra 400.</em>
     </td>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/imagem5.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/imagem5.png" alt="CT29 — Acompanhamento da execução" width="280"></a><br>
-      <strong>Acompanhamento da execução</strong><br><em>Visão do código e do Monitor Serial.</em>
+      <a href="../assets/computacao/prototipo-fisico/casos_teste_26/agua-passando.png"><img src="../assets/computacao/prototipo-fisico/casos_teste_26/agua-passando.png" alt="CT29 - Água passando pelo sensor" width="280"></a><br>
+      <strong>Água passando pelo sensor</strong><br><em>Ensaio na torneira, com <code>T:73.380 L</code> no LCD.</em>
     </td>
   </tr>
 </table>
@@ -2592,11 +2441,110 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct30"></a>
 
 <details>
-<summary><strong>CT30 - Falha do LCD (I2C) e recuperação | Aprovado</strong></summary>
+<summary><strong>CT30 - FÍSICO - Reinício, queda de energia e restauração | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT30 |
+| **ID** | CT30 - FÍSICO |
+| **Descrição** | Reiniciar o dispositivo por duas vias (botão EN e queda de energia) e conferir a restauração da contagem. |
+| **Objetivo** | Verificar a recuperação do histórico a partir do cartão. |
+| **Pré-condição** | Histórico válido e último ciclo gravado. Anotar acumulado, `amostra` e `boot_id` antes de cada variante. |
+| **Procedimento de teste** | 1. Variante A: pressionar EN/RESET.<br>2. Variante B: desligar o USB e qualquer outra fonte, aguardar alguns segundos e religar.<br>3. Em cada variante, aguardar 2 ciclos e comparar os registros. |
+| **Pós-condição / Resultado esperado** | - Variantes A e B: `uptime_s` reinicia, `boot_id` aumenta em 1, `amostra` continua e o acumulado parte do valor anterior. Na B, LCD e LEDs ficam apagados enquanto não há alimentação.<br>- Teste de lâmpadas e posterior estabilização com os LEDs verde e branco acesos, indicando operação no perfil de água.<br>**Critério de aprovação:** Histórico preservado, sem duplicação e sem travamento. |
+| **Resultado obtido** | **Variante A — EN/RESET:** ao pressionar o botão EN, todos os LEDs piscaram durante a inicialização e, depois, os LEDs verde e branco permaneceram acesos. O Monitor Serial apresentou a reinicialização e o sistema voltou a funcionar nas duas rodadas realizadas.<br>**Variante B — alimentação USB:** o cabo USB foi desconectado e reconectado. O dispositivo repetiu a inicialização e retomou o funcionamento normalmente. |
+| **Status** | Aprovado pela equipe nas duas variantes executadas. |
+| **Observações** | Tipo: Sucesso. Limitação: não testa corte de energia durante a escrita real nem restauração a partir de CSV com linha removida ou truncada. A descrição recebida confirma a retomada operacional; não foram informados os valores de acumulado, amostra e boot_id antes e depois para documentar quantitativamente a preservação do histórico e a ausência de duplicação. Evidência em vídeo abaixo. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao CT30 — Reinício, queda de energia e restauração](https://www.youtube.com/shorts/XxujF-ubng8)
+
+</details>
+
+<a id="ct31"></a>
+
+<details>
+<summary><strong>CT31 - FÍSICO - Vazão acima de 30 L/min e recuperação | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT31 - FÍSICO |
+| **Descrição** | Gerar pulsos no sensor YF-S201 abaixo e acima do equivalente a 30 L/min por meio de sopros, sem uso de água, observando a falha de sensor e a recuperação. |
+| **Objetivo** | Validar `STATUS_SENSOR_FAULT` por vazão acima do limite (RF04, RF06 e RN08). |
+| **Pré-condição** | Sensor YF-S201 seco e ligado ao GPIO 27 pelo circuito de adequação do sinal, Monitor Serial aberto, cartão microSD inserido e mangueira limpa conectada à entrada do sensor, respeitando o sentido do fluxo. |
+| **Procedimento de teste** | 1. Soprar levemente pela mangueira durante ao menos 1 período completo de 10 s, mantendo a contagem em até 2250 pulsos por período.<br>2. Soprar intensamente em ciclos de cerca de 3 s, com pausas de cerca de 0,5 s para inspirar, durante cerca de 25 s, de modo a cobrir ao menos 2 períodos completos.<br>3. Cessar os sopros e aguardar ao menos 1 período completo sem fluxo. |
+| **Pós-condição / Resultado esperado** | - Passo 1: `STATUS_NORMAL` e total somado.<br>- Passo 2: nos períodos com mais de 2250 pulsos, `STATUS_SENSOR_FAULT`, LEDs R + Z (vermelho piscando) e LCD `SEM LEITURA`, com as linhas gravadas com a flag.<br>- Passo 3: `STATUS_NORMAL`, LED verde e LCD `NORMAL` no período completo sem fluxo.<br>**Critério de aprovação:** Ao menos 2 períodos do passo 2 registram mais de 2250 pulsos na coluna `pulsos` da linha `vazao_instantanea` e `STATUS_SENSOR_FAULT`, sem aumento do `volume_acumulado` nesses períodos, e os comportamentos dos passos 1 e 3 ocorrem conforme indicado. |
+| **Resultado obtido** | Nas amostras 649 e 650, os sopros abaixo do limite (1006 e 1141 pulsos) geraram `STATUS_NORMAL`, com `volume_acumulado` de 91,576 L e 94,111 L. Nas amostras 651 a 653, os sopros intensos (6004, 7422 e 7281 pulsos, equivalentes a 80,05, 98,96 e 97,08 L/min) geraram `STATUS_SENSOR_FAULT`, com LCD `SEM LEITURA`, LED vermelho piscando, LED azul aceso e `volume_acumulado` mantido em 94,111 L. A amostra 654, parcial e abaixo do limite, retornou a `STATUS_NORMAL` e somou 3,362 L. A amostra 655, sem fluxo, permaneceu em `STATUS_NORMAL`, com LED verde e LCD `NORMAL`. O LED vermelho foi observado na bancada, embora não apareça no vídeo. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Limite. Evidências: vídeo, Monitor Serial e CSV. A avaliação considera a soma de pulsos de cada período de 10 s, de modo que períodos parciais no início ou no fim dos sopros podem permanecer em `STATUS_NORMAL`. O valor em L/min registrado durante os sopros corresponde ao equivalente calculado a partir dos pulsos, com o fator de conversão do fabricante, e não à vazão real de ar. O caso valida a regra de falha do firmware, e não a exatidão da medição acima de 30 L/min. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao CT31 - Vazão acima de 30 L/min e recuperação](https://youtube.com/shorts/mb1nAd3tjjk)
+
+</details>
+
+<a id="ct32"></a>
+
+<details>
+<summary><strong>CT32 - FÍSICO - Janela atrasada e watchdog | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT32 - FÍSICO |
+| **Descrição** | Provocar, com alteração temporária do código, um atraso de 16 s e um travamento do `loop()`. |
+| **Objetivo** | Validar a falha por janela maior que 15 s e o reinício pelo watchdog. |
+| **Pré-condição** | Alteração temporária do código para cada variante, removida ao final. |
+| **Procedimento de teste** | 1. Variante A: inserir um atraso de cerca de 16 s no `loop()`.<br>2. Variante B: inserir um laço infinito no `loop()`. |
+| **Pós-condição / Resultado esperado** | - Variante A: período com `STATUS_SENSOR_FAULT`, LEDs A + R e LCD `SEM LEITURA`, sem somar ao total.<br>- Variante B: o ESP32 reinicia após cerca de 20 s.<br>**Critério de aprovação:** Na variante A, a falha é sinalizada. Na variante B, `boot_id` aumenta em 1 e a contagem é restaurada do cartão. |
+| **Resultado obtido** | <br>**Variante A — janela atrasada:** o atraso provocou STATUS_SENSOR_FAULT, sinalização pelos LEDs amarelo e vermelho e a mensagem SEM LEITURA no LCD, sem incorporar o volume da janela inválida ao acumulado.<br>**Variante B — watchdog:** o ESP32 reiniciou após aproximadamente 20 s de travamento; o boot_id aumentou em 1 e a contagem foi restaurada a partir do cartão. |
+| **Status** | Aprovado: todos os resultados esperados das variantes A e B foram alcançados. |
+| **Observações** | Tipo: Falha. Evidências: vídeo,imagens e Monitor Serial. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao CT32 — Janela atrasada e watchdog](https://www.youtube.com/shorts/ypZ31RsZz1c)
+
+<details>
+<summary><strong>Ver evidências fotográficas do CT32</strong></summary>
+
+Clique em uma imagem para abrir o arquivo original.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/imagem1.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/imagem1.png" alt="CT32 — Preparação do ensaio" width="280"></a><br>
+      <strong>Preparação do ensaio</strong><br><em>Código e Monitor Serial durante a preparação.</em>
+    </td>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/imagem2.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/imagem2.png" alt="CT32 — Protótipo durante o ensaio" width="280"></a><br>
+      <strong>Protótipo durante o ensaio</strong><br><em>Montagem, LCD e LEDs durante a execução.</em>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/imagem3.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/imagem3.png" alt="CT32 — Atraso temporário no código" width="280"></a><br>
+      <strong>Atraso temporário no código</strong><br><em>Detalhe do atraso de 16 segundos e das leituras no Monitor Serial.</em>
+    </td>
+    <td align="center" width="50%">
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_29/imagem5.png"><img src="../assets/computacao/prototipo-fisico/caso_teste_29/imagem5.png" alt="CT32 — Acompanhamento da execução" width="280"></a><br>
+      <strong>Acompanhamento da execução</strong><br><em>Visão do código e do Monitor Serial.</em>
+    </td>
+  </tr>
+</table>
+
+</details>
+
+</details>
+
+<a id="ct33"></a>
+
+<details>
+<summary><strong>CT33 - FÍSICO - Falha do LCD (I2C) e recuperação | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT33 - FÍSICO |
 | **Descrição** | Desconectar o SDA e, depois, o SCL do LCD e observar a sinalização, a aquisição e a recuperação. |
 | **Objetivo** | Verificar a falha do display sem perda de aquisição. |
 | **Pré-condição** | Equipamento desligado. |
@@ -2608,17 +2556,17 @@ Clique em uma imagem para abrir o arquivo original.
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao CT30 — Falha do LCD (I2C) e recuperação](https://www.youtube.com/shorts/KppoMFEsx0I)
+[▶ Assistir ao CT33 — Falha do LCD (I2C) e recuperação](https://www.youtube.com/shorts/KppoMFEsx0I)
 
 </details>
-<a id="ct31"></a>
+<a id="ct34"></a>
 
 <details>
-<summary><strong>CT31 - Cartão ausente, inserido e removido | Reprovado</strong></summary>
+<summary><strong>CT34 - FÍSICO - Cartão ausente, inserido e removido | Reprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT31 |
+| **ID** | CT34 - FÍSICO |
 | **Descrição** | Ligar sem cartão, inseri-lo e removê-lo com o sistema ligado e conferir a sinalização e a retomada da gravação. |
 | **Objetivo** | Verificar a operação sem armazenamento e a retomada da gravação. |
 | **Pré-condição** | Cartão com histórico válido. |
@@ -2631,18 +2579,18 @@ Clique em uma imagem para abrir o arquivo original.
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao CT31 — Cartão ausente, inserido e removido](https://www.youtube.com/shorts/A6SG70uzJw8)
+[▶ Assistir ao CT34 — Cartão ausente, inserido e removido](https://www.youtube.com/shorts/A6SG70uzJw8)
 
 </details>
 
-<a id="ct32"></a>
+<a id="ct35"></a>
 
 <details>
-<summary><strong>CT32 - Interrupção das linhas SPI do cartão | Reprovado</strong></summary>
+<summary><strong>CT35 - FÍSICO - Interrupção das linhas SPI do cartão | Reprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT32 |
+| **ID** | CT35 - FÍSICO |
 | **Descrição** | Desconectar, uma por vez, as linhas CS, SCK, MOSI e MISO do módulo microSD. |
 | **Objetivo** | Avaliar a falha de comunicação com o cartão. |
 | **Pré-condição** | Equipamento desligado e cartão inserido. |
@@ -2654,31 +2602,31 @@ Clique em uma imagem para abrir o arquivo original.
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao CT32 — Interrupção das linhas SPI do cartão](https://www.youtube.com/shorts/FcT0XaXCtZA)
+[▶ Assistir ao CT35 — Interrupção das linhas SPI do cartão](https://www.youtube.com/shorts/FcT0XaXCtZA)
 
 <details>
-<summary><strong>Ver evidências fotográficas do CT32</strong></summary>
+<summary><strong>Ver evidências fotográficas do CT35</strong></summary>
 
 Clique em uma imagem para abrir o arquivo original.
 
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/linha_cs_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/linha_cs_desconectada.jpeg" alt="CT32 — Linha CS desconectada" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/linha_cs_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/linha_cs_desconectada.jpeg" alt="CT35 — Linha CS desconectada" width="280"></a><br>
       <strong>Linha CS desconectada</strong><br><em>Fio amarelo do CS solto do lado do GPIO 5.</em>
     </td>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/linha_sck_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/linha_sck_desconectada.jpeg" alt="CT32 — Linha SCK desconectada" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/linha_sck_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/linha_sck_desconectada.jpeg" alt="CT35 — Linha SCK desconectada" width="280"></a><br>
       <strong>Linha SCK desconectada</strong><br><em>Fio amarelo do SCK solto do lado do GPIO 18.</em>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/linha_mosi_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/linha_mosi_desconectada.jpeg" alt="CT32 — Linha MOSI desconectada" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/linha_mosi_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/linha_mosi_desconectada.jpeg" alt="CT35 — Linha MOSI desconectada" width="280"></a><br>
       <strong>Linha MOSI desconectada</strong><br><em>Fio azul do MOSI solto do lado do módulo microSD.</em>
     </td>
     <td align="center" width="50%">
-      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/linha_miso_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/linha_miso_desconectada.jpeg" alt="CT32 — Linha MISO desconectada" width="280"></a><br>
+      <a href="../assets/computacao/prototipo-fisico/caso_teste_32/linha_miso_desconectada.jpeg"><img src="../assets/computacao/prototipo-fisico/caso_teste_32/linha_miso_desconectada.jpeg" alt="CT35 — Linha MISO desconectada" width="280"></a><br>
       <strong>Linha MISO desconectada</strong><br><em>Fio verde do MISO solto do lado do módulo microSD.</em>
     </td>
   </tr>
@@ -2688,14 +2636,14 @@ Clique em uma imagem para abrir o arquivo original.
 
 </details>
 
-<a id="ct33"></a>
+<a id="ct36"></a>
 
 <details>
-<summary><strong>CT33 - Fio de sinal do sensor desconectado | Aprovado</strong></summary>
+<summary><strong>CT36 - FÍSICO - Fio de sinal do sensor desconectado | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT33 |
+| **ID** | CT36 - FÍSICO |
 | **Descrição** | Desconectar o fio de sinal (amarelo) com o ESP32 ligado, passar água, reconectar o fio e passar água por dois ciclos. |
 | **Objetivo** | Documentar o comportamento do firmware com a perda do sinal do sensor e a retomada do registro após a reconexão. |
 | **Pré-condição** | ESP32 ligado e GPIO 27 referenciado ao GND pelo divisor. |
@@ -2707,18 +2655,18 @@ Clique em uma imagem para abrir o arquivo original.
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao CT33 - Fio de sinal do sensor desconectado](https://youtube.com/shorts/lDoCR3AOp-k)
+[▶ Assistir ao CT36 - Fio de sinal do sensor desconectado](https://youtube.com/shorts/lDoCR3AOp-k)
 
 </details>
 
-<a id="ct34"></a>
+<a id="ct37"></a>
 
 <details>
-<summary><strong>CT34 - Falhas simultâneas de LCD e SD | Aprovado</strong></summary>
+<summary><strong>CT37 - FÍSICO - Falhas simultâneas de LCD e SD | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT34 |
+| **ID** | CT37 - FÍSICO |
 | **Descrição** | Desconectar o SDA do LCD e remover o cartão ao mesmo tempo e observar a alternância das sinalizações. |
 | **Objetivo** | Verificar a sinalização de múltiplas falhas ao mesmo tempo. |
 | **Pré-condição** | Equipamento desligado. |
@@ -2730,18 +2678,18 @@ Clique em uma imagem para abrir o arquivo original.
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao CT34 — Falhas simultâneas de LCD e SD](https://www.youtube.com/shorts/vT2m4JVR98A)
+[▶ Assistir ao CT37 — Falhas simultâneas de LCD e SD](https://www.youtube.com/shorts/vT2m4JVR98A)
 
 </details>
 
-<a id="ct35"></a>
+<a id="ct38"></a>
 
 <details>
-<summary><strong>CT35 - Identificação do perfil de água (LED branco) | Aprovado</strong></summary>
+<summary><strong>CT38 - FÍSICO - Identificação do perfil de água (LED branco) | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT35 |
+| **ID** | CT38 - FÍSICO |
 | **Descrição** | Conferir que o LED branco permanece aceso no perfil de água, com e sem fluxo. |
 | **Objetivo** | Verificar que o LED branco representa o perfil de água, independente do fluxo. |
 | **Pré-condição** | `PERFIL_AGUA` definido em `config.h`. |
@@ -2753,18 +2701,18 @@ Clique em uma imagem para abrir o arquivo original.
 
 **Evidência em vídeo:**
 
-[▶ Assistir ao CT35 — Identificação do perfil de água (LED branco)](https://www.youtube.com/shorts/UvBiL8HfiME)
+[▶ Assistir ao CT38 — Identificação do perfil de água (LED branco)](https://www.youtube.com/shorts/UvBiL8HfiME)
 
 </details>
 
-<a id="ct36"></a>
+<a id="ct39"></a>
 
 <details>
-<summary><strong>CT36 - Identificação do perfil de energia (LED branco) | Planejado</strong></summary>
+<summary><strong>CT39 - FÍSICO - Identificação do perfil de energia (LED branco) | Planejado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT36 |
+| **ID** | CT39 - FÍSICO |
 | **Descrição** | Conferir que o LED branco permanece apagado no perfil de energia, com o sistema em funcionamento. |
 | **Objetivo** | Verificar que o LED branco apagado corresponde ao perfil de energia. |
 | **Pré-condição** | Sensor de energia implementado (sprint 3). Até lá, o `PERFIL_ENERGIA` interrompe a compilação. |
@@ -2779,7 +2727,7 @@ Clique em uma imagem para abrir o arquivo original.
 </details>
 
 <br>
-&ensp;Nota: não há caso de teste que exija a detecção automática de fio rompido, desconexão ou circuito aberto no sensor, porque o firmware não consegue distinguir esses defeitos de um período sem consumo. O YF-S201 só altera o nível do GPIO 27 quando há passagem de água, e, sem fluxo, o sinal permanece parado tanto com o sensor ligado quanto com o fio rompido. Com o hardware atual, essa distinção só seria possível com circuito adicional de supervisão da linha. O CT33 registra esse comportamento como limitação conhecida, e o aviso de inatividade prolongada será tratado na plataforma.
+&ensp;Nota: não há caso de teste que exija a detecção automática de fio rompido, desconexão ou circuito aberto no sensor, porque o firmware não consegue distinguir esses defeitos de um período sem consumo. O YF-S201 só altera o nível do GPIO 27 quando há passagem de água, e, sem fluxo, o sinal permanece parado tanto com o sensor ligado quanto com o fio rompido. Com o hardware atual, essa distinção só seria possível com circuito adicional de supervisão da linha. O CT36 registra esse comportamento como limitação conhecida, e o aviso de inatividade prolongada será tratado na plataforma.
 
 &ensp;Não foi incluído caso de teste para o detector de bomba ligada sem pulsos, porque ele não foi implementado.
 
