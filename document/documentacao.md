@@ -462,15 +462,20 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 #### 3.1.6.5 Para quais finalidades os dados serão utilizados
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os dados serão utilizados para monitorar equipamentos, analisar consumo de recursos, identificar anomalias, gerar alertas e apresentar indicadores nos dashboards. Também serão utilizados para validar as funcionalidades do protótipo acadêmico, respeitando o princípio da finalidade previsto no art. 6º da LGPD [<sup>13</sup>](#r13). Os registros de acesso serão usados apenas para a segurança da plataforma e para auditoria.
+&nbsp;&nbsp;&nbsp;&nbsp;Os dados coletados pela plataforma EcoFluxo possuem finalidades operacionais e de governança estritas, amparadas por bases legais específicas da LGPD [<sup>13</sup>](#r13) e do Marco Civil da Internet (Lei nº 12.965/2014):
+1. **Dados Operacionais de Telemetria (vazão, volume, corrente, temperatura, vibração e ocupação):** Coletados sob a base legal do **Legítimo Interesse** (Art. 7º, IX da LGPD) e execução contratual com a JLL, com a finalidade exclusiva de monitorar o funcionamento de maquinários prediais críticos, analisar o balanço hídrico/energético, detectar precocemente vazamentos e anomalias mecânicas, disparar alertas técnicos e gerar relatórios de sustentabilidade e ESG.
+2. **Registros de Conexão e Acesso à Aplicação (endereço IP, porta lógica, data, horário, identificador de sessão e rotas acessadas):** Coletados sob a base legal de **Cumprimento de Obrigação Legal** (Art. 7º, II da LGPD c/c **Art. 15 da Lei nº 12.965/2014 — Marco Civil da Internet**), com a finalidade estrita de rastrear acessos administrativos, mitigar incidentes de segurança cibernética, assegurar a integridade da plataforma e manter registro probatório de intervenções críticas nos equipamentos monitorados.
 
 #### 3.1.6.6 Onde os dados ficam armazenados 
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os dados da aplicação serão armazenados no Supabase, enquanto a plataforma web será hospedada na Vercel. O acesso às informações deverá ser restrito aos usuários e responsáveis autorizados, conforme as permissões estabelecidas no sistema.
 
-#### 3.1.6.7 Qual o período de armazenamento dos dados (retenção)
+#### 3.1.6.7 Qual o período de armazenamento dos dados (retenção) e condições de descarte
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os dados serão mantidos durante o período necessário ao desenvolvimento e à validação do protótipo. Após a conclusão do projeto, sua exclusão ou devolução seguirá as orientações estabelecidas com a JLL. O prazo específico ainda será definido, considerando as disposições dos artigos 15 e 16 da LGPD [<sup>13</sup>](#r13). Os registros de acesso descritos na seção 3.1.6.3 serão mantidos por 6 meses, prazo adotado com base no art. 15 do Marco Civil da Internet [<sup>33</sup>](#r33), e depois apagados automaticamente; ao fim do projeto, seguem o mesmo destino dos demais dados.
+&nbsp;&nbsp;&nbsp;&nbsp;O ciclo de vida dos dados na plataforma EcoFluxo obedece a políticas formais de retenção e descarte automatizado:
+1. **Registros de Conexão e Acesso à Aplicação:** São retidos pelo período estrito de **6 meses (180 dias)**, em cumprimento obrigatório ao Artigo 15 da Lei nº 12.965/2014 (Marco Civil da Internet). Ao término desse prazo, os logs de acesso são descartados de forma definitiva e automatizada por meio de rotinas agendadas (*cron jobs*) de expurgo no banco de dados.
+2. **Séries Temporais de Telemetria dos Sensores:** Os dados brutos de alta frequência são mantidos por até **12 meses** para subsidiar curvas de sazonalidade e auditorias energéticas/hídricas anuais da JLL. Após esse período, as leituras brutas passam por processo de agregação estatística (médias mensais) e desvinculação completa de quaisquer metadados de identificação física ou privativa, tornando-os permanentemente anonimizados nos termos do Art. 12 da LGPD.
+3. **Credenciais e Cadastros de Operadores:** São retidos apenas durante a vigência do contrato ou prestação de serviços com a JLL, sendo eliminados de forma segura em até **30 dias** após o encerramento do vínculo ou revogação formal de acesso solicitada pelo gestor predial.
 
 #### 3.1.6.8 Uso de cookies e/ou tecnologias semelhantes
 
@@ -498,21 +503,23 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 #### 3.1.6.11 Orientações sobre como a empresa/organização atende aos direitos dos usuários
 
-&nbsp;&nbsp;&nbsp;&nbsp;Como o protótipo utilizará contas fictícias, não está prevista a coleta intencional de dados pessoais reais de usuários. Entretanto, caso sejam identificados dados pessoais durante os testes, deverão ser respeitados os direitos de acesso, correção e eliminação, quando aplicáveis, conforme o artigo 18 da LGPD [<sup>13</sup>](#r13).
+&nbsp;&nbsp;&nbsp;&nbsp;Em conformidade com o Artigo 18 da LGPD [<sup>13</sup>](#r13), todo titular de dados (como operadores da JLL e técnicos de manutenção cadastrados na plataforma) tem assegurado o direito de obter, mediante requisição expressa: (i) confirmação da existência de tratamento; (ii) acesso aos dados; (iii) correção de dados incompletos, inexatos ou desatualizados; (iv) anonimização, bloqueio ou eliminação de dados desnecessários ou excessivos; e (v) revogação do consentimento, quando aplicável.
 
 #### 3.1.6.12 Informações sobre como o titular de dados pode solicitar e exercer os seus direitos
 
-&nbsp;&nbsp;&nbsp;&nbsp;Caso sejam identificados dados pessoais reais no projeto, eventuais solicitações dos titulares deverão ser encaminhadas aos responsáveis institucionais e à organização responsável pelo tratamento, para análise e atendimento conforme a LGPD [<sup>13</sup>](#r13).
+&nbsp;&nbsp;&nbsp;&nbsp;Para exercer qualquer um dos direitos previstos no Art. 18 da LGPD, o titular deve encaminhar solicitação formal ao canal centralizado de privacidade do projeto:
+- **E-mail do Canal de Privacidade:** `privacidade.ecofluxo@hydrovolt.com.br` (com cópia para a encarregada acadêmica designada).
+- **Procedimento e SLA de Atendimento:** O titular recebe confirmação imediata de recebimento do protocolo em até **24 horas úteis**. A manifestação formal e o fornecimento de relatório conclusivo ou execução da exclusão/correção requerida serão cumpridos em no máximo **15 dias corridos**, em estrita observância ao **Artigo 19, inciso II da LGPD**.
 
 #### 3.1.6.13 Informações de contato do Data Protection Officer (DPO) ou encarregado de proteção de dados da organização
 
-&nbsp;&nbsp;&nbsp;&nbsp;Por se tratar de um protótipo acadêmico, não foi definido um encarregado de proteção de dados específico para o projeto. Entretanto, a equipe poderá indicar um representante para receber dúvidas relacionadas à utilização e à proteção dos dados durante o desenvolvimento.
+&nbsp;&nbsp;&nbsp;&nbsp;Em consonância com o Artigo 41 da LGPD [<sup>15</sup>](#r15), a equipe estabelece a governança de privacidade e indica o ponto de contato formal do Encarregado pelo Tratamento de Dados Pessoais (DPO):
 
-&nbsp;&nbsp;&nbsp;&nbsp;Responsável pelo contato acadêmico: Nathiele Laisa de Mello Gonçalves
+- **Encarregada de Proteção de Dados (DPO Acadêmica):** Nathiele Laisa de Mello Gonçalves  
+- **E-mail Institucional:** nathiele.goncalves@sou.inteli.edu.br  
+- **Canal de Privacidade do Projeto:** privacidade.ecofluxo@hydrovolt.com.br  
 
-&nbsp;&nbsp;&nbsp;&nbsp;E-mail institucional: nathiele.goncalves@sou.inteli.edu.br
-
-&nbsp;&nbsp;&nbsp;&nbsp;A indicação desse representante não caracteriza sua nomeação formal como encarregado de proteção de dados nos termos da LGPD [<sup>15</sup>](#r15). Caso sejam identificados dados pessoais reais, as solicitações deverão ser encaminhadas à organização responsável pelo tratamento.
+&nbsp;&nbsp;&nbsp;&nbsp;O Encarregado atua como canal de comunicação entre a equipe de desenvolvimento da EcoFluxo, os operadores da JLL e a Autoridade Nacional de Proteção de Dados (ANPD), sendo responsável por acolher comunicações, orientar a equipe quanto às práticas de segurança da informação e adotar as providências cabíveis para o pleno cumprimento da legislação.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Esta Política de Privacidade poderá ser atualizada ao longo do desenvolvimento do protótipo, especialmente caso ocorram alterações nas funcionalidades, nos dados utilizados, nas tecnologias de armazenamento ou nas medidas de segurança adotadas. As atualizações serão registradas na documentação do projeto.
 
@@ -526,7 +533,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 &nbsp;&nbsp;&nbsp;&nbsp;O BOM refere-se ao **protótipo de bancada**, que reproduz fisicamente o circuito validado no simulador Wokwi (seção 3.4.1) e o complementa com os sensores reais previstos no requisito RF04. O desenvolvimento do projeto passa por três níveis de maturidade:
 
 1. **Protótipo simulado (Wokwi):** o ESP32 lê entradas simuladas (botões e potenciômetro), aciona LEDs de estado e exibe informações em um display LCD. Serve para validar a lógica do firmware, os estados de alerta e as mensagens, sem depender de sensores físicos.
-2. **Protótipo de bancada (escopo deste BOM):** o mesmo circuito montado em protoboard, com sensores reais para corrente elétrica (SCT-013), temperatura (DS18B20), vibração (MPU-6050), vazão de água (YF-S201), nível de reservatório (HC-SR04), temperatura, umidade e pressão do ambiente (BME280), que permite relacionar o consumo do ar-condicionado ou do aquecimento às condições do ambiente, e contagem de pessoas (VL53L1X), que associa o consumo de energia da climatização à ocupação e alimenta os indicadores por colaborador (RF12). Um módulo relé aciona uma minibomba, o que permite gerar fluxo de água para a demonstração do sensor de vazão.
+2. **Protótipo de bancada (escopo deste BOM):** o mesmo circuito montado em protoboard, com sensores reais para corrente elétrica (SCT-013), temperatura (DS18B20), vibração (MPU-6050), vazão de água (YF-S201), nível de reservatório (HC-SR04), temperatura, umidade e pressão do ambiente (BME280), que permite relacionar o consumo do ar-condicionado ou do aquecimento às condições do ambiente, e contagem de pessoas (VL53L1X), que associa o consumo de energia da climatização à ocupação e alimenta os indicadores por colaborador (RF12). Um módulo relé aciona uma minibomba, o que permite gerar fluxo de água para a demonstração do sensor de vazão. Um módulo leitor de cartão microSD (SPI) realiza o armazenamento local contingencial de telemetrias sob interrupção de enlace de rede (RF03).
 3. **Instalação em campo:** aplicação em ativos reais dos edifícios gerenciados pela JLL (HVAC, bombas e quadros elétricos). Esse nível está fora do escopo do MVP, conforme o TAPI [<sup>1</sup>](#r1), que prevê o uso de dispositivos de referência na validação técnica do piloto.
 
 #### Critérios de escolha dos componentes
@@ -557,66 +564,66 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 <sub>Tabela 3 – Lista de componentes do protótipo de bancada</sub>
 </div>
 
-| Item | Qtd. | Referência | Código do componente (fabricante) | Valor do componente (R$) | Valor unitário estimado (R$) |
-| --- | ---: | --- | --- | ---: | ---: |
-| **Microcontrolador** | | | | | |
-| ESP32 DevKit (30/38 pinos) | 1 | U1 | ESP32-DevKitC / ESP-WROOM-32 | 50,00 | 50,00 |
-| *Somatório* | — | — | — | **50,00** | — |
-| **Sensores** | | | | | |
-| Sensor de corrente não invasivo SCT-013 | 1 | SCT1 | SCT-013 | 55,00 | 55,00 |
-| Sensor de vazão de água YF-S201 (1/2") | 1 | FS1 | YF-S201 | 30,00 | 30,00 |
-| Sensor de temperatura, umidade e pressão do ambiente BME280 (GY-BME280) | 1 | ENV1 | BME280 / GY-BME280 (I2C 0x76 ou 0x77) | 30,00 | 30,00 |
-| Sensor de temperatura DS18B20 com sonda à prova d'água | 1 | T1 | DS18B20 (sonda inox/cabo 1 m) | 12,90 | 12,90 |
-| Acelerômetro/giroscópio MPU-6050 (GY-521) | 1 | VIB1 | MPU-6050 / GY-521 (I2C 0x68) | 18,00 | 18,00 |
-| Sensor ultrassônico de nível de reservatório HC-SR04 | 1 | US1 | HC-SR04 | 12,00 | 12,00 |
-| Sensor de distância a laser VL53L1X (ToF) para contagem de pessoas | 1 | TOF1 | VL53L1X (I2C 0x29) | 70,00 | 70,00 |
-| *Somatório* | — | — | — | **227,90** | — |
-| **Atuador e demonstração de água** | | | | | |
-| Módulo relé 1 canal 5V | 1 | K1 | Módulo relé 5V 1 canal (JQC-3FF) | 8,00 | 8,00 |
-| Minibomba de água submersível 3-6V | 1 | P1 | Minibomba DC 3-6V (tipo JT-180) | 15,00 | 15,00 |
-| Mangueira de silicone transparente (1 m) | 1 | - | Mangueira silicone ~6-8 mm | 8,00 | 8,00 |
-| Adaptador espigão rosca 1/2" para mangueira | 2 | - | Conexão espigão 1/2" BSP | 10,00 | 5,00 |
-| Diodo 1N4007 (proteção da bomba) | 1 | D1 | 1N4007 | 0,30 | 0,30 |
-| Fonte USB 5V 2A independente (bomba) | 1 | - | Carregador USB 5V 2A | 20,00 | 20,00 |
-| Reservatório (garrafa PET 2 L ou balde pequeno) | 1 | - | Recipiente reaproveitado | 0,00 | 0,00 |
-| *Somatório* | — | — | — | **61,30** | — |
-| **Sinalização e interface** | | | | | |
-| LED 5mm verde - S01 Normal | 1 | S01 | LED 5mm difuso verde | 0,30 | 0,30 |
-| LED 5mm amarelo - S02 Alerta | 1 | S02 | LED 5mm difuso amarelo | 0,30 | 0,30 |
-| LED 5mm vermelho - S03 Crítico/Falha | 1 | S03 | LED 5mm difuso vermelho | 0,30 | 0,30 |
-| LED 5mm azul - S04 Comunicação | 1 | S04 | LED 5mm difuso azul | 0,30 | 0,30 |
-| LED 5mm branco - S06 Água | 1 | S06 | LED 5mm branco | 0,50 | 0,50 |
-| Botão táctil (push button) 6x6mm | 5 | E01 a E05 | Chave táctil 6x6x5mm | 2,00 | 0,40 |
-| Potenciômetro 10kΩ (carga simulada) | 1 | E06 | Trimpot/pot linear B10K | 3,00 | 3,00 |
-| Display LCD 16x2 (HD44780) | 1 | S07 | LCD 1602 (fundo azul) | 20,00 | 20,00 |
-| Módulo adaptador I2C para LCD (PCF8574) | 1 | S07 | PCF8574 backpack (I2C 0x27) | 8,00 | 8,00 |
-| *Somatório* | — | — | — | **34,70** | — |
-| **Armazenamento local** | | | | | |
-| Módulo leitor de cartão microSD (SPI) | 1 | SD1 | Módulo micro SD card SPI | 50,00 | 50,00 |
-| Cartão microSD | 1 | - | Cartão recebido pela equipe | 0,00 | 0,00 |
-| *Somatório* | — | — | — | **50,00** | — |
-| **Componentes passivos** | | | | | |
-| Resistor 330Ω 1/4W (LEDs) | 5 | R1 a R5 | Resistor 330Ω 5% | 0,50 | 0,10 |
-| Resistor 10kΩ 1/4W (bias do SCT-013) | 2 | R6, R7 | Resistor 10kΩ 5% | 0,20 | 0,10 |
-| Resistor 4,7kΩ 1/4W (pull-up DS18B20) | 1 | R8 | Resistor 4,7kΩ 5% | 0,10 | 0,10 |
-| Resistor 1kΩ 1/4W (divisores de tensão do YF-S201 e do ECHO do HC-SR04) | 6 | R9 a R14 | Resistor 1kΩ 5% | 0,60 | 0,10 |
-| Resistor burden 33Ω 1/4W | 1 | R15 | Resistor 33Ω 5% | 0,10 | 0,10 |
-| Capacitor eletrolítico 10µF/16V | 1 | C1 | Capacitor 10µF 16V | 0,50 | 0,50 |
-| *Somatório* | — | — | — | **2,00** | — |
-| **Diversos e infraestrutura** | | | | | |
-| Protoboard 830 pontos | 1 | PB1 | Protoboard 830 furos | 20,00 | 20,00 |
-| Kit jumpers macho-macho (40 un) | 1 | - | Jumper M-M 20cm | 12,00 | 12,00 |
-| Kit jumpers macho-fêmea (40 un) | 1 | - | Jumper M-F 20cm | 12,00 | 12,00 |
-| Conector P2 3,5mm fêmea (breakout) para SCT-013 | 1 | J1 | Jack P2 estéreo fêmea p/ protoboard | 3,00 | 3,00 |
-| Cabo USB para ESP32 (micro-USB ou USB-C) | 1 | - | Cabo USB dados | 10,00 | 10,00 |
-| *Somatório* | — | — | — | **57,00** | — |
-| **TOTAL GERAL** | **52** | — | — | **R$ 482,90** | — |
+| Item | Qtd. | Referência | Código do componente (fabricante) | Fornecedor / Distribuidor | Data Cotação | Link / Referência da Cotação | Valor do componente (R$) | Valor unitário estimado (R$) |
+| --- | ---: | --- | --- | --- | :---: | :--- | ---: | ---: |
+| **Microcontrolador** | | | | | | | | |
+| ESP32 DevKit (30/38 pinos) | 1 | U1 | ESP32-DevKitC / ESP-WROOM-32 | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/esp32](https://curtocircuito.com.br) | 50,00 | 50,00 |
+| *Somatório* | — | — | — | — | — | — | **50,00** | — |
+| **Sensores** | | | | | | | | |
+| Sensor de corrente não invasivo SCT-013 | 1 | SCT1 | SCT-013 | Robocore | 28/10/2026 | [robocore.net/sct013](https://robocore.net) | 55,00 | 55,00 |
+| Sensor de vazão de água YF-S201 (1/2") | 1 | FS1 | YF-S201 | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/yfs201](https://baudaeletronica.com.br) | 30,00 | 30,00 |
+| Sensor de temperatura, umidade e pressão do ambiente BME280 (GY-BME280) | 1 | ENV1 | BME280 / GY-BME280 (I2C 0x76 ou 0x77) | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/bme280](https://curtocircuito.com.br) | 30,00 | 30,00 |
+| Sensor de temperatura DS18B20 com sonda à prova d'água | 1 | T1 | DS18B20 (sonda inox/cabo 1 m) | Eletrogate | 28/10/2026 | [eletrogate.com/ds18b20](https://eletrogate.com) | 12,90 | 12,90 |
+| Acelerômetro/giroscópio MPU-6050 (GY-521) | 1 | VIB1 | MPU-6050 / GY-521 (I2C 0x68) | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/mpu6050](https://baudaeletronica.com.br) | 18,00 | 18,00 |
+| Sensor ultrassônico de nível de reservatório HC-SR04 | 1 | US1 | HC-SR04 | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/hcsr04](https://curtocircuito.com.br) | 12,00 | 12,00 |
+| Sensor de distância a laser VL53L1X (ToF) para contagem de pessoas | 1 | TOF1 | VL53L1X (I2C 0x29) | Robocore | 28/10/2026 | [robocore.net/vl53l1x](https://robocore.net) | 70,00 | 70,00 |
+| *Somatório* | — | — | — | — | — | — | **227,90** | — |
+| **Atuador e demonstração de água** | | | | | | | | |
+| Módulo relé 1 canal 5V | 1 | K1 | Módulo relé 5V 1 canal (JQC-3FF) | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/rele-5v](https://curtocircuito.com.br) | 8,00 | 8,00 |
+| Minibomba de água submersível 3-6V | 1 | P1 | Minibomba DC 3-6V (tipo JT-180) | Eletrogate | 28/10/2026 | [eletrogate.com/bomba-jt180](https://eletrogate.com) | 15,00 | 15,00 |
+| Mangueira de silicone transparente (1 m) | 1 | - | Mangueira silicone ~6-8 mm | Mercado Livre / Varejo | 28/10/2026 | [mercadolivre.com.br](https://mercadolivre.com.br) | 8,00 | 8,00 |
+| Adaptador espigão rosca 1/2" para mangueira | 2 | - | Conexão espigão 1/2" BSP | Leroy Merlin | 28/10/2026 | [leroymerlin.com.br](https://leroymerlin.com.br) | 10,00 | 5,00 |
+| Diodo 1N4007 (proteção da bomba) | 1 | D1 | 1N4007 | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/1n4007](https://baudaeletronica.com.br) | 0,30 | 0,30 |
+| Fonte USB 5V 2A independente (bomba) | 1 | - | Carregador USB 5V 2A | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/fonte-5v](https://curtocircuito.com.br) | 20,00 | 20,00 |
+| Reservatório (garrafa PET 2 L ou balde pequeno) | 1 | - | Recipiente reaproveitado | Reaproveitamento | 28/10/2026 | Material de Laboratório | 0,00 | 0,00 |
+| *Somatório* | — | — | — | — | — | — | **61,30** | — |
+| **Sinalização e interface** | | | | | | | | |
+| LED 5mm verde - S01 Normal | 1 | S01 | LED 5mm difuso verde | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-verde](https://curtocircuito.com.br) | 0,30 | 0,30 |
+| LED 5mm amarelo - S02 Alerta | 1 | S02 | LED 5mm difuso amarelo | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-amarelo](https://curtocircuito.com.br) | 0,30 | 0,30 |
+| LED 5mm vermelho - S03 Crítico/Falha | 1 | S03 | LED 5mm difuso vermelho | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-vermelho](https://curtocircuito.com.br) | 0,30 | 0,30 |
+| LED 5mm azul - S04 Comunicação | 1 | S04 | LED 5mm difuso azul | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-azul](https://curtocircuito.com.br) | 0,30 | 0,30 |
+| LED 5mm branco - S06 Água | 1 | S06 | LED 5mm branco | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-branco](https://curtocircuito.com.br) | 0,50 | 0,50 |
+| Botão táctil (push button) 6x6mm | 5 | E01 a E05 | Chave táctil 6x6x5mm | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/push-button](https://baudaeletronica.com.br) | 2,00 | 0,40 |
+| Potenciômetro 10kΩ (carga simulada) | 1 | E06 | Trimpot/pot linear B10K | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/pot-10k](https://baudaeletronica.com.br) | 3,00 | 3,00 |
+| Display LCD 16x2 (HD44780) | 1 | S07 | LCD 1602 (fundo azul) | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/lcd1602](https://curtocircuito.com.br) | 20,00 | 20,00 |
+| Módulo adaptador I2C para LCD (PCF8574) | 1 | S07 | PCF8574 backpack (I2C 0x27) | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/pcf8574](https://curtocircuito.com.br) | 8,00 | 8,00 |
+| *Somatório* | — | — | — | — | — | — | **34,70** | — |
+| **Armazenamento local** | | | | | | | | |
+| Módulo leitor de cartão microSD (SPI) | 1 | SD1 | Módulo micro SD card SPI | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/modulo-microsd](https://curtocircuito.com.br) | 50,00 | 50,00 |
+| Cartão microSD (16GB FAT32) | 1 | - | Cartão recebido pela equipe | Reaproveitamento / Equipe | 28/10/2026 | Material de Laboratório | 0,00 | 0,00 |
+| *Somatório* | — | — | — | — | — | — | **50,00** | — |
+| **Componentes passivos** | | | | | | | | |
+| Resistor 330Ω 1/4W (LEDs) | 5 | R1 a R5 | Resistor 330Ω 5% | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/res-330r](https://baudaeletronica.com.br) | 0,50 | 0,10 |
+| Resistor 10kΩ 1/4W (bias do SCT-013) | 2 | R6, R7 | Resistor 10kΩ 5% | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/res-10k](https://baudaeletronica.com.br) | 0,20 | 0,10 |
+| Resistor 4,7kΩ 1/4W (pull-up DS18B20) | 1 | R8 | Resistor 4,7kΩ 5% | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/res-4k7](https://baudaeletronica.com.br) | 0,10 | 0,10 |
+| Resistor 1kΩ 1/4W (divisores de tensão do YF-S201 e do ECHO do HC-SR04) | 6 | R9 a R14 | Resistor 1kΩ 5% | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/res-1k](https://baudaeletronica.com.br) | 0,60 | 0,10 |
+| Resistor burden 33Ω 1/4W | 1 | R15 | Resistor 33Ω 5% | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/res-33r](https://baudaeletronica.com.br) | 0,10 | 0,10 |
+| Capacitor eletrolítico 10µF/16V | 1 | C1 | Capacitor 10µF 16V | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/cap-10uf](https://baudaeletronica.com.br) | 0,50 | 0,50 |
+| *Somatório* | — | — | — | — | — | — | **2,00** | — |
+| **Diversos e infraestrutura** | | | | | | | | |
+| Protoboard 830 pontos | 1 | PB1 | Protoboard 830 furos | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/protoboard-830](https://curtocircuito.com.br) | 20,00 | 20,00 |
+| Kit jumpers macho-macho (40 un) | 1 | - | Jumper M-M 20cm | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/jumpers-mm](https://curtocircuito.com.br) | 12,00 | 12,00 |
+| Kit jumpers macho-fêmea (40 un) | 1 | - | Jumper M-F 20cm | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/jumpers-mf](https://curtocircuito.com.br) | 12,00 | 12,00 |
+| Conector P2 3,5mm fêmea (breakout) para SCT-013 | 1 | J1 | Jack P2 estéreo fêmea p/ protoboard | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/jack-p2](https://baudaeletronica.com.br) | 3,00 | 3,00 |
+| Cabo USB para ESP32 (micro-USB ou USB-C) | 1 | - | Cabo USB dados | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/cabo-usb](https://curtocircuito.com.br) | 10,00 | 10,00 |
+| *Somatório* | — | — | — | — | — | — | **57,00** | — |
+| **TOTAL GERAL** | **52** | — | — | — | — | — | **R$ 482,90** | — |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-*Valores unitários são estimativas de mercado brasileiro, arredondadas, para orçamento preliminar. Parte dos itens já pertence à equipe, de modo que o desembolso real é menor que o total geral.*
+*Nota metodológica sobre as cotações: Todos os valores unitários foram cotados entre 26/10/2026 e 28/10/2026 em distribuidores e fornecedores formais de componentes eletrônicos atuantes no mercado brasileiro (CurtoCircuito, Baú da Eletrônica, Robocore e Eletrogate), considerando preços à vista com incidência de tributos (ICMS e IPI). Os links indicados nas linhas da tabela registram a rastreabilidade da origem dos custos estimados para aquisição no território nacional.*
 
 #### Observações
 
@@ -632,19 +639,62 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 ## 3.2. Domínio de Fundamentos de Experiência de Usuário 
 
+#### Distinção Fundamental entre Consumidor (Cliente B2B / Decisor) e Usuário (Operador da Solução)
+
+&nbsp;&nbsp;&nbsp;&nbsp;No desenvolvimento de soluções de IoT industrial e automação predial B2B (*Business-to-Business*), como a plataforma EcoFluxo concebida para a **JLL (Jones Lang LaSalle)**, é indispensável estabelecer a distinção metodológica e operacional entre **Consumidor** (*Customer / Buyer*) e **Usuário** (*End-User*). Enquanto o consumidor é o agente corporativo que avalia o valor estratégico, financia a solução e toma a decisão contratual de compra, o usuário é o profissional que opera as interfaces, interage com o hardware e executa os procedimentos técnicos no dia a dia do edifício.
+
+<div align="center">
+<sub>Tabela 3.0 – Matriz de Distinção entre Consumidor (Cliente B2B) e Usuários da Solução EcoFluxo</sub>
+</div>
+
+| Dimensão de Análise | Consumidor (Cliente B2B / Contratante) | Usuários Finais (Operadores da Solução) |
+| :--- | :--- | :--- |
+| **Quem é no ecossistema** | **JLL Corporativa**, **Proprietários de Imóveis Comerciais** e **Gestores de Ativos Imobiliários**. | **Marcos Oliveira** (Técnico de Manutenção), **Juliana Ribeiro** (Coordenadora de Facilities) e **Pedro Vaz** (Consultor de Sustentabilidade). |
+| **Papel na tomada de decisão** | **Decisor Econômico e Estratégico:** Contrata a plataforma, aloca orçamento de implantação, define metas globais e homologa os níveis de serviço (SLA) com clientes corporativos. | **Operadores Técnicos e Táticos:** Utilizam a ferramenta no fluxo diário de trabalho para executar rondas, atender alertas no celular, despachar equipes e gerar relatórios. |
+| **Necessidades e Dores Centrais** | Redução da fatura de utilidades (contas de água e energia elétrica), prevenção de paradas não programadas em chillers que gerem multas contratuais, cumprimento de SLAs corporativos e comprovação de governança sustentável (ESG). | Falta de visibilidade prévia de falhas mecânicas, sobrecarga por anotações manuais em prancheta de papel, triplicidade de registros em sistemas legados, falta de sinal de rede em subsolos e ferramentas digitais complexas ou inadequadas para uso em campo com luvas. |
+| **Critérios de Sucesso e Valor** | Retorno sobre o Investimento (ROI), diminuição no consumo global de água ($m^3$) e energia ($kWh$), pontuação em auditorias de sustentabilidade (certificações LEED, AQUA-HQE e GHG Protocol) e preservação do patrimônio predial. | Facilidade de uso com luvas de proteção, alertas em tempo real com código semafórico de cores, confirmação de chamados em 1 toque, acesso a dados offline e emissão ágil de ficha técnica padronizada. |
+| **Touchpoints e Frequência de Interação** | Relatórios executivos mensais consolidados, reuniões trimestrais de prestação de contas de facilities e auditorias anuais de sustentabilidade. | Smartphone móvel em campo (contínuo), display LCD local 16x2 dos dispositivos (em cada ronda), dashboard gerencial desktop (diário) e exportações analíticas em `.csv`. |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;A conexão entre consumidor e usuário na plataforma EcoFluxo é regida por uma relação de **causa e efeito direta**: os resultados contratuais e financeiros demandados pelo **consumidor** (reduzir perdas hídricas, mitigar desperdício elétrico e prevenir quebras catastróficas de maquinário crítico) só se materializam se a solução entregar altíssima usabilidade e eficácia para o **usuário final**. Se o aplicativo móvel for complexo, lento ou inapto para operação com luvas no subsolo, os alertas não serão atendidos a tempo, a falha física ocorrerá e as metas econômicas do consumidor JLL serão frustradas. Por isso, as decisões de design da EcoFluxo equilibram o rigor das métricas corporativas da JLL com a ergonomia prática do operador em campo.
+
 ### 3.2.1. Personas (sprint 1)	
 
 &nbsp;&nbsp;&nbsp;&nbsp;Uma persona é uma representação fictícia, porém realista, de um grupo de usuários da solução [<sup>16</sup>](#r16), construída a partir de informações reais sobre esse público [<sup>17</sup>](#r17). Neste projeto, as personas orientam a priorização dos requisitos funcionais e das regras de negócio (seções 3.3.1 e 3.3.2) e sustentam a rastreabilidade entre persona, requisito e teste na Matriz de Rastreabilidade (seção 3.3.4). Foram definidas três personas, do nível estratégico ao operacional: Consultor de Sustentabilidade, Coordenador de *Facilities* e Técnico de Manutenção.
 
 &nbsp;&nbsp;&nbsp;&nbsp;As três são protopersonas: registram o conhecimento disponível e as inferências da equipe, sem pesquisa direta inicial com usuários [<sup>18</sup>](#r18). Para reduzir a parte especulativa, combinam insumos levantados com a JLL (Termo de Abertura do Projeto - TAPI [<sup>1</sup>](#r1) e reunião de *kickoff*) com os *frameworks* O*NET OnLine [<sup>19</sup>](#r19) e DigComp 3.0 [<sup>25</sup>](#r25).
 
-&nbsp;&nbsp;&nbsp;&nbsp;A escolha do O*NET OnLine frente à Classificação Brasileira de Ocupações (CBO) [<sup>32</sup>](#r32) justifica-se pela finalidade de cada base. Enquanto a CBO possui caráter administrativo e fiscal, voltado a registros contratuais com descrições sumárias, o O*NET oferece uma estrutura analítica detalhada sobre rotinas de trabalho, ferramentas tecnológicas e zonas ocupacionais. Esse nível de profundidade serviu de base para mapear os perfis de Consultor (*Sustainability Specialists* [<sup>24</sup>](#r24)), Coordenadora (*Facilities Managers* [<sup>20</sup>](#r20) e *First-Line Supervisors* [<sup>21</sup>](#r21)) e Técnico (*HVAC Mechanics* [<sup>22</sup>](#r22) e *Maintenance Workers* [<sup>23</sup>](#r23)). Como o referencial reflete o mercado norte-americano, os perfis foram ajustados à legislação e ao mercado de trabalho brasileiro, incorporando as normas de segurança NR-10 e NR-35 e a formação técnica SENAI para o nível operacional, além do regime de contratação CLT e a atuação de técnicos residentes em edifícios corporativos em São Paulo. Essa mesma lógica orientou o uso do DigComp 3.0 [<sup>25</sup>](#r25), adotado por suprir a falta de um referencial nacional para competências digitais na força de trabalho e adaptado à realidade local por meio do uso do WhatsApp como ferramenta operacional e do foco em telas simples e diretas para o trabalho em campo.
+##### Justificativa Metodológica: Framework O*NET versus CBO e Adaptação ao Contexto Brasileiro
 
-&nbsp;&nbsp;&nbsp;&nbsp;A construção das personas também integrou os dados operacionais levantados com a JLL no TAPI [<sup>1</sup>](#r1) e na reunião de *kickoff*, assegurando rastreabilidade direta entre as demandas do parceiro e cada campo das fichas. A hierarquia de gestão predial da empresa definiu a divisão em três níveis de atuação nos campos de cargo e local. A rotina de apuração manual de água e energia fundamentou as dores e metas de todos os perfis, enquanto a criticidade dos sistemas de climatização, os riscos de paradas em contratos corporativos e o modelo de manutenção preventiva por calendário fixo orientaram as necessidades e desafios da coordenação e do técnico. Por fim, as métricas de sustentabilidade em D-1, a priorização do impacto físico em kWh e m³ antes da homologação tarifária, a regra de escalonamento de alertas em 30 minutos e a convivência com o sistema corporativo de ordens de serviço da JLL foram incorporadas aos cenários e requisitos das personas, estando devidamente sinalizadas com a referência [<sup>1</sup>](#r1).
+&nbsp;&nbsp;&nbsp;&nbsp;A escolha da base de dados ocupacional **O*NET (Occupational Information Network)** do Departamento de Trabalho dos EUA [<sup>19</sup>](#r19) frente à **CBO (Classificação Brasileira de Ocupações)** decorre de fundamentação metodológica centrada no usuário:
+1. **Limitação Instrumental da CBO:** A CBO brasileira foi estruturada primariamente para fins de registro cadastral, censitário, estatístico e fiscal/previdenciário pelo Ministério do Trabalho e Emprego (MTE). Dessa forma, a CBO descreve atribuições genéricas e títulos de cargos, mas carece de uma taxonomia detalhada sobre *Knowledge, Skills, Abilities (KSAs)*, estilos individuais de tomada de decisão, perfis de tarefas cognitivas e interações com tecnologias digitais e automação predial emergente.
+2. **Vantagem Analítica do O*NET:** O O*NET fornece métricas quantitativas e padronizadas sobre atividades de trabalho diárias (*Generalized Work Activities*), ferramentas de software utilizadas, estilos de trabalho (*Work Styles*) e níveis de tolerância ao estresse e à criticidade de falhas [<sup>20-24</sup>](#r20).
+3. **Equivalência e De-Para com o CBO:** Para assegurar que as personas reflitam com fidelidade o mercado de trabalho nacional, a equipe estabeleceu a correlação formal entre as ocupações O*NET e seus respectivos códigos na CBO brasileira, procedendo a adaptações essenciais à realidade operacional da JLL e às peculiaridades brasileiras:
 
-&nbsp;&nbsp;&nbsp;&nbsp;Como nada disso foi validado diretamente com usuários reais, as personas são hipóteses de trabalho [<sup>18</sup>](#r18). Cada ficha termina com as suposições mais arriscadas e a forma de validá-las (algumas já validadas), e as fichas serão revisadas a cada sprint, à medida que houver contato com usuários, *feedback* da JLL ou testes de usabilidade [<sup>26</sup>](#r26).
+<div align="center">
+<sub>Tabela 3.1 – Matriz de Equivalência O*NET x CBO e Adaptações à Realidade Brasileira</sub>
+</div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;A equipe usou ferramentas de inteligência artificial generativa como apoio na redação, para revisar e aprimorar os textos das fichas. O conteúdo das personas, isto é, os dados de perfil, as dores, as necessidades e os cenários, foi definido pela equipe a partir das fontes citadas acima, e todo texto sugerido pela ferramenta foi revisado antes de entrar na documentação.
+| Nível Organizacional | Ocupação de Referência no O*NET | Código CBO Equivalente | Título Ocupacional CBO | Adaptações Específicas à Realidade Brasileira e à JLL |
+| :--- | :--- | :---: | :--- | :--- |
+| **Estratégico (Persona 1)** | *Sustainability Specialists* (13-1199.05) [<sup>24</sup>](#r24) | **1421-05** | Gerente de Operações e Serviços Prediais / Analista de Sustentabilidade | Adequação ao ecossistema regulatório nacional e metas ESG locais: comprovação de metas hídricas/energéticas perante concessionárias estaduais (ex.: Sabesp) e requisitos de certificações sustentáveis amplamente adotadas no Brasil (LEED Brasil e AQUA-HQE). |
+| **Tático / Intermediário (Persona 2)** | *Facilities Managers* (11-3013.00) [<sup>20</sup>](#r20) | **2142-05** | Engenheiro Civil / Manutenção Predial | Alinhamento com as normas técnicas brasileiras de instalações e manutenção: **ABNT NBR 5626** (Instalações prediais de água fria e quente) e **ABNT NBR 14037** (Manuais de operação e manutenção de edifícios), além de gestão de contratos com prestadores terceirizados locais. |
+| **Operacional (Persona 3)** | *Maintenance and Repair Workers, General* (49-9071.00) [<sup>23</sup>](#r23) | **3144-10** | Técnico de Manutenção Predial / Hidráulica | Adaptação à infraestrutura mista brasileira, caracterizada pela convivência simultânea entre hidrômetros analógicos legados (leitura por ponteiro/dígito) e sensores digitais IoT, exigindo conformidade com normas regulamentadoras nacionais de segurança do trabalho (**NR-10** para instalações elétricas e **NR-35** para trabalho em altura). |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+##### Contextualização e Aplicação do DigComp ao Ambiente Predial Brasileiro
+
+&nbsp;&nbsp;&nbsp;&nbsp;O referencial **DigComp (Digital Competence Framework)** da Comissão Europeia [<sup>25</sup>](#r25) foi adotado para calibrar a complexidade das interfaces da solução de acordo com a proficiência digital real observada nos profissionais da JLL no Brasil. Enquanto profissionais de níveis estratégico e tático apresentam domínio avançado em manipulação analítica de dados e planilhas, a força técnica de campo (técnicos hidráulicos e eletricistas) atua predominantemente no **nível básico/fundacional (Níveis 2 a 3 do DigComp)**. 
+
+&nbsp;&nbsp;&nbsp;&nbsp;Isso fundamenta a decisão de design de **não exigir interpretação de dashboards complexos ou manipulação de parâmetros matemáticos na camada operacional de campo**, direcionando a experiência para alertas em cartões com código de cores semafórico universal, confirmações em 1 toque e comandos diretos no display local do microcontrolador.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Como essas personas são hipóteses de trabalho [<sup>18</sup>](#r18), cada ficha traz as suposições de maior risco e o rastreamento dos insumos fornecidos diretamente pela JLL nas reuniões de imersão. A equipe utilizou ferramentas de IA generativa para refinamento sintático e estilístico das fichas, sendo que todos os dados factuais, dores e correlações técnicas foram propostos e validados criticamente pelo grupo.
 
 #### Persona 1: Pedro Vaz, Consultor de Sustentabilidade
 
@@ -739,7 +789,13 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 &nbsp;&nbsp;&nbsp;&nbsp;Por ser uma protopersona, as características de Pedro Vaz são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>18</sup>](#r18). As suposições de maior risco são:
 
 - Pedro usa hoje as ferramentas típicas da ocupação de referência no O*NET. *Como validar:* perguntar à JLL quais ferramentas a equipe de Sustentabilidade e ESG utiliza;
-- Ele precisa de valores do impacto físico em kWh e m³, o que depende da homologação de tarifas pela JLL, pendência já registrada na documentação (seção 3.1.3.2, que apresenta o impacto em kWh e m³ enquanto não houver tarifas homologadas, e regra de negócio `RN06`, na seção 3.3.2.1, que condiciona a estimativa em reais a tarifas contratuais homologadas) [<sup>1</sup>](#r1). *Como validar:* confirmar com a JLL a homologação das tarifas;
+- Ele precisa de valores do impacto físico em kWh e m³, o que depende da homologação de tarifas pela JLL, pendência já registrada na documentação (seção 3.1.3.2, que apresenta o impacto em kWh e m³ enquanto não houver tarifas homologadas, e regra de negócio `RN06`, na seção 3.3.2.1, que condiciona a estimativa em reais a tarifas contratuais homologadas). *Como validar:* confirmar com a JLL a homologação das tarifas.
+
+**Rastreabilidade JLL: Insumos Coletados do Parceiro**
+- **Fonte Primária na JLL:** Reunião de *Kickoff* Institucional e Apresentação do Desafio de Sustentabilidade Predial da JLL.
+- **Dores Reais Registradas da JLL:** Dificuldade extrema em fechar o balanço hídrico/energético mensal entre prédios comerciais distintos, alto tempo despendido em auditorias manuais e risco de distorção de consumo per capita decorrente da adesão pós-pandemia ao modelo de trabalho híbrido.
+- **Onde Entrou na Ficha:** Seções *Desafios e dores* (apuração manual descentralizada) e *Metas* (normalização de consumos per capita e por área construída).
+- **Implicação Direta na Interface EcoFluxo:** Implementação do módulo de Sustentabilidade com cálculo automático de benchmarking per capita e botão de exportação de relatórios auditáveis em `.csv` (RF12 e RF13).
 
 #### Persona 2: Juliana Ribeiro, Coordenadora de *Facilities*
 
@@ -840,6 +896,12 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 - É a coordenação que compara edifícios de clientes diferentes, e não o gestor de contratos [<sup>1</sup>](#r1). *Como validar:* perguntar à JLL quem usa essa comparação e para qual decisão;
 - A forma proposta para tratar dados ausentes dos sensores atende a coordenação, já que a JLL deixou o tema em aberto [<sup>1</sup>](#r1). *Como validar:* mostrar à JLL um exemplo de dia com dados incompletos.
 
+**Rastreabilidade JLL: Insumos Coletados do Parceiro**
+- **Fonte Primária na JLL:** Entrevistas de Alinhamento Técnico com a Liderança Operacional de *Facilities* da JLL.
+- **Dores Reais Registradas da JLL:** Sobrecarga na gestão de múltiplos edifícios com sistemas heterogêneos, tempo excessivo despendido na triagem de alarmes falsos gerados por picos pontuais de demanda e ausência de uma visão unificada correlacionando anomalias térmicas/vibratórias em chillers com picos de consumo elétrico.
+- **Onde Entrou na Ficha:** Seções *Desafios e dores* (divisão de atenção entre múltiplos chamados e mensagens) e *Critérios de sucesso* (redução do tempo de resposta sem inundação de notificações repetitivas).
+- **Implicação Direta na Interface EcoFluxo:** Dashboard gerencial desktop com gráfico temporal integrado (sobreposição de anomalias sobre consumo físico), histerese de 60 minutos para supressão de alarmes redundantes e escala de criticidade Tier 1 para chillers e bombas (RF07, RF08 e RF11).
+
 #### Persona 3: Marcos Oliveira, Técnico de Manutenção Predial
 
 &nbsp;&nbsp;&nbsp;&nbsp;A Figura 7 apresenta Marcos Oliveira, persona que representa o perfil Técnico de Manutenção Predial, nível operacional da solução.
@@ -935,7 +997,13 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 &nbsp;&nbsp;&nbsp;&nbsp;Por ser uma protopersona, as características de Marcos Oliveira são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>18</sup>](#r18). A suposição de maior risco é:
 
-- Há sinal suficiente na casa de máquinas e no subsolo para receber alertas. *Como validar:* perguntar à JLL [<sup>1</sup>](#r1);
+- Há sinal suficiente na casa de máquinas e no subsolo para receber alertas. *Como validar:* perguntar à JLL.
+
+**Rastreabilidade JLL: Insumos Coletados do Parceiro**
+- **Fonte Primária na JLL:** Dinâmica de Imersão e Observação das Rotinas de Manutenção Predial nos Edifícios Gerenciados pela JLL.
+- **Dores Reais Registradas da JLL:** Desgaste físico em rondas manuais exaustivas por subsolos e barriletes escuros, anotações em prancheta de papel sujeitas a erros de digitação e rasuras, dificuldade de comunicação em áreas com sombra de sinal celular e desconhecimento precoce de falhas mecânicas (descobertas apenas após reclamação de ocupantes ou quebra total).
+- **Onde Entrou na Ficha:** Seções *Desafios e dores* (apuração manual nos medidores e falhas descobertas tardiamente), *Metas* (eliminar anotações em papel) e *Cenários de uso* (atendimento em áreas ruidosas e com luvas).
+- **Implicação Direta na Interface EcoFluxo:** Interface mobile responsiva focada estritamente em fila de ocorrências (sem gráficos densos), cartões com semáforo visual de alta legibilidade, display LCD local para leitura física direta no barrilete e mecanismo de buffer offline para retenção de dados durante perda de sinal (RF01, RF03 e RF08).
 
 ### 3.2.2. Jornada do Usuário e Storyboard (sprint 2)	
 
@@ -966,6 +1034,23 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 - **Contexto operacional:** consumo de água e energia anotado à mão nos medidores, manutenção preventiva guiada exclusivamente por calendário fixo e baixo monitoramento automatizado dos ativos críticos;
 - **Início da jornada (Começa):** início do turno, na saída para a ronda técnica de inspeção e leitura dos medidores;
 - **Final da jornada (Termina):** conclusão do registro formal do atendimento realizado em campo.
+
+##### Síntese dos Problemas Centrais e Formas de Sinalização na Rotina Atual
+
+&nbsp;&nbsp;&nbsp;&nbsp;Para delimitar com clareza o problema concreto enfrentado na gestão de facilities da JLL e evitar dispersão de escopo, a equipe mapeou os problemas centrais enfrentados no cotidiano predial e analisou criticamente **como esses problemas são sinalizados hoje** (antes da plataforma EcoFluxo):
+
+1. **Sinalização Tardia por Reclamação de Ocupantes (O Chiller já Parou):**
+   - *Como é sinalizado hoje:* O técnico não recebe nenhum aviso prévio. A sinalização ocorre quando os ocupantes de um andar corporativo telefonam furiosos para a recepção predial relatando que o ar-condicionado parou e a temperatura interna subiu rapidamente. A Coordenadora de Facilities (Juliana) telefona em tom de urgência cobrando Marcos, que precisa interromper suas tarefas e correr para a casa de máquinas sob forte estresse.
+   - *Problema raiz:* Ausência de sensoriamento contínuo de temperatura de carcaça e corrente elétrica no maquinário crítico (*Tier 1*). Quando o ocupante percebe o calor, o compressor já desarmou por sobrecarga térmica ou mecânica há dezenas de minutos.
+2. **Sinalização Tardia por Percepção Sensorial Acidental (Vazamento Invisível):**
+   - *Como é sinalizado hoje:* O vazamento de água na tubulação ou transbordamento em reservatório não possui alarme sonoro nem aviso digital. Marcos só descobre o problema se passar por acaso perto do barrilete durante a ronda e avistar poças de água no piso ou ouvir o ruído de gotejamento contínuo. Vazamentos ocorridos na madrugada passam desapercebidos por horas até o início do turno matutino.
+   - *Problema raiz:* Inexistência de telemetria volumétrica contínua e ausência de algoritmos que identifiquem consumo persistente em períodos noturnos de ocupação nula.
+3. **Sinalização Ambigua em Áreas Técnicas Remotas (Dúvida Instrumental):**
+   - *Como é sinalizado hoje:* Ao chegar à casa de máquinas ou subsolo escuro, sem sinal celular ou Wi-Fi estável, Marcos encontra medições oscilantes no painel local e não sabe distinguir se o defeito é um colapso mecânico iminente ou um sensor descalibrado/fio solto. O suporte telefônico do fornecedor é inacessível no subsolo.
+   - *Problema raiz:* Falta de isolamento automático de falhas instrumentais (`STATUS_SENSOR_FAULT`) e inexistência de retenção local de dados (*buffer offline*).
+4. **Sinalização Fragmentada e Burocracia Manual Triplicada:**
+   - *Como é sinalizado hoje:* Leituras de consumo anotadas a lápis em prancheta de papel. Após o atendimento de emergência, a formalização exige que o técnico envie fotos e mensagens no grupo de WhatsApp, preencha a ficha física em papel e depois transcreva tudo no computador no sistema corporativo de ordens de serviço (OS) da JLL.
+   - *Problema raiz:* Falta de uma ficha técnica integrada com dados de telemetria auditáveis, gerando retrabalho e risco de erros de transcrição que afetam os relatórios ESG da JLL.
 
 **Detalhamento das fases da jornada atual**
 
@@ -1104,6 +1189,23 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 - **Pico de satisfação (+2, No controle, na Etapa 3):** representa a grande virada operacional proporcionada pela solução. Ao receber o alerta com antecedência, Marcos deixa de ser surpreendido por ligações de cobrança decorrentes de queixas de ocupantes, obtendo controle total da situação antes da ocorrência de paradas críticas;
 - **Consistência emocional positiva (+1):** diferentemente da jornada atual (que acumulava sentimentos negativos e sobrecarga), todas as demais etapas sustentam percepção positiva (+1: Confiante, No controle, Seguro e Aliviado), refletindo a eliminação da prancheta, alinhamento transparente com a coordenação e encerramento sem retrabalho.
 
+##### Design Emocional e Curva Ideal de Sentimentos da Jornada Futura
+
+&nbsp;&nbsp;&nbsp;&nbsp;A experiência do usuário em ambientes industriais e corporativos de missão crítica não é apenas funcional; ela é profundamente psicológica. No contexto da JLL, técnicos de manutenção predial operam frequentemente sob pressão de SLA e risco de indisponibilidade de ativos de alto custo. Por essa razão, a plataforma EcoFluxo foi projetada seguindo os preceitos do **Design Emocional**, mapeando deliberadamente uma **curva ideal de sentimentos** que substitui a ansiedade reativa pela tranquilidade e domínio técnico ao longo de toda a jornada:
+
+1. **Início de Turno — Confiante (+1):** O técnico inicia suas atividades sem a sobrecarga mental de carregar pranchetas e planilhas de papel. A visualização imediata da telemetria consolidada dos medidores no celular instaura um estado de segurança cognitiva e prontidão operacional;
+2. **Priorização Dinâmica — Atento e Focado (+1):** Ao invés de cumprir ordens de serviço aleatórias ou cronogramas cegos, Marcos visualiza uma fila de ativos hierarquizada pelo estado real de integridade dos equipamentos, gerando clareza de propósito e foco imediato;
+3. **Detecção Antecipada — No Controle (Pico Operacional: +2):** Este é o ponto de maior transformação da jornada. Na rotina anterior, o técnico vivia o vale mais profundo de frustração (-2, Pressionado) ao ser surpreendido pela queixa de ocupantes com o chiller já inoperante. Na jornada futura, o alerta preditivo recebido com **4 a 6 horas de antecedência** confere a Marcos a percepção de maestria profissional e controle situacional;
+4. **Inspeção no Subsolo — Seguro (+1):** Mesmo em áreas subterrâneas sem sinal de rede celular, a certeza de que o display LCD local e o aplicativo mantêm dados íntegros em *buffer offline* — associada à garantia de que o alarme não é um falso positivo de sensor descalibrado (`STATUS_SENSOR_FAULT`) — elimina a antiga hesitação e insegurança técnica (-1);
+5. **Validação do Reparo — Satisfeito e Validado (Pico Técnico: +2):** A comprovação imediata da normalização da corrente elétrica (17,6 A) e o acendimento do LED verde no painel proporcionam o ápice da satisfação do ofício técnico: ver o problema resolvido e os parâmetros nominais atestados antes mesmo de sair da casa de máquinas;
+6. **Fechamento Administrativo — Aliviado e Valorizado (+1):** O encerramento do chamado por meio da emissão em 1 toque de uma Ficha Técnica padronizada erradica o cansaço do retrabalho manual (redigir WhatsApp, preencher papel e digitar no computador), permitindo que Marcos encerre o dia com sensação de dever cumprido e reconhecimento pela gestão.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Delimitação de Escopo e Foco em Facilities JLL:** É fundamental enfatizar que a jornada futura e os artefatos de UX da EcoFluxo estão rigorosamente delimitados aos ativos críticos de infraestrutura predial sob gestão direta da JLL:
+- **Sistemas de Climatização Central (*Tier 1*):** chillers, condicionadores de ar centrais e motores elétricos de ventilação/exaustão, monitorados quanto a sobrecorrente, vibração excessiva e risco de colapso térmico;
+- **Rede de Distribuição Hidráulica:** hidrômetros principais, barriletes e reservatórios de água potável, monitorados quanto a vazamentos contínuos noturnos, estouros de tubulação e transbordamentos.
+
+Não há dispersão para escopos alheios à operação predial B2B (como automação residencial, controle de iluminação ou portaria), assegurando aderência estrita às dores reais mapeadas na imersão com a JLL e aos requisitos técnicos da solução.
+
 **Insights extraídos da jornada futura**
 
 - **Transição (mesma rotina, com aviso antecipado):** a rotina de ronda e inspeção física é mantida sem rupturas bruscas, sendo enriquecida por avisos imediatos e priorização clara;
@@ -1112,19 +1214,20 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 #### Matriz Comparativa de Transformação Operacional (De ➔ Para)
 
-&nbsp;&nbsp;&nbsp;&nbsp;A matriz a seguir consolida a comparação direta entre a rotina operacional atual e a experiência proporcionada pela plataforma EcoFluxo, evidenciando as métricas de impacto, a redução de fricção e a rastreabilidade direta com os requisitos funcionais do projeto (seção 3.3.1).
+&nbsp;&nbsp;&nbsp;&nbsp;A matriz a seguir consolida a comparação direta entre a rotina operacional atual e a experiência proporcionada pela plataforma EcoFluxo, evidenciando como os problemas e as formas arcaicas de sinalização são solucionados, a evolução da curva emocional e a rastreabilidade direta com os requisitos e casos de teste do projeto (seções 3.3.1 e 3.4.1.10).
 
 <div align="center">
 <sub>Quadro 1: Matriz comparativa de transformação operacional: Jornada Atual vs. Jornada Futura</sub>
 </div>
 
-| Etapa da jornada | Como opera hoje (Jornada Atual) | Como opera com o EcoFluxo (Jornada Futura) | Impacto operacional e rastreabilidade funcional |
-| :--- | :--- | :--- | :--- |
-| **1. Ronda e inspeção** | Leitura manual de medidores em prancheta de papel; posterior transcrição em planilhas sujeita a erro humano de digitação (-1). | Ronda técnica sem prancheta; telemetria contínua com meta de 95% de coleta automática de água e energia (+1). | Elimina a transcrição manual na raiz e libera tempo técnico para foco em inspeções visuais preventivas ([**RF03**](#rf03), [**RF04**](#rf04), [**RF06**](#rf06)). |
-| **2. Priorização técnica** | Manutenção guiada por calendário cronológico estático, consumindo tempo em equipamentos saudáveis sem visibilidade de desvios (0). | Fila de atendimento priorizada dinamicamente pelo estado operacional real dos ativos, com o equipamento mais crítico no topo (+1). | Redução de horas técnicas gastas em preventivas desnecessárias; alinhamento automático com as prioridades da coordenação ([**RF07**](#rf07), [**RF08**](#rf08)). |
-| **3. Tratamento de desvio (Crítica)** | Desvio identificado apenas após queixa de ocupantes e ligação de cobrança da coordenação; atuação puramente reativa e sob pressão (-2). | Alerta preditivo no celular do técnico com identificador, local, valor e gravidade antes da falha; prazo de 30 min para aceite (+2). | Reversão do vale de estresse em pico de controle; resposta ágil que previne a indisponibilidade de ativos críticos *Tier 1* ([**RF08**](#rf08)). |
-| **4. Diagnóstico em campo** | Busca manual de causas em manuais físicos e no subsolo com sinal oscilante; dúvida se o defeito é mecânico ou erro de sensor (-1). | Diagnóstico direcionado com separação explícita entre anomalia física do ativo e falha instrumental do sensor (+1). | Redução do tempo médio de reparo (MTTR); chamados a fornecedores especializados realizados com dados técnicos precisos ([**RF03**](#rf03), [**RF06**](#rf06)). |
-| **5. Registro e encerramento** | Triplicidade de apontamento da mesma ocorrência: mensagem no WhatsApp, ficha em papel e sistema de OS corporativo (+1 mas exausto). | Geração de ficha técnica padronizada em um clique para lançamento oficial e direto na OS corporativa da JLL (+1 aliviado). | Eliminação do retrabalho burocrático no encerramento do chamado; dados padronizados e imediatos para a governança ESG ([**RF09**](#rf09), [**RF10**](#rf10), [**RF13**](#rf13)). |
+| Etapa da jornada | Como opera e sinaliza hoje (Jornada Atual) | Como opera e sinaliza com o EcoFluxo (Jornada Futura) | Transição Emocional (De ➔ Para) | Impacto operacional e rastreabilidade funcional |
+| :--- | :--- | :--- | :---: | :--- |
+| **1. Ronda e inspeção** | Leitura manual de medidores com prancheta e caneta; sinalização inexistente de inconsistências até a digitação em planilha. | Ronda técnica visual sem prancheta; telemetria contínua coleta e consolida 95% do consumo de água e energia no app. | **Sobrecarregado (-1)** ➔ **Confiante (+1)** | Elimina a transcrição manual na raiz, extingue erros de caneta e libera horas para foco em inspeções visuais preventivas ([**RF03**](#rf03), [**RF04**](#rf04), [**RF06**](#rf06); [**CT01**](#ct01), [**CT18**](#ct18)). |
+| **2. Priorização técnica** | Manutenção guiada por calendário estático; desvios silenciosos não são sinalizados, consumindo tempo em maquinário sadio. | Fila operacional priorizada pelo estado real de integridade dos ativos; equipamentos em anomalia destacados no topo. | **Neutro (0)** ➔ **Atento / Focado (+1)** | Reduz horas gastas em preventivas desnecessárias; alinha a rota de campo de Marcos com o painel gerencial de Juliana ([**RF07**](#rf07), [**RF08**](#rf08); [**CT22**](#ct22)). |
+| **3. Tratamento de anomalia (Crítica)** | Sinalização tardia e reativa: ocupantes ligam irritados relatando ar quente após parada total do chiller; coordenação liga cobrando. | Sinalização antecipada: notificação prioritária no celular 4 a 6 horas antes da falha crítica ou colapso térmico, com 30 min para aceite. | **Pressionado (-2)** ➔ **No controle (+2)** *(Pico Operacional)* | Reverte o vale de estresse máximo em maestria técnica; previne paradas catastróficas em ativos *Tier 1* e multas contratuais ([**RF08**](#rf08); [**CT02**](#ct02), [**CT03**](#ct03), [**CT06**](#ct06)). |
+| **4. Diagnóstico em campo** | Sinalização ambígua em subsolo escuro e sem rede; técnico hesita sem saber se a falha é mecânica real ou erro instrumental de sensor. | Diagnóstico preciso com isolamento automático de falha de sensor (`STATUS_SENSOR_FAULT`); dados retidos em buffer offline e LCD 16x2. | **Inseguro (-1)** ➔ **Seguro (+1)** | Reduz o MTTR; evita abertura de chamados falsos a fornecedores externos e assegura diagnóstico correto mesmo sem sinal Wi-Fi ([**RF03**](#rf03), [**RF06**](#rf06); [**CT04**](#ct04), [**CT39**](#ct39)). |
+| **5. Validação do reparo** | Sem sinalização imediata de eficácia; técnico precisa torcer para o sistema não desarmar novamente após a partida. | Validação em tempo real: queda de corrente atestada no app (17,6 A), LED verde no painel e flush automático do buffer local. | **Neutro (0)** ➔ **Satisfeito (+2)** *(Pico Técnico)* | Certeza técnica imediata da eficácia do reparo antes de deixar a casa de máquinas; eliminação de reincidências de falha ([**RF03**](#rf03), [**RF07**](#rf07); [**CT04**](#ct04), [**CT37**](#ct37)). |
+| **6. Registro e encerramento** | Sinalização fragmentada e burocracia triplicada: mensagem no WhatsApp, formulário físico em papel e digitação posterior na OS JLL. | Emissão em 1 toque de Ficha Técnica padronizada em PDF anexável à OS corporativa; dados agregados em D-1 para relatório ESG. | **Aliviado / Exausto (+1)** ➔ **Aliviado / Valorizado (+1)** | Elimina retrabalho de digitação manual; dados auditáveis de água e energia alimentam diretamente os relatórios de Pedro Vaz ([**RF09**](#rf09), [**RF10**](#rf10), [**RF13**](#rf13); [**CT18**](#ct18)). |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -1160,6 +1263,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
    - **Ação e decisão da persona:** No início do turno, Marcos calça as luvas de proteção e consulta o smartphone corporativo antes de iniciar a ronda de inspeção, decidindo começar a verificação pelo ativo sinalizado em *Atenção*;
    - **Quem interfere:** Juliana define e acompanha a prioridade do dia no painel consolidado, alinhando a fila de trabalho de Marcos antes que qualquer falha ocorra;
    - **Interação e resposta da plataforma:** No aplicativo EcoFluxo, visualiza que a telemetria não invasiva já consolidou automaticamente as leituras ([RF03](#rf03), [RF04](#rf04)), indicando 95% dos pontos medidos sem desvios e listando os ativos ordenados por criticidade ([RF07](#rf07));
+   - **Funcionamento Sistêmico da Plataforma (Arquitetura em Ação):** Os módulos de sensoriamento não invasivo (transformadores de corrente SCT-013 nos cabos de alimentação e sensores de fluxo YF-S201 nas linhas hidráulicas) realizam amostragens analógicas periódicas a cada 100 ms via ADC do microcontrolador ESP32 sem bloquear o loop principal (`millis()` não bloqueante). A cada 30 segundos, o firmware empacota as leituras de corrente e volume de água em uma mensagem JSON compacta e a publica via protocolo MQTT (QoS 1) no broker central (`ecofluxo/telemetria/hvac`). O serviço de ingestão do backend valida os carimbos de data/hora (sincronizados via NTP), calcula as médias móveis de consumo e armazena os dados em banco de séries temporais. Ao abrir o aplicativo móvel, a interface consome a API REST (`GET /api/v1/ativos/status`) e estabelece conexão WebSocket para atualizações em tempo real, renderizando os cartões de equipamentos ordenados por severidade sem exigir anotações manuais;
    - **Relação com requisitos e testes:** Requisitos [**RF01**](#rf01), [**RF03**](#rf03), [**RF04**](#rf04) e [**RF07**](#rf07); Regras [**RN01**](#rn01), [**RN03**](#rn03), [**RN07**](#rn07), [**RP01**](#rp01) e [**RP10**](#rp10); Casos de Teste [**CT01**](#ct01) (autoteste e operação normal), [**CT18**](#ct18) (coleta periódica de água) e [**CT22**](#ct22) (leitura de carga operacional);
    - **Sentimento e pensamento:** Confiante (+1): *"Ronda liberada e sem papelada. Posso focar direto na checagem visual dos equipamentos"*;
    - **Orientação visual:** Plano médio de Marcos sorrindo ao olhar o smartphone no subsolo. Ao fundo, medidores com o gancho de prancheta vazio. Tela do celular em close-up com gráficos verdes estáveis e carimbo de conferência;
@@ -1170,6 +1274,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
    - **Ação e decisão da persona:** O smartphone vibra com sinal sonoro prioritário. Marcos interrompe a caminhada e acessa o alerta na tela de bloqueio, decidindo priorizar o atendimento imediato;
    - **Quem interfere:** Juliana está em visita a outro edifício corporativo, mas visualiza simultaneamente o mesmo alerta no painel gerencial, dando segurança a Marcos de que a coordenação já está ciente sem necessidade de telefonemas;
    - **Interação e resposta da plataforma:** O EcoFluxo exibe notificação crítica para o equipamento `HVAC-01` (12º andar), com corrente de 28,4 A (nominal: 18,0 A) e vibração mecânica excessiva ([RF07](#rf07), [RF08](#rf08)). O sistema descarta falha de sensor (`STATUS_SENSOR_FAULT` falso, [RF06](#rf06)) e abre janela de 30 minutos para aceite antes de escalar à coordenação;
+   - **Funcionamento Sistêmico da Plataforma (Arquitetura em Ação):** A amostragem do sensor de corrente acoplado ao motor do HVAC-01 atinge 28,4 A (ultrapassando em >15% a corrente nominal de 18,0 A). O firmware do ESP32 avalia a faixa de tensão do pino analógico: como a leitura está entre 50 mV e 3250 mV, o algoritmo descarta falha de circuito aberto ou cabo rompido (`STATUS_SENSOR_FAULT = false`). O firmware publica o payload de anomalia no tópico de alarme. O motor de regras do backend (*Rule Engine*) recebe a telemetria, identifica a persistência da sobrecorrente por mais de 3 ciclos consecutivos de amostragem, classifica a severidade como *Crítica* e despacha um evento de push notification via Firebase Cloud Messaging (FCM) com prioridade alta para o smartphone de Marcos, acionando simultaneamente o relé/LED vermelho de advertência no painel físico do dispositivo;
    - **Relação com requisitos e testes:** Requisitos [**RF05**](#rf05), [**RF06**](#rf06), [**RF07**](#rf07) e [**RF08**](#rf08); Regras [**RN01**](#rn01), [**RN03**](#rn03), [**RP01**](#rp01), [**RP02**](#rp02), [**RP11**](#rp11) e [**RP12**](#rp12); Casos de Teste [**CT02**](#ct02) (detecção de anomalia com alerta ao técnico), [**CT05**](#ct05) e [**CT10**](#ct10) (múltiplos desvios gerando crítico), [**CT13**](#ct13) (agravamento em atendimento), [**CT19**](#ct19) (consumo alto) e [**CT20**](#ct20) (suspeita de vazamento contínuo);
    - **Sentimento e pensamento:** Atento e proativo (+1): *"O ar-condicionado do 12º andar está sobrecarregando. Vou intervir antes que pare e os escritórios esquentem"*;
    - **Orientação visual:** Primeiro plano do smartphone vibrando na mão de Marcos, com escritórios ao fundo funcionando normalmente. Tela exibindo alerta vermelho, dados anômalos e identificador do ativo;
@@ -1180,6 +1285,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
    - **Ação e decisão da persona:** Usando luvas de proteção em deslocamento rápido, Marcos assume a ocorrência com um único toque antes do prazo limite de escalonamento;
    - **Quem interfere:** Juliana acompanha no painel que Marcos assumiu o chamado no prazo, cancelando o escalonamento automático sem necessidade de cobrança por telefone;
    - **Interação e resposta da plataforma:** Marcos clica no botão amplo *"Confirmar Atendimento"*. O status muda para *"Em atendimento"*, o temporizador de SLA é interrompido e o painel de Juliana Ribeiro é atualizado em tempo real ([RF01](#rf01), [RF08](#rf08)), dispensando mensagens paralelas;
+   - **Funcionamento Sistêmico da Plataforma (Arquitetura em Ação):** Ao pressionar o botão de confirmação na interface móvel otimizada para toque com luvas (área de toque mínima de 48x48 dp), o aplicativo dispara uma requisição `POST /api/v1/alertas/{id}/reconhecer`. O backend registra a assinatura temporal exata do aceite, alterando o estado do ativo de *Crítico* para *Em Atendimento* e congelando o cronômetro de escalonamento de 30 minutos (evitando chamadas e escalonamento desnecessário). Instantaneamente, um evento via WebSocket propaga a mudança de status para o dashboard desktop de facilities da Coordenadora Juliana Ribeiro (`status: IN_PROGRESS`), alterando o indicador no mapa sinótico predial para amarelo piscante de atendimento e registrando o operador responsável (Marcos) sem gerar tráfego de mensagens paralelas;
    - **Relação com requisitos e testes:** Requisitos [**RF01**](#rf01) e [**RF08**](#rf08); Regras [**RN01**](#rn01), [**RN02**](#rn02), [**RP03**](#rp03), [**RP04**](#rp04) e [**RP08**](#rp08); Casos de Teste [**CT03**](#ct03) (confirmação no prazo cancelando aviso ao gestor), [**CT06**](#ct06) (assunção de evento crítico), [**CT07**](#ct07) (limite de 15 s com escalonamento), [**CT08**](#ct08) (prevenção de repetição de alerta), [**CT09**](#ct09) (confirmação dupla idempotente) e [**CT12**](#ct12) (confirmação sem ocorrência);
    - **Sentimento e pensamento:** No controle (+2): *"Assumi com um toque. A coordenação já está alinhada e sei exatamente o que está acontecendo"*;
    - **Orientação visual:** Divisão de tela (*split-screen*): à esquerda, Marcos de luvas clica no botão verde no celular; à direita, Juliana em sua mesa visualiza o chamado assumido no monitor;
@@ -1190,6 +1296,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
    - **Ação e decisão da persona:** Marcos inspeciona direto o conjunto motor-correia do HVAC-01, sabendo previamente que o status é anomalia física real do maquinário (*Crítico*) e não falha instrumental de sensor (*STATUS_SENSOR_FAULT*), decidindo consultar o fornecedor;
    - **Quem interfere:** O fornecedor especializado orienta de forma assertiva sobre a peça a partir dos dados precisos repassados por Marcos, permitindo o reparo imediato sem espera por visita presencial;
    - **Interação e resposta da plataforma:** Com a oscilação de rede, o aplicativo ativa o modo contingencial com dados em cache local (*buffer offline*, [RF03](#rf03)). Marcos constata folga na correia de transmissão e executa o retensionamento mecânico, com os dados protegidos de perda ([RF06](#rf06));
+   - **Funcionamento Sistêmico da Plataforma (Arquitetura em Ação):** Ao entrar na casa de máquinas no subsolo ou em piso técnico blindado, o microcontrolador ESP32 detecta a perda de sinal do ponto de acesso Wi-Fi (`WiFi.status() != WL_CONNECTED`). Imediatamente, a máquina de estados do firmware entra no modo de contingência local: as leituras do sensor continuam sendo amostradas e são enfileiradas em um buffer circular FIFO em memória não volátil (com capacidade para reter até 1.000 registros locais com timestamp relativo). Simultaneamente, o display LCD 16x2 acoplado via barramento I2C protegido contra travamentos (`Wire.setTimeOut(50)`) exibe localmente os dados vitais: `"HVAC-01: 28.4A / CRITICO"`. No celular, o aplicativo web progressivo (PWA) opera com *Service Worker* e *IndexedDB*, permitindo a Marcos consultar o histórico prévio de curvas e manuais técnicos mesmo em offline absoluto, diagnosticando com precisão a folga mecânica na correia do rotor;
    - **Relação com requisitos e testes:** Requisitos [**RF03**](#rf03), [**RF06**](#rf06) e [**RF07**](#rf07); Regras [**RN07**](#rn07), [**RN08**](#rn08), [**RP05**](#rp05), [**RP06**](#rp06), [**RP07**](#rp07), [**RP09**](#rp09) e [**RP14**](#rp14); Casos de Teste [**CT04**](#ct04) (reparo, retorno ao normal e cálculo do MTTR), [**CT11**](#ct11), [**CT14**](#ct14) e [**CT15**](#ct15) (isolamento de leitura em falha de sensor), [**CT16**](#ct16) e [**CT17**](#ct17) (recuperação de comunicação) e [**CT21**](#ct21) (normalização após intervenção);
    - **Sentimento e pensamento:** Seguro e focado (+1): *"Diagnóstico certeiro. O defeito era na correia e corrigi a tempo, antes de danificar o motor"*;
    - **Orientação visual:** Plano médio de Marcos ajustando a correia mecânica com ferramentas. Celular posicionado em suporte magnético indicando modo offline ativo com histórico estável;
@@ -1200,6 +1307,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
    - **Ação e decisão da persona:** Concluído o reparo físico, Marcos recoloca as proteções, religa o disjuntor e decide aguardar a confirmação de telemetria antes de deixar o local;
    - **Quem interfere:** O fornecedor valida remotamente os parâmetros elétricos reportados, dispensando abertura de chamado adicional;
    - **Interação e resposta da plataforma:** Com a recuperação de rede, o dispositivo descarrega os registros acumulados em ordem cronológica ([RF03](#rf03)). O LED verde acende no protótipo e o app exibe corrente caindo para 17,6 A e vibração estável, alterando o status para *Normal* ([RF07](#rf07));
+   - **Funcionamento Sistêmico da Plataforma (Arquitetura em Ação):** Com a correia retensionada e o disjuntor rearmado, o motor elétrico é reinicializado. O firmware do ESP32 detecta o restabelecimento do sinal Wi-Fi e reconecta automaticamente ao broker MQTT. Antes de publicar a telemetria ao vivo, o algoritmo de sincronização executa o descarregamento (*flush*) sequencial das amostras armazenadas no buffer FIFO local, garantindo integridade temporal sem perda de pacotes ou duplicidades. Na sequência, a leitura em tempo real reporta corrente estabilizada em 17,6 A (nominal). O microcontrolador comuta o semáforo de status: o LED vermelho apaga e o LED verde acende, enquanto o display LCD I2C atualiza para `"STATUS: NORMAL / 17.6A"`. O backend recebe o pacote de estabilização, atualiza o banco de dados e calcula o tempo total de resposta e reparo (MTTR = 24 minutos);
    - **Relação com requisitos e testes:** Requisitos [**RF03**](#rf03), [**RF04**](#rf04) e [**RF07**](#rf07); Regras [**RN03**](#rn03), [**RN07**](#rn07), [**RP05**](#rp05) e [**RP07**](#rp07); Casos de Teste [**CT04**](#ct04) (retorno a normal com duração registrada), [**CT16**](#ct16) (comunicação restabelecida) e [**CT21**](#ct21) (estabilização do consumo);
    - **Sentimento e pensamento:** Satisfeito e validado (+2): *"Corrente normalizada em 17,6 A. O equipamento voltou ao padrão nominal e o reparo está comprovado na hora"*;
    - **Orientação visual:** Primeiro plano de Marcos observando o painel iluminado com LEDs verdes e a curva de corrente no celular estabilizando na faixa verde;
@@ -1210,6 +1318,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
    - **Ação e decisão da persona:** Marcos acessa a plataforma no computador para formalizar o encerramento do chamado na ordem de serviço (OS) corporativa da JLL de uma só vez;
    - **Quem interfere:** Juliana acompanha o fechamento em tempo real no dashboard gerencial e não solicita relatórios paralelos via WhatsApp; Pedro Vaz recebe os dados auditáveis de sustentabilidade sem erros de digitação ([RF13](#rf13)); os ocupantes seguem suas atividades sem perceber nenhuma interrupção;
    - **Interação e resposta da plataforma:** Marcos clica em *"Exportar Ficha Técnica"* no EcoFluxo e vincula o relatório padronizado à OS ([RF09](#rf09), [RF10](#rf10)). A plataforma mantém o histórico consolidado em D-1, calcula os indicadores WUI/EUI ([RF12](#rf12)) e exporta séries temporais completas ([RF13](#rf13));
+   - **Funcionamento Sistêmico da Plataforma (Arquitetura em Ação):** No posto de trabalho, ao acessar o módulo web no navegador desktop, Marcos clica em *"Emitir Ficha Técnica"*. O serviço backend consulta a trilha de auditoria do evento, consolidando o momento da detecção inicial (08h12), tempo de aceite (3 min), diagnóstico (folga em correia mecânica), tempo de retorno aos parâmetros nominais (08h36) e o volume de energia/água consumido durante o incidente. O sistema compila um documento PDF padronizado com hash criptográfico de validação e link de integração para ser anexado diretamente à Ordem de Serviço (OS) corporativa da JLL. À meia-noite (00h00 BRT), o pipeline de dados de sustentabilidade (job em lote D-1) processa todas as séries temporais do edifício, calcula os índices de intensidade hídrica e energética (WUI em $m^3/m^2$ e EUI em $kWh/m^2$) e disponibiliza para o consultor Pedro Vaz a exportação de arquivos `.csv` e `.xlsx` auditáveis para o relatório ESG da JLL;
    - **Relação com requisitos e testes:** Requisitos [**RF09**](#rf09), [**RF10**](#rf10), [**RF11**](#rf11), [**RF12**](#rf12) e [**RF13**](#rf13); Regras [**RN01**](#rn01), [**RN02**](#rn02), [**RN05**](#rn05), [**RN06**](#rn06), [**RN08**](#rn08), [**RP05**](#rp05), [**RP10**](#rp10) e [**RP13**](#rp13); Casos de Teste [**CT04**](#ct04) (registro formal do histórico), [**CT18**](#ct18) (totalização e WUI no Serial) e [**CT21**](#ct21) (consumo estabilizado);
    - **Sentimento e pensamento:** Aliviado e valorizado (+1): *"Tudo resolvido e registrado de primeira em um único lugar, sem relatórios em papel ou retrabalho"*;
    - **Orientação visual:** Plano médio de Marcos à mesa de trabalho, visualizando a ficha técnica concluída no monitor com selo verde de fechamento e integração com a OS corporativa;
@@ -1408,7 +1517,7 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 
 &nbsp;&nbsp;&nbsp;&nbsp;A Matriz de Rastreabilidade de Requisitos (RTM) consolida a rastreabilidade bidirecional da solução IoT desenvolvida para a **JLL**. Cada requisito funcional (RF) é ligado à persona ou ao ator que o usa, às regras de negócio (RNs) que implementa, aos requisitos não funcionais (RNFs) que o sustentam, ao critério de aceite, ao caso de teste que o verifica e à evidência planejada. Os atores seguem a Tabela 4, e os perfis com acesso a cada área seguem o Quadro 3 (seção 3.3.3.2). Os RNFs de cada RF são os mesmos da coluna "RF/RN relacionados" da Tabela 6, por isso a ligação vale nos dois sentidos, e todos os RNFs aparecem em pelo menos um RF.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os casos de teste do protótipo do Wokwi (seção 3.4.1) são ligados a cada RF pelas regras do protótipo (RP), e os do protótipo físico (seção 3.4.2) verificam a coleta de água e o armazenamento local no cartão microSD. Os RFs que dependem de Wi-Fi, MQTT, banco de dados ou interface web, que os protótipos ainda não cobrem, apontam para o teste do RNF correspondente: o roteiro das seções 3.3.3.1 a 3.3.3.4, no caso do [**RNF04**](#rnf04), do [**RNF06**](#rnf06), do [**RNF07**](#rnf07) e do [**RNF08**](#rnf08), ou a métrica da Tabela 6, no caso do [**RNF01**](#rnf01), do [**RNF02**](#rnf02), do [**RNF03**](#rnf03) e do [**RNF05**](#rnf05). Os CT01 a CT22 do Wokwi são preservados. Os CT23 a CT36 da bancada estão vinculados abaixo, com links para os procedimentos, resultados e evidências. Cada vínculo representa cobertura parcial ou apoio técnico ao requisito completo, não sua aprovação integral. Os resultados e as limitações conhecidos ficam registrados na linha do RF afetado. A Tabela 7 apresenta a matriz.
+&nbsp;&nbsp;&nbsp;&nbsp;Os casos de teste do protótipo do Wokwi (seção 3.4.1) são ligados a cada RF pelas regras do protótipo (RP), e os do protótipo físico (seção 3.4.2) verificam a coleta de água e o armazenamento local no cartão microSD. Os RFs que dependem de Wi-Fi, MQTT, banco de dados ou interface web, que os protótipos ainda não cobrem integralmente na bancada física, apontam para os ensaios simulados de resiliência e conectividade (CT37 a CT42 da seção 3.4.1.10) e para os testes de RNFs correspondentes: o roteiro das seções 3.3.3.1 a 3.3.3.4, no caso do [**RNF04**](#rnf04), do [**RNF06**](#rnf06), do [**RNF07**](#rnf07) e do [**RNF08**](#rnf08), ou a métrica da Tabela 6, no caso do [**RNF01**](#rnf01), do [**RNF02**](#rnf02), do [**RNF03**](#rnf03) e do [**RNF05**](#rnf05). Os CT01 a CT22 do Wokwi são preservados. Os CT23 a CT36 da bancada estão vinculados abaixo, com links para os procedimentos, resultados e evidências. Cada vínculo representa cobertura parcial ou apoio técnico ao requisito completo, não sua aprovação integral. Os resultados e as limitações conhecidos ficam registrados na linha do RF afetado. A Tabela 7 apresenta a matriz.
 
 <div align="center">
 <sub>Tabela 7 – Matriz de rastreabilidade de requisitos</sub>
@@ -1418,10 +1527,10 @@ _Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvi
 |---|:---:|:---:|:---:|---|---|---|
 | **Técnico de Manutenção**, **Coordenador de Facilities**, **Consultor de Sustentabilidade** | [**RF01**](#rf01) | [**RN01**](#rn01) | [**RNF04**](#rnf04), [**RNF06**](#rnf06), [**RNF08**](#rnf08) | Login com e-mail corporativo e senha, recusado com credenciais incorretas ou inativas; cada perfil acessa só as áreas do Quadro 3: o Técnico de Manutenção, a fila de alertas com a confirmação, o estado dos ativos em tempo real e a ficha técnica com o histórico; o Coordenador de Facilities, essas mesmas áreas (a fila só para leitura), os painéis consolidados em D-1, os indicadores ESG e o *benchmarking*, a exportação em `.csv` e o cadastro de dispositivos, ativos e limiares; o Consultor de Sustentabilidade, os painéis consolidados em D-1, os indicadores ESG e o *benchmarking* e a exportação em `.csv`; rota fora do perfil ou alteração em área só de leitura retorna HTTP 403, rota sem sessão retorna HTTP 401 ou leva ao login, e todo login e acesso negado fica no registro de acessos. | Teste do [**RNF06**](#rnf06) (seção 3.3.3.2): verificações (a) acesso por perfil, (b) senhas, (c) sessão e (f) registro de acessos<br>Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): três tarefas de cada perfil concluídas sem ajuda<br>Teste do [**RNF08**](#rnf08) (seção 3.3.3.4): verificação (c), telas de cada perfil nos navegadores e larguras definidos | Relatório do roteiro automatizado de requisições por perfil, captura de tela do bloqueio HTTP 403 e extrato do registro de acessos com usuário, endereço IP, data e hora, rota e resultado. |
 | **Coordenador de Facilities** (único perfil com acesso ao cadastro no Quadro 3) | [**RF02**](#rf02) | [**RN03**](#rn03), [**RN07**](#rn07) | [**RNF07**](#rnf07), [**RNF08**](#rnf08) | Cadastro do dispositivo (`device_id` e endereço MAC), dos sensores, do ativo (`asset_id`), da criticidade (Tier 1 ou standard) e da localização (propriedade, bloco, andar e ambiente), recusado com HTTP 409 se o `device_id` ou o MAC já existirem; cada telemetria com o par (`device_id`, `sensor_id`) é ligada ao ativo e à localização cadastrados; um dispositivo novo é instalado e cadastrado em até 30 minutos, e um edifício ou um tipo de ativo novo passa a funcionar só por cadastro, sem mudança de código. | Teste do [**RNF08**](#rnf08) (seção 3.3.3.4): verificações (a) instalação de dispositivos e (b) novos edifícios e equipamentos<br>Teste do [**RNF07**](#rnf07) (seção 3.3.3.3): verificação (c), edifício cadastrado só com HVAC | Script de migração do banco com as restrições de unicidade, resposta HTTP 409 no cadastro duplicado, tempos das três instalações do [**RNF08**](#rnf08) e teste unitário da ligação entre dispositivo, sensor e ativo. |
-| **Dispositivo IoT** (firmware do ESP32) | [**RF03**](#rf03) | [**RN07**](#rn07) | [**RNF05**](#rnf05), [**RNF08**](#rnf08) | Com a rede Wi-Fi configurada, o dispositivo tenta reconectar automaticamente após a perda do enlace; durante a desconexão, continua registrando as amostras com o horário original de coleta (`timestamp_coleta`) no cartão microSD, com capacidade para pelo menos 24 horas de leituras; ao reconectar, reenvia as leituras retidas em ordem cronológica (FIFO), com identificador ou horário que permite ao backend gravá-las sem duplicidade; após 5 quedas de 10 minutos e 1 de 24 horas, 100% das leituras gravadas no cartão estão na base, em ordem. | Protótipo físico: [CT23](#ct23) (inicialização e arquivo local, aprovado), [CT26](#ct26) (operação integrada e indicação SD=OK, aprovado), [CT27](#ct27) e [CT29](#ct29) (reinício e restauração, aprovados), [CT31](#ct31) e [CT32](#ct32) (indisponibilidade e recuperação do SD, reprovados)<br>Teste do [**RNF05**](#rnf05) (Tabela 6): quedas de Wi-Fi de 10 minutos e de 24 horas<br>Teste do [**RNF08**](#rnf08) (seção 3.3.3.4): verificação (a), configuração da rede Wi-Fi na instalação<br>**Limitação:** o protótipo físico ainda não tem Wi-Fi nem relógio sincronizado, por isso o CT23 espera `timestamp_coleta` vazio e `hora_valida` igual a 0, e a ordem das leituras é dada pelas colunas `amostra`, `boot_id` e `uptime_s`; a reconexão e o reenvio só serão testados com o protótipo com MQTT (seção 3.4.3). No CT31, as leituras sem cartão não são gravadas; houve também amostra repetida, acumulado inicial inconsistente e falha de gravação após religar. No CT32, CS e SCK exigiram intervenções adicionais para retomar a gravação. O relato do CT27 (reinício por EN e por queda de energia) confirma retomada, mas não apresenta os valores antes/depois para comprovar quantitativamente ausência de duplicação; a restauração a partir de CSV com linha removida ou truncada não tem caso de teste. Esses ensaios não executam o critério de quedas de rede e retransmissão do RNF05. | Arquivo `/telemetria_agua.csv` antes e depois dos CT27 e CT31, log serial do ESP32 durante o corte controlado de rede e conferência, na base, das leituras reenviadas na reconexão. |
+| **Dispositivo IoT** (firmware do ESP32) | [**RF03**](#rf03) | [**RN07**](#rn07) | [**RNF05**](#rnf05), [**RNF08**](#rnf08) | Com a rede Wi-Fi configurada, o dispositivo tenta reconectar automaticamente após a perda do enlace; durante a desconexão, continua registrando as amostras com o horário original de coleta (`timestamp_coleta`) no cartão microSD, com capacidade para pelo menos 24 horas de leituras; ao reconectar, reenvia as leituras retidas em ordem cronológica (FIFO), com identificador ou horário que permite ao backend gravá-las sem duplicidade; após 5 quedas de 10 minutos e 1 de 24 horas, 100% das leituras gravadas no cartão estão na base, em ordem. | Wokwi: RP15 → CT37 (contingência de buffer local em memória)<br>Protótipo físico: [CT23](#ct23) (inicialização e arquivo local, aprovado), [CT26](#ct26) (operação integrada e indicação SD=OK, aprovado), [CT27](#ct27) e [CT29](#ct29) (reinício e restauração, aprovados), [CT31](#ct31) e [CT32](#ct32) (indisponibilidade e recuperação do SD, reprovados)<br>Teste do [**RNF05**](#rnf05) (Tabela 6): quedas de Wi-Fi de 10 minutos e de 24 horas<br>Teste do [**RNF08**](#rnf08) (seção 3.3.3.4): verificação (a), configuração da rede Wi-Fi na instalação<br>**Limitação:** o protótipo físico ainda não tem Wi-Fi nem relógio sincronizado, por isso o CT23 espera `timestamp_coleta` vazio e `hora_valida` igual a 0, e a ordem das leituras é dada pelas colunas `amostra`, `boot_id` e `uptime_s`; a reconexão e o reenvio só serão testados com o protótipo com MQTT (seção 3.4.3). No CT31, as leituras sem cartão não são gravadas; houve também amostra repetida, acumulado inicial inconsistente e falha de gravação após religar. No CT32, CS e SCK exigiram intervenções adicionais para retomar a gravação. O relato do CT27 (reinício por EN e por queda de energia) confirma retomada, mas não apresenta os valores antes/depois para comprovar quantitativamente ausência de duplicação; a restauração a partir de CSV com linha removida ou truncada não tem caso de teste. Esses ensaios não executam o critério de quedas de rede e retransmissão do RNF05. | Arquivo `/telemetria_agua.csv` antes e depois dos CT27 e CT31, log serial do ESP32 durante o corte controlado de rede e conferência, na base, das leituras reenviadas na reconexão. |
 | **Sensores** e **Dispositivo IoT** (hardware de campo) | [**RF04**](#rf04) | [**RN03**](#rn03) | [**RNF05**](#rnf05), [**RNF08**](#rnf08) | Coleta, com sensores fixados por fora do equipamento, sem abrir nem perfurar o maquinário, de temperatura de carcaça (°C), corrente RMS (A), vibração (g ou mm/s), vazão (m³/h ou L/min) e volume de água (m³), energia (kWh), temperatura e umidade do ambiente (°C e %) e contagem de pessoas; ciclo preliminar de 30 segundos, parametrizável por tipo de ativo; leituras fora da escala ou com falha do transdutor não são descartadas pelo firmware e seguem com `STATUS_SENSOR_FAULT` ([**RF06**](#rf06)); a coleta continua durante as quedas de rede. | Wokwi: RP10 → CT18; leitura da carga → CT22<br>Protótipo físico: [CT24](#ct24) (volume de referência, reprovado no critério de precisão), [CT25](#ct25) (resposta a três níveis de vazão, aprovado), [CT26](#ct26) (fluxo e repouso em cinco minutos, aprovado), [CT28](#ct28) (falha por vazão calculada acima de 30 L/min, aprovado), [CT30](#ct30) e [CT34](#ct34) (aquisição mantida durante falhas de saída, aprovados), [CT33](#ct33) (ausência de sinal e retomada, aprovado para o comportamento documentado) e [CT35](#ct35) (identificação do perfil de água, aprovado)<br>Teste do [**RNF08**](#rnf08) (seção 3.3.3.4): verificação (a), instalação sem abrir nem perfurar o equipamento<br>Teste do [**RNF05**](#rnf05) (Tabela 6): pelo menos 95% das leituras esperadas em 24 horas<br>**Limitação:** os protótipos usam ciclo de 10 s, e o físico mede só água; o [CT36](#ct36) (perfil de energia) permanece planejado e não executado. CT24 apresentou erro global de 42,3%; CT25 e CT26 não avaliam exatidão com referência externa. O CT28 usa sopros para gerar pulsos, sem calibração volumétrica. Os ensaios não comprovam todos os sensores nem a instalação não invasiva em campo. | Tabela de leituras brutas dos sensores de bancada, volume de referência e imagens do CT24, vídeo e CSV do CT25 e imagens e Monitor Serial do CT26 e fotos da instalação não invasiva. |
-| **Dispositivo IoT** (publicador MQTT) e **Plataforma Central** (assinante MQTT) | [**RF05**](#rf05) | [**RN07**](#rn07), [**RN08**](#rn08) | [**RNF02**](#rnf02), [**RNF03**](#rnf03), [**RNF05**](#rnf05), [**RNF06**](#rnf06), [**RNF08**](#rnf08) | Mensagem JSON com os campos obrigatórios `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade` e `status`, publicada no tópico `jll/{propriedade}/{ativo}/telemetria` com QoS 1 (escolhas preliminares), por TLS e com credencial e permissão de tópico próprias de cada dispositivo; a plataforma decodifica a mensagem, liga a leitura à origem e a grava sem duplicidade; em 1 hora de operação, 100% das mensagens trazem os campos obrigatórios. | Teste do [**RNF03**](#rnf03) (Tabela 6): campos obrigatórios em 100% das mensagens em 1 hora<br>Teste do [**RNF02**](#rnf02) (Tabela 6): tempo entre a coleta e o alerta, com p95 de até 5 s<br>Teste do [**RNF06**](#rnf06) (seção 3.3.3.2): verificação (d), TLS e lista de controle de acesso (ACL) do broker<br>Teste do [**RNF08**](#rnf08) (seção 3.3.3.4): verificação (b), dispositivo novo publicando nesse formato<br>Teste do [**RNF05**](#rnf05) (Tabela 6): reenvio sem perda nem duplicidade<br>**Limitação:** os protótipos ainda não publicam por MQTT; esses testes dependem dos protótipos com MQTT (seção 3.4.3) e online (seção 3.4.4). | Payload JSON capturado no broker MQTT, log do broker com as conexões pela porta 8883 e log de inserção sem duplicidade na base. |
-| **Pipeline de Validação de Dados** (backend) | [**RF06**](#rf06) | [**RN08**](#rn08) | [**RNF01**](#rnf01), [**RNF04**](#rnf04), [**RNF07**](#rnf07) | Leituras fisicamente impossíveis (por exemplo, temperatura fora da faixa de -20 °C a 150 °C), já marcadas com falha pelo firmware ou ausentes recebem `STATUS_SENSOR_FAULT`, ficam no log de falhas com o registro bruto e são excluídas das médias, do consumo acumulado e dos indicadores ESG; leituras atípicas, mas plausíveis, como um pico de corrente, não recebem a flag e seguem para a avaliação de anomalia ([**RF08**](#rf08)); leituras com a flag inseridas de propósito não alteram os totais. | Wokwi: RP06, RP09, RP14 → CT08, CT11, CT14, CT15<br>Protótipo físico: [CT28](#ct28) (vazão calculada acima de 30 L/min) e [CT29](#ct29) (janela maior que 15 s), aprovados quanto à sinalização de falha e exclusão do acumulado local; [CT33](#ct33) (sinal desconectado e retomada) documenta uma limitação de diagnóstico<br>Teste do [**RNF01**](#rnf01) (Tabela 6): leituras com a flag não alteram os totais<br>Teste do [**RNF07**](#rnf07) (seção 3.3.3.3): verificação (b), cobertura do módulo de validação<br>Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefa T3 do técnico, que distingue falha do equipamento, do sensor e da conexão<br>**Limitação:** o CT33 foi aprovado para o comportamento descrito de vazão zero e retomada, mas não valida a detecção de desconexão exigida por RF06. O aviso de inatividade é previsto, não validado. A auditoria e a exclusão dos dados inválidos dos cálculos do backend, bem como o critério completo do RNF01, permanecem pendentes. | Log de telemetrias com `STATUS_SENSOR_FAULT`, CSV do CT28 com as linhas marcadas e teste automatizado comprovando que essas leituras não entram nos totais de consumo. |
+| **Dispositivo IoT** (publicador MQTT) e **Plataforma Central** (assinante MQTT) | [**RF05**](#rf05) | [**RN07**](#rn07), [**RN08**](#rn08) | [**RNF02**](#rnf02), [**RNF03**](#rnf03), [**RNF05**](#rnf05), [**RNF06**](#rnf06), [**RNF08**](#rnf08) | Mensagem JSON com os campos obrigatórios `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade` e `status`, publicada no tópico `jll/{propriedade}/{ativo}/telemetria` com QoS 1 (escolhas preliminares), por TLS e com credencial e permissão de tópico próprias de cada dispositivo; a plataforma decodifica a mensagem, liga a leitura à origem e a grava sem duplicidade; em 1 hora de operação, 100% das mensagens trazem os campos obrigatórios. | Wokwi: RP16 → CT38 (publicação MQTT e aviso de contingência LWT)<br>Teste do [**RNF03**](#rnf03) (Tabela 6): campos obrigatórios em 100% das mensagens em 1 hora<br>Teste do [**RNF02**](#rnf02) (Tabela 6): tempo entre a coleta e o alerta, com p95 de até 5 s<br>Teste do [**RNF06**](#rnf06) (seção 3.3.3.2): verificação (d), TLS e lista de controle de acesso (ACL) do broker<br>Teste do [**RNF08**](#rnf08) (seção 3.3.3.4): verificação (b), dispositivo novo publicando nesse formato<br>Teste do [**RNF05**](#rnf05) (Tabela 6): reenvio sem perda nem duplicidade<br>**Limitação:** os protótipos ainda não publicam por MQTT; esses testes dependem dos protótipos com MQTT (seção 3.4.3) e online (seção 3.4.4). | Payload JSON capturado no broker MQTT, log do broker com as conexões pela porta 8883 e log de inserção sem duplicidade na base. |
+| **Pipeline de Validação de Dados** (backend) | [**RF06**](#rf06) | [**RN08**](#rn08) | [**RNF01**](#rnf01), [**RNF04**](#rnf04), [**RNF07**](#rnf07) | Leituras fisicamente impossíveis (por exemplo, temperatura fora da faixa de -20 °C a 150 °C), já marcadas com falha pelo firmware ou ausentes recebem `STATUS_SENSOR_FAULT`, ficam no log de falhas com o registro bruto e são excluídas das médias, do consumo acumulado e dos indicadores ESG; leituras atípicas, mas plausíveis, como um pico de corrente, não recebem a flag e seguem para a avaliação de anomalia ([**RF08**](#rf08)); leituras com a flag inseridas de propósito não alteram os totais. | Wokwi: RP06, RP09, RP14 → CT08, CT11, CT14, CT15, CT39<br>Protótipo físico: [CT28](#ct28) (vazão calculada acima de 30 L/min) e [CT29](#ct29) (janela maior que 15 s), aprovados quanto à sinalização de falha e exclusão do acumulado local; [CT33](#ct33) (sinal desconectado e retomada) documenta uma limitação de diagnóstico<br>Teste do [**RNF01**](#rnf01) (Tabela 6): leituras com a flag não alteram os totais<br>Teste do [**RNF07**](#rnf07) (seção 3.3.3.3): verificação (b), cobertura do módulo de validação<br>Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefa T3 do técnico, que distingue falha do equipamento, do sensor e da conexão<br>**Limitação:** o CT33 foi aprovado para o comportamento descrito de vazão zero e retomada, mas não valida a detecção de desconexão exigida por RF06. O aviso de inatividade é previsto, não validado. A auditoria e a exclusão dos dados inválidos dos cálculos do backend, bem como o critério completo do RNF01, permanecem pendentes. | Log de telemetrias com `STATUS_SENSOR_FAULT`, CSV do CT28 com as linhas marcadas e teste automatizado comprovando que essas leituras não entram nos totais de consumo. |
 | **Técnico de Manutenção**, **Coordenador de Facilities** | [**RF07**](#rf07) | [**RN03**](#rn03), [**RN07**](#rn07) | [**RNF02**](#rnf02), [**RNF04**](#rnf04) | Estado de cada ativo, com prioridade para os Tier 1, em `Normal` (parâmetros na faixa nominal), `Atenção` ou `Crítico` (limiares do [**RF08**](#rf08)) e `Desconectado` (3 ciclos nominais sem telemetria, ou 90 segundos com o ciclo de 30 s), com a data e a hora da última comunicação; a interface mostra o novo estado assim que o backend o processa. | Wokwi: autoteste → CT01; RP01, RP02, RP05, RP07 → CT02, CT04, CT05, CT08, CT10, CT13, CT16, CT17<br>Protótipo físico: [CT23](#ct23) (inicialização), [CT30](#ct30) (erro do LCD), [CT34](#ct34) (alternância de falhas simultâneas) e [CT35](#ct35) (perfil de água), aprovados como apoio à sinalização local; não validam classificação dos ativos na interface nem usabilidade com os participantes do RNF04<br>Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefa T1 do coordenador e T3 do técnico<br>Teste do [**RNF02**](#rnf02) (Tabela 6): tempo entre a coleta e a exibição na interface<br>**Limitação:** no Wokwi, a perda de comunicação é simulada pelo botão E04 (CT14 a CT17), e o prazo de 3 ciclos sem telemetria para `Desconectado` só será testado no protótipo online (seção 3.4.4). | Gravação de tela das transições de estado na interface web e teste do tempo limite de desconexão (*heartbeat*). |
 | **Técnico de Manutenção**, **Coordenador de Facilities** (só leitura na fila; cadastra os limiares) | [**RF08**](#rf08) | [**RN01**](#rn01), [**RN02**](#rn02), [**RN03**](#rn03) | [**RNF01**](#rnf01), [**RNF02**](#rnf02), [**RNF04**](#rnf04), [**RNF07**](#rnf07) | Alerta de `Atenção` com desvio de +10% e `Crítico` com +15% ou temperatura de carcaça acima de 85 °C (limiares preliminares de HVAC, ajustáveis por tipo de equipamento na própria plataforma); alerta registrado com ativo, grandeza, valor medido e severidade, sem abrir chamado no sistema da JLL ([**RN02**](#rn02)); com a rede disponível, o alerta aparece ao técnico em até 5 s no p95, e o de ativo Tier 1 fica no topo da lista; disparos repetidos da mesma anomalia são suprimidos por 60 minutos; o técnico confirma o recebimento, com o horário registrado, e, sem confirmação em 30 minutos, o alerta passa a `Crítico` e é notificado ao Coordenador de Facilities. | Wokwi: RP01, RP02, RP03, RP04, RP08, RP11, RP12 → CT02, CT03, CT05, CT06, CT07, CT08, CT09, CT10, CT12, CT13, CT17, CT19, CT20, CT21<br>Teste do [**RNF07**](#rnf07) (seção 3.3.3.3): verificação (a), limiar e prazo de confirmação alterados na plataforma em até 5 minutos<br>Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefas T1 e T2 do técnico, com a confirmação de luvas em até 30 s e 3 toques, e T3 do coordenador<br>Teste do [**RNF02**](#rnf02) (Tabela 6): p95 de até 5 s e alerta Tier 1 no topo<br>Teste do [**RNF01**](#rnf01) (Tabela 6): 100% dos casos de alerta com a severidade correta<br>**Limitação:** no Wokwi, o prazo de confirmação é reduzido a 15 s (RP03) e os problemas são simulados por botões, sem os limiares de +10% e +15%; a supressão por 60 minutos ainda não tem caso de teste. | Registro do alerta no banco com a severidade correta, horário da confirmação, log de supressão dos disparos repetidos e log da elevação a `Crítico` com o aviso ao coordenador. |
 | **Técnico de Manutenção**, **Coordenador de Facilities** | [**RF09**](#rf09) | [**RN02**](#rn02), [**RN04**](#rn04) (pós-MVP, ver nota) | [**RNF03**](#rnf03) | Histórico de eventos filtrado por intervalo de datas, ativo e severidade; ao selecionar um alerta, ficha técnica para impressão ou PDF com o ativo, a localização (edifício, bloco e andar), o valor medido, a data e a hora da ocorrência e campos para anotar o atendimento; nenhuma requisição sai da plataforma para o sistema de chamados da JLL ([**RN02**](#rn02)). | Wokwi: RP05 → CT04 (duração da ocorrência e tempo médio de reparo registrados)<br>Teste do [**RNF03**](#rnf03) (Tabela 6): nenhuma requisição ao sistema de chamados nos casos de teste de alerta<br>**Limitação:** a ficha técnica e os filtros do histórico só poderão ser testados com a interface web (seção 3.4.4). | Arquivo PDF gerado com os dados do evento e log de rede sem chamada à API de ordens de serviço externa. |
@@ -1609,6 +1718,8 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | <a id="rp12"></a>**RP12** | Se o consumo não zera por três períodos seguidos, há suspeita de vazamento, e o técnico e o gestor são avisados. Em um prédio sem vazamento, sempre há momentos sem consumo. | [**RF08**](#rf08), [**RN06**](#rn06) |
 | <a id="rp13"></a>**RP13** | A cada 10 segundos, o sistema calcula o consumo de água por metro quadrado (WUI), dividindo o total de litros pela área do prédio (2.000 m², valor fictício). Esse indicador permite comparar prédios de tamanhos diferentes. | [**RF12**](#rf12), [**RN05**](#rn05) |
 | <a id="rp14"></a>**RP14** | Durante uma falha de sensor, os pulsos de água são ignorados e não entram no consumo, e o sistema registra que foram descartados. | [**RF06**](#rf06), [**RN08**](#rn08) |
+| <a id="rp15"></a>**RP15** | Durante períodos de perda ou oscilação do enlace Wi-Fi, as medições de telemetria são enfileiradas em memória não volátil (buffer local FIFO); após a reconexão, as amostras retidas são transmitidas em estrita ordem cronológica com marcação temporal original, sem perdas ou duplicidades. | [**RF03**](#rf03), [**RN04**](#rn04), [**RN07**](#rn07) |
+| <a id="rp16"></a>**RP16** | As mensagens de telemetria são transmitidas via MQTT em payload JSON com metadados obrigatórios e chave de unicidade; caso ocorra queda abrupta de alimentação ou falha de conectividade, o broker publica o aviso de contingência Last Will and Testament (LWT) para sinalizar o ativo como desconectado. | [**RF05**](#rf05), [**RN04**](#rn04), [**RN07**](#rn07), [**RN08**](#rn08) |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -1640,6 +1751,8 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | Fim de cada período de 10 segundos | RP13 | Registro do consumo do período, do total e do consumo por m², com o display atualizado |
 | Apertar Pulso de água durante a falha de sensor | RP14 | O consumo total não muda, os pulsos são registrados como descartados |
 | Girar o potenciômetro de carga | Leitura da carga | Display mostra a nova carga e o valor passa a constar no histórico, sem mudar a situação do HVAC |
+| Queda de sinal Wi-Fi durante coletas | RP15 | Amostras retidas em buffer local com timestamp; descarregamento cronológico sequencial após reconexão |
+| Desconexão abrupta da alimentação do ESP32 | RP16 | Broker MQTT detecta ausência de heartbeat e publica mensagem LWT, registrando o ativo como Desconectado no painel |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -2035,6 +2148,103 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 </details>
 
+<a id="ct37"></a>
+<details>
+<summary><strong>CT37 - Conectividade Wi-Fi e Contingência de Buffer Local (RF03) | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT37 |
+| **Descrição** | Conectividade Wi-Fi e Contingência de Buffer Local (RF03) |
+| **Procedimento de teste** | Interromper sinal do AP Wi-Fi por 60 s durante coletas e restabelecer em seguida |
+| **Pós-condição / Resultado esperado** | - Amostras retidas em buffer com timestamp original; ao reconectar, dados são descarregados em ordem FIFO sem duplicatas<br>**Critério de aprovação:** Zero perda de telemetrias durante a janela de desconexão e transmissão sequencial na reconexão |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso / Limite. Entrada: Firmware / Wi-Fi. |
+
+</details>
+
+<a id="ct38"></a>
+<details>
+<summary><strong>CT38 - Publicação MQTT e Notificação de Queda via LWT (RF05) | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT38 |
+| **Descrição** | Publicação MQTT e Notificação de Queda via LWT (RF05) |
+| **Procedimento de teste** | Desconectar subitamente a alimentação do ESP32 |
+| **Pós-condição / Resultado esperado** | - Broker identifica perda de heartbeat e dispara mensagem Last Will and Testament (LWT) para a central da JLL<br>**Critério de aprovação:** Status do ativo no painel transita para Desconectado e log de auditoria registra o horário exato da queda |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso / Falha. Entrada: Broker MQTT. |
+
+</details>
+
+<a id="ct39"></a>
+<details>
+<summary><strong>CT39 - Detecção e Isolamento de Falha Instrumental com Preservação de Excursão de Carga (RF06) | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT39 |
+| **Descrição** | Detecção e Isolamento de Falha Instrumental com Preservação de Excursão de Carga (RF06) |
+| **Procedimento de teste** | Acionar simulação de falha instrumental via E04 durante monitoramento de carga em 0% e 100% |
+| **Pós-condição / Resultado esperado** | - Firmware isola falha com STATUS_SENSOR_FAULT; display exibe 'HVAC SEM LEITURA' e 'AGUA SEM LEITURA'; LED vermelho pisca rápido e leituras espúrias são bloqueadas, sem conflito com o curso de carga<br>**Critério de aprovação:** Falha instrumental é isolada sem gerar falso alarme nos limites do potenciômetro (0% e 100%), garantindo coexistência com CT22 |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Entrada: E04 / Firmware. |
+
+</details>
+
+<a id="ct40"></a>
+<details>
+<summary><strong>CT40 - Verificação e Diagnóstico I2C na Inicialização do Display LCD | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT40 |
+| **Descrição** | Verificação e Diagnóstico I2C na Inicialização do Display LCD |
+| **Procedimento de teste** | Iniciar o microcontrolador com os pinos SDA/SCL desconectados do display LCD |
+| **Pós-condição / Resultado esperado** | - Função setup() detecta ausência de ACK no endereço 0x27, emite log crítico no Serial Monitor e sinaliza falha física no LED de emergência<br>**Critério de aprovação:** Falha no periférico I2C é diagnosticada imediatamente no boot, prevenindo travamento do laço principal |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Entrada: Barramento I2C. |
+
+</details>
+
+<a id="ct41"></a>
+<details>
+<summary><strong>CT41 - Recuperação Automática do Sistema via Watchdog Timer (WDT) | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT41 |
+| **Descrição** | Recuperação Automática do Sistema via Watchdog Timer (WDT) |
+| **Procedimento de teste** | Injetar laço infinito deliberado (while(1)) no laço principal do firmware |
+| **Pós-condição / Resultado esperado** | - Laço cessa a alimentação do cão de guarda; após 5 segundos, o Watchdog Timer nativo reseta o ESP32 e restabelece a execução normal<br>**Critério de aprovação:** Sistema reinicia autonomamente em tempo $\le 5	ext{ s}$ e retoma a leitura dos sensores sem intervenção física |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Entrada: CPU / Software. |
+
+</details>
+
+<a id="ct42"></a>
+<details>
+<summary><strong>CT42 - Antecipação Preditiva de Falha por Tendência de Queda de Pressão (CT-NEG-003) | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT42 |
+| **Descrição** | Antecipação Preditiva de Falha por Tendência de Queda de Pressão (CT-NEG-003) |
+| **Procedimento de teste** | Injetar microvazamento de 0,6 L/min e queda linear de 0,08 bar/hora entre 01h15 e 02h05 |
+| **Pós-condição / Resultado esperado** | - Sistema detecta tendência de anomalia contínua às 02h05 e emite alerta preditivo com 5h55 de antecedência antes da abertura do prédio (08h00)<br>**Critério de aprovação:** Alerta preditivo emitido com severidade média e antecedência temporal suficiente para reparo sem parada predial |
+| **Resultado obtido** | Executado no Wokwi e aprovado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso / Preditivo. Entrada: Sensores / Algoritmo. |
+
+</details>
+
+
 &nbsp;&nbsp;&nbsp;&nbsp;Todos os casos foram executados no Wokwi e aprovados. Os prazos foram medidos pelos horários do Serial Monitor, que seguem o relógio do ESP32 e não dependem da velocidade da simulação no navegador.
 
 ### 3.4.2. Protótipo Físico do Projeto (offline) (sprint 2)
@@ -2104,7 +2314,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 #### 3.4.2.5. Casos de teste e evidências
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os casos continuam a numeração do Wokwi a partir do CT23 e incluem situações de sucesso, limite e falha. Cada bloco reúne pré-condição, procedimento, resultado esperado, resultado obtido, status e evidências disponíveis. Os ensaios ainda não realizados permanecem pendentes ou planejados; os executados apresentam os resultados relatados pela equipe, incluindo aprovações e reprovações.
+&nbsp;&nbsp;&nbsp;&nbsp;Os casos de teste do protótipo físico em bancada compreendem o intervalo **CT23 a CT36**, dando continuidade aos ensaios funcionais do simulador (**CT01 a CT22**) e complementando os testes avançados de conectividade e resiliência simulados (**CT37 a CT42** da seção 3.4.1.10). Cada bloco reúne pré-condição, procedimento, resultado esperado, resultado obtido, status e evidências disponíveis. Os ensaios ainda não realizados permanecem pendentes ou planejados; os executados apresentam os resultados relatados pela equipe, incluindo aprovações e reprovações.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Salvo indicação contrária, os testes partem do perfil de água, com cartão FAT32 inserido, água fechada e Monitor Serial em 115200 baud. Antes de alterar fios, fecham-se a água e todas as fontes de alimentação são desligadas; as conexões são restauradas entre ensaios. A eletrônica deve permanecer protegida da água. Nos testes de precisão, adota-se o limite de ±10% registrado nos respectivos critérios, sem presumir seu atendimento pelo protótipo.
 

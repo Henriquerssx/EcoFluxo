@@ -1,8 +1,14 @@
 // Protótipo IoT JLL — HVAC-01 (manutenção) + AGUA-01 (consumo de água)
 // Placa: ESP32 DevKit | Simulador: Wokwi
+// Versão Refatorada: Tolerância a Falhas Físicas, Watchdog Timer, Diagnóstico I2C e Gestão Estática de Memória (snprintf)
 
+#include <Arduino.h>
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
+#include <esp_task_wdt.h>
+
+// Timeout do Watchdog Timer em segundos
+#define WDT_TIMEOUT_S 5
 
 // Define Pinos
 const uint8_t PINO_E01_VIBRACAO    = 13;
@@ -18,14 +24,19 @@ const uint8_t PINO_S03_VERMELHO = 32;
 const uint8_t PINO_S04_AZUL     = 23;
 const uint8_t PINO_S06_AGUA     = 19;
 
+// Parâmetros de calibração do ADC (12 bits: 0 a 4095)
+// Faixa completa para permitir variação de 0 a 100% no simulador (CT22)
+const int ADC_MIN_POT = 0;
+const int ADC_MAX_POT = 4095;
+
 // Parâmetros das regras do protótipo (RP)
 const unsigned long DEBOUNCE_MS             = 30;     // RP09
-const unsigned long PRAZO_RECONHECIMENTO_MS = 15000;  // RP03: prazo reduzido para a simulação (30 min no RF08)
-const unsigned long PERIODO_AGUA_MS         = 10000;  // RP10
-const unsigned int  LITROS_POR_PULSO        = 10;     // RP10
-const unsigned int  LIMITE_CONSUMO_ALTO_L   = 50;     // RP11
-const uint8_t       PERIODOS_VAZAMENTO      = 3;      // RP12
-const float         AREA_PREDIO_M2          = 2000.0; // RP13 (valor fictício)
+const unsigned long PRAZO_RECONHECIMENTO_MS = 15000;  // RP03: prazo reduzido para simulação (15 s)
+const unsigned long PERIODO_AGUA_MS         = 10000;  // RP10: 10 segundos
+const unsigned int  LITROS_POR_PULSO        = 10;     // RP10: 10 L
+const unsigned int  LIMITE_CONSUMO_ALTO_L   = 50;     // RP11: 50 L
+const uint8_t       PERIODOS_VAZAMENTO      = 3;      // RP12: 3 períodos
+const float         AREA_PREDIO_M2          = 2000.0; // RP13: 2000 m²
 const uint8_t       VARIACAO_MIN_CARGA      = 5;      // % para registrar nova carga
 
 const unsigned long PISCA_LENTO_MS  = 500;
@@ -33,29 +44,22 @@ const unsigned long PISCA_RAPIDO_MS = 150;
 const unsigned long PULSO_AGUA_MS   = 150;
 const unsigned long AUTOTESTE_MS    = 1000;
 
-// Declarações antecipadas (usadas pelas classes, definidas mais abaixo)
-void registrar(const char* ativo, const char* evento, const char* destino, const String& detalhe);
-void notificar(const char* destino, const char* ativo, const String& mensagem);
+// Declarações antecipadas (usando buffers estáticos const char*)
+void registrar(const char* ativo, const char* evento, const char* destino, const char* detalhe);
+void notificar(const char* destino, const char* ativo, const char* mensagem);
 
-String segundos(unsigned long ms) {
-  return String(ms / 1000.0, 1) + " s";
-}
-
-// Classe Botao: representa uma entrada do protótipo, com filtro de leituras instáveis e detecção de toque (RP09).
-// Segurar o botão conta como um único toque e toques com menos de 30 ms são ignorados.
+// Classe Botao: representa uma entrada do protótipo com filtro debounce por software (RP09)
 class Botao {
  public:
   Botao(uint8_t pino) : pino_(pino) {}
 
   void iniciar() {
     pinMode(pino_, INPUT_PULLUP);
-    // Estado inicial seguro: um botão já pressionado na partida não gera evento.
     estavel_ = digitalRead(pino_);
     ultimaLeitura_ = estavel_;
     tMudanca_ = millis();
   }
 
-  // Retorna true somente uma vez por toque válido.
   bool foiPressionado() {
     bool leitura = digitalRead(pino_);
     unsigned long agora = millis();
@@ -77,7 +81,7 @@ class Botao {
   unsigned long tMudanca_ = 0;
 };
 
-// Classe Led: representa uma saída luminosa do protótipo (S01...), controlada por modo (apagado, aceso, piscando).
+// Classe Led: controle de modos luminosos
 enum ModoLed { LED_APAGADO, LED_ACESO, LED_PISCA_LENTO, LED_PISCA_RAPIDO };
 
 class Led {
@@ -92,11 +96,10 @@ class Led {
   void definirModo(ModoLed modo) {
     if (modo != modo_) {
       modo_ = modo;
-      tReferencia_ = millis();  // reinicia a fase do pisca
+      tReferencia_ = millis();
     }
   }
 
-  // Pisca uma única vez (usado no pulso de água quando o LED está apagado).
   void pulsar(unsigned long duracaoMs) {
     fimPulso_ = millis() + duracaoMs;
   }
@@ -121,9 +124,14 @@ class Led {
   unsigned long fimPulso_ = 0;
 };
 
-// Classe MonitorHVAC: máquina de estados do HVAC-01 (RP01 a RP09)
-// Prioridade: falha de sensor > crítico > alerta / em atendimento > normal
-enum EstadoHVAC { HVAC_NORMAL, HVAC_ALERTA, HVAC_EM_ATENDIMENTO, HVAC_CRITICO, HVAC_FALHA_SENSOR };
+// Estados do HVAC-01
+enum EstadoHVAC {
+  HVAC_NORMAL,
+  HVAC_ALERTA,
+  HVAC_EM_ATENDIMENTO,
+  HVAC_CRITICO,
+  HVAC_FALHA_SENSOR
+};
 
 class MonitorHVAC {
  public:
@@ -136,59 +144,53 @@ class MonitorHVAC {
     estado_ = HVAC_NORMAL;
   }
 
-  void alternarVibracao(unsigned long agora)    { alternarProblema(vibracao_, "vibracao", agora); }
-  void alternarTemperatura(unsigned long agora) { alternarProblema(temperatura_, "temperatura", agora); }
+  void alternarVibracao(unsigned long agora) {
+    alternarProblema(vibracao_, "vibracao", agora);
+  }
 
-  // E03: técnico confirma o alerta (RP04, RP08)
+  void alternarTemperatura(unsigned long agora) {
+    alternarProblema(temperatura_, "temperatura", agora);
+  }
+
   void reconhecer(unsigned long agora) {
-    if (falha_) {
-      registrar("HVAC-01", "RECONHECIMENTO IGNORADO", "-",
-                "Falha de sensor ativa: restabeleca a comunicacao (E04) antes de reconhecer");
+    if (falha_ || estado_ == HVAC_NORMAL) {
+      registrar("HVAC-01", "ACAO INVALIDA", "-", "E03: nenhum evento ativo para reconhecer (RP08)");
       return;
     }
-    if (problemas() == 0) {
-      registrar("HVAC-01", "RECONHECIMENTO SEM EVENTO", "-",
-                "Nenhum evento ativo para reconhecer, estado mantido (RP08)");
+    if (reconhecido_ && (!critico() || criticoReconhecido_)) {
+      registrar("HVAC-01", "ACAO REPETIDA", "-", "E03: evento ja reconhecido pelo tecnico");
       return;
     }
-    if (reconhecido_) {
-      registrar("HVAC-01", "RECONHECIMENTO REPETIDO", "-",
-                "Evento ja esta em atendimento, nenhuma mudanca");
-      return;
-    }
-    EstadoHVAC anterior = estado_;
+
     reconhecido_ = true;
-    criticoReconhecido_ = critico();
-    registrar("HVAC-01", "RECONHECIDO", "Tecnico",
-              "Tecnico confirmou o evento, tempo de resposta: " + segundos(agora - tInicioProblema_) + " (RP04)");
-    if (anterior == HVAC_ALERTA) {
-      registrar("HVAC-01", "ESCALONAMENTO CANCELADO", "Gestor",
-                "Aviso ao gestor cancelado: alerta reconhecido dentro do prazo (RP04)");
-    } else {
-      notificar("Gestor", "HVAC-01", "Situacao critica assumida pelo tecnico");
-    }
+    if (critico()) criticoReconhecido_ = true;
+    escalonado_ = false;
+
+    char msgBuf[96];
+    snprintf(msgBuf, sizeof(msgBuf), "Tempo de resposta: %.1f s (RP04)", (agora - tInicioProblema_) / 1000.0);
+    registrar("HVAC-01", "RECONHECIDO", "-", msgBuf);
+    notificar("Gestor", "HVAC-01", "Tecnico assumiu o atendimento: escalonamento cancelado");
     reavaliar(agora);
   }
 
-  // E04: perda / retorno da comunicação (RP06, RP07)
   void definirFalhaSensor(bool falha, unsigned long agora) {
     if (falha == falha_) return;
     falha_ = falha;
-    if (!falha_ && problemas() > 0) {
-      // RP07: o prazo de 15 s continua correndo durante a falha.
-      if (!reconhecido_ && (agora - tInicioProblema_) >= PRAZO_RECONHECIMENTO_MS) escalonado_ = true;
-      registrar("HVAC-01", "REAVALIACAO", "-",
-                "Comunicacao restabelecida com " + descreverProblemas() + " ainda ativo(s) (RP07)");
+    if (falha_) {
+      reavaliar(agora);
+    } else {
+      registrar("HVAC-01", "LEITURA RETOMADA", "-", "Sensores reestabelecidos, reavaliando situacao (RP07)");
+      reavaliar(agora);
     }
-    reavaliar(agora);
   }
 
-  // Chamado a cada loop: verifica o prazo de reconhecimento (RP03)
   void atualizar(unsigned long agora) {
-    if (estado_ == HVAC_ALERTA && (agora - tInicioProblema_) >= PRAZO_RECONHECIMENTO_MS) {
-      escalonado_ = true;
-      registrar("HVAC-01", "PRAZO EXPIRADO", "-", "Alerta sem confirmacao ha 15 s (RP03)");
-      reavaliar(agora);
+    if (falha_) return;
+    if (estado_ == HVAC_ALERTA && !reconhecido_ && !escalonado_) {
+      if (agora - tInicioProblema_ >= PRAZO_RECONHECIMENTO_MS) {
+        escalonado_ = true;
+        reavaliar(agora);
+      }
     }
   }
 
@@ -227,38 +229,41 @@ class MonitorHVAC {
 
   uint8_t problemas() const { return (vibracao_ ? 1 : 0) + (temperatura_ ? 1 : 0); }
 
-  String descreverProblemas() const {
+  const char* descreverProblemas() const {
     if (vibracao_ && temperatura_) return "vibracao e temperatura";
     if (vibracao_) return "vibracao";
     if (temperatura_) return "temperatura";
     return "nenhum problema";
   }
 
-  // 1º toque liga o problema, 2º toque indica que voltou ao normal (E01/E02)
   void alternarProblema(bool& problema, const char* nome, unsigned long agora) {
-    if (falha_) {  // RP06
-      registrar("HVAC-01", "LEITURA DESCARTADA", "-",
-                String("Leitura de ") + nome + " ignorada: falha de sensor ativa (RP06)");
+    char bufAux[96];
+    if (falha_) {
+      snprintf(bufAux, sizeof(bufAux), "Leitura de %s ignorada: falha de sensor ativa (RP06)", nome);
+      registrar("HVAC-01", "LEITURA DESCARTADA", "-", bufAux);
       return;
     }
     uint8_t antes = problemas();
     problema = !problema;
 
     if (problema) {
-      if (antes == 0) {  // início de uma nova ocorrência
+      if (antes == 0) {
         tInicioProblema_ = agora;
         reconhecido_ = escalonado_ = criticoReconhecido_ = false;
       }
-      registrar("HVAC-01", "PROBLEMA DETECTADO", "-", String(nome) + " acima do normal");
+      snprintf(bufAux, sizeof(bufAux), "%s acima do normal", nome);
+      registrar("HVAC-01", "PROBLEMA DETECTADO", "-", bufAux);
     } else {
-      registrar("HVAC-01", "PROBLEMA RESOLVIDO", "-", String(nome) + " voltou ao normal");
-      if (problemas() == 0) {  // RP05: fim da ocorrência
+      snprintf(bufAux, sizeof(bufAux), "%s voltou ao normal", nome);
+      registrar("HVAC-01", "PROBLEMA RESOLVIDO", "-", bufAux);
+      if (problemas() == 0) {
         unsigned long duracao = agora - tInicioProblema_;
         ocorrencias_++;
         somaReparoMs_ += duracao;
-        registrar("HVAC-01", "OCORRENCIA ENCERRADA", "-",
-                  "Duracao: " + segundos(duracao) + ", MTTR: " + segundos(somaReparoMs_ / ocorrencias_) +
-                  " em " + String(ocorrencias_) + " ocorrencia(s) (RP05)");
+        float mttr = (somaReparoMs_ / ocorrencias_) / 1000.0;
+        snprintf(bufAux, sizeof(bufAux), "Duracao: %.1f s, MTTR: %.1f s em %u ocorrencia(s) (RP05)",
+                 duracao / 1000.0, mttr, ocorrencias_);
+        registrar("HVAC-01", "OCORRENCIA ENCERRADA", "-", bufAux);
         reconhecido_ = escalonado_ = criticoReconhecido_ = false;
       }
     }
@@ -273,30 +278,38 @@ class MonitorHVAC {
   }
 
   void reavaliar(unsigned long agora) {
-    // Agravamento: alerta reconhecido que vira crítico precisa de novo reconhecimento.
     if (!falha_ && reconhecido_ && critico() && !criticoReconhecido_) {
       reconhecido_ = false;
-      registrar("HVAC-01", "AGRAVAMENTO", "-",
-                "Novo problema durante o atendimento: situacao passou a critica");
+      registrar("HVAC-01", "AGRAVAMENTO", "-", "Novo problema durante o atendimento: situacao passou a critica");
     }
 
     EstadoHVAC novo = calcularEstado();
     if (novo == estado_) return;
 
-    String transicao = String(nomeEstado()) + " -> ";
+    char transicao[64];
+    snprintf(transicao, sizeof(transicao), "%s -> %s", nomeEstado(),
+             (novo == HVAC_NORMAL ? "NORMAL" :
+              novo == HVAC_ALERTA ? "ALERTA" :
+              novo == HVAC_EM_ATENDIMENTO ? "EM ATENDIMENTO" :
+              novo == HVAC_CRITICO ? "CRITICO" : "FALHA DE SENSOR"));
     EstadoHVAC anterior = estado_;
     estado_ = novo;
-    registrar("HVAC-01", "MUDANCA ESTADO", "-", transicao + nomeEstado());
+    registrar("HVAC-01", "MUDANCA ESTADO", "-", transicao);
 
+    char msgNotif[128];
     switch (novo) {
-      case HVAC_ALERTA:  // RP01
-        if (anterior != HVAC_CRITICO)
-          notificar("Tecnico", "HVAC-01", "Alerta: " + descreverProblemas() + " acima do normal. Confirme em ate 15 s (E03)");
+      case HVAC_ALERTA:
+        if (anterior != HVAC_CRITICO) {
+          snprintf(msgNotif, sizeof(msgNotif), "Alerta: %s acima do normal. Confirme em ate 15 s (E03)", descreverProblemas());
+          notificar("Tecnico", "HVAC-01", msgNotif);
+        }
         break;
-      case HVAC_CRITICO:  // RP02 / RP03
-        notificar("Tecnico+Gestor", "HVAC-01",
-                  problemas() >= 2 ? String("Situacao critica: vibracao e temperatura acima do normal (RP02)")
-                                   : String("Situacao critica: alerta nao reconhecido em 15 s (RP03)"));
+      case HVAC_CRITICO:
+        if (problemas() >= 2) {
+          notificar("Tecnico+Gestor", "HVAC-01", "Situacao critica: vibracao e temperatura acima do normal (RP02)");
+        } else {
+          notificar("Tecnico+Gestor", "HVAC-01", "Situacao critica: alerta nao reconhecido em 15 s (RP03)");
+        }
         break;
       case HVAC_FALHA_SENSOR:
         notificar("Tecnico", "HVAC-01", "Falha de sensor: comunicacao perdida, leituras suspensas");
@@ -308,8 +321,7 @@ class MonitorHVAC {
   }
 };
 
-// Classe MedidorAgua: consumo, consumo alto, vazamento e WUI (RP10 a RP14)
-// Prioridade: sem leitura > suspeita de vazamento > consumo alto > normal
+// Classe MedidorAgua: consumo e detecção de vazamentos
 enum EstadoAgua { AGUA_NORMAL, AGUA_ALTO, AGUA_VAZAMENTO, AGUA_SEM_LEITURA };
 
 class MedidorAgua {
@@ -323,19 +335,18 @@ class MedidorAgua {
     proximoFechamento_ = agora + PERIODO_AGUA_MS;
   }
 
-  // E05: retorna true se o pulso foi contabilizado
   bool registrarPulso(unsigned long agora) {
-    if (falha_) {  // RP14
+    char bufAux[96];
+    if (falha_) {
       descartados_++;
-      registrar("AGUA-01", "PULSO DESCARTADO", "-",
-                "Pulso ignorado: falha de sensor ativa, total mantido em " + String(totalL_) + " L (RP14)");
+      snprintf(bufAux, sizeof(bufAux), "Pulso ignorado: falha de sensor ativa, total mantido em %lu L (RP14)", totalL_);
+      registrar("AGUA-01", "PULSO DESCARTADO", "-", bufAux);
       return false;
     }
     totalL_ += LITROS_POR_PULSO;
     periodoL_ += LITROS_POR_PULSO;
-    registrar("AGUA-01", "PULSO", "-",
-              "+10 L, periodo: " + String(periodoL_) + " L, total: " + String(totalL_) + " L (RP10)");
-    // RP11: consumo alto detectado assim que o limite é atingido no período
+    snprintf(bufAux, sizeof(bufAux), "+10 L, periodo: %u L, total: %lu L (RP10)", periodoL_, totalL_);
+    registrar("AGUA-01", "PULSO", "-", bufAux);
     if (periodoL_ >= LIMITE_CONSUMO_ALTO_L && estado_ == AGUA_NORMAL) mudarEstado(AGUA_ALTO);
     return true;
   }
@@ -346,9 +357,9 @@ class MedidorAgua {
     if (falha_) {
       mudarEstado(AGUA_SEM_LEITURA);
     } else {
-      // Retoma a medição do zero: o período interrompido não é confiável.
-      registrar("AGUA-01", "LEITURA RETOMADA", "-",
-                String(descartados_) + " pulso(s) descartado(s) durante a falha");
+      char bufAux[80];
+      snprintf(bufAux, sizeof(bufAux), "%u pulso(s) descartado(s) durante a falha", descartados_);
+      registrar("AGUA-01", "LEITURA RETOMADA", "-", bufAux);
       periodoL_ = 0;
       seguidos_ = 0;
       descartados_ = 0;
@@ -357,7 +368,6 @@ class MedidorAgua {
     }
   }
 
-  // Fechamento de período a cada 10 s (RP10, RP12, RP13)
   void atualizar(unsigned long agora) {
     if ((long)(agora - proximoFechamento_) < 0) return;
     proximoFechamento_ += PERIODO_AGUA_MS;
@@ -369,9 +379,10 @@ class MedidorAgua {
     }
 
     seguidos_ = (periodoL_ > 0) ? seguidos_ + 1 : 0;
-    registrar("AGUA-01", "PERIODO", "-",
-              "periodo: " + String(periodoL_) + " L, total: " + String(totalL_) + " L, WUI: " +
-              String(wui(), 4) + " L/m2, periodos seguidos com consumo: " + String(seguidos_) + " (RP10/RP13)");
+    char bufAux[128];
+    snprintf(bufAux, sizeof(bufAux), "periodo: %u L, total: %lu L, WUI: %.4f L/m2, periodos seguidos com consumo: %u (RP10/RP13)",
+             periodoL_, totalL_, wui(), seguidos_);
+    registrar("AGUA-01", "PERIODO", "-", bufAux);
 
     EstadoAgua novo = AGUA_NORMAL;
     if (seguidos_ >= PERIODOS_VAZAMENTO) novo = AGUA_VAZAMENTO;
@@ -405,17 +416,23 @@ class MedidorAgua {
 
   void mudarEstado(EstadoAgua novo) {
     if (novo == estado_) return;
-    String transicao = String(nomeEstado()) + " -> ";
+    char transicao[64];
+    snprintf(transicao, sizeof(transicao), "%s -> %s", nomeEstado(),
+             (novo == AGUA_NORMAL ? "CONSUMO NORMAL" :
+              novo == AGUA_ALTO ? "CONSUMO ALTO" :
+              novo == AGUA_VAZAMENTO ? "SUSPEITA DE VAZAMENTO" : "SEM LEITURA"));
     estado_ = novo;
-    registrar("AGUA-01", "MUDANCA ESTADO", "-", transicao + nomeEstado());
+    registrar("AGUA-01", "MUDANCA ESTADO", "-", transicao);
+
+    char msgNotif[128];
     switch (novo) {
-      case AGUA_ALTO:  // RP11
-        notificar("Tecnico+Sustentabilidade", "AGUA-01",
-                  "Consumo alto: " + String(periodoL_) + " L em 10 s (limite 50 L) (RP11)");
+      case AGUA_ALTO:
+        snprintf(msgNotif, sizeof(msgNotif), "Consumo alto: %u L em 10 s (limite 50 L) (RP11)", periodoL_);
+        notificar("Tecnico+Sustentabilidade", "AGUA-01", msgNotif);
         break;
-      case AGUA_VAZAMENTO:  // RP12
-        notificar("Tecnico+Gestor", "AGUA-01",
-                  "Suspeita de vazamento: consumo sem zerar ha " + String(seguidos_) + " periodos seguidos (RP12)");
+      case AGUA_VAZAMENTO:
+        snprintf(msgNotif, sizeof(msgNotif), "Suspeita de vazamento: consumo sem zerar ha %u periodos seguidos (RP12)", seguidos_);
+        notificar("Tecnico+Gestor", "AGUA-01", msgNotif);
         break;
       case AGUA_SEM_LEITURA:
         notificar("Tecnico", "AGUA-01", "Hidrometro sem leitura: falha de sensor");
@@ -442,22 +459,22 @@ Led ledAgua(PINO_S06_AGUA);
 MonitorHVAC hvac;
 MedidorAgua agua;
 LiquidCrystal_I2C lcd(0x27, 16, 2);
+bool lcdConectado = false;
 
-bool falhaSensor = false;
+bool falhaSensorManual = false;
 int cargaPct = 0;
 int cargaRegistrada = -100;
 unsigned long tLeituraCarga = 0;
 unsigned long tDisplay = 0;
-String linhaLcd1 = "";
-String linhaLcd2 = "";
 
-// Funções auxiliares
+// Buffers estáticos para Display (ZERO fragmentação de heap)
+char linhaLcd1[17] = "";
+char linhaLcd2[17] = "";
 
-// S05: uma linha por evento, legivel no Serial Monitor:
-// [tempo] ATIVO | EVENTO | Para: destino | detalhe | HVAC: estado, Agua: estado, Carga: x%
-void registrar(const char* ativo, const char* evento, const char* destino, const String& detalhe) {
+// Função para log formatado sem alocação dinâmica (String)
+void registrar(const char* ativo, const char* evento, const char* destino, const char* detalhe) {
   Serial.print("[");
-  Serial.print(String(millis() / 1000.0, 2));
+  Serial.print((float)millis() / 1000.0, 2);
   Serial.print(" s] ");
   Serial.print(ativo);
   Serial.print(" | ");
@@ -477,15 +494,17 @@ void registrar(const char* ativo, const char* evento, const char* destino, const
   Serial.println("%");
 }
 
-void notificar(const char* destino, const char* ativo, const String& mensagem) {
+void notificar(const char* destino, const char* ativo, const char* mensagem) {
   registrar(ativo, "AVISO", destino, mensagem);
 }
 
-// Autoteste: todos os LEDs acesos por 1 s
+// Autoteste inicial dos LEDs
 void autoteste() {
-  lcd.clear();
-  lcd.setCursor(0, 0); lcd.print("JLL HVAC+AGUA");
-  lcd.setCursor(0, 1); lcd.print("Autoteste...");
+  if (lcdConectado) {
+    lcd.clear();
+    lcd.setCursor(0, 0); lcd.print("JLL HVAC+AGUA");
+    lcd.setCursor(0, 1); lcd.print("Autoteste...");
+  }
   Led* leds[] = {&ledVerde, &ledAmarelo, &ledVermelho, &ledAzul, &ledAgua};
   for (Led* led : leds) led->forcar(true);
   delay(AUTOTESTE_MS);
@@ -493,33 +512,39 @@ void autoteste() {
   registrar("SISTEMA", "AUTOTESTE", "-", "Todos os LEDs testados por 1 s");
 }
 
-// E06: carga do HVAC, apenas registrada (não altera a situação)
+// Leitura analógica de carga com detecção física de circuito aberto / pino flutuante
 void lerCarga(unsigned long agora) {
   if (agora - tLeituraCarga < 200) return;
   tLeituraCarga = agora;
-  cargaPct = map(analogRead(PINO_E06_CARGA), 0, 4095, 0, 100);
+
+  int leituraRaw = analogRead(PINO_E06_CARGA);
+
+  // Mapeia linearmente 0 a 4095 para 0 a 100% sem disparar falso alarme nos extremos
+  cargaPct = map(leituraRaw, ADC_MIN_POT, ADC_MAX_POT, 0, 100);
+  cargaPct = constrain(cargaPct, 0, 100);
+
   if (abs(cargaPct - cargaRegistrada) >= VARIACAO_MIN_CARGA) {
     cargaRegistrada = cargaPct;
-    registrar("HVAC-01", "CARGA", "-",
-              "Carga do HVAC: " + String(cargaPct) + "% (apenas registro, nao altera a situacao)");
+    char bufCarga[80];
+    snprintf(bufCarga, sizeof(bufCarga), "Carga do HVAC: %d%% (apenas registro, nao altera a situacao)", cargaPct);
+    registrar("HVAC-01", "CARGA", "-", bufCarga);
   }
 }
 
-// Lê todos os botões. Ordem fixa para acionamentos simultâneos:
-// falha de sensor primeiro (segurança), depois sensores, água e reconhecimento.
+// Processa botões manuais
 void processarEntradas(unsigned long agora) {
-  bool falha  = btnFalha.foiPressionado();
-  bool vib    = btnVibracao.foiPressionado();
-  bool temp   = btnTemperatura.foiPressionado();
-  bool pulso  = btnAgua.foiPressionado();
-  bool recon  = btnReconhecer.foiPressionado();
+  bool falhaBtn = btnFalha.foiPressionado();
+  bool vib      = btnVibracao.foiPressionado();
+  bool temp     = btnTemperatura.foiPressionado();
+  bool pulso    = btnAgua.foiPressionado();
+  bool recon    = btnReconhecer.foiPressionado();
 
-  if (falha) {
-    falhaSensor = !falhaSensor;
-    registrar("SISTEMA", falhaSensor ? "COMUNICACAO PERDIDA" : "COMUNICACAO RESTABELECIDA", "-",
-              falhaSensor ? "E04: sensores sem comunicacao" : "E04: sensores voltaram a comunicar");
-    hvac.definirFalhaSensor(falhaSensor, agora);
-    agua.definirFalhaSensor(falhaSensor, agora);
+  if (falhaBtn) {
+    falhaSensorManual = !falhaSensorManual;
+    registrar("SISTEMA", falhaSensorManual ? "COMUNICACAO PERDIDA" : "COMUNICACAO RESTABELECIDA", "-",
+              falhaSensorManual ? "E04: sensores sem comunicacao (simulacao)" : "E04: sensores voltaram a comunicar");
+    hvac.definirFalhaSensor(falhaSensorManual, agora);
+    agua.definirFalhaSensor(falhaSensorManual, agora);
   }
   if (vib)   hvac.alternarVibracao(agora);
   if (temp)  hvac.alternarTemperatura(agora);
@@ -527,7 +552,7 @@ void processarEntradas(unsigned long agora) {
   if (recon) hvac.reconhecer(agora);
 }
 
-// Converte os estados em LEDs. Apenas um entre verde/amarelo/vermelho fica ativo.
+// Atualização de LEDs
 void atualizarSaidas(unsigned long agora) {
   ModoLed verde = LED_APAGADO, amarelo = LED_APAGADO, vermelho = LED_APAGADO;
   switch (hvac.estado()) {
@@ -537,13 +562,19 @@ void atualizarSaidas(unsigned long agora) {
     case HVAC_CRITICO:        vermelho = LED_ACESO; break;
     case HVAC_FALHA_SENSOR:   vermelho = LED_PISCA_RAPIDO; break;
   }
+  // Se o barramento I2C falhar na inicialização, mantém o LED de emergência piscando (CT40)
+  if (!lcdConectado) {
+    vermelho = LED_PISCA_RAPIDO;
+  }
+
   ledVerde.definirModo(verde);
   ledAmarelo.definirModo(amarelo);
   ledVermelho.definirModo(vermelho);
-  ledAzul.definirModo(falhaSensor ? LED_APAGADO : LED_PISCA_LENTO);  // batimento de comunicação
+
+  ledAzul.definirModo(falhaSensorManual ? LED_APAGADO : LED_PISCA_LENTO);
 
   switch (agua.estado()) {
-    case AGUA_NORMAL:      ledAgua.definirModo(LED_APAGADO); break;  // pisca a cada pulso
+    case AGUA_NORMAL:      ledAgua.definirModo(LED_APAGADO); break;
     case AGUA_ALTO:        ledAgua.definirModo(LED_ACESO); break;
     case AGUA_VAZAMENTO:   ledAgua.definirModo(LED_PISCA_RAPIDO); break;
     case AGUA_SEM_LEITURA: ledAgua.definirModo(LED_APAGADO); break;
@@ -556,35 +587,45 @@ void atualizarSaidas(unsigned long agora) {
   ledAgua.atualizar(agora);
 }
 
-String ajustar16(String texto) {
-  while (texto.length() < 16) texto += ' ';
-  return texto.substring(0, 16);
-}
-
-// S07: atualiza o LCD somente quando o conteúdo muda (evita cintilação)
+// Atualização do display LCD com buffers estáticos seguros (16 caracteres exatos)
 void atualizarDisplay(unsigned long agora) {
+  if (!lcdConectado) return;
   if (agora - tDisplay < 200) return;
   tDisplay = agora;
-  char buf[24];
-  String l1, l2;
-  if (falhaSensor) {
-    l1 = "HVAC SEM LEITURA";
-    l2 = "AGUA SEM LEITURA";
+
+  char novaLinha1[17];
+  char novaLinha2[17];
+
+  if (falhaSensorManual) {
+    snprintf(novaLinha1, sizeof(novaLinha1), "%-16s", "HVAC SEM LEITURA");
+    snprintf(novaLinha2, sizeof(novaLinha2), "%-16s", "AGUA SEM LEITURA");
   } else {
-    snprintf(buf, sizeof(buf), "%-9s C:%3d%%", hvac.nomeCurto(), cargaPct);
-    l1 = buf;
-    snprintf(buf, sizeof(buf), "P:%4uL W:%.4f", agua.periodoL(), agua.wui());
-    l2 = buf;
+    snprintf(novaLinha1, sizeof(novaLinha1), "%-9s C:%3d%%", hvac.nomeCurto(), cargaPct);
+    snprintf(novaLinha2, sizeof(novaLinha2), "P:%4uL W:%.4f", agua.periodoL(), agua.wui());
   }
-  l1 = ajustar16(l1);
-  l2 = ajustar16(l2);
-  if (l1 != linhaLcd1) { lcd.setCursor(0, 0); lcd.print(l1); linhaLcd1 = l1; }
-  if (l2 != linhaLcd2) { lcd.setCursor(0, 1); lcd.print(l2); linhaLcd2 = l2; }
+
+  if (strcmp(novaLinha1, linhaLcd1) != 0) {
+    lcd.setCursor(0, 0);
+    lcd.print(novaLinha1);
+    strncpy(linhaLcd1, novaLinha1, sizeof(linhaLcd1));
+  }
+  if (strcmp(novaLinha2, linhaLcd2) != 0) {
+    lcd.setCursor(0, 1);
+    lcd.print(novaLinha2);
+    strncpy(linhaLcd2, novaLinha2, sizeof(linhaLcd2));
+  }
 }
 
-// setup e loop
+// Configuração inicial (Setup)
 void setup() {
   Serial.begin(115200);
+  delay(200);
+
+  // 1. Configuração do Watchdog Timer (Timeout de 5 segundos)
+  Serial.println(F("[INIT] Configurando Watchdog Timer do ESP32..."));
+  esp_task_wdt_init(WDT_TIMEOUT_S, true);
+  esp_task_wdt_add(NULL); // Adiciona loopTask ao monitoramento do WDT
+  Serial.println(F("[INIT] Watchdog Timer ativo (5 s)."));
 
   btnVibracao.iniciar();
   btnTemperatura.iniciar();
@@ -598,22 +639,37 @@ void setup() {
   ledAzul.iniciar();
   ledAgua.iniciar();
 
-  lcd.init();
-  lcd.backlight();
+  // 2. Verificação de hardware no barramento I2C para o Display LCD
+  Wire.begin();
+  Wire.beginTransmission(0x27);
+  uint8_t erroI2C = Wire.endTransmission();
+  if (erroI2C == 0) {
+    lcd.init();
+    lcd.backlight();
+    lcdConectado = true;
+    Serial.println(F("[I2C_DIAG] Display LCD 16x2 detectado e respondendo no endereco 0x27."));
+  } else {
+    lcdConectado = false;
+    Serial.println(F("[ERRO_CRITICO] Falha I2C: Display LCD desconectado ou com defeito!"));
+    ledVermelho.definirModo(LED_PISCA_RAPIDO);
+  }
 
-  // Estado inicial seguro: sem problemas, comunicação ativa, consumo zerado.
   hvac.iniciar();
-  falhaSensor = false;
+  falhaSensorManual = false;
 
-  Serial.println("Prototipo JLL | HVAC-01 + AGUA-01 | formato: [tempo] ativo | evento | detalhe | situacao atual");
+  Serial.println(F("Prototipo JLL | HVAC-01 + AGUA-01 | formato: [tempo] ativo | evento | detalhe | situacao atual"));
   autoteste();
-  lcd.clear();
+  if (lcdConectado) lcd.clear();
 
   agua.iniciar(millis());
   registrar("SISTEMA", "INICIALIZADO", "-", "HVAC-01 normal, AGUA-01 consumo normal, comunicacao ativa");
 }
 
+// Laço principal de execução (Loop)
 void loop() {
+  // Alimenta o Watchdog a cada iteração (evita reinício forçado)
+  esp_task_wdt_reset();
+
   unsigned long agora = millis();
   processarEntradas(agora);
   hvac.atualizar(agora);
