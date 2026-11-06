@@ -512,7 +512,7 @@ void autoteste() {
   registrar("SISTEMA", "AUTOTESTE", "-", "Todos os LEDs testados por 1 s");
 }
 
-// Leitura analógica de carga com detecção física de circuito aberto / pino flutuante
+// Leitura analógica de carga, limitada de 0 a 100% (não detecta circuito aberto nem pino flutuante)
 void lerCarga(unsigned long agora) {
   if (agora - tLeituraCarga < 200) return;
   tLeituraCarga = agora;

@@ -29,15 +29,18 @@ static bool falhaPeriodo = false;
 static bool falhaVazao = false;
 static bool abaixoFaixaAntes = false;
 
+// Interrupcao: soma um pulso a cada borda de descida do sinal do sensor.
 static void IRAM_ATTR contaPulso() {
   pulsos++;
 }
 
+// Configura o pino do sensor e a interrupcao que conta os pulsos.
 static void inicia() {
   pinMode(PINO_SENSOR, INPUT);
   attachInterrupt(digitalPinToInterrupt(PINO_SENSOR), contaPulso, FALLING);
 }
 
+// Fecha a contagem da janela, calcula a vazao e verifica as falhas.
 static void captura(uint32_t decorridoMs, bool janelaAtrasada) {
   uint32_t p = pulsos;
   deltaPeriodo = p - pulsosAnterior;   // seguro contra estouro do contador
@@ -62,6 +65,7 @@ static void captura(uint32_t decorridoMs, bool janelaAtrasada) {
   }
 }
 
+// Monta as medicoes do periodo e os textos do LCD.
 static void fecha(Leitura& r) {
   uint32_t totalPulsos = pulsosValidosBase + pulsosValidosBoot;
   float volPeriodo = deltaPeriodo / PULSOS_POR_LITRO;
@@ -81,10 +85,12 @@ static void fecha(Leitura& r) {
   snprintf(r.lcd[1], TAM_TEXTO_LCD, "T:%.3f L", volTotal);
 }
 
+// Recebe do cartao o total de pulsos validos gravado antes do reinicio.
 static void restaura(uint32_t pulsosTotal) {
   pulsosValidosBase = pulsosTotal;
 }
 
+// Informa se a falha i esta ativa (0: vazao acima do limite).
 static bool falhaAtiva(uint8_t i) {
   return i == 0 && falhaVazao;
 }

@@ -5,11 +5,13 @@
 // Antes disso o relogio nao foi sincronizado (epoch ~ 14/11/2023, valor provisorio).
 const time_t HORA_MINIMA_VALIDA = 1700000000;
 
+// Define o fuso BRT (UTC-3) usado nos timestamps.
 void iniciaHora() {
   setenv("TZ", "<-03>3", 1);   // BRT (UTC-3), RF10
   tzset();
 }
 
+// Preenche o timestamp do ciclo, ou deixa vazio se o relogio nao for valido.
 void montaTimestamp(Ciclo& c) {
   time_t t = time(nullptr);
   c.horaValida = (t >= HORA_MINIMA_VALIDA);
