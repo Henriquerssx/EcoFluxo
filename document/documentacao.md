@@ -2268,7 +2268,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | LEDs verde, amarelo, vermelho e azul | Saídas visuais | Sinalizar as condições de operação |
 | LED branco | Saída visual | Identificar o perfil de sensores |
 
-&nbsp;&nbsp;&nbsp;&nbsp;A montagem utiliza condicionamento do sinal do sensor e resistores individuais nos LEDs. A lista de materiais, a pinagem, os valores dos resistores, a adequação do sinal e as instruções de alimentação estão no [guia de montagem](../src/firmware/prototipo-fisico/README.md#materiais-e-conexões), junto às ligações dos demais componentes.
+&nbsp;&nbsp;&nbsp;&nbsp;A montagem utiliza condicionamento do sinal do sensor e resistores individuais nos LEDs. A lista de materiais, a pinagem, os valores dos resistores, a adequação do sinal e as instruções de alimentação estão no [guia de montagem](../src/firmware/prototipo-fisico/prototipo-documentacao.md#materiais-e-conexões), junto às ligações dos demais componentes.
 
 <div align="center">
 <sub>Protótipo físico de bancada com ESP32, LCD, módulo microSD e cinco LEDs</sub><br>
@@ -2311,7 +2311,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 &nbsp;&nbsp;&nbsp;&nbsp;Permanecem as seguintes limitações: ausência de conectividade e MQTT; relógio sem sincronização (`timestamp_coleta` vazio e `hora_valida=0`); identificadores provisórios; e ausência de retenção das amostras quando o cartão falha. Zero pulsos não distingue água parada de sensor desconectado ou travado. Limites de consumo, suspeita de vazamento e indicadores ESG ficam a cargo da plataforma. A gravação local não valida o buffer com retransmissão do RF03 nem a exportação pela interface do RF13.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O CT24 indicou 0,866 L para três passagens de 0,500 L, com erro global de 42,3% e reprovação na tolerância adotada. Esse resultado exige investigar a montagem hidráulica, a aquisição de pulsos e a calibração antes de afirmar precisão adequada. As instruções de preparação, compilação e gravação estão no [README do protótipo físico](../src/firmware/prototipo-fisico/README.md#preparar-e-gravar-o-firmware).
+&nbsp;&nbsp;&nbsp;&nbsp;O CT24 indicou 0,866 L para três passagens de 0,500 L, com erro global de 42,3% e reprovação na tolerância adotada. Esse resultado exige investigar a montagem hidráulica, a aquisição de pulsos e a calibração antes de afirmar precisão adequada. As instruções de preparação, compilação e gravação estão no [guia do protótipo físico](../src/firmware/prototipo-fisico/prototipo-documentacao.md#preparar-e-gravar-o-firmware).
 
 #### 3.4.2.5. Casos de teste e evidências
 
