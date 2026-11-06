@@ -62,7 +62,7 @@
 - **Comparação justa:** a plataforma bloqueia comparações entre edifícios que usem bases diferentes (por exemplo, consumo por pessoa contra consumo por área).
 - **Exportação:** download completo em `.csv`, em UTF-8.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na sprint 1, a lógica de alertas foi validada em um protótipo no simulador Wokwi, com ESP32, botões, LEDs e display, que monitora um equipamento de ar-condicionado (HVAC-01) e um hidrômetro (AGUA-01). A documentação completa está em [document/documentacao.md](document/documentacao.md).
+&nbsp;&nbsp;&nbsp;&nbsp;Na sprint 1, a lógica de alertas foi validada em um protótipo no simulador Wokwi, com ESP32, botões, LEDs e display, que monitora um equipamento de ar-condicionado (HVAC-01) e um hidrômetro (AGUA-01). Na sprint 2, o medidor de água foi montado em bancada, com ESP32, sensor YF-S201, LCD, microSD e LEDs. A documentação completa está em [document/documentacao.md](document/documentacao.md).
 
 ## Link de demonstração
 
@@ -95,7 +95,7 @@ src/
 
 ## Configuração para desenvolvimento e execução do código
 
-&nbsp;&nbsp;&nbsp;&nbsp;Nesta sprint, o projeto é um protótipo simulado e não precisa de instalação local. As instruções de montagem do protótipo físico e o Manual de Instruções serão incluídos a partir da sprint 2.
+&nbsp;&nbsp;&nbsp;&nbsp;O protótipo simulado não precisa de instalação local. A montagem do protótipo físico está no [guia](src/firmware/prototipo-fisico/prototipo-documentacao.md), e o Manual de Instruções será incluído nas próximas sprints.
 
 ### Pré-requisitos
 
@@ -128,11 +128,12 @@ cd g01
 | E05 (pulso de água) | Passagem de 10 litros pelo hidrômetro AGUA-01 |
 | E06 (potenciômetro) | Carga de uso do HVAC-01, de 0 a 100% |
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os 22 casos de teste executados no protótipo estão descritos na seção 3.4.1.10 da [documentação](document/documentacao.md).
+&nbsp;&nbsp;&nbsp;&nbsp;Os 25 casos de teste executados no Wokwi estão descritos na seção 3.4.1.10 da [documentação](document/documentacao.md).
 
 ## Histórico de lançamentos
 
 - 0.1.0 — 23/10/2026 — Entendimento do negócio e do usuário: contexto da indústria, 5 Forças de Porter, SWOT, Canvas de proposta de valor, matriz de riscos, política de privacidade, BOM e personas; requisitos funcionais, regras de negócio e matriz de rastreabilidade; e protótipo inicial no Wokwi.
+- 0.2.0 — 06/11/2026 — Jornada do usuário e storyboard, requisitos não funcionais, protótipo físico offline e casos de teste de bancada.
 
 ## Licença
 
