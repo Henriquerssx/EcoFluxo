@@ -2884,6 +2884,78 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 
 #### 6.1.3. Dimensionamento do circuito RC
 
+&nbsp;&nbsp;&nbsp;&nbsp;Para o dimensionamento do circuito RC, foram considerados os parâmetros estabelecidos para o Grupo 1, cujo objetivo é obter uma constante de tempo próxima de 60 segundos, com tolerância de ±10 segundos.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O circuito foi dimensionado utilizando dois resistores associados em paralelo e um capacitor eletrolítico, conforme os seguintes valores:
+
+| Componente | Valor | Descrição |
+|---|---|---|
+| R1 | 68 kΩ | Resistor de valor fixo |
+| R2 | 43 kΩ | Resistor selecionado para o dimensionamento |
+| C | 2200 µF | Capacitor eletrolítico |
+
+**Cálculo da resistência equivalente**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Como os resistores estão associados em paralelo, a resistência equivalente é determinada pela expressão:
+
+$$
+R_{eq} = \frac{R_1 \cdot R_2}{R_1 + R_2}
+$$
+
+&nbsp;&nbsp;&nbsp;&nbsp;Substituindo os valores dos resistores:
+
+$$
+R_{eq} = \frac{68000 \cdot 43000}{68000 + 43000}
+$$
+
+$$
+R_{eq} = \frac{2924000000}{111000}
+$$
+
+$$
+\boxed{R_{eq} \approx 26342,34\ \Omega = 26,34\ k\Omega}
+$$
+
+**Cálculo da constante de tempo teórica**
+
+&nbsp;&nbsp;&nbsp;&nbsp;A constante de tempo de um circuito RC é determinada pelo produto entre a resistência equivalente e a capacitância:
+
+$$
+\tau = R_{eq} \cdot C
+$$
+
+&nbsp;&nbsp;&nbsp;&nbsp;Inicialmente, converte-se a capacitância de microfarads para farads:
+
+$$
+C = 2200 \cdot 10^{-6}\ F
+$$
+
+$$
+C = 0,0022\ F
+$$
+
+Substituindo os valores na equação:
+
+$$
+\tau = 26342,34 \cdot 0,0022
+$$
+
+$$
+\boxed{\tau \approx 57,95\ s}
+$$
+
+&nbsp;&nbsp;&nbsp;&nbsp;Portanto, a constante de tempo teórica do circuito é de aproximadamente **57,95 segundos**, atendendo ao intervalo estabelecido para o Grupo 1, de 50 a 70 segundos.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Esse resultado indica que, após aproximadamente 57,95 segundos, a tensão do capacitor deverá atingir cerca de 63,2% da tensão final de alimentação, considerando as condições ideais de carregamento.
+
+**Tensão de alimentação**
+
+&nbsp;&nbsp;&nbsp;&nbsp;A alimentação do circuito é realizada por meio de uma placa ESP32 conectada ao computador via cabo USB. Embora o terminal de alimentação seja nominalmente identificado como 5 V, durante a verificação experimental foi medida uma tensão de **4,74 V**, com o circuito conectado.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Essa diferença será considerada na etapa de análise experimental, uma vez que a tensão real de alimentação influencia os valores de tensão previstos para o capacitor ao longo do tempo.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Dessa forma, o dimensionamento estabelece uma referência teórica para a comparação com os dados experimentais, permitindo avaliar a constante de tempo observada e identificar possíveis diferenças entre o comportamento ideal e o comportamento real do circuito.
+
 
 #### 6.1.4. Materiais e montagem experimental
 
