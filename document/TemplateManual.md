@@ -20,7 +20,7 @@
 
 | Data | Versão | Autor | Resumo da Atividade / Alterações |
 | :---: | :---: | :--- | :--- |
-| 10/11/2026 | 0.1 | Grupo HydroVolt | Preenchimento inicial das seções preparatórias: cabeçalho, integrantes, componentes do kit com fotos e requisitos de conectividade (Seção 1) |
+| 10/11/2026 | 0.1 | Grupo HydroVolt | Preenchimento inicial das seções da Sprint 3: cabeçalho, integrantes, componentes do kit com fotos, requisitos de conectividade e plano de descarte consciente (Seções 1 e 6) |
 | DD/MM/AAAA | 1.0 | [Nome] | Primeira versão completa do manual (Sprint 4) |
 | DD/MM/AAAA | 2.0 | [Nome] | Reversão/Refinamento final do manual pós-testes (Sprint 5) |
 
@@ -190,17 +190,44 @@ Descreva os fluxos de operação entre interface e dispositivos IoT. Utilize fot
 ## 6. Como Descartar Este Dispositivo
 
 > 📌 **Cronograma de Preenchimento:**
-> * **Rascunho / Planejamento:** Sprint 3.
+> * **Rascunho / Planejamento:** Sprint 3 - Definição dos cuidados, grupos de materiais e diretrizes de descarte consciente.
 > * **Entrega Oficial e Consolidada:** Sprint 4 - Alinhado com os conteúdos de sustentabilidade e impacto ambiental da tecnologia (Semana 7).
 > * **Refinamento Final:** Sprint 5.
 
-Posicione aqui seu plano de descarte, relacionando instruções, cuidados ao manipular e listando cada grupo de componentes com uma maneira adequada de descarte consciente.
+Em consonância com as diretrizes de responsabilidade socioambiental (ESG) adotadas pela JLL e com as metas de certificação ambiental predial (como o selo *LEED - Leadership in Energy and Environmental Design*), o encerramento do ciclo de vida útil da plataforma EcoFluxo prioriza a mitigação de impactos ambientais, a destinação para logística reversa e a reciclagem de matérias-primas críticas. 
 
-| Grupo de Componentes | Tipo de Material | Instrução de Descarte Consciente |
-| :--- | :--- | :--- |
-| **Placas Eletrônicas / ESP32 / Sensores** | Lixo Eletrônico (E-lixo) | Encaminhar a pontos de coleta específicos (Ecopontos) para reciclagem de placas eletrônicas. |
-| **Baterias / Acumuladores / Pilhas** | Resíduo Químico / Perigoso | Entrega em postos de logística reversa de pilhas e baterias conforme legislação ambiental. |
-| **Estrutura / Case 3D / Cabos** | Plásticos / Polímeros | Separar conforme a resina sintética utilizada (ex.: PLA, ABS, PVC) e encaminhar para reciclagem plástica. |
+O descarte dos dispositivos desta solução observa os princípios da Política Nacional de Resíduos Sólidos (**Lei Federal nº 12.305/2010**, regulamentada pelo Decreto nº 10.240/2020) e as diretrizes técnicas da norma **ABNT NBR 16156:2013** (*Resíduos de equipamentos eletroeletrônicos - Requisitos para atividade de manufatura reversa*).
+
+### 6.1. Cuidados e Procedimentos para Desinstalação Segura
+Antes de qualquer triagem ou encaminhamento para descarte, os procedimentos de desinstalação técnica devem ser executados na seguinte ordem:
+
+1. **Desenergização Elétrica Prévia:** Desconectar a fonte de alimentação USB 5V da tomada predial e remover o cabo do conector micro-USB do ESP32.
+2. **Remoção Segura dos Sensores Não Invasivos:** Abrir a trava mecânica do núcleo bipartido (*split-core*) do sensor de corrente SCT-013 instalado no condutor de fase do quadro elétrico. Não é necessário seccionar a rede predial, mas a remoção deve ser realizada com equipamentos de proteção individual (EPIs) adequados conforme a norma NR-10.
+3. **Desconexão Hidráulica e Purga:** Fechar o registro de bloqueio da linha de água antes da remoção mecânica do sensor de fluxo YF-S201. Esgotar o volume residual de líquido da tubulação e mangueiras para evitar contato acidental de umidade com as placas de circuito.
+4. **Remoção da Sonda Térmica:** Retirar a sonda de temperatura blindada DS18B20 dos dutos/tubulações e secar a cápsula metálica antes do acondicionamento.
+5. **Sanitização da Mídia de Dados:** Retirar o cartão MicroSD do módulo SPI para formatação segura e sanitização dos dados de telemetria operacional antes do reaproveitamento ou destruição do componente (em conformidade com as boas práticas da LGPD).
+
+### 6.2. Matriz de Classificação de Resíduos e Descarte Consciente
+
+A tabela a seguir relaciona cada componente da solução EcoFluxo (especificados na Seção 1.1) ao seu respectivo grupo material, classificação normativa e canal de destinação adequada:
+
+| Grupo de Componentes | Componentes Abrangidos | Tipo de Material | Classificação Técnica / Norma | Instrução de Descarte Consciente |
+| :--- | :--- | :--- | :--- | :--- |
+| **Placas Eletrônicas e Semicondutores** | ESP32 DevKit, módulo LCD I2C, módulo leitor MicroSD, módulo relé 5V, sensores BME280 e MPU-6050 | Fibra de vidro (FR-4), resina epóxi, cobre, estanho, silício e soldas | Resíduo de Equipamento Eletroeletrônico (E-Lixo / REEE) - ABNT NBR 16156 | Encaminhar a Ecopontos certificados ou cooperativas de manufatura reversa especializadas em E-lixo. Proibido descarte em aterro sanitário ou lixo comum devido à presença de traços de metais pesados em soldas e circuitos integrados. |
+| **Módulos Eletromecânicos e Motores** | Minibomba DC 3-6V, bobina do relé | Aço silício, enrolamento de cobre e ímãs permanentes | E-Lixo / Sucata Mecatrônica | Desmontar e separar os componentes metálicos internos (cobre e ferro) para reciclagem siderúrgica especializada. |
+| **Sensores com Elementos Metálicos** | Sonda inox DS18B20, conectores rápidos e adaptadores espigão 1/2" | Aço Inoxidável (AISI 304), latão e ligas metálicas | Sucata Metálica Não Ferrosa / Ferrosa | Limpar resíduos de poeira e fluidos e encaminhar a postos de reciclagem de metais e sucata de inox (100% recicláveis com baixo gasto energético de refusão). |
+| **Cabos, Jumpers e Fiação Elétrica** | Cabos de interconexão, jumpers macho-macho / macho-fêmea, cabo micro-USB | Condutores de cobre eletrolítico estanhado e isolamento em PVC | Sucata de Fiação e Termoplásticos | Encaminhar a centros de reciclagem de fiação para decapagem mecânica, separando a capa de PVC do cobre metálico de alta pureza. |
+| **Corpos Plásticos, Mangueiras e Conectores** | Corpo do sensor YF-S201, mangueiras flexíveis, protoboard | Poliamida / Nylon (PA66), silicone atóxico, plástico ABS | Polímeros Industriais Termoplásticos e Termorrígidos | Identificar o símbolo de reciclagem da resina. O corpo do sensor YF-S201 e protoboard (ABS) devem ir para coleta seletiva de plásticos industriais; mangueiras de silicone devem ser descartadas em recicladores de elastômeros. |
+| **Resistores, LEDs e Componentes Passivos** | Resistores de filme de carbono (10k, 20k, 220R, 100R) e LEDs coloridos 5mm | Cerâmica, filme metálico, termofixos e epóxi ótico | E-Lixo Miúdo | Descartar conjuntamente com as sobras de placas de circuito impresso na fração de REEE para tratamento térmico ou segregação mecânica. |
+| **Equipamentos de Conversão e Alimentação** | Fonte de alimentação USB 5V 2A | Plásticos, transformador de ferrite, capacitores eletrolíticos e cabos | Equipamentos de Linha Verde / Marrom | Encaminhar a pontos de coleta de logística reversa de eletrodomésticos e eletrônicos para reaproveitamento dos transformadores e placas de potência. |
+| **Mídia de Armazenamento Digital** | Cartão MicroSD | Resina epóxi e pastilha de silício (NAND Flash) | REEE de Pequeno Porte | Efetuar sanitização lógica de dados (sobrescrita) antes do descarte. Caso danificado, quebrar fisicamente e destinar à fração de lixo eletrônico. |
+
+### 6.3. Canais de Logística Reversa e Economia Circular
+Para garantir que a destinação ocorra sem custos adicionais à administração do edifício e em conformidade com as auditorias ambientais da JLL:
+
+1. **Ecopontos Municipais e Redes de Logística Reversa:** Nos municípios que contam com programas públicos e privados de coleta de E-lixo (ex.: entidades gestoras como Green Eletron e ABREE), o técnico de manutenção deve registrar o lote de componentes substituídos e entregá-los no ponto credenciado mais próximo.
+2. **Reaproveitamento e Economia Circular:** Componentes modulares intactos (como o display LCD, a protoboard, o microcontrolador ESP32 e o sensor BME280) devem ser testados em bancada, higienizados e realocados em kits reservas de manutenção predial antes de se cogitar o descarte final.
+3. **Auditoria e Certificações Prediais:** Todas as baixas patrimoniais e destinações para reciclagem devem ser arquivadas na plataforma EcoFluxo para subsidiar auditorias de certificações ambientais (como o selo LEED O+M - Operação e Manutenção) do ativo imobiliário gerenciado.
 
 ---
 
