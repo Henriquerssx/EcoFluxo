@@ -2861,3 +2861,47 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 <a id="r38"></a>[38] SAURO, Jeff. **What is a good task-completion rate?** Denver: MeasuringU, 21 mar. 2011. Disponível em: https://measuringu.com/task-completion/. Acesso em: 4 nov. 2026.
 
 <a id="r39"></a>[39] ARGUELLES, Carlos; IVANKOVIĆ, Marko; BENDER, Adam. **Code coverage best practices**. Google Testing Blog, 7 ago. 2020. Disponível em: https://testing.googleblog.com/2020/08/code-coverage-best-practices.html. Acesso em: 4 nov. 2026.
+
+
+
+## 6. Anexos
+
+### 6.1. Análise experimental de Circuito RC
+
+&nbsp;&nbsp;&nbsp;&nbsp;O presente anexo apresenta o desenvolvimento de um experimento de análise de um circuito resistor-capacitor (RC), contemplando seu dimensionamento teórico, a seleção dos componentes, a montagem física e os procedimentos necessários para investigar o comportamento da tensão durante o carregamento de um capacitor.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O experimento foi estruturado para relacionar os conceitos estudados em sala de aula com observações práticas, permitindo analisar a constante de tempo do circuito e comparar os resultados experimentais com as previsões matemáticas. Além disso, são considerados possíveis fatores que podem influenciar as medições, como tolerâncias dos componentes, variações na alimentação e características dos instrumentos utilizados.
+
+#### 6.1.1. Introdução e objetivos
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os circuitos RC são sistemas elétricos constituídos por elementos resistivos e capacitivos, utilizados em aplicações que envolvem armazenamento temporário de energia, filtragem de sinais e controle de intervalos de tempo. Seu funcionamento permite observar como a tensão sobre um capacitor varia progressivamente durante os processos de carga e descarga.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Neste artefato, busca-se analisar experimentalmente o carregamento de um capacitor eletrolítico de 2200 µF, utilizando dois resistores associados em paralelo e uma placa ESP32 como fonte de alimentação por meio de conexão USB.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O objetivo principal consiste em investigar a relação entre a tensão e o tempo, verificando a aproximação do comportamento experimental ao modelo teórico exponencial. Como objetivos específicos, pretende-se calcular a resistência equivalente, determinar a constante de tempo teórica, realizar medições da tensão durante o carregamento, construir um gráfico experimental e discutir eventuais diferenças entre os resultados previstos e observados.
+
+#### 6.1.2. Fundamentação teórica
+
+#### 6.1.3. Dimensionamento do circuito RC
+
+
+#### 6.1.4. Materiais e montagem experimental
+
+&nbsp;&nbsp;&nbsp;&nbsp;Para a construção do protótipo físico, foram utilizados uma placa de desenvolvimento ESP32, uma protoboard, fios de conexão, dois resistores de 68 kΩ e 43 kΩ, um capacitor eletrolítico de 2200 µF e um multímetro digital Minipa ET-1002.
+
+&nbsp;&nbsp;&nbsp;&nbsp;A alimentação foi realizada por meio de um cabo USB conectado ao computador, utilizando os terminais de alimentação e referência de terra disponibilizados pela placa ESP32.
+
+&nbsp;&nbsp;&nbsp;&nbsp;A configuração elétrica prevista consiste na associação em paralelo dos dois resistores, conectados entre o terminal positivo da fonte e o terminal positivo do capacitor. O terminal negativo do capacitor é conectado ao GND, formando o circuito de carregamento.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Durante a montagem, é necessário observar a polaridade do capacitor eletrolítico, a continuidade elétrica das conexões na protoboard e a identificação correta dos terminais utilizados no ESP32.
+
+#### 6.1.5. Procedimento experimental
+
+#### 6.1.6. Resultados experimentais
+
+#### 6.1.7. Análise e comparação teórica
+
+#### 6.1.8. Discussão dos resultados
+
+#### 6.1.9. Conclusão
+  
