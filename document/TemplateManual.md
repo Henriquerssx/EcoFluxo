@@ -1,9 +1,17 @@
-# MANUAL DE INSTRUÇÕES — [NOME DO PROJETO]
-<br><br>
-**Parceiro de Negócio:** [Nome do Parceiro]<br>
-**Grupo:** [Nome do Grupo] <br>
-**Instituição:** Inteli - Instituto de Tecnologia e Liderança
-<br><br>
+# MANUAL DE INSTRUÇÕES - EcoFluxo
+
+**Parceiro de Negócio:** JLL (Jones Lang LaSalle)<br>
+**Grupo:** HydroVolt (Grupo 1)<br>
+**Instituição:** Inteli - Instituto de Tecnologia e Liderança<br>
+**Integrantes:**
+- [Ana Clara Silvestre](https://www.linkedin.com/in/ana-clara-silvestre-328706326/)
+- [Fabiana Souza](https://www.linkedin.com/in/fabianadsouza/)
+- [Heitor Goulart](https://www.linkedin.com/in/heitor-goulart/)
+- [José Sant Ana](https://www.linkedin.com/in/jos%C3%A9-henrique-sant-ana-arruda-25568835a/)
+- [Laiza Guimarães](https://www.linkedin.com/in/laizaguimaraes/)
+- [Lorena Kopke](https://www.linkedin.com/in/lorena-cordeiro-kopke/)
+- [Nathiele Gonçalves](https://www.linkedin.com/in/nathielegoncalves/)
+
 ---
 
 ## 📋 Controle do Documento & Histórico de Revisões
@@ -12,7 +20,7 @@
 
 | Data | Versão | Autor | Resumo da Atividade / Alterações |
 | :---: | :---: | :--- | :--- |
-| DD/MM/AAAA | 0.1 | [Nome] | Preenchimento inicial das seções preparatórias (Sprint 3) |
+| 10/11/2026 | 0.1 | Grupo HydroVolt | Preenchimento inicial das seções preparatórias: cabeçalho, integrantes, componentes do kit com fotos e requisitos de conectividade (Seção 1) |
 | DD/MM/AAAA | 1.0 | [Nome] | Primeira versão completa do manual (Sprint 4) |
 | DD/MM/AAAA | 2.0 | [Nome] | Reversão/Refinamento final do manual pós-testes (Sprint 5) |
 
@@ -21,43 +29,92 @@
 ## 1. Componentes e Recursos
 
 > 📌 **Cronograma de Preenchimento:**
-> * **Rascunho / Planejamento:** Sprint 3 — Definição dos componentes, sensores e arquitetura de rede.
+> * **Rascunho / Planejamento:** Sprint 3 - Definição dos componentes, sensores e arquitetura de rede.
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5.
 
 ### 1.1. Componentes Externos
-*Liste e descreva todos os componentes físicos, hardware, dispositivos complementares (microcontroladores, computadores, tablets, smartphones) e serviços em nuvem / softwares / IDEs utilizados na solução.*
 
-*Figura 1: Exemplo de representação gráfica dos componentes fornecidos no kit da solução.*
-![Figura 1 - Componentes Incluídos no Kit](templates/M04/images/imagem1.JPG)
-*Fonte: Exemplo, 2026.*
+A solução EcoFluxo integra dispositivos de sensoriamento não invasivo, nós de processamento em borda (ESP32), interface local de diagnóstico e uma camada em nuvem conectada a interfaces de usuário para operação e auditoria predial. Abaixo estão detalhados os componentes físicos fornecidos no kit de bancada/instalação, os dispositivos de acesso operacional dos usuários e a infraestrutura de software e serviços em nuvem.
 
-**Tabela de Componentes Incluídos no Kit (Exemplo de Preenchimento):**
+*Figura 1: Representação gráfica dos componentes e protótipo de bancada da solução EcoFluxo.*
+![Figura 1 - Componentes Incluídos no Kit](../assets/computacao/prototipo-fisico/prototipo.png)
+*Fonte: Elaborado pelos autores (2026).*
 
-| Item | Componente / Descrição | Quantidade | Observações / Especificações |
-| :---: | :--- | :---: | :--- |
-| **1** | Manual de Instruções (Guias A e B) | 1 conj. | Instruções de montagem e segurança. |
-| **2** | Spot de Iluminação / Luminária IoT | 3x | Unidades principais de iluminação/sensoriamento. |
-| **3** | Estaca de Fixação para Solo | 3x | Para instalação física no solo/jardim. |
-| **4** | Base Circular para Suporte / Superfície | 3x | Para fixação em piso ou superfície plana. |
-| **5** | Fonte de Alimentação / Transformador de Rede | 1x | Com cabo, tomada e conector rápido. |
-| **6** | Cabo de Extensão / Conexão | 3x | Cabos de interconexão selados. |
-| **7** | Conectores / Divisores T de Conexão Rápida | 2x | Para ramificação da rede de alimentação/sinal. |
-| **8** | Adaptador de Plugs (UK / Swiss) | 1x | Adaptador de tomada específico para a região. |
+**Tabela 1: Componentes de Hardware Incluídos no Kit**
+
+| Item | Componente / Descrição | Imagem | Quantidade | Aplicação Operacional e Especificações Técnicas |
+| :---: | :--- | :---: | :---: | :--- |
+| **1** | ESP32 DevKit (ESP-WROOM-32) | <img src="../assets/manual/esp32.png" alt="ESP32 DevKit" width="80"> | 1x | **Módulo central de controle e transmissão sem fio:** Coleta os sinais de todos os sensores conectados, processa as regras de alerta locais e transmite os dados via Wi-Fi 2.4 GHz e Bluetooth para a nuvem. |
+| **2** | Sensor de Fluxo de Água YF-S201 (1/2") | <img src="../assets/manual/sensor-agua.png" alt="Sensor YF-S201" width="80"> | 1x | **Medição hidrométrica em linha:** Instalado diretamente na tubulação de água (rosca padrão de 1/2" BSP). Mede o consumo contínuo e a vazão em tempo real (faixa de trabalho: 1 a 30 L/min, pulsos por efeito Hall) para detecção de anomalias e vazamentos no edifício. |
+| **3** | Sensor de Corrente Não Invasivo SCT-013-000 | <img src="../assets/manual/sensor-corrente-nao-invasivo.png" alt="Sensor SCT-013" width="80"> | 1x | **Monitoramento elétrico sem interrupção de circuito:** Sensor tipo alicate bipartido (*split-core*). Abraça o condutor de fase no quadro elétrico de motores, chillers e bombas sem necessidade de seccionar cabos ou desenergizar o maquinário. Medição de corrente alternada até 100A (saída de 50mA). |
+| **4** | Sensor de Temperatura com Sonda Inox DS18B20 | <img src="../assets/manual/sensor-temperatura-sonda.png" alt="Sensor DS18B20" width="80"> | 1x | **Monitoramento térmico industrial:** Sonda digital blindada em cápsula de aço inoxidável à prova d'água com cabo de 1 metro (faixa: -55 °C a +125 °C, protocolo 1-Wire). Fixada em dutos de climatização ou tubulações hidráulicas para avaliar o aquecimento de compressores de HVAC e trocadores de calor. |
+| **5** | Sensor Ambiental BME280 (GY-BME280) | <img src="../assets/manual/sensor-ambiental.png" alt="Sensor BME280" width="80"> | 1x | **Sensoriamento climático das salas técnicas:** Monitora com alta precisão a temperatura (-40 a 85 °C), a umidade relativa (0 a 100%) e a pressão atmosférica do ambiente via barramento I2C, permitindo correlacionar a sobrecarga do ar-condicionado com o clima externo. |
+| **6** | Acelerômetro e Giroscópio MPU-6050 (GY-521) | <img src="../assets/manual/acelerometro.png" alt="MPU-6050" width="80"> | 1x | **Diagnóstico preditivo de vibração mecânica:** Sensor inercial de 6 eixos fixado na carcaça de bombas e compressores via I2C. Identifica oscilações anormais e desalinhamentos mecânicos antes que ocorram paradas emergenciais de equipamentos críticos. |
+| **7** | Módulo Adaptador I2C com Display LCD 16x2 | <img src="../assets/manual/modulo-adaptador.png" alt="Display LCD 16x2 I2C" width="80"> | 1x | **Painel local de diagnóstico rápido:** Display de duas linhas por 16 colunas (com módulo I2C no endereço 0x27). Permite ao técnico checar no próprio local da máquina a vazão instantânea, o consumo total acumulado e o status de funcionamento, sem depender de celular ou rede externa. |
+| **8** | Módulo Leitor de Cartão MicroSD (SPI) | <img src="../assets/manual/leitor-cartao-sd.png" alt="Módulo MicroSD" width="80"> | 1x | **Gravação local de segurança (contingência):** Em caso de falha ou oscilação na rede Wi-Fi predial, registra as amostras em arquivo CSV local via barramento SPI, preservando os registros de consumo até o restabelecimento da conexão. |
+| **9** | Resistor de 10 kΩ | <img src="../assets/manual/resistor-10k.png" alt="Resistor 10 kΩ" width="80"> | 1x | **Elemento de estabilização de sinal (pull-up):** Garante a correta transição de níveis lógicos na entrada do microcontrolador e integra o circuito condicionador de sinal. |
+| **10** | Resistor de 20 kΩ | <img src="../assets/manual/resistor-20k.png" alt="Resistor 20 kΩ" width="80"> | 1x | **Proteção elétrica de entrada:** Compõe com o resistor interno do sensor de fluxo um divisor de tensão, atenuando com precisão o pulso de 5V para 3,3V no pino de leitura do ESP32 para evitar queima da placa por sobretensão. |
+| **11** | Minibomba DC 3-6V | <img src="../assets/manual/minibomba-dc.png" alt="Minibomba DC" width="80"> | 1x | **Dispositivo de recirculação para testes de bancada:** Bomba submersível de corrente contínua em baixa tensão (3 a 6V) que circula a água em circuito fechado para validação, treinamento e simulação de fluxo em laboratório. |
+| **12** | Fonte de Alimentação USB 5V 2A | <img src="../assets/manual/fonte-de-alimentação.png" alt="Fonte USB 5V" width="80"> | 1x | **Alimentação elétrica contínua:** Adaptador bivolt padrão (100-240V AC para 5V DC a 2A) com cabo micro-USB, garantindo o fornecimento contínuo e estável de energia à placa controladora e periféricos. |
+| **13** | Cartão MicroSD 8GB/16GB | <img src="../assets/manual/cartao-microsd.png" alt="Cartão MicroSD" width="80"> | 1x | **Memória física de contingência (FAT32):** Armazena até 1.000 medições em fila cronológica (FIFO) durante contingências de rede para posterior sincronização com a plataforma. |
+| **14** | Conjunto de LEDs de Sinalização e Resistores | <img src="../assets/manual/leds-sinalizacao.png" alt="LEDs e Resistores" width="80"> | 1 conj. | **Sinalizadores visuais rápidos de estado:** 5 LEDs de 5mm (Verde, Amarelo, Vermelho, Azul e Branco) e resistores limitadores (220 Ω e 100 Ω) que indicam num relance se o sistema está saudável, sem rede, com leitura atrasada ou em estado de alarme. |
+| **15** | Protoboard (830 pontos) e Cabos Jumpers | <img src="../assets/manual/protoboard-jumpers.png" alt="Protoboard e Jumpers" width="80"> | 1 conj. | **Plataforma de conexões e barramentos:** Base de encaixe rápido com 830 pontos e jumpers macho-macho e macho-fêmea para interligação modular e segura de todos os componentes de bancada. |
+
+<br>
+
+#### 1.1.1. Dispositivos Complementares de Interface (Hardware do Usuário)
+
+| Dispositivo | Perfil de Usuário | Finalidade Operacional |
+| :--- | :--- | :--- |
+| **Smartphone (Android / iOS)** | Técnico de Manutenção Predial | Acesso móvel à fila operacional de alertas em tempo real e confirmação rápida de atendimento em campo (RF01, RF07). |
+| **Computador / Estação de Trabalho Desktop** | Coordenador de *Facilities* | Monitoramento consolidado D-1 de ativos prediais, identificação de anomalias operacionais e geração de relatórios de manutenção (RF01, RF10). |
+| **Computador / Estação de Trabalho Desktop** | Consultor de Sustentabilidade | Acompanhamento de indicadores ESG normalizados (EUI em kWh/m² e WUI em m³/m²), comparação entre edifícios e exportação de dados em `.csv` (RF01, RF12, RF13). |
+
+<br>
+
+#### 1.1.2. Serviços em Nuvem, Softwares e Ambientes de Desenvolvimento
+
+| Serviço / Software | Tipo | Finalidade na Solução |
+| :--- | :--- | :--- |
+| **Supabase** | Backend as a Service (BaaS) / Banco de Dados | Banco de dados relacional PostgreSQL para persistência de telemetria, autenticação com tokens JWT e isolamento de acesso via *Row Level Security* (RLS). |
+| **Vercel** | Hospedagem em Nuvem | Plataforma de hospedagem e deployment contínuo do frontend da aplicação web da plataforma EcoFluxo. |
+| **Eclipse Mosquitto / HiveMQ Cloud** | Broker MQTT | Roteamento assíncrono de mensagens de telemetria e notificações de anomalia dos dispositivos ESP32 para a nuvem. |
+| **Arduino IDE 2.x / VS Code (PlatformIO)** | IDE de Desenvolvimento | Ambiente para desenvolvimento, compilação e gravação do firmware C++ nos microcontroladores ESP32. |
 
 ### 1.2. Requisitos de Conectividade
-*Liste as redes, protocolos de comunicação (ex.: Wi-Fi 2.4GHz, MQTT, ESP-NOW, Bluetooth, HTTP/REST), portas e especificações de back-end/broker necessários para o funcionamento contínuo da solução.*
+*Abaixo estão listadas as redes, protocolos de comunicação, barramentos de hardware e especificações de backend necessários para a operação contínua e segura da plataforma EcoFluxo.*
 
-* **Protocolos de Rede:** [ex.: Wi-Fi 802.11 b/g/n (2.4 GHz)]
-* **Protocolos de Aplicação:** [ex.: MQTT, HTTP/REST]
-* **Especificações do Back-end / Broker:** [ex.: Endereço/Porta do Broker MQTT HiveMQ/Mosquitto para envio e recebimento de dados]
+* **Redes e Comunicação Sem Fio:**
+  * **Wi-Fi Predial 802.11 b/g/n (2.4 GHz):** O dispositivo conecta-se à rede sem fio local de automação predial da JLL. A infraestrutura de TI do edifício deve garantir cobertura de sinal nas salas técnicas e liberar rede na frequência de 2.4 GHz (o microcontrolador não opera em redes puras de 5 GHz).
+  * **Memória de Contingência contra Quedas de Rede (Buffer Offline):** Caso o sinal Wi-Fi caia ou oscile, a operação da máquina não é interrompida. O ESP32 armazena automaticamente até 1.000 medições no cartão MicroSD local em sistema de fila cronológica (FIFO) e retransmite tudo em lote assim que a conexão retornar, sem duplicar dados nem perder registros de consumo.
+
+* **Protocolos de Aplicação e Transporte:**
+  * **MQTT v3.1.1 (Message Queuing Telemetry Transport):** Protocolo leve e assíncrono para publicação contínua de medições (a cada 10 a 30 segundos) e disparo imediato de notificações de alerta. Utiliza nível de garantia de entrega **QoS 1** (garantindo que nenhuma leitura crítica seja perdida no trajeto).
+  * **HTTP / HTTPS (REST):** Protocolo web padrão para requisições seguras entre a interface do usuário (computador e celular) e o backend em nuvem (Supabase / Vercel), com autenticação criptografada por tokens JWT em cookies seguros.
+  * **NTP (Network Time Protocol):** Sincronização horária automática via internet (porta UDP 123 sincronizada com servidores oficiais `pool.ntp.br`), garantindo que todos os carimbos de data/hora (*timestamp*) estejam no fuso de Brasília (UTC-3), facilitando a auditoria de turnos pela equipe de manutenção.
+
+* **Barramentos e Conexões Físicas Locais:**
+  * **Barramento I2C (100 kHz):** Comunicação simultânea de alta velocidade entre o ESP32, o Display LCD 16x2 (endereço `0x27`), o sensor ambiental BME280 (`0x76`) e o sensor de vibração MPU-6050 (`0x68`) utilizando apenas duas linhas de sinal (GPIO 21 SDA e GPIO 22 SCL).
+  * **Barramento SPI:** Linhas de leitura e escrita dedicada (GPIOs 5, 18, 23 e 19) para comunicação direta com o módulo de cartão MicroSD.
+  * **Barramento 1-Wire:** Comunicação digital de fio único com resistor de pull-up para leitura da sonda de temperatura blindada DS18B20.
+
+* **Requisitos de Infraestrutura / Liberações de Rede (TI do Edifício):**
+  * **Broker MQTT:** Eclipse Mosquitto (testes locais) ou HiveMQ Cloud (servidor em nuvem gerenciado).
+  * **Portas a liberar na rede predial:**
+    * **Porta 1883 (TCP):** Comunicação MQTT padrão para testes de bancada em rede local.
+    * **Porta 8883 (TCP com TLS/SSL):** Canal seguro e criptografado para transmissão de telemetria em produção.
+    * **Porta 443 (HTTPS):** Acesso à interface web e APIs em nuvem.
+  * **Estrutura de Tópicos MQTT:**
+    * Telemetria contínua: `jll/{propriedade_id}/{ativo_id}/telemetria` (com dados canônicos: `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade`, `status`).
+    * Fila de alertas e ocorrências: `jll/{propriedade_id}/{ativo_id}/alertas`.
 
 ---
 
 ## 2. Guia de Montagem
 
 > 📌 **Cronograma de Preenchimento:**
-> * **Entrega Oficial e Consolidada:** Sprint 4 — O protótipo físico estará montado e integrado.
+> * **Entrega Oficial e Consolidada:** Sprint 4 - O protótipo físico estará montado e integrado.
 > * **Refinamento Final:** Sprint 5.
 
 Descreva passo a passo como montar fisicamente os dispositivos IoT de sua solução, mencionando os componentes listados na Seção 1. Utilize diagramas, esquemáticos elétricos (Fritzing/Wokwi) e fotografias para ilustrar o processo de montagem. Liste também todas as ferramentas necessárias.
@@ -134,7 +191,7 @@ Descreva os fluxos de operação entre interface e dispositivos IoT. Utilize fot
 
 > 📌 **Cronograma de Preenchimento:**
 > * **Rascunho / Planejamento:** Sprint 3.
-> * **Entrega Oficial e Consolidada:** Sprint 4 — Alinhado com os conteúdos de sustentabilidade e impacto ambiental da tecnologia (Semana 7).
+> * **Entrega Oficial e Consolidada:** Sprint 4 - Alinhado com os conteúdos de sustentabilidade e impacto ambiental da tecnologia (Semana 7).
 > * **Refinamento Final:** Sprint 5.
 
 Posicione aqui seu plano de descarte, relacionando instruções, cuidados ao manipular e listando cada grupo de componentes com uma maneira adequada de descarte consciente.
@@ -151,7 +208,7 @@ Posicione aqui seu plano de descarte, relacionando instruções, cuidados ao man
 
 > 📌 **Cronograma de Preenchimento:**
 > * **Entrega Oficial e Consolidada:** Sprint 4.
-> * **Refinamento Final:** Sprint 5 — Atualização com base nos problemas encontrados durante os testes de guerrilha com usuários.
+> * **Refinamento Final:** Sprint 5 - Atualização com base nos problemas encontrados durante os testes de guerrilha com usuários.
 
 Liste as situações de falha mais comuns da sua solução (tais como falta de conectividade, falta de bateria, componente inoperante etc.) e indique ações para solução desses problemas.
 
