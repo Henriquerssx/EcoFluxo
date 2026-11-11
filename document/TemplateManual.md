@@ -21,6 +21,7 @@
 | Data | Versão | Autor | Resumo da Atividade / Alterações |
 | :---: | :---: | :--- | :--- |
 | 10/11/2026 | 0.1 | Grupo HydroVolt | Preenchimento inicial das seções da Sprint 3: cabeçalho, integrantes, componentes do kit com fotos, requisitos de conectividade e plano de descarte consciente (Seções 1 e 6) |
+| 11/11/2026 | 0.2 | Grupo HydroVolt | Refinamento da Seção 6 (vida útil, momento de descarte e riscos tóxicos/ambientais), padronização dos sinais de LED, alinhamento de inventário e linguagem voltada ao usuário final |
 | DD/MM/AAAA | 1.0 | [Nome] | Primeira versão completa do manual (Sprint 4) |
 | DD/MM/AAAA | 2.0 | [Nome] | Reversão/Refinamento final do manual pós-testes (Sprint 5) |
 
@@ -35,7 +36,7 @@
 
 ### 1.1. Componentes Externos
 
-A solução EcoFluxo integra dispositivos de sensoriamento não invasivo, nós de processamento em borda (ESP32), interface local de diagnóstico e uma camada em nuvem conectada a interfaces de usuário para operação e auditoria predial. Abaixo estão detalhados os componentes físicos fornecidos no kit de bancada/instalação, os dispositivos de acesso operacional dos usuários e a infraestrutura de software e serviços em nuvem.
+A solução EcoFluxo integra sensores instalados de forma não invasiva nos equipamentos, um controlador local responsável por ler e processar os dados no próprio ambiente (ESP32), um painel local de diagnóstico rápido e uma plataforma em nuvem acessível pelo celular ou computador. Abaixo estão detalhados os componentes físicos fornecidos no kit, os equipamentos utilizados por cada perfil de usuário e os serviços digitais que sustentam o funcionamento do sistema.
 
 *Figura 1: Representação gráfica dos componentes e protótipo de bancada da solução EcoFluxo.*
 ![Figura 1 - Componentes Incluídos no Kit](../assets/computacao/prototipo-fisico/prototipo.png)
@@ -61,6 +62,12 @@ A solução EcoFluxo integra dispositivos de sensoriamento não invasivo, nós d
 | **14** | Conjunto de LEDs de Sinalização e Resistores | <img src="../assets/manual/leds-sinalizacao.png" alt="LEDs e Resistores" width="80"> | 1 conj. | **Sinalizadores visuais rápidos de estado:** 5 LEDs de 5mm (Verde, Amarelo, Vermelho, Azul e Branco) e resistores limitadores (220 Ω e 100 Ω) que indicam num relance se o sistema está saudável, sem rede, com leitura atrasada ou em estado de alarme. |
 | **15** | Protoboard (830 pontos) e Cabos Jumpers | <img src="../assets/manual/protoboard-jumpers.png" alt="Protoboard e Jumpers" width="80"> | 1 conj. | **Plataforma de conexões e barramentos:** Base de encaixe rápido com 830 pontos e jumpers macho-macho e macho-fêmea para interligação modular e segura de todos os componentes de bancada. |
 
+> **Componentes auxiliares e notas de montagem da bancada:**
+> * **Resistores (itens 9, 10 e 14):** Na montagem física em bancada, o valor equivalente de 20 kΩ no divisor de tensão do sensor `YF-S201` é obtido associando **2x resistores de 10 kΩ em série** (além do resistor pull-up de 10 kΩ). Os LEDs utilizam `4x resistores de 220 Ω` (Verde, Amarelo, Vermelho e Branco) e `1x de 100 Ω` (Azul). A configuração completa do kit pode incluir ainda resistor de `4,7 kΩ` (pull-up da sonda `DS18B20`), resistor *burden* de `33 Ω` e resistores de `10 kΩ` de polarização para o sensor de corrente `SCT-013-000`.
+> * **Módulo Relé 1 Canal 5V (JQC-3FF) e circuito hidráulico de bancada:** Na bancada de testes em circuito fechado, o conjunto inclui um módulo relé 5V para acionamento controlado da minibomba DC, **mangueiras de silicone transparente (6-8 mm)**, **conectores/espigões 1/2" BSP** e um **reservatório plástico reaproveitado (garrafa PET de 2 L)**.
+> * **Componentes passivos de proteção e simulação em bancada:** Diodo `1N4007` (proteção contra retorno de corrente da minibomba), capacitor eletrolítico `10 µF / 16 V` (estabilização de sinal), conector jack P2 fêmea (encaixe do `SCT-013`), botões tácteis e potenciômetro de `10 kΩ` para testes e simulações de carga sem depender de maquinário real.
+> * **Observação sobre sensores opcionais:** Os sensores `HC-SR04` (medição ultrassônica de nível) e `VL53L1X` (medição a laser/ToF) listados na especificação geral de materiais não acompanham este kit físico atual e só integram o manual caso sejam incorporados a versões futuras do dispositivo.
+
 <br>
 
 #### 1.1.1. Dispositivos Complementares de Interface (Hardware do Usuário)
@@ -77,10 +84,10 @@ A solução EcoFluxo integra dispositivos de sensoriamento não invasivo, nós d
 
 | Serviço / Software | Tipo | Finalidade na Solução |
 | :--- | :--- | :--- |
-| **Supabase** | Backend as a Service (BaaS) / Banco de Dados | Banco de dados relacional PostgreSQL para persistência de telemetria, autenticação com tokens JWT e isolamento de acesso via *Row Level Security* (RLS). |
-| **Vercel** | Hospedagem em Nuvem | Plataforma de hospedagem e deployment contínuo do frontend da aplicação web da plataforma EcoFluxo. |
-| **Eclipse Mosquitto / HiveMQ Cloud** | Broker MQTT | Roteamento assíncrono de mensagens de telemetria e notificações de anomalia dos dispositivos ESP32 para a nuvem. |
-| **Arduino IDE 2.x / VS Code (PlatformIO)** | IDE de Desenvolvimento | Ambiente para desenvolvimento, compilação e gravação do firmware C++ nos microcontroladores ESP32. |
+| **Supabase** | Banco de Dados e Autenticação em Nuvem | Armazena o histórico de medições em banco PostgreSQL, valida o acesso dos usuários (tokens JWT) e garante o isolamento dos dados de cada cliente (*Row Level Security* - RLS). |
+| **Vercel** | Hospedagem do Painel Web | Mantém disponível na internet a aplicação web da plataforma EcoFluxo acessada por computadores e celulares, com atualização contínua e segura. |
+| **Eclipse Mosquitto / HiveMQ Cloud** | Servidor de Mensagens (*Broker* MQTT) | Recebe e encaminha em tempo real as mensagens de medição e os alertas enviados pelos controladores ESP32 para a nuvem. |
+| **Arduino IDE 2.x / VS Code (PlatformIO)** | Ferramenta de Gravação e Manutenção | Programa utilizado pela equipe técnica responsável para atualizar e gravar o software embarcado (firmware C++) nos controladores ESP32, quando necessário. |
 
 ### 1.2. Requisitos de Conectividade
 *Abaixo estão listadas as redes, protocolos de comunicação, barramentos de hardware e especificações de backend necessários para a operação contínua e segura da plataforma EcoFluxo.*
@@ -106,7 +113,7 @@ A solução EcoFluxo integra dispositivos de sensoriamento não invasivo, nós d
     * **Porta 8883 (TCP com TLS/SSL):** Canal seguro e criptografado para transmissão de telemetria em produção.
     * **Porta 443 (HTTPS):** Acesso à interface web e APIs em nuvem.
   * **Estrutura de Tópicos MQTT:**
-    * Telemetria contínua: `jll/{propriedade_id}/{ativo_id}/telemetria` (com dados canônicos: `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade`, `status`).
+    * Telemetria contínua: `jll/{propriedade_id}/{ativo_id}/telemetria` (contendo os campos padrão de leitura: `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade`, `status`).
     * Fila de alertas e ocorrências: `jll/{propriedade_id}/{ativo_id}/alertas`.
 
 ---
@@ -190,44 +197,56 @@ Descreva os fluxos de operação entre interface e dispositivos IoT. Utilize fot
 ## 6. Como Descartar Este Dispositivo
 
 > 📌 **Cronograma de Preenchimento:**
-> * **Rascunho / Planejamento:** Sprint 3 - Definição dos cuidados, grupos de materiais e diretrizes de descarte consciente.
+> * **Rascunho / Planejamento:** Sprint 3 - Definição dos materiais do MVP, vida útil estimada, riscos de toxicidade e orientações práticas de descarte consciente.
 > * **Entrega Oficial e Consolidada:** Sprint 4 - Alinhado com os conteúdos de sustentabilidade e impacto ambiental da tecnologia (Semana 7).
 > * **Refinamento Final:** Sprint 5.
 
-Em consonância com as diretrizes de responsabilidade socioambiental (ESG) adotadas pela JLL e com as metas de certificação ambiental predial (como o selo *LEED - Leadership in Energy and Environmental Design*), o encerramento do ciclo de vida útil da plataforma EcoFluxo prioriza a mitigação de impactos ambientais, a destinação para logística reversa e a reciclagem de matérias-primas críticas. 
+Alinhado aos compromissos socioambientais (ESG) da JLL e aos requisitos de certificações prediais (como o selo *LEED O+M - Operação e Manutenção*), nenhum componente da plataforma EcoFluxo deve ser descartado no lixo comum ao fim de sua operação.
 
-O descarte dos dispositivos desta solução observa os princípios da Política Nacional de Resíduos Sólidos (**Lei Federal nº 12.305/2010**, regulamentada pelo Decreto nº 10.240/2020) e as diretrizes técnicas da norma **ABNT NBR 16156:2013** (*Resíduos de equipamentos eletroeletrônicos - Requisitos para atividade de manufatura reversa*).
+Este plano foi estruturado para orientar o **Técnico de Manutenção Predial** na desinstalação segura em campo e apoiar a **Coordenadora de Facilities** e o **Consultor de Sustentabilidade** na gestão do ciclo de vida e rastreabilidade ambiental dos ativos, em conformidade com a Política Nacional de Resíduos Sólidos (**Lei Federal nº 12.305/2010**, Decreto nº 10.240/2020) e com a norma técnica **ABNT NBR 16156:2013** (*Manufatura reversa de resíduos eletroeletrônicos*).
 
-### 6.1. Cuidados e Procedimentos para Desinstalação Segura
-Antes de qualquer triagem ou encaminhamento para descarte, os procedimentos de desinstalação técnica devem ser executados na seguinte ordem:
+### 6.1. Riscos do Descarte Incorreto (Materiais Tóxicos e Impacto Ambiental Imediato)
 
-1. **Desenergização Elétrica Prévia:** Desconectar a fonte de alimentação USB 5V da tomada predial e remover o cabo do conector micro-USB do ESP32.
-2. **Remoção Segura dos Sensores Não Invasivos:** Abrir a trava mecânica do núcleo bipartido (*split-core*) do sensor de corrente SCT-013 instalado no condutor de fase do quadro elétrico. Não é necessário seccionar a rede predial, mas a remoção deve ser realizada com equipamentos de proteção individual (EPIs) adequados conforme a norma NR-10.
-3. **Desconexão Hidráulica e Purga:** Fechar o registro de bloqueio da linha de água antes da remoção mecânica do sensor de fluxo YF-S201. Esgotar o volume residual de líquido da tubulação e mangueiras para evitar contato acidental de umidade com as placas de circuito.
-4. **Remoção da Sonda Térmica:** Retirar a sonda de temperatura blindada DS18B20 dos dutos/tubulações e secar a cápsula metálica antes do acondicionamento.
-5. **Sanitização da Mídia de Dados:** Retirar o cartão MicroSD do módulo SPI para formatação segura e sanitização dos dados de telemetria operacional antes do reaproveitamento ou destruição do componente (em conformidade com as boas práticas da LGPD).
+O descarte de equipamentos eletrônicos no lixo comum, em aterros sanitários ou a sua queima irregular gera riscos graves e imediatos à saúde pública e ao meio ambiente:
 
-### 6.2. Matriz de Classificação de Resíduos e Descarte Consciente
+* **Contaminação de Solo e Lençóis Freáticos por Metais Pesados:** Placas de circuito impresso (ESP32, sensores, módulos e display LCD) contêm soldas metálicas e microcomponentes com traços de **chumbo, estanho, cádmio, níquel e cobre**. Quando expostos à chuva e ao chorume em aterros comuns, esses metais lixiviam (escorrem com a água para o solo) e contaminam rios e lençóis freáticos de forma irreversível, acumulando-se nos seres vivos (efeito bioacumulativo).
+* **Emissão de Gases Cancerígenos (Dioxinas e Furanos):** Os fios, jumpers e cabos USB possuem revestimento em **PVC (policloreto de vinila)**, e as placas eletrônicas contêm **retardantes de chama bromados (BFRs)**. Se queimados em descartes clandestinos, liberam fumaça altamente tóxica composta por dioxinas, furanos e ácido clorídrico, causando danos respiratórios imediatos e poluição atmosférica persistente.
+* **Vazamento de Eletrólitos e Risco Químico Imediato:** Fontes de alimentação (5V 2A) contêm **capacitores eletrolíticos** com fluidos químicos ácidos/corrosivos que causam queimaduras químicas em contato com a pele e contaminação imediata do solo em caso de rompimento físico da carcaça.
+* **Microplásticos e Degradação Lenta:** Invólucros de plásticos industriais (poliamida PA66, ABS e silicone) levam séculos para se decompor e fragmentam-se em microplásticos nocivos à fauna caso não sejam triados para reciclagem mecânica.
 
-A tabela a seguir relaciona cada componente da solução EcoFluxo (especificados na Seção 1.1) ao seu respectivo grupo material, classificação normativa e canal de destinação adequada:
+### 6.2. Orientações Práticas para Desinstalação Segura (Passo a Passo para o Técnico)
 
-| Grupo de Componentes | Componentes Abrangidos | Tipo de Material | Classificação Técnica / Norma | Instrução de Descarte Consciente |
-| :--- | :--- | :--- | :--- | :--- |
-| **Placas Eletrônicas e Semicondutores** | ESP32 DevKit, módulo LCD I2C, módulo leitor MicroSD, módulo relé 5V, sensores BME280 e MPU-6050 | Fibra de vidro (FR-4), resina epóxi, cobre, estanho, silício e soldas | Resíduo de Equipamento Eletroeletrônico (E-Lixo / REEE) - ABNT NBR 16156 | Encaminhar a Ecopontos certificados ou cooperativas de manufatura reversa especializadas em E-lixo. Proibido descarte em aterro sanitário ou lixo comum devido à presença de traços de metais pesados em soldas e circuitos integrados. |
-| **Módulos Eletromecânicos e Motores** | Minibomba DC 3-6V, bobina do relé | Aço silício, enrolamento de cobre e ímãs permanentes | E-Lixo / Sucata Mecatrônica | Desmontar e separar os componentes metálicos internos (cobre e ferro) para reciclagem siderúrgica especializada. |
-| **Sensores com Elementos Metálicos** | Sonda inox DS18B20, conectores rápidos e adaptadores espigão 1/2" | Aço Inoxidável (AISI 304), latão e ligas metálicas | Sucata Metálica Não Ferrosa / Ferrosa | Limpar resíduos de poeira e fluidos e encaminhar a postos de reciclagem de metais e sucata de inox (100% recicláveis com baixo gasto energético de refusão). |
-| **Cabos, Jumpers e Fiação Elétrica** | Cabos de interconexão, jumpers macho-macho / macho-fêmea, cabo micro-USB | Condutores de cobre eletrolítico estanhado e isolamento em PVC | Sucata de Fiação e Termoplásticos | Encaminhar a centros de reciclagem de fiação para decapagem mecânica, separando a capa de PVC do cobre metálico de alta pureza. |
-| **Corpos Plásticos, Mangueiras e Conectores** | Corpo do sensor YF-S201, mangueiras flexíveis, protoboard | Poliamida / Nylon (PA66), silicone atóxico, plástico ABS | Polímeros Industriais Termoplásticos e Termorrígidos | Identificar o símbolo de reciclagem da resina. O corpo do sensor YF-S201 e protoboard (ABS) devem ir para coleta seletiva de plásticos industriais; mangueiras de silicone devem ser descartadas em recicladores de elastômeros. |
-| **Resistores, LEDs e Componentes Passivos** | Resistores de filme de carbono (10k, 20k, 220R, 100R) e LEDs coloridos 5mm | Cerâmica, filme metálico, termofixos e epóxi ótico | E-Lixo Miúdo | Descartar conjuntamente com as sobras de placas de circuito impresso na fração de REEE para tratamento térmico ou segregação mecânica. |
-| **Equipamentos de Conversão e Alimentação** | Fonte de alimentação USB 5V 2A | Plásticos, transformador de ferrite, capacitores eletrolíticos e cabos | Equipamentos de Linha Verde / Marrom | Encaminhar a pontos de coleta de logística reversa de eletrodomésticos e eletrônicos para reaproveitamento dos transformadores e placas de potência. |
-| **Mídia de Armazenamento Digital** | Cartão MicroSD | Resina epóxi e pastilha de silício (NAND Flash) | REEE de Pequeno Porte | Efetuar sanitização lógica de dados (sobrescrita) antes do descarte. Caso danificado, quebrar fisicamente e destinar à fração de lixo eletrônico. |
+Antes de encaminhar qualquer peça para descarte ou substituição, o técnico de manutenção deve executar os seguintes cuidados em campo:
 
-### 6.3. Canais de Logística Reversa e Economia Circular
-Para garantir que a destinação ocorra sem custos adicionais à administração do edifício e em conformidade com as auditorias ambientais da JLL:
+1. **Desenergização Total (Desligar da Tomada):** Desligue a fonte de alimentação USB 5V da tomada elétrica e desconecte o cabo do ESP32 antes de tocar nas placas ou módulos.
+2. **Remoção Segura do Sensor Elétrico (NR-10):** Utilize luvas isolantes para destravar e abrir a garra bipartida (*split-core*) do sensor SCT-013 no quadro elétrico. Como o sensor é não invasivo, não há necessidade de cortar cabos nem interromper o circuito principal, mas a área energizada exige atenção às normas de segurança.
+3. **Fechamento da Água e Esvaziamento das Mangueiras (Purga):** Feche o registro da tubulação de água antes de desrosquear o sensor de fluxo YF-S201. Esgote toda a água restante das mangueiras para evitar respingos em placas eletrônicas e curtos-circuitos residuais durante o transporte.
+4. **Retirada da Sonda Térmica e Módulos:** Remova a sonda metálica DS18B20 dos dutos de ar-condicionado e seque a cápsula de aço inox. Desencaixe os módulos da protoboard com cuidado para não entortar pinos que possam ser reutilizados.
+5. **Proteção e Sanitização de Dados (LGPD):** Remova o cartão MicroSD e realize a limpeza completa (formatação para apagar todos os arquivos) antes do descarte. Caso o cartão esteja corrompido e não permita leitura, inutilize-o fisicamente antes de entregá-lo como lixo eletrônico.
 
-1. **Ecopontos Municipais e Redes de Logística Reversa:** Nos municípios que contam com programas públicos e privados de coleta de E-lixo (ex.: entidades gestoras como Green Eletron e ABREE), o técnico de manutenção deve registrar o lote de componentes substituídos e entregá-los no ponto credenciado mais próximo.
-2. **Reaproveitamento e Economia Circular:** Componentes modulares intactos (como o display LCD, a protoboard, o microcontrolador ESP32 e o sensor BME280) devem ser testados em bancada, higienizados e realocados em kits reservas de manutenção predial antes de se cogitar o descarte final.
-3. **Auditoria e Certificações Prediais:** Todas as baixas patrimoniais e destinações para reciclagem devem ser arquivadas na plataforma EcoFluxo para subsidiar auditorias de certificações ambientais (como o selo LEED O+M - Operação e Manutenção) do ativo imobiliário gerenciado.
+### 6.3. Materiais, Vida Útil Estimada, Riscos e Método de Descarte
+
+A tabela a seguir detalha todos os materiais físicos utilizados no MVP, indicando **quando** o componente deve ser substituído/descartado (vida útil), os **riscos específicos** caso seja descartado errado e **como fazer** o descarte correto na prática:
+
+| Material | Vida útil estimada | Riscos do Descarte Incorreto | Método de Descarte |
+| :--- | :--- | :--- | :--- |
+| **Placas Eletrônicas e Semicondutores**<br>*(ESP32 DevKit, Display LCD 16x2 I2C, Leitor MicroSD, Módulo Relé 5V, sensores BME280 e MPU-6050 - Fibra de vidro FR-4, resina epóxi, cobre, estanho, silício e soldas)* | **5 a 10 anos** de operação contínua.<br>*Momento do descarte:* quando houver oxidação irreversível por umidade, queima de regulador de tensão, perda permanente de Wi-Fi ou falha definitiva de leitura nos barramentos (I2C/SPI). | Contém **metais pesados** (traços de chumbo, estanho e cobre) e **retardantes de chama bromados (BFRs)** que contaminam lençóis freáticos por lixiviação e emitem gases tóxicos se incinerados. | **Não jogar no lixo comum.** Acondicionar em caixa seca/antiestática para evitar quebra e entregar em **Ecopontos** ou empresas certificadas em manufatura reversa de E-Lixo (REEE - ABNT NBR 16156). |
+| **Sensor de Fluxo de Água (YF-S201)**<br>*(Corpo em poliamida/nylon PA66, hélice com ímã de neodímio, sensor de efeito Hall e placa resinada)* | **3 a 5 anos** (~30.000 a 50.000 horas de fluxo).<br>*Momento do descarte:* travamento irreversível da hélice por incrustação calcária, desgaste do eixo ou desvio de calibração superior a ±10% na medição de litros. | O corpo plástico demora séculos para se decompor gerando **microplásticos**, enquanto o conjunto magnético interno e o circuito Hall contêm metais pesados que contaminam o solo. | Escoar toda a água residual, embalar em saco plástico limpo e encaminhar para ponto de coleta de **E-Lixo (REEE)** para separação mecânica do polímero PA66, do ímã e da placa eletrônica. |
+| **Sensor de Corrente Não Invasivo (SCT-013)**<br>*(Núcleo magnético de ferrite/aço silício, enrolamento de cobre, resistor interno e carcaça em plástico ABS)* | **10 a 15 anos** (sensor passivo sem partes móveis).<br>*Momento do descarte:* quebra da trava mecânica bipartida (impedindo fechamento perfeito do núcleo) ou ressecamento/rompimento do isolamento do cabo. | Risco de contaminação do solo por metais do núcleo de ferrite e cobre, além de degradação lenta da carcaça em ABS em aterros comuns. | Enrolar o cabo sem dobrar o plugue P2 e encaminhar para coleta de **E-Lixo / Sucata Eletromecânica**, onde o núcleo de ferrite e o fio de cobre são recuperados integralmente. |
+| **Sonda de Temperatura Inox (DS18B20)**<br>*(Cápsula em aço inoxidável AISI 304, resina epóxi vedante, chip térmico interno e cabo PVC)* | **5 a 8 anos** em operação térmica predial.<br>*Momento do descarte:* perda de vedação (infiltração de umidade na cápsula), rachadura do cabo ou falha contínua com aviso `SEM LEITURA` no visor LCD (registrado como `STATUS_SENSOR_FAULT` no sistema). | O cabo de PVC libera **dioxinas tóxicas** se queimado, e o chip semicondutor selado na ponta contém elementos nocivos ao solo se descartado em aterros sem triagem. | Secar a sonda e descartar como **Resíduo Eletroeletrônico (E-Lixo)** em ponto autorizado para separação do aço inox reciclável e da fração eletrônica. |
+| **Minibomba Submersível DC (3-6V)**<br>*(Motor elétrico interno com bobina de cobre, ímãs permanentes, eixo e carcaça plástica)* | **1 a 3 anos** (~2.000 a 5.000 horas em bancada).<br>*Momento do descarte:* perda acentuada da pressão/vazão nominal, travamento do rotor ou superaquecimento da carcaça durante o acionamento. | Risco de oxidação acelerada das bobinas de cobre e liberação de resíduos de lubrificantes internos do motor no solo ou na água em caso de descarte em lixo comum. | Secar completamente a bomba por 24 horas antes de embalar e destinar à **coleta de E-Lixo / Sucata Mecatrônica** para recuperação de cobre e polímeros. |
+| **Fonte de Alimentação USB (5V 2A)**<br>*(Transformador de ferrite, placa de potência, capacitores eletrolíticos e carcaça termoplástica)* | **3 a 5 anos** em operação ininterrupta (24/7).<br>*Momento do descarte:* aquecimento anormal ao toque, queda de tensão abaixo de 4,7V (causando reinícios espontâneos no ESP32) ou estufamento/ruído interno. | **Risco químico imediato:** capacitores eletrolíticos rompidos vazam **eletrólitos tóxicos e corrosivos** no solo, além de possuírem metais pesados na placa de potência. | **Nunca abrir a carcaça da fonte** (risco de choque elétrico residual nos capacitores). Entregar inteira em postos de **logística reversa de eletroeletrônicos** (coletores em lojas ou Ecopontos). |
+| **Cartão de Memória MicroSD (8GB/16GB)**<br>*(Pastilha de silício NAND Flash, contatos banhados a ouro/cobre e encapsulamento em resina epóxi)* | **3 a 5 anos** (~10.000 a 100.000 ciclos de escrita, considerando ~2,8 MB/dia).<br>*Momento do descarte:* quando ocorrerem erros contínuos de escrita/montagem (LEDs **Verde + Amarelo** ou **Verde + Amarelo + Azul** acesos e aviso `SD!` no visor LCD mesmo após reformatar em FAT32). | Acúmulo de microresíduos semicondutores não biodegradáveis com traços metálicos e **risco de vazamento de dados operacionais** do edifício (violação à LGPD) se descartado intacto. | Realizar formatação segura (sobrescrita) antes do descarte. Se inoperante, quebrar fisicamente o chip e depositar em **coletores de E-Lixo de pequeno porte**. |
+| **Cabos, Jumpers, Protoboard e Componentes Passivos**<br>*(Cobre estanhado, isolamento em PVC, plástico ABS, LEDs, resistores, diodo 1N4007, capacitor eletrolítico 10 µF, conector P2, botões tácteis e potenciômetro)* | **5 a 10 anos** (ou após dezenas de remontagens).<br>*Momento do descarte:* oxidação severa dos pinos causando mau contato, perda de pressão nos contatos metálicos da protoboard, queima dos LEDs/diodo, estufamento do capacitor ou fios quebrados internamente. | Queima irregular de cabos de PVC emite **gás clorídrico e dioxinas cancerígenas**; o cobre oxidado e o fluido do capacitor eletrolítico contaminam o solo se jogados em aterros comuns. | Separar cabos e jumpers para **cooperativas de reciclagem de fiação** (recuperação do cobre). Protoboards, capacitores, semicondutores passivos e LEDs queimados devem ser depositados juntos na fração de **E-Lixo**. |
+| **Mangueiras de Silicone, Conectores BSP e Reservatório de Bancada**<br>*(Silicone flexível atóxico, plástico/latão dos espigões de 1/2" e garrafa PET de 2 L)* | **2 a 4 anos** de exposição hidráulica (reservatório PET reaproveitado até apresentar fissuras ou opacidade).<br>*Momento do descarte:* ressecamento, perda de elasticidade, fissuras com vazamento nas conexões ou acúmulo irreversível de algas/biofilme interno. | Elastômeros e plásticos não degradáveis que entopem redes pluviais e contribuem para a poluição física do solo e corpos d'água por décadas. | Higienizar e secar para remover água e resíduos biológicos. Encaminhar o reservatório PET para **coleta seletiva de plásticos**, mangueiras para **reciclagem de elastômeros/polímeros** e conectores metálicos para **coleta seletiva de metais**. |
+
+### 6.4. Logística Reversa, Economia Circular e Auditoria ESG (JLL)
+
+Para assegurar que o descarte não gere passivos ambientais ao edifício e gere valor para os relatórios de sustentabilidade:
+
+1. **Canais Oficiais de Logística Reversa:** Todo o E-Lixo segregado deve ser entregue pelo técnico em pontos de coleta geridos por entidades homologadas pelo Ministério do Meio Ambiente (como **Green Eletron** e **ABREE**) ou em Ecopontos municipais, sem custo adicional para a administração predial.
+2. **Reuso e Economia Circular (Antes do Descarte):** Caso apenas um sensor tenha atingido o fim da vida útil (ex.: desgaste da hélice do YF-S201), **não descarte o conjunto inteiro**. Módulos saudáveis como o ESP32, display LCD, protoboard e sensor BME280 devem ser testados em bancada, higienizados e mantidos no estoque de reposição do edifício.
+3. **Registro para Auditoria LEED / ESG:** A Coordenadora de *Facilities* e o Consultor de Sustentabilidade devem registrar a data de substituição e o comprovante/protocolo de entrega nos pontos de logística reversa, garantindo comprovação documental para auditorias de certificações prediais (**LEED O+M**).
 
 ---
 
