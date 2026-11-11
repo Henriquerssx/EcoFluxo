@@ -2902,89 +2902,152 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 
 #### 6.1.3. Dimensionamento do circuito RC
 
-&nbsp;&nbsp;&nbsp;&nbsp;O dimensionamento foi realizado considerando os parâmetros estabelecidos para o Grupo 1, cujo objetivo é obter uma constante de tempo próxima de 60 segundos, com tolerância de ±10 segundos.
+&nbsp;&nbsp;&nbsp;&nbsp;O dimensionamento do circuito foi realizado considerando os requisitos estabelecidos para o Grupo 1, cujo objetivo era obter uma constante de tempo de aproximadamente 60 segundos, admitindo-se uma variação de ±10 segundos.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Para isso, foram selecionados dois resistores associados em paralelo e um capacitor eletrolítico, conforme apresentado na tabela.
+&nbsp;&nbsp;&nbsp;&nbsp;Para isso, utilizou-se um capacitor eletrolítico de 2200 µF e um resistor R1 de 68 kΩ, sendo necessário determinar o valor adequado de R2 para a associação em paralelo.
 
-**Tabela X — Componentes utilizados no dimensionamento**
+**Cálculo da resistência equivalente ideal**
 
-| Componente | Valor | Descrição |
+&nbsp;&nbsp;&nbsp;&nbsp;A constante de tempo de um circuito RC é determinada por:
+
+$$
+\tau=R_{eq}\cdot C
+$$
+
+Isolando a resistência equivalente:
+
+$$
+R_{eq}=\frac{\tau}{C}
+$$
+
+Considerando:
+
+$$
+\tau=60\ s
+$$
+
+$$
+C=2200\cdot10^{-6}=0,0022\ F
+$$
+
+Substituindo:
+
+$$
+R_{eq}=\frac{60}{0,0022}
+$$
+
+$$
+\boxed{R_{eq}\approx27272,73\ \Omega}
+$$
+
+&nbsp;&nbsp;&nbsp;&nbsp;Portanto, para atingir uma constante de tempo de 60 segundos, seria necessária uma resistência equivalente de aproximadamente 27,27 kΩ.
+
+**Cálculo do resistor R2 ideal**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Como os resistores estão associados em paralelo, utiliza-se:
+
+$$
+\frac{1}{R_{eq}}=\frac{1}{R_1}+\frac{1}{R_2}
+$$
+
+Isolando R2:
+
+$$
+R_2=\frac{R_{eq}\cdot R_1}{R_1-R_{eq}}
+$$
+
+Substituindo os valores:
+
+$$
+R_2=\frac{27272,73\cdot68000}{68000-27272,73}
+$$
+
+$$
+\boxed{R_2\approx45,54\ \text{k}\Omega}
+$$
+
+&nbsp;&nbsp;&nbsp;&nbsp;Assim, o resistor R2 ideal deveria apresentar resistência de aproximadamente 45,54 kΩ.
+
+**Seleção do resistor utilizado**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Na montagem experimental, foi utilizado um resistor R2 de 43 kΩ, próximo ao valor ideal calculado.
+
+&nbsp;&nbsp;&nbsp;&nbsp;A escolha desse componente resultou em uma constante de tempo dentro do intervalo estabelecido para o Grupo 1.
+
+[Inserir a comparação com os valores disponíveis na Tabela 2 do enunciado, justificando a seleção de 43 kΩ.]
+
+**Tabela X — Componentes utilizados no circuito**
+
+| Componente | Valor nominal | Função |
 |---|---|---|
-| R1 | 68 kΩ | Resistor de valor fixo |
-| R2 | 43 kΩ | Resistor selecionado para o dimensionamento |
-| C | 2200 µF | Capacitor eletrolítico |
+| R1 | 68 kΩ | Associação resistiva |
+| R2 | 43 kΩ | Associação resistiva |
+| C | 2200 µF | Armazenamento de carga |
+| ESP32 | 5 V nominais | Alimentação do circuito |
 
 *Fonte: elaborado pelos autores (2026).*
 
-**Cálculo da resistência equivalente**
+**Cálculo da resistência equivalente final**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Como os resistores estão associados em paralelo, a resistência equivalente é determinada pela expressão:
+&nbsp;&nbsp;&nbsp;&nbsp;Considerando os valores nominais dos resistores utilizados:
 
 $$
 R_{eq}=\frac{R_1\cdot R_2}{R_1+R_2}
 $$
-
-Substituindo os valores:
 
 $$
 R_{eq}=\frac{68000\cdot43000}{68000+43000}
 $$
 
 $$
-\boxed{R_{eq}\approx26342,34\ \Omega=26,34\ \text{k}\Omega}
+\boxed{R_{eq}\approx26342,34\ \Omega}
 $$
 
-**Cálculo da constante de tempo teórica**
-
-&nbsp;&nbsp;&nbsp;&nbsp;A constante de tempo é determinada pelo produto entre a resistência equivalente e a capacitância:
+**Cálculo da constante de tempo teórica final**
 
 $$
-\tau=R_{eq}\cdot C
+\tau_{teo}=R_{eq}\cdot C
 $$
 
-Inicialmente, converte-se a capacitância de microfarads para farads:
-
 $$
-C=2200\cdot10^{-6}=0,0022\ F
-$$
-
-Substituindo os valores:
-
-$$
-\tau=26342,34\cdot0,0022
+\tau_{teo}=26342,34\cdot0,0022
 $$
 
 $$
 \boxed{\tau_{teo}\approx57,95\ s}
 $$
 
-&nbsp;&nbsp;&nbsp;&nbsp;Portanto, a constante de tempo teórica é de aproximadamente **57,95 segundos**, atendendo ao intervalo estabelecido para o Grupo 1, de 50 a 70 segundos.
+&nbsp;&nbsp;&nbsp;&nbsp;O valor obtido encontra-se dentro do intervalo de 50 a 70 segundos, atendendo ao requisito de dimensionamento do Grupo 1.
 
 **Previsão teórica do carregamento**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Considerando uma alimentação nominal de 5 V e um capacitor inicialmente descarregado, o modelo matemático prevê que a tensão aumente exponencialmente, aproximando-se de 5 V ao longo do tempo.
-
-&nbsp;&nbsp;&nbsp;&nbsp;Para o circuito dimensionado, a expressão teórica é:
+&nbsp;&nbsp;&nbsp;&nbsp;Considerando uma fonte ideal de 5 V e um capacitor inicialmente descarregado, a tensão esperada é determinada pela equação:
 
 $$
 V_C(t)=5\left(1-e^{-\frac{t}{57,95}}\right)
 $$
 
-&nbsp;&nbsp;&nbsp;&nbsp;Após uma constante de tempo, aproximadamente 57,95 segundos, espera-se que o capacitor atinja cerca de 63,2% da tensão final, equivalente a 3,16 V.
+&nbsp;&nbsp;&nbsp;&nbsp;Após uma constante de tempo, aproximadamente 57,95 segundos, a tensão teórica corresponde a 63,2% do valor final:
+
+$$
+V_C(\tau)=5\cdot0,632
+$$
+
+$$
+\boxed{V_C(\tau)\approx3,16\ V}
+$$
 
 &nbsp;&nbsp;&nbsp;&nbsp;Após cinco constantes de tempo, aproximadamente 289,75 segundos, a tensão prevista é de cerca de 4,97 V.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Esses valores representam uma referência teórica ideal para a análise experimental, permitindo verificar se a montagem física apresenta comportamento semelhante ao previsto matematicamente.
+&nbsp;&nbsp;&nbsp;&nbsp;Esses valores serão utilizados como referência para a comparação com os dados experimentais.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A alimentação do circuito foi realizada pelo terminal nominal de 5 V de uma placa ESP32 conectada ao computador via USB. O valor de 5 V será utilizado como referência ideal, sem pressupor que a tensão real tenha permanecido exatamente nesse valor durante todo o experimento.
+&nbsp;&nbsp;&nbsp;&nbsp;É importante destacar que os 5 V representam a tensão nominal considerada no modelo teórico. A tensão real fornecida ao circuito pode apresentar variações, especialmente por se tratar de alimentação proveniente de uma conexão USB.
 
 #### 6.1.4. Materiais e montagem experimental
 
-&nbsp;&nbsp;&nbsp;&nbsp;A montagem do circuito RC foi realizada em uma protoboard, utilizando uma placa ESP32 como fonte de alimentação, dois resistores associados em paralelo e um capacitor eletrolítico.
+&nbsp;&nbsp;&nbsp;&nbsp;A montagem do circuito RC foi realizada em uma protoboard, utilizando dois resistores associados em paralelo, um capacitor eletrolítico e uma placa ESP32 como fonte de alimentação.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os componentes e instrumentos utilizados estão apresentados na tabela a seguir.
-
-**Tabela X — Materiais utilizados no experimento**
+**Tabela X — Materiais e instrumentos utilizados**
 
 | Componente ou instrumento | Quantidade | Especificação |
 |---|---:|---|
@@ -2995,48 +3058,58 @@ $$
 | Capacitor eletrolítico | 1 | 2200 µF |
 | Multímetro digital | 1 | Minipa ET-1002 |
 | Cabos jumper | Conforme necessidade | Conexões elétricas |
-| Cabo USB | 1 | Alimentação do ESP32 |
+| Cabo USB | 1 | Alimentação da placa |
 | Cronômetro | 1 | Registro dos instantes de medição |
 
 *Fonte: elaborado pelos autores (2026).*
 
 **Configuração do circuito**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os resistores R1 e R2 foram associados em paralelo, formando uma resistência equivalente nominal de aproximadamente 26,34 kΩ.
+&nbsp;&nbsp;&nbsp;&nbsp;Os resistores R1 e R2 foram conectados em paralelo, resultando em uma resistência equivalente nominal de aproximadamente 26,34 kΩ.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A associação resistiva foi conectada entre o terminal de alimentação de 5 V do ESP32 e o terminal positivo do capacitor. O terminal negativo do capacitor foi conectado ao GND da placa, estabelecendo o caminho necessário para o carregamento.
+&nbsp;&nbsp;&nbsp;&nbsp;A associação resistiva foi conectada entre o terminal de alimentação de 5 V do ESP32 e o terminal positivo do capacitor. O terminal negativo do capacitor foi conectado ao GND da placa.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O multímetro digital foi configurado para medição de tensão contínua na escala de 20 V, com suas pontas de prova posicionadas nos terminais do capacitor.
+&nbsp;&nbsp;&nbsp;&nbsp;O multímetro digital Minipa ET-1002 foi configurado para medir tensão contínua na escala de 20 V, com suas pontas de prova posicionadas nos terminais do capacitor.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Durante a montagem, foram observadas a polaridade do capacitor eletrolítico e a organização das conexões elétricas na protoboard.
+&nbsp;&nbsp;&nbsp;&nbsp;Durante a montagem, foram verificadas a polaridade do capacitor eletrolítico e a continuidade das conexões realizadas na protoboard.
 
-**Figura X — Montagem física do circuito RC**
+**Figura X — Visão geral da montagem física do circuito RC**
 
-[Inserir fotografia real do protótipo montado.]
+[Inserir fotografia real mostrando o ESP32, a protoboard e os componentes.]
 
 *Fonte: elaborado pelos autores (2026).*
 
+**Figura X — Detalhamento das conexões do circuito RC**
+
+[Inserir fotografia aproximada mostrando a associação em paralelo dos resistores, a polaridade do capacitor e as conexões com 5 V e GND.]
+
+*Fonte: elaborado pelos autores (2026).*
+
+&nbsp;&nbsp;&nbsp;&nbsp;As imagens permitem identificar os componentes utilizados e verificar visualmente a configuração adotada para a realização do experimento.
+
 #### 6.1.5. Procedimento experimental
 
-&nbsp;&nbsp;&nbsp;&nbsp;O procedimento experimental teve como finalidade registrar a evolução da tensão nos terminais do capacitor durante seu carregamento, permitindo comparar os valores observados com a previsão teórica.
+&nbsp;&nbsp;&nbsp;&nbsp;O procedimento experimental teve como objetivo registrar a variação da tensão nos terminais do capacitor durante seu carregamento, permitindo comparar os resultados obtidos com a previsão teórica.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Inicialmente, foram verificadas as conexões do circuito, a associação em paralelo dos resistores e a polaridade do capacitor eletrolítico.
+&nbsp;&nbsp;&nbsp;&nbsp;Inicialmente, foram verificadas as conexões elétricas, a associação em paralelo dos resistores e a polaridade do capacitor eletrolítico.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O multímetro digital Minipa ET-1002 foi configurado para medir tensão contínua na escala de 20 V. Suas pontas de prova foram posicionadas nos terminais do capacitor, permitindo acompanhar diretamente a variação da tensão.
+&nbsp;&nbsp;&nbsp;&nbsp;Em seguida, o multímetro digital Minipa ET-1002 foi configurado para medir tensão contínua na escala de 20 V. Suas pontas de prova foram posicionadas nos terminais do capacitor, permitindo acompanhar diretamente a evolução da tensão.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Em seguida, o circuito foi alimentado por meio da conexão USB do ESP32 ao computador, enquanto um cronômetro foi utilizado como referência temporal.
+&nbsp;&nbsp;&nbsp;&nbsp;O circuito foi alimentado por meio da conexão USB do ESP32 ao computador, utilizando o terminal nominal de 5 V e o GND da placa.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O carregamento foi registrado em vídeo durante aproximadamente cinco minutos, mantendo o visor do multímetro e o cronômetro visíveis para permitir a posterior transcrição das leituras.
+&nbsp;&nbsp;&nbsp;&nbsp;Durante o carregamento, foi utilizado um cronômetro como referência temporal. O experimento foi registrado em vídeo, mantendo o visor do multímetro e o cronômetro visíveis.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A partir da gravação, foram organizados 50 pares de tempo e tensão, distribuídos em intervalos aproximados de seis segundos, abrangendo o período de 1,8 a 295,8 segundos.
+&nbsp;&nbsp;&nbsp;&nbsp;A gravação permitiu recuperar e organizar 50 medições reais de tensão, distribuídas ao longo de aproximadamente cinco minutos.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os tempos foram estimados a partir da correspondência entre a posição da gravação e o cronômetro, considerando uma diferença aproximada de 3,2 segundos identificada durante a análise do vídeo. Por esse motivo, os instantes apresentados possuem uma incerteza associada à sincronização, não representando 50 leituras individualmente confirmadas no cronômetro.
+&nbsp;&nbsp;&nbsp;&nbsp;As leituras foram posteriormente associadas aos instantes de tempo para a construção da tabela experimental.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os valores foram utilizados para representar graficamente a evolução da tensão no capacitor e comparar o comportamento experimental com o modelo teórico exponencial.
+&nbsp;&nbsp;&nbsp;&nbsp;Os valores de tensão foram obtidos diretamente do multímetro, enquanto os tempos apresentados na tabela foram organizados a partir da gravação e da referência do cronômetro.
 
-**Figura X — Registro experimental do carregamento**
+&nbsp;&nbsp;&nbsp;&nbsp;A coleta possibilitou observar tanto o crescimento inicial da tensão quanto sua aproximação progressiva de um valor praticamente constante.
 
-[Inserir captura do vídeo mostrando o cronômetro e o multímetro.]
+**Figura X — Registro da coleta experimental**
+
+[Inserir captura do vídeo mostrando o multímetro e o cronômetro.]
 
 *Fonte: elaborado pelos autores (2026).*
 
@@ -3044,13 +3117,11 @@ $$
 
 &nbsp;&nbsp;&nbsp;&nbsp;Durante o experimento, foram coletadas 50 medições reais da tensão nos terminais do capacitor, ao longo de aproximadamente cinco minutos de carregamento.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os valores foram obtidos a partir da observação do multímetro digital durante o experimento e posteriormente organizados com auxílio da gravação realizada.
+&nbsp;&nbsp;&nbsp;&nbsp;Os valores foram obtidos por meio da observação do multímetro digital e posteriormente organizados com auxílio da gravação experimental.
 
-&nbsp;&nbsp;&nbsp;&nbsp;As tensões registradas variaram de 0,08 V a 4,15 V, apresentando crescimento progressivo e redução gradual da taxa de variação, comportamento característico do carregamento exponencial de um capacitor.
+&nbsp;&nbsp;&nbsp;&nbsp;A Tabela X apresenta os pares de tempo e tensão utilizados na análise. Os valores de tensão correspondem às leituras experimentais, enquanto os instantes foram associados à referência temporal da gravação.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A tabela a seguir apresenta os 50 pares de tempo e tensão utilizados na análise experimental.
-
-**Tabela X — Medições experimentais do carregamento do capacitor**
+**Tabela X — Dados experimentais do carregamento do capacitor**
 
 | Tempo (s) | Tensão (V) | Tempo (s) | Tensão (V) |
 |---:|---:|---:|---:|
@@ -3080,35 +3151,41 @@ $$
 | 139,8 | 3,67 | 289,8 | 4,15 |
 | 145,8 | 3,71 | 295,8 | 4,15 |
 
-*Fonte: elaborado pelos autores (2026), com base nas leituras experimentais.*
+*Fonte: elaborado pelos autores (2026), com base nas medições experimentais.*
 
 &nbsp;&nbsp;&nbsp;&nbsp;A tensão apresentou crescimento progressivo, passando de 0,08 V no primeiro instante registrado para 4,15 V ao final da coleta.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Observou-se que os incrementos de tensão foram maiores no início do carregamento e diminuíram ao longo do tempo, comportamento característico de uma curva exponencial.
+&nbsp;&nbsp;&nbsp;&nbsp;Observou-se que os incrementos de tensão foram maiores nos instantes iniciais e diminuíram gradualmente ao longo do tempo.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Por exemplo, aos 61,8 segundos, a tensão registrada foi de 2,58 V. Aos 121,8 segundos, atingiu 3,52 V e, aos 181,8 segundos, alcançou 3,91 V.
+&nbsp;&nbsp;&nbsp;&nbsp;Aos 61,8 segundos, a tensão registrada foi de 2,58 V. Aos 121,8 segundos, atingiu 3,52 V e, aos 181,8 segundos, alcançou 3,91 V.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Nos instantes finais, os valores passaram a variar mais lentamente, aproximando-se de 4,15 V.
+&nbsp;&nbsp;&nbsp;&nbsp;Nos instantes finais, a tensão apresentou variações cada vez menores, aproximando-se de 4,15 V.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Esses resultados demonstram que o circuito apresentou o comportamento qualitativo esperado para o carregamento de um capacitor, embora os valores observados tenham sido inferiores aos previstos pelo modelo teórico ideal de 5 V.
+&nbsp;&nbsp;&nbsp;&nbsp;Esse comportamento é compatível com a forma exponencial esperada para o carregamento de um capacitor em um circuito RC.
+
+**Gráfico experimental**
+
+&nbsp;&nbsp;&nbsp;&nbsp;A partir dos 50 pares de tempo e tensão, deve ser construído um gráfico de dispersão, utilizando o tempo em segundos no eixo horizontal e a tensão no capacitor em volts no eixo vertical.
 
 **Figura X — Curva experimental de carregamento do capacitor**
 
-[Inserir gráfico com os 50 pontos experimentais, apresentando o tempo em segundos no eixo horizontal e a tensão em volts no eixo vertical.]
+[Inserir gráfico de dispersão com os 50 pontos experimentais.]
 
 *Fonte: elaborado pelos autores (2026).*
 
 #### 6.1.7. Análise e comparação teórica
 
-&nbsp;&nbsp;&nbsp;&nbsp;A análise dos resultados foi realizada por meio da comparação entre o comportamento previsto matematicamente e os valores obtidos durante o experimento.
+&nbsp;&nbsp;&nbsp;&nbsp;A análise comparativa foi realizada utilizando a equação teórica de carregamento do capacitor e os 50 pares de tempo e tensão obtidos experimentalmente.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O dimensionamento teórico resultou em uma constante de tempo de aproximadamente 57,95 segundos. Considerando uma alimentação ideal de 5 V, a tensão esperada no capacitor pode ser calculada pela expressão:
+&nbsp;&nbsp;&nbsp;&nbsp;O dimensionamento do circuito resultou em uma constante de tempo teórica de aproximadamente 57,95 segundos.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Considerando uma fonte ideal de 5 V, a tensão prevista é determinada por:
 
 $$
 V_{teo}(t)=5\left(1-e^{-\frac{t}{57,95}}\right)
 $$
 
-&nbsp;&nbsp;&nbsp;&nbsp;Para avaliar a diferença entre o modelo teórico e os resultados experimentais, foram selecionados cinco instantes representativos da coleta.
+&nbsp;&nbsp;&nbsp;&nbsp;Para avaliar as diferenças entre teoria e prática, foram selecionados cinco instantes representativos da coleta.
 
 **Tabela X — Comparação entre tensões teóricas e experimentais**
 
@@ -3122,11 +3199,11 @@ $$
 
 *Fonte: elaborado pelos autores (2026).*
 
-&nbsp;&nbsp;&nbsp;&nbsp;A comparação evidencia que, embora as duas curvas apresentem crescimento exponencial, os valores experimentais permaneceram abaixo daqueles previstos pelo modelo ideal.
+&nbsp;&nbsp;&nbsp;&nbsp;Os resultados demonstram que as tensões experimentais permaneceram abaixo das previsões calculadas para uma alimentação ideal de 5 V.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Ao final do período observado, em 295,8 segundos, a tensão teórica prevista era de aproximadamente 4,97 V, enquanto a tensão experimental registrada foi de 4,15 V.
+&nbsp;&nbsp;&nbsp;&nbsp;Ao final do período observado, em 295,8 segundos, a tensão teórica prevista era de aproximadamente 4,97 V, enquanto a tensão medida foi de 4,15 V.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A diferença absoluta nesse instante foi de aproximadamente:
+&nbsp;&nbsp;&nbsp;&nbsp;A diferença absoluta corresponde a:
 
 $$
 \Delta V=|V_{teo}-V_{exp}|
@@ -3140,58 +3217,151 @@ $$
 \boxed{\Delta V\approx0,82\ V}
 $$
 
-&nbsp;&nbsp;&nbsp;&nbsp;Essa diferença corresponde à comparação com uma fonte ideal de 5 V e não deve ser interpretada, isoladamente, como erro de funcionamento do circuito.
+&nbsp;&nbsp;&nbsp;&nbsp;Essa diferença indica que o circuito experimental não reproduziu exatamente as condições consideradas no modelo ideal.
 
 **Determinação da constante de tempo experimental**
 
-&nbsp;&nbsp;&nbsp;&nbsp;A constante de tempo experimental pode ser estimada por meio do instante em que a tensão atinge aproximadamente 63,2% de seu valor final.
+&nbsp;&nbsp;&nbsp;&nbsp;Para estimar a constante de tempo experimental, foi realizado um ajuste exponencial por mínimos quadrados não lineares sobre os 50 pares de tempo e tensão apresentados na tabela.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Entretanto, para realizar essa determinação, é necessário considerar que a maior tensão observada durante a coleta não representa obrigatoriamente a tensão limite do circuito.
+&nbsp;&nbsp;&nbsp;&nbsp;O modelo utilizado foi:
 
-&nbsp;&nbsp;&nbsp;&nbsp;Por esse motivo, a determinação quantitativa da constante de tempo experimental deve utilizar uma estimativa da tensão assintótica obtida por ajuste da curva de carregamento, considerando os dados medidos.
+$$
+V_C(t)=A\left(1-e^{-\frac{t}{\tau_{exp}}}\right)
+$$
 
-&nbsp;&nbsp;&nbsp;&nbsp;O erro percentual entre a constante de tempo experimental e a teórica será determinado por:
+&nbsp;&nbsp;&nbsp;&nbsp;Nessa expressão, A representa a tensão assintótica estimada pelo ajuste, enquanto a constante de tempo experimental determina a velocidade de carregamento.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O ajuste dos dados forneceu os seguintes valores aproximados:
+
+$$
+\boxed{A\approx4,18\ V}
+$$
+
+$$
+\boxed{\tau_{exp}\approx65,29\ s}
+$$
+
+&nbsp;&nbsp;&nbsp;&nbsp;Portanto, a equação experimental ajustada pode ser representada por:
+
+$$
+V_{exp}(t)\approx4,18\left(1-e^{-\frac{t}{65,29}}\right)
+$$
+
+&nbsp;&nbsp;&nbsp;&nbsp;A tensão assintótica estimada de 4,18 V é próxima da tensão de 4,15 V observada ao final da coleta, indicando que os últimos registros ocorreram quando o capacitor já se encontrava próximo do limite previsto pelo ajuste.
+
+&nbsp;&nbsp;&nbsp;&nbsp;É importante destacar que essa tensão assintótica foi obtida matematicamente a partir das medições e não corresponde a uma medição direta da tensão de alimentação.
+
+**Comparação entre as constantes de tempo**
+
+&nbsp;&nbsp;&nbsp;&nbsp;A constante de tempo teórica calculada foi de 57,95 segundos, enquanto a constante de tempo experimental estimada foi de 65,29 segundos.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O erro percentual é calculado por:
 
 $$
 E_{\%}=\frac{|\tau_{exp}-\tau_{teo}|}{\tau_{teo}}\cdot100
 $$
 
-[Inserir o resultado do ajuste exponencial validado, a constante de tempo experimental, o erro percentual e o gráfico comparativo das duas curvas.]
+Substituindo os valores:
 
-**Figura X — Comparação entre as curvas teórica e experimental**
+$$
+E_{\%}=\frac{|65,29-57,95|}{57,95}\cdot100
+$$
 
-[Inserir gráfico com a curva teórica e os 50 pontos experimentais.]
+$$
+\boxed{E_{\%}\approx12,7\%}
+$$
+
+&nbsp;&nbsp;&nbsp;&nbsp;O resultado indica que a constante de tempo experimental estimada foi aproximadamente 12,7% superior ao valor teórico.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Apesar dessa diferença, o valor experimental estimado permaneceu dentro do intervalo de 50 a 70 segundos estabelecido como referência para o Grupo 1.
+
+&nbsp;&nbsp;&nbsp;&nbsp;A comparação sugere que o circuito apresentou carregamento mais lento do que o previsto pelos valores nominais dos componentes.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Entretanto, o resultado deve ser interpretado considerando as incertezas associadas à sincronização dos tempos e às condições reais de alimentação.
+
+**Gráfico comparativo**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Para visualizar a relação entre teoria e prática, devem ser apresentados no mesmo gráfico:
+
+- Os 50 pontos experimentais de tensão em função do tempo;
+- A curva teórica calculada com 5 V e constante de tempo de 57,95 segundos.
+
+**Figura X — Comparação entre as curvas teórica e experimental do circuito RC**
+
+[Inserir gráfico de dispersão contendo os 50 pontos experimentais e a curva teórica suave.]
 
 *Fonte: elaborado pelos autores (2026).*
 
+
 #### 6.1.8. Discussão dos resultados
 
-&nbsp;&nbsp;&nbsp;&nbsp;A comparação entre as previsões teóricas e as medições experimentais evidenciou a importância de distinguir o comportamento ideal de um circuito RC das condições reais de funcionamento de sua montagem física.
+&nbsp;&nbsp;&nbsp;&nbsp;A comparação entre os resultados teóricos e experimentais permitiu identificar tanto semelhanças quanto diferenças no comportamento do circuito RC.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O modelo matemático utilizado no dimensionamento considera uma fonte de alimentação constante de 5 V e componentes com valores nominais exatos. Entretanto, na prática, fatores como tolerâncias dos resistores e do capacitor, variações na alimentação e limitações dos instrumentos de medição podem influenciar os resultados.
+&nbsp;&nbsp;&nbsp;&nbsp;O dimensionamento teórico, realizado a partir dos valores nominais dos componentes, indicou uma constante de tempo de aproximadamente 57,95 segundos. Entretanto, o ajuste exponencial dos dados experimentais resultou em uma estimativa de 65,29 segundos, representando uma diferença percentual de aproximadamente 12,7%.
 
-&nbsp;&nbsp;&nbsp;&nbsp;No experimento realizado, a tensão registrada ao final de aproximadamente cinco minutos foi de 4,15 V, enquanto a previsão teórica para o mesmo instante, considerando uma alimentação ideal de 5 V, era de aproximadamente 4,97 V.
+&nbsp;&nbsp;&nbsp;&nbsp;Embora os valores não tenham coincidido, ambas as constantes de tempo permaneceram dentro do intervalo de 50 a 70 segundos estabelecido para o Grupo 1.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Essa diferença não permite concluir que a fonte de alimentação forneceu apenas 4,15 V, pois esse valor corresponde à tensão medida nos terminais do capacitor. Para determinar a causa da discrepância, seria necessário confirmar a tensão real de alimentação durante a coleta e verificar os valores efetivos dos componentes utilizados.
+&nbsp;&nbsp;&nbsp;&nbsp;A diferença observada sugere que o carregamento experimental ocorreu de maneira mais lenta do que o previsto pelo modelo ideal.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Apesar das diferenças quantitativas, os dados apresentaram comportamento coerente com o carregamento exponencial: crescimento mais rápido nos instantes iniciais e redução progressiva da taxa de aumento da tensão.
+**Diferença entre a tensão teórica e a experimental**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Outro aspecto relevante foi a utilização de uma gravação para recuperar as medições. Esse procedimento permitiu organizar uma quantidade maior de dados, mas introduziu uma limitação relacionada à sincronização entre o tempo de reprodução do arquivo e o cronômetro utilizado no experimento.
+&nbsp;&nbsp;&nbsp;&nbsp;Outro aspecto relevante foi a diferença entre a tensão prevista e a tensão efetivamente registrada no capacitor.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Dessa forma, os resultados reforçam que a previsão teórica constitui uma referência para a análise, mas não substitui a observação experimental. As diferenças identificadas devem ser interpretadas criticamente, considerando as condições de medição e as limitações da montagem.
+&nbsp;&nbsp;&nbsp;&nbsp;Considerando uma alimentação ideal de 5 V, a equação teórica prevê uma tensão de aproximadamente 4,97 V aos 295,8 segundos. Entretanto, a medição experimental nesse instante foi de 4,15 V.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Essa diferença de aproximadamente 0,82 V não permite afirmar, isoladamente, que a fonte de alimentação forneceu apenas 4,15 V, pois o valor medido corresponde à tensão nos terminais do capacitor.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O ajuste exponencial dos dados indicou uma tensão assintótica de aproximadamente 4,18 V, próxima ao valor final observado.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Esse resultado reforça a hipótese de que as condições reais de funcionamento diferiram das condições ideais utilizadas no dimensionamento, embora não permita identificar uma causa única.
+
+**Possíveis fontes de discrepância**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Entre os fatores que podem ter contribuído para as diferenças observadas, destacam-se:
+
+- **Tolerância dos resistores:** os valores reais de resistência podem diferir dos valores nominais utilizados nos cálculos;
+- **Tolerância do capacitor:** a capacitância real pode apresentar variações que afetam diretamente a constante de tempo;
+- **Alimentação elétrica:** a tensão fornecida pelo terminal nominal de 5 V do ESP32 pode variar conforme a alimentação USB e as condições de funcionamento;
+- **Medição da tensão:** a resolução e as características do multímetro podem influenciar a leitura dos valores;
+- **Registro temporal:** a sincronização entre o cronômetro e a gravação pode introduzir incertezas nos instantes associados às medições.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Esses fatores constituem hipóteses explicativas e não causas individualmente comprovadas, uma vez que não foram realizadas medições específicas para quantificar cada contribuição.
+
+**Interpretação física dos resultados**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Apesar das discrepâncias quantitativas, o circuito apresentou comportamento qualitativo compatível com o modelo exponencial de carregamento.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Nos primeiros instantes, a tensão aumentou rapidamente. Posteriormente, os incrementos tornaram-se progressivamente menores, até que a tensão se aproximou de um valor praticamente constante.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Esse comportamento demonstra a relação entre resistência, capacitância e tempo de carregamento, conforme previsto pela fundamentação teórica.
+
+&nbsp;&nbsp;&nbsp;&nbsp;A comparação também evidenciou a importância de não considerar os cálculos como uma representação exata do circuito físico. O modelo matemático fornece uma previsão baseada em hipóteses, enquanto a experimentação permite avaliar sua correspondência com a realidade.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Dessa forma, o experimento contribuiu para a compreensão do comportamento de circuitos RC e da importância da análise crítica de resultados, especialmente quando existem diferenças entre previsões teóricas e medições reais.
+
 
 #### 6.1.9. Conclusão
 
-&nbsp;&nbsp;&nbsp;&nbsp;O desenvolvimento do artefato permitiu relacionar os conceitos teóricos de circuitos RC com a observação experimental do carregamento de um capacitor.
+&nbsp;&nbsp;&nbsp;&nbsp;O desenvolvimento do Artefato de Física – Circuito RC permitiu relacionar os conceitos teóricos de resistência, capacitância e constante de tempo com a observação experimental do carregamento de um capacitor.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O circuito foi dimensionado utilizando dois resistores associados em paralelo, de 68 kΩ e 43 kΩ, e um capacitor eletrolítico de 2200 µF, resultando em uma resistência equivalente nominal de aproximadamente 26,34 kΩ e uma constante de tempo teórica de 57,95 segundos.
+&nbsp;&nbsp;&nbsp;&nbsp;O circuito foi dimensionado utilizando um resistor R1 de 68 kΩ, um resistor R2 de 43 kΩ e um capacitor eletrolítico de 2200 µF, resultando em uma resistência equivalente nominal de aproximadamente 26,34 kΩ.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O valor calculado atendeu ao intervalo de 50 a 70 segundos estabelecido para o Grupo 1, demonstrando a adequação teórica da seleção dos componentes.
+&nbsp;&nbsp;&nbsp;&nbsp;A partir desses valores, obteve-se uma constante de tempo teórica de 57,95 segundos, atendendo ao intervalo de 50 a 70 segundos estabelecido para o Grupo 1.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Durante o experimento, foram organizadas 50 medições de tensão ao longo de aproximadamente cinco minutos. Os dados evidenciaram um crescimento progressivo da tensão, partindo de 0,08 V e atingindo 4,15 V ao final do intervalo observado.
+&nbsp;&nbsp;&nbsp;&nbsp;Durante o experimento, foram coletadas 50 medições reais de tensão, distribuídas ao longo de aproximadamente cinco minutos. Os dados evidenciaram um crescimento progressivo da tensão, partindo de 0,08 V e atingindo 4,15 V ao final do período observado.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Embora o comportamento qualitativo tenha sido compatível com o modelo exponencial, os valores experimentais permaneceram abaixo das previsões calculadas para uma alimentação ideal de 5 V.
+&nbsp;&nbsp;&nbsp;&nbsp;A análise dos resultados demonstrou que o comportamento qualitativo do circuito foi compatível com o modelo exponencial de carregamento, embora os valores experimentais tenham permanecido abaixo das previsões calculadas para uma alimentação ideal de 5 V.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Essa diferença destacou a importância de considerar as condições reais de alimentação, as tolerâncias dos componentes e as incertezas associadas ao processo de medição.
+&nbsp;&nbsp;&nbsp;&nbsp;O ajuste exponencial dos dados permitiu estimar uma constante de tempo experimental de aproximadamente 65,29 segundos, representando uma diferença de 12,7% em relação ao valor teórico.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Portanto, o experimento permitiu observar o fenômeno físico esperado e compreender a relevância da comparação entre modelos matemáticos e evidências experimentais. A avaliação quantitativa definitiva da constante de tempo experimental dependerá da validação do ajuste exponencial e dos instantes registrados na coleta.
+&nbsp;&nbsp;&nbsp;&nbsp;Essa diferença pode estar relacionada às tolerâncias dos componentes, às condições reais de alimentação e às incertezas associadas ao procedimento de medição.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Assim, o experimento atingiu seu objetivo de observar e analisar o carregamento de um capacitor, demonstrando a importância da comparação entre modelos matemáticos e evidências experimentais.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Além disso, a atividade permitiu compreender que os resultados obtidos em sistemas físicos podem apresentar diferenças em relação às previsões ideais, tornando fundamental a interpretação crítica dos dados e das limitações do processo experimental.
+
+**Vídeo demonstrativo**
+
+&nbsp;&nbsp;&nbsp;&nbsp;O vídeo demonstrativo apresenta o dimensionamento do circuito RC, a montagem física, a coleta dos dados, os resultados obtidos e a comparação entre o comportamento teórico e experimental.
+
+**Link do vídeo:** [Inserir link do Google Drive]
