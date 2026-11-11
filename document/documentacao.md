@@ -2900,37 +2900,73 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 
 #### 6.1.2. Fundamentação teórica
 
-#### 6.1.3. Dimensionamento do circuito RC
+&nbsp;&nbsp;&nbsp;&nbsp;Um circuito resistor-capacitor (RC) é formado pela associação de elementos resistivos e capacitivos, sendo utilizado para analisar fenômenos relacionados ao armazenamento e à transferência de energia elétrica. Durante o processo de carregamento, o capacitor acumula cargas elétricas em suas placas, provocando o aumento gradual da diferença de potencial entre seus terminais. Esse comportamento depende da resistência equivalente do circuito, da capacitância e da tensão fornecida pela fonte.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O dimensionamento do circuito foi realizado considerando os requisitos estabelecidos para o Grupo 1, cujo objetivo era obter uma constante de tempo de aproximadamente 60 segundos, admitindo-se uma variação de ±10 segundos.
+&nbsp;&nbsp;&nbsp;&nbsp;Ao conectar um capacitor inicialmente descarregado a uma fonte de tensão contínua por meio de uma resistência, a corrente elétrica apresenta seu maior valor no instante inicial. Conforme o capacitor acumula cargas, sua tensão aumenta e a corrente diminui progressivamente. Dessa forma, o carregamento não ocorre de maneira linear, mas segue uma função exponencial crescente, aproximando-se da tensão da fonte ao longo do tempo.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Para isso, utilizou-se um capacitor eletrolítico de 2200 µF e um resistor R1 de 68 kΩ, sendo necessário determinar o valor adequado de R2 para a associação em paralelo.
+&nbsp;&nbsp;&nbsp;&nbsp;Para um circuito RC ideal, considerando um capacitor inicialmente descarregado e uma fonte de tensão constante, a tensão nos terminais do capacitor durante o carregamento é descrita pela Equação 1:
 
-**Cálculo da resistência equivalente ideal**
+$$
+V_C(t)=V_f\left(1-e^{-\frac{t}{RC}}\right)
+$$
 
-&nbsp;&nbsp;&nbsp;&nbsp;A constante de tempo de um circuito RC é determinada por:
+&nbsp;&nbsp;&nbsp;&nbsp;Em que:
+
+- $V_C(t)$ representa a tensão no capacitor no instante $t$, em volts (V);
+- $V_f$ representa a tensão constante fornecida pela fonte, em volts (V);
+- $t$ representa o tempo decorrido desde o início do carregamento, em segundos (s);
+- $R$ representa a resistência equivalente do circuito, em ohms (Ω);
+- $C$ representa a capacitância, em farads (F);
+- $e$ representa a constante matemática de Euler.
+
+&nbsp;&nbsp;&nbsp;&nbsp;A velocidade de carregamento do capacitor é caracterizada pela **constante de tempo**, representada pela letra grega $\tau$ (tau). Essa grandeza corresponde ao produto entre a resistência equivalente e a capacitância, conforme a Equação 2:
 
 $$
 \tau=R_{eq}\cdot C
 $$
 
-Isolando a resistência equivalente:
+&nbsp;&nbsp;&nbsp;&nbsp;A constante de tempo é expressa em segundos e indica a rapidez com que a tensão do capacitor se aproxima de seu valor final. Quanto maior a resistência equivalente ou a capacitância, maior será o tempo necessário para o carregamento. Por outro lado, valores menores desses componentes resultam em um processo mais rápido.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O significado físico de $\tau$ pode ser compreendido substituindo $t=\tau$ na equação de carregamento:
+
+$$
+V_C(\tau)=V_f\left(1-e^{-1}\right)
+$$
+
+$$
+V_C(\tau)\approx0,632\cdot V_f
+$$
+
+&nbsp;&nbsp;&nbsp;&nbsp;Portanto, após uma constante de tempo, a tensão do capacitor atinge aproximadamente **63,2% da tensão final**. Após cinco constantes de tempo ($5\tau$), essa proporção chega a aproximadamente 99,3%, indicando que o capacitor está praticamente carregado.
+
+&nbsp;&nbsp;&nbsp;&nbsp;No experimento desenvolvido, foi utilizado um capacitor de 2200 µF e dois resistores associados em paralelo, cuja resistência equivalente determina, juntamente com a capacitância, a constante de tempo do circuito. Considerando a tensão nominal de alimentação de 5 V, o modelo teórico permite prever a evolução da tensão no capacitor ao longo do tempo.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Entretanto, a equação apresentada representa um comportamento ideal, que pressupõe tensão de alimentação constante e componentes com características correspondentes aos valores considerados no cálculo. Na montagem física, fatores como tolerâncias dos componentes, condições reais de alimentação e limitações do procedimento de medição podem provocar diferenças entre os valores previstos e os observados experimentalmente. Essas diferenças serão analisadas nas seções de resultados e comparação teórica.
+
+
+#### 6.1.3. Dimensionamento do circuito RC
+
+&nbsp;&nbsp;&nbsp;&nbsp;O dimensionamento do circuito foi realizado considerando os requisitos estabelecidos para o Grupo 1, cujo objetivo era obter uma constante de tempo de aproximadamente 60 segundos, admitindo-se uma variação de ±10 segundos. Para isso, foram considerados um capacitor eletrolítico de 2200 µF e um resistor R1 de 68 kΩ, sendo necessário determinar o valor de R2 para a associação em paralelo.
+
+**Cálculo da resistência equivalente ideal**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Inicialmente, foi determinada a resistência equivalente necessária para atingir a constante de tempo desejada. Conforme apresentado na fundamentação teórica, essa grandeza é calculada pelo produto entre a resistência equivalente e a capacitância:
+
+$$
+\tau=R_{eq}\cdot C
+$$
+
+&nbsp;&nbsp;&nbsp;&nbsp;Isolando a resistência equivalente:
 
 $$
 R_{eq}=\frac{\tau}{C}
 $$
 
-Considerando:
-
-$$
-\tau=60\ s
-$$
+&nbsp;&nbsp;&nbsp;&nbsp;Considerando a constante de tempo desejada de 60 segundos e a capacitância de 2200 µF:
 
 $$
 C=2200\cdot10^{-6}=0,0022\ F
 $$
-
-Substituindo:
 
 $$
 R_{eq}=\frac{60}{0,0022}
@@ -2940,23 +2976,23 @@ $$
 \boxed{R_{eq}\approx27272,73\ \Omega}
 $$
 
-&nbsp;&nbsp;&nbsp;&nbsp;Portanto, para atingir uma constante de tempo de 60 segundos, seria necessária uma resistência equivalente de aproximadamente 27,27 kΩ.
+&nbsp;&nbsp;&nbsp;&nbsp;Portanto, para alcançar uma constante de tempo de 60 segundos, a resistência equivalente ideal do circuito seria de aproximadamente **27,27 kΩ**.
 
 **Cálculo do resistor R2 ideal**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Como os resistores estão associados em paralelo, utiliza-se:
+&nbsp;&nbsp;&nbsp;&nbsp;Como o circuito utiliza dois resistores associados em paralelo, a resistência equivalente é determinada pela seguinte expressão:
 
 $$
 \frac{1}{R_{eq}}=\frac{1}{R_1}+\frac{1}{R_2}
 $$
 
-Isolando R2:
+&nbsp;&nbsp;&nbsp;&nbsp;Isolando o valor de R2:
 
 $$
 R_2=\frac{R_{eq}\cdot R_1}{R_1-R_{eq}}
 $$
 
-&nbsp;&nbsp;&nbsp;&nbsp;Substituindo os valores:
+&nbsp;&nbsp;&nbsp;&nbsp;Substituindo a resistência equivalente ideal e o valor de R1:
 
 $$
 R_2=\frac{27272,73\cdot68000}{68000-27272,73}
@@ -2966,48 +3002,68 @@ $$
 \boxed{R_2\approx45,54\ \text{k}\Omega}
 $$
 
-&nbsp;&nbsp;&nbsp;&nbsp;Assim, o resistor R2 ideal deveria apresentar resistência de aproximadamente 45,54 kΩ.
+&nbsp;&nbsp;&nbsp;&nbsp;O cálculo indicou que um resistor R2 de aproximadamente 45,54 kΩ permitiria alcançar a constante de tempo desejada de 60 segundos, considerando os valores nominais dos componentes.
 
-**Seleção do resistor utilizado**
+**Seleção dos componentes utilizados**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na montagem experimental, foi utilizado um resistor R2 de 43 kΩ, próximo ao valor ideal calculado.
+&nbsp;&nbsp;&nbsp;&nbsp;Para a montagem experimental, foi utilizado um resistor R2 de **43 kΩ**, associado em paralelo ao resistor R1 de 68 kΩ. A combinação foi adotada considerando a constante de tempo resultante e sua adequação ao intervalo estabelecido para o Grupo 1.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A escolha desse componente resultou em uma constante de tempo dentro do intervalo estabelecido para o Grupo 1.
+&nbsp;&nbsp;&nbsp;&nbsp;Os componentes e os respectivos valores nominais utilizados no dimensionamento estão apresentados na tabela a seguir.
 
-[Inserir a comparação com os valores disponíveis na Tabela 2 do enunciado, justificando a seleção de 43 kΩ.]
+**Tabela X — Componentes considerados no dimensionamento do circuito RC**
 
-**Tabela X — Componentes utilizados no circuito**
-
-| Componente | Valor nominal | Função |
+| Componente | Valor nominal | Função no circuito |
 |---|---|---|
-| R1 | 68 kΩ | Associação resistiva |
-| R2 | 43 kΩ | Associação resistiva |
-| C | 2200 µF | Armazenamento de carga |
+| R1 | 68 kΩ | Associação resistiva em paralelo |
+| R2 | 43 kΩ | Associação resistiva em paralelo |
+| C | 2200 µF | Armazenamento de carga elétrica |
 | ESP32 | 5 V nominais | Alimentação do circuito |
 
 *Fonte: elaborado pelos autores (2026).*
 
-**Cálculo da resistência equivalente final**
+**Cálculo da resistência equivalente do circuito montado**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Considerando os valores nominais dos resistores utilizados:
+&nbsp;&nbsp;&nbsp;&nbsp;Após a definição dos resistores utilizados, foi calculada a resistência equivalente da associação em paralelo entre R1 e R2, utilizando seus valores nominais:
 
 $$
 R_{eq}=\frac{R_1\cdot R_2}{R_1+R_2}
 $$
 
+&nbsp;&nbsp;&nbsp;&nbsp;Substituindo os valores em quilohms:
+
 $$
-R_{eq}=\frac{68000\cdot43000}{68000+43000}
+R_{eq}=\frac{68\cdot43}{68+43}
 $$
 
 $$
-\boxed{R_{eq}\approx26342,34\ \Omega}
+R_{eq}=\frac{2924}{111}
 $$
 
-**Cálculo da constante de tempo teórica final**
+$$
+\boxed{R_{eq}\approx26,34\ \text{k}\Omega}
+$$
+
+&nbsp;&nbsp;&nbsp;&nbsp;Dessa forma, a associação dos resistores de 68 kΩ e 43 kΩ resulta em uma resistência equivalente nominal de aproximadamente 26,34 kΩ.
+
+**Cálculo da constante de tempo teórica**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Com a resistência equivalente determinada, foi calculada a constante de tempo teórica do circuito, considerando a capacitância de 2200 µF:
 
 $$
 \tau_{teo}=R_{eq}\cdot C
 $$
+
+&nbsp;&nbsp;&nbsp;&nbsp;Convertendo os valores para as unidades do Sistema Internacional:
+
+$$
+R_{eq}\approx26342,34\ \Omega
+$$
+
+$$
+C=0,0022\ F
+$$
+
+&nbsp;&nbsp;&nbsp;&nbsp;Substituindo na equação:
 
 $$
 \tau_{teo}=26342,34\cdot0,0022
@@ -3017,31 +3073,55 @@ $$
 \boxed{\tau_{teo}\approx57,95\ s}
 $$
 
-&nbsp;&nbsp;&nbsp;&nbsp;O valor obtido encontra-se dentro do intervalo de 50 a 70 segundos, atendendo ao requisito de dimensionamento do Grupo 1.
+&nbsp;&nbsp;&nbsp;&nbsp;A constante de tempo teórica obtida foi de aproximadamente **57,95 segundos**, valor que se encontra dentro do intervalo permitido de 50 a 70 segundos. Assim, a associação dos componentes utilizados atende ao requisito de tempo estabelecido para o experimento.
+
+**Equação teórica de carregamento do circuito**
+
+&nbsp;&nbsp;&nbsp;&nbsp;A partir da constante de tempo calculada, foi definida a equação que representa o comportamento esperado da tensão no capacitor durante o carregamento. Considerando uma fonte ideal de tensão contínua de 5 V e um capacitor inicialmente descarregado, utiliza-se:
+
+$$
+V_C(t)=V_f\left(1-e^{-\frac{t}{\tau}}\right)
+$$
+
+&nbsp;&nbsp;&nbsp;&nbsp;Substituindo a tensão nominal e a constante de tempo teórica:
+
+$$
+\boxed{V_C(t)=5\left(1-e^{-\frac{t}{57,95}}\right)}
+$$
+
+&nbsp;&nbsp;&nbsp;&nbsp;Essa expressão permite calcular a tensão teórica no capacitor em diferentes instantes e construir a curva de carregamento que será utilizada posteriormente na comparação com os dados experimentais.
 
 **Previsão teórica do carregamento**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Considerando uma fonte ideal de 5 V e um capacitor inicialmente descarregado, a tensão esperada é determinada pela equação:
+&nbsp;&nbsp;&nbsp;&nbsp;Para verificar o comportamento esperado do circuito, foram considerados dois instantes representativos: uma constante de tempo ($\tau$) e cinco constantes de tempo ($5\tau$).
+
+&nbsp;&nbsp;&nbsp;&nbsp;Após uma constante de tempo, correspondente a aproximadamente 57,95 segundos, a tensão no capacitor deve atingir cerca de 63,2% da tensão final:
 
 $$
-V_C(t)=5\left(1-e^{-\frac{t}{57,95}}\right)
+V_C(\tau)=5\left(1-e^{-1}\right)
 $$
 
-&nbsp;&nbsp;&nbsp;&nbsp;Após uma constante de tempo, aproximadamente 57,95 segundos, a tensão teórica corresponde a 63,2% do valor final:
-
 $$
-V_C(\tau)=5\cdot0,632
+V_C(\tau)\approx5\cdot0,632
 $$
 
 $$
 \boxed{V_C(\tau)\approx3,16\ V}
 $$
 
-&nbsp;&nbsp;&nbsp;&nbsp;Após cinco constantes de tempo, aproximadamente 289,75 segundos, a tensão prevista é de cerca de 4,97 V.
+&nbsp;&nbsp;&nbsp;&nbsp;Após cinco constantes de tempo, correspondentes a aproximadamente 289,75 segundos, o capacitor deve atingir cerca de 99,3% da tensão final:
 
-&nbsp;&nbsp;&nbsp;&nbsp;Esses valores serão utilizados como referência para a comparação com os dados experimentais.
+$$
+V_C(5\tau)=5\left(1-e^{-5}\right)
+$$
 
-&nbsp;&nbsp;&nbsp;&nbsp;É importante destacar que os 5 V representam a tensão nominal considerada no modelo teórico. A tensão real fornecida ao circuito pode apresentar variações, especialmente por se tratar de alimentação proveniente de uma conexão USB.
+$$
+\boxed{V_C(5\tau)\approx4,97\ V}
+$$
+
+&nbsp;&nbsp;&nbsp;&nbsp;Esses resultados representam previsões obtidas a partir do modelo teórico ideal, considerando os valores nominais dos componentes e uma tensão de alimentação constante de 5 V.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Entretanto, a montagem física pode apresentar diferenças em relação às condições ideais, devido às tolerâncias dos componentes, às características reais da alimentação e às limitações do processo de medição. Por esse motivo, os valores calculados serão utilizados como referência para a análise dos dados experimentais, permitindo identificar e discutir possíveis divergências entre o comportamento previsto e o observado.
 
 #### 6.1.4. Materiais e montagem experimental
 
