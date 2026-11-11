@@ -2956,7 +2956,7 @@ $$
 R_2=\frac{R_{eq}\cdot R_1}{R_1-R_{eq}}
 $$
 
-Substituindo os valores:
+&nbsp;&nbsp;&nbsp;&nbsp;Substituindo os valores:
 
 $$
 R_2=\frac{27272,73\cdot68000}{68000-27272,73}
@@ -3153,6 +3153,18 @@ $$
 
 *Fonte: elaborado pelos autores (2026), com base nas medições experimentais.*
 
+
+<p align="center">
+ <strong>Figura X — Curva experimental de carregamento do capacitor</strong><br>
+  <a href="../assets/anexos_fisica/grafico_RC_experimental.png">
+    <img src="../assets/anexos_fisica/grafico_RC_experimental.png"
+         alt="Curva experimental de carregamento do capacitor"
+         width="650">
+  </a><br>
+  <em>Fonte: elaborado pelos autores (2026).</em>
+</p>
+
+
 &nbsp;&nbsp;&nbsp;&nbsp;A tensão apresentou crescimento progressivo, passando de 0,08 V no primeiro instante registrado para 4,15 V ao final da coleta.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Observou-se que os incrementos de tensão foram maiores nos instantes iniciais e diminuíram gradualmente ao longo do tempo.
@@ -3198,6 +3210,18 @@ $$
 | 295,8 | 4,97 | 4,15 |
 
 *Fonte: elaborado pelos autores (2026).*
+
+
+<p align="center">
+  <strong>Figura X — Comparação entre as curvas teórica e experimental</strong><br>
+  <a href="../assets/anexos_fisica/grafico_RC_comparativo.png">
+    <img src="../assets/anexos_fisica/grafico_RC_comparativo.png"
+         alt="Comparação entre as curvas teórica e experimental do circuito RC"
+         width="650">
+  </a><br>
+  <em>Fonte: elaborado pelos autores (2026).</em>
+</p>
+
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os resultados demonstram que as tensões experimentais permaneceram abaixo das previsões calculadas para uma alimentação ideal de 5 V.
 
@@ -3278,6 +3302,16 @@ $$
 &nbsp;&nbsp;&nbsp;&nbsp;A comparação sugere que o circuito apresentou carregamento mais lento do que o previsto pelos valores nominais dos componentes.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Entretanto, o resultado deve ser interpretado considerando as incertezas associadas à sincronização dos tempos e às condições reais de alimentação.
+
+<p align="center">
+  <strong>Figura X — Ajuste exponencial dos dados experimentais</strong><br>
+  <a href="../assets/anexos_fisica/grafico_RC_ajuste.png">
+    <img src="../assets/anexos_fisica/grafico_RC_ajuste.png"
+         alt="Ajuste exponencial dos dados experimentais"
+         width="650">
+  </a><br>
+  <em>Fonte: elaborado pelos autores (2026).</em>
+</p>
 
 **Gráfico comparativo**
 
