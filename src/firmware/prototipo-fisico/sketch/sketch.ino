@@ -13,12 +13,14 @@
 //   sensor.h            contrato que todo sensor cumpre (struct Sensor)
 //   sensores.*          lista dos sensores do perfil escolhido
 //   sensor_agua.*       sensor de agua YF-S201 (pino, calibracao, vazao, volume, falhas)
+//   sensor_vazamento.*  sensor de vazamento (nivel de agua e chuva, analogico): seco ou molhado
 //   armazenamento.*     cartao microSD: CSV, gravacao e restauracao da contagem
-//   saidas.*            LCD, LEDs de estado e logica de falhas
+//   saidas.*            LCD (uma tela por sensor), LEDs de estado e logica de falhas
 //   hora.*              fuso horario e timestamp
 //   ciclo.h             identificacao de um periodo fechado
 //
 // Sensor de agua YF-S201: fio amarelo (sinal, passando pelo divisor de tensao) -> GPIO 27
+// Sensor de vazamento: VCC -> 5V | GND -> GND | S (sinal, passando pelo divisor de tensao) -> GPIO 34
 // LCD I2C: GND -> GND | VCC -> 5V (VIN) | SDA -> GPIO 21 | SCL -> GPIO 22
 // Modulo microSD (SPI): CS -> GPIO 5 | SCK -> GPIO 18 | MOSI -> GPIO 23 | MISO -> GPIO 19
 //                       VCC -> 5V | GND -> GND
@@ -38,7 +40,9 @@
 //   V+A+R+Z+B so no teste de lampadas, logo apos a inicializacao
 //   nenhum aceso: sem energia ou ESP32 travado
 // O branco (B) nao faz parte das combinacoes: indica o perfil compilado (config.h) e diz a quais
-// sensores as demais luzes se referem. Aceso fixo: so agua. Apagado: so energia. Piscando: os dois.
+// sensores as demais luzes se referem. Aceso fixo: so agua. Apagado: so energia. Piscando: agua e
+// energia. Piscando lento (1 s): so vazamento. Piscando rapido (250 ms): agua e vazamento.
+// Vazamento detectado (sensor molhado) nao e falha: aparece so no LCD; o alerta vem da plataforma.
 // O vermelho pisca rapido (S03) dentro das combinacoes que o usam; os demais ficam fixos.
 // Com mais de uma falha ativa, as combinacoes se alternam a cada ROTACAO_LED_MS.
 // Reservadas (ainda nao detectaveis): A, A+Z (conexao/envio), R (sensor sem sinal).
@@ -85,10 +89,9 @@ void fechaPeriodo(uint32_t agora) {
 
   gravaCiclo(c, leituras);
 
-  // O LCD mostra um sensor por periodo, em rodizio (com um sensor so, sempre o mesmo).
+  // O LCD mostra a tela do sensor escolhido (proximaTela(), pelo botao, ainda nao implementado).
   verificaLcd();
-  const Leitura& exibida = leituras[c.amostra % NUM_SENSORES];
-  atualizaLcd(exibida.lcd[0], exibida.lcd[1]);
+  guardaTelas(leituras);
 
   Serial.print("amostra=");
   Serial.print(c.amostra);
@@ -124,7 +127,7 @@ void iniciaWatchdog() {
 #else
   esp_task_wdt_init(WDT_TIMEOUT_S, true);
 #endif
-  esp_task_wdt_add(NULL);   // monitora a tarefa do loop()
+  esp_task_wdt_add(NULL);   // monitora a tarefa wdo loop()
 }
 
 // Motivo do ultimo reinicio, so para diagnostico no Monitor Serial (literais ficam na flash).

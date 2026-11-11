@@ -66,7 +66,7 @@ arduino-cli compile sketch
 arduino-cli upload -p <PORTA> sketch
 ```
 
-Impacto em memória (perfil de água, compilação com a placa "ESP32 Dev Module"): 374.017 bytes de flash (28% do limite do perfil) e 25.640 bytes de RAM estática (7%).
+Impacto em memória (perfil de água, compilação com a placa "ESP32 Dev Module"): 374.149 bytes de flash (28% do limite do perfil) e 25.680 bytes de RAM estática (7%).
 
 Limitações desta versão: sem conectividade (Wi-Fi, MQTT ou chip SIM) nem hora real, sem filtro de ruído e sem detecção de fio rompido, pois um período sem pulsos é indistinguível de um período sem consumo. Se o cartão estiver ausente ou falhar, as medições do período não são retidas em memória.
 

@@ -1,6 +1,6 @@
 # Protótipo físico — Montagem e execução
 
-Guia da bancada com ESP32, sensor YF-S201, LCD 16×2 I2C, módulo microSD e cinco LEDs. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../../../document/documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
+Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, LCD 16×2 I2C, módulo microSD e cinco LEDs. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../../../document/documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
 
 ## Materiais e conexões
 
@@ -8,6 +8,7 @@ Guia da bancada com ESP32, sensor YF-S201, LCD 16×2 I2C, módulo microSD e cinc
 |---|---:|
 | ESP32 com cabo USB de dados | 1 |
 | Sensor YF-S201 | 1 |
+| Sensor de nível de água e chuva (saída analógica), com divisor de tensão no sinal | 1 |
 | LCD 16×2 com adaptador I2C | 1 |
 | Módulo leitor microSD e cartão FAT32 | 1 conjunto |
 | LEDs verde, amarelo, vermelho, azul e branco | 1 de cada |
@@ -46,6 +47,18 @@ Na unidade descrita, o pull-up interno de 10 kΩ e dois resistores externos de 1
 O nível alto nominal desse circuito é aproximadamente 3,33 V. Confirmar o circuito da unidade utilizada e a tensão do sinal antes de conectar ao ESP32; outra configuração de saída exige adequação correspondente.
 
 Fixar as conexões hidráulicas, orientar a seta do sensor no sentido do fluxo e eliminar o ar da tubulação antes de medir.
+
+### Sensor de vazamento (nível de água e chuva)
+
+| Pino do módulo | Ligação |
+|---|---|
+| + (VCC) | 5 V |
+| − (GND) | GND comum |
+| S (sinal) | GPIO 34, por divisor de tensão |
+
+Alimentado em 5 V, o sinal do módulo pode passar de 3,3 V quando a placa está molhada. O divisor de tensão mantém a tensão no GPIO 34 dentro do limite do ESP32; conferir com multímetro, com a placa molhada, antes de ligar o sinal ao pino. O GPIO 34 é somente entrada e não possui pull-up/pull-down interno.
+
+O firmware lê o sinal a cada 10 s, em mV no pino, e classifica a placa como **SECO** ou **MOLHADO** por limiar com histerese (`LIMIAR_MOLHADO_MV` e `LIMIAR_SECO_MV`, em `sensor_vazamento.cpp`). Os valores do limiar são provisórios. Para calibrar, anotar o sinal exibido no LCD e no CSV com a placa seca e depois com uma gota sobre as trilhas, e ajustar o limiar entre os dois valores. A gota permanece na placa até secar, e o estado MOLHADO se mantém durante esse tempo.
 
 ### Display LCD I2C
 
@@ -92,7 +105,15 @@ A tabela de estados e o significado do LED branco estão em [Funcionamento e sin
 1. Instalar na Arduino IDE o pacote de placas **ESP32** e a biblioteca **LiquidCrystal I2C**, de Frank de Brabander. `SD`, `SPI` e `Wire` acompanham o pacote ESP32.
 2. Abrir [sketch/sketch.ino](sketch/sketch.ino). Manter os arquivos `.h` e `.cpp` na mesma pasta.
 3. Selecionar a placa correspondente e a porta USB. O padrão do projeto é **ESP32 Dev Module**.
-4. Confirmar `#define PERFIL PERFIL_AGUA` em [config.h](sketch/config.h), compilar e gravar. Somente o perfil de água está implementado; a troca de perfil exige nova compilação e gravação.
+4. Escolher o perfil em `#define PERFIL` no [config.h](sketch/config.h), compilar e gravar. A troca de perfil exige nova compilação e gravação. Perfis implementados:
+
+   | Perfil | Sensores | CSV no cartão | LED branco |
+   |---|---|---|---|
+   | `PERFIL_AGUA` | YF-S201 | `/telemetria_agua.csv` | Aceso fixo |
+   | `PERFIL_VAZAMENTO` (padrão) | Vazamento | `/telemetria_vazamento.csv` | Piscando lento (1 s) |
+   | `PERFIL_AGUA_VAZAMENTO` | YF-S201 e vazamento | Os dois arquivos | Piscando rápido (250 ms) |
+
+   O LCD mostra uma tela por sensor. A troca de tela será feita pelo botão, ainda não implementado; até lá, o LCD mostra a tela do primeiro sensor do perfil.
 5. Abrir o Monitor Serial em **115200 baud**. O ciclo está configurado para 10 s.
 
 Com `arduino-cli` e as dependências instaladas, executar a partir desta pasta:
@@ -114,6 +135,8 @@ Antes de passar água, conferir polaridade dos LEDs, alimentação, GND comum, f
 | `LCD=ERRO` | Alimentação, GND, fios e endereço do LCD |
 | `SD=ERRO` | FAT32, cartão, alimentação e pinagem SPI |
 | Sem pulsos com água passando | Alimentação do sensor, sinal, sentido do fluxo e ar na tubulação |
+| Vazamento sempre SECO com a placa molhada | Alimentação do módulo, divisor, GPIO 34 e calibração do limiar |
+| Vazamento oscilando entre SECO e MOLHADO | Fio solto no GPIO 34 e calibração do limiar |
 | LED não acende | Polaridade, resistor, GPIO e contato na protoboard |
 
 As explicações do ciclo de medição e da organização dos arquivos ficam na documentação principal. Os registros de execução dos testes também são mantidos nela.

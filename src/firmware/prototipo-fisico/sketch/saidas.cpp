@@ -23,7 +23,8 @@ const uint8_t MASCARA_SAUDAVEL = LED_V;
 const uint8_t MASCARA_TESTE = LED_V | LED_A | LED_R | LED_Z | LED_B;
 
 const uint32_t LED_FALHA_MS = 200;             // "piscando rapido" (S03)
-const uint32_t LED_BRANCO_MS = 1000;           // branco piscando (perfil com os dois sensores)
+const uint32_t LED_BRANCO_MS = 1000;           // branco piscando lento (so vazamento; agua + energia)
+const uint32_t LED_BRANCO_RAPIDO_MS = 250;     // branco piscando rapido (agua + vazamento)
 const uint32_t ROTACAO_LED_MS = 2000;          // tempo de cada combinacao com varias falhas
 const uint32_t TESTE_LAMPADAS_MS = 1000;       // todos os LEDs acesos apos a inicializacao
 
@@ -70,7 +71,7 @@ void verificaLcd() {
 }
 
 // Escreve as duas linhas do LCD, com o aviso "SD!" quando o cartao nao esta gravando.
-void atualizaLcd(const char* linha1, const char* linha2) {
+static void atualizaLcd(const char* linha1, const char* linha2) {
   char tmp[24];
   char buf[17];
   snprintf(buf, sizeof(buf), "%-16s", linha1);
@@ -86,6 +87,32 @@ void atualizaLcd(const char* linha1, const char* linha2) {
   snprintf(buf, sizeof(buf), "%-16s", tmp);
   lcd.setCursor(0, 1);
   lcd.print(buf);
+}
+
+// ---------- Telas (uma por sensor) ----------
+
+// Textos do ultimo periodo de cada sensor, para trocar de tela sem esperar o proximo ciclo.
+static char telas[NUM_SENSORES][2][17];
+static uint8_t telaAtual = 0;
+static bool temTelas = false;   // ainda na tela de abertura ate o primeiro periodo
+
+static void desenhaTela() {
+  if (!temTelas) return;
+  atualizaLcd(telas[telaAtual][0], telas[telaAtual][1]);
+}
+
+void guardaTelas(const Leitura* leituras) {
+  for (uint8_t i = 0; i < NUM_SENSORES; i++) {
+    snprintf(telas[i][0], sizeof(telas[i][0]), "%s", leituras[i].lcd[0]);
+    snprintf(telas[i][1], sizeof(telas[i][1]), "%s", leituras[i].lcd[1]);
+  }
+  temTelas = true;
+  desenhaTela();
+}
+
+void proximaTela() {
+  telaAtual = (telaAtual + 1) % NUM_SENSORES;
+  desenhaTela();
 }
 
 // ---------- LEDs ----------
@@ -113,9 +140,14 @@ static void escreveLeds(uint8_t mascara) {
 }
 
 // LED branco: indica o perfil do dispositivo, e nao o alerta do momento.
-//   so agua: aceso fixo | so energia: apagado | agua e energia: piscando
+//   so agua: aceso fixo | so energia: apagado | agua e energia: piscando (1 s)
+//   so vazamento: piscando lento (1 s) | agua e vazamento: piscando rapido (250 ms)
 static uint8_t mascaraBranco(uint32_t agora) {
-#if USA_AGUA && USA_ENERGIA
+#if USA_AGUA && USA_VAZAMENTO
+  return ((agora / LED_BRANCO_RAPIDO_MS) & 1) ? LED_B : 0;
+#elif USA_VAZAMENTO
+  return ((agora / LED_BRANCO_MS) & 1) ? LED_B : 0;
+#elif USA_AGUA && USA_ENERGIA
   return ((agora / LED_BRANCO_MS) & 1) ? LED_B : 0;
 #elif USA_AGUA
   return LED_B;
