@@ -53,12 +53,14 @@ static void fecha(Leitura& r) {
   // Ultima medicao do periodo: e o tipoRestauro (so recupera amostra e boot_id).
   r.med[1] = {"vazamento_detectado", "bool", molhado ? 1.0f : 0.0f, 0, 0};
 
+  // Uma tela: estado e sinal na linha 1, aviso na linha 2.
+  r.nTelas = 1;
   if (falhaPeriodo) {
-    snprintf(r.lcd[0], TAM_TEXTO_LCD, "SEM LEITURA");
-    snprintf(r.lcd[1], TAM_TEXTO_LCD, "Vazamento");
+    snprintf(r.tela[0][0], TAM_TEXTO_LCD, "SEM LEITURA");
+    snprintf(r.tela[0][1], TAM_TEXTO_LCD, "Vazamento");
   } else {
-    snprintf(r.lcd[0], TAM_TEXTO_LCD, "%s %umV", molhado ? "MOLHADO" : "SECO", sinalMv);
-    snprintf(r.lcd[1], TAM_TEXTO_LCD, "%s", molhado ? "VAZAMENTO!" : "Sem vazam.");
+    snprintf(r.tela[0][0], TAM_TEXTO_LCD, "%s %umV", molhado ? "MOLHADO" : "SECO", sinalMv);
+    snprintf(r.tela[0][1], TAM_TEXTO_LCD, "%s", molhado ? "VAZAMENTO!" : "Sem vazam.");
   }
 }
 
