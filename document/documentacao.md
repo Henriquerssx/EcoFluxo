@@ -2996,16 +2996,21 @@ $$
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os componentes e os respectivos valores nominais utilizados no dimensionamento estão apresentados na tabela a seguir.
 
-**Tabela 19 — Componentes considerados no dimensionamento do circuito RC**
-
-| Componente | Valor nominal | Função no circuito |
-|---|---|---|
-| R1 | 68 kΩ | Associação resistiva em paralelo |
-| R2 | 47 kΩ | Associação resistiva em paralelo |
-| C | 2200 µF | Armazenamento de carga elétrica |
-| ESP32 | 5 V nominais | Alimentação do circuito |
-
-*Fonte: elaborado pelos autores (2026).*
+<div align="center">
+<sub>Tabela 19 – Componentes considerados no dimensionamento do circuito RC</sub>
+<table align="center">
+  <thead>
+    <tr><th>Componente</th><th>Valor nominal</th><th>Função no circuito</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="left">R1</td><td align="left">68 kΩ</td><td align="left">Associação resistiva em paralelo</td></tr>
+    <tr><td align="left">R2</td><td align="left">47 kΩ</td><td align="left">Associação resistiva em paralelo</td></tr>
+    <tr><td align="left">C</td><td align="left">2200 µF</td><td align="left">Armazenamento de carga elétrica</td></tr>
+    <tr><td align="left">ESP32</td><td align="left">5 V nominais</td><td align="left">Alimentação do circuito</td></tr>
+  </tbody>
+</table>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 **Cálculo da resistência equivalente do circuito dimensionado**
 
@@ -3117,21 +3122,26 @@ No esquema, R1 e R2 compartilham os nós de 5 V e Vc(t). O polo positivo do capa
 
 O esquema representa as conexões elétricas; as fotografias a seguir mostram a disposição dos componentes na protoboard.
 
-**Tabela 20 — Materiais e instrumentos utilizados**
-
-| Componente ou instrumento | Quantidade | Especificação |
-|---|---:|---|
-| ESP32 | 1 | Placa de desenvolvimento |
-| Protoboard | 1 | Matriz de contatos |
-| Resistor R1 | 1 | 68 kΩ |
-| Resistor R2 | 1 | 47 kΩ |
-| Capacitor eletrolítico | 1 | 2200 µF |
-| Multímetro digital | 1 | Minipa ET-1002 |
-| Cabos jumper | Conforme necessidade | Conexões elétricas |
-| Cabo USB | 1 | Alimentação da placa |
-| Cronômetro | 1 | Referência temporal |
-
-*Fonte: elaborado pelos autores (2026).*
+<div align="center">
+<sub>Tabela 20 – Materiais e instrumentos utilizados</sub>
+<table align="center">
+  <thead>
+    <tr><th>Componente ou instrumento</th><th>Quantidade</th><th>Especificação</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="left">ESP32</td><td align="right">1</td><td align="left">Placa de desenvolvimento</td></tr>
+    <tr><td align="left">Protoboard</td><td align="right">1</td><td align="left">Matriz de contatos</td></tr>
+    <tr><td align="left">Resistor R1</td><td align="right">1</td><td align="left">68 kΩ</td></tr>
+    <tr><td align="left">Resistor R2</td><td align="right">1</td><td align="left">47 kΩ</td></tr>
+    <tr><td align="left">Capacitor eletrolítico</td><td align="right">1</td><td align="left">2200 µF</td></tr>
+    <tr><td align="left">Multímetro digital</td><td align="right">1</td><td align="left">Minipa ET-1002</td></tr>
+    <tr><td align="left">Cabos jumper</td><td align="right">Conforme necessidade</td><td align="left">Conexões elétricas</td></tr>
+    <tr><td align="left">Cabo USB</td><td align="right">1</td><td align="left">Alimentação da placa</td></tr>
+    <tr><td align="left">Cronômetro</td><td align="right">1</td><td align="left">Referência temporal</td></tr>
+  </tbody>
+</table>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 <div align="center">
 <sub>Figura 16 – Visão geral da montagem física do circuito RC</sub><br>
@@ -3180,60 +3190,85 @@ O procedimento buscou aproximar a condição inicial de um capacitor descarregad
 
 #### 6.1.6. Resultados experimentais
 
-**Tabela 21 — Dados experimentais do carregamento do capacitor**
+<div align="center">
+<sub>Tabela 21 – Dados experimentais do carregamento do capacitor</sub>
+</div>
 
 As 50 medições estão divididas em três blocos expansíveis, abertos inicialmente. Em cada linha, leia o par da esquerda e depois o da direita. Clique no título de uma etapa para recolher ou expandir seus dados.
 
 <details open>
-<summary><strong>Etapa 1 | 0–1 min | 20 medições | intervalo de 3 s</strong></summary>
+<summary align="center">Etapa 1 | 0–1 min | 20 medições | intervalo de 3 s</summary>
 
-| Tempo (s) | Tensão no capacitor (V) | Tempo (s) | Tensão no capacitor (V) |
-| ---: | ---: | ---: | ---: |
-| 3 | 0,15 | 6 | 0,37 |
-| 9 | 0,54 | 12 | 0,70 |
-| 15 | 0,87 | 18 | 1,00 |
-| 21 | 1,16 | 24 | 1,30 |
-| 27 | 1,42 | 30 | 1,55 |
-| 33 | 1,68 | 36 | 1,79 |
-| 39 | 1,90 | 42 | 2,00 |
-| 45 | 2,11 | 48 | 2,20 |
-| 51 | 2,28 | 54 | 2,36 |
-| 57 | 2,44 | 60 | 2,53 |
-
-</details>
-
-<details open>
-<summary><strong>Etapa 2 | 1–3 min | 20 medições | intervalo de 6 s</strong></summary>
-
-| Tempo (s) | Tensão no capacitor (V) | Tempo (s) | Tensão no capacitor (V) |
-| ---: | ---: | ---: | ---: |
-| 66 | 2,67 | 72 | 2,81 |
-| 78 | 2,93 | 84 | 3,05 |
-| 90 | 3,15 | 96 | 3,25 |
-| 102 | 3,33 | 108 | 3,41 |
-| 114 | 3,48 | 120 | 3,55 |
-| 126 | 3,61 | 132 | 3,67 |
-| 138 | 3,72 | 144 | 3,78 |
-| 150 | 3,82 | 156 | 3,86 |
-| 162 | 3,90 | 168 | 3,93 |
-| 174 | 3,96 | 180 | 4,00 |
+<div align="center">
+<table align="center">
+  <thead>
+    <tr><th>Tempo (s)</th><th>Tensão no capacitor (V)</th><th>Tempo (s)</th><th>Tensão no capacitor (V)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="right">3</td><td align="right">0,15</td><td align="right">6</td><td align="right">0,37</td></tr>
+    <tr><td align="right">9</td><td align="right">0,54</td><td align="right">12</td><td align="right">0,70</td></tr>
+    <tr><td align="right">15</td><td align="right">0,87</td><td align="right">18</td><td align="right">1,00</td></tr>
+    <tr><td align="right">21</td><td align="right">1,16</td><td align="right">24</td><td align="right">1,30</td></tr>
+    <tr><td align="right">27</td><td align="right">1,42</td><td align="right">30</td><td align="right">1,55</td></tr>
+    <tr><td align="right">33</td><td align="right">1,68</td><td align="right">36</td><td align="right">1,79</td></tr>
+    <tr><td align="right">39</td><td align="right">1,90</td><td align="right">42</td><td align="right">2,00</td></tr>
+    <tr><td align="right">45</td><td align="right">2,11</td><td align="right">48</td><td align="right">2,20</td></tr>
+    <tr><td align="right">51</td><td align="right">2,28</td><td align="right">54</td><td align="right">2,36</td></tr>
+    <tr><td align="right">57</td><td align="right">2,44</td><td align="right">60</td><td align="right">2,53</td></tr>
+  </tbody>
+</table>
+</div>
 
 </details>
 
 <details open>
-<summary><strong>Etapa 3 | 3–5 min | 10 medições | intervalo de 12 s</strong></summary>
+<summary align="center">Etapa 2 | 1–3 min | 20 medições | intervalo de 6 s</summary>
 
-| Tempo (s) | Tensão no capacitor (V) | Tempo (s) | Tensão no capacitor (V) |
-| ---: | ---: | ---: | ---: |
-| 192 | 4,05 | 204 | 4,09 |
-| 216 | 4,13 | 228 | 4,16 |
-| 240 | 4,19 | 252 | 4,21 |
-| 264 | 4,23 | 276 | 4,25 |
-| 288 | 4,27 | 300 | 4,28 |
+<div align="center">
+<table align="center">
+  <thead>
+    <tr><th>Tempo (s)</th><th>Tensão no capacitor (V)</th><th>Tempo (s)</th><th>Tensão no capacitor (V)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="right">66</td><td align="right">2,67</td><td align="right">72</td><td align="right">2,81</td></tr>
+    <tr><td align="right">78</td><td align="right">2,93</td><td align="right">84</td><td align="right">3,05</td></tr>
+    <tr><td align="right">90</td><td align="right">3,15</td><td align="right">96</td><td align="right">3,25</td></tr>
+    <tr><td align="right">102</td><td align="right">3,33</td><td align="right">108</td><td align="right">3,41</td></tr>
+    <tr><td align="right">114</td><td align="right">3,48</td><td align="right">120</td><td align="right">3,55</td></tr>
+    <tr><td align="right">126</td><td align="right">3,61</td><td align="right">132</td><td align="right">3,67</td></tr>
+    <tr><td align="right">138</td><td align="right">3,72</td><td align="right">144</td><td align="right">3,78</td></tr>
+    <tr><td align="right">150</td><td align="right">3,82</td><td align="right">156</td><td align="right">3,86</td></tr>
+    <tr><td align="right">162</td><td align="right">3,90</td><td align="right">168</td><td align="right">3,93</td></tr>
+    <tr><td align="right">174</td><td align="right">3,96</td><td align="right">180</td><td align="right">4,00</td></tr>
+  </tbody>
+</table>
+</div>
 
 </details>
 
-*Fonte: elaborado pelos autores (2026), com base nas medições experimentais.*
+<details open>
+<summary align="center">Etapa 3 | 3–5 min | 10 medições | intervalo de 12 s</summary>
+
+<div align="center">
+<table align="center">
+  <thead>
+    <tr><th>Tempo (s)</th><th>Tensão no capacitor (V)</th><th>Tempo (s)</th><th>Tensão no capacitor (V)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="right">192</td><td align="right">4,05</td><td align="right">204</td><td align="right">4,09</td></tr>
+    <tr><td align="right">216</td><td align="right">4,13</td><td align="right">228</td><td align="right">4,16</td></tr>
+    <tr><td align="right">240</td><td align="right">4,19</td><td align="right">252</td><td align="right">4,21</td></tr>
+    <tr><td align="right">264</td><td align="right">4,23</td><td align="right">276</td><td align="right">4,25</td></tr>
+    <tr><td align="right">288</td><td align="right">4,27</td><td align="right">300</td><td align="right">4,28</td></tr>
+  </tbody>
+</table>
+</div>
+
+</details>
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026), com base nas medições experimentais.</sup>
+</div>
 
 <div align="center">
 <sub>Figura 19 – Curva experimental de carregamento do capacitor</sub><br>
@@ -3248,17 +3283,22 @@ A tensão cresceu de **0,15 V em 3 s** para **4,28 V em 300 s**. Entre 60 e 120 
 
 A comparação utiliza a função teórica obtida na seção 6.1.3, com **τ = 61,14 s** e alimentação ideal de 5 V.
 
-**Tabela 22 — Comparação entre tensões teóricas e experimentais**
-
-| Tempo (s) | Tensão teórica (V) | Tensão experimental (V) |
-|---:|---:|---:|
-| 60 | 3,13 | 2,53 |
-| 120 | 4,30 | 3,55 |
-| 180 | 4,74 | 4,00 |
-| 240 | 4,90 | 4,19 |
-| 300 | 4,96 | 4,28 |
-
-*Fonte: elaborado pelos autores (2026).*
+<div align="center">
+<sub>Tabela 22 – Comparação entre tensões teóricas e experimentais</sub>
+<table align="center">
+  <thead>
+    <tr><th>Tempo (s)</th><th>Tensão teórica (V)</th><th>Tensão experimental (V)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="right">60</td><td align="right">3,13</td><td align="right">2,53</td></tr>
+    <tr><td align="right">120</td><td align="right">4,30</td><td align="right">3,55</td></tr>
+    <tr><td align="right">180</td><td align="right">4,74</td><td align="right">4,00</td></tr>
+    <tr><td align="right">240</td><td align="right">4,90</td><td align="right">4,19</td></tr>
+    <tr><td align="right">300</td><td align="right">4,96</td><td align="right">4,28</td></tr>
+  </tbody>
+</table>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 <div align="center">
 <sub>Figura 20 – Comparação entre a curva teórica e os pontos experimentais</sub><br>
