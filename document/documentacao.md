@@ -3107,11 +3107,11 @@ $$
 
 O circuito foi montado em protoboard com os componentes dimensionados na seção 6.1.3 e alimentado pelo terminal nominal de 5 V do ESP32, com retorno ao GND.
 
-**Figura 15 — Esquema elétrico do circuito RC**
-
-<p align="center"><a href="../assets/anexos_fisica/esquema_RC.png"><img src="../assets/anexos_fisica/esquema_RC.png" alt="Esquema RC: resistores em paralelo, capacitor polarizado e voltímetro" width="550"></a></p>
-
-*Fonte: elaborado pelos autores (2026).*
+<div align="center">
+<sub>Figura 15 – Esquema elétrico do circuito RC</sub><br>
+<a href="../assets/anexos_fisica/esquema_RC.png"><img src="../assets/anexos_fisica/esquema_RC.png" alt="Esquema RC: resistores em paralelo, capacitor polarizado e voltímetro" width="600"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 No esquema, R1 e R2 compartilham os nós de 5 V e Vc(t). O polo positivo do capacitor conecta-se a Vc(t), e o negativo ao GND.
 
@@ -3133,17 +3133,17 @@ O esquema representa as conexões elétricas; as fotografias a seguir mostram a 
 
 *Fonte: elaborado pelos autores (2026).*
 
-**Figura 16 — Visão geral da montagem física do circuito RC**
+<div align="center">
+<sub>Figura 16 – Visão geral da montagem física do circuito RC</sub><br>
+<a href="../assets/anexos_fisica/circuito_completo.jpeg"><img src="../assets/anexos_fisica/circuito_completo.jpeg" alt="Visão geral da montagem física do circuito RC" width="600"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
-<p align="center"><a href="../assets/anexos_fisica/circuito_completo.jpeg"><img src="../assets/anexos_fisica/circuito_completo.jpeg" alt="Visão geral da montagem física do circuito RC" width="450"></a></p>
-
-*Fonte: elaborado pelos autores (2026).*
-
-**Figura 17 — Detalhamento das conexões do circuito RC**
-
-<p align="center"><a href="../assets/anexos_fisica/circuito_detalhado.jpeg"><img src="../assets/anexos_fisica/circuito_detalhado.jpeg" alt="Detalhamento das conexões do circuito RC" width="450"></a></p>
-
-*Fonte: elaborado pelos autores (2026).*
+<div align="center">
+<sub>Figura 17 – Detalhamento das conexões do circuito RC</sub><br>
+<a href="../assets/anexos_fisica/circuito_detalhado.jpeg"><img src="../assets/anexos_fisica/circuito_detalhado.jpeg" alt="Detalhamento das conexões do circuito RC" width="600"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 
 #### 6.1.5. Procedimento e coleta experimental
@@ -3172,7 +3172,11 @@ A aplicação da alimentação ao circuito RC e o início da contagem do cronôm
 
 O procedimento buscou aproximar a condição inicial de um capacitor descarregado e alinhar a contagem ao início da carga. Entretanto, não foram registrados o valor da tensão residual nem a diferença de tempo entre os acionamentos, de modo que possíveis efeitos dessas grandezas não puderam ser quantificados.
 
-<p align="center"><strong>Figura 18 — Instrumentação e referência temporal da coleta</strong><br><a href="../assets/anexos_fisica/circuito_cronometro.jpeg"><img src="../assets/anexos_fisica/circuito_cronometro.jpeg" alt="Montagem do circuito com multímetro e cronômetro" width="450"></a><br><em>Fonte: elaborado pelos autores (2026).</em></p>
+<div align="center">
+<sub>Figura 18 – Instrumentação e referência temporal da coleta</sub><br>
+<a href="../assets/anexos_fisica/circuito_cronometro.jpeg"><img src="../assets/anexos_fisica/circuito_cronometro.jpeg" alt="Montagem do circuito com multímetro e cronômetro" width="600"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 #### 6.1.6. Resultados experimentais
 
@@ -3231,10 +3235,14 @@ As 50 medições estão divididas em três blocos expansíveis, abertos inicialm
 
 *Fonte: elaborado pelos autores (2026), com base nas medições experimentais.*
 
-<p align="center"><strong>Figura 19 — Curva experimental de carregamento do capacitor</strong><br><a href="../assets/anexos_fisica/grafico_RC_experimental.png"><img src="../assets/anexos_fisica/grafico_RC_experimental.png" alt="Curva experimental de carregamento do capacitor" width="450"></a><br><em>Fonte: elaborado pelos autores (2026).</em></p>
+<div align="center">
+<sub>Figura 19 – Curva experimental de carregamento do capacitor</sub><br>
+<a href="../assets/anexos_fisica/grafico_RC_experimental.png"><img src="../assets/anexos_fisica/grafico_RC_experimental.png" alt="Curva experimental de carregamento do capacitor" width="600"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 
-A tensão cresceu de **0,15 V em 3 s** para **4,28 V em 300 s**. No primeiro minuto, atingiu 2,53 V; em 120 s, 3,55 V; e em 180 s, 4,00 V. O crescimento foi mais rápido no início e diminuiu progressivamente, comportamento qualitativo esperado no carregamento de um capacitor.
+A tensão cresceu de **0,15 V em 3 s** para **4,28 V em 300 s**. Entre 60 e 120 s, aumentou de 2,53 para 3,55 V, uma variação de **1,02 V**. Já entre 240 e 300 s, aumentou apenas **0,09 V**, de 4,19 para 4,28 V. A comparação de intervalos iguais de um minuto mostra a redução da velocidade de carregamento, característica da aproximação exponencial à tensão final.
 
 #### 6.1.7. Análise e comparação teórica
 
@@ -3252,7 +3260,11 @@ A comparação utiliza a função teórica obtida na seção 6.1.3, com **τ = 6
 
 *Fonte: elaborado pelos autores (2026).*
 
-<p align="center"><strong>Figura 20 — Comparação entre a curva teórica e os pontos experimentais</strong><br><a href="../assets/anexos_fisica/grafico_RC_comparativo.png"><img src="../assets/anexos_fisica/grafico_RC_comparativo.png" alt="Comparação entre a curva teórica e os pontos experimentais" width="450"></a><br><em>Fonte: elaborado pelos autores (2026).</em></p>
+<div align="center">
+<sub>Figura 20 – Comparação entre a curva teórica e os pontos experimentais</sub><br>
+<a href="../assets/anexos_fisica/grafico_RC_comparativo.png"><img src="../assets/anexos_fisica/grafico_RC_comparativo.png" alt="Comparação entre a curva teórica e os pontos experimentais" width="600"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 
 Os pontos experimentais ficaram abaixo da curva ideal de 5 V. Aos 300 s, a previsão é de **4,96 V**, enquanto a leitura foi de **4,28 V**, uma diferença de aproximadamente **0,68 V**.
@@ -3281,7 +3293,11 @@ E_{\%}=\frac{|\tau_{exp}-\tau_{teo}|}{\tau_{teo}}\cdot100
 \approx 11,11\%
 $$
 
-<p align="center"><strong>Figura 21 — Ajuste exponencial dos dados experimentais</strong><br><a href="../assets/anexos_fisica/grafico_RC_ajuste.png"><img src="../assets/anexos_fisica/grafico_RC_ajuste.png" alt="Ajuste exponencial dos dados experimentais" width="450"></a><br><em>Fonte: elaborado pelos autores (2026).</em></p>
+<div align="center">
+<sub>Figura 21 – Ajuste exponencial dos dados experimentais</sub><br>
+<a href="../assets/anexos_fisica/grafico_RC_ajuste.png"><img src="../assets/anexos_fisica/grafico_RC_ajuste.png" alt="Ajuste exponencial dos dados experimentais" width="600"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 
 **Conferência pelo critério de 63,2%**
@@ -3308,18 +3324,30 @@ A raiz do erro quadrático médio entre as 50 tensões medidas e as previstas pe
 
 #### 6.1.8. Discussão dos resultados
 
-A evolução das medições apresenta a forma exponencial esperada, mas diverge quantitativamente da previsão ideal. Tanto a constante teórica quanto a experimental estão no intervalo de 50 a 70 s.
+Os dados reproduzem a forma crescente e progressivamente mais lenta esperada para a carga de um capacitor. Entretanto, a Figura 20 mostra um desvio sistemático: as medições permanecem abaixo da curva ideal. A análise deve distinguir a **velocidade de aproximação à tensão final**, representada por τ, da **tensão assintótica**, representada por A no ajuste.
 
-A leitura final do capacitor não comprova o valor da alimentação. Para investigar a diferença de amplitude, seria necessário medir a fonte durante a carga.
+**Tempo de carregamento**
 
-Possíveis fontes de discrepância incluem:
+A constante experimental de **67,94 s** é maior que a previsão de **61,14 s**. No modelo adotado, isso significa que o capacitor leva mais tempo para alcançar a mesma fração de sua própria tensão final. O valor experimental está no intervalo de 50 a 70 s, mas a diferença de 11,11% em relação à previsão não pode ser interpretada como compatibilidade estatística, pois não foram quantificadas as incertezas do ensaio.
 
-- **Tolerância dos resistores e do capacitor:** os valores efetivos podem diferir dos nominais usados no dimensionamento.
-- **Alimentação:** variações na tensão USB e no terminal utilizado podem alterar a tensão final.
-- **Medição e montagem:** resolução e carga introduzida pelo multímetro, corrente de fuga do capacitor e contatos da protoboard podem afetar as leituras.
-- **Referência temporal e condição inicial:** atraso no início do cronômetro ou carga residual no capacitor podem afetar o ajuste, sobretudo nos primeiros pontos.
+A duração de 300 s equivale a aproximadamente **4,42 constantes de tempo experimentais**. Pelo modelo ajustado, nesse instante o capacitor alcançaria cerca de **98,8% de sua tensão assintótica**. Assim, a janela de cinco minutos permite observar a aproximação ao patamar final, embora não demonstre equilíbrio completo.
 
-Esses fatores são hipóteses, sem quantificação individual neste ensaio. A tolerância dos componentes pode afetar a constante de tempo, mas não explica, por si só, uma tensão assintótica inferior a 5 V em um circuito RC ideal. A verificação da alimentação sob carga e das características reais dos componentes ajudaria a investigar a diferença.
+**Tensão final e concordância com a teoria**
+
+A amplitude ajustada de aproximadamente **4,30 V** é inferior aos 5 V usados na previsão. Essa diferença é distinta do aumento de τ: variar a resistência ou a capacitância altera a rapidez da carga, mas, no circuito ideal sem fuga nem carga de medição, não reduz a tensão final abaixo da fonte. Portanto, as tolerâncias dos componentes, isoladamente, não explicam o desvio de amplitude.
+
+A leitura de 4,28 V aos 300 s corresponde à tensão no capacitor. Nem essa leitura nem a amplitude estimada comprovam o valor real da alimentação. Seria necessário medir a fonte durante a carga para verificar essa hipótese.
+
+O pequeno erro do ajuste exponencial indica que uma curva com amplitude e constante de tempo livres descreve bem os dados. Isso não equivale a confirmar a previsão original de 5 V e τ = 61,14 s: o ajuste utiliza parâmetros estimados a partir das próprias medições.
+
+**Fontes de discrepância e verificações necessárias**
+
+- **Valores reais dos componentes:** diferenças em relação aos valores nominais dos resistores e do capacitor podem modificar τ. Medir resistência e capacitância permitiria refazer a previsão com valores efetivos.
+- **Alimentação:** uma tensão real diferente da nominal pode alterar a amplitude. A verificação exige medir a saída utilizada durante o funcionamento.
+- **Instrumento e montagem:** a carga introduzida pelo multímetro, a corrente de fuga do capacitor e contatos inadequados podem afetar o comportamento observado. Esses efeitos não foram quantificados.
+- **Condição inicial e referência temporal:** a descarga com resistor de 10 kΩ e o início conjunto da carga e do cronômetro buscaram controlar essas condições. Como a tensão residual e o atraso entre os acionamentos não foram registrados numericamente, seus efeitos sobre a estimativa permanecem indeterminados.
+
+Esses fatores constituem hipóteses de investigação. Repetir a coleta, registrar a tensão inicial e medir a alimentação e os componentes permitiria avaliar a reprodutibilidade e distinguir melhor suas contribuições.
 
 #### 6.1.9. Conclusão
 
