@@ -81,7 +81,66 @@
 
 # <a name="c2"></a>2. Metodologia (sprint 3)
 
-_Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvimento, citando o referencial teórico. Você deve apenas enunciar os métodos, sem dizer ainda como ele foi aplicado e quais resultados obtidos._
+&nbsp;&nbsp;&nbsp;&nbsp;O desenvolvimento de sistemas distribuídos abertos e heterogêneos — categoria na qual se enquadram as plataformas baseadas em Internet das Coisas (IoT), por integrarem dispositivos de borda com recursos limitados, redes de comunicação sujeitas a intermitências e serviços de armazenamento e processamento em nuvem — demanda abordagens metodológicas capazes de organizar decisões técnicas e organizacionais em diferentes níveis de abstração. Para estruturar a concepção, a especificação e a evolução desse tipo de arquitetura sem acoplar precocemente o domínio do problema a uma tecnologia específica, adota-se como referência metodológica o **RM-ODP (*Reference Model of Open Distributed Processing*)**, normatizado pela série de padrões internacionais **ISO/IEC 10746** (equivalente às Recomendações ITU-T X.901 a X.904) [<sup>40</sup>](#r40), [<sup>41</sup>](#r41), [<sup>42</sup>](#r42), [<sup>43</sup>](#r43).
+
+## 2.1 Fundamentos e Estrutura da Metodologia RM-ODP
+
+&nbsp;&nbsp;&nbsp;&nbsp;O RM-ODP estabelece um modelo de referência padronizado para a especificação de sistemas distribuídos que precisam operar de forma aberta, interoperável, portável e escalável entre componentes heterogêneos [<sup>40</sup>](#r40), [<sup>44</sup>](#r44). Em vez de impor um ciclo de vida rígido ou uma notação gráfica única, a metodologia fundamenta-se na orientação a objetos e no princípio da **separação de interesses (*separation of concerns*)**, dividindo a complexidade de um sistema distribuído em perspectivas complementares que permitem analisar, de maneira independente, porém coerente, os propósitos de negócio, a semântica dos dados, a decomposição lógica, a infraestrutura de distribuição e as escolhas tecnológicas [<sup>42</sup>](#r42), [<sup>45</sup>](#r45).
+
+&nbsp;&nbsp;&nbsp;&nbsp;A norma **ISO/IEC 10746** organiza o arcabouço teórico e metodológico do RM-ODP em quatro partes complementares, das quais as Partes 1 a 3 concentram o modelo conceitual e a estrutura de visões adotados como referência prática na especificação arquitetural, enquanto a Parte 4 provê o embasamento formal de sua semântica:
+
+- **Parte 1 — Visão Geral (*Overview*, ISO/IEC 10746-1):** apresenta a motivação do modelo, os conceitos introdutórios de processamento distribuído aberto e o guia de utilização das demais partes da norma [<sup>40</sup>](#r40);
+- **Parte 2 — Fundamentos (*Foundations*, ISO/IEC 10746-2):** define o vocabulário analítico e os conceitos básicos de modelagem orientados a objetos — como objeto, interface, ação, interação, estado, tipo, classe, contrato e domínio —, além das regras conceituais para avaliação de conformidade [<sup>41</sup>](#r41);
+- **Parte 3 — Arquitetura (*Architecture*, ISO/IEC 10746-3):** estabelece o núcleo metodológico da especificação arquitetural por meio das **cinco visões (*viewpoints*)**, de suas respectivas linguagens de especificação, das regras de correspondência entre visões, das funções ODP e das transparências de distribuição [<sup>42</sup>](#r42);
+- **Parte 4 — Semântica Arquitetural (*Architectural Semantics*, ISO/IEC 10746-4):** atua como base teórica e formal da norma ao expressar os conceitos de modelagem definidos nas Partes 2 e 3 por meio de técnicas de descrição formal (*Formal Description Techniques* — FDTs), conferindo rigor e ausência de ambiguidade à semântica das especificações, ainda que sua formalização matemática não precise ser aplicada diretamente em modelagens não formais [<sup>43</sup>](#r43).
+
+&nbsp;&nbsp;&nbsp;&nbsp;Segundo Putman [<sup>44</sup>](#r44) e Linington *et al.* [<sup>45</sup>](#r45), o emprego do RM-ODP como metodologia de engenharia de sistemas consiste em conduzir a análise e o projeto ao longo de cinco etapas conceituais — denominadas **visões (*viewpoints*)** —, mantendo explicitação formal das correspondências entre elas. Embora a exposição lógica parta dos objetivos organizacionais até a seleção de artefatos tecnológicos, as etapas podem ser refinadas de forma iterativa e incremental, assegurando que alterações em requisitos de negócio ou em restrições físicas sejam propagadas de maneira rastreável por toda a arquitetura [<sup>44</sup>](#r44), [<sup>45</sup>](#r45).
+
+## 2.2 Etapas de Especificação: As Cinco Visões do RM-ODP
+
+&nbsp;&nbsp;&nbsp;&nbsp;Cada visão do RM-ODP constitui uma abstração parcial quanto ao recorte de interesses, porém completa para todo o sistema sob essa perspectiva, dispondo de uma linguagem própria (*viewpoint language*) voltada aos interesses de determinados grupos de partes interessadas (*stakeholders*) [<sup>42</sup>](#r42), [<sup>45</sup>](#r45). A seguir são enunciadas as cinco etapas metodológicas e seus respectivos propósitos.
+
+### 2.2.1 Visão Empresarial (*Enterprise Viewpoint*)
+
+&nbsp;&nbsp;&nbsp;&nbsp;A **Visão Empresarial** concentra-se no contexto organizacional e de negócio no qual o sistema está inserido, respondendo *por que* o sistema existe, *para quem* ele gera valor e *quais políticas* governam sua operação [<sup>42</sup>](#r42), [<sup>44</sup>](#r44). Sua linguagem de especificação modela **comunidades** (conjuntos de entidades reunidas para atingir um objetivo comum), **papéis** desempenhados por atores humanos, unidades organizacionais e sistemas ou dispositivos, processos de negócio, contratos de serviço e políticas expressas em termos de **obrigações**, **permissões** e **proibições** [<sup>41</sup>](#r41), [<sup>42</sup>](#r42).
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Propósito metodológico:** delimitar o escopo do problema, explicitar os objetivos estratégicos e operacionais das partes interessadas, mapear fluxos de trabalho e regras de negócio e estabelecer os critérios de sucesso e restrições regulatórias ou contratuais que orientarão todas as decisões técnicas subsequentes [<sup>44</sup>](#r44), [<sup>45</sup>](#r45).
+
+### 2.2.2 Visão de Informação (*Information Viewpoint*)
+
+&nbsp;&nbsp;&nbsp;&nbsp;A **Visão de Informação** trata da semântica dos dados e das regras de processamento informacional do sistema, respondendo *o quê* o sistema precisa representar, validar e preservar ao longo do tempo, de forma totalmente independente da tecnologia de armazenamento ou da distribuição física [<sup>42</sup>](#r42), [<sup>44</sup>](#r44). Para isso, modela **objetos de informação** e seus relacionamentos por meio de três categorias de esquemas [<sup>42</sup>](#r42), [<sup>45</sup>](#r45):
+
+- **Esquemas invariantes (*invariant schemata*):** regras e predicados que devem permanecer sempre verdadeiros no domínio, como restrições de integridade e limites físicos válidos;
+- **Esquemas estáticos (*static schemata*):** fotografia da estrutura e do estado válido da informação em determinado instante;
+- **Esquemas dinâmicos (*dynamic schemata*):** regras que definem as transições de estado admissíveis e os eventos capazes de alterar a informação ao longo do ciclo de vida dos dados.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Propósito metodológico:** construir um entendimento comum e livre de ambiguidades sobre as entidades informacionais, os dicionários de dados, os fluxos de informação, as políticas de qualidade, retenção e privacidade, bem como as condições sob as quais os registros permanecem íntegros e consistentes [<sup>42</sup>](#r42), [<sup>45</sup>](#r45).
+
+### 2.2.3 Visão Computacional (*Computational Viewpoint*)
+
+&nbsp;&nbsp;&nbsp;&nbsp;A **Visão Computacional** realiza a decomposição funcional lógica do sistema em componentes distribuíveis, respondendo *como* as funcionalidades se organizam e interagem sem ainda definir em quais máquinas físicas serão executadas ou quais protocolos específicos transportarão os dados [<sup>42</sup>](#r42), [<sup>44</sup>](#r44). Nessa etapa, o sistema é especificado como um conjunto de **objetos computacionais** encapsulados que interagem exclusivamente por meio de **interfaces tipadas** — classificadas em interfaces operacionais (requisição e resposta), de fluxo (*stream*, troca contínua de dados) e de sinal (*signal*, notificações atômicas de eventos) — mediante contratos de ligação lógica (*binding*) [<sup>42</sup>](#r42), [<sup>45</sup>](#r45).
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Propósito metodológico:** modularizar o comportamento funcional do sistema, definir contratos de serviço e de comunicação entre módulos produtores e consumidores, e assegurar que a lógica da aplicação permaneça portável e desacoplada da infraestrutura subjacente [<sup>44</sup>](#r44), [<sup>45</sup>](#r45).
+
+### 2.2.4 Visão de Engenharia (*Engineering Viewpoint*)
+
+&nbsp;&nbsp;&nbsp;&nbsp;A **Visão de Engenharia** especifica os mecanismos e a infraestrutura necessários para suportar a execução distribuída dos objetos computacionais definidos na etapa anterior, respondendo *onde* os componentes residem e *como* a comunicação distribuída é gerenciada diante de restrições reais de rede, concorrência e falhas [<sup>42</sup>](#r42), [<sup>44</sup>](#r44). Sua linguagem organiza o ambiente distribuído em **nós** (recursos computacionais físicos ou virtuais), **cápsulas** (espaços de endereçamento), **agrupamentos (*clusters*)** e **objetos básicos de engenharia (*basic engineering objects* — BEOs)** interligados por **canais de comunicação** compostos por *stubs*, *binders*, objetos de protocolo e interceptadores [<sup>42</sup>](#r42), [<sup>45</sup>](#r45).
+
+&nbsp;&nbsp;&nbsp;&nbsp;Um conceito central dessa visão é o conjunto de **transparências de distribuição**, que abstraem complexidades operacionais da rede para a lógica da aplicação: transparência de **acesso**, **localização**, **migração**, **realocação**, **replicação**, **persistência**, **falha** e **transação** [<sup>40</sup>](#r40), [<sup>42</sup>](#r42).
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Propósito metodológico:** projetar a topologia de implantação distribuída (borda, rede e servidor/nuvem), especificar estratégias de sincronização, armazenamento temporário, tolerância a falhas, segurança de canal e desempenho, e traduzir requisitos não funcionais de qualidade de serviço em mecanismos arquiteturais concretos [<sup>44</sup>](#r44), [<sup>45</sup>](#r45).
+
+### 2.2.5 Visão Tecnológica (*Technology Viewpoint*)
+
+&nbsp;&nbsp;&nbsp;&nbsp;A **Visão Tecnológica** materializa as especificações anteriores por meio da seleção de padrões, produtos comerciais ou livres, plataformas de hardware, sistemas operacionais, linguagens de programação, protocolos de rede e ferramentas de software, respondendo *com quais* artefatos concretos o sistema será construído e implantado [<sup>42</sup>](#r42), [<sup>44</sup>](#r44). Além de relacionar **objetos tecnológicos** e padrões implementáveis (*implementable standards*), a etapa seleciona os **pontos de referência de conformidade** presentes na especificação arquitetural (programáticos, perceptuais, de intercâmbio e de interoperabilidade) nos quais o comportamento do sistema implementado poderá ser observado e auditado [<sup>41</sup>](#r41), [<sup>42</sup>](#r42).
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Propósito metodológico:** vincular o desenho arquitetural às restrições reais de custo, disponibilidade, compatibilidade elétrica/lógica e manutenibilidade das tecnologias escolhidas, além de fornecer a base objetiva para a realização de testes de conformidade e verificação técnica da solução implementada [<sup>42</sup>](#r42), [<sup>45</sup>](#r45).
+
+## 2.3 Correspondências entre Visões, Rastreabilidade e Conformidade
+
+&nbsp;&nbsp;&nbsp;&nbsp;Embora cada uma das cinco visões possa ser analisada de forma autônoma por especialistas distintos, a metodologia RM-ODP exige a definição explícita de **correspondências (*correspondences*)** entre elementos de visões diferentes, de modo a demonstrar que as especificações permanecem consistentes entre si [<sup>42</sup>](#r42), [<sup>45</sup>](#r45). Por meio dessas correspondências, assegura-se que políticas e papéis da Visão Empresarial sejam preservados nas regras da Visão de Informação, implementados pelas interfaces da Visão Computacional, sustentados pelos canais e transparências da Visão de Engenharia e concretizados pelos componentes da Visão Tecnológica [<sup>44</sup>](#r44), [<sup>45</sup>](#r45).
+
+&nbsp;&nbsp;&nbsp;&nbsp;Associada às declarações de correspondência, a metodologia incorpora o **processo de verificação de conformidade (*conformance testing*)**, fundamentado nos pontos de referência definidos na Visão Tecnológica e nos conceitos formais da Parte 2 da norma [<sup>41</sup>](#r41), [<sup>42</sup>](#r42). Em projetos iterativos de sistemas distribuídos e IoT, essa articulação metodológica possibilita confrontar continuamente os protótipos desenvolvidos com os requisitos funcionais, os atributos de qualidade e as regras de negócio estabelecidas, garantindo integridade arquitetural ao longo de todo o ciclo de desenvolvimento [<sup>44</sup>](#r44), [<sup>45</sup>](#r45).
 
 # <a name="c3"></a>3. Desenvolvimento e Resultados 
 
@@ -2967,3 +3026,15 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 <a id="r38"></a>[38] SAURO, Jeff. **What is a good task-completion rate?** Denver: MeasuringU, 21 mar. 2011. Disponível em: https://measuringu.com/task-completion/. Acesso em: 4 nov. 2026.
 
 <a id="r39"></a>[39] ARGUELLES, Carlos; IVANKOVIĆ, Marko; BENDER, Adam. **Code coverage best practices**. Google Testing Blog, 7 ago. 2020. Disponível em: https://testing.googleblog.com/2020/08/code-coverage-best-practices.html. Acesso em: 4 nov. 2026.
+
+<a id="r40"></a>[40] INTERNATIONAL ORGANIZATION FOR STANDARDIZATION (ISO); INTERNATIONAL ELECTROTECHNICAL COMMISSION (IEC). **ISO/IEC 10746-1**: information technology — Open Distributed Processing — Reference model: Overview. Geneva: ISO, 1998.
+
+<a id="r41"></a>[41] INTERNATIONAL ORGANIZATION FOR STANDARDIZATION (ISO); INTERNATIONAL ELECTROTECHNICAL COMMISSION (IEC). **ISO/IEC 10746-2**: information technology — Open Distributed Processing — Reference model: Foundations. 2. ed. Geneva: ISO, 2009.
+
+<a id="r42"></a>[42] INTERNATIONAL ORGANIZATION FOR STANDARDIZATION (ISO); INTERNATIONAL ELECTROTECHNICAL COMMISSION (IEC). **ISO/IEC 10746-3**: information technology — Open Distributed Processing — Reference model: Architecture. 2. ed. Geneva: ISO, 2009.
+
+<a id="r43"></a>[43] INTERNATIONAL ORGANIZATION FOR STANDARDIZATION (ISO); INTERNATIONAL ELECTROTECHNICAL COMMISSION (IEC). **ISO/IEC 10746-4**: information technology — Open Distributed Processing — Reference model: Architectural semantics. Geneva: ISO, 1998.
+
+<a id="r44"></a>[44] PUTMAN, Janis R. **Architecting with RM-ODP**. Upper Saddle River: Prentice Hall PTR, 2001.
+
+<a id="r45"></a>[45] LININGTON, Peter F.; MILOSEVIC, Zoran; TANAKA, Akira; VALLECILLO, Antonio. **Building Enterprise Systems with ODP**: an introduction to Open Distributed Processing. Boca Raton: CRC Press, 2011.
