@@ -2898,7 +2898,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 
 &nbsp;&nbsp;&nbsp;&nbsp;Ao conectar um capacitor inicialmente descarregado a uma fonte de tensão contínua por meio de uma resistência, a corrente elétrica apresenta seu maior valor no instante inicial. Conforme o capacitor acumula cargas, sua tensão aumenta e a corrente diminui progressivamente. Dessa forma, o carregamento não ocorre de maneira linear, mas segue uma função exponencial crescente, aproximando-se da tensão da fonte ao longo do tempo.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Segundo Halliday, Resnick e Walker [<sup>40</sup>](#r40), para um circuito RC ideal com capacitor inicialmente descarregado e fonte de tensão constante, a tensão durante o carregamento é descrita pela Equação 1:
+&nbsp;&nbsp;&nbsp;&nbsp;Segundo Halliday, Resnick e Walker [<sup>40</sup>](#r40), para um circuito RC ideal com capacitor inicialmente descarregado e fonte de tensão constante, a tensão durante o carregamento é descrita pela expressão a seguir:
 
 $$
 V_C(t)=V_f\left(1-e^{-\frac{t}{RC}}\right)
@@ -2913,7 +2913,7 @@ $$
 - $C$ representa a capacitância, em farads (F);
 - $e$ representa a constante matemática de Euler.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A velocidade de carregamento do capacitor é caracterizada pela **constante de tempo**, representada pela letra grega $\tau$ (tau). Essa grandeza corresponde ao produto entre a resistência equivalente e a capacitância [<sup>40</sup>](#r40), conforme a Equação 2:
+&nbsp;&nbsp;&nbsp;&nbsp;A velocidade de carregamento do capacitor é caracterizada pela **constante de tempo**, representada pela letra grega $\tau$ (tau). Essa grandeza corresponde ao produto entre a resistência equivalente e a capacitância [<sup>40</sup>](#r40), conforme a expressão a seguir:
 
 $$
 \tau=R_{eq}\cdot C
@@ -3107,7 +3107,7 @@ $$
 
 O circuito foi montado em protoboard com os componentes dimensionados na seção 6.1.3 e alimentado pelo terminal nominal de 5 V do ESP32, com retorno ao GND.
 
-**Esquema elétrico do circuito RC**
+**Figura 15 — Esquema elétrico do circuito RC**
 
 <p align="center"><a href="../assets/anexos_fisica/esquema_RC.png"><img src="../assets/anexos_fisica/esquema_RC.png" alt="Esquema RC: resistores em paralelo, capacitor polarizado e voltímetro" width="550"></a></p>
 
@@ -3133,13 +3133,13 @@ O esquema representa as conexões elétricas; as fotografias a seguir mostram a 
 
 *Fonte: elaborado pelos autores (2026).*
 
-**Figura 15 — Visão geral da montagem física do circuito RC**
+**Figura 16 — Visão geral da montagem física do circuito RC**
 
 <p align="center"><a href="../assets/anexos_fisica/circuito_completo.jpeg"><img src="../assets/anexos_fisica/circuito_completo.jpeg" alt="Visão geral da montagem física do circuito RC" width="450"></a></p>
 
 *Fonte: elaborado pelos autores (2026).*
 
-**Figura 16 — Detalhamento das conexões do circuito RC**
+**Figura 17 — Detalhamento das conexões do circuito RC**
 
 <p align="center"><a href="../assets/anexos_fisica/circuito_detalhado.jpeg"><img src="../assets/anexos_fisica/circuito_detalhado.jpeg" alt="Detalhamento das conexões do circuito RC" width="450"></a></p>
 
@@ -3166,49 +3166,72 @@ Ao final, foram obtidos **50 pares de tempo e tensão**, apresentados na Tabela 
 
 **Condição inicial e referência temporal**
 
-O modelo adota t = 0 no início da carga e capacitor inicialmente descarregado. Os registros disponíveis não especificam o método de descarga prévia, a tensão residual nem a sincronização com o cronômetro; essas condições permanecem hipóteses da análise. A primeira leitura ocorreu em **3 s**, sem ponto experimental em t = 0 s.
+Antes de cada coleta, o capacitor era descarregado utilizando um **resistor de 10 kΩ**. Em seguida, sua tensão era verificada com o multímetro antes do início do carregamento.
 
-Para uma nova coleta, recomenda-se desconectar a fonte, descarregar o capacitor por um resistor, medir a tensão residual e sincronizar a aplicação da alimentação com o início do cronômetro.
+A aplicação da alimentação ao circuito RC e o início da contagem do cronômetro eram realizados em conjunto, tomando esse acionamento como referência de **t = 0 s**. A primeira leitura registrada ocorreu em **3 s**; não foi coletado um ponto em t = 0 s.
 
-<p align="center"><strong>Figura 17 — Instrumentação e referência temporal da coleta</strong><br><a href="../assets/anexos_fisica/circuito_cronometro.jpeg"><img src="../assets/anexos_fisica/circuito_cronometro.jpeg" alt="Montagem do circuito com multímetro e cronômetro" width="450"></a><br><em>Fonte: elaborado pelos autores (2026).</em></p>
+O procedimento buscou aproximar a condição inicial de um capacitor descarregado e alinhar a contagem ao início da carga. Entretanto, não foram registrados o valor da tensão residual nem a diferença de tempo entre os acionamentos, de modo que possíveis efeitos dessas grandezas não puderam ser quantificados.
+
+<p align="center"><strong>Figura 18 — Instrumentação e referência temporal da coleta</strong><br><a href="../assets/anexos_fisica/circuito_cronometro.jpeg"><img src="../assets/anexos_fisica/circuito_cronometro.jpeg" alt="Montagem do circuito com multímetro e cronômetro" width="450"></a><br><em>Fonte: elaborado pelos autores (2026).</em></p>
 
 #### 6.1.6. Resultados experimentais
 
 **Tabela 21 — Dados experimentais do carregamento do capacitor**
 
-A leitura cronológica segue primeiro o bloco da esquerda, de cima para baixo, e depois o bloco da direita.
+As 50 medições estão divididas em três blocos expansíveis, abertos inicialmente. Em cada linha, leia o par da esquerda e depois o da direita. Clique no título de uma etapa para recolher ou expandir seus dados.
+
+<details open>
+<summary><strong>Etapa 1 | 0–1 min | 20 medições | intervalo de 3 s</strong></summary>
 
 | Tempo (s) | Tensão no capacitor (V) | Tempo (s) | Tensão no capacitor (V) |
-|---:|---:|---:|---:|
-| 3 | 0,15 | 96 | 3,25 |
-| 6 | 0,37 | 102 | 3,33 |
-| 9 | 0,54 | 108 | 3,41 |
-| 12 | 0,70 | 114 | 3,48 |
-| 15 | 0,87 | 120 | 3,55 |
-| 18 | 1,00 | 126 | 3,61 |
-| 21 | 1,16 | 132 | 3,67 |
-| 24 | 1,30 | 138 | 3,72 |
-| 27 | 1,42 | 144 | 3,78 |
-| 30 | 1,55 | 150 | 3,82 |
-| 33 | 1,68 | 156 | 3,86 |
-| 36 | 1,79 | 162 | 3,90 |
-| 39 | 1,90 | 168 | 3,93 |
-| 42 | 2,00 | 174 | 3,96 |
-| 45 | 2,11 | 180 | 4,00 |
-| 48 | 2,20 | 192 | 4,05 |
-| 51 | 2,28 | 204 | 4,09 |
-| 54 | 2,36 | 216 | 4,13 |
-| 57 | 2,44 | 228 | 4,16 |
-| 60 | 2,53 | 240 | 4,19 |
-| 66 | 2,67 | 252 | 4,21 |
-| 72 | 2,81 | 264 | 4,23 |
-| 78 | 2,93 | 276 | 4,25 |
-| 84 | 3,05 | 288 | 4,27 |
-| 90 | 3,15 | 300 | 4,28 |
+| ---: | ---: | ---: | ---: |
+| 3 | 0,15 | 6 | 0,37 |
+| 9 | 0,54 | 12 | 0,70 |
+| 15 | 0,87 | 18 | 1,00 |
+| 21 | 1,16 | 24 | 1,30 |
+| 27 | 1,42 | 30 | 1,55 |
+| 33 | 1,68 | 36 | 1,79 |
+| 39 | 1,90 | 42 | 2,00 |
+| 45 | 2,11 | 48 | 2,20 |
+| 51 | 2,28 | 54 | 2,36 |
+| 57 | 2,44 | 60 | 2,53 |
+
+</details>
+
+<details open>
+<summary><strong>Etapa 2 | 1–3 min | 20 medições | intervalo de 6 s</strong></summary>
+
+| Tempo (s) | Tensão no capacitor (V) | Tempo (s) | Tensão no capacitor (V) |
+| ---: | ---: | ---: | ---: |
+| 66 | 2,67 | 72 | 2,81 |
+| 78 | 2,93 | 84 | 3,05 |
+| 90 | 3,15 | 96 | 3,25 |
+| 102 | 3,33 | 108 | 3,41 |
+| 114 | 3,48 | 120 | 3,55 |
+| 126 | 3,61 | 132 | 3,67 |
+| 138 | 3,72 | 144 | 3,78 |
+| 150 | 3,82 | 156 | 3,86 |
+| 162 | 3,90 | 168 | 3,93 |
+| 174 | 3,96 | 180 | 4,00 |
+
+</details>
+
+<details open>
+<summary><strong>Etapa 3 | 3–5 min | 10 medições | intervalo de 12 s</strong></summary>
+
+| Tempo (s) | Tensão no capacitor (V) | Tempo (s) | Tensão no capacitor (V) |
+| ---: | ---: | ---: | ---: |
+| 192 | 4,05 | 204 | 4,09 |
+| 216 | 4,13 | 228 | 4,16 |
+| 240 | 4,19 | 252 | 4,21 |
+| 264 | 4,23 | 276 | 4,25 |
+| 288 | 4,27 | 300 | 4,28 |
+
+</details>
 
 *Fonte: elaborado pelos autores (2026), com base nas medições experimentais.*
 
-<p align="center"><strong>Figura 18 — Curva experimental de carregamento do capacitor</strong><br><a href="../assets/anexos_fisica/grafico_RC_experimental.png"><img src="../assets/anexos_fisica/grafico_RC_experimental.png" alt="Curva experimental de carregamento do capacitor" width="450"></a><br><em>Fonte: elaborado pelos autores (2026).</em></p>
+<p align="center"><strong>Figura 19 — Curva experimental de carregamento do capacitor</strong><br><a href="../assets/anexos_fisica/grafico_RC_experimental.png"><img src="../assets/anexos_fisica/grafico_RC_experimental.png" alt="Curva experimental de carregamento do capacitor" width="450"></a><br><em>Fonte: elaborado pelos autores (2026).</em></p>
 
 
 A tensão cresceu de **0,15 V em 3 s** para **4,28 V em 300 s**. No primeiro minuto, atingiu 2,53 V; em 120 s, 3,55 V; e em 180 s, 4,00 V. O crescimento foi mais rápido no início e diminuiu progressivamente, comportamento qualitativo esperado no carregamento de um capacitor.
@@ -3229,7 +3252,7 @@ A comparação utiliza a função teórica obtida na seção 6.1.3, com **τ = 6
 
 *Fonte: elaborado pelos autores (2026).*
 
-<p align="center"><strong>Figura 19 — Comparação entre a curva teórica e os pontos experimentais</strong><br><a href="../assets/anexos_fisica/grafico_RC_comparativo.png"><img src="../assets/anexos_fisica/grafico_RC_comparativo.png" alt="Comparação entre a curva teórica e os pontos experimentais" width="450"></a><br><em>Fonte: elaborado pelos autores (2026).</em></p>
+<p align="center"><strong>Figura 20 — Comparação entre a curva teórica e os pontos experimentais</strong><br><a href="../assets/anexos_fisica/grafico_RC_comparativo.png"><img src="../assets/anexos_fisica/grafico_RC_comparativo.png" alt="Comparação entre a curva teórica e os pontos experimentais" width="450"></a><br><em>Fonte: elaborado pelos autores (2026).</em></p>
 
 
 Os pontos experimentais ficaram abaixo da curva ideal de 5 V. Aos 300 s, a previsão é de **4,96 V**, enquanto a leitura foi de **4,28 V**, uma diferença de aproximadamente **0,68 V**.
@@ -3248,7 +3271,7 @@ $$
 V_{ajuste}(t)\approx 4,30\left(1-e^{-\frac{t}{67,94}}\right)
 $$
 
-A representa a tensão assintótica estimada pelo modelo, sem medição direta da alimentação. As limitações da condição inicial e da referência temporal estão descritas na seção 6.1.5.
+A representa a tensão assintótica estimada pelo modelo, sem medição direta da alimentação. O controle da condição inicial e da referência temporal, assim como suas limitações de registro, está descrito na seção 6.1.5.
 
 A diferença percentual em relação à constante de tempo teórica foi calculada com os valores sem arredondamento. Os resultados são apresentados com duas casas decimais:
 
@@ -3258,7 +3281,7 @@ E_{\%}=\frac{|\tau_{exp}-\tau_{teo}|}{\tau_{teo}}\cdot100
 \approx 11,11\%
 $$
 
-<p align="center"><strong>Figura 20 — Ajuste exponencial dos dados experimentais</strong><br><a href="../assets/anexos_fisica/grafico_RC_ajuste.png"><img src="../assets/anexos_fisica/grafico_RC_ajuste.png" alt="Ajuste exponencial dos dados experimentais" width="450"></a><br><em>Fonte: elaborado pelos autores (2026).</em></p>
+<p align="center"><strong>Figura 21 — Ajuste exponencial dos dados experimentais</strong><br><a href="../assets/anexos_fisica/grafico_RC_ajuste.png"><img src="../assets/anexos_fisica/grafico_RC_ajuste.png" alt="Ajuste exponencial dos dados experimentais" width="450"></a><br><em>Fonte: elaborado pelos autores (2026).</em></p>
 
 
 **Conferência pelo critério de 63,2%**
@@ -3300,11 +3323,11 @@ Esses fatores são hipóteses, sem quantificação individual neste ensaio. A to
 
 #### 6.1.9. Conclusão
 
-O dimensionamento atendeu ao objetivo de 60 ± 10 s. O ajuste experimental forneceu **τ ≈ 67,94 s**, com diferença de **11,11%** em relação à previsão teórica. O ensaio evidenciou o carregamento exponencial, embora a concordância quantitativa com o modelo ideal tenha sido limitada pelas condições de alimentação, pelos componentes e pelo processo de medição ainda não caracterizados.
+O dimensionamento atendeu ao objetivo de 60 ± 10 s. O ajuste experimental forneceu **τ ≈ 67,94 s**, com diferença de **11,11%** em relação à previsão teórica. O ensaio evidenciou o carregamento exponencial, mas apresentou diferenças quantitativas em relação ao modelo ideal. As causas dessas diferenças não foram determinadas neste experimento.
 
 #### 6.1.10. Vídeo demonstrativo
 
-O vídeo narrado apresenta a montagem do experimento.
+O vídeo narrado apresenta a montagem do experimento. O link foi conferido pelo grupo.
 
 
 [Assistir ao vídeo demonstrativo do circuito RC no Google Drive](https://drive.google.com/file/d/1jsAWs0djgu--yilJMqg354QR0frCN3iv/view?usp=sharing)
