@@ -22,8 +22,6 @@
 | :---: | :---: | :--- | :--- |
 | 10/11/2026 | 0.1 | Grupo HydroVolt | Preenchimento inicial das seções da Sprint 3: cabeçalho, integrantes, componentes do kit com fotos, requisitos de conectividade e plano de descarte consciente (Seções 1 e 6) |
 | 11/11/2026 | 0.2 | Grupo HydroVolt | Refinamento da Seção 6 (vida útil, momento de descarte e riscos tóxicos/ambientais), padronização dos sinais de LED, alinhamento de inventário e linguagem voltada ao usuário final |
-| DD/MM/AAAA | 1.0 | [Nome] | Primeira versão completa do manual (Sprint 4) |
-| DD/MM/AAAA | 2.0 | [Nome] | Reversão/Refinamento final do manual pós-testes (Sprint 5) |
 
 ---
 
@@ -36,7 +34,9 @@
 
 ### 1.1. Componentes Externos
 
-A solução EcoFluxo integra sensores instalados de forma não invasiva nos equipamentos, um controlador local responsável por ler e processar os dados no próprio ambiente (ESP32), um painel local de diagnóstico rápido e uma plataforma em nuvem acessível pelo celular ou computador. Abaixo estão detalhados os componentes físicos fornecidos no kit, os equipamentos utilizados por cada perfil de usuário e os serviços digitais que sustentam o funcionamento do sistema.
+A solução EcoFluxo integra sensores para monitoramento operacional dos ativos prediais, combinando diferentes abordagens de medição. É importante destacar que **nem todos os sensores da solução são não invasivos**: enquanto o sensoriamento elétrico adota medição não invasiva (sensor de corrente tipo split-core SCT-013, sem necessidade de seccionar cabos), a medição hidrométrica do protótipo atual utiliza o sensor de fluxo em linha YF-S201 (**invasivo**, rosqueado diretamente na tubulação de água), escolha adotada pela viabilidade econômica e custo de aquisição significativamente mais acessível para a bancada em comparação a medidores ultrassônicos externos (*clamp-on*).
+
+O sistema conta ainda com um controlador local responsável por ler e processar os dados no próprio ambiente (ESP32), um painel local de diagnóstico rápido e uma plataforma em nuvem acessível pelo celular ou computador. Abaixo estão detalhados os componentes físicos fornecidos no kit, os equipamentos utilizados por cada perfil de usuário e os serviços digitais que sustentam o funcionamento do sistema.
 
 *Figura 1: Representação gráfica dos componentes e protótipo de bancada da solução EcoFluxo.*
 ![Figura 1 - Componentes Incluídos no Kit](../assets/computacao/prototipo-fisico/prototipo.png)
