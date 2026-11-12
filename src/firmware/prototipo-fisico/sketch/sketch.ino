@@ -25,8 +25,9 @@
 //                       VCC -> 5V | GND -> GND
 // LEDs (cada um com resistor proprio, catodo no GND):
 //   verde GPIO 33 | amarelo GPIO 25 | vermelho GPIO 26 | azul GPIO 32 | branco GPIO 4
-// Botao de troca de tela: GPIO 14, com pull-up de 10k no 3V3, 1k em serie com o botao e
-//   capacitor de 1uF do pino ao GND; leitura por ADC com histerese (detalhes em botao.cpp)
+// Botao de troca de tela: GPIO 35, com pull-up de 10k no 3V3, botao do pull-up ao GND,
+//   10k do pull-up ao pino e capacitor de 100nF do pino ao GND; leitura por ADC com
+//   histerese, numa tarefa propria do FreeRTOS (detalhes em botao.cpp)
 // Biblioteca: "LiquidCrystal I2C" (Frank de Brabander)
 // SD, SPI, Wire e esp_task_wdt ja vem com o pacote ESP32.
 // O cartao deve estar formatado em FAT32.
@@ -184,7 +185,9 @@ void loop() {
     Serial.print(" tela=");
     Serial.print(telaLcd());
     Serial.print('/');
-    Serial.println(totalTelasLcd());
+    Serial.print(totalTelasLcd());
+    Serial.print(" pilha_livre=");
+    Serial.println(folgaPilhaBotao());
   }
 
   atualizaLeds(agora);
