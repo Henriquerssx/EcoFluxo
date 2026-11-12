@@ -88,6 +88,60 @@ void atualizaLcd(const char* linha1, const char* linha2) {
   lcd.print(buf);
 }
 
+// ---------- Telas do LCD (trocadas pelo botao) ----------
+
+// Ordem das telas: primeiro as dos sensores implementados (na ordem de SENSORES),
+// depois as reservadas para os sensores que ainda nao tem codigo (TELAS_PENDENTES).
+const uint8_t MAX_TELAS_SENSORES = NUM_SENSORES * MAX_TELAS_SENSOR;
+static char telas[MAX_TELAS_SENSORES][2][TAM_TEXTO_LCD];   // ultimas telas recebidas dos sensores
+static uint8_t nTelasSensores = 0;
+static bool telasProntas = false;                 // false ate o primeiro periodo fechar
+static uint8_t telaAtual = 0;
+
+static uint8_t totalTelas() {
+  return telasProntas ? nTelasSensores + NUM_TELAS_PENDENTES : 0;
+}
+
+// Redesenha a tela escolhida. Antes do primeiro periodo o LCD fica na tela de abertura.
+static void mostraTelaAtual() {
+  if (!telasProntas) return;
+  if (telaAtual < nTelasSensores) {
+    atualizaLcd(telas[telaAtual][0], telas[telaAtual][1]);
+  } else {
+    atualizaLcd(TELAS_PENDENTES[telaAtual - nTelasSensores], "sem sensor");
+  }
+}
+
+// Copia as telas deste periodo, na ordem dos sensores, e mostra a escolhida.
+void guardaTelas(const Leitura* leituras) {
+  nTelasSensores = 0;
+  for (uint8_t s = 0; s < NUM_SENSORES; s++) {
+    for (uint8_t t = 0; t < leituras[s].nTelas && t < MAX_TELAS_SENSOR; t++) {
+      memcpy(telas[nTelasSensores], leituras[s].tela[t], sizeof(telas[nTelasSensores]));
+      nTelasSensores++;
+    }
+  }
+  telasProntas = true;
+  if (telaAtual >= totalTelas()) telaAtual = 0;
+  mostraTelaAtual();
+}
+
+// Passa para a proxima tela (volta para a primeira no fim) e redesenha na hora,
+// sem esperar o fim do periodo.
+void proximaTela() {
+  if (!telasProntas) return;
+  telaAtual = (telaAtual + 1) % totalTelas();
+  mostraTelaAtual();
+}
+
+uint8_t telaLcd() {
+  return telasProntas ? telaAtual + 1 : 0;
+}
+
+uint8_t totalTelasLcd() {
+  return totalTelas();
+}
+
 // ---------- LEDs ----------
 
 // Configura os pinos dos LEDs e comeca com todos apagados.

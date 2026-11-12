@@ -9,6 +9,7 @@
 const uint8_t MAX_MEDICOES = 4;        // medicoes (linhas do CSV) por sensor e periodo
 const uint8_t MAX_FALHAS_SENSOR = 4;   // tipos de falha de medicao por sensor
 const uint8_t TAM_TEXTO_LCD = 24;
+const uint8_t MAX_TELAS_SENSOR = 2;    // telas do LCD por sensor (o botao alterna entre elas)
 
 // Uma linha do CSV: tipo_medicao, valor, unidade e a coluna "pulsos".
 struct Medicao {
@@ -24,7 +25,8 @@ struct Leitura {
   Medicao med[MAX_MEDICOES];
   uint8_t n;                          // quantas medicoes foram preenchidas
   bool falha;                         // STATUS_SENSOR_FAULT (gravada, fora do total, RN08)
-  char lcd[2][TAM_TEXTO_LCD];         // linhas 1 e 2 do LCD (sem o aviso "SD!")
+  uint8_t nTelas;                     // quantas telas do LCD foram preenchidas (1 a MAX_TELAS_SENSOR)
+  char tela[MAX_TELAS_SENSOR][2][TAM_TEXTO_LCD];   // linhas 1 e 2 de cada tela (sem o aviso "SD!")
 };
 
 struct Sensor {
@@ -41,7 +43,7 @@ struct Sensor {
   // Fim da janela: le e zera o que o sensor acumulou. Roda antes do cartao ser consultado,
   // para que o tempo gasto no cartao nao altere a contagem deste periodo.
   void (*captura)(uint32_t decorridoMs, bool janelaAtrasada);
-  // Monta as medicoes e os textos do LCD a partir do que foi capturado.
+  // Monta as medicoes e as telas do LCD a partir do que foi capturado.
   void (*fecha)(Leitura& r);
   void (*restaura)(uint32_t pulsos);  // recebe a coluna "pulsos" da ultima linha tipoRestauro
   bool (*falhaAtiva)(uint8_t i);      // a falha i (0 a nFalhas-1) esta ativa?
