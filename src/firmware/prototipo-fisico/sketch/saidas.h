@@ -1,5 +1,6 @@
 #pragma once
 #include <Arduino.h>
+#include "sensor.h"
 
 // LEDs de estado: o bit i da mascara corresponde ao pino PINOS_LED[i] (saidas.cpp).
 // Cada sensor usa estas constantes para declarar a combinacao de LEDs das suas falhas.
@@ -26,6 +27,14 @@ void verificaLcd();
 
 // Mostra as duas linhas e, na segunda, o aviso "SD!" quando o cartao nao esta gravando.
 void atualizaLcd(const char* linha1, const char* linha2);
+
+// Telas do LCD: cada sensor entrega as suas a cada periodo (Leitura::tela) e o botao
+// escolhe qual delas aparece. guardaTelas() copia as telas do periodo e redesenha a
+// escolhida; proximaTela() passa para a seguinte (volta para a primeira no fim).
+void guardaTelas(const Leitura* leituras);
+void proximaTela();
+uint8_t telaLcd();         // tela exibida, a partir de 1 (0 antes do primeiro periodo)
+uint8_t totalTelasLcd();
 
 // Escolhe a combinacao de LEDs conforme as falhas ativas (dos sensores e do sistema),
 // sem bloquear o loop.

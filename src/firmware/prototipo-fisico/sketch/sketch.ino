@@ -14,7 +14,7 @@
 //   sensores.*          lista dos sensores do perfil escolhido
 //   sensor_agua.*       sensor de agua YF-S201 (pino, calibracao, vazao, volume, falhas)
 //   armazenamento.*     cartao microSD: CSV, gravacao e restauracao da contagem
-//   saidas.*            LCD, LEDs de estado e logica de falhas
+//   saidas.*            LCD (telas), LEDs de estado e logica de falhas
 //   hora.*              fuso horario e timestamp
 //   ciclo.h             identificacao de um periodo fechado
 //
@@ -85,10 +85,9 @@ void fechaPeriodo(uint32_t agora) {
 
   gravaCiclo(c, leituras);
 
-  // O LCD mostra um sensor por periodo, em rodizio (com um sensor so, sempre o mesmo).
+  // O LCD mostra a tela escolhida pelo botao, com os valores deste periodo.
   verificaLcd();
-  const Leitura& exibida = leituras[c.amostra % NUM_SENSORES];
-  atualizaLcd(exibida.lcd[0], exibida.lcd[1]);
+  guardaTelas(leituras);
 
   Serial.print("amostra=");
   Serial.print(c.amostra);

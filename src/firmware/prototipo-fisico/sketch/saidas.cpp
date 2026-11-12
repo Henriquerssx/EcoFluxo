@@ -88,6 +88,47 @@ void atualizaLcd(const char* linha1, const char* linha2) {
   lcd.print(buf);
 }
 
+// ---------- Telas do LCD (trocadas pelo botao) ----------
+
+const uint8_t MAX_TELAS = NUM_SENSORES * MAX_TELAS_SENSOR;
+static char telas[MAX_TELAS][2][TAM_TEXTO_LCD];   // ultimas telas recebidas, de todos os sensores
+static uint8_t nTelas = 0;                        // 0 ate o primeiro periodo fechar
+static uint8_t telaAtual = 0;
+
+// Redesenha a tela escolhida. Antes do primeiro periodo o LCD fica na tela de abertura.
+static void mostraTelaAtual() {
+  if (nTelas == 0) return;
+  atualizaLcd(telas[telaAtual][0], telas[telaAtual][1]);
+}
+
+// Copia as telas deste periodo, na ordem dos sensores, e mostra a escolhida.
+void guardaTelas(const Leitura* leituras) {
+  nTelas = 0;
+  for (uint8_t s = 0; s < NUM_SENSORES; s++) {
+    for (uint8_t t = 0; t < leituras[s].nTelas && t < MAX_TELAS_SENSOR; t++) {
+      memcpy(telas[nTelas], leituras[s].tela[t], sizeof(telas[nTelas]));
+      nTelas++;
+    }
+  }
+  if (telaAtual >= nTelas) telaAtual = 0;
+  mostraTelaAtual();
+}
+
+// Passa para a proxima tela e redesenha na hora, sem esperar o fim do periodo.
+void proximaTela() {
+  if (nTelas == 0) return;
+  telaAtual = (telaAtual + 1) % nTelas;
+  mostraTelaAtual();
+}
+
+uint8_t telaLcd() {
+  return nTelas ? telaAtual + 1 : 0;
+}
+
+uint8_t totalTelasLcd() {
+  return nTelas;
+}
+
 // ---------- LEDs ----------
 
 // Configura os pinos dos LEDs e comeca com todos apagados.
