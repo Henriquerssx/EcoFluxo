@@ -28,7 +28,8 @@ void verificaLcd();
 // Mostra as duas linhas e, na segunda, o aviso "SD!" quando o cartao nao esta gravando.
 void atualizaLcd(const char* linha1, const char* linha2);
 
-// Telas do LCD: cada sensor entrega as suas a cada periodo (Leitura::tela) e o botao
+// Telas do LCD: cada sensor entrega as suas a cada periodo (Leitura::tela), seguidas das
+// telas reservadas aos sensores ainda sem codigo (TELAS_PENDENTES, sensores.cpp). O botao
 // escolhe qual delas aparece. guardaTelas() copia as telas do periodo e redesenha a
 // escolhida; proximaTela() passa para a seguinte (volta para a primeira no fim).
 void guardaTelas(const Leitura* leituras);
