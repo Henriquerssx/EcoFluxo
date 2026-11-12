@@ -3,7 +3,7 @@
 
 // Circuito (debouncing por hardware):
 //
-//   3V3 --[R1 10k]--+------------------------ GPIO 34
+//   3V3 --[R1 10k]--+------------------------ GPIO 14
 //                   |
 //                   +--[R2 1k]--[botao]------ GND
 //                   |
@@ -25,7 +25,9 @@
 // limiar. Um acionamento mantem o nivel baixo por pelo menos uns 150 ms (toque + subida),
 // tempo de sobra para o loop() ver a borda mesmo quando o cartao SD atrasa uma passagem.
 
-static const uint8_t PINO_BOTAO = 34;   // so entrada e sem pull-up interno: o pull-up e o R1
+// GPIO 14: livre no projeto e fora dos pinos de strapping (0, 2, 5, 12, 15). O GPIO 34 ficou
+// reservado a outro uso da equipe. O pull-up e o R1 externo; o interno do pino nao e usado.
+static const uint8_t PINO_BOTAO = 14;
 
 // Nivel do pino com o botao pressionado. Se for usado o 74HC14 (Schmitt trigger inversor)
 // entre o filtro e o pino, a logica se inverte: trocar para HIGH.

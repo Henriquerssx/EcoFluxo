@@ -25,7 +25,7 @@
 //                       VCC -> 5V | GND -> GND
 // LEDs (cada um com resistor proprio, catodo no GND):
 //   verde GPIO 33 | amarelo GPIO 25 | vermelho GPIO 26 | azul GPIO 32 | branco GPIO 4
-// Botao de troca de tela: GPIO 34, com pull-up de 10k no 3V3, 1k em serie com o botao e
+// Botao de troca de tela: GPIO 14, com pull-up de 10k no 3V3, 1k em serie com o botao e
 //   capacitor de 10uF do pino ao GND (circuito em botao.cpp e no guia de montagem)
 // Biblioteca: "LiquidCrystal I2C" (Frank de Brabander)
 // SD, SPI, Wire e esp_task_wdt ja vem com o pacote ESP32.
