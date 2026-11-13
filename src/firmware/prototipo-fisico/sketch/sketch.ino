@@ -14,7 +14,8 @@
 //   sensores.*          lista dos sensores do perfil escolhido
 //   sensor_agua.*       sensor de agua YF-S201 (pino, calibracao, vazao, volume, falhas)
 //   armazenamento.*     cartao microSD: CSV, gravacao e restauracao da contagem
-//   saidas.*            LCD, LEDs de estado e logica de falhas
+//   saidas.*            LCD (telas), LEDs de estado e logica de falhas
+//   botao.*             botao de troca de tela do LCD (debouncing por hardware, filtro RC)
 //   hora.*              fuso horario e timestamp
 //   ciclo.h             identificacao de um periodo fechado
 //
@@ -24,6 +25,9 @@
 //                       VCC -> 5V | GND -> GND
 // LEDs (cada um com resistor proprio, catodo no GND):
 //   verde GPIO 33 | amarelo GPIO 25 | vermelho GPIO 26 | azul GPIO 32 | branco GPIO 4
+// Botao de troca de tela: GPIO 35, com pull-up de 10k no 3V3, botao do pull-up ao GND,
+//   10k do pull-up ao pino e capacitor de 100nF do pino ao GND; leitura por ADC com
+//   histerese, numa tarefa propria do FreeRTOS (detalhes em botao.cpp)
 // Biblioteca: "LiquidCrystal I2C" (Frank de Brabander)
 // SD, SPI, Wire e esp_task_wdt ja vem com o pacote ESP32.
 // O cartao deve estar formatado em FAT32.
@@ -51,6 +55,7 @@
 #include "armazenamento.h"
 #include "hora.h"
 #include "saidas.h"
+#include "botao.h"
 
 uint32_t amostraBoot = 0;                      // periodos fechados desde este boot
 uint32_t inicioJanela = 0;
@@ -85,10 +90,9 @@ void fechaPeriodo(uint32_t agora) {
 
   gravaCiclo(c, leituras);
 
-  // O LCD mostra um sensor por periodo, em rodizio (com um sensor so, sempre o mesmo).
+  // O LCD mostra a tela escolhida pelo botao, com os valores deste periodo.
   verificaLcd();
-  const Leitura& exibida = leituras[c.amostra % NUM_SENSORES];
-  atualizaLcd(exibida.lcd[0], exibida.lcd[1]);
+  guardaTelas(leituras);
 
   Serial.print("amostra=");
   Serial.print(c.amostra);
@@ -151,6 +155,7 @@ void setup() {
   iniciaHora();
 
   iniciaLeds();
+  iniciaBotao();
   for (uint8_t i = 0; i < NUM_SENSORES; i++) SENSORES[i]->inicia();
 
   iniciaLcd();
@@ -165,10 +170,25 @@ void setup() {
   iniciaTesteLampadas(inicioJanela);
 }
 
-// Alimenta o watchdog, fecha o periodo no tempo certo e atualiza os LEDs.
+// Alimenta o watchdog, fecha o periodo no tempo certo, le o botao e atualiza os LEDs.
 void loop() {
   esp_task_wdt_reset();
   uint32_t agora = millis();
   if (agora - inicioJanela >= INTERVALO_MS) fechaPeriodo(agora);
+
+  // Cada acionamento passa para a proxima tela do LCD. A linha na serial numera os
+  // acionamentos, para conferir o teste dos 50 toques.
+  if (lerBotao()) {
+    proximaTela();
+    Serial.print("botao=");
+    Serial.print(acionamentosBotao());
+    Serial.print(" tela=");
+    Serial.print(telaLcd());
+    Serial.print('/');
+    Serial.print(totalTelasLcd());
+    Serial.print(" pilha_livre=");
+    Serial.println(folgaPilhaBotao());
+  }
+
   atualizaLeds(agora);
 }
