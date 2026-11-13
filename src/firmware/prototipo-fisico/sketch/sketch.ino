@@ -9,10 +9,11 @@
 //
 // Organizacao do codigo (cada arquivo na mesma pasta e compilado junto com este):
 //   sketch.ino          esqueleto: ciclo de medicao, watchdog, setup e loop (nao conhece sensores)
-//   config.h            perfil do dispositivo (agua, energia ou dev) e parametros do ciclo
+//   config.h            perfil do dispositivo (agua, energia, vazamento, combinacoes ou dev) e parametros do ciclo
 //   sensor.h            contrato que todo sensor cumpre (struct Sensor)
 //   sensores.*          lista dos sensores do perfil escolhido
 //   sensor_agua.*       sensor de agua YF-S201 (pino, calibracao, vazao, volume, falhas)
+//   sensor_energia.*    sensor de corrente SCT-013 30A/1V: corrente RMS (tarefa de amostragem propria)
 //   sensor_vazamento.*  sensor de vazamento (nivel de agua e chuva, analogico): seco ou molhado
 //   armazenamento.*     cartao microSD: CSV, gravacao e restauracao da contagem
 //   saidas.*            LCD (telas), LEDs de estado e logica de falhas
@@ -22,6 +23,8 @@
 //
 // Sensor de agua YF-S201: fio amarelo (sinal, passando pelo divisor de tensao) -> GPIO 27
 // Sensor de vazamento: VCC -> 5V | GND -> GND | S (sinal, passando pelo divisor de tensao) -> GPIO 34
+// Sensor de corrente SCT-013 30A/1V (jack P2): ponta (tip) -> GPIO 14 | manga -> no do divisor de bias
+//   (10k do 3V3 ao no, 6k8 do no ao GND, 10 uF em paralelo com o 6k8 do GND); detalhes em sensor_energia.cpp
 // LCD I2C: GND -> GND | VCC -> 5V (VIN) | SDA -> GPIO 21 | SCL -> GPIO 22
 // Modulo microSD (SPI): CS -> GPIO 5 | SCK -> GPIO 18 | MOSI -> GPIO 23 | MISO -> GPIO 19
 //                       VCC -> 5V | GND -> GND
@@ -39,17 +42,18 @@
 //   V+A    funcionando, mas sem gravar no cartao (ausente, FAT32 errado, erro ao abrir)
 //   V+A+Z  funcionando, gravacao incompleta no cartao (ex.: cartao cheio)
 //   V+Z    funcionando, LCD sem resposta no I2C
-//   R+Z    falha de medicao do sensor de agua: vazao acima de 30 L/min
+//   R+Z    falha de medicao: vazao acima de 30 L/min (agua) ou corrente acima de 30 A (corrente)
+//   R      falha de medicao do sensor de corrente: sinal fora da faixa do ADC ou bias fora do esperado
 //   A+R    falha de medicao: janela de medicao maior que 15 s
 //   V+A+R+Z+B so no teste de lampadas, logo apos a inicializacao
 //   nenhum aceso: sem energia ou ESP32 travado
 // O branco (B) nao faz parte das combinacoes: indica o perfil compilado (config.h) e diz a quais
-// sensores as demais luzes se referem. Aceso fixo: so agua. Apagado: so energia. Piscando: agua e
-// energia. Piscando lento (1 s): so vazamento. Piscando rapido (250 ms): agua e vazamento.
+// sensores as demais luzes se referem. Aceso fixo: so agua. Apagado: so energia (corrente). Piscando
+// lento (1 s): so vazamento ou todos os sensores. Piscando rapido (250 ms): agua e vazamento.
 // Vazamento detectado (sensor molhado) nao e falha: aparece so no LCD; o alerta vem da plataforma.
 // O vermelho pisca rapido (S03) dentro das combinacoes que o usam; os demais ficam fixos.
 // Com mais de uma falha ativa, as combinacoes se alternam a cada ROTACAO_LED_MS.
-// Reservadas (ainda nao detectaveis): A, A+Z (conexao/envio), R (sensor sem sinal).
+// Reservadas (ainda nao detectaveis): A, A+Z (conexao/envio).
 
 #include <esp_task_wdt.h>
 #include <esp_system.h>

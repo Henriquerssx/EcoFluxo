@@ -1,6 +1,6 @@
 # Protótipo físico — Montagem e execução
 
-Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, LCD 16×2 I2C, módulo microSD, cinco LEDs e botão de troca de tela. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../../../document/documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
+Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corrente SCT-013, LCD 16×2 I2C, módulo microSD, cinco LEDs e botão de troca de tela. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../../../document/documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
 
 ## Materiais e conexões
 
@@ -9,14 +9,18 @@ Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, LCD 16×2 I2C, m
 | ESP32 com cabo USB de dados | 1 |
 | Sensor YF-S201 | 1 |
 | Sensor de nível de água e chuva (saída analógica), com divisor de tensão no sinal | 1 |
+| Sensor de corrente não invasivo SCT-013 30A/1V | 1 |
+| Conector jack de áudio P2 3,5 mm fêmea, 3 pinos | 1 |
 | LCD 16×2 com adaptador I2C | 1 |
 | Módulo leitor microSD e cartão FAT32 | 1 conjunto |
 | LEDs verde, amarelo, vermelho, azul e branco | 1 de cada |
 | Resistores de 220 Ω | 4 |
 | Resistor de 100 Ω | 1 |
-| Resistores de 10 kΩ | 4 |
+| Resistores de 10 kΩ | 5 |
+| Resistor de 6,8 kΩ | 1 |
 | Botão táctil (push button) | 1 |
 | Capacitor de 100 nF | 1 |
+| Capacitor eletrolítico de 10 µF | 1 |
 | Protoboard e jumpers | 1 conjunto |
 | Mangueiras ou tubulação e conexões compatíveis | Conforme a bancada |
 
@@ -61,6 +65,41 @@ Fixar as conexões hidráulicas, orientar a seta do sensor no sentido do fluxo e
 Alimentado em 5 V, o sinal do módulo pode passar de 3,3 V quando a placa está molhada. O divisor de tensão mantém a tensão no GPIO 34 dentro do limite do ESP32; conferir com multímetro, com a placa molhada, antes de ligar o sinal ao pino. O GPIO 34 é somente entrada e não possui pull-up/pull-down interno.
 
 O firmware lê o sinal a cada 10 s, em mV no pino, e classifica a placa como **SECO** ou **MOLHADO** por limiar com histerese (`LIMIAR_MOLHADO_MV` e `LIMIAR_SECO_MV`, em `sensor_vazamento.cpp`). Os valores do limiar são provisórios. Para calibrar, anotar o sinal exibido no LCD e no CSV com a placa seca e depois com uma gota sobre as trilhas, e ajustar o limiar entre os dois valores. A gota permanece na placa até secar, e o estado MOLHADO se mantém durante esse tempo.
+
+### Sensor de corrente SCT-013 30A/1V
+
+O SCT-013 30A/1V é um transformador de corrente não invasivo com resistor de carga interno: entrega 1 V RMS para 30 A RMS. Ele deve abraçar um único condutor de uma carga controlada; abraçar o cabo inteiro (fase e neutro juntos) resulta em leitura próxima de zero. O protótipo não deve ser ligado diretamente à rede elétrica.
+
+O plugue do sensor entra em um jack P2 de 3 pinos. A ponta (tip) vai ao GPIO 14, e a manga vai a um divisor de tensão que desloca o sinal para o meio da faixa do conversor analógico-digital:
+
+```text
+3,3 V ── 10 kΩ ──┬── 6,8 kΩ ──┬── GND
+                 │           │
+                 │       10 µF (em paralelo com o 6,8 kΩ do GND)
+                 │           │
+          manga do jack     GND
+
+ponta (tip) do jack ──────────────── GPIO 14
+```
+
+| Componente | Ligação |
+|---|---|
+| Resistor de 10 kΩ | Do 3,3 V ao nó de bias |
+| Resistor de 6,8 kΩ | Do nó de bias ao GND |
+| Capacitor de 10 µF | Do nó de bias ao GND, com o polo negativo no GND |
+| Manga do jack | Nó de bias (cerca de 1,34 V) |
+| Ponta (tip) do jack | GPIO 14 |
+
+O divisor deve ser ligado ao 3,3 V, e não ao 5 V. O GPIO 14 pertence ao ADC2, que pode ser usado porque o dispositivo não utiliza Wi-Fi.
+
+O firmware amostra o sinal por 10 ciclos da rede (60 Hz) a cada segundo e grava a cada 10 s a corrente eficaz (`corrente_rms`, em A) em `/telemetria_energia.csv`. O LCD mostra a corrente na linha 1 e, na linha 2, o nível DC medido no nó de bias (`DC:` em mV), que deve ficar próximo de 1340 mV.
+
+A leitura é marcada como falha (`STATUS_SENSOR_FAULT`) quando alguma amostra sai da faixa em que o conversor do ESP32 é confiável (150 mV a 2450 mV, segundo a documentação da Espressif), quando o nível DC sai de 1040 mV a 1640 mV ou quando a corrente passa de 30 A. Com o nível em cerca de 1,34 V, próximo ao meio da faixa confiável, a medição vai até cerca de 24 A RMS; acima disso, o período é marcado como falha.
+
+Calibração, em `sensor_energia.cpp`:
+
+1. Com o sensor no jack e sem carga, anotar a corrente exibida e registrá-la em `RUIDO_RMS_A`, que é subtraída das leituras.
+2. Com uma carga conhecida ou com um alicate amperímetro como referência, ajustar `FATOR_CALIBRACAO` pela razão entre a corrente de referência e a corrente exibida.
 
 ### Display LCD I2C
 
@@ -135,10 +174,12 @@ O firmware lê a tensão do pino pelo conversor analógico-digital e aplica dois
    | Perfil | Sensores | CSV no cartão | LED branco |
    |---|---|---|---|
    | `PERFIL_AGUA` | YF-S201 | `/telemetria_agua.csv` | Aceso fixo |
-   | `PERFIL_VAZAMENTO` (padrão) | Vazamento | `/telemetria_vazamento.csv` | Piscando lento (1 s) |
+   | `PERFIL_ENERGIA` (padrão) | SCT-013 | `/telemetria_energia.csv` | Apagado |
+   | `PERFIL_VAZAMENTO` | Vazamento | `/telemetria_vazamento.csv` | Piscando lento (1 s) |
    | `PERFIL_AGUA_VAZAMENTO` | YF-S201 e vazamento | Os dois arquivos | Piscando rápido (250 ms) |
+   | `PERFIL_DEV` | YF-S201, SCT-013 e vazamento | Os três arquivos | Piscando lento (1 s) |
 
-   O LCD mostra as telas dos sensores do perfil (duas para o YF-S201 e uma para o vazamento), seguidas das telas reservadas aos sensores ainda sem firmware. O botão de troca de tela alterna entre elas.
+   O LCD mostra as telas dos sensores do perfil (duas para o YF-S201, uma para o SCT-013 e uma para o vazamento), seguidas das telas reservadas aos sensores ainda sem firmware. O botão de troca de tela alterna entre elas.
 5. Abrir o Monitor Serial em **115200 baud**. O ciclo está configurado para 10 s.
 
 Com `arduino-cli` e as dependências instaladas, executar a partir desta pasta:
@@ -162,6 +203,9 @@ Antes de passar água, conferir polaridade dos LEDs, alimentação, GND comum, f
 | Sem pulsos com água passando | Alimentação do sensor, sinal, sentido do fluxo e ar na tubulação |
 | Vazamento sempre SECO com a placa molhada | Alimentação do módulo, divisor, GPIO 34 e calibração do limiar |
 | Vazamento oscilando entre SECO e MOLHADO | Fio solto no GPIO 34 e calibração do limiar |
+| Corrente sempre `SEM LEITURA` com `DC:` longe de 1340 mV | Divisor ligado ao 3,3 V, resistores, capacitor e manga do jack |
+| Corrente próxima de zero com carga ligada | Sensor abraçando um único condutor, plugue encaixado e ponta do jack no GPIO 14 |
+| Corrente diferente de zero sem carga | Plugue do sensor no jack e calibração de `RUIDO_RMS_A` |
 | LED não acende | Polaridade, resistor, GPIO e contato na protoboard |
 | Botão não troca a tela | Fechamento do primeiro período, ligação do R1 ao 3,3 V, GPIO 35 e posição do capacitor |
 | Um acionamento avança mais de uma tela | Valor do capacitor e ligação do R2 entre o botão e o GPIO 35 |

@@ -3,6 +3,9 @@
 #if USA_AGUA
 #include "sensor_agua.h"
 #endif
+#if USA_ENERGIA
+#include "sensor_energia.h"
+#endif
 #if USA_VAZAMENTO
 #include "sensor_vazamento.h"
 #endif
@@ -12,6 +15,9 @@ const Sensor* const SENSORES[NUM_SENSORES] = {
 #if USA_AGUA
   &sensorAgua,
 #endif
+#if USA_ENERGIA
+  &sensorEnergia,
+#endif
 #if USA_VAZAMENTO
   &sensorVazamento,
 #endif
@@ -20,7 +26,6 @@ const Sensor* const SENSORES[NUM_SENSORES] = {
 // Ao implementar um destes sensores, apagar aqui as linhas das medicoes que ele passa a
 // mostrar nas proprias telas (Leitura::tela). Ate 16 caracteres por nome.
 const char* const TELAS_PENDENTES[] = {
-  "Energia",            // SCT-013
   "Temp. ambiente",     // BME280
   "Umidade/pressao",    // BME280
   "Temp. sonda",        // DS18B20
