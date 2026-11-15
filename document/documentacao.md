@@ -3360,7 +3360,7 @@ $$
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os componentes e os respectivos valores nominais utilizados no dimensionamento estão apresentados na tabela a seguir.
 
-<sub>Tabela 19 – Componentes considerados no dimensionamento do circuito RC</sub>
+<sub>Tabela 20 – Componentes considerados no dimensionamento do circuito RC</sub>
 
 | Componente | Valor nominal | Tolerância | Função no circuito |
 | --- | --- | --- | --- |
@@ -3469,7 +3469,7 @@ $$
 
 #### 6.1.4. Materiais e montagem experimental
 
-&nbsp;&nbsp;&nbsp;&nbsp;O circuito foi montado em protoboard com os componentes dimensionados na seção 6.1.3 e alimentado pelo terminal nominal de 5 V do ESP32, com retorno ao GND.
+&nbsp;&nbsp;&nbsp;&nbsp;O circuito foi montado em protoboard com os componentes dimensionados na seção 6.1.3 e alimentado pelo terminal nominal de 5 V da ESP32 DevKit, com retorno ao GND. Nesse terminal, foi medida uma tensão de **4,64 V**.
 
 <div align="center">
 <sub>Figura 15 – Esquema elétrico do circuito RC</sub><br>
@@ -3481,7 +3481,7 @@ $$
 
 &nbsp;&nbsp;&nbsp;&nbsp;O esquema representa as conexões elétricas; as fotografias a seguir mostram a disposição dos componentes na protoboard.
 
-<sub>Tabela 20 – Materiais e instrumentos utilizados</sub>
+<sub>Tabela 21 – Materiais e instrumentos utilizados</sub>
 
 | Componente ou instrumento | Quantidade | Especificação | Tolerância ou exatidão |
 | --- | --- | --- | --- |
@@ -3489,6 +3489,7 @@ $$
 | Protoboard | 1 | Matriz de contatos | Não se aplica |
 | Resistor R1 | 1 | 68 kΩ | ±5% |
 | Resistor R2 | 1 | 47 kΩ | ±5% |
+| Resistor de descarga | 1 | 10 kΩ; utilizado antes da coleta | Não registrada |
 | Capacitor eletrolítico | 1 | 2200 µF | ±20% |
 | Multímetro digital | 1 | Minipa ET-1002 | Exatidão na faixa utilizada não registrada |
 | Cabos jumper | Conforme necessidade | Conexões elétricas | Não se aplica |
@@ -3512,11 +3513,11 @@ $$
 
 #### 6.1.5. Procedimento e coleta experimental
 
-&nbsp;&nbsp;&nbsp;&nbsp;A coleta acompanhou a tensão nos terminais do capacitor durante **300 s (cinco minutos)**, utilizando os instrumentos relacionados na Tabela 20.
+&nbsp;&nbsp;&nbsp;&nbsp;A coleta acompanhou a tensão nos terminais do capacitor durante **300 s (cinco minutos)**, utilizando os instrumentos relacionados na Tabela 21.
 
 **Configuração da medição**
 
-&nbsp;&nbsp;&nbsp;&nbsp;O multímetro em tensão contínua é conectado em paralelo com o capacitor: ponta vermelha no terminal positivo e ponta preta (COM) no GND, conforme o esquema da seção 6.1.4.
+&nbsp;&nbsp;&nbsp;&nbsp;O multímetro em tensão contínua foi conectado em paralelo com o capacitor: ponta vermelha no terminal positivo e ponta preta (COM) no GND, conforme o esquema da seção 6.1.4. A tensão medida no terminal de alimentação da placa foi de **4,64 V**; essa leitura é distinta das medições da tensão no capacitor.
 
 **Sequência de registros**
 
@@ -3526,7 +3527,7 @@ $$
 2. **De um a três minutos:** 20 leituras entre 66 e 180 s, em intervalos de 6 s.
 3. **De três a cinco minutos:** 10 leituras entre 192 e 300 s, em intervalos de 12 s.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Ao final, foram obtidos **50 pares de tempo e tensão**, apresentados na Tabela 21. Os tempos são expressos em segundos, e as tensões, em volts, com duas casas decimais, preservando a resolução de apresentação das leituras informadas. Essa quantidade de casas decimais não representa uma incerteza instrumental determinada.
+&nbsp;&nbsp;&nbsp;&nbsp;Ao final, foram obtidos **50 pares de tempo e tensão**, apresentados na Tabela 22. Os tempos são expressos em segundos, e as tensões, em volts, com duas casas decimais, preservando a resolução de apresentação das leituras informadas. Essa quantidade de casas decimais não representa uma incerteza instrumental determinada.
 
 **Condição inicial e referência temporal**
 
@@ -3544,7 +3545,7 @@ $$
 
 #### 6.1.6. Resultados experimentais
 
-<sub>Tabela 21 – Dados experimentais do carregamento do capacitor</sub>
+<sub>Tabela 22 – Dados experimentais do carregamento do capacitor</sub>
 
 &nbsp;&nbsp;&nbsp;&nbsp;As 50 medições estão divididas em três blocos expansíveis, abertos inicialmente. Em cada linha, leia o par da esquerda e depois o da direita. Clique no título de uma etapa para recolher ou expandir seus dados.
 
@@ -3616,28 +3617,28 @@ $$
 
 #### 6.1.7. Análise e comparação teórica
 
-&nbsp;&nbsp;&nbsp;&nbsp;A comparação utiliza a função teórica obtida na seção 6.1.3, com **τ = 61,14 s** e alimentação ideal de 5 V.
+&nbsp;&nbsp;&nbsp;&nbsp;A comparação utiliza a função teórica obtida na seção 6.1.3, com **τ = 61,14 s** e alimentação nominal de **5 V**, e uma segunda previsão com a alimentação medida de **4,64 V**. Nesta segunda curva, mantém-se a mesma constante de tempo e substitui-se apenas a tensão da fonte: $V_C(t)=4,64(1-e^{-t/61,14})$. Considera-se a alimentação constante em cada previsão.
 
-<sub>Tabela 22 – Comparação entre tensões teóricas e experimentais</sub>
+<sub>Tabela 23 – Comparação entre tensões teóricas e experimentais</sub>
 
-| Tempo (s) | Tensão teórica (V) | Tensão experimental (V) |
-| --- | --- | --- |
-| 60 | 3,13 | 2,53 |
-| 120 | 4,30 | 3,55 |
-| 180 | 4,74 | 4,00 |
-| 240 | 4,90 | 4,19 |
-| 300 | 4,96 | 4,28 |
+| Tempo (s) | Previsão com fonte de 5 V (V) | Previsão com fonte de 4,64 V (V) | Tensão experimental (V) |
+| --- | --- | --- | --- |
+| 60 | 3,13 | 2,90 | 2,53 |
+| 120 | 4,30 | 3,99 | 3,55 |
+| 180 | 4,74 | 4,40 | 4,00 |
+| 240 | 4,90 | 4,55 | 4,19 |
+| 300 | 4,96 | 4,61 | 4,28 |
 
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 
 <div align="center">
-<sub>Figura 20 – Comparação entre a curva teórica e os pontos experimentais</sub><br>
-<a href="../assets/anexos_fisica/grafico_RC_comparativo.png"><img src="../assets/anexos_fisica/grafico_RC_comparativo.png" alt="Comparação entre a curva teórica e os pontos experimentais" width="600"></a><br>
+<sub>Figura 20 – Comparação das previsões com fontes de 5 V e 4,64 V e dos pontos experimentais</sub><br>
+<a href="../assets/anexos_fisica/grafico_RC_comparativo.png"><img src="../assets/anexos_fisica/grafico_RC_comparativo.png" alt="Pontos experimentais e curvas teóricas com fontes de 5 V e 4,64 V, ambas com constante de tempo de 61,14 s" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os pontos experimentais ficaram abaixo da curva ideal de 5 V. Aos 300 s, a previsão é de **4,96 V**, enquanto a leitura foi de **4,28 V**, uma diferença de aproximadamente **0,68 V**.
+&nbsp;&nbsp;&nbsp;&nbsp;Os pontos experimentais ficaram abaixo das duas previsões. Aos 300 s, a curva nominal de 5 V prevê **4,96 V**, enquanto a leitura foi de **4,28 V**, uma diferença de aproximadamente **0,68 V**. Com a alimentação medida de 4,64 V, a previsão passa a **4,61 V** e a diferença cai para aproximadamente **0,33 V**. Assim, considerar a alimentação real reduz a discrepância, mas não a elimina.
 
 **Determinação da constante de tempo experimental**
 
@@ -3718,7 +3719,7 @@ $$
 - **Alimentação:** uma tensão real menor que 5 V reduz a tensão no capacitor durante toda a carga e o patamar final; uma tensão maior eleva esses valores. Para uma fonte constante no modelo ideal, essa mudança não altera τ. A leitura de **4,64 V** confirma um desvio de **−7,2%** em relação ao nominal e explica parte da redução da tensão observada. Registrar a alimentação ao longo de toda a coleta permitiria avaliar também sua estabilidade.
 - **Carga do multímetro e fuga do capacitor:** a resistência de entrada do multímetro e a fuga funcionam como caminhos de corrente em paralelo com o capacitor. No modelo de uma resistência de fuga constante, reduzem a tensão final e também a constante de tempo efetiva, pois a resistência vista pelo capacitor passa a ser menor. Assim, podem contribuir para tensões menores, mas isoladamente não explicam o aumento de τ observado.
 - **Contatos e conexões:** uma resistência adicional em série aumenta τ e reduz a tensão durante o transiente; sem fuga ou carga de medição, não altera a tensão final. Quando há corrente permanente por esses caminhos, a resistência adicional também provoca queda de tensão e pode reduzir o patamar final. Contatos intermitentes podem interromper a carga e produzir leituras irregulares.
-- **Erro de leitura do multímetro:** um desvio positivo faz a tensão indicada ficar acima da real; um desvio negativo faz a leitura ficar abaixo. A resolução limita a distinção entre valores próximos. Sem a exatidão da faixa utilizada, não é possível quantificar esse efeito nem atribuir a diferença de 0,68 V ao instrumento.
+- **Erro de leitura do multímetro:** um desvio positivo faz a tensão indicada ficar acima da real; um desvio negativo faz a leitura ficar abaixo. A resolução limita a distinção entre valores próximos.
 - **Condição inicial:** uma tensão residual positiva no capacitor eleva as leituras iniciais em relação ao modelo que pressupõe tensão inicial nula. Esse efeito diminui ao longo da carga e pode alterar os parâmetros do ajuste, que não inclui tensão inicial livre. A descarga com resistor de 10 kΩ buscou controlar esse fator, mas a tensão residual não foi registrada.
 - **Referência temporal:** se o cronômetro for iniciado depois da alimentação, o capacitor terá carregado por mais tempo do que o registrado, elevando a tensão em relação à previsão para aquele tempo. Se for iniciado antes, a tensão ficará abaixo da previsão. O atraso não foi medido; por isso, não é possível quantificar seu efeito sobre τ. Esse desalinhamento tende a ser mais perceptível no início, quando a tensão varia mais rapidamente.
 
@@ -3726,11 +3727,11 @@ $$
 
 #### 6.1.9. Conclusão
 
-&nbsp;&nbsp;&nbsp;&nbsp;As curvas teórica e experimental são **compatíveis quanto à forma de carregamento exponencial**: a tensão cresce rapidamente no início e depois se aproxima de um patamar. Entretanto, **não há concordância quantitativa com a curva ideal de 5 V e τ = 61,14 s** nos valores observados. Aos 60 s, foram medidos **2,53 V**, contra **3,13 V** previstos; aos 300 s, foram medidos **4,28 V**, contra **4,96 V**, diferença de aproximadamente **0,68 V**, ou **13,7%** da previsão nesse instante.
+&nbsp;&nbsp;&nbsp;&nbsp;Os dados apresentam o **comportamento exponencial previsto pelo modelo RC**, com crescimento rápido da tensão no início e aproximação gradual a um patamar. Entretanto, diferem quantitativamente das previsões teóricas, tanto com a alimentação nominal de 5 V quanto com a alimentação medida de 4,64 V.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O dimensionamento resultou em **τ teórico ≈ 61,14 s**, enquanto o ajuste dos 50 pontos forneceu **τ experimental ≈ 67,94 s**, aumento de aproximadamente **6,80 s (11,11%)**. Ambos estão no intervalo de **50 a 70 s** definido pelo objetivo de 60 ± 10 s. Portanto, o requisito de tempo foi atendido pelos valores calculado e estimado, embora isso não comprove a concordância entre as duas curvas.
+&nbsp;&nbsp;&nbsp;&nbsp;A constante de tempo experimental foi de **67,94 s**, contra **61,14 s** calculados com os valores nominais dos componentes, diferença de aproximadamente **6,80 s (11,11%)**. Ambos os valores estão no intervalo de **50 a 70 s**, atendendo ao objetivo de 60 ± 10 s. O valor experimental também está entre os limites de **46,47 a 77,04 s** estimados pelas tolerâncias consideradas, o que torna essas variações uma possível contribuição para o desvio no tempo de carga.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A amplitude ajustada foi de aproximadamente **4,30 V**, cerca de **14% abaixo dos 5 V nominais** e **7,3% abaixo dos 4,64 V medidos na alimentação**. Ao considerar essa alimentação na previsão teórica, a tensão esperada aos 300 s passa a **4,61 V**, mantendo uma diferença de aproximadamente **0,33 V (7,1%)** em relação aos **4,28 V** observados. Assim, a alimentação inferior ao nominal explica parte da discrepância, mas não toda ela. O erro quadrático médio de **0,0148 V** mostra que o modelo exponencial com parâmetros ajustados descreve bem os dados, mas não valida a previsão nominal. Conclui-se que o ensaio confirmou o comportamento exponencial esperado e atendeu ao intervalo de tempo proposto, com desvios de tensão e de constante de tempo em relação ao modelo ideal. Embora τ experimental esteja no intervalo de **46,47 a 77,04 s** estimado pelas tolerâncias dos componentes, essas tolerâncias não explicam, isoladamente, a redução da tensão final no modelo ideal. Sem medições dos valores efetivos dos componentes, incertezas instrumentais e repetições suficientes, não é possível afirmar compatibilidade estatística nem determinar a contribuição de cada fonte de erro discutida na seção 6.1.8.
+&nbsp;&nbsp;&nbsp;&nbsp;Aos 300 s, foram medidos **4,28 V**, contra **4,96 V** previstos com fonte de 5 V e **4,61 V** com a alimentação medida de 4,64 V. A diferença em relação à segunda previsão é de aproximadamente **0,33 V (7,1%)**. Portanto, a alimentação inferior ao nominal explica parte da discrepância, mas permanecem efeitos a investigar, como fuga do capacitor, carga do multímetro e condições das conexões. Sem quantificar as incertezas e a reprodutibilidade, não é possível afirmar compatibilidade estatística nem atribuir o desvio a uma causa específica.
 
 #### 6.1.10. Vídeo demonstrativo
 
