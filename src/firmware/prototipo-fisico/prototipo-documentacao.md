@@ -1,6 +1,6 @@
 # Protótipo físico — Montagem e execução
 
-Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corrente SCT-013, sensor ambiental BME280 ou BMP280, LCD 16×2 I2C, módulo microSD, cinco LEDs e botão de troca de tela. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../../../document/documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
+Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corrente SCT-013, sensor de tensão ZMPT101B, sensor ambiental BME280 ou BMP280, LCD 16×2 I2C, módulo microSD, cinco LEDs e botão de troca de tela. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../../../document/documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
 
 ## Materiais e conexões
 
@@ -11,13 +11,15 @@ Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corren
 | Sensor de nível de água e chuva (saída analógica), com divisor de tensão no sinal | 1 |
 | Sensor de corrente não invasivo SCT-013 30A/1V | 1 |
 | Conector jack de áudio P2 3,5 mm fêmea, 3 pinos | 1 |
+| Módulo sensor de tensão ZMPT101B (transformador 2 mA : 2 mA e amplificador LM358) | 1 |
+| Cabo com plugue de tomada para o primário do ZMPT101B | 1 |
 | Sensor ambiental na placa GY-BME/P280 (chip BME280 ou BMP280) | 1 |
 | LCD 16×2 com adaptador I2C | 1 |
 | Módulo leitor microSD e cartão FAT32 | 1 conjunto |
 | LEDs verde, amarelo, vermelho, azul e branco | 1 de cada |
 | Resistores de 220 Ω | 4 |
 | Resistor de 100 Ω | 1 |
-| Resistores de 10 kΩ | 5 |
+| Resistores de 10 kΩ | 7 |
 | Resistor de 6,8 kΩ | 1 |
 | Botão táctil (push button) | 1 |
 | Capacitor de 100 nF | 1 |
@@ -69,9 +71,9 @@ O firmware lê o sinal a cada 10 s, em mV no pino, e classifica a placa como **S
 
 ### Sensor de corrente SCT-013 30A/1V
 
-O SCT-013 30A/1V é um transformador de corrente não invasivo com resistor de carga interno: entrega 1 V RMS para 30 A RMS. Ele deve abraçar um único condutor de uma carga controlada; abraçar o cabo inteiro (fase e neutro juntos) resulta em leitura próxima de zero. O protótipo não deve ser ligado diretamente à rede elétrica.
+O SCT-013 30A/1V é um transformador de corrente não invasivo com resistor de carga interno: entrega 1 V RMS para 30 A RMS. Ele deve abraçar um único condutor de uma carga controlada; abraçar o cabo inteiro (fase e neutro juntos) resulta em leitura próxima de zero.
 
-O plugue do sensor entra em um jack P2 de 3 pinos. A ponta (tip) vai ao GPIO 14, e a manga vai a um divisor de tensão que desloca o sinal para o meio da faixa do conversor analógico-digital:
+O plugue do sensor entra em um jack P2 de 3 pinos. A ponta (tip) vai ao GPIO 39 (VN), e a manga vai a um divisor de tensão que desloca o sinal para o meio da faixa do conversor analógico-digital:
 
 ```text
 3,3 V ── 10 kΩ ──┬── 6,8 kΩ ──┬── GND
@@ -80,7 +82,7 @@ O plugue do sensor entra em um jack P2 de 3 pinos. A ponta (tip) vai ao GPIO 14,
                  │           │
           manga do jack     GND
 
-ponta (tip) do jack ──────────────── GPIO 14
+ponta (tip) do jack ──────────────── GPIO 39 (VN)
 ```
 
 | Componente | Ligação |
@@ -89,18 +91,70 @@ ponta (tip) do jack ──────────────── GPIO 14
 | Resistor de 6,8 kΩ | Do nó de bias ao GND |
 | Capacitor de 10 µF | Do nó de bias ao GND, com o polo negativo no GND |
 | Manga do jack | Nó de bias (cerca de 1,34 V) |
-| Ponta (tip) do jack | GPIO 14 |
+| Ponta (tip) do jack | GPIO 39 (VN) |
 
-O divisor deve ser ligado ao 3,3 V, e não ao 5 V. O GPIO 14 pertence ao ADC2, que pode ser usado porque o dispositivo não utiliza Wi-Fi.
+O divisor deve ser ligado ao 3,3 V, e não ao 5 V. O GPIO 39 pertence ao ADC1, é somente entrada e não possui pull-up/pull-down interno.
 
-O firmware amostra o sinal por 10 ciclos da rede (60 Hz) a cada segundo e grava a cada 10 s a corrente eficaz (`corrente_rms`, em A) em `/telemetria_energia.csv`. O LCD mostra a corrente na linha 1 e, na linha 2, o nível DC medido no nó de bias (`DC:` em mV), que deve ficar próximo de 1340 mV.
+O nível DC medido no nó de bias aparece na tela 3 do LCD (`DC I:` em mV) e deve ficar próximo de 1340 mV. A corrente é marcada como falha quando alguma amostra sai da faixa em que o conversor do ESP32 é confiável (150 mV a 2450 mV, segundo a documentação da Espressif), quando o nível DC sai de 1040 mV a 1640 mV ou quando a corrente passa de 30 A. Com o nível em cerca de 1,34 V, próximo ao meio da faixa confiável, a medição vai até cerca de 24 A RMS; acima disso, o período é marcado como falha.
 
-A leitura é marcada como falha (`STATUS_SENSOR_FAULT`) quando alguma amostra sai da faixa em que o conversor do ESP32 é confiável (150 mV a 2450 mV, segundo a documentação da Espressif), quando o nível DC sai de 1040 mV a 1640 mV ou quando a corrente passa de 30 A. Com o nível em cerca de 1,34 V, próximo ao meio da faixa confiável, a medição vai até cerca de 24 A RMS; acima disso, o período é marcado como falha.
+### Sensor de tensão ZMPT101B
+
+O módulo ZMPT101B mede a tensão da rede (127 V) por um transformador de tensão de 2 mA : 2 mA, que isola o primário do circuito do ESP32, seguido de um amplificador LM358 com ganho ajustável pelo trimpot da placa. **O borne do primário fica na tensão da rede:** montar e desmontar com a tomada desenergizada, conferir na placa o resistor em série com o primário, isolar o borne e não tocar na placa energizada. O GND do ESP32 não deve ser ligado à rede.
+
+O LM358 não leva a saída até a alimentação: alimentado em 5 V, a saída fica centrada próximo ao meio da alimentação e pode passar da faixa confiável do conversor. Por isso, a saída passa por um divisor de 10 kΩ / 10 kΩ antes do GPIO 36:
+
+```text
+ZMPT101B VCC ─────────────────── 5 V (VIN)
+ZMPT101B GND ─────────────────── GND
+ZMPT101B OUT ── 10 kΩ ──┬── 10 kΩ ── GND
+                        │
+                     GPIO 36 (VP)
+
+Borne do primário ── fase e neutro da rede (127 V)
+```
+
+| Componente | Ligação |
+|---|---|
+| VCC do módulo | 5 V (VIN) |
+| GND do módulo | GND |
+| Resistor de 10 kΩ | Da saída OUT ao GPIO 36 |
+| Resistor de 10 kΩ | Do GPIO 36 ao GND |
+| Borne do primário | Fase e neutro da rede, pelo cabo com plugue |
+
+O GPIO 36 pertence ao ADC1, é somente entrada e não possui pull-up/pull-down interno. O nível DC no GPIO 36 aparece na tela 3 do LCD (`V:` na linha 1, em mV); o valor medido na bancada foi de cerca de 1 V.
+
+Ajuste do ganho: com a rede ligada, girar o trimpot até a linha 2 da tela 3 (`V:mínimo-máximomV`) mostrar uma excursão de cerca de 400 mV para cada lado do nível DC, sem que os valores parem de crescer ao girar o trimpot (sinal de saturação do LM358). Depois de mexer no trimpot, a calibração da tensão deve ser refeita.
+
+A tensão é marcada como falha quando alguma amostra sai de 150 mV a 2450 mV, quando o nível DC sai de 700 mV a 1600 mV ou quando a tensão passa de 250 V. Uma falha da tensão ou da corrente marca as quatro medições do período como `STATUS_SENSOR_FAULT`, e a energia desse período não entra no total.
+
+### Medição de energia
+
+O firmware amostra a corrente e a tensão de forma alternada por 10 ciclos da rede (60 Hz) a cada segundo e grava a cada 10 s, em `/telemetria_energia.csv`:
+
+| `tipo_medicao` | Unidade | Coluna `pulsos` |
+|---|---|---|
+| `corrente_rms` | A | 0 |
+| `tensao_rms` | V | 0 |
+| `potencia_ativa` | W | 0 |
+| `energia_acumulada` | Wh | Energia acumulada em décimos de Wh, usada para retomar o total após reinício |
+
+A potência ativa é a média do produto instantâneo da tensão pela corrente, e a energia de cada período é a potência ativa multiplicada pela duração do período. Potência negativa indica o SCT-013 abraçando o condutor no sentido contrário: inverter o sensor ou trocar `SENTIDO_CORRENTE` para `-1.0f`. Potência negativa não desconta energia.
+
+Telas do LCD:
+
+| Tela | Linha 1 | Linha 2 |
+|---|---|---|
+| 1 | Tensão e corrente (`127.0V 1.23A`) | Potência ativa (`P:156.2W`) |
+| 2 | Energia acumulada (`E:12.3Wh`) | Estado: `NORMAL`, `FALHA I`, `FALHA V`, `FALHA I+V` ou `FALHA JANELA` |
+| 3 | Nível DC da corrente e da tensão (`DC I:1340 V:1000`) | Menor e maior amostra da tensão (`V:620-1380mV`) |
 
 Calibração, em `sensor_energia.cpp`:
 
-1. Com o sensor no jack e sem carga, anotar a corrente exibida e registrá-la em `RUIDO_RMS_A`, que é subtraída das leituras.
+1. Com o SCT-013 no jack e sem carga, anotar a corrente exibida e registrá-la em `RUIDO_RMS_A`, que é subtraída das leituras.
 2. Com uma carga conhecida ou com um alicate amperímetro como referência, ajustar `FATOR_CALIBRACAO` pela razão entre a corrente de referência e a corrente exibida.
+3. Com o primário do ZMPT101B desligado da rede, anotar a tensão exibida e registrá-la em `RUIDO_RMS_V`.
+4. Com o primário ligado à rede e um multímetro na mesma tomada, ajustar `VOLTS_REDE_POR_VOLT_PINO` para o valor atual multiplicado pela razão entre a tensão do multímetro e a tensão exibida.
+5. Com uma carga resistiva (por exemplo, um aquecedor ou uma lâmpada incandescente), conferir se a potência ativa é positiva e próxima do produto da tensão pela corrente.
 
 ### Display LCD I2C
 
@@ -191,13 +245,13 @@ O firmware lê a tensão do pino pelo conversor analógico-digital e aplica dois
    | Perfil | Sensores | CSV no cartão | LED branco |
    |---|---|---|---|
    | `PERFIL_AGUA` | YF-S201 | `/telemetria_agua.csv` | Aceso fixo |
-   | `PERFIL_ENERGIA` (padrão) | SCT-013 | `/telemetria_energia.csv` | Aceso fixo |
+   | `PERFIL_ENERGIA` | SCT-013 e ZMPT101B | `/telemetria_energia.csv` | Aceso fixo |
    | `PERFIL_VAZAMENTO` | Vazamento | `/telemetria_vazamento.csv` | Aceso fixo |
    | `PERFIL_AGUA_VAZAMENTO` | YF-S201 e vazamento | Os dois arquivos | Aceso fixo |
    | `PERFIL_AMBIENTE` | BME280 ou BMP280 | `/telemetria_ambiente.csv` | Aceso fixo |
-   | `PERFIL_DEV` | YF-S201, SCT-013, vazamento e BME280 ou BMP280 | Os quatro arquivos | Piscando (1 s) |
+   | `PERFIL_DEV` (padrão) | YF-S201, SCT-013, ZMPT101B, vazamento e BME280 ou BMP280 | Os quatro arquivos | Piscando (1 s) |
 
-   O LCD mostra as telas dos sensores do perfil (duas para o YF-S201, uma para o SCT-013, uma para o vazamento e uma para o sensor ambiental), seguidas das telas reservadas aos sensores ainda sem firmware. O botão de troca de tela alterna entre elas.
+   O LCD mostra as telas dos sensores do perfil (duas para o YF-S201, três para a energia (SCT-013 e ZMPT101B), uma para o vazamento e uma para o sensor ambiental), seguidas das telas reservadas aos sensores ainda sem firmware. O botão de troca de tela alterna entre elas.
 5. Abrir o Monitor Serial em **115200 baud**. O ciclo está configurado para 10 s.
 
 Com `arduino-cli` e as dependências instaladas, executar a partir desta pasta:
@@ -221,9 +275,13 @@ Antes de passar água, conferir polaridade dos LEDs, alimentação, GND comum, f
 | Sem pulsos com água passando | Alimentação do sensor, sinal, sentido do fluxo e ar na tubulação |
 | Vazamento sempre SECO com a placa molhada | Alimentação do módulo, divisor, GPIO 34 e calibração do limiar |
 | Vazamento oscilando entre SECO e MOLHADO | Fio solto no GPIO 34 e calibração do limiar |
-| Corrente sempre `SEM LEITURA` com `DC:` longe de 1340 mV | Divisor ligado ao 3,3 V, resistores, capacitor e manga do jack |
-| Corrente próxima de zero com carga ligada | Sensor abraçando um único condutor, plugue encaixado e ponta do jack no GPIO 14 |
+| `FALHA I` com `DC I:` longe de 1340 mV | Divisor ligado ao 3,3 V, resistores, capacitor e manga do jack |
+| Corrente próxima de zero com carga ligada | Sensor abraçando um único condutor, plugue encaixado e ponta do jack no GPIO 39 |
 | Corrente diferente de zero sem carga | Plugue do sensor no jack e calibração de `RUIDO_RMS_A` |
+| `FALHA V` com `V:` (tela 3) longe de 1000 mV | Alimentação do ZMPT101B no 5 V, GND comum, divisor e fio no GPIO 36 |
+| Tensão próxima de zero com a rede ligada | Plugue na tomada, borne do primário e trimpot no mínimo |
+| Tensão que não acompanha o multímetro | Saturação do LM358: reduzir o ganho no trimpot e recalibrar |
+| Potência ativa negativa | Sentido do SCT-013 no condutor ou `SENTIDO_CORRENTE` |
 | Ambiente sempre `SEM LEITURA` | Alimentação da placa no 3,3 V, SDA no GPIO 16, SCL no GPIO 17, ligação do SDO e do CSB e pinos soldados na placa |
 | LED não acende | Polaridade, resistor, GPIO e contato na protoboard |
 | Botão não troca a tela | Fechamento do primeiro período, ligação do R1 ao 3,3 V, GPIO 35 e posição do capacitor |

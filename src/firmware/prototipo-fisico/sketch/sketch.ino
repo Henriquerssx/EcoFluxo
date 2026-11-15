@@ -13,11 +13,13 @@
 //   sensor.h            contrato que todo sensor cumpre (struct Sensor)
 //   sensores.*          lista dos sensores do perfil escolhido
 //   sensor_agua.*       sensor de agua YF-S201 (pino, calibracao, vazao, volume, falhas)
-//   sensor_energia.*    sensor de corrente SCT-013 30A/1V: corrente RMS (tarefa de amostragem propria)
+//   sensor_energia.*    energia: SCT-013 30A/1V (corrente) e ZMPT101B (tensao): corrente e tensao RMS,
+//                       potencia ativa e energia acumulada (tarefa de amostragem propria)
 //   sensor_vazamento.*  sensor de vazamento (nivel de agua e chuva, analogico): seco ou molhado
 //   sensor_ambiente.*   sensor ambiental (I2C): BME280 (temperatura e umidade) ou BMP280 (temperatura)
 //   sensor_presenca.*   sensor de distancia VL53L0X (I2C): passagens pelo feixe (tarefa de leitura propria)
 //   barramento.*        segundo barramento I2C (Wire1) e trava de acesso dividida pelos sensores I2C
+//   adc_compartilhado.* trava de acesso ao ADC dividida pelo botao, energia e vazamento
 //   armazenamento.*    cartao microSD: CSV, gravacao e restauracao da contagem
 //   saidas.*            LCD (telas), LEDs de estado e logica de falhas
 //   botao.*             botao de troca de tela do LCD (debouncing por hardware, filtro RC)
@@ -26,8 +28,10 @@
 //
 // Sensor de agua YF-S201: fio amarelo (sinal, passando pelo divisor de tensao) -> GPIO 27
 // Sensor de vazamento: VCC -> 5V | GND -> GND | S (sinal, passando pelo divisor de tensao) -> GPIO 34
-// Sensor de corrente SCT-013 30A/1V (jack P2): ponta (tip) -> GPIO 14 | manga -> no do divisor de bias
+// Sensor de corrente SCT-013 30A/1V (jack P2): ponta (tip) -> GPIO 39 (VN) | manga -> no do divisor de bias
 //   (10k do 3V3 ao no, 6k8 do no ao GND, 10 uF em paralelo com o 6k8 do GND); detalhes em sensor_energia.cpp
+// Sensor de tensao ZMPT101B: VCC -> 5V (VIN) | GND -> GND | OUT -> divisor 10k/10k ao GND, no do meio -> GPIO 36 (VP)
+//   | borne do primario -> fase e neutro da rede (127 V); detalhes em sensor_energia.cpp
 // LCD I2C: GND -> GND | VCC -> 5V (VIN) | SDA -> GPIO 21 | SCL -> GPIO 22
 // Sensor ambiente (placa GY-BME/P280, chip BME280 ou BMP280, I2C em barramento proprio, Wire1): VCC -> 3V3 | GND -> GND
 //   | SDA -> GPIO 16 | SCL -> GPIO 17 | SDO -> GND (endereco 0x76) | CSB -> 3V3 ou solto
@@ -52,8 +56,8 @@
 //   V+A    funcionando, mas sem gravar no cartao (ausente, FAT32 errado, erro ao abrir)
 //   V+A+Z  funcionando, gravacao incompleta no cartao (ex.: cartao cheio)
 //   V+Z    funcionando, LCD sem resposta no I2C
-//   R+Z    falha de medicao: vazao acima de 30 L/min (agua) ou corrente acima de 30 A (corrente)
-//   R      falha de medicao do sensor de corrente: sinal fora da faixa do ADC ou bias fora do esperado
+//   R+Z    falha de medicao: vazao acima de 30 L/min (agua), corrente acima de 30 A ou tensao acima de 250 V (energia)
+//   R      falha de medicao da energia: sinal de corrente ou tensao fora da faixa do ADC ou bias fora do esperado
 //   A+R    falha de medicao: janela de medicao maior que 15 s
 //   A+R+Z  falha de medicao de um sensor I2C: ambiente (sem resposta, chip desconhecido ou leitura fora da faixa)
 //          ou presenca (sem resposta ou erro de leitura)

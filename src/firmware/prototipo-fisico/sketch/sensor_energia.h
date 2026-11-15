@@ -1,6 +1,6 @@
 #pragma once
 #include "sensor.h"
 
-// Sensor de corrente nao invasivo SCT-013 30A/1V (so e compilado quando o perfil usa a energia).
-// Por enquanto mede so a corrente RMS: potencia e energia dependem do sensor de tensao.
+// Medidor de energia: corrente pelo SCT-013 30A/1V e tensao pelo ZMPT101B (so e compilado quando
+// o perfil usa a energia). Mede corrente RMS, tensao RMS, potencia ativa e energia acumulada.
 extern const Sensor sensorEnergia;

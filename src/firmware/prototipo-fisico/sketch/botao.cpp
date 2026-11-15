@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include "botao.h"
+#include "adc_compartilhado.h"
 
 // Circuito (debouncing por hardware):
 //
@@ -49,11 +50,11 @@ static uint32_t consumidos = 0;              // so o loop() escreve
 // Le o no a cada PERIODO_LEITURA_MS e conta um acionamento na passagem de solto para
 // pressionado; segurar o botao conta uma vez.
 static void tarefaBotao(void*) {
-  bool pressionado = analogReadMilliVolts(PINO_BOTAO) < LIMIAR_PRESSIONA_MV;   // nao conta no boot
+  bool pressionado = leAdcMv(PINO_BOTAO) < LIMIAR_PRESSIONA_MV;   // nao conta no boot
   TickType_t espera = pdMS_TO_TICKS(PERIODO_LEITURA_MS);
   if (espera == 0) espera = 1;
   for (;;) {
-    uint32_t mv = analogReadMilliVolts(PINO_BOTAO);
+    uint32_t mv = leAdcMv(PINO_BOTAO);
     if (!pressionado && mv < LIMIAR_PRESSIONA_MV) {
       pressionado = true;
       acionamentos = acionamentos + 1;
@@ -66,8 +67,7 @@ static void tarefaBotao(void*) {
 
 // Configura o pino do botao e cria a tarefa de leitura.
 void iniciaBotao() {
-  pinMode(PINO_BOTAO, INPUT);
-  analogSetPinAttenuation(PINO_BOTAO, ADC_11db);   // faixa de leitura ate ~3,1 V
+  configuraPinoAdc(PINO_BOTAO);   // faixa de leitura ate ~3,1 V
   BaseType_t ok = xTaskCreatePinnedToCore(tarefaBotao, "botao", PILHA_TAREFA, NULL,
                                           PRIORIDADE_TAREFA, &tarefa, ARDUINO_RUNNING_CORE);
   if (ok != pdPASS) {

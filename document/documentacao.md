@@ -687,10 +687,10 @@
 #### Observações
 
 - **Itens simulados por entradas manuais:** o potenciômetro (E06) e os botões E01, E02 e E05 permitem simular carga, vibração, temperatura e vazão em bancada, o que facilita testar os alertas sem depender de carga real. Esses itens são mantidos mesmo com os sensores reais instalados.
-- **Consumo de energia:** o SCT-013 mede apenas corrente. O consumo em kWh será estimado com tensão nominal e fator de potência fixos, declarados como premissa. A medição real de tensão ficou fora do escopo, por exigir ligação direta à rede elétrica.
+- **Consumo de energia:** a corrente é medida pelo SCT-013 e a tensão da rede pelo módulo ZMPT101B, amostradas na mesma rotina do ESP32. A partir das duas grandezas, o dispositivo calcula a tensão eficaz (RMS), a potência ativa e a energia ativa acumulada.
 - **Armazenamento em caso de queda de rede (RF03):** será feito em um cartão microSD, por meio de um módulo leitor SPI ligado ao ESP32.
 - **Resistor de 33 Ω:** necessário apenas se o modelo do SCT-013 for o de saída em corrente (-000). Nos modelos com saída em tensão, o resistor já é interno ao sensor.
-- **Segurança:** o SCT-013 é não invasivo e deve abraçar um único condutor de uma carga controlada. O protótipo não deve ser ligado diretamente à rede elétrica.
+- **Segurança:** o SCT-013 é não invasivo e deve abraçar um único condutor de uma carga controlada. O módulo ZMPT101B é ligado diretamente à rede elétrica de 127 V: o transformador do módulo isola o circuito do ESP32, e o primário, que opera na tensão da rede, deve ser montado com a tomada desenergizada e permanecer isolado.
 - **Resistores do protótipo físico:** a montagem usa 220 Ω nos LEDs verde, amarelo, vermelho e branco, 100 Ω no azul e dois de 10 kΩ em série no divisor do YF-S201, no lugar dos 330 Ω e 1 kΩ previstos na lista.
 
 #### Evolução para instalação em campo

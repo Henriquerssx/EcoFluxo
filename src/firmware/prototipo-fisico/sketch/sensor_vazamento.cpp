@@ -4,6 +4,7 @@
 #if USA_VAZAMENTO
 
 #include "sensor_vazamento.h"
+#include "adc_compartilhado.h"
 
 // PENDENTE: identificador ainda nao definido pela equipe.
 static const char SENSOR_ID[] = "SENSOR_PENDENTE";
@@ -25,13 +26,13 @@ static bool molhado = false;
 static bool falhaPeriodo = false;
 
 static void inicia() {
-  pinMode(PINO_SENSOR, INPUT);
+  configuraPinoAdc(PINO_SENSOR);
 }
 
 static void captura(uint32_t decorridoMs, bool janelaAtrasada) {
   (void)decorridoMs;
   uint32_t soma = 0;
-  for (uint8_t i = 0; i < LEITURAS_MEDIA; i++) soma += analogReadMilliVolts(PINO_SENSOR);
+  for (uint8_t i = 0; i < LEITURAS_MEDIA; i++) soma += leAdcMv(PINO_SENSOR);
   sinalMv = soma / LEITURAS_MEDIA;
 
   // Falha: so a janela muito atrasada (amostra perdida), como no sensor de agua.

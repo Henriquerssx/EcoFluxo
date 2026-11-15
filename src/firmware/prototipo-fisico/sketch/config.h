@@ -4,8 +4,8 @@
 // Perfil do dispositivo, escolhido em tempo de compilacao: so o codigo dos sensores do
 // perfil entra no binario. Trocar o perfil exige recompilar e gravar de novo.
 #define PERFIL_AGUA            1
-#define PERFIL_ENERGIA         2   // so o sensor de corrente SCT-013
-#define PERFIL_DEV             3   // todos os sensores implementados (agua, corrente, vazamento, ambiente e presenca)
+#define PERFIL_ENERGIA         2   // so a energia: corrente SCT-013 e tensao ZMPT101B
+#define PERFIL_DEV             3   // todos os sensores implementados (agua, energia, vazamento, ambiente e presenca)
 #define PERFIL_VAZAMENTO       4   // so o sensor de vazamento
 #define PERFIL_AGUA_VAZAMENTO  5   // agua e vazamento no mesmo ESP32
 #define PERFIL_AMBIENTE        6   // so o sensor ambiental BME280/BMP280 (detectado pelo ID do chip)
@@ -26,7 +26,7 @@
   #define USA_VAZAMENTO  0
   #define USA_AMBIENTE   0
   #define USA_PRESENCA   0
-  #define TITULO_LCD     "Medidor corrente"
+  #define TITULO_LCD     "Medidor energia "
 #elif PERFIL == PERFIL_DEV
   #define USA_AGUA       1
   #define USA_ENERGIA    1
