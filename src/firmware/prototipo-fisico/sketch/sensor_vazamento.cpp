@@ -73,6 +73,7 @@ static bool falhaAtiva(uint8_t) {
 
 const Sensor sensorVazamento = {
   SENSOR_ID,
+  "vazamento",
   "/telemetria_vazamento.csv",
   "vazamento_detectado",
   0,

@@ -15,6 +15,7 @@
 //   sensor_agua.*       sensor de agua YF-S201 (pino, calibracao, vazao, volume, falhas)
 //   sensor_energia.*    sensor de corrente SCT-013 30A/1V: corrente RMS (tarefa de amostragem propria)
 //   sensor_vazamento.*  sensor de vazamento (nivel de agua e chuva, analogico): seco ou molhado
+//   sensor_ambiente.*   sensor ambiental (I2C): BME280 (temperatura e umidade) ou BMP280 (temperatura)
 //   armazenamento.*     cartao microSD: CSV, gravacao e restauracao da contagem
 //   saidas.*            LCD (telas), LEDs de estado e logica de falhas
 //   botao.*             botao de troca de tela do LCD (debouncing por hardware, filtro RC)
@@ -26,6 +27,9 @@
 // Sensor de corrente SCT-013 30A/1V (jack P2): ponta (tip) -> GPIO 14 | manga -> no do divisor de bias
 //   (10k do 3V3 ao no, 6k8 do no ao GND, 10 uF em paralelo com o 6k8 do GND); detalhes em sensor_energia.cpp
 // LCD I2C: GND -> GND | VCC -> 5V (VIN) | SDA -> GPIO 21 | SCL -> GPIO 22
+// Sensor ambiente (placa GY-BME/P280, chip BME280 ou BMP280, I2C em barramento proprio, Wire1): VCC -> 3V3 | GND -> GND
+//   | SDA -> GPIO 16 | SCL -> GPIO 17 | SDO -> GND (endereco 0x76) | CSB -> 3V3 ou solto
+//   Separado do LCD porque o adaptador do LCD tem pull-ups para 5 V em SDA/SCL.
 // Modulo microSD (SPI): CS -> GPIO 5 | SCK -> GPIO 18 | MOSI -> GPIO 23 | MISO -> GPIO 19
 //                       VCC -> 5V | GND -> GND
 // LEDs (cada um com resistor proprio, catodo no GND):
@@ -33,7 +37,8 @@
 // Botao de troca de tela: GPIO 35, com pull-up de 10k no 3V3, botao do pull-up ao GND,
 //   10k do pull-up ao pino e capacitor de 100nF do pino ao GND; leitura por ADC com
 //   histerese, numa tarefa propria do FreeRTOS (detalhes em botao.cpp)
-// Biblioteca: "LiquidCrystal I2C" (Frank de Brabander)
+// Bibliotecas: "LiquidCrystal I2C" (Frank de Brabander); "Adafruit BME280 Library" e "Adafruit BMP280 Library", com as
+//   dependencias "Adafruit Unified Sensor" e "Adafruit BusIO" (so nos perfis com o ambiente)
 // SD, SPI, Wire e esp_task_wdt ja vem com o pacote ESP32.
 // O cartao deve estar formatado em FAT32.
 //
@@ -45,11 +50,12 @@
 //   R+Z    falha de medicao: vazao acima de 30 L/min (agua) ou corrente acima de 30 A (corrente)
 //   R      falha de medicao do sensor de corrente: sinal fora da faixa do ADC ou bias fora do esperado
 //   A+R    falha de medicao: janela de medicao maior que 15 s
+//   A+R+Z  falha de medicao do sensor ambiente: sem resposta no I2C, chip desconhecido ou leitura fora da faixa
 //   V+A+R+Z+B so no teste de lampadas, logo apos a inicializacao
 //   nenhum aceso: sem energia ou ESP32 travado
 // O branco (B) nao faz parte das combinacoes: indica o perfil compilado (config.h) e diz a quais
-// sensores as demais luzes se referem. Aceso fixo: so agua. Apagado: so energia (corrente). Piscando
-// lento (1 s): so vazamento ou todos os sensores. Piscando rapido (250 ms): agua e vazamento.
+// sensores as demais luzes se referem. Piscando (1 s): PERFIL_DEV (todos os sensores). Aceso fixo:
+// qualquer outro perfil (o LCD mostra o titulo do perfil na inicializacao).
 // Vazamento detectado (sensor molhado) nao e falha: aparece so no LCD; o alerta vem da plataforma.
 // O vermelho pisca rapido (S03) dentro das combinacoes que o usam; os demais ficam fixos.
 // Com mais de uma falha ativa, as combinacoes se alternam a cada ROTACAO_LED_MS.
@@ -57,6 +63,7 @@
 
 #include <esp_task_wdt.h>
 #include <esp_system.h>
+#include <Wire.h>
 #include "config.h"
 #include "ciclo.h"
 #include "sensores.h"
@@ -105,6 +112,10 @@ void fechaPeriodo(uint32_t agora) {
   Serial.print("amostra=");
   Serial.print(c.amostra);
   for (uint8_t i = 0; i < NUM_SENSORES; i++) {
+    // Nome do sensor antes das suas medicoes, para identificar de quem e cada status.
+    Serial.print(" [");
+    Serial.print(SENSORES[i]->nome);
+    Serial.print(']');
     for (uint8_t j = 0; j < leituras[i].n; j++) {
       const Medicao& m = leituras[i].med[j];
       Serial.print(' ');
@@ -164,6 +175,8 @@ void setup() {
 
   iniciaLeds();
   iniciaBotao();
+  // Barramento I2C do LCD. O sensor ambiente inicia o seu proprio barramento (Wire1) em inicia().
+  Wire.begin(PINO_SDA, PINO_SCL);
   for (uint8_t i = 0; i < NUM_SENSORES; i++) SENSORES[i]->inicia();
 
   iniciaLcd();

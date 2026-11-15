@@ -202,6 +202,7 @@ static const uint8_t MASCARA_FALHA_ENERGIA[] = {
 
 const Sensor sensorEnergia = {
   SENSOR_ID,
+  "corrente",
   "/telemetria_energia.csv",
   "corrente_rms",
   sizeof(MASCARA_FALHA_ENERGIA),

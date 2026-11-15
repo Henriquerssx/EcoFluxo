@@ -23,8 +23,7 @@ const uint8_t MASCARA_SAUDAVEL = LED_V;
 const uint8_t MASCARA_TESTE = LED_V | LED_A | LED_R | LED_Z | LED_B;
 
 const uint32_t LED_FALHA_MS = 200;             // "piscando rapido" (S03)
-const uint32_t LED_BRANCO_MS = 1000;           // branco piscando lento (so vazamento; todos os sensores)
-const uint32_t LED_BRANCO_RAPIDO_MS = 250;     // branco piscando rapido (agua + vazamento)
+const uint32_t LED_BRANCO_MS = 1000;           // branco piscando (so no PERFIL_DEV)
 const uint32_t ROTACAO_LED_MS = 2000;          // tempo de cada combinacao com varias falhas
 const uint32_t TESTE_LAMPADAS_MS = 1000;       // todos os LEDs acesos apos a inicializacao
 
@@ -40,9 +39,8 @@ static bool testaLcd() {
   return Wire.endTransmission() == 0;
 }
 
-// Inicia o barramento I2C e o LCD e verifica se ele responde.
+// Inicia o LCD e verifica se ele responde. O barramento I2C ja foi iniciado no setup().
 void iniciaLcd() {
-  Wire.begin(21, 22);   // SDA = 21, SCL = 22
   lcdOk = testaLcd();
   if (!lcdOk) Serial.println("!!! LCD sem resposta no I2C (confira SDA/SCL, alimentacao e endereco)");
   lcd.init();
@@ -168,19 +166,13 @@ static void escreveLeds(uint8_t mascara) {
 }
 
 // LED branco: indica o perfil do dispositivo, e nao o alerta do momento.
-//   so agua: aceso fixo | so energia (corrente): apagado | todos os sensores: piscando (1 s)
-//   so vazamento: piscando lento (1 s) | agua e vazamento: piscando rapido (250 ms)
+//   PERFIL_DEV: piscando (1 s) | qualquer outro perfil: aceso fixo
 static uint8_t mascaraBranco(uint32_t agora) {
-#if USA_AGUA && USA_ENERGIA && USA_VAZAMENTO
+#if PERFIL == PERFIL_DEV
   return ((agora / LED_BRANCO_MS) & 1) ? LED_B : 0;
-#elif USA_AGUA && USA_VAZAMENTO
-  return ((agora / LED_BRANCO_RAPIDO_MS) & 1) ? LED_B : 0;
-#elif USA_VAZAMENTO
-  return ((agora / LED_BRANCO_MS) & 1) ? LED_B : 0;
-#elif USA_AGUA
-  return LED_B;
 #else
-  return 0;
+  (void)agora;
+  return LED_B;
 #endif
 }
 

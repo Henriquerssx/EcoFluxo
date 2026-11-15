@@ -31,6 +31,7 @@ struct Leitura {
 
 struct Sensor {
   const char* id;                     // sensor_id no CSV
+  const char* nome;                   // nome curto do sensor na serial (ex.: "ambiente")
   const char* arquivo;                // CSV do sensor no cartao (ex.: "/telemetria_agua.csv")
   // Tipo da medicao usada para restaurar o estado apos reinicio. Deve ser a ultima
   // medicao do sensor em cada periodo, e a sua coluna "pulsos" carrega o estado.
