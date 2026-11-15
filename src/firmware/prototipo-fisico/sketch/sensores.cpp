@@ -12,6 +12,9 @@
 #if USA_AMBIENTE
 #include "sensor_ambiente.h"
 #endif
+#if USA_PRESENCA
+#include "sensor_presenca.h"
+#endif
 
 // A ordem desta lista e a ordem das telas do LCD.
 const Sensor* const SENSORES[NUM_SENSORES] = {
@@ -27,6 +30,9 @@ const Sensor* const SENSORES[NUM_SENSORES] = {
 #if USA_AMBIENTE
   &sensorAmbiente,
 #endif
+#if USA_PRESENCA
+  &sensorPresenca,
+#endif
 };
 
 // Ao implementar um destes sensores, apagar aqui as linhas das medicoes que ele passa a
@@ -35,6 +41,5 @@ const char* const TELAS_PENDENTES[] = {
   "Temp. sonda",        // DS18B20
   "Vibracao",           // MPU-6050
   "Nivel reservat.",    // HC-SR04
-  "Pessoas",            // VL53L1X
 };
 const uint8_t NUM_TELAS_PENDENTES = sizeof(TELAS_PENDENTES) / sizeof(TELAS_PENDENTES[0]);

@@ -16,7 +16,9 @@
 //   sensor_energia.*    sensor de corrente SCT-013 30A/1V: corrente RMS (tarefa de amostragem propria)
 //   sensor_vazamento.*  sensor de vazamento (nivel de agua e chuva, analogico): seco ou molhado
 //   sensor_ambiente.*   sensor ambiental (I2C): BME280 (temperatura e umidade) ou BMP280 (temperatura)
-//   armazenamento.*     cartao microSD: CSV, gravacao e restauracao da contagem
+//   sensor_presenca.*   sensor de distancia VL53L0X (I2C): passagens pelo feixe (tarefa de leitura propria)
+//   barramento.*        segundo barramento I2C (Wire1) e trava de acesso dividida pelos sensores I2C
+//   armazenamento.*    cartao microSD: CSV, gravacao e restauracao da contagem
 //   saidas.*            LCD (telas), LEDs de estado e logica de falhas
 //   botao.*             botao de troca de tela do LCD (debouncing por hardware, filtro RC)
 //   hora.*              fuso horario e timestamp
@@ -30,6 +32,8 @@
 // Sensor ambiente (placa GY-BME/P280, chip BME280 ou BMP280, I2C em barramento proprio, Wire1): VCC -> 3V3 | GND -> GND
 //   | SDA -> GPIO 16 | SCL -> GPIO 17 | SDO -> GND (endereco 0x76) | CSB -> 3V3 ou solto
 //   Separado do LCD porque o adaptador do LCD tem pull-ups para 5 V em SDA/SCL.
+// Sensor de presenca VL53L0X (I2C 0x29, mesmo barramento Wire1 do ambiente): VIN -> 3V3 | GND -> GND
+//   | SDA -> GPIO 16 | SCL -> GPIO 17 | XSHUT e GPIO1 soltos
 // Modulo microSD (SPI): CS -> GPIO 5 | SCK -> GPIO 18 | MOSI -> GPIO 23 | MISO -> GPIO 19
 //                       VCC -> 5V | GND -> GND
 // LEDs (cada um com resistor proprio, catodo no GND):
@@ -38,7 +42,8 @@
 //   10k do pull-up ao pino e capacitor de 100nF do pino ao GND; leitura por ADC com
 //   histerese, numa tarefa propria do FreeRTOS (detalhes em botao.cpp)
 // Bibliotecas: "LiquidCrystal I2C" (Frank de Brabander); "Adafruit BME280 Library" e "Adafruit BMP280 Library", com as
-//   dependencias "Adafruit Unified Sensor" e "Adafruit BusIO" (so nos perfis com o ambiente)
+//   dependencias "Adafruit Unified Sensor" e "Adafruit BusIO" (so nos perfis com o ambiente); "VL53L0X" (Pololu,
+//   so nos perfis com a presenca)
 // SD, SPI, Wire e esp_task_wdt ja vem com o pacote ESP32.
 // O cartao deve estar formatado em FAT32.
 //
@@ -50,7 +55,8 @@
 //   R+Z    falha de medicao: vazao acima de 30 L/min (agua) ou corrente acima de 30 A (corrente)
 //   R      falha de medicao do sensor de corrente: sinal fora da faixa do ADC ou bias fora do esperado
 //   A+R    falha de medicao: janela de medicao maior que 15 s
-//   A+R+Z  falha de medicao do sensor ambiente: sem resposta no I2C, chip desconhecido ou leitura fora da faixa
+//   A+R+Z  falha de medicao de um sensor I2C: ambiente (sem resposta, chip desconhecido ou leitura fora da faixa)
+//          ou presenca (sem resposta ou erro de leitura)
 //   V+A+R+Z+B so no teste de lampadas, logo apos a inicializacao
 //   nenhum aceso: sem energia ou ESP32 travado
 // O branco (B) nao faz parte das combinacoes: indica o perfil compilado (config.h) e diz a quais
@@ -71,6 +77,9 @@
 #include "hora.h"
 #include "saidas.h"
 #include "botao.h"
+#if USA_WIRE1
+#include "barramento.h"
+#endif
 
 uint32_t amostraBoot = 0;                      // periodos fechados desde este boot
 uint32_t inicioJanela = 0;
@@ -175,8 +184,11 @@ void setup() {
 
   iniciaLeds();
   iniciaBotao();
-  // Barramento I2C do LCD. O sensor ambiente inicia o seu proprio barramento (Wire1) em inicia().
+  // Barramento I2C do LCD (Wire) e, nos perfis com sensores I2C, o barramento deles (Wire1).
   Wire.begin(PINO_SDA, PINO_SCL);
+#if USA_WIRE1
+  iniciaWire1();
+#endif
   for (uint8_t i = 0; i < NUM_SENSORES; i++) SENSORES[i]->inicia();
 
   iniciaLcd();

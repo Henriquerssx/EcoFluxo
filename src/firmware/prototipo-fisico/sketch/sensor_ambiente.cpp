@@ -8,6 +8,7 @@
 #include <Adafruit_BME280.h>
 #include <Adafruit_BMP280.h>
 #include "sensor_ambiente.h"
+#include "barramento.h"
 #include "saidas.h"
 
 // Sensor ambiental da Bosch na placa GY-BME/P280, que pode vir com um de dois chips:
@@ -16,9 +17,10 @@
 // O chip e detectado pelo registrador de ID ao conectar, e so as medicoes que ele oferece
 // sao gravadas. A pressao (medida pelos dois) nao e usada e fica desligada.
 //
-// Fica num barramento I2C proprio (segundo controlador do ESP32, Wire1), separado do LCD:
-// o adaptador do LCD tem pull-ups para 5 V no seu barramento, e este fica so em 3,3 V.
-// Todo acesso ao Wire1 acontece na tarefa do loop().
+// Fica no segundo barramento I2C do ESP32 (Wire1), separado do LCD: o adaptador do LCD tem
+// pull-ups para 5 V no seu barramento, e este fica so em 3,3 V. O Wire1 e iniciado no setup()
+// e dividido com o sensor de presenca, que o le numa tarefa propria: todo acesso ao Wire1 fica
+// entre travaWire1() e liberaWire1() (barramento.h).
 //
 // Ligacao: VCC -> 3V3 | GND -> GND | SDA -> GPIO 16 | SCL -> GPIO 17
 //          SDO -> GND (endereco 0x76; no 3V3 o endereco passa a 0x77)
@@ -30,9 +32,8 @@
 // PENDENTE: identificador ainda nao definido pela equipe.
 static const char SENSOR_ID[] = "SENSOR_PENDENTE";
 
-// GPIO 16 e 17: livres no ESP32-WROOM-32U (sem PSRAM). Num modulo WROVER, eles sao da PSRAM.
-static const uint8_t PINO_SDA_AMBIENTE = 16;
-static const uint8_t PINO_SCL_AMBIENTE = 17;
+// Espera pelo Wire1 quando o sensor de presenca esta usando o barramento.
+static const uint32_t ESPERA_WIRE1_MS = 300;
 
 static const uint8_t ENDERECOS[] = {0x76, 0x77};   // SDO no GND ou no 3V3
 static const uint8_t REG_CHIP_ID = 0xD0;
@@ -109,19 +110,29 @@ static bool responde() {
   return Wire1.endTransmission() == 0;
 }
 
+// O Wire1 ja foi iniciado no setup() (barramento.h).
 static void inicia() {
-  Wire1.begin(PINO_SDA_AMBIENTE, PINO_SCL_AMBIENTE);
-  if (conecta()) {
+  bool ok = false;
+  uint8_t ids[sizeof(ENDERECOS)];
+  memset(ids, 0xFF, sizeof(ids));
+  if (travaWire1(ESPERA_WIRE1_MS)) {
+    ok = conecta();
+    // Diagnostico: le o ID de qualquer chip que responda nos enderecos.
+    if (!ok) {
+      for (uint8_t i = 0; i < sizeof(ENDERECOS); i++) ids[i] = leChipId(ENDERECOS[i]);
+    }
+    liberaWire1();
+  }
+  if (ok) {
     Serial.print(chip == CHIP_BME280 ? "BME280 (temperatura e umidade)"
                                      : "BMP280 (so temperatura, sem umidade)");
     Serial.print(" no endereco 0x");
     Serial.println(endereco, HEX);
     return;
   }
-  // Diagnostico: diz se ha algum chip nos enderecos e qual e o seu ID.
   Serial.println("!!! Sensor ambiente nao iniciado (confira SDA no GPIO 16, SCL no GPIO 17, 3V3, SDO e CSB)");
   for (uint8_t i = 0; i < sizeof(ENDERECOS); i++) {
-    uint8_t id = leChipId(ENDERECOS[i]);
+    uint8_t id = ids[i];
     if (id == 0xFF) continue;
     Serial.print("    chip no endereco 0x");
     Serial.print(ENDERECOS[i], HEX);
@@ -131,10 +142,12 @@ static void inicia() {
 }
 
 // Le o periodo. Se o sensor parou de responder, tenta reconecta-lo e identifica o chip de
-// novo (o begin() da biblioteca espera ~100 ms, so na tentativa de reconexao).
+// novo (o begin() da biblioteca espera ~100 ms, so na tentativa de reconexao). Sem o
+// barramento no prazo, o periodo e marcado como falha.
 static void captura(uint32_t decorridoMs, bool janelaAtrasada) {
   (void)decorridoMs;
-  bool ok = responde() || conecta();
+  bool travou = travaWire1(ESPERA_WIRE1_MS);
+  bool ok = travou && (responde() || conecta());
   if (ok) {
     float t, u = 0.0f;
     if (chip == CHIP_BME280) {
@@ -150,6 +163,7 @@ static void captura(uint32_t decorridoMs, bool janelaAtrasada) {
       umidade = u;
     }
   }
+  if (travou) liberaWire1();
 
   falhaSensor = !ok;
   falhaPeriodo = janelaAtrasada || falhaSensor;
