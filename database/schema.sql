@@ -134,24 +134,28 @@ CREATE POLICY "Permitir update do próprio perfil"
     ON public.profiles FOR UPDATE TO authenticated USING (auth.uid() = id);
 
 DROP POLICY IF EXISTS "Permitir leitura de locais para autenticados" ON public.locations;
-CREATE POLICY "Permitir leitura de locais para autenticados" 
-    ON public.locations FOR SELECT TO authenticated USING (true);
+DROP POLICY IF EXISTS "Permitir leitura de locais pública" ON public.locations;
+CREATE POLICY "Permitir leitura de locais pública" 
+    ON public.locations FOR SELECT TO anon, authenticated USING (true);
 
 DROP POLICY IF EXISTS "Permitir leitura de dispositivos para autenticados" ON public.devices;
-CREATE POLICY "Permitir leitura de dispositivos para autenticados" 
-    ON public.devices FOR SELECT TO authenticated USING (true);
+DROP POLICY IF EXISTS "Permitir leitura de dispositivos pública" ON public.devices;
+CREATE POLICY "Permitir leitura de dispositivos pública" 
+    ON public.devices FOR SELECT TO anon, authenticated USING (true);
 
 DROP POLICY IF EXISTS "Permitir leitura de telemetrias para autenticados" ON public.telemetry;
-CREATE POLICY "Permitir leitura de telemetrias para autenticados" 
-    ON public.telemetry FOR SELECT TO authenticated USING (true);
+DROP POLICY IF EXISTS "Permitir leitura de telemetrias pública" ON public.telemetry;
+CREATE POLICY "Permitir leitura de telemetrias pública" 
+    ON public.telemetry FOR SELECT TO anon, authenticated USING (true);
 
 DROP POLICY IF EXISTS "Permitir inserção de telemetrias autenticadas/service_role" ON public.telemetry;
 CREATE POLICY "Permitir inserção de telemetrias autenticadas/service_role" 
     ON public.telemetry FOR INSERT TO authenticated, service_role WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Permitir leitura de alertas para autenticados" ON public.alerts;
-CREATE POLICY "Permitir leitura de alertas para autenticados" 
-    ON public.alerts FOR SELECT TO authenticated USING (true);
+DROP POLICY IF EXISTS "Permitir leitura de alertas pública" ON public.alerts;
+CREATE POLICY "Permitir leitura de alertas pública" 
+    ON public.alerts FOR SELECT TO anon, authenticated USING (true);
 
 DROP POLICY IF EXISTS "Permitir atualização de status de alertas para autenticados" ON public.alerts;
 CREATE POLICY "Permitir atualização de status de alertas para autenticados" 
