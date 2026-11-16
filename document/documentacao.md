@@ -2760,7 +2760,7 @@ Clique em uma imagem para abrir o arquivo original.
 
 ### 3.4.3. Protótipo do Projeto com MQTT e I2C (sprint 3)	
 
-&nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, o protótipo físico recebe dois sensores: um sensor de vazamento, que detecta a presença de água no piso junto aos equipamentos, e um sensor de energia, que mede a corrente elétrica consumida por um equipamento. As subseções a seguir registram o objetivo, a ligação, o funcionamento e as limitações de cada sensor. A integração no firmware e os casos de teste serão documentados na sequência.
+&nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, o protótipo físico recebe três sensores: um sensor de vazamento, que detecta a presença de água no piso junto aos equipamentos, um sensor de energia, que mede a corrente elétrica consumida por um equipamento, e um sensor de temperatura e umidade, que mede as condições do ambiente. As subseções a seguir registram o objetivo, a ligação, o funcionamento e as limitações de cada sensor. A integração no firmware e os casos de teste serão documentados na sequência.
 
 #### 3.4.3.1. Objetivo do sensor de vazamento
 
@@ -2851,6 +2851,49 @@ Clique em uma imagem para abrir o arquivo original.
 - **Condutor único:** o sensor deve abraçar apenas um condutor. Abraçado ao cabo inteiro, com fase e neutro juntos, as correntes se anulam e a leitura fica próxima de zero;
 - **Segurança da bancada:** os ensaios usam uma carga controlada, e o protótipo não é ligado diretamente à rede elétrica sem supervisão e isolamento adequados;
 - **Energia em kWh:** a corrente, sozinha, não fornece a energia consumida, que depende também da tensão. O cálculo em kWh combina o SCT-013 com a medição de tensão.
+
+#### 3.4.3.9. Objetivo do sensor de temperatura e umidade
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor mede a temperatura e a umidade do ambiente, grandezas previstas no RF04 (°C e %). Ele complementa a temperatura de carcaça dos equipamentos, medida pelo DS18B20, e ajuda a interpretar o funcionamento do HVAC, ativo prioritário da RN03: um ambiente que não esfria ou continua úmido enquanto o equipamento está em operação indica perda de desempenho.
+
+#### 3.4.3.10. Montagem e ligação do sensor de temperatura e umidade
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor é um módulo AHT10, que mede temperatura e umidade relativa e se comunica por I2C, no endereço fixo `0x38`. Ele substituiu a placa GY-BME/P280 usada inicialmente, que veio com o chip BMP280 e não media a umidade exigida pelo RF04. O módulo fica no segundo barramento I2C do ESP32, nos GPIO 16 e 17, separado do LCD e compartilhado com o sensor de presença, e é alimentado em 3,3 V, conforme a Tabela X e a Figura X.
+
+<div align="center">
+<sub>Tabela X – Ligação do sensor de temperatura e umidade ao ESP32</sub>
+</div>
+
+| Pino do módulo | Ligação no ESP32 | Função |
+|---|---|---|
+| VIN | 3,3 V | Alimentar o módulo |
+| GND | GND comum | Referência compartilhada com os demais componentes |
+| SDA | GPIO 16 | Transmitir os dados do I2C |
+| SCL | GPIO 17 | Transmitir o relógio do I2C |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;A alimentação em 3,3 V mantém as linhas SDA e SCL, ligadas aos resistores de pull-up do próprio módulo, no nível aceito pelo ESP32. O barramento do LCD não é usado porque o adaptador do display tem resistores de pull-up para 5 V. No segundo barramento, o endereço `0x38` não conflita com o do sensor de presença (`0x29`), e o firmware coordena o acesso dos dois sensores para que uma leitura não interfira na outra. Os GPIO 16 e 17 estão livres no módulo ESP32-WROOM-32U usado na bancada. As instruções de ligação estão no [guia de montagem](../src/firmware/prototipo-fisico/prototipo-documentacao.md#sensor-ambiental-aht10), junto às dos demais componentes.
+
+<div align="center">
+<sub>Figura X – Sensor de temperatura e umidade AHT10 ligado à protoboard</sub><br>
+<a href="../assets/computacao/prototipo-fisico/sensor-temperatura-umidade.png"><img src="../assets/computacao/prototipo-fisico/sensor-temperatura-umidade.png" alt="Módulo AHT10 encaixado na protoboard e ligado ao ESP32 pelos pinos VIN, GND, SDA e SCL" width="420"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+#### 3.4.3.11. Funcionamento do sensor de temperatura e umidade
+
+&nbsp;&nbsp;&nbsp;&nbsp;O AHT10 mede a umidade por um elemento capacitivo e a temperatura por um sensor integrado, e entrega os dois valores já convertidos pelo I2C. O ESP32 solicita uma medição, aguarda a conversão e lê a temperatura, em °C, e a umidade relativa, em %. A leitura no firmware, com a sinalização no LCD, o registro no CSV e o tratamento de falhas exigido pela RN08, será documentada com a integração do sensor.
+
+#### 3.4.3.12. Limitações do sensor de temperatura e umidade
+
+&nbsp;&nbsp;&nbsp;&nbsp;Permanecem as seguintes limitações:
+
+- **Posição do módulo:** o sensor mede o ar ao seu redor. Perto do ESP32 ou de outros componentes que aquecem, a temperatura pode ficar acima da do ambiente e a umidade, abaixo, o que exige afastá-lo dessas fontes de calor e de respingos;
+- **Barramento compartilhado:** há relatos de travamentos ocasionais do AHT10 quando ele divide o barramento I2C com outros dispositivos. A bancada deve ser observada em execuções longas, e, se isso ocorrer, o sensor pode ser reiniciado pelo firmware ou passar a um barramento próprio;
+- **Pinos do módulo:** em módulos ESP32-WROVER, os GPIO 16 e 17 são ocupados pela memória PSRAM, e o sensor precisaria de outros pinos.
 
 _Aqui você deve registrar diversas situações de uso de seu sistema como um todo, indicando exemplos de ação do usuário e resposta do sistema, apontando como o ambiente deverá estar configurado para receber a ação e produzir a resposta. Estes registros serão utilizados para testar seu sistema, portanto, descreva várias situações, incluindo não apenas casos de sucesso, mas também de falha nos comportamentos do sistema. <br>
 Siga as nomenclaturas e convenções já utilizadas anteriormente, e não se esqueça dos alinhamentos de negócios e experiência do usuário para pensar em situações representativas. Inclua figuras do protótipo físico e dashboards, além de descrições dos testes realizados para ilustrar o funcionamento do protótipo. Continue a numeração de CT a partir da tabela anterior. A tabela a seguir serve como exemplo._
