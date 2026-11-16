@@ -2760,7 +2760,7 @@ Clique em uma imagem para abrir o arquivo original.
 
 ### 3.4.3. Protótipo do Projeto com MQTT e I2C (sprint 3)	
 
-&nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, o protótipo físico recebe três sensores: um sensor de vazamento, que detecta a presença de água no piso junto aos equipamentos, um sensor de energia, que mede a corrente elétrica consumida por um equipamento, e um sensor de temperatura e umidade, que mede as condições do ambiente. As subseções a seguir registram o objetivo, a ligação, o funcionamento e as limitações de cada sensor. A integração no firmware e os casos de teste serão documentados na sequência.
+&nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, o protótipo físico recebe quatro sensores: um sensor de vazamento, que detecta a presença de água no piso junto aos equipamentos, um sensor de energia, que mede a corrente elétrica consumida por um equipamento, um sensor de temperatura e umidade, que mede as condições do ambiente, e um sensor de presença, que conta as passagens de pessoas por uma porta ou corredor. As subseções a seguir registram o objetivo, a ligação, o funcionamento e as limitações de cada sensor. A integração no firmware e os casos de teste serão documentados na sequência.
 
 #### 3.4.3.1. Objetivo do sensor de vazamento
 
@@ -2894,6 +2894,49 @@ Clique em uma imagem para abrir o arquivo original.
 - **Posição do módulo:** o sensor mede o ar ao seu redor. Perto do ESP32 ou de outros componentes que aquecem, a temperatura pode ficar acima da do ambiente e a umidade, abaixo, o que exige afastá-lo dessas fontes de calor e de respingos;
 - **Barramento compartilhado:** há relatos de travamentos ocasionais do AHT10 quando ele divide o barramento I2C com outros dispositivos. A bancada deve ser observada em execuções longas, e, se isso ocorrer, o sensor pode ser reiniciado pelo firmware ou passar a um barramento próprio;
 - **Pinos do módulo:** em módulos ESP32-WROVER, os GPIO 16 e 17 são ocupados pela memória PSRAM, e o sensor precisaria de outros pinos.
+
+#### 3.4.3.13. Objetivo do sensor de presença
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor de presença conta as passagens de pessoas por uma porta ou corredor, base da contagem de pessoas prevista no RF04. Essa informação alimenta a normalização do consumo por ocupante (RN05 e RF12), que neutraliza as distorções do trabalho híbrido na comparação entre edifícios. A contagem é feita por distância a laser, sem câmera e sem identificar ninguém, como prevê a política de privacidade (seção 3.1.6.3).
+
+#### 3.4.3.14. Montagem e ligação do sensor de presença
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor é a placa VL53L0X, um sensor de distância a laser por tempo de voo (ToF), com comunicação I2C no endereço `0x29`. Ele divide o segundo barramento I2C do ESP32, nos GPIO 16 e 17, com o sensor de temperatura e umidade, e é alimentado em 3,3 V. Dos seis pinos da placa, quatro são ligados, conforme a Tabela X e a Figura X.
+
+<div align="center">
+<sub>Tabela X – Ligação do sensor de presença ao ESP32</sub>
+</div>
+
+| Pino da placa | Ligação no ESP32 | Função |
+|---|---|---|
+| VIN | 3,3 V | Alimentar a placa |
+| GND | GND comum | Referência compartilhada com os demais componentes |
+| SDA | GPIO 16 | Transmitir os dados do I2C |
+| SCL | GPIO 17 | Transmitir o relógio do I2C |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os pinos XSHUT e GPIO1 ficam sem ligação: o XSHUT serviria para desligar o sensor ou trocar seu endereço, e o GPIO1, para avisar o ESP32 de uma nova medição, recursos que o firmware não utiliza. O endereço `0x29` não conflita com o do sensor de temperatura e umidade (`0x38`), e o firmware coordena o acesso dos dois sensores ao barramento. Na instalação, o sensor fica na lateral de uma porta ou corredor, com o feixe atravessando a passagem.
+
+<div align="center">
+<sub>Figura X – Sensor de presença VL53L0X ligado à protoboard</sub><br>
+<a href="../assets/computacao/prototipo-fisico/sensor-presenca.png"><img src="../assets/computacao/prototipo-fisico/sensor-presenca.png" alt="Placa VL53L0X encaixada na protoboard e ligada ao ESP32 pelos pinos VIN, GND, SCL e SDA, com XSHUT e GPIO1 sem ligação" width="420"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+#### 3.4.3.15. Funcionamento do sensor de presença
+
+&nbsp;&nbsp;&nbsp;&nbsp;O VL53L0X mede continuamente a distância até o objeto à sua frente, a cada 50 ms. Quando a distância fica abaixo de um limiar, ajustado à largura da passagem, por duas leituras seguidas, o firmware conta uma passagem, e a próxima só é contada depois que o feixe volta a ficar livre. Ao fim de cada período de 10 s, o total de passagens é registrado no CSV e mostrado no LCD. Um sensor sem resposta, com erro de leitura ou sem nenhuma leitura no período é marcado como falha, como exige a RN08.
+
+#### 3.4.3.16. Limitações do sensor de presença
+
+&nbsp;&nbsp;&nbsp;&nbsp;Permanecem as seguintes limitações:
+
+- **Passagens, e não ocupação:** com um único sensor, não há como saber o sentido do movimento, então o firmware conta passagens, e não entradas, saídas ou o número de pessoas no ambiente. A ocupação prevista no RF04 e usada na normalização per capita da RN05 exigiria dois sensores em sequência ou um sensor com zonas, como o VL53L1X listado no BOM;
+- **Pessoas muito próximas:** duas pessoas que passam juntas podem ser contadas como uma, e uma pessoa parada no feixe conta uma única vez;
+- **Limiar de distância:** o limiar depende da largura da passagem e precisa ser ajustado na bancada e em cada instalação.
 
 _Aqui você deve registrar diversas situações de uso de seu sistema como um todo, indicando exemplos de ação do usuário e resposta do sistema, apontando como o ambiente deverá estar configurado para receber a ação e produzir a resposta. Estes registros serão utilizados para testar seu sistema, portanto, descreva várias situações, incluindo não apenas casos de sucesso, mas também de falha nos comportamentos do sistema. <br>
 Siga as nomenclaturas e convenções já utilizadas anteriormente, e não se esqueça dos alinhamentos de negócios e experiência do usuário para pensar em situações representativas. Inclua figuras do protótipo físico e dashboards, além de descrições dos testes realizados para ilustrar o funcionamento do protótipo. Continue a numeração de CT a partir da tabela anterior. A tabela a seguir serve como exemplo._
