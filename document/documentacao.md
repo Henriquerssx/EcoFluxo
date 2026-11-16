@@ -2760,7 +2760,7 @@ Clique em uma imagem para abrir o arquivo original.
 
 ### 3.4.3. Protótipo do Projeto com MQTT e I2C (sprint 3)	
 
-&nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, o protótipo físico recebe um sensor de vazamento, que detecta a presença de água no piso junto aos equipamentos. As subseções a seguir registram o objetivo, a ligação, o funcionamento e as limitações do sensor. A integração no firmware e os casos de teste serão documentados na sequência.
+&nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, o protótipo físico recebe dois sensores: um sensor de vazamento, que detecta a presença de água no piso junto aos equipamentos, e um sensor de energia, que mede a corrente elétrica consumida por um equipamento. As subseções a seguir registram o objetivo, a ligação, o funcionamento e as limitações de cada sensor. A integração no firmware e os casos de teste serão documentados na sequência.
 
 #### 3.4.3.1. Objetivo do sensor de vazamento
 
@@ -2768,12 +2768,12 @@ Clique em uma imagem para abrir o arquivo original.
 
 &nbsp;&nbsp;&nbsp;&nbsp;O sensor responde a uma dor da jornada atual do técnico Marcos Oliveira, que só percebe um vazamento ao avistar poças no piso ou ouvir o gotejamento, e para quem os vazamentos da madrugada passam despercebidos (seção 3.2.2). A presença de água ainda não está entre as grandezas listadas no RF04, que deverá incluí-la.
 
-#### 3.4.3.2. Montagem e ligação
+#### 3.4.3.2. Montagem e ligação do sensor de vazamento
 
-&nbsp;&nbsp;&nbsp;&nbsp;O sensor é um módulo sensor de nível de água, com trilhas expostas, saída analógica e alimentação de 3 a 5 V. Embora seja vendido para medir o nível de um líquido, aqui ele funciona como detector de vazamento: na instalação, fica deitado no piso junto ao equipamento, e, na bancada, está encaixado na protoboard para os ensaios. O módulo tem três pinos: alimentação (+), terra (−) e sinal analógico (S). Na bancada, ele é alimentado pelo pino de 3,3 V do ESP32, compartilha o GND dos demais componentes e tem o sinal ligado ao GPIO 34, conforme a Tabela 19 e a Figura 15. O GPIO 34 estava livre, funciona apenas como entrada e pertence ao conversor ADC1, que continua disponível quando o Wi-Fi estiver ativo para a transmissão à plataforma.
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor é um módulo sensor de nível de água, com trilhas expostas, saída analógica e alimentação de 3 a 5 V. Embora seja vendido para medir o nível de um líquido, aqui ele funciona como detector de vazamento: na instalação, fica deitado no piso junto ao equipamento, e, na bancada, está encaixado na protoboard para os ensaios. O módulo tem três pinos: alimentação (+), terra (−) e sinal analógico (S). Na bancada, ele é alimentado pelo pino de 3,3 V do ESP32, compartilha o GND dos demais componentes e tem o sinal ligado ao GPIO 34, conforme a Tabela X e a Figura X. O GPIO 34 estava livre, funciona apenas como entrada e pertence ao conversor ADC1, que continua disponível quando o Wi-Fi estiver ativo para a transmissão à plataforma.
 
 <div align="center">
-<sub>Tabela 19 – Ligação do sensor de vazamento ao ESP32</sub>
+<sub>Tabela X – Ligação do sensor de vazamento ao ESP32</sub>
 </div>
 
 | Pino do sensor | Ligação no ESP32 | Função |
@@ -2787,24 +2787,70 @@ Clique em uma imagem para abrir o arquivo original.
 </div>
 
 <div align="center">
-<sub>Figura 15 – Protótipo físico com o sensor de vazamento ligado ao ESP32</sub><br>
+<sub>Figura X – Protótipo físico com o sensor de vazamento ligado ao ESP32</sub><br>
 <a href="../assets/computacao/prototipo-fisico/sensor-vazamento.png"><img src="../assets/computacao/prototipo-fisico/sensor-vazamento.png" alt="Montagem em protoboard com o módulo sensor de nível de água ligado ao ESP32, ao lado dos LEDs e do módulo microSD" width="420"></a><br>
 <sup>Fonte: elaborado pelos autores (2026). As conexões estão descritas no guia de montagem.</sup>
 </div>
 
 &nbsp;&nbsp;&nbsp;&nbsp;A alimentação em 3,3 V, dentro da faixa de 3 a 5 V do módulo, mantém a tensão no pino S abaixo do limite de entrada do ESP32, mesmo com a placa totalmente molhada, e dispensa a adequação de nível usada no YF-S201. Ela também mantém o sinal dentro da faixa de leitura do conversor, que, com alimentação de 5 V, deixaria de distinguir as leituras com muita água. As instruções de ligação estão no [guia de montagem](../src/firmware/prototipo-fisico/prototipo-documentacao.md#sensor-de-vazamento), junto às dos demais componentes.
 
-#### 3.4.3.3. Funcionamento do sensor
+#### 3.4.3.3. Funcionamento do sensor de vazamento
 
 &nbsp;&nbsp;&nbsp;&nbsp;Com a placa seca, as trilhas expostas não conduzem entre si. Ao entrar em contato com a água, elas passam a conduzir, e a tensão no pino S aumenta conforme a área molhada. O ESP32 converte essa tensão em um valor de 0 a 4.095, pelo conversor analógico-digital de 12 bits: valores próximos de zero indicam a placa seca, e valores maiores indicam a presença de água. O limiar que separa seco de molhado, o tempo de confirmação contra respingos e a sinalização no LCD, nos LEDs e no CSV serão definidos na integração do sensor ao firmware.
 
-#### 3.4.3.4. Limitações
+#### 3.4.3.4. Limitações do sensor de vazamento
 
 &nbsp;&nbsp;&nbsp;&nbsp;Permanecem as seguintes limitações:
 
 - **Corrosão das trilhas:** a corrente entre as trilhas molhadas provoca eletrólise e desgasta a placa com o tempo. A alimentação contínua é aceitável na bancada, mas a versão de campo deve alimentar o sensor apenas no momento da leitura ou usar eletrodos resistentes à corrosão;
 - **Detecção pontual:** o sensor percebe apenas a água que alcança a área das trilhas, o que exige instalá-lo no ponto mais baixo junto ao equipamento monitorado;
 - **Leituras sem vazamento:** condensação e respingos podem gerar valores acima de zero sem que haja vazamento, o que exige um limiar calibrado na bancada.
+
+#### 3.4.3.5. Objetivo do sensor de energia
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor de energia mede a corrente elétrica consumida por um equipamento, grandeza prevista no RF04 (corrente eficaz, em A) e base do consumo de energia em kWh. Junto com a água, a energia forma o segundo eixo de utilidades da plataforma, usado na consolidação diária (RF10) e nos indicadores de consumo por área e por ocupante (RF12). Em bombas e equipamentos de HVAC, uma corrente acima do normal também indica sobrecarga ou desgaste, avaliada nos alertas do RF08.
+
+#### 3.4.3.6. Montagem e ligação do sensor de energia
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor é um transformador de corrente não invasivo SCT-013 30A/1V, com resistor de carga interno: para uma corrente de 30 A RMS no condutor abraçado, ele entrega 1 V RMS. A instalação é não invasiva, como exige a RN03, pois o sensor abraça um único condutor da carga, sem cortar nem desligar a fiação. O plugue do sensor é ligado a um jack P2 de 3 pinos na protoboard. A ponta do jack vai ao pino VN, e a manga, a um nó de polarização formado por um divisor de tensão com capacitor, conforme a Tabela X e a Figura X.
+
+<div align="center">
+<sub>Tabela X – Ligação do sensor de energia ao ESP32</sub>
+</div>
+
+| Componente | Ligação | Função |
+|---|---|---|
+| SCT-013 30A/1V | Plugue no jack P2 de 3 pinos | Medir a corrente do condutor abraçado |
+| Ponta (tip) do jack | Pino VN | Enviar o sinal da corrente |
+| Manga do jack | Nó de polarização (cerca de 1,34 V) | Servir de referência para o sinal |
+| Resistor de 10 kΩ | Do 3,3 V ao nó de polarização | Formar o divisor de tensão |
+| Resistor de 6,8 kΩ | Do nó de polarização ao GND | Formar o divisor de tensão |
+| Capacitor de 10 µF | Do nó de polarização ao GND, com o polo negativo no GND | Estabilizar o nível de polarização |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sinal do SCT-013 é alternado e fica negativo em metade de cada ciclo da rede, mas o ESP32 só lê tensões positivas. O divisor, ligado ao 3,3 V, e não ao 5 V, desloca o sinal para cerca de 1,34 V, perto do meio da faixa de leitura do conversor, e o capacitor estabiliza esse nível. O pino VN, identificado como GPIO 39 no firmware, estava livre, funciona apenas como entrada e pertence ao ADC1, que continua disponível com o Wi-Fi ativo. As instruções de ligação estão no [guia de montagem](../src/firmware/prototipo-fisico/prototipo-documentacao.md#sensor-de-corrente-sct-013-30a1v), junto às dos demais componentes.
+
+<div align="center">
+<sub>Figura X – Sensor de energia SCT-013 ligado à protoboard por jack P2</sub><br>
+<a href="../assets/computacao/prototipo-fisico/sensor-energia.png"><img src="../assets/computacao/prototipo-fisico/sensor-energia.png" alt="Sensor de corrente SCT-013 30A/1V com plugue ligado a um jack P2, cujos fios seguem para o divisor de polarização na protoboard do ESP32" width="420"></a><br>
+<sup>Fonte: elaborado pelos autores (2026). As conexões estão descritas no guia de montagem.</sup>
+</div>
+
+#### 3.4.3.7. Funcionamento do sensor de energia
+
+&nbsp;&nbsp;&nbsp;&nbsp;A corrente no condutor abraçado induz no SCT-013 uma tensão proporcional, de 1 V RMS para 30 A RMS, que oscila em torno do nível de polarização de 1,34 V. O ESP32 lê esse sinal várias vezes a cada ciclo da rede, retira o nível de polarização e calcula o valor eficaz (RMS) da corrente. A leitura muda ao ligar e desligar uma carga de teste, o que confirma a ligação. Amostras fora da faixa em que o conversor do ESP32 é confiável são marcadas como falha, como exige a RN08. Os limites dessa faixa e do nível de polarização estão no guia de montagem.
+
+#### 3.4.3.8. Limitações do sensor de energia
+
+&nbsp;&nbsp;&nbsp;&nbsp;Permanecem as seguintes limitações:
+
+- **Faixa de medição:** com o nível de polarização em cerca de 1,34 V, a medição vai até cerca de 24 A RMS. Acima disso, o período é marcado como falha;
+- **Condutor único:** o sensor deve abraçar apenas um condutor. Abraçado ao cabo inteiro, com fase e neutro juntos, as correntes se anulam e a leitura fica próxima de zero;
+- **Segurança da bancada:** os ensaios usam uma carga controlada, e o protótipo não é ligado diretamente à rede elétrica sem supervisão e isolamento adequados;
+- **Energia em kWh:** a corrente, sozinha, não fornece a energia consumida, que depende também da tensão. O cálculo em kWh combina o SCT-013 com a medição de tensão.
 
 _Aqui você deve registrar diversas situações de uso de seu sistema como um todo, indicando exemplos de ação do usuário e resposta do sistema, apontando como o ambiente deverá estar configurado para receber a ação e produzir a resposta. Estes registros serão utilizados para testar seu sistema, portanto, descreva várias situações, incluindo não apenas casos de sucesso, mas também de falha nos comportamentos do sistema. <br>
 Siga as nomenclaturas e convenções já utilizadas anteriormente, e não se esqueça dos alinhamentos de negócios e experiência do usuário para pensar em situações representativas. Inclua figuras do protótipo físico e dashboards, além de descrições dos testes realizados para ilustrar o funcionamento do protótipo. Continue a numeração de CT a partir da tabela anterior. A tabela a seguir serve como exemplo._
