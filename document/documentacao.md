@@ -3316,6 +3316,82 @@ Clique em uma imagem para abrir o arquivo original.
 
 </details>
 
+<a id="ct47"></a>
+
+<details>
+<summary><strong>CT47 - MQTT - Conexão ao Wi-Fi e ao broker | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT47 - MQTT |
+| **Funcionalidade validada** | Conexão Wi-Fi e MQTT (#115); [**RF03**](#rf03), [**RF05**](#rf05). |
+| **Situação de uso** | Na instalação, o dispositivo precisa entrar sozinho na rede do prédio e avisar a plataforma que está ativo. |
+| **Configuração do ambiente** | Ambiente padrão, com o MQTT Explorer conectado ao broker e inscrito em `{base}/#`, o ESP32 desligado e um cronômetro. |
+| **Ação do usuário** | 1. Ligar o ESP32 e iniciar o cronômetro.<br>2. Acompanhar o Monitor Serial e o MQTT Explorer. |
+| **Resposta esperada do sistema** | - Serial com a conexão ao Wi-Fi (rede e endereço IP) e ao broker.<br>- `online` em `{base}/status` em até 30 s após ligar o ESP32.<br>- Nenhuma senha impressa no serial, e o arquivo com os dados de acesso ignorado pelo Git (`git check-ignore` retorna o caminho do arquivo).<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | _A preencher na execução._ |
+| **Status** | Pendente |
+| **Observações** | Tipo: Sucesso. Evidências planejadas: print do MQTT Explorer com a mensagem `online` e do serial com a conexão. |
+
+</details>
+
+<a id="ct48"></a>
+
+<details>
+<summary><strong>CT48 - MQTT - Publicação da telemetria dos três sensores | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT48 - MQTT |
+| **Funcionalidade validada** | *Publish* dos sensores (#116); [**RF05**](#rf05), [**RN07**](#rn07), [**RN08**](#rn08), [**RNF03**](#rnf03). |
+| **Situação de uso** | A plataforma precisa receber cada leitura com a origem, a unidade e o status para registrar o consumo e isolar as falhas. |
+| **Configuração do ambiente** | Ambiente padrão, com o CT47 aprovado e a carga ligada ao SCT-013. |
+| **Ação do usuário** | 1. Acompanhar `{base}/telemetria` no MQTT Explorer por 2 minutos (12 ciclos).<br>2. Em 3 desses ciclos, comparar os payloads com a linha do serial da mesma amostra. |
+| **Resposta esperada do sistema** | - 12 ciclos publicados (±1), com intervalo de 10 s ± 1 s entre ciclos.<br>- Em cada ciclo, todas as medições: `corrente_rms`, `tensao_rms`, `potencia_ativa`, `energia_acumulada`, `sinal_vazamento`, `vazamento_detectado`, `temperatura_ambiente` e `umidade_relativa` (esta, só com o BME280).<br>- Todo payload é JSON válido, exibido formatado pelo MQTT Explorer, e tem os 7 campos do [**RF05**](#rf05); `timestamp_coleta` em ISO 8601 se a hora estiver sincronizada, ou vazio, como no [CT26](#ct26).<br>- Valores e unidades iguais aos do serial da mesma amostra.<br>**Critério de aprovação:** Todos os itens atendidos e nenhum payload sem campo obrigatório. |
+| **Resultado obtido** | _A preencher na execução._ |
+| **Status** | Pendente |
+| **Observações** | Tipo: Sucesso. Evidências planejadas: prints do MQTT Explorer com o histórico do tópico e um payload aberto, e print do serial dos mesmos ciclos. |
+
+</details>
+
+<a id="ct49"></a>
+
+<details>
+<summary><strong>CT49 - MQTT - Publicação do evento do botão | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT49 - MQTT |
+| **Funcionalidade validada** | *Publish* do evento do botão (#116, #117); [**RF05**](#rf05). |
+| **Situação de uso** | O acionamento local do dispositivo fica registrado na plataforma, por exemplo, para saber quando o técnico conferiu o equipamento. |
+| **Configuração do ambiente** | Ambiente padrão, conectado, com o celular filmando a tela do computador e o botão. |
+| **Ação do usuário** | 1. Apertar o botão 10 vezes, com cerca de 2 s entre os toques. |
+| **Resposta esperada do sistema** | - 10 mensagens em `{base}/evento/botao`, uma por toque, com o número do acionamento igual ao do serial e a tela exibida.<br>- Cada mensagem aparece no MQTT Explorer em até 2 s após o toque, medido no vídeo.<br>- Nenhuma mensagem duplicada.<br>**Critério de aprovação:** 10 de 10 toques publicados em até 2 s, sem duplicidade. |
+| **Resultado obtido** | _A preencher na execução._ |
+| **Status** | Pendente |
+| **Observações** | Tipo: Sucesso. Evidências planejadas: vídeo e print do MQTT Explorer com as 10 mensagens. |
+
+</details>
+
+<a id="ct50"></a>
+
+<details>
+<summary><strong>CT50 - MQTT - Comando recebido acende e apaga o LED de alerta | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT50 - MQTT |
+| **Funcionalidade validada** | *Subscribe* de comandos (#116, #118); [**RF08**](#rf08), [**RN01**](#rn01). |
+| **Situação de uso** | Ao gerar um alerta, a plataforma sinaliza no próprio dispositivo, e o sinal é limpo quando o alerta é resolvido. |
+| **Configuração do ambiente** | Ambiente padrão, conectado, com o LED de alerta apagado, o MQTT Explorer pronto para publicar em `{base}/comando` e o celular filmando a tela do computador e o LED juntos. |
+| **Ação do usuário** | 1. Publicar o comando de ligar.<br>2. Após 5 s, publicar o comando de desligar.<br>3. Repetir as etapas 1 e 2 cinco vezes. |
+| **Resposta esperada do sistema** | - Serial registra cada comando recebido.<br>- O LED de alerta acende em até 2 s após cada comando de ligar e apaga em até 2 s após cada comando de desligar, medido no vídeo.<br>- Os demais LEDs não mudam.<br>- A telemetria continua sendo publicada a cada 10 s durante o teste.<br>**Critério de aprovação:** 10 de 10 comandos executados em até 2 s. |
+| **Resultado obtido** | _A preencher na execução._ |
+| **Status** | Pendente |
+| **Observações** | Tipo: Sucesso. Evidências planejadas: vídeo da tela e do LED e print do serial. |
+
+</details>
+
 ### 3.4.4. Protótipo Físico do Projeto (online) (sprint 4)	
 
 _Aqui você deve registrar diversas situações de uso de seu sistema como um todo, indicando exemplos de ação do usuário e resposta do sistema, apontando como o ambiente deverá estar configurado para receber a ação e produzir a resposta. Estes registros serão utilizados para testar seu sistema, portanto, descreva várias situações, incluindo não apenas casos de sucesso, mas também de falha nos comportamentos do sistema. <br>
