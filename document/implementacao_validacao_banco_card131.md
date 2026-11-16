@@ -140,6 +140,27 @@ LIMIT 50;
 
 ---
 
+### Caso de Teste `CT-BD-006`: Validação da Camada de API RESTful na Nuvem via Chave Pública
+* **Objetivo:** Comprovar a acessibilidade externa da API PostgREST do Supabase via protocolo HTTPS utilizando a chave pública (`sb_publishable_...`).
+* **Requisição Executada (CLI / HTTP Client):**
+```bash
+curl -s -H "apikey: sb_publishable_bC0VfsQu2l907xpdxc42cQ_nI4vHDRb" \
+        -H "Authorization: Bearer sb_publishable_bC0VfsQu2l907xpdxc42cQ_nI4vHDRb" \
+        "https://icxhetffaxcjonuhbiva.supabase.co/rest/v1/telemetry?select=*"
+```
+* **Payload JSON Retornado:**
+```json
+[
+  {"id":1,"device_id":"b0000000-0000-0000-0000-000000000001","pressure_bar":3.50,"flow_rate_lmin":0.00,"accumulated_volume_m3":125.4320,"hardware_status":"OPERACIONAL","recorded_at":"2026-11-16T10:19:32.366373+00:00"},
+  {"id":2,"device_id":"b0000000-0000-0000-0000-000000000001","pressure_bar":3.42,"flow_rate_lmin":0.60,"accumulated_volume_m3":125.4380,"hardware_status":"OPERACIONAL","recorded_at":"2026-11-16T10:19:32.366373+00:00"},
+  {"id":3,"device_id":"b0000000-0000-0000-0000-000000000001","pressure_bar":3.34,"flow_rate_lmin":0.65,"accumulated_volume_m3":125.4445,"hardware_status":"OPERACIONAL","recorded_at":"2026-11-16T10:19:32.366373+00:00"}
+]
+```
+* **Resultado:** Resposta HTTP 200 OK com payload JSON estruturado íntegro, confirmando que qualquer aplicação frontend ou cliente externo conseguirá consumir os dados da nuvem.
+* **Status:** **Aprovado.**
+
+---
+
 ## 4. Matriz de Conformidade com os Requisitos da Sprint 3
 
 | Requisito | Critério de Aceitação | Resultado Verificado | Status |
