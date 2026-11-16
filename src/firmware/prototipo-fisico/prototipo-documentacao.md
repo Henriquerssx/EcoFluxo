@@ -1,6 +1,6 @@
 # Protótipo físico — Montagem e execução
 
-Guia da bancada com ESP32, sensor YF-S201, LCD 16×2 I2C, módulo microSD e cinco LEDs. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../../../document/documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
+Guia da bancada com ESP32, sensor YF-S201, LCD 16×2 I2C, módulo microSD, cinco LEDs e botão de troca de tela. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../../../document/documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
 
 ## Materiais e conexões
 
@@ -14,7 +14,9 @@ Guia da bancada com ESP32, sensor YF-S201, LCD 16×2 I2C, módulo microSD e cinc
 | LEDs verde, amarelo, vermelho, azul e branco | 1 de cada |
 | Resistores de 220 Ω | 4 |
 | Resistor de 100 Ω | 1 |
-| Resistores de 10 kΩ | 2 |
+| Resistores de 10 kΩ | 4 |
+| Botão táctil (push button) | 1 |
+| Capacitor de 100 nF | 1 |
 | Protoboard e jumpers | 1 conjunto |
 | Mangueiras ou tubulação e conexões compatíveis | Conforme a bancada |
 
@@ -102,6 +104,29 @@ GPIO ── resistor ── ânodo (+) LED cátodo (−) ── GND
 
 A tabela de estados e o significado do LED branco estão em [Funcionamento e sinalizações](../../../document/documentacao.md#3423-funcionamento-e-sinalizações).
 
+### Botão de troca de tela
+
+Cada acionamento do botão passa o LCD para a tela seguinte e, após a última, retorna à primeira. O circuito utiliza dois resistores de 10 kΩ e um capacitor de 100 nF, que formam um filtro RC contra a trepidação do contato:
+
+```text
+3,3 V ── R1 10 kΩ ──┬── R2 10 kΩ ──┬── GPIO 35
+                    │              │
+                  botão         C 100 nF
+                    │              │
+                   GND            GND
+```
+
+| Componente | Ligação |
+|---|---|
+| R1 (10 kΩ) | Do 3,3 V ao nó entre o botão e o R2 |
+| Botão | Do nó entre R1 e R2 ao GND |
+| R2 (10 kΩ) | Do nó entre R1 e R2 ao GPIO 35 |
+| C (100 nF) | Do GPIO 35 ao GND |
+
+O R1 deve ser ligado ao pino de 3,3 V, e não ao de 5 V, pois o GPIO 35 não tolera tensão acima de 3,3 V. Com o botão solto, o pino permanece em 3,3 V; com o botão pressionado, o capacitor descarrega pelo R2 e o pino vai a 0 V. As constantes de tempo são de 2 ms na subida, (R1 + R2) × C, e de 1 ms na descida, R2 × C.
+
+O firmware lê a tensão do pino pelo conversor analógico-digital e aplica dois limiares: o acionamento é contado quando a tensão cai abaixo de 1500 mV, e um novo acionamento só é aceito depois que a tensão volta a superar 2200 mV. Manter o botão pressionado conta um único acionamento. Os limiares estão definidos em `botao.cpp`. As telas ficam disponíveis após o fechamento do primeiro período de medição; antes disso, o LCD mantém a tela de abertura.
+
 ## Preparar e gravar o firmware
 
 1. Instalar na Arduino IDE o pacote de placas **ESP32** e a biblioteca **LiquidCrystal I2C**, de Frank de Brabander. `SD`, `SPI` e `Wire` acompanham o pacote ESP32.
@@ -130,5 +155,7 @@ Antes de passar água, conferir polaridade dos LEDs, alimentação, GND comum, f
 | `SD=ERRO` | FAT32, cartão, alimentação e pinagem SPI |
 | Sem pulsos com água passando | Alimentação do sensor, sinal, sentido do fluxo e ar na tubulação |
 | LED não acende | Polaridade, resistor, GPIO e contato na protoboard |
+| Botão não troca a tela | Fechamento do primeiro período, ligação do R1 ao 3,3 V, GPIO 35 e posição do capacitor |
+| Um acionamento avança mais de uma tela | Valor do capacitor e ligação do R2 entre o botão e o GPIO 35 |
 
 As explicações do ciclo de medição e da organização dos arquivos ficam na documentação principal. Os registros de execução dos testes também são mantidos nela.
