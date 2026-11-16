@@ -3392,6 +3392,139 @@ Clique em uma imagem para abrir o arquivo original.
 
 </details>
 
+<a id="ct51"></a>
+
+<details>
+<summary><strong>CT51 - MQTT - Sensor de temperatura desconectado e reconectado | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT51 - MQTT |
+| **Funcionalidade validada** | Tratamento de erro do sensor de temperatura (#110, #114); [**RF06**](#rf06), [**RN08**](#rn08). |
+| **Situação de uso** | Um fio solto no sensor não pode virar uma temperatura errada na base: a leitura precisa sair marcada como falha e voltar sozinha quando o fio é recolocado. |
+| **Configuração do ambiente** | Ambiente padrão, conectado, com o sensor ambiente em `STATUS_NORMAL`. |
+| **Ação do usuário** | 1. Com o ESP32 ligado, retirar o jumper de SDA (GPIO 16) do sensor.<br>2. Observar 3 ciclos.<br>3. Recolocar o jumper e observar 3 ciclos. |
+| **Resposta esperada do sistema** | - `!!! Sensor ambiente sem resposta ou leitura fora da faixa` no serial no 1º ciclo após a retirada.<br>- Em todos os ciclos sem o fio: `STATUS_SENSOR_FAULT` no CSV e no payload do broker, `SEM LEITURA` na tela do ambiente e LEDs amarelo, vermelho (piscando) e azul.<br>- Energia e vazamento seguem em `STATUS_NORMAL` e continuam sendo publicados.<br>- Após recolocar: `STATUS_NORMAL` em até 2 ciclos, sem reiniciar (`uptime_s` contínuo e nenhuma nova linha `Reinicio:`).<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | _A preencher na execução._ |
+| **Status** | Pendente |
+| **Observações** | Tipo: Falha. Evidências planejadas: vídeo dos LEDs e do LCD, prints do serial e do payload com `STATUS_SENSOR_FAULT`. |
+
+</details>
+
+<a id="ct52"></a>
+
+<details>
+<summary><strong>CT52 - MQTT - Sensor de corrente desconectado e reconectado | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT52 - MQTT |
+| **Funcionalidade validada** | Tratamento de erro do sensor de corrente (#108, #114); [**RF06**](#rf06), [**RN08**](#rn08). |
+| **Situação de uso** | O SCT-013 se solta do conector no quadro elétrico; a plataforma não pode registrar consumo zero como se fosse real. |
+| **Configuração do ambiente** | Ambiente padrão, conectado, com a carga ligada e a energia em `STATUS_NORMAL`. |
+| **Ação do usuário** | 1. Com o ESP32 ligado, retirar o plugue do SCT-013 do jack P2.<br>2. Observar 3 ciclos.<br>3. Recolocar o plugue e observar 3 ciclos. |
+| **Resposta esperada do sistema** | - Sem o plugue: as medições de energia saem com `STATUS_SENSOR_FAULT` no CSV e no broker, a tela 2 do LCD mostra `FALHA I`, os LEDs mostram a combinação de falha da energia (vermelho, ou vermelho e azul) e `energia_acumulada` não aumenta.<br>- Nenhum reinício do ESP32.<br>- Após recolocar: `STATUS_NORMAL` em até 2 ciclos e corrente com diferença de até 10% em relação ao [CT41](#ct41).<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | _A preencher na execução._ |
+| **Status** | Pendente |
+| **Observações** | Tipo: Falha. Evidências planejadas: vídeo dos LEDs e do LCD, print do serial e do payload. Sem o plugue, o GPIO 39 pode ficar sem referência. Se a leitura continuar normal e próxima de zero, o caso é reprovado e indica que o firmware não detecta a ausência do sensor. |
+
+</details>
+
+<a id="ct53"></a>
+
+<details>
+<summary><strong>CT53 - MQTT - Fio de sinal do sensor de vazamento desconectado | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT53 - MQTT |
+| **Funcionalidade validada** | Tratamento de erro do sensor de vazamento (#112, #113); [**RF06**](#rf06). |
+| **Situação de uso** | O fio de sinal da sonda se solta; o dispositivo não pode gerar um vazamento falso nem travar. |
+| **Configuração do ambiente** | Ambiente padrão, com a sonda seca e o divisor de tensão mantido no GPIO 34. |
+| **Ação do usuário** | 1. Retirar o fio S do módulo, mantendo o divisor ligado ao GPIO 34.<br>2. Pingar água na sonda e observar 3 ciclos.<br>3. Reconectar o fio, secar a sonda e repetir a gota do [CT43](#ct43). |
+| **Resposta esperada do sistema** | - Sem o fio: `sinal_vazamento` abaixo de `LIMIAR_SECO_MV`, `vazamento_detectado` igual a 0 em todos os ciclos e nenhum reinício.<br>- Limitação conhecida: como no [CT36](#ct36), o firmware não distingue o fio solto da sonda seca, por isso a água da etapa 2 não é detectada e não há `STATUS_SENSOR_FAULT`.<br>- Após reconectar: a gota volta a ser detectada, como no [CT43](#ct43).<br>**Critério de aprovação:** Aprovado para o comportamento documentado se não houver vazamento falso nem reinício e a detecção voltar após a reconexão. |
+| **Resultado obtido** | _A preencher na execução._ |
+| **Status** | Pendente |
+| **Observações** | Tipo: Falha. Evidências planejadas: vídeo e print do serial. A detecção do fio solto exige um circuito de supervisão da linha ou o aviso de inatividade prolongada na plataforma, como no [**RF06**](#rf06). |
+
+</details>
+
+<a id="ct54"></a>
+
+<details>
+<summary><strong>CT54 - MQTT - Queda do Wi-Fi e reconexão | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT54 - MQTT |
+| **Funcionalidade validada** | Reconexão automática ao Wi-Fi (#115); [**RF03**](#rf03), [**RN07**](#rn07), [**RNF05**](#rnf05). |
+| **Situação de uso** | O sinal some no subsolo: o dispositivo não pode parar de medir e precisa voltar sozinho à rede. |
+| **Configuração do ambiente** | Ambiente padrão, conectado, com o ponto de acesso que pode ser desligado, o MQTT Explorer aberto e um cronômetro. |
+| **Ação do usuário** | 1. Anotar a última `amostra` publicada e desligar o ponto de acesso.<br>2. Manter desligado por 60 s (6 ciclos).<br>3. Religar o ponto de acesso e cronometrar até a mensagem `online`. |
+| **Resposta esperada do sistema** | - Durante a queda: 1 linha por ciclo no serial (6 linhas), gravação contínua no CSV, botão e LCD funcionando e nenhum reinício.<br>- O LED verde deixa de indicar conectado e normal em até 10 s após a queda (registrar a combinação de LEDs usada).<br>- Serial registra as tentativas de reconexão.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar (`uptime_s` contínuo).<br>- As amostras do período sem rede estão no CSV.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | _A preencher na execução._ |
+| **Status** | Pendente |
+| **Observações** | Tipo: Falha. Evidências planejadas: vídeo dos LEDs, print do serial com a queda e a volta e print do MQTT Explorer com o intervalo sem mensagens. O reenvio das leituras guardadas no cartão ([**RF03**](#rf03)) não é exigido nesta sprint; registrar se as amostras da queda chegaram ao broker, como referência para o protótipo online (seção 3.4.4). |
+
+</details>
+
+<a id="ct55"></a>
+
+<details>
+<summary><strong>CT55 - MQTT - Broker indisponível e reconexão | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT55 - MQTT |
+| **Funcionalidade validada** | Reconexão automática ao broker (#115); [**RF05**](#rf05), [**RN07**](#rn07). |
+| **Situação de uso** | O servidor do broker para sem a rede do prédio cair; o dispositivo continua medindo e volta sozinho. |
+| **Configuração do ambiente** | Ambiente padrão, conectado, com o Wi-Fi mantido e um broker que a equipe possa parar (serviço Mosquitto local). Com broker em nuvem, desconectar a internet do roteador mantendo a rede Wi-Fi local. |
+| **Ação do usuário** | 1. Parar o broker (ou cortar a internet do roteador) por 60 s.<br>2. Religar e cronometrar até a mensagem `online`. |
+| **Resposta esperada do sistema** | - Serial mostra o Wi-Fi conectado e a falha de conexão ao broker, com novas tentativas.<br>- Medição, CSV, LCD e botão continuam funcionando, sem reinício.<br>- O LED verde deixa de indicar conectado e normal enquanto o broker está fora.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | _A preencher na execução._ |
+| **Status** | Pendente |
+| **Observações** | Tipo: Falha. Evidências planejadas: print do serial e do MQTT Explorer antes, durante e depois. |
+
+</details>
+
+<a id="ct56"></a>
+
+<details>
+<summary><strong>CT56 - MQTT - Payload inválido no tópico de comando | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT56 - MQTT |
+| **Funcionalidade validada** | Validação do comando recebido (#116); [**RF05**](#rf05), [**RF06**](#rf06). |
+| **Situação de uso** | Uma mensagem corrompida ou de outro sistema chega ao tópico de comando; o dispositivo não pode travar nem agir por engano. |
+| **Configuração do ambiente** | Ambiente padrão, conectado, com o LED de alerta apagado e o MQTT Explorer pronto para publicar em `{base}/comando`. |
+| **Ação do usuário** | 1. Publicar, com 10 s entre eles: (a) `abc`; (b) `{"comando":"led_alerta"` (JSON incompleto); (c) `{"acao":"ligar"}` (sem o campo `comando`); (d) `{"comando":"desconhecido","acao":"ligar"}`; (e) mensagem vazia; (f) texto com 1.000 caracteres.<br>2. Publicar o comando válido de ligar. |
+| **Resposta esperada do sistema** | - Para cada payload de (a) a (f): uma linha no serial informando que o payload foi ignorado, nenhum LED alterado, nenhum reinício e telemetria publicada no ciclo normal.<br>- O comando válido da etapa 2 acende o LED de alerta em até 2 s.<br>**Critério de aprovação:** 6 de 6 payloads inválidos ignorados com registro no serial e comando válido executado. |
+| **Resultado obtido** | _A preencher na execução._ |
+| **Status** | Pendente |
+| **Observações** | Tipo: Falha. Evidências planejadas: print do MQTT Explorer com as publicações e do serial com os registros. |
+
+</details>
+
+<a id="ct57"></a>
+
+<details>
+<summary><strong>CT57 - MQTT - Limiar de alerta de temperatura excedido | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT57 - MQTT |
+| **Funcionalidade validada** | Alerta local por limiar (#116, #118); [**RF06**](#rf06), [**RF08**](#rf08), [**RN08**](#rn08). |
+| **Situação de uso** | A sala aquece além do limite: é uma anomalia de operação, e não uma falha do sensor ([**RF06**](#rf06)), e precisa acender o alerta no dispositivo. |
+| **Configuração do ambiente** | Ambiente padrão, conectado, com o limiar de alerta de bancada definido pelo grupo e registrado no README (sugestão: 35 °C) e um secador de cabelo a cerca de 30 cm do sensor. |
+| **Ação do usuário** | 1. Aquecer o sensor com o secador até a temperatura publicada passar do limiar.<br>2. Desligar o secador e aguardar a temperatura cair abaixo do limiar. |
+| **Resposta esperada do sistema** | - No 1º ciclo com temperatura igual ou acima do limiar, o LED de alerta acende em até 2 s após a publicação dessa leitura, seja a regra avaliada no ESP32 ou pelo assinante que envia o comando do [CT50](#ct50).<br>- O payload continua com `STATUS_NORMAL` e o LCD mostra a temperatura, sem `SEM LEITURA`, porque um valor alto e plausível não é falha do sensor.<br>- No 1º ciclo abaixo do limiar, o LED de alerta apaga em até 2 s.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | _A preencher na execução._ |
+| **Status** | Pendente |
+| **Observações** | Tipo: Falha. Evidências planejadas: vídeo do LED com o MQTT Explorer na tela e print dos payloads. Registrar onde a regra do limiar foi implementada (firmware ou assinante), porque no protótipo físico os limites e alertas ficam a cargo da plataforma (seção 3.4.2.4). |
+
+</details>
+
 ### 3.4.4. Protótipo Físico do Projeto (online) (sprint 4)	
 
 _Aqui você deve registrar diversas situações de uso de seu sistema como um todo, indicando exemplos de ação do usuário e resposta do sistema, apontando como o ambiente deverá estar configurado para receber a ação e produzir a resposta. Estes registros serão utilizados para testar seu sistema, portanto, descreva várias situações, incluindo não apenas casos de sucesso, mas também de falha nos comportamentos do sistema. <br>
