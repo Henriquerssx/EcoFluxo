@@ -16,7 +16,7 @@
 //   sensor_energia.*    energia: SCT-013 30A/1V (corrente) e ZMPT101B (tensao): corrente e tensao RMS,
 //                       potencia ativa e energia acumulada (tarefa de amostragem propria)
 //   sensor_vazamento.*  sensor de vazamento (nivel de agua e chuva, analogico): seco ou molhado
-//   sensor_ambiente.*   sensor ambiental (I2C): BME280 (temperatura e umidade) ou BMP280 (temperatura)
+//   sensor_ambiente.*   sensor ambiental (I2C): AHT10 (temperatura e umidade)
 //   sensor_presenca.*   sensor de distancia VL53L0X (I2C): passagens pelo feixe (tarefa de leitura propria)
 //   barramento.*        segundo barramento I2C (Wire1) e trava de acesso dividida pelos sensores I2C
 //   adc_compartilhado.* trava de acesso ao ADC dividida pelo botao, energia e vazamento
@@ -33,8 +33,8 @@
 // Sensor de tensao ZMPT101B: VCC -> 5V (VIN) | GND -> GND | OUT -> divisor 10k/10k ao GND, no do meio -> GPIO 36 (VP)
 //   | borne do primario -> fase e neutro da rede (127 V); detalhes em sensor_energia.cpp
 // LCD I2C: GND -> GND | VCC -> 5V (VIN) | SDA -> GPIO 21 | SCL -> GPIO 22
-// Sensor ambiente (placa GY-BME/P280, chip BME280 ou BMP280, I2C em barramento proprio, Wire1): VCC -> 3V3 | GND -> GND
-//   | SDA -> GPIO 16 | SCL -> GPIO 17 | SDO -> GND (endereco 0x76) | CSB -> 3V3 ou solto
+// Sensor ambiente AHT10 (I2C 0x38, barramento proprio, Wire1): VCC -> 3V3 | GND -> GND
+//   | SDA -> GPIO 16 | SCL -> GPIO 17
 //   Separado do LCD porque o adaptador do LCD tem pull-ups para 5 V em SDA/SCL.
 // Sensor de presenca VL53L0X (I2C 0x29, mesmo barramento Wire1 do ambiente): VIN -> 3V3 | GND -> GND
 //   | SDA -> GPIO 16 | SCL -> GPIO 17 | XSHUT e GPIO1 soltos
@@ -45,9 +45,9 @@
 // Botao de troca de tela: GPIO 35, com pull-up de 10k no 3V3, botao do pull-up ao GND,
 //   10k do pull-up ao pino e capacitor de 100nF do pino ao GND; leitura por ADC com
 //   histerese, numa tarefa propria do FreeRTOS (detalhes em botao.cpp)
-// Bibliotecas: "LiquidCrystal I2C" (Frank de Brabander); "Adafruit BME280 Library" e "Adafruit BMP280 Library", com as
-//   dependencias "Adafruit Unified Sensor" e "Adafruit BusIO" (so nos perfis com o ambiente); "VL53L0X" (Pololu,
-//   so nos perfis com a presenca)
+// Bibliotecas: "LiquidCrystal I2C" (Frank de Brabander); "Adafruit AHTX0", com as
+//   dependencias "Adafruit Unified Sensor", "Adafruit BusIO" e "Adafruit SH110X" (esta ultima exigida
+//   pelo pacote; so nos perfis com o ambiente); "VL53L0X" (Pololu, so nos perfis com a presenca)
 // SD, SPI, Wire e esp_task_wdt ja vem com o pacote ESP32.
 // O cartao deve estar formatado em FAT32.
 //
@@ -59,7 +59,7 @@
 //   R+Z    falha de medicao: vazao acima de 30 L/min (agua), corrente acima de 30 A ou tensao acima de 250 V (energia)
 //   R      falha de medicao da energia: sinal de corrente ou tensao fora da faixa do ADC ou bias fora do esperado
 //   A+R    falha de medicao: janela de medicao maior que 15 s
-//   A+R+Z  falha de medicao de um sensor I2C: ambiente (sem resposta, chip desconhecido ou leitura fora da faixa)
+//   A+R+Z  falha de medicao de um sensor I2C: ambiente (sem resposta ou leitura fora da faixa)
 //          ou presenca (sem resposta ou erro de leitura)
 //   V+A+R+Z+B so no teste de lampadas, logo apos a inicializacao
 //   nenhum aceso: sem energia ou ESP32 travado

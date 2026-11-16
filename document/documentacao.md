@@ -2406,6 +2406,8 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 &nbsp;&nbsp;&nbsp;&nbsp;O arquivo `/telemetria_agua.csv` recebe três linhas por ciclo: `vazao_instantanea`, `volume_periodo` e `volume_acumulado`. As 12 colunas registram amostra, inicialização, tempo de execução, hora, identificadores, tipo, valor, unidade, status e pulsos. Ao reiniciar, o firmware procura a última linha completa de acumulado para restaurar a contagem. O watchdog tem limite provisório de 20 s e provoca reinício se a tarefa monitorada deixar de atendê-lo.
 
+&ensp;O sensor de vazamento classifica a placa como seca ou molhada a partir da tensão lida no `GPIO 34`, com histerese: o estado molhado é assumido a partir de 500 mV e a placa volta ao estado seco abaixo de 300 mV. Esses limiares foram obtidos por medição da equipe na bancada, comparando o sinal com a placa seca e com uma gota sobre as trilhas.
+
 <div align="center">
 <sub>Tabela 18 – Condições e sinalizações do protótipo físico</sub>
 </div>

@@ -1,6 +1,6 @@
 # Protótipo físico — Montagem e execução
 
-Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corrente SCT-013, sensor de tensão ZMPT101B, sensor ambiental BME280 ou BMP280, LCD 16×2 I2C, módulo microSD, cinco LEDs e botão de troca de tela. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../../../document/documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
+Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corrente SCT-013, sensor de tensão ZMPT101B, sensor ambiental AHT10, LCD 16×2 I2C, módulo microSD, cinco LEDs e botão de troca de tela. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../../../document/documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
 
 ## Materiais e conexões
 
@@ -13,7 +13,7 @@ Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corren
 | Conector jack de áudio P2 3,5 mm fêmea, 3 pinos | 1 |
 | Módulo sensor de tensão ZMPT101B (transformador 2 mA : 2 mA e amplificador LM358) | 1 |
 | Cabo com plugue de tomada para o primário do ZMPT101B | 1 |
-| Sensor ambiental na placa GY-BME/P280 (chip BME280 ou BMP280) | 1 |
+| Sensor ambiental AHT10 | 1 |
 | LCD 16×2 com adaptador I2C | 1 |
 | Módulo leitor microSD e cartão FAT32 | 1 conjunto |
 | LEDs verde, amarelo, vermelho, azul e branco | 1 de cada |
@@ -67,7 +67,7 @@ Fixar as conexões hidráulicas, orientar a seta do sensor no sentido do fluxo e
 
 Alimentado em 5 V, o sinal do módulo pode passar de 3,3 V quando a placa está molhada. O divisor de tensão mantém a tensão no GPIO 34 dentro do limite do ESP32; conferir com multímetro, com a placa molhada, antes de ligar o sinal ao pino. O GPIO 34 é somente entrada e não possui pull-up/pull-down interno.
 
-O firmware lê o sinal a cada 10 s, em mV no pino, e classifica a placa como **SECO** ou **MOLHADO** por limiar com histerese (`LIMIAR_MOLHADO_MV` e `LIMIAR_SECO_MV`, em `sensor_vazamento.cpp`). Os valores do limiar são provisórios. Para calibrar, anotar o sinal exibido no LCD e no CSV com a placa seca e depois com uma gota sobre as trilhas, e ajustar o limiar entre os dois valores. A gota permanece na placa até secar, e o estado MOLHADO se mantém durante esse tempo.
+O firmware lê o sinal a cada 10 s, em mV no pino, e classifica a placa como **SECO** ou **MOLHADO** por limiar com histerese (`LIMIAR_MOLHADO_MV` e `LIMIAR_SECO_MV`, em `sensor_vazamento.cpp`). Os valores do limiar (500 mV para molhado e 300 mV para voltar a seco) foram obtidos por medição da equipe na bancada, com a placa seca e com uma gota sobre as trilhas. Para conferir ou repetir a medição, anotar o sinal exibido no LCD e no CSV nessas duas condições. A gota permanece na placa até secar, e o estado MOLHADO se mantém durante esse tempo.
 
 ### Sensor de corrente SCT-013 30A/1V
 
@@ -164,23 +164,21 @@ Calibração, em `sensor_energia.cpp`:
 | SDA | GPIO 21 |
 | SCL | GPIO 22 |
 
-O adaptador I2C do LCD possui resistores de pull-up de cerca de 4,7 kΩ entre SDA/SCL e o próprio VCC, de modo que, alimentado em 5 V, ele eleva as linhas do barramento a 5 V, tensão acima do limite do ESP32. Utilizar conversor de nível quando disponível. Por esse motivo, o BME280 não compartilha este barramento. O endereço padrão é `0x27`, definido em `LCD_ENDERECO`, no arquivo `saidas.cpp`; ajustar ao endereço real do módulo. Se o fundo acender sem texto, conferir o endereço, os fios e o contraste no potenciômetro do adaptador.
+O adaptador I2C do LCD possui resistores de pull-up de cerca de 4,7 kΩ entre SDA/SCL e o próprio VCC, de modo que, alimentado em 5 V, ele eleva as linhas do barramento a 5 V, tensão acima do limite do ESP32. Utilizar conversor de nível quando disponível. Por esse motivo, o AHT10 não compartilha este barramento. O endereço padrão é `0x27`, definido em `LCD_ENDERECO`, no arquivo `saidas.cpp`; ajustar ao endereço real do módulo. Se o fundo acender sem texto, conferir o endereço, os fios e o contraste no potenciômetro do adaptador.
 
-### Sensor ambiental BME280 ou BMP280
+### Sensor ambiental AHT10
 
-A placa GY-BME/P280 é vendida com um de dois chips da Bosch: o BME280 (identificador `0x60`), que mede temperatura e umidade relativa, ou o BMP280 (identificador `0x58`), que não mede umidade. O firmware lê o identificador do chip ao conectar e grava a cada 10 s, em `/telemetria_ambiente.csv`, a temperatura (`temperatura_ambiente`, em °C, unidade `C` no CSV) e, apenas com o BME280, a umidade relativa (`umidade_relativa`, em `%`). A pressão não é utilizada. O LCD mostra `T:24.3C U:55%` com o BME280 e `T:24.3C` com o BMP280. O sensor utiliza um barramento I2C próprio, separado do LCD, que permanece apenas em 3,3 V.
+O AHT10 mede temperatura e umidade relativa e responde no endereço I2C fixo `0x38`. O firmware grava a cada 10 s, em `/telemetria_ambiente.csv`, a temperatura (`temperatura_ambiente`, em °C, unidade `C` no CSV) e a umidade relativa (`umidade_relativa`, em `%`). O LCD mostra `T:24.3C U:55%`. O sensor utiliza um barramento I2C próprio, separado do LCD, que permanece apenas em 3,3 V.
 
-| Placa GY-BME/P280 | Ligação |
+| AHT10 | Ligação |
 |---|---|
 | VCC / GND | 3,3 V / GND (nunca 5 V) |
 | SDA | GPIO 16 |
 | SCL | GPIO 17 |
-| SDO | GND (endereço `0x76`); no 3,3 V, o endereço passa a `0x77` |
-| CSB | 3,3 V (em nível baixo ao ligar, o chip entra em modo SPI e não responde no I2C) |
 
 O firmware utiliza o segundo controlador I2C do ESP32 (`Wire1`) nos GPIO 16 e 17, livres no módulo ESP32-WROOM-32U. Em módulos ESP32-WROVER, esses pinos são ocupados pela PSRAM e devem ser substituídos em `sensor_ambiente.cpp`. Nenhum resistor adicional é ligado ao barramento do LCD.
 
-Na inicialização, a serial informa o chip detectado e o endereço; se nenhum dos dois chips for reconhecido, a serial lista o identificador encontrado em cada endereço. A leitura é marcada como falha (`STATUS_SENSOR_FAULT`) quando o sensor não responde no I2C, quando o chip não é reconhecido ou quando a temperatura ou a umidade saem da faixa de operação (−40 °C a 85 °C e 0 % a 100 %); nesse caso, o LCD exibe `SEM LEITURA` e o firmware tenta reconectar o sensor a cada período.
+Na inicialização, a serial informa o sensor e o endereço. A leitura é marcada como falha (`STATUS_SENSOR_FAULT`) quando o sensor não responde no I2C ou quando a temperatura ou a umidade saem da faixa de operação (−40 °C a 85 °C e 0 % a 100 %); nesse caso, o LCD exibe `SEM LEITURA` e o firmware tenta reconectar o sensor a cada período.
 
 ### Módulo microSD
 
@@ -237,7 +235,7 @@ O firmware lê a tensão do pino pelo conversor analógico-digital e aplica dois
 
 ## Preparar e gravar o firmware
 
-1. Instalar na Arduino IDE o pacote de placas **ESP32** e as bibliotecas **LiquidCrystal I2C**, de Frank de Brabander, **Adafruit BME280 Library** e **Adafruit BMP280 Library**, com as dependências **Adafruit Unified Sensor** e **Adafruit BusIO**. `SD`, `SPI` e `Wire` acompanham o pacote ESP32.
+1. Instalar na Arduino IDE o pacote de placas **ESP32** e as bibliotecas **LiquidCrystal I2C**, de Frank de Brabander, **Adafruit AHTX0**, com as dependências **Adafruit Unified Sensor**, **Adafruit BusIO** e **Adafruit SH110X** (esta última exigida pelo pacote). `SD`, `SPI` e `Wire` acompanham o pacote ESP32.
 2. Abrir [sketch/sketch.ino](sketch/sketch.ino). Manter os arquivos `.h` e `.cpp` na mesma pasta.
 3. Selecionar a placa correspondente e a porta USB. O padrão do projeto é **ESP32 Dev Module**.
 4. Escolher o perfil em `#define PERFIL` no [config.h](sketch/config.h), compilar e gravar. A troca de perfil exige nova compilação e gravação. Perfis implementados:
@@ -248,8 +246,8 @@ O firmware lê a tensão do pino pelo conversor analógico-digital e aplica dois
    | `PERFIL_ENERGIA` | SCT-013 e ZMPT101B | `/telemetria_energia.csv` | Aceso fixo |
    | `PERFIL_VAZAMENTO` | Vazamento | `/telemetria_vazamento.csv` | Aceso fixo |
    | `PERFIL_AGUA_VAZAMENTO` | YF-S201 e vazamento | Os dois arquivos | Aceso fixo |
-   | `PERFIL_AMBIENTE` | BME280 ou BMP280 | `/telemetria_ambiente.csv` | Aceso fixo |
-   | `PERFIL_DEV` (padrão) | YF-S201, SCT-013, ZMPT101B, vazamento e BME280 ou BMP280 | Os quatro arquivos | Piscando (1 s) |
+   | `PERFIL_AMBIENTE` | AHT10 | `/telemetria_ambiente.csv` | Aceso fixo |
+   | `PERFIL_DEV` (padrão) | YF-S201, SCT-013, ZMPT101B, vazamento e AHT10 | Os quatro arquivos | Piscando (1 s) |
 
    O LCD mostra as telas dos sensores do perfil (duas para o YF-S201, três para a energia (SCT-013 e ZMPT101B), uma para o vazamento e uma para o sensor ambiental), seguidas das telas reservadas aos sensores ainda sem firmware. O botão de troca de tela alterna entre elas.
 5. Abrir o Monitor Serial em **115200 baud**. O ciclo está configurado para 10 s.
@@ -282,7 +280,7 @@ Antes de passar água, conferir polaridade dos LEDs, alimentação, GND comum, f
 | Tensão próxima de zero com a rede ligada | Plugue na tomada, borne do primário e trimpot no mínimo |
 | Tensão que não acompanha o multímetro | Saturação do LM358: reduzir o ganho no trimpot e recalibrar |
 | Potência ativa negativa | Sentido do SCT-013 no condutor ou `SENTIDO_CORRENTE` |
-| Ambiente sempre `SEM LEITURA` | Alimentação da placa no 3,3 V, SDA no GPIO 16, SCL no GPIO 17, ligação do SDO e do CSB e pinos soldados na placa |
+| Ambiente sempre `SEM LEITURA` | Alimentação da placa no 3,3 V, SDA no GPIO 16, SCL no GPIO 17 e pinos soldados na placa |
 | LED não acende | Polaridade, resistor, GPIO e contato na protoboard |
 | Botão não troca a tela | Fechamento do primeiro período, ligação do R1 ao 3,3 V, GPIO 35 e posição do capacitor |
 | Um acionamento avança mais de uma tela | Valor do capacitor e ligação do R2 entre o botão e o GPIO 35 |

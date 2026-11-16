@@ -15,7 +15,7 @@ static const uint8_t PINO_SENSOR = 34;
 static const uint8_t LEITURAS_MEDIA = 8;   // leituras do ADC por periodo, para suavizar ruido
 
 // Limiar de "gota consideravel": uma gota que liga duas trilhas da placa faz o sinal subir.
-// VALORES PROVISORIOS: calibrar na bancada (placa seca x uma gota com conta-gotas).
+// Fonte dos valores: teste na bancada pela equipe (placa seca x uma gota sobre as trilhas).
 // A histerese evita alternar entre SECO e MOLHADO com o sinal perto do limiar.
 static const uint16_t LIMIAR_MOLHADO_MV = 500;   // a partir daqui: molhado
 static const uint16_t LIMIAR_SECO_MV = 300;      // abaixo daqui: volta a seco

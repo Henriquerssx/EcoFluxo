@@ -8,7 +8,7 @@
 #define PERFIL_DEV             3   // todos os sensores implementados (agua, energia, vazamento, ambiente e presenca)
 #define PERFIL_VAZAMENTO       4   // so o sensor de vazamento
 #define PERFIL_AGUA_VAZAMENTO  5   // agua e vazamento no mesmo ESP32
-#define PERFIL_AMBIENTE        6   // so o sensor ambiental BME280/BMP280 (detectado pelo ID do chip)
+#define PERFIL_AMBIENTE        6   // so o sensor ambiental AHT10
 #define PERFIL_PRESENCA        7   // so o sensor de distancia VL53L0X (passagens)
 
 #define PERFIL PERFIL_DEV
