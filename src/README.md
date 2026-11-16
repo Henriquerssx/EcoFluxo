@@ -41,6 +41,7 @@ Firmware do protótipo de bancada com os sensores reais do BOM (seção 3.1.7). 
 | Sensor de energia | Corrente SCT-013 30A/1V, por jack P2: ponta no VN e manga no nó de polarização de cerca de 1,34 V, formado por divisor de 10 kΩ e 6,8 kΩ ligado ao 3,3 V, com capacitor de 10 µF. Não usa I2C |
 | Sensor de temperatura e umidade | Módulo AHT10, por I2C no segundo barramento (`Wire1`), separado do LCD e compartilhado com o sensor de presença: SDA no GPIO 16, SCL no GPIO 17 e VIN no 3,3 V, no endereço fixo `0x38` |
 | Sensor de presença | VL53L0X (distância a laser, endereço `0x29`), no segundo barramento I2C (`Wire1`), compartilhado com o AHT10: SDA no GPIO 16, SCL no GPIO 17 e VIN no 3,3 V. XSHUT e GPIO1 sem ligação |
+| Sensor de tensão | Módulo ZMPT101B, com VCC no 5 V (VIN) e saída OUT no pino VP (GPIO 36, ADC1) por divisor de 10 kΩ e 10 kΩ, com nível de cerca de 1 V no pino. Borne do primário ligado à fase e ao neutro da rede (127 V) por cabo com plugue |
 | Saídas | LCD 16x2 I2C (GPIO 21 e 22, endereço `0x27`), LEDs verde (33), amarelo (25), vermelho (26), azul (32) e branco (4, indica o perfil compilado) |
 | Armazenamento | Cartão microSD via SPI (CS 5, SCK 18, MOSI 23, MISO 19), formatado em FAT32 |
 | Amostragem | A cada 10 s (RP10 e RP13), com vazão, volume do período e volume acumulado |

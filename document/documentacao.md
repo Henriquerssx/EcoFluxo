@@ -2760,7 +2760,15 @@ Clique em uma imagem para abrir o arquivo original.
 
 ### 3.4.3. Protótipo do Projeto com MQTT e I2C (sprint 3)	
 
-&nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, o protótipo físico recebe quatro sensores: um sensor de vazamento, que detecta a presença de água no piso junto aos equipamentos, um sensor de energia, que mede a corrente elétrica consumida por um equipamento, um sensor de temperatura e umidade, que mede as condições do ambiente, e um sensor de presença, que conta as passagens de pessoas por uma porta ou corredor. As subseções a seguir registram o objetivo, a ligação, o funcionamento e as limitações de cada sensor. A integração no firmware e os casos de teste serão documentados na sequência.
+&nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, o protótipo físico recebe cinco sensores:
+
+- **Sensor de vazamento:** detecta a presença de água no piso junto aos equipamentos;
+- **Sensor de energia:** mede a corrente elétrica consumida por um equipamento;
+- **Sensor de temperatura e umidade:** mede as condições do ambiente;
+- **Sensor de presença:** conta as passagens de pessoas por uma porta ou corredor;
+- **Sensor de tensão:** mede a tensão da rede e completa o sensor de energia no cálculo da potência.
+
+&nbsp;&nbsp;&nbsp;&nbsp;As subseções a seguir registram o objetivo, a ligação, o funcionamento e as limitações de cada sensor. A integração de alguns sensores no firmware e os casos de teste serão documentados na sequência.
 
 #### 3.4.3.1. Objetivo do sensor de vazamento
 
@@ -2850,7 +2858,7 @@ Clique em uma imagem para abrir o arquivo original.
 - **Faixa de medição:** com o nível de polarização em cerca de 1,34 V, a medição vai até cerca de 24 A RMS. Acima disso, o período é marcado como falha;
 - **Condutor único:** o sensor deve abraçar apenas um condutor. Abraçado ao cabo inteiro, com fase e neutro juntos, as correntes se anulam e a leitura fica próxima de zero;
 - **Segurança da bancada:** os ensaios usam uma carga controlada, e o protótipo não é ligado diretamente à rede elétrica sem supervisão e isolamento adequados;
-- **Energia em kWh:** a corrente, sozinha, não fornece a energia consumida, que depende também da tensão. O cálculo em kWh combina o SCT-013 com a medição de tensão.
+- **Energia em kWh:** a corrente, sozinha, não fornece a energia consumida, que depende também da tensão. O cálculo em kWh combina o SCT-013 com o sensor de tensão (seção 3.4.3.18).
 
 #### 3.4.3.9. Objetivo do sensor de temperatura e umidade
 
@@ -2937,6 +2945,53 @@ Clique em uma imagem para abrir o arquivo original.
 - **Passagens, e não ocupação:** com um único sensor, não há como saber o sentido do movimento, então o firmware conta passagens, e não entradas, saídas ou o número de pessoas no ambiente. A ocupação prevista no RF04 e usada na normalização per capita da RN05 exigiria dois sensores em sequência ou um sensor com zonas, como o VL53L1X listado no BOM;
 - **Pessoas muito próximas:** duas pessoas que passam juntas podem ser contadas como uma, e uma pessoa parada no feixe conta uma única vez;
 - **Limiar de distância:** o limiar depende da largura da passagem e precisa ser ajustado na bancada e em cada instalação.
+
+#### 3.4.3.17. Objetivo do sensor de tensão
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor de tensão mede a tensão da rede que alimenta o equipamento e completa o sensor de energia. Com a tensão e a corrente medidas ao mesmo tempo, o firmware calcula a potência ativa e o consumo de energia em kWh previsto no RF04, sem depender de uma tensão nominal fixa. Esse consumo é a base da consolidação diária (RF10) e dos indicadores de energia por área e por ocupante (RF12).
+
+#### 3.4.3.18. Montagem e ligação do sensor de tensão
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor é o módulo ZMPT101B, formado por um transformador de tensão, que isola a rede do circuito do ESP32, e por um amplificador LM358, com ganho ajustável pelo trimpot da placa. O módulo é alimentado em 5 V, e sua saída chega ao pino VP do ESP32 por um divisor de tensão. O borne de entrada do transformador é ligado à fase e ao neutro da tomada por um cabo com plugue, conforme a Tabela X e a Figura X.
+
+<div align="center">
+<sub>Tabela X – Ligação do sensor de tensão ao ESP32</sub>
+</div>
+
+| Componente | Ligação | Função |
+|---|---|---|
+| VCC do módulo | 5 V (VIN) | Alimentar o módulo |
+| GND do módulo | GND comum | Referência compartilhada com os demais componentes |
+| Resistor de 10 kΩ | Da saída OUT ao pino VP | Formar o divisor de tensão |
+| Resistor de 10 kΩ | Do pino VP ao GND | Formar o divisor de tensão |
+| Borne do primário | Fase e neutro da rede, por cabo com plugue | Receber a tensão a ser medida |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;Alimentado em 5 V, o LM358 entrega uma saída centrada perto do meio da alimentação, que pode ultrapassar a faixa confiável do conversor do ESP32. O divisor reduz essa saída à metade, e o nível medido na bancada ficou em cerca de 1 V. O pino VP, identificado como GPIO 36 no firmware, estava livre, funciona apenas como entrada e pertence ao ADC1, que continua disponível com o Wi-Fi ativo.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O borne do primário fica na tensão da rede. A montagem e a desmontagem são feitas com a tomada desenergizada, o borne permanece isolado e a placa não é tocada enquanto estiver energizada. O transformador isola o ESP32 da rede, e o GND do ESP32 nunca é ligado à rede. As instruções de ligação e de calibração estão no [guia de montagem](../src/firmware/prototipo-fisico/prototipo-documentacao.md#sensor-de-tensão-zmpt101b), junto às dos demais componentes.
+
+<div align="center">
+<sub>Figura X – Sensor de tensão ZMPT101B ligado à protoboard</sub><br>
+<a href="../assets/computacao/prototipo-fisico/sensor-tensao.png"><img src="../assets/computacao/prototipo-fisico/sensor-tensao.png" alt="Módulo ZMPT101B ligado à protoboard do ESP32 pelos fios de alimentação e de sinal, com o borne do primário em primeiro plano" width="420"></a><br>
+<sup>Fonte: elaborado pelos autores (2026). As conexões estão descritas no guia de montagem.</sup>
+</div>
+
+#### 3.4.3.19. Funcionamento do sensor de tensão
+
+&nbsp;&nbsp;&nbsp;&nbsp;O transformador reduz a tensão da rede a um sinal pequeno e isolado, que o LM358 amplifica em torno de um nível de polarização. A cada segundo, o ESP32 amostra a tensão e a corrente de forma alternada durante 10 ciclos da rede e calcula a tensão eficaz (RMS). A potência ativa é a média do produto instantâneo da tensão pela corrente, e a energia de cada período é essa potência multiplicada pela duração do período. A cada 10 s, a tensão, a corrente, a potência e a energia acumulada são registradas no CSV e mostradas no LCD. Amostras fora da faixa confiável do conversor, um nível de polarização fora do esperado ou uma tensão acima de 250 V são marcados como falha, como exige a RN08, e a energia desse período não entra no total.
+
+#### 3.4.3.20. Limitações do sensor de tensão
+
+&nbsp;&nbsp;&nbsp;&nbsp;Permanecem as seguintes limitações:
+
+- **Segurança:** o primário fica na tensão da rede, por isso os ensaios na tomada só podem ser feitos com supervisão, com o borne isolado e com a montagem feita com a tomada desenergizada;
+- **Calibração:** o ganho do trimpot e o fator de conversão da tensão precisam ser calibrados com um multímetro na mesma tomada, e qualquer ajuste do trimpot exige refazer a calibração;
+- **Saturação do amplificador:** o LM358 não leva a saída até a tensão de alimentação, e um ganho alto demais corta os picos do sinal, o que exige ajustar o trimpot até a excursão indicada no guia de montagem;
+- **Rede monofásica:** o módulo mede uma única fase. Equipamentos trifásicos, como muitos *chillers*, exigiriam um sensor de tensão e um de corrente por fase.
 
 _Aqui você deve registrar diversas situações de uso de seu sistema como um todo, indicando exemplos de ação do usuário e resposta do sistema, apontando como o ambiente deverá estar configurado para receber a ação e produzir a resposta. Estes registros serão utilizados para testar seu sistema, portanto, descreva várias situações, incluindo não apenas casos de sucesso, mas também de falha nos comportamentos do sistema. <br>
 Siga as nomenclaturas e convenções já utilizadas anteriormente, e não se esqueça dos alinhamentos de negócios e experiência do usuário para pensar em situações representativas. Inclua figuras do protótipo físico e dashboards, além de descrições dos testes realizados para ilustrar o funcionamento do protótipo. Continue a numeração de CT a partir da tabela anterior. A tabela a seguir serve como exemplo._
