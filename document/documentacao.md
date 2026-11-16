@@ -3179,6 +3179,143 @@ Clique em uma imagem para abrir o arquivo original.
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
+#### 3.4.3.3. Casos de teste e evidências
+
+&nbsp;&nbsp;&nbsp;&nbsp;Cada bloco reúne a funcionalidade validada, a situação de uso, a configuração do ambiente, a ação do usuário, a resposta esperada do sistema, o critério de aprovação e os campos de resultado obtido e status, preenchidos na execução. As evidências de cada caso devem ser salvas em `assets/computacao/prototipo-mqtt/caso_teste_XX/`.
+
+<a id="ct40"></a>
+
+<details>
+<summary><strong>CT40 - MQTT - Inicialização com os três sensores | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT40 - MQTT |
+| **Funcionalidade validada** | Integração dos três sensores no mesmo ESP32 (#113, #114); [**RF04**](#rf04), [**RN08**](#rn08). |
+| **Situação de uso** | O técnico liga um dispositivo recém-instalado na casa de máquinas e precisa saber, sem computador, se ele iniciou corretamente. |
+| **Configuração do ambiente** | Ambiente padrão, com o broker ativo, o ESP32 desligado, a sonda de vazamento seca e nenhuma carga no SCT-013. |
+| **Ação do usuário** | 1. Ligar o ESP32 pelo USB.<br>2. Observar os LEDs, o LCD e o Monitor Serial nos primeiros 30 s (3 ciclos). |
+| **Resposta esperada do sistema** | - Monitor Serial com `Reinicio: energia ligada`, o chip ambiental detectado (`BME280` ou `BMP280`) no endereço `0x76` e `SD iniciado`.<br>- Teste de lâmpadas com os 5 LEDs acesos por cerca de 1 s; em seguida, verde aceso e branco piscando a cada 1 s (`PERFIL_DEV`) ou aceso fixo (outro perfil).<br>- LCD com a tela de abertura e `SD: OK`, trocando para a primeira tela de sensor ao fechar o 1º ciclo (10 s).<br>- A partir do 1º ciclo, uma linha por ciclo no serial com `[energia]`, `[vazamento]` e `[ambiente]` em `STATUS_NORMAL`, `SD=OK` e `LCD=OK`.<br>**Critério de aprovação:** Todos os itens atendidos e nenhuma combinação de falha nos LEDs. |
+| **Resultado obtido** | _A preencher na execução._ |
+| **Status** | Pendente |
+| **Observações** | Tipo: Sucesso. Evidências planejadas: vídeo da inicialização e print do Monitor Serial. |
+
+</details>
+
+<a id="ct41"></a>
+
+<details>
+<summary><strong>CT41 - MQTT - Corrente e tensão sem carga e com carga conhecida | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT41 - MQTT |
+| **Funcionalidade validada** | Leitura de energia (#107, #108 e sensor de tensão da #134); [**RF04**](#rf04). |
+| **Situação de uso** | A coordenadora compara o consumo de energia entre edifícios, por isso o valor medido precisa bater com o de um instrumento de referência. |
+| **Configuração do ambiente** | Ambiente padrão, com o SCT-013 abraçando só o condutor de fase da extensão, o ZMPT101B ligado à mesma tomada, a calibração de `sensor_energia.cpp` já feita (`RUIDO_RMS_A`, `FATOR_CALIBRACAO` e `VOLTS_REDE_POR_VOLT_PINO`), o alicate amperímetro na mesma fase e o multímetro na tomada. |
+| **Ação do usuário** | 1. Com a carga desligada, anotar a corrente e a tensão de 3 ciclos seguidos.<br>2. Ligar a carga, aguardar 2 ciclos e anotar a corrente, a tensão, a potência e a energia de 3 ciclos, junto com a leitura do alicate e do multímetro.<br>3. Desligar a carga e observar 2 ciclos. |
+| **Resposta esperada do sistema** | - Sem carga: `corrente_rms` de no máximo 0,10 A nos 3 ciclos.<br>- Com carga: `corrente_rms` com erro de até 10% em relação ao alicate e `tensao_rms` com erro de até 10% em relação ao multímetro, nos 3 ciclos.<br>- `potencia_ativa` positiva e com diferença de até 10% em relação ao produto da tensão pela corrente do mesmo ciclo (carga resistiva).<br>- `energia_acumulada` crescendo a cada ciclo com carga e constante sem carga.<br>- Os mesmos valores na tela 1 do LCD e no tópico de telemetria, com `status` igual a `STATUS_NORMAL`.<br>**Critério de aprovação:** Todos os itens atendidos nos 3 ciclos de cada condição. |
+| **Resultado obtido** | _A preencher na execução._ |
+| **Status** | Pendente |
+| **Observações** | Tipo: Sucesso. Evidências planejadas: tabela com as leituras e os valores dos instrumentos, foto do alicate e do LCD e print do MQTT Explorer. |
+
+</details>
+
+<a id="ct42"></a>
+
+<details>
+<summary><strong>CT42 - MQTT - Temperatura e umidade do ambiente | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT42 - MQTT |
+| **Funcionalidade validada** | Leitura de temperatura (#109, #110); [**RF04**](#rf04). |
+| **Situação de uso** | A temperatura do ambiente é usada para relacionar o consumo da climatização às condições da sala. |
+| **Configuração do ambiente** | Ambiente padrão, com o sensor e o termômetro de referência lado a lado há pelo menos 10 minutos, longe de fontes de calor e de correntes de ar. |
+| **Ação do usuário** | 1. Registrar a temperatura e a umidade de 6 ciclos seguidos (1 minuto) no Monitor Serial.<br>2. Ler o termômetro de referência no 6º ciclo.<br>3. Conferir a tela do ambiente no LCD e a última mensagem no broker. |
+| **Resposta esperada do sistema** | - Diferença entre a maior e a menor temperatura das 6 leituras de no máximo 1 °C.<br>- Diferença de no máximo 2 °C entre a temperatura do 6º ciclo e o termômetro de referência.<br>- Com o BME280, `umidade_relativa` entre 0% e 100%; com o BMP280, só a temperatura, sem medição de umidade.<br>- LCD com `T:xx.xC U:xx%` (ou só `T:xx.xC` no BMP280) igual ao serial do mesmo ciclo, e mensagem no broker com `tipo_medicao` igual a `temperatura_ambiente`, `unidade` igual a `C` e `STATUS_NORMAL`.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | _A preencher na execução._ |
+| **Status** | Pendente |
+| **Observações** | Tipo: Sucesso. Evidências planejadas: foto do LCD ao lado do termômetro, print do Monitor Serial e do MQTT Explorer. |
+
+</details>
+
+<a id="ct43"></a>
+
+<details>
+<summary><strong>CT43 - MQTT - Vazamento detectado e encerrado | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT43 - MQTT |
+| **Funcionalidade validada** | Detecção de vazamento (#111, #112); [**RF04**](#rf04), [**RF08**](#rf08). |
+| **Situação de uso** | Um vazamento sob uma bomba molha a sonda: o técnico precisa ser avisado logo e o aviso precisa sumir depois que a área seca. |
+| **Configuração do ambiente** | Ambiente padrão, com a sonda seca, os limiares `LIMIAR_MOLHADO_MV` e `LIMIAR_SECO_MV` já calibrados, conta-gotas com água e cronômetro. |
+| **Ação do usuário** | 1. Observar 2 ciclos com a sonda seca.<br>2. Pingar 2 gotas de água sobre as trilhas da sonda e iniciar o cronômetro.<br>3. Secar a sonda com papel absorvente e observar 2 ciclos. |
+| **Resposta esperada do sistema** | - Sonda seca: `vazamento_detectado` igual a 0 e LCD com `SECO` e `Sem vazam.`.<br>- Sonda molhada: `Vazamento: sensor MOLHADO` no serial em até 2 s após a gota (#112); no ciclo seguinte, LCD com `MOLHADO` e `VAZAMENTO!` e mensagem no broker com `vazamento_detectado` igual a 1 e `STATUS_NORMAL`, porque o vazamento é um evento de operação, e não uma falha do sensor.<br>- Após secar: `vazamento_detectado` volta a 0 e o LCD a `SECO` em até 2 ciclos.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | _A preencher na execução._ |
+| **Status** | Pendente |
+| **Observações** | Tipo: Sucesso. Evidências planejadas: vídeo da gota com o cronômetro e o serial, print do MQTT Explorer. O firmware atual avalia a sonda só no fechamento da janela de 10 s; se o aviso passar de 2 s, registrar o tempo medido e comunicar ao grupo. |
+
+</details>
+
+<a id="ct44"></a>
+
+<details>
+<summary><strong>CT44 - MQTT - Troca de tela com 50 acionamentos do botão | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT44 - MQTT |
+| **Funcionalidade validada** | Botão com *debouncing* por hardware (#117); [**RNF04**](#rnf04). |
+| **Situação de uso** | O técnico, às vezes de luvas, aperta o botão para ver cada sensor; um toque não pode pular nem repetir telas. |
+| **Configuração do ambiente** | Ambiente padrão, com pelo menos 1 ciclo já fechado (telas do LCD prontas) e o Monitor Serial aberto. |
+| **Ação do usuário** | 1. Apertar o botão 50 vezes, com cerca de 1 s entre os toques, contando os toques em um contador manual.<br>2. Apertar e manter o botão pressionado por 3 s, uma vez. |
+| **Resposta esperada do sistema** | - Exatamente 50 linhas `botao=` no serial durante a etapa 1, numeradas de 1 a 50, sem número repetido ou pulado.<br>- A cada toque, o LCD passa à tela seguinte e, depois da última (`tela=N/N`), volta à tela 1.<br>- A pressão longa gera um único acionamento (`botao=51`).<br>- Nenhum reinício do ESP32.<br>**Critério de aprovação:** 50 toques geram 50 eventos, e a pressão longa gera 1 evento. |
+| **Resultado obtido** | _A preencher na execução._ |
+| **Status** | Pendente |
+| **Observações** | Tipo: Sucesso. Evidências planejadas: vídeo dos toques e print do serial com as 51 linhas. |
+
+</details>
+
+<a id="ct45"></a>
+
+<details>
+<summary><strong>CT45 - MQTT - Telas do display I2C atualizadas a cada ciclo | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT45 - MQTT |
+| **Funcionalidade validada** | Display LCD 16×2 I2C com uma tela por sensor (#117); [**RF07**](#rf07). |
+| **Situação de uso** | Sem celular à mão, o técnico confere no próprio dispositivo os valores atuais de cada sensor. |
+| **Configuração do ambiente** | Ambiente padrão, com a carga ligada ao SCT-013 e o Monitor Serial aberto. |
+| **Ação do usuário** | 1. Percorrer todas as telas com o botão, anotando o conteúdo de cada uma.<br>2. Parar na tela 1 da energia e observar 3 ciclos.<br>3. Comparar os valores da tela com a linha do serial do mesmo ciclo. |
+| **Resposta esperada do sistema** | - Telas presentes: energia (3 telas: tensão e corrente; energia e estado; nível DC), vazamento (1 tela) e ambiente (1 tela), seguidas das telas reservadas com `sem sensor`, se houver.<br>- Cada linha com até 16 caracteres, sem caracteres estranhos nem restos da tela anterior.<br>- Na tela parada, valor atualizado a cada ciclo (10 s) e igual ao do serial da mesma `amostra`.<br>- `LCD=OK` em todos os ciclos.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | _A preencher na execução._ |
+| **Status** | Pendente |
+| **Observações** | Tipo: Sucesso. Evidências planejadas: foto de cada tela e print do serial. |
+
+</details>
+
+<a id="ct46"></a>
+
+<details>
+<summary><strong>CT46 - MQTT - LEDs informacionais e corrente nos LEDs | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT46 - MQTT |
+| **Funcionalidade validada** | Saídas informacionais (#118); [**RF07**](#rf07), [**RF08**](#rf08), [**RN01**](#rn01). |
+| **Situação de uso** | O LED é a primeira coisa que o técnico vê ao entrar na sala: o verde precisa significar conectado e normal, e o vermelho, alerta. |
+| **Configuração do ambiente** | Ambiente padrão, com o Wi-Fi e o broker ativos, nenhuma falha ativa e o multímetro disponível. |
+| **Ação do usuário** | 1. Observar os LEDs por 3 ciclos com o sistema conectado e sem falhas.<br>2. Com o LED verde aceso, medir a tensão no seu resistor; acender o LED de alerta (comando do CT50 ou função de teste da #118) e medir a tensão no resistor dele. Calcular a corrente por I = V/R.<br>3. Acionar as funções de acender e apagar de cada LED, uma de cada vez. |
+| **Resposta esperada do sistema** | - Conectado e sem falha: verde aceso fixo, amarelo, vermelho e azul apagados, branco conforme o perfil.<br>- Corrente calculada entre 5 mA e 10 mA no LED verde e no LED de alerta.<br>- Cada LED acende e apaga pela sua função sem alterar os demais.<br>- Tabela LED × significado no README igual ao comportamento observado.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | _A preencher na execução._ |
+| **Status** | Pendente |
+| **Observações** | Tipo: Sucesso. Evidências planejadas: foto dos LEDs montados, foto do multímetro em cada medição e cálculo da corrente. |
+
+</details>
+
 ### 3.4.4. Protótipo Físico do Projeto (online) (sprint 4)	
 
 _Aqui você deve registrar diversas situações de uso de seu sistema como um todo, indicando exemplos de ação do usuário e resposta do sistema, apontando como o ambiente deverá estar configurado para receber a ação e produzir a resposta. Estes registros serão utilizados para testar seu sistema, portanto, descreva várias situações, incluindo não apenas casos de sucesso, mas também de falha nos comportamentos do sistema. <br>
