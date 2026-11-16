@@ -3525,6 +3525,25 @@ Clique em uma imagem para abrir o arquivo original.
 
 </details>
 
+<a id="ct58"></a>
+
+<details>
+<summary><strong>CT58 - MQTT - Operação contínua por 10 minutos | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT58 - MQTT |
+| **Funcionalidade validada** | Integração completa com MQTT (#113, #114, #116); [**RF04**](#rf04), [**RF05**](#rf05), [**RNF05**](#rnf05). |
+| **Situação de uso** | Um turno de operação sem intervenção: o dispositivo mede, mostra e publica sem travar. |
+| **Configuração do ambiente** | Ambiente padrão, conectado, com a carga ligada e o MQTT Explorer gravando o histórico. |
+| **Ação do usuário** | 1. Deixar o sistema funcionando por 10 minutos, apertando o botão uma vez por minuto.<br>2. Ao final, conferir o serial, os CSVs e o histórico do MQTT Explorer. |
+| **Resposta esperada do sistema** | - 60 ciclos (±1) no serial, com a `amostra` crescendo de 1 em 1 e nenhuma nova linha `Reinicio:`.<br>- 60 ciclos (±1) publicados no broker, sem medição faltando em nenhum ciclo.<br>- CSV de cada sensor com o mesmo número de ciclos do serial.<br>- 10 eventos do botão publicados.<br>- Nenhum ciclo com `STATUS_SENSOR_FAULT` e nenhuma combinação de falha nos LEDs.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | _A preencher na execução._ |
+| **Status** | Pendente |
+| **Observações** | Tipo: Sucesso. Evidências planejadas: prints do serial no início e no fim, contagem das mensagens no MQTT Explorer e CSVs do cartão. |
+
+</details>
+
 ### 3.4.4. Protótipo Físico do Projeto (online) (sprint 4)	
 
 _Aqui você deve registrar diversas situações de uso de seu sistema como um todo, indicando exemplos de ação do usuário e resposta do sistema, apontando como o ambiente deverá estar configurado para receber a ação e produzir a resposta. Estes registros serão utilizados para testar seu sistema, portanto, descreva várias situações, incluindo não apenas casos de sucesso, mas também de falha nos comportamentos do sistema. <br>
