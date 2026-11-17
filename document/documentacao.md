@@ -1748,7 +1748,7 @@ flowchart LR
 - **Sensor laser ToF `VL53L1X` (`TOF1`, planejado):** sensor *Time-of-Flight* que realiza a **contagem anônima de ocupantes** sem uso de câmeras ([**RF04**](#rf04), [**RF12**](#rf12), [**RN05**](#rn05)) para indicadores *per capita*; alcance útil e precisão estão **`[A CONFIRMAR]`**.
 - **Sensor ultrassônico `HC-SR04` (`US1`, planejado, escopo em definição):** mede **nível de água (`cm`)** em reservatório; permanece **`[A CONFIRMAR]`** se integrará a solução final ou se ficará restrito a testes de bancada.
 
-**Apresentadores Locais: Display LCD 16×2 e LEDs de Estado**
+**Apresentadores Locais e Botão de Troca de Tela**
 
 &nbsp;&nbsp;&nbsp;&nbsp;Para diagnóstico imediato no equipamento sem dependência de rede ou celular, o nó incorpora dois apresentadores gerenciados em `saidas.cpp`:
 
@@ -1757,8 +1757,9 @@ flowchart LR
   - *Operação normal:* volume do ciclo e status na linha 1 (`"P:0.000L NORMAL"`) e volume acumulado na linha 2 (`"T:0.000 L"`).
   - *Falha de sensor ou janela:* exibe `"SEM LEITURA"` na linha 1 (vazão > `30 L/min` ou janela > `15 s`), preservando o acumulado na linha 2.
   - *Falha no cartão microSD:* acrescenta `"SD!"` na linha 2 ao lado do total acumulado.
-  - *Perfis multissensor (previsto em `sketch.ino`):* alternância automática por ciclo (`leituras[c.amostra % NUM_SENSORES]`).
+  - *Telas por sensor (implementado):* cada acionamento do botão passa o LCD para a tela seguinte e, após a última, volta à primeira. A água tem duas telas, uma com o volume do período e o acumulado e outra com a vazão do período (`"V:0.00L/min"`), e os sensores do BOM ainda sem código têm telas reservadas, que mostram o nome do sensor e `"sem sensor"` (`sensores.cpp`).
 - **Conjunto de 5 LEDs de estado (`S01` a `S04`, `S06`, implementado):** sinalizadores de 5 mm acionados por `atualizaLeds()`, com autoteste de `1 s` no *boot*. O **LED Branco (`S06`)** identifica o perfil compilado (aceso fixo em água; previsto apagado em energia e piscante a `1 s` no perfil misto). Os demais sinalizam a condição operacional, alternando a cada `2 s` (`ROTACAO_LED_MS`) diante de múltiplas falhas: **Verde** (operação saudável e gravada), **Verde + Amarelo** (microSD ausente), **Verde + Amarelo + Azul** (gravação incompleta), **Verde + Azul** (LCD sem resposta I2C), **Vermelho piscando a 200 ms + Azul** (vazão > `30 L/min`) e **Amarelo + Vermelho piscando a 200 ms** (janela > `15 s`). As combinações **Amarelo**, **Amarelo + Azul** e **Vermelho fixo** já estão reservadas no código para futuras falhas de Wi-Fi/MQTT e ausência de sensor.
+- **Botão de troca de tela (implementado):** botão táctil no `GPIO 35`, lido pelo conversor analógico-digital (`botao.cpp`). Dois resistores de `10 kΩ` e um capacitor de `100 nF` formam um filtro RC contra a trepidação do contato; o acionamento é contado quando a tensão cai abaixo de `1500 mV`, e um novo só é aceito depois que ela volta a superar `2200 mV`, de modo que manter o botão pressionado conta um único acionamento.
 
 **Armazenamento Local de Contingência (`SD1`)**
 
