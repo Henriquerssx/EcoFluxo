@@ -74,14 +74,15 @@
 
 ```text
 .
-├── assets/           # Imagens usadas na documentação e no README
-├── document/         # Documentação do projeto (documentacao.md) e documentos complementares
-│   └── outros/           # Guias de marca e de interface (HydroVolt e EcoFluxo)
-├── src/              # Código-fonte do projeto
-└── README.md         # Guia introdutório do projeto
+├── assets/               # Imagens usadas na documentação e no README
+├── database/             # Scripts SQL do banco (schema.sql e seeds.sql)
+├── document/             # Documentação do projeto (documentacao.md e TemplateManual.md)
+│   └── outros/           # Guias de marca, banco de dados, código-fonte e montagem
+├── src/                  # Código-fonte do projeto
+└── README.md             # Guia introdutório do projeto
 ```
 
-&nbsp;&nbsp;&nbsp;&nbsp;Dentro de `src/`, o código está separado por camada e por versão do protótipo (detalhes em [src/README.md](src/README.md)):
+&nbsp;&nbsp;&nbsp;&nbsp;Dentro de `src/`, o código está separado por camada e por versão do protótipo (detalhes em [guia-codigo-fonte.md](document/outros/guia-codigo-fonte.md)):
 
 ```text
 src/
@@ -95,7 +96,7 @@ src/
 
 ## Configuração para desenvolvimento e execução do código
 
-&nbsp;&nbsp;&nbsp;&nbsp;O protótipo simulado não precisa de instalação local. A montagem do protótipo físico está no [guia](src/firmware/prototipo-fisico/prototipo-documentacao.md), e o Manual de Instruções será incluído nas próximas sprints.
+&nbsp;&nbsp;&nbsp;&nbsp;O protótipo simulado não precisa de instalação local. A montagem do protótipo físico está no [guia de montagem](document/outros/montagem-prototipo-fisico.md), e o Manual de Instruções será incluído nas próximas sprints.
 
 ### Pré-requisitos
 

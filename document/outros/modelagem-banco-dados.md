@@ -2,7 +2,7 @@
 ## Modelagem Conceitual, Lógica e Física
 
 **Projeto:** EcoFluxo | **Grupo:** 1 — HydroVolt | **Cliente Parceiro:** JLL  
-**Script DDL:** [`schema.sql`](./schema.sql) | **Documentação Principal:** [`document/documentacao.md`](../document/documentacao.md#modelagem-do-banco-de-dados-supabase--postgresql)  
+**Script DDL:** [`schema.sql`](../../database/schema.sql) | **Documentação Principal:** [`document/documentacao.md`](../documentacao.md#335-arquitetura-da-solução-sprint-3)  
 **Data:** 16/11/2026 | **Versão:** 1.1 (Adequada aos Requisitos, Arquitetura e Firmware)
 
 ---
