@@ -59,6 +59,7 @@ Fixar as conexões hidráulicas, orientar a seta do sensor no sentido do fluxo e
 
 ### Sensor de vazamento
 
+<<<<<<< HEAD
 | Pino do módulo | Ligação |
 |---|---|
 | + (VCC) | 3,3 V |
@@ -155,6 +156,19 @@ Calibração, em `sensor_energia.cpp`:
 3. Com o primário do ZMPT101B desligado da rede, anotar a tensão exibida e registrá-la em `RUIDO_RMS_V`.
 4. Com o primário ligado à rede e um multímetro na mesma tomada, ajustar `VOLTS_REDE_POR_VOLT_PINO` para o valor atual multiplicado pela razão entre a tensão do multímetro e a tensão exibida.
 5. Com uma carga resistiva (por exemplo, um aquecedor ou uma lâmpada incandescente), conferir se a potência ativa é positiva e próxima do produto da tensão pela corrente.
+=======
+| Pino | Ligação |
+|---|---|
+| + | 3,3 V |
+| − | GND comum |
+| S | GPIO 34 |
+
+O GPIO 34 funciona apenas como entrada e pertence ao ADC1, que continua disponível com o Wi-Fi ativo. O pino S fornece uma tensão analógica que aumenta conforme a área molhada das trilhas.
+
+Alimentar o módulo pelo pino de 3,3 V, e não pelo de 5 V. O módulo aceita de 3 a 5 V, e, em 3,3 V, a tensão em S não ultrapassa o limite de entrada do ESP32, sem necessidade de adequação de nível.
+
+Posicionar a placa sensora no ponto mais baixo junto ao equipamento, com as trilhas voltadas para cima, e manter o módulo e os fios longe da água.
+>>>>>>> 8cc996ca441361679d973aa02da3b650ddd4097c
 
 ### Display LCD I2C
 
