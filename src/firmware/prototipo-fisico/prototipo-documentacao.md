@@ -1,6 +1,6 @@
 # Protótipo físico — Montagem e execução
 
-Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corrente SCT-013, sensor de tensão ZMPT101B, sensor ambiental AHT10, LCD 16×2 I2C, módulo microSD, cinco LEDs e botão de troca de tela. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../../../document/documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
+Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corrente SCT-013, sensor de tensão ZMPT101B, sensor ambiental AHT10, sensor de distância VL53L0X, LCD 16×2 I2C, módulo microSD, cinco LEDs e botão de troca de tela. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../../../document/documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
 
 ## Materiais e conexões
 
@@ -14,6 +14,7 @@ Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corren
 | Módulo sensor de tensão ZMPT101B (transformador 2 mA : 2 mA e amplificador LM358) | 1 |
 | Cabo com plugue de tomada para o primário do ZMPT101B | 1 |
 | Sensor ambiental AHT10 | 1 |
+| Sensor de distância a laser VL53L0X (I2C) | 1 |
 | LCD 16×2 com adaptador I2C | 1 |
 | Módulo leitor microSD e cartão FAT32 | 1 conjunto |
 | LEDs verde, amarelo, vermelho, azul e branco | 1 de cada |
@@ -59,7 +60,6 @@ Fixar as conexões hidráulicas, orientar a seta do sensor no sentido do fluxo e
 
 ### Sensor de vazamento
 
-<<<<<<< HEAD
 | Pino do módulo | Ligação |
 |---|---|
 | + (VCC) | 3,3 V |
@@ -156,19 +156,6 @@ Calibração, em `sensor_energia.cpp`:
 3. Com o primário do ZMPT101B desligado da rede, anotar a tensão exibida e registrá-la em `RUIDO_RMS_V`.
 4. Com o primário ligado à rede e um multímetro na mesma tomada, ajustar `VOLTS_REDE_POR_VOLT_PINO` para o valor atual multiplicado pela razão entre a tensão do multímetro e a tensão exibida.
 5. Com uma carga resistiva (por exemplo, um aquecedor ou uma lâmpada incandescente), conferir se a potência ativa é positiva e próxima do produto da tensão pela corrente.
-=======
-| Pino | Ligação |
-|---|---|
-| + | 3,3 V |
-| − | GND comum |
-| S | GPIO 34 |
-
-O GPIO 34 funciona apenas como entrada e pertence ao ADC1, que continua disponível com o Wi-Fi ativo. O pino S fornece uma tensão analógica que aumenta conforme a área molhada das trilhas.
-
-Alimentar o módulo pelo pino de 3,3 V, e não pelo de 5 V. O módulo aceita de 3 a 5 V, e, em 3,3 V, a tensão em S não ultrapassa o limite de entrada do ESP32, sem necessidade de adequação de nível.
-
-Posicionar a placa sensora no ponto mais baixo junto ao equipamento, com as trilhas voltadas para cima, e manter o módulo e os fios longe da água.
->>>>>>> 8cc996ca441361679d973aa02da3b650ddd4097c
 
 ### Display LCD I2C
 
@@ -193,6 +180,23 @@ O AHT10 mede temperatura e umidade relativa e responde no endereço I2C fixo `0x
 O firmware utiliza o segundo controlador I2C do ESP32 (`Wire1`) nos GPIO 16 e 17, livres no módulo ESP32-WROOM-32U. Em módulos ESP32-WROVER, esses pinos são ocupados pela PSRAM e devem ser substituídos em `sensor_ambiente.cpp`. Nenhum resistor adicional é ligado ao barramento do LCD.
 
 Na inicialização, a serial informa o sensor e o endereço. A leitura é marcada como falha (`STATUS_SENSOR_FAULT`) quando o sensor não responde no I2C ou quando a temperatura ou a umidade saem da faixa de operação (−40 °C a 85 °C e 0 % a 100 %); nesse caso, o LCD exibe `SEM LEITURA` e o firmware tenta reconectar o sensor a cada período.
+
+### Sensor de presença VL53L0X
+
+O VL53L0X é um sensor de distância a laser (tempo de voo) que responde no endereço I2C fixo `0x29`. Ele é instalado atravessando uma passagem (porta ou corredor) e conta as passagens pelo feixe, sem câmera e sem identificar pessoas. Como um único sensor não distingue o sentido, o firmware grava passagens por período, e não entradas, saídas nem ocupação.
+
+| VL53L0X | Ligação |
+|---|---|
+| VIN / GND | 3,3 V / GND |
+| SDA | GPIO 16 |
+| SCL | GPIO 17 |
+| XSHUT e GPIO1 | Sem ligação |
+
+O sensor divide com o AHT10 o segundo barramento I2C (`Wire1`), apenas em 3,3 V; os dois módulos ligam-se em paralelo aos mesmos GPIO 16 e 17, e o acesso ao barramento é coordenado pelo firmware. Em módulos ESP32-WROVER, esses pinos são ocupados pela PSRAM.
+
+O firmware grava a cada 10 s, em `/telemetria_presenca.csv`, a medição `passagens` (unidade `un`). A contagem recomeça do zero a cada período, sem total acumulado. Uma passagem é contada quando algo fica a menos de 1000 mm do sensor por 2 leituras seguidas; a seguinte só é contada depois que o feixe fica livre (distância acima de 1100 mm ou nada no alcance) por 2 leituras seguidas. Uma pessoa parada no feixe conta uma vez, e pessoas muito juntas podem contar como uma. Os valores `LIMIAR_MM`, `HISTERESE_MM` e `AMOSTRAS_CONFIRMA` estão em `sensor_presenca.cpp`; ajustar `LIMIAR_MM` à distância até a parede ou o batente oposto da passagem.
+
+O LCD mostra uma tela: a linha 1 traz as passagens do período (`Passagens: 3`) e a linha 2, a última distância lida (`D:850mm`, ou `D:--` sem alvo ou em falha). A leitura é marcada como falha (`STATUS_SENSOR_FAULT`) quando o sensor não responde, quando há erro de leitura ou quando nenhuma leitura é concluída no período; nesse caso, o LCD exibe `SEM LEITURA`, os LEDs amarelo, vermelho e azul acendem em conjunto e o firmware tenta reconectar o sensor a cada segundo. Na inicialização, a serial informa `VL53L0X no endereco 0x29` ou a falha.
 
 ### Módulo microSD
 
@@ -249,7 +253,7 @@ O firmware lê a tensão do pino pelo conversor analógico-digital e aplica dois
 
 ## Preparar e gravar o firmware
 
-1. Instalar na Arduino IDE o pacote de placas **ESP32** e as bibliotecas **LiquidCrystal I2C**, de Frank de Brabander, **Adafruit AHTX0**, com as dependências **Adafruit Unified Sensor**, **Adafruit BusIO** e **Adafruit SH110X** (esta última exigida pelo pacote). `SD`, `SPI` e `Wire` acompanham o pacote ESP32.
+1. Instalar na Arduino IDE o pacote de placas **ESP32** e as bibliotecas **LiquidCrystal I2C**, de Frank de Brabander, **Adafruit AHTX0**, com as dependências **Adafruit Unified Sensor**, **Adafruit BusIO** e **Adafruit SH110X** (esta última exigida pelo pacote), e **VL53L0X**, de Pololu (necessária nos perfis com o sensor de presença). `SD`, `SPI` e `Wire` acompanham o pacote ESP32.
 2. Abrir [sketch/sketch.ino](sketch/sketch.ino). Manter os arquivos `.h` e `.cpp` na mesma pasta.
 3. Selecionar a placa correspondente e a porta USB. O padrão do projeto é **ESP32 Dev Module**.
 4. Escolher o perfil em `#define PERFIL` no [config.h](sketch/config.h), compilar e gravar. A troca de perfil exige nova compilação e gravação. Perfis implementados:
@@ -261,9 +265,12 @@ O firmware lê a tensão do pino pelo conversor analógico-digital e aplica dois
    | `PERFIL_VAZAMENTO` | Vazamento | `/telemetria_vazamento.csv` | Aceso fixo |
    | `PERFIL_AGUA_VAZAMENTO` | YF-S201 e vazamento | Os dois arquivos | Aceso fixo |
    | `PERFIL_AMBIENTE` | AHT10 | `/telemetria_ambiente.csv` | Aceso fixo |
-   | `PERFIL_DEV` (padrão) | YF-S201, SCT-013, ZMPT101B, vazamento e AHT10 | Os quatro arquivos | Piscando (1 s) |
+   | `PERFIL_PRESENCA` | VL53L0X | `/telemetria_presenca.csv` | Aceso fixo |
+   | `PERFIL_DEV` (padrão) | YF-S201, SCT-013, ZMPT101B, vazamento, AHT10 e VL53L0X | Os cinco arquivos | Piscando (1 s) |
 
-   O LCD mostra as telas dos sensores do perfil (duas para o YF-S201, três para a energia (SCT-013 e ZMPT101B), uma para o vazamento e uma para o sensor ambiental), seguidas das telas reservadas aos sensores ainda sem firmware. O botão de troca de tela alterna entre elas.
+   O `PERFIL_DEV` exige todos os sensores montados, inclusive o VL53L0X: sem ele, a presença aparece em falha. Para montar apenas parte dos sensores, usar o perfil correspondente.
+
+   O LCD mostra as telas dos sensores do perfil (duas para o YF-S201, três para a energia (SCT-013 e ZMPT101B), uma para o vazamento, uma para o sensor ambiental e uma para a presença), seguidas das telas reservadas aos sensores ainda sem firmware. O botão de troca de tela alterna entre elas.
 5. Abrir o Monitor Serial em **115200 baud**. O ciclo está configurado para 10 s.
 
 Com `arduino-cli` e as dependências instaladas, executar a partir desta pasta:
@@ -297,6 +304,7 @@ Antes de passar água, conferir polaridade dos LEDs, alimentação, GND comum, f
 | Tensão que não acompanha o multímetro | Saturação do LM358: reduzir o ganho no trimpot e recalibrar |
 | Potência ativa negativa | Sentido do SCT-013 no condutor ou `SENTIDO_CORRENTE` |
 | Ambiente sempre `SEM LEITURA` | Alimentação da placa no 3,3 V, SDA no GPIO 16, SCL no GPIO 17 e pinos soldados na placa |
+| Presença sempre `SEM LEITURA` e LEDs amarelo, vermelho e azul acesos | VL53L0X montado (obrigatório no `PERFIL_DEV`), alimentação no 3,3 V, SDA no GPIO 16 e SCL no GPIO 17 |
 | LED não acende | Polaridade, resistor, GPIO e contato na protoboard |
 | Botão não troca a tela | Fechamento do primeiro período, ligação do R1 ao 3,3 V, GPIO 35 e posição do capacitor |
 | Um acionamento avança mais de uma tela | Valor do capacitor e ligação do R2 entre o botão e o GPIO 35 |
