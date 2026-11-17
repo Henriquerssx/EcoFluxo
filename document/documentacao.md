@@ -1927,6 +1927,44 @@ flowchart LR
 - [**RN07**](#rn07) (**Continuidade Operacional e Preservação Cronológica sob Falhas de Conectividade**): atendida de ponta a ponta para ambientes prediais de sinal instável (subsolos e casas de máquinas) pela articulação entre a marcação temporal original no **ESP32** (via **NTP** em `BRT`, complementada por `amostra`, `boot_id` e `uptime_s`), a retenção local em fila FIFO no **microSD (`SD1`)**, a confirmação de entrega `QoS 1` (`PUBACK`) no broker MQTT (previsto Mosquitto) e a persistência ordenada e desduplicada no **Supabase**, evitando lacunas na série histórica após quedas de Wi-Fi.
 - [**RN08**](#rn08) (**Isolamento de Telemetrias Espúrias e Integridade da Base Analítica**): implementada conjuntamente na borda e no backend: qualquer leitura fora dos limites físicos plausíveis ou oriunda de falha de transdutor/ciclo recebe imediatamente o rótulo `STATUS_SENSOR_FAULT` no **ESP32** ou no validador do **Supabase**, permanece preservada no log técnico de instrumentação para rastreio e é compulsoriamente excluída das rotinas de totalização de consumo, consolidação **D-1** e cálculo de indicadores ESG ([**RF10**](#rf10), [**RF12**](#rf12)).
 
+#### Modelagem do Banco de Dados (Supabase / PostgreSQL)
+
+&nbsp;&nbsp;&nbsp;&nbsp;Na camada de aplicação, a persistência em **PostgreSQL (Supabase)** é definida pelo script idempotente [schema.sql](../database/schema.sql) (com especificação completa e dicionário de dados em [database/README.md](../database/README.md)). O esquema adota chaves `UUID` nas entidades cadastrais e `BIGSERIAL` nas tabelas de escrita contínua, mantendo **Row-Level Security (RLS)** ativa em 100% das tabelas conforme as permissões do Quadro 3 ([**RNF06**](#rnf06)).
+
+```mermaid
+erDiagram
+    LOCATIONS ||--o{ ASSETS : "abriga (1:N)"
+    LOCATIONS ||--o{ DEVICES : "aloca (1:N)"
+    LOCATIONS ||--o{ ASSET_THRESHOLDS : "parametriza (1:N)"
+    LOCATIONS ||--o{ DAILY_CONSOLIDATIONS : "consolida (1:N)"
+    ASSETS ||--o{ DEVICES : "instrumentado_por (1:N)"
+    ASSETS ||--o{ TELEMETRY : "monitorado_em (1:N)"
+    ASSETS ||--o{ ALERTS : "apresenta (1:N)"
+    ASSETS ||--o{ DAILY_CONSOLIDATIONS : "totaliza (1:N)"
+    DEVICES ||--o{ TELEMETRY : "emite (1:N)"
+    DEVICES ||--o{ ALERTS : "origina (1:N)"
+    TELEMETRY ||--o{ ALERTS : "dispara (0..1:N)"
+    PROFILES ||--o{ ALERTS : "confirma (0..1:N)"
+    PROFILES ||--o{ ASSET_THRESHOLDS : "atualiza (0..1:N)"
+    PROFILES ||--o{ AUDIT_LOGS : "gera (0..1:N)"
+```
+
+<div align="center">
+<sub>Quadro 7 – Estrutura resumida das tabelas do banco de dados (Supabase / PostgreSQL)</sub>
+</div>
+
+| Tabela | Chave (`PK`) | Papel na arquitetura | Controle de acesso (`RLS`) e retenção |
+| :--- | :---: | :--- | :--- |
+| **`profiles`** | `UUID` | Perfis RBAC ligados ao Supabase Auth: Técnico de Manutenção, Coordenador de Facilities e Consultor de Sustentabilidade ([**RF01**](#rf01)). | Leitura própria ou pelo Coordenador; edição apenas do próprio perfil. |
+| **`locations`** | `UUID` | Propriedades, setores, área construída (m²) e média de ocupantes para cálculo de EUI e WUI ([**RF02**](#rf02), [**RF12**](#rf12), [**RN05**](#rn05)). | Leitura para autenticados; escrita exclusiva do Coordenador. |
+| **`assets`** | `UUID` | Ativos monitorados, especialidade, prioridade *Tier 1*, estado em tempo real (`Normal`, `Atenção`, `Crítico`, `Desconectado`) e *heartbeat* ([**RF02**](#rf02), [**RF07**](#rf07), [**RN03**](#rn03)). | Leitura por perfis autenticados; cadastro/edição exclusivo do Coordenador. |
+| **`asset_thresholds`** | `UUID` | Limites físicos de validação, limiares de alerta, prazo de confirmação (30 min) e histerese (60 min) sem regravar firmware ([**RF06**](#rf06), [**RF08**](#rf08), [**RNF07**](#rnf07)). | Leitura para Técnico e Coordenador; gestão exclusiva do Coordenador. |
+| **`devices`** | `UUID` | Nós ESP32 com código e endereço MAC únicos, intervalo de amostragem e vínculo ao ativo ([**RF02**](#rf02), [**RF04**](#rf04)). | Leitura para Técnico e Coordenador; cadastro exclusivo do Coordenador. |
+| **`telemetry`** | `BIGSERIAL` | Séries temporais multi-sensor com rótulo `STATUS_NORMAL` / `STATUS_SENSOR_FAULT` e chave única contra duplicidade do *buffer* FIFO ([**RF03**](#rf03)–[**RF06**](#rf06), [**RN07**](#rn07), [**RN08**](#rn08)). | Inserção pelo backend (`service_role`); leitura autenticada; retenção bruta de 12 meses. |
+| **`alerts`** | `UUID` | Fila priorizada de alertas (`Atenção` / `Crítico`), confirmação mobile, escalonamento e notas da Ficha Técnica ([**RF08**](#rf08), [**RF09**](#rf09), [**RN02**](#rn02)). | Leitura para Técnico e Coordenador; confirmação/notas pelo Técnico; geração via `service_role`. |
+| **`daily_consolidations`** | `UUID` | Fechamento diário D-1 (BRT) de água (m³), energia (kWh) e horas de operação sem falhas de sensor, com *upsert* para lotes atrasados ([**RF10**](#rf10)–[**RF12**](#rf12), [**RN01**](#rn01)). | Leitura restrita a Coordenador e Consultor (bloqueada ao Técnico); escrita via `service_role`. |
+| **`audit_logs`** | `BIGSERIAL` | Registro de logins, acessos negados (HTTP 401/403) e operações sensíveis com IP, rota, ação e resultado ([**RNF06**](#rnf06)). | Inserção pelo servidor; sem leitura na interface; retenção de 6 meses (Marco Civil, Art. 15). |
+
 
 ### 3.3.6. Arquitetura do Protótipo (sprint 4)
 
