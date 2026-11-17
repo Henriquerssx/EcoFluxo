@@ -1827,7 +1827,7 @@ flowchart LR
 
 &nbsp;&nbsp;&nbsp;&nbsp;Na operação conectada (linhas tracejadas da Figura 11), o módulo **ESP-WROOM-32 (`U1`)** associa-se ao ponto de acesso corporativo via **Wi-Fi (`IEEE 802.11 b/g/n`, banda de 2,4 GHz)**. Como não opera em redes exclusivas de 5 GHz, as salas técnicas devem oferecer cobertura em 2,4 GHz com saída liberada para as portas **8883 (TCP/TLS)** e **123 (UDP/NTP)**. Na ponta de consumo, os **smartphones (Android/iOS)** dos técnicos e os **computadores** da coordenação e da consultoria acessam a **Vercel** e o **Supabase** via Wi-Fi predial, rede corporativa ou dados móveis.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Diante da atenuação em subsolos e de possíveis bloqueios da rede local apontados pela JLL na Sprint Review 1, o MVP adota reconexão Wi-Fi em segundo plano aliada ao **buffer FIFO no microSD (`SD1`)** para até 24 horas ([**RF03**](#rf03), [**RNF05**](#rnf05)), mantendo registradas no [**RF03**](#rf03) e na seção 3.1.7 as opções futuras de chip 4G, rede *mesh* ou LoRaWAN.
+&nbsp;&nbsp;&nbsp;&nbsp;Diante da atenuação em subsolos e de possíveis bloqueios da rede local apontados pela JLL na Sprint Review 1, o MVP adota reconexão Wi-Fi em segundo plano aliada ao **buffer FIFO no microSD (`SD1`)** para até 24 horas ([**RF03**](#rf03), [**RNF05**](#rnf05)), mantendo registradas no [**RF03**](#rf03) e na seção 3.1.7 as opções futuras de chip de dados individual, rede *mesh* ou LoRa.
 
 **Protocolos de Comunicação Utilizados**
 
