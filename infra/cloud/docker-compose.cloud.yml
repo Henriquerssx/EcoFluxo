@@ -1,0 +1,24 @@
+# ==============================================================================
+# PROJETO: EcoFluxo - HydroVolt | Parceria JLL
+# Override Docker para Conexão com Infraestrutura em Nuvem (Card #133)
+# ==============================================================================
+# Uso:
+#   docker compose -f docker-compose.yml -f infra/cloud/docker-compose.cloud.yml up -d telemetry-ingestor
+#
+# Requer no arquivo .env as credenciais do Broker MQTT em Nuvem (ex: HiveMQ Cloud):
+#   MQTT_HOST=seu-cluster.s1.eu.hivemq.cloud
+#   MQTT_PORT=8883
+#   MQTT_USE_TLS=true
+#   MQTT_USERNAME=ecofluxo-ingestor
+#   MQTT_PASSWORD=sua-senha-segura
+# ==============================================================================
+
+services:
+  telemetry-ingestor:
+    environment:
+      MQTT_HOST: ${MQTT_HOST}
+      MQTT_PORT: ${MQTT_PORT:-8883}
+      MQTT_USE_TLS: ${MQTT_USE_TLS:-true}
+      MQTT_USERNAME: ${MQTT_USERNAME}
+      MQTT_PASSWORD: ${MQTT_PASSWORD}
+      MQTT_TOPIC: ${MQTT_TOPIC:-jll/+/+/telemetria}
