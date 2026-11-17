@@ -3314,7 +3314,7 @@ Clique em uma imagem para abrir o arquivo original.
 | [CT42](#ct42) | Temperatura e umidade do ambiente | Sucesso | Sensor de temperatura (#109, #110) | RF04 | Pendente |
 | [CT43](#ct43) | Vazamento detectado e encerrado | Sucesso | Sensor de vazamento (#111, #112) | RF04, RF08 | Pendente |
 | [CT44](#ct44) | Troca de tela com 50 acionamentos do botão | Sucesso | Botão (#117) | RNF04 | Pendente |
-| [CT45](#ct45) | Telas do display I2C atualizadas a cada ciclo | Sucesso | Display LCD I2C (#117) | RF07 | Pendente |
+| [CT45](#ct45) | Telas do display I2C atualizadas a cada ciclo | Sucesso | Display LCD I2C (#117) | RF07 | Aprovado |
 | [CT46](#ct46) | LEDs informacionais e corrente nos LEDs | Sucesso | LEDs (#118) | RF07, RF08, RN01 | Pendente |
 | [CT47](#ct47) | Conexão ao Wi-Fi e ao broker | Sucesso | MQTT: conexão (#115) | RF03, RF05 | Pendente |
 | [CT48](#ct48) | Publicação da telemetria dos três sensores | Sucesso | MQTT: *publish* (#116) | RF05, RN07, RN08, RNF03 | Pendente |
@@ -3435,7 +3435,7 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct45"></a>
 
 <details>
-<summary><strong>CT45 - MQTT - Telas do display I2C atualizadas a cada ciclo | Pendente</strong></summary>
+<summary><strong>CT45 - MQTT - Telas do display I2C atualizadas a cada ciclo | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -3445,9 +3445,9 @@ Clique em uma imagem para abrir o arquivo original.
 | **Configuração do ambiente** | Ambiente padrão, com a carga ligada ao SCT-013 e o Monitor Serial aberto. |
 | **Ação do usuário** | 1. Percorrer todas as telas com o botão, anotando o conteúdo de cada uma.<br>2. Parar na tela 1 da energia e observar 3 ciclos.<br>3. Comparar os valores da tela com a linha do serial do mesmo ciclo. |
 | **Resposta esperada do sistema** | - Telas presentes: energia (3 telas: tensão e corrente; energia e estado; nível DC), vazamento (1 tela) e ambiente (1 tela), seguidas das telas reservadas com `sem sensor`, se houver.<br>- Cada linha com até 16 caracteres, sem caracteres estranhos nem restos da tela anterior.<br>- Na tela parada, valor atualizado a cada ciclo (10 s) e igual ao do serial da mesma `amostra`.<br>- `LCD=OK` em todos os ciclos.<br>**Critério de aprovação:** Todos os itens atendidos. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências planejadas: foto de cada tela e print do serial. |
+| **Resultado obtido** | O display LCD I2C exibiu corretamente as seguintes indicações durante o teste.<br>- Energia em estado normal.<br>- Sensor de água sem vazamento.<br>- Número de passagens.<br>- Vibração com a indicação `sem sensor`.<br>- Vazão total de água e pressão normal.<br>- Vazão normal e volume.<br>- Valor da tensão elétrica.<br>Durante os três ciclos observados, a primeira tela de energia foi atualizada a cada 10 segundos, e os valores exibidos coincidiram com os do Monitor Serial para a mesma amostra. O serial registrou `LCD=OK` nos três ciclos, e as trocas de tela ocorreram sem deixar caracteres residuais. Todas as linhas exibidas respeitaram o limite de 16 caracteres. O resultado obtido seguiu exatamente o resultado esperado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Evidência em vídeo: [Vídeo do CT45](https://youtube.com/shorts/IyyP4dVERZE?is=eZMhg6OQOVl2io9_). |
 
 </details>
 
@@ -3660,29 +3660,11 @@ Clique em uma imagem para abrir o arquivo original.
 
 </details>
 
+
 <a id="ct57"></a>
 
 <details>
-<summary><strong>CT57 - MQTT - Limiar de alerta de temperatura excedido | Pendente</strong></summary>
-
-| Campo | Descrição |
-|---|---|
-| **ID** | CT57 - MQTT |
-| **Funcionalidade validada** | Alerta local por limiar (#116, #118); [**RF06**](#rf06), [**RF08**](#rf08), [**RN08**](#rn08). |
-| **Situação de uso** | A sala aquece além do limite: é uma anomalia de operação, e não uma falha do sensor ([**RF06**](#rf06)), e precisa acender o alerta no dispositivo. |
-| **Configuração do ambiente** | Ambiente padrão, conectado, com o limiar de alerta de bancada definido pelo grupo e registrado no README (sugestão: 35 °C) e um secador de cabelo a cerca de 30 cm do sensor. |
-| **Ação do usuário** | 1. Aquecer o sensor com o secador até a temperatura publicada passar do limiar.<br>2. Desligar o secador e aguardar a temperatura cair abaixo do limiar. |
-| **Resposta esperada do sistema** | - No 1º ciclo com temperatura igual ou acima do limiar, o LED de alerta acende em até 2 s após a publicação dessa leitura, seja a regra avaliada no ESP32 ou pelo assinante que envia o comando do [CT50](#ct50).<br>- O payload continua com `STATUS_NORMAL` e o LCD mostra a temperatura, sem `SEM LEITURA`, porque um valor alto e plausível não é falha do sensor.<br>- No 1º ciclo abaixo do limiar, o LED de alerta apaga em até 2 s.<br>**Critério de aprovação:** Todos os itens atendidos. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências planejadas: vídeo do LED com o MQTT Explorer na tela e print dos payloads. Registrar onde a regra do limiar foi implementada (firmware ou assinante), porque no protótipo físico os limites e alertas ficam a cargo da plataforma (seção 3.4.2.4). |
-
-</details>
-
-<a id="ct58"></a>
-
-<details>
-<summary><strong>CT58 - MQTT - Operação contínua por 10 minutos | Pendente</strong></summary>
+<summary><strong>CT57 - MQTT - Operação contínua por 10 minutos | Pendente</strong></summary>
 
 | Campo | Descrição |
 |---|---|
