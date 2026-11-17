@@ -1798,7 +1798,7 @@ flowchart LR
 
 **Conexões Físicas (Cabeadas na Camada de Borda)**
 
-&nbsp;&nbsp;&nbsp;&nbsp;As interligações locais (linhas contínuas da Figura 11) são cabeadas em bancada por *jumpers* na protoboard, com **`GND` comum** e alimentação USB em **`5 V`** (ou fonte `5 V / 2 A`). Como o ESP32 opera em lógica de **`3,3 V`**, sinais originados em `5 V` recebem condicionamento resistivo antes dos GPIOs, conforme mapeado no Quadro 4.
+&nbsp;&nbsp;&nbsp;&nbsp;As interligações locais (linhas contínuas da Figura 11) são cabeadas em bancada por *jumpers* na protoboard, com **`GND` comum** e alimentação USB em **`5 V`** (a fonte `5 V / 2 A` do BOM é exclusiva da minibomba da bancada). Como o ESP32 opera em lógica de **`3,3 V`**, sinais originados em `5 V` recebem condicionamento resistivo antes dos GPIOs, conforme mapeado no Quadro 4.
 
 <div align="center">
 <sub>Quadro 4 – Mapa de conexões físicas e condicionamento elétrico do nó de borda (ESP32)</sub>
