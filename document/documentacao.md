@@ -688,10 +688,10 @@
 #### Observações
 
 - **Itens simulados por entradas manuais:** o potenciômetro (E06) e os botões E01, E02 e E05 permitem simular carga, vibração, temperatura e vazão em bancada, o que facilita testar os alertas sem depender de carga real. Esses itens são mantidos mesmo com os sensores reais instalados.
-- **Consumo de energia:** o SCT-013 mede apenas corrente. O consumo em kWh será estimado com tensão nominal e fator de potência fixos, declarados como premissa. A medição real de tensão ficou fora do escopo, por exigir ligação direta à rede elétrica.
+- **Consumo de energia:** a corrente é medida pelo SCT-013 e a tensão da rede pelo módulo ZMPT101B, amostradas na mesma rotina do ESP32. A partir das duas grandezas, o dispositivo calcula a tensão eficaz (RMS), a potência ativa e a energia ativa acumulada.
 - **Armazenamento em caso de queda de rede (RF03):** será feito em um cartão microSD, por meio de um módulo leitor SPI ligado ao ESP32.
 - **Resistor de 33 Ω:** necessário apenas se o modelo do SCT-013 for o de saída em corrente (-000). Nos modelos com saída em tensão, o resistor já é interno ao sensor.
-- **Segurança:** o SCT-013 é não invasivo e deve abraçar um único condutor de uma carga controlada. O protótipo não deve ser ligado diretamente à rede elétrica.
+- **Segurança:** o SCT-013 é não invasivo e deve abraçar um único condutor de uma carga controlada. O módulo ZMPT101B é ligado diretamente à rede elétrica de 127 V: o transformador do módulo isola o circuito do ESP32, e o primário, que opera na tensão da rede, deve ser montado com a tomada desenergizada e permanecer isolado.
 - **Resistores do protótipo físico:** a montagem usa 220 Ω nos LEDs verde, amarelo, vermelho e branco, 100 Ω no azul e dois de 10 kΩ em série no divisor do YF-S201, no lugar dos 330 Ω e 1 kΩ previstos na lista.
 
 #### Evolução para instalação em campo
@@ -2516,6 +2516,8 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 &nbsp;&nbsp;&nbsp;&nbsp;O arquivo `/telemetria_agua.csv` recebe três linhas por ciclo: `vazao_instantanea`, `volume_periodo` e `volume_acumulado`. As 12 colunas registram amostra, inicialização, tempo de execução, hora, identificadores, tipo, valor, unidade, status e pulsos. Ao reiniciar, o firmware procura a última linha completa de acumulado para restaurar a contagem. O watchdog tem limite provisório de 20 s e provoca reinício se a tarefa monitorada deixar de atendê-lo.
 
+&ensp;O sensor de vazamento classifica a placa como seca ou molhada a partir da tensão lida no `GPIO 34`, com histerese: o estado molhado é assumido a partir de 500 mV e a placa volta ao estado seco abaixo de 300 mV. Esses limiares foram obtidos por medição da equipe na bancada, comparando o sinal com a placa seca e com uma gota sobre as trilhas.
+
 <div align="center">
 <sub>Tabela 18 – Condições e sinalizações do protótipo físico</sub>
 </div>
@@ -3275,7 +3277,7 @@ Clique em uma imagem para abrir o arquivo original.
 &nbsp;&nbsp;&nbsp;&nbsp;Salvo indicação contrária no próprio caso, todos os testes partem do ambiente abaixo:
 
 - **Firmware:** versão da `develop` com as tasks #108, #110, #112, #115, #116, #117 e #118 integradas, compilada com um perfil que contenha energia, vazamento e ambiente. Se for usado o `PERFIL_DEV`, o YF-S201 e o VL53L0X também precisam estar ligados, porque um sensor ausente acende a sua combinação de falha e invalida os casos que observam os LEDs. Os dados de acesso do Wi-Fi e do broker ficam no arquivo de configuração fora do repositório (#115);
-- **Montagem:** pinagem do [guia de montagem](outros/montagem-prototipo-fisico.md#materiais-e-conexões): SCT-013 no GPIO 39, ZMPT101B no GPIO 36, sensor de vazamento no GPIO 34, AHT10 no barramento `Wire1` (GPIO 16 e 17, endereço `0x38`), LCD no barramento `Wire` (GPIO 21 e 22, endereço `0x27`), botão no GPIO 35, LEDs nos GPIO 33 (verde), 25 (amarelo), 26 (vermelho), 32 (azul) e 4 (branco) e cartão microSD FAT32 inserido;
+- **Montagem:** pinagem do [guia de montagem](outros/montagem-prototipo-fisico.md#materiais-e-conexões): SCT-013 no GPIO 39, ZMPT101B no GPIO 36, sensor de vazamento alimentado em 3,3 V com o sinal direto no GPIO 34, sem divisor de tensão, AHT10 no barramento `Wire1` (GPIO 16 e 17, endereço `0x38`, alimentado em 3,3 V e compartilhado com o VL53L0X no endereço `0x29`), LCD no barramento `Wire` (GPIO 21 e 22, endereço `0x27`), botão no GPIO 35, LEDs nos GPIO 33 (verde), 25 (amarelo), 26 (vermelho), 32 (azul) e 4 (branco) e cartão microSD FAT32 inserido;
 - **Rede e broker:** roteador ou ponto de acesso do celular que possa ser desligado durante o teste, broker MQTT definido na #115 e um computador com o MQTT Explorer inscrito em todos os tópicos do dispositivo (`{base}/#`);
 - **Instrumentos:** Monitor Serial em 115200 baud, multímetro, alicate amperímetro, termômetro de referência, carga resistiva conhecida (por exemplo, lâmpada incandescente ou aquecedor) ligada por uma extensão com o condutor de fase acessível, conta-gotas com água, secador de cabelo e celular para cronometrar e filmar;
 - **Segurança:** o primário do ZMPT101B e a extensão da carga ficam na tensão da rede (127 V). Montar e desmontar com a tomada desligada, não tocar nos bornes energizados e manter a água longe da eletrônica.
@@ -3347,7 +3349,7 @@ Clique em uma imagem para abrir o arquivo original.
 | **Situação de uso** | O técnico liga um dispositivo recém-instalado na casa de máquinas e precisa saber, sem computador, se ele iniciou corretamente. |
 | **Configuração do ambiente** | Ambiente padrão, com o broker ativo, o ESP32 desligado, a sonda de vazamento seca e nenhuma carga no SCT-013. |
 | **Ação do usuário** | 1. Ligar o ESP32 pelo USB.<br>2. Observar os LEDs, o LCD e o Monitor Serial nos primeiros 30 s (3 ciclos). |
-| **Resposta esperada do sistema** | - Monitor Serial com `Reinicio: energia ligada`, o sensor ambiental AHT10 no endereço `0x38` e `SD iniciado`.<br>- Teste de lâmpadas com os 5 LEDs acesos por cerca de 1 s; em seguida, verde aceso e branco piscando a cada 1 s (`PERFIL_DEV`) ou aceso fixo (outro perfil).<br>- LCD com a tela de abertura e `SD: OK`, trocando para a primeira tela de sensor ao fechar o 1º ciclo (10 s).<br>- A partir do 1º ciclo, uma linha por ciclo no serial com `[energia]`, `[vazamento]` e `[ambiente]` em `STATUS_NORMAL`, `SD=OK` e `LCD=OK`.<br>**Critério de aprovação:** Todos os itens atendidos e nenhuma combinação de falha nos LEDs. |
+| **Resposta esperada do sistema** | - Monitor Serial com `Reinicio: energia ligada`, `AHT10 (temperatura e umidade) no endereco 0x38` e `SD iniciado`.<br>- Teste de lâmpadas com os 5 LEDs acesos por cerca de 1 s; em seguida, verde aceso e branco piscando a cada 1 s (`PERFIL_DEV`) ou aceso fixo (outro perfil).<br>- LCD com a tela de abertura e `SD: OK`, trocando para a primeira tela de sensor ao fechar o 1º ciclo (10 s).<br>- A partir do 1º ciclo, uma linha por ciclo no serial com `[energia]`, `[vazamento]` e `[ambiente]` em `STATUS_NORMAL`, `SD=OK` e `LCD=OK`.<br>**Critério de aprovação:** Todos os itens atendidos e nenhuma combinação de falha nos LEDs. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
 | **Observações** | Tipo: Sucesso. Evidências planejadas: vídeo da inicialização e print do Monitor Serial. |
@@ -3381,11 +3383,11 @@ Clique em uma imagem para abrir o arquivo original.
 | Campo | Descrição |
 |---|---|
 | **ID** | CT42 - MQTT |
-| **Funcionalidade validada** | Leitura de temperatura (#109, #110); [**RF04**](#rf04). |
+| **Funcionalidade validada** | Leitura de temperatura e umidade com o AHT10 (#109, #110); [**RF04**](#rf04). |
 | **Situação de uso** | A temperatura do ambiente é usada para relacionar o consumo da climatização às condições da sala. |
 | **Configuração do ambiente** | Ambiente padrão, com o sensor e o termômetro de referência lado a lado há pelo menos 10 minutos, longe de fontes de calor e de correntes de ar. |
 | **Ação do usuário** | 1. Registrar a temperatura e a umidade de 6 ciclos seguidos (1 minuto) no Monitor Serial.<br>2. Ler o termômetro de referência no 6º ciclo.<br>3. Conferir a tela do ambiente no LCD e a última mensagem no broker. |
-| **Resposta esperada do sistema** | - Diferença entre a maior e a menor temperatura das 6 leituras de no máximo 1 °C.<br>- Diferença de no máximo 2 °C entre a temperatura do 6º ciclo e o termômetro de referência.<br>- `umidade_relativa` entre 0% e 100%.<br>- LCD com `T:xx.xC U:xx%` igual ao serial do mesmo ciclo, e mensagem no broker com `tipo_medicao` igual a `temperatura_ambiente`, `unidade` igual a `C` e `STATUS_NORMAL`.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resposta esperada do sistema** | - Diferença entre a maior e a menor temperatura das 6 leituras de no máximo 1 °C.<br>- Diferença de no máximo 2 °C entre a temperatura do 6º ciclo e o termômetro de referência.<br>- `umidade_relativa` entre 0% e 100% em todos os ciclos.<br>- LCD com `T:xx.xC U:xx%` igual ao serial do mesmo ciclo, e mensagens no broker com `tipo_medicao` igual a `temperatura_ambiente` (`unidade` igual a `C`) e `umidade_relativa` (`unidade` igual a `%`), ambas com `STATUS_NORMAL`.<br>**Critério de aprovação:** Todos os itens atendidos. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
 | **Observações** | Tipo: Sucesso. Evidências planejadas: foto do LCD ao lado do termômetro, print do Monitor Serial e do MQTT Explorer. |
@@ -3592,12 +3594,12 @@ Clique em uma imagem para abrir o arquivo original.
 | **ID** | CT53 - MQTT |
 | **Funcionalidade validada** | Tratamento de erro do sensor de vazamento (#112, #113); [**RF06**](#rf06). |
 | **Situação de uso** | O fio de sinal da sonda se solta; o dispositivo não pode gerar um vazamento falso nem travar. |
-| **Configuração do ambiente** | Ambiente padrão, com a sonda seca e o divisor de tensão mantido no GPIO 34. |
-| **Ação do usuário** | 1. Retirar o fio S do módulo, mantendo o divisor ligado ao GPIO 34.<br>2. Pingar água na sonda e observar 3 ciclos.<br>3. Reconectar o fio, secar a sonda e repetir a gota do [CT43](#ct43). |
-| **Resposta esperada do sistema** | - Sem o fio: `sinal_vazamento` abaixo de `LIMIAR_SECO_MV`, `vazamento_detectado` igual a 0 em todos os ciclos e nenhum reinício.<br>- Limitação conhecida: como no [CT36](#ct36), o firmware não distingue o fio solto da sonda seca, por isso a água da etapa 2 não é detectada e não há `STATUS_SENSOR_FAULT`.<br>- Após reconectar: a gota volta a ser detectada, como no [CT43](#ct43).<br>**Critério de aprovação:** Aprovado para o comportamento documentado se não houver vazamento falso nem reinício e a detecção voltar após a reconexão. |
+| **Configuração do ambiente** | Ambiente padrão, com a sonda seca e o módulo alimentado em 3,3 V, com o sinal S ligado direto ao GPIO 34, sem divisor de tensão. |
+| **Ação do usuário** | 1. Com o ESP32 ligado, retirar o fio S do GPIO 34, deixando o pino sem ligação.<br>2. Pingar água na sonda e observar 3 ciclos.<br>3. Reconectar o fio, secar a sonda e repetir a gota do [CT43](#ct43). |
+| **Resposta esperada do sistema** | - `!!! Vazamento: sinal instavel ou fora da faixa (sensor solto?)` no serial no 1º ciclo após a retirada, porque o GPIO 34 não tem pull-up/pull-down interno e, sem o fio, o sinal varia mais que `VARIACAO_MAX_MV` entre as leituras do período.<br>- Em todos os ciclos sem o fio: `STATUS_SENSOR_FAULT` no CSV e no payload do broker, LCD com `SEM LEITURA` e `Vazam. FALHA`, LED vermelho da combinação de falha e nenhum `vazamento_detectado` igual a 1, mesmo com a água da etapa 2.<br>- Energia e ambiente seguem em `STATUS_NORMAL` e nenhum reinício do ESP32.<br>- Após reconectar: `Vazamento: sinal de volta ao normal` no serial, `STATUS_NORMAL` em até 2 ciclos e a gota volta a ser detectada, como no [CT43](#ct43).<br>**Critério de aprovação:** Todos os itens atendidos. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências planejadas: vídeo e print do serial. A detecção do fio solto exige um circuito de supervisão da linha ou o aviso de inatividade prolongada na plataforma, como no [**RF06**](#rf06). |
+| **Observações** | Tipo: Falha. Evidências planejadas: vídeo do LCD e dos LEDs, print do serial e do payload com `STATUS_SENSOR_FAULT`. `VARIACAO_MAX_MV` (300 mV) é um valor provisório em `sensor_vazamento.cpp`: se, sem o fio, o sinal ficar estável e a leitura sair como `SECO` com `STATUS_NORMAL`, o caso é reprovado, e o limiar precisa ser medido na bancada com o pino solto. |
 
 </details>
 

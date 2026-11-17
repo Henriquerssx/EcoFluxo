@@ -107,6 +107,7 @@ static const uint8_t MASCARA_FALHA_AGUA[] = {
 
 const Sensor sensorAgua = {
   SENSOR_ID,
+  "agua",
   "/telemetria_agua.csv",
   "volume_acumulado",
   sizeof(MASCARA_FALHA_AGUA),

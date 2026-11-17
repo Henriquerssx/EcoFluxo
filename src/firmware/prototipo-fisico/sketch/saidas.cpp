@@ -4,6 +4,8 @@
 #include "armazenamento.h"
 #include "sensores.h"
 #include "saidas.h"
+#include "barramento.h"
+#include "reinicio.h"
 
 const uint8_t LCD_ENDERECO = 0x27;    // se nao funcionar, troque 0x27 por 0x3F
 static LiquidCrystal_I2C lcd(LCD_ENDERECO, 16, 2);
@@ -16,14 +18,15 @@ const uint8_t MASCARA_JANELA = LED_A | LED_R;           // janela maior que TOLE
 const uint8_t MASCARA_SD = LED_V | LED_A;               // cartao ausente ou com erro: nada e gravado
 const uint8_t MASCARA_SD_INCOMPLETO = LED_V | LED_A | LED_Z;   // cartao aceitou a escrita so em parte
 const uint8_t MASCARA_LCD = LED_V | LED_Z;              // LCD sem resposta no I2C
-const uint8_t MAX_FALHAS_SISTEMA = 4;
+const uint8_t MASCARA_DEGRADADO = LED_V | LED_R;        // modo degradado: ciclo de reinicios, cartao desativado
+const uint8_t MAX_FALHAS_SISTEMA = 5;
 const uint8_t MAX_FALHAS_ATIVAS = NUM_SENSORES * MAX_FALHAS_SENSOR + MAX_FALHAS_SISTEMA;
 
 const uint8_t MASCARA_SAUDAVEL = LED_V;
 const uint8_t MASCARA_TESTE = LED_V | LED_A | LED_R | LED_Z | LED_B;
 
 const uint32_t LED_FALHA_MS = 200;             // "piscando rapido" (S03)
-const uint32_t LED_BRANCO_MS = 1000;           // branco piscando (perfil com os dois sensores)
+const uint32_t LED_BRANCO_MS = 1000;           // branco piscando (so no PERFIL_DEV)
 const uint32_t ROTACAO_LED_MS = 2000;          // tempo de cada combinacao com varias falhas
 const uint32_t TESTE_LAMPADAS_MS = 1000;       // todos os LEDs acesos apos a inicializacao
 
@@ -39,9 +42,8 @@ static bool testaLcd() {
   return Wire.endTransmission() == 0;
 }
 
-// Inicia o barramento I2C e o LCD e verifica se ele responde.
+// Inicia o LCD e verifica se ele responde. O barramento I2C ja foi iniciado no setup().
 void iniciaLcd() {
-  Wire.begin(21, 22);   // SDA = 21, SCL = 22
   lcdOk = testaLcd();
   if (!lcdOk) Serial.println("!!! LCD sem resposta no I2C (confira SDA/SCL, alimentacao e endereco)");
   lcd.init();
@@ -53,13 +55,26 @@ void mostraInicio(bool sd) {
   lcd.setCursor(0, 0);
   lcd.print(TITULO_LCD);
   lcd.setCursor(0, 1);
-  lcd.print(sd ? "SD: OK          " : "SD: ERRO        ");
+  lcd.print(modoDegradado() ? "SD: DESATIVADO  " : sd ? "SD: OK          " : "SD: ERRO        ");
 }
 
-// Testa o LCD a cada ciclo e reinicia o display quando ele volta a responder.
+// Testa o LCD a cada ciclo e reinicia o display quando ele volta a responder. Sem resposta por
+// PERIODOS_RECUPERA_I2C periodos seguidos, tenta liberar o barramento do LCD (barramento.h).
 void verificaLcd() {
+  static uint8_t periodosSemLcd = 0;
   bool lcdAntes = lcdOk;
   lcdOk = testaLcd();
+  if (lcdOk) {
+    periodosSemLcd = 0;
+  } else if (++periodosSemLcd >= PERIODOS_RECUPERA_I2C) {
+    periodosSemLcd = 0;
+    ResultadoI2C r = recuperaI2C(Wire, PINO_SDA, PINO_SCL);
+    if (r != I2C_LIVRE) {
+      Serial.print("!!! LCD sem resposta, recuperacao do barramento: ");
+      Serial.println(textoResultadoI2C(r));
+    }
+    lcdOk = testaLcd();
+  }
   if (lcdOk != lcdAntes) {   // avisa so na mudanca de estado, para nao poluir a serial
     Serial.println(lcdOk ? "LCD voltou a responder no I2C" : "!!! LCD parou de responder no I2C");
   }
@@ -70,7 +85,7 @@ void verificaLcd() {
 }
 
 // Escreve as duas linhas do LCD, com o aviso "SD!" quando o cartao nao esta gravando.
-void atualizaLcd(const char* linha1, const char* linha2) {
+static void atualizaLcd(const char* linha1, const char* linha2) {
   char tmp[24];
   char buf[17];
   snprintf(buf, sizeof(buf), "%-16s", linha1);
@@ -167,14 +182,13 @@ static void escreveLeds(uint8_t mascara) {
 }
 
 // LED branco: indica o perfil do dispositivo, e nao o alerta do momento.
-//   so agua: aceso fixo | so energia: apagado | agua e energia: piscando
+//   PERFIL_DEV: piscando (1 s) | qualquer outro perfil: aceso fixo
 static uint8_t mascaraBranco(uint32_t agora) {
-#if USA_AGUA && USA_ENERGIA
+#if PERFIL == PERFIL_DEV
   return ((agora / LED_BRANCO_MS) & 1) ? LED_B : 0;
-#elif USA_AGUA
-  return LED_B;
 #else
-  return 0;
+  (void)agora;
+  return LED_B;
 #endif
 }
 
@@ -197,6 +211,7 @@ void atualizaLeds(uint32_t agora) {
     if (!sdOk)                      ativas[n++] = MASCARA_SD;
     if (sdOk && gravacaoIncompleta) ativas[n++] = MASCARA_SD_INCOMPLETO;
     if (!lcdOk)                     ativas[n++] = MASCARA_LCD;
+    if (modoDegradado())            ativas[n++] = MASCARA_DEGRADADO;
 
     mascara = n ? ativas[(agora / ROTACAO_LED_MS) % n] : MASCARA_SAUDAVEL;
     // Vermelho pisca rapido (S03); os outros LEDs da combinacao ficam fixos.
