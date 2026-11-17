@@ -1646,7 +1646,8 @@ flowchart LR
         subgraph Perifericos_Borda["Armazenamento Local, Display e Sinalização"]
             direction TB
             SD1["Módulo Cartão microSD FAT32 (SD1)<br/>Gravar CSV local e restaurar no boot<br/>(buffer offline previsto)"]:::implementado
-            LCD["Display LCD 16x2 I2C (S07)<br/>Exibir consumo do período, total e avisos"]:::implementado
+            LCD["Display LCD 16x2 I2C (S07)<br/>Exibir consumo do período, total e avisos<br/>(uma tela por sensor)"]:::implementado
+            BTN["Botão de troca de tela<br/>Passar o LCD para a tela seguinte"]:::implementado
             LEDS["5 LEDs de Estado (S01 a S04 e S06)<br/>Sinalizar condição normal, alerta, falha e perfil"]:::implementado
         end
     end
@@ -1674,6 +1675,7 @@ flowchart LR
     MCU <-->|"SPI"| SD1
     MCU -->|"I2C 0x27"| LCD
     MCU -->|"GPIO 33, 25, 26, 32, 4"| LEDS
+    BTN -->|"GPIO 35 (ADC)"| MCU
 
     MCU -.->|"Wi-Fi"| WIFI
     WIFI -.->|"MQTT/TLS 8883 (jll/{propriedade}/{ativo}/telemetria)"| BROKER
@@ -1710,8 +1712,9 @@ flowchart LR
 | **Sensor Ambiental `BME280` / `GY-BME/P280` (`ENV1`)** | Sensor (Percepção) | Medir a temperatura e a umidade relativa do ambiente para relacionar o consumo de climatização às condições externas ([**RF04**](#rf04)). | Grandezas: temperatura (°C), umidade relativa (%) e pressão atmosférica; Faixa de operação e precisão: **`[A CONFIRMAR]`**. | Cabeada — Barramento **I2C** no endereço `0x76` ou `0x77` (`SDA = GPIO 21`, `SCL = GPIO 22`). | **Planejado** |
 | **Sensor de Distância Laser ToF `VL53L0X` (`TOF1`)** | Sensor (Percepção) | Contar o número de pessoas no ambiente sem uso de câmera para cálculo de indicadores por ocupante ([**RF04**](#rf04)). | Grandeza: distância por tempo de voo (*Time-of-Flight*) / contagem de pessoas (número de ocupantes); Faixa de operação e precisão: **`[A CONFIRMAR]`**. | Cabeada — Barramento **I2C** no endereço `0x29` (`SDA = GPIO 21`, `SCL = GPIO 22`). | **Planejado** |
 | **Sensor Ultrassônico `HC-SR04` (`US1`)** | Sensor (Percepção) | Medir nível de água em reservatório. | Grandeza: distância / nível; Unidade: cm; Condicionamento no BOM: divisor de tensão com resistores de 1 kΩ (`R9–R14`) no pino `ECHO`; Faixa e precisão: **`[A CONFIRMAR]`**; Escopo: **`[A CONFIRMAR se faz parte da solução ou só da bancada]`**. | Cabeada — Pinos digitais `TRIG` e `ECHO` (**GPIOs `[A DEFINIR]`**). | **Planejado** |
-| **Display LCD 16×2 (`HD44780`) + Adaptador I2C `PCF8574` (`S07`)** | Display (Apresentador Local) | Exibir localmente o volume do período (`P:0.000L`), o volume acumulado (`T:0.000 L`), o aviso `SEM LEITURA` e o status do cartão (`SD: OK`, `SD: ERRO`, `SD!`). | Display alfanumérico de 16 colunas × 2 linhas, luz de fundo azul, alimentação 5 V, com verificação de resposta no barramento I2C a cada ciclo. | Cabeada — Barramento **I2C** no endereço `0x27` (`SDA = GPIO 21`, `SCL = GPIO 22`, `VCC = 5V`, `GND`). | **Implementado** |
+| **Display LCD 16×2 (`HD44780`) + Adaptador I2C `PCF8574` (`S07`)** | Display (Apresentador Local) | Exibir localmente, em telas trocadas pelo botão, o volume do período (`P:0.000L`), o volume acumulado (`T:0.000 L`), a vazão do período (`V:0.00L/min`), o aviso `SEM LEITURA` e o status do cartão (`SD: OK`, `SD: ERRO`, `SD!`). | Display alfanumérico de 16 colunas × 2 linhas, luz de fundo azul, alimentação 5 V, com verificação de resposta no barramento I2C a cada ciclo. | Cabeada — Barramento **I2C** no endereço `0x27` (`SDA = GPIO 21`, `SCL = GPIO 22`, `VCC = 5V`, `GND`). | **Implementado** |
 | **Conjunto de 5 LEDs de Estado (`S01` a `S04`, `S06`)** | Sinalizadores Visuais (Interface Local) | Sinalizar localmente a condição de operação: Verde (normal), Amarelo (alerta/SD/janela), Vermelho (crítico/falha de sensor piscando a 200 ms), Azul (erro de LCD/SD/sensor) e Branco (identifica o perfil compilado). | 5 LEDs difusos de 5 mm com rotinas não bloqueantes de combinação, alternância a cada 2 s entre múltiplas falhas e teste de lâmpadas de 1 s na inicialização. | Cabeada — Saídas digitais: Verde `GPIO 33` (220 Ω), Amarelo `GPIO 25` (220 Ω), Vermelho `GPIO 26` (220 Ω), Azul `GPIO 32` (100 Ω) e Branco `GPIO 4` (220 Ω). | **Implementado** |
+| **Botão táctil de troca de tela** | Entrada Local (Interface Local) | Passar o LCD para a tela seguinte a cada acionamento; após a última tela, volta à primeira. | Filtro RC contra a trepidação do contato (2 × 10 kΩ e 100 nF; constantes de tempo de 2 ms na subida e 1 ms na descida); acionamento contado quando a tensão cai abaixo de 1500 mV e liberado quando volta a superar 2200 mV. | Cabeada — Entrada analógica no **`GPIO 35`**, com R1 ligado ao `3,3 V` (o `GPIO 35` não tolera tensão acima de 3,3 V). | **Implementado** |
 | **Módulo Leitor microSD (`SD1`) + Cartão 16 GB FAT32** | Armazenamento Local (Contingência) | Gravar localmente as medições em CSV (`/telemetria_agua.csv`), restaurar o acumulado após reinício e, na versão conectada, operar como *buffer offline* (FIFO) em quedas de Wi-Fi de até 24 horas ([**RF03**](#rf03), [**RNF05**](#rnf05), [**RN07**](#rn07)). | Cartão microSD de 16 GB em FAT32; registra 3 linhas por ciclo com 12 colunas; lê os últimos 600 bytes do arquivo no *boot* para restaurar `amostra`, `boot_id` e `pulsos`. | Cabeada — Barramento **SPI (VSPI)**: `CS = GPIO 5`, `SCK = GPIO 18`, `MISO = GPIO 19`, `MOSI = GPIO 23` (5 V / `GND`). | **Implementado** *(gravação e restauro local)* / **Planejado** *(reenvio FIFO pós-reconexão)* |
 | **Broker MQTT em Nuvem (previsto `Eclipse Mosquitto`)** | Middleware de Mensageria (Comunicação) | Receber as mensagens JSON publicadas pelos dispositivos ESP32 e roteá-las para o serviço de ingestão da plataforma central ([**RF05**](#rf05)). | Broker MQTT em nuvem (solução de referência prevista: **Eclipse Mosquitto**) operando sobre **TLS (porta 8883)**, **QoS 1** (`PUBACK`), credencial individual por dispositivo e lista de controle de acesso (**ACL**) restrita ao tópico `jll/{propriedade}/{ativo}/telemetria`. | Sem Fio a partir do ESP32 (via **Wi-Fi IEEE 802.11 b/g/n**) e Rede IP/TLS com o backend. | **Planejado** |
 | **Backend e Banco de Dados (`Supabase`)** | Persistência e Processamento (Aplicação) | Subscrever os tópicos MQTT, persistir as leituras sem duplicidade, avaliar regras de transição de estado e o *heartbeat* de desconexão (90 s) e enviar alertas em tempo real à interface ([**RF05**](#rf05), [**RF07**](#rf07), [**RNF02**](#rnf02)). | Banco PostgreSQL no **Supabase** com controle de acesso e entrega de eventos via **Supabase Realtime** (*Postgres Changes* ou *Broadcast*). | Rede IP / HTTPS / WebSockets (WSS) e cliente assinante MQTT sobre TLS. | **Planejado** |
@@ -1734,7 +1737,7 @@ flowchart LR
 
 **Conexões Físicas (Cabeadas na Camada de Borda)**
 
-&nbsp;&nbsp;&nbsp;&nbsp;As interligações locais (linhas contínuas da Figura 11) são cabeadas em bancada por *jumpers* na protoboard, com **`GND` comum** e alimentação USB em **`5 V`** (ou fonte `5 V / 2 A`). Como o ESP32 opera em lógica de **`3,3 V`**, sinais originados em `5 V` recebem condicionamento resistivo antes dos GPIOs, conforme mapeado no Quadro 4.
+&nbsp;&nbsp;&nbsp;&nbsp;As interligações locais (linhas contínuas da Figura 11) são cabeadas em bancada por *jumpers* na protoboard, com **`GND` comum** e alimentação USB em **`5 V`** (a fonte `5 V / 2 A` do BOM é exclusiva da minibomba da bancada). Como o ESP32 opera em lógica de **`3,3 V`**, sinais originados em `5 V` recebem condicionamento resistivo antes dos GPIOs, conforme mapeado no Quadro 4.
 
 <div align="center">
 <sub>Quadro 4 – Mapa de conexões físicas e condicionamento elétrico do nó de borda (ESP32)</sub>
@@ -1747,6 +1750,7 @@ flowchart LR
 | **ESP32 ↔ Módulo microSD (`SD1`)** | Barramento **SPI (`VSPI`)** bidirecional | `CS = GPIO 5`, `SCK = GPIO 18`, `MISO = GPIO 19`, `MOSI = GPIO 23` | Alimentação em `5 V` e `GND` comum; escrita CSV e leitura de restauração. | **Implementado** |
 | **ESP32 → Display LCD 16×2 (`S07`)** | Barramento **I2C** | `SDA = GPIO 21`, `SCL = GPIO 22` (`0x27`) | Alimentação em `5 V` e `GND`; endereço ajustável para `0x3F` em `saidas.cpp`. | **Implementado** |
 | **ESP32 → 5 LEDs de Estado (`S01`–`S04`, `S06`)** | Saídas digitais dedicadas | Verde `GPIO 33`, Amarelo `GPIO 25`, Vermelho `GPIO 26`, Azul `GPIO 32`, Branco `GPIO 4` | Resistor limitador no ânodo e cátodo ao `GND`: `220 Ω` (Verde, Amarelo, Vermelho e Branco) e `100 Ω` (Azul).* | **Implementado** |
+| **Botão de troca de tela → ESP32** | Entrada analógica (ADC) com filtro RC | `GPIO 35` | R1 de `10 kΩ` do `3,3 V` ao nó do botão, R2 de `10 kΩ` do nó ao GPIO e capacitor de `100 nF` do GPIO ao `GND`; o `GPIO 35` não tolera tensão acima de `3,3 V`. | **Implementado** |
 | **Transformador `SCT-013` (`SCT1`) → ESP32** | Entrada analógica via conector P2 (`J1`) | Entrada **ADC** (`[A DEFINIR]`) | Divisor de *bias* (`2 × 10 kΩ`), capacitor `10 µF/16 V` e resistor *burden* de `33 Ω` (para modelos com saída em corrente). | **Planejado** |
 | **Sonda Térmica `DS18B20` (`T1`) → ESP32** | Barramento digital **1-Wire** | GPIO digital (`[A DEFINIR]`) | Resistor de *pull-up* de `4,7 kΩ` (`R8`) entre dados e `3,3 V`. | **Planejado** |
 | **Acelerômetro `MPU-6050` (`VIB1`) → ESP32** | Barramento **I2C** compartilhado | `SDA = GPIO 21`, `SCL = GPIO 22` (`0x68`) | Endereço exclusivo no barramento I2C compartilhado. | **Planejado** |
@@ -1762,7 +1766,7 @@ flowchart LR
 
 &nbsp;&nbsp;&nbsp;&nbsp;Na operação conectada (linhas tracejadas da Figura 11), o módulo **ESP-WROOM-32 (`U1`)** associa-se ao ponto de acesso corporativo via **Wi-Fi (`IEEE 802.11 b/g/n`, banda de 2,4 GHz)**. Como não opera em redes exclusivas de 5 GHz, as salas técnicas devem oferecer cobertura em 2,4 GHz com saída liberada para as portas **8883 (TCP/TLS)** e **123 (UDP/NTP)**. Na ponta de consumo, os **smartphones (Android/iOS)** dos técnicos e os **computadores** da coordenação e da consultoria acessam a **Vercel** e o **Supabase** via Wi-Fi predial, rede corporativa ou dados móveis.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Diante da atenuação em subsolos e de possíveis bloqueios da rede local apontados pela JLL na Sprint Review 1, o MVP adota reconexão Wi-Fi em segundo plano aliada ao **buffer FIFO no microSD (`SD1`)** para até 24 horas ([**RF03**](#rf03), [**RNF05**](#rnf05)), mantendo registradas no [**RF03**](#rf03) e na seção 3.1.7 as opções futuras de chip 4G, rede *mesh* ou LoRaWAN.
+&nbsp;&nbsp;&nbsp;&nbsp;Diante da atenuação em subsolos e de possíveis bloqueios da rede local apontados pela JLL na Sprint Review 1, o MVP adota reconexão Wi-Fi em segundo plano aliada ao **buffer FIFO no microSD (`SD1`)** para até 24 horas ([**RF03**](#rf03), [**RNF05**](#rnf05)), mantendo registradas no [**RF03**](#rf03) e na seção 3.1.7 as opções futuras de chip de dados individual, rede *mesh* ou LoRa.
 
 **Protocolos de Comunicação Utilizados**
 
@@ -1778,6 +1782,7 @@ flowchart LR
 | **I2C** | Percepção / Borda | Cabeada (`GPIO 21` SDA, `GPIO 22` SCL) | `ESP32` ↔ `LCD` (`0x27`), `MPU-6050` (`0x68`), `BME280` (`0x76`/`0x77`), `VL53L0X` (`0x29`) | Barramento serial síncrono compartilhado para display local e sensores digitais endereçados. | **Implementado** *(LCD)* / **Planejado** *(sensores)* |
 | **SPI (`VSPI`)** | Processamento na Borda | Cabeada (`GPIO 5, 18, 19, 23`) | `ESP32` ↔ `Módulo microSD` | Gravação CSV e leitura rápida de restauração / buffer FIFO no cartão FAT32. | **Implementado** |
 | **UART / Serial USB** | Borda (Diagnóstico) | Cabo USB (`115.200 baud`) | `ESP32` ↔ Computador de bancada | Gravação de firmware e emissão de logs de depuração no Monitor Serial. | **Implementado** |
+| **Leitura analógica (ADC)** | Borda (Interface Local) | Cabeada (`GPIO 35`) | Botão → `ESP32` | Detecção do acionamento do botão por limiares de tensão (`1500 mV` e `2200 mV`), contando um único acionamento por toque. | **Implementado** |
 | **ADC Analógico / 1-Wire** | Percepção ↔ Borda | Cabeada (pinos `[A DEFINIR]`) | `SCT-013` → `ESP32`; `DS18B20` → `ESP32` | Leitura de corrente AC condicionada (ADC 12 bits) e temperatura em sonda blindada (1-Wire). | **Planejado** |
 | **Wi-Fi (`IEEE 802.11 b/g/n`)** | Comunicação | Sem fio (`2,4 GHz`) | `ESP32` ↔ Ponto de Acesso Predial | Enlace local sem fio conectando o dispositivo de borda à Internet e ao Broker MQTT. | **Planejado** |
 | **NTP** | Comunicação | Rede IP (`UDP`, porta `123`) | `ESP32` ↔ Servidor NTP (`UTC-3`) | Sincronização horária em BRT para preenchimento do `timestamp_coleta` (ISO 8601). | **Planejado** *(base em `hora.cpp`)* |
@@ -3030,16 +3035,247 @@ Clique em uma imagem para abrir o arquivo original.
 
 ### 3.4.3. Protótipo do Projeto com MQTT e I2C (sprint 3)	
 
-&nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, o protótipo físico da seção 3.4.2 passa a medir energia (corrente com o SCT-013 e tensão com o ZMPT101B), temperatura e umidade do ambiente (BME280 ou BMP280, em I2C) e vazamento (sensor de nível de água e chuva). O LCD I2C ganha uma tela por sensor, trocada por um botão com *debouncing* por hardware, e o ESP32 se conecta ao Wi-Fi e a um broker MQTT, publica as leituras e o evento do botão e assina um tópico de comando que atua sobre um LED. Os casos de teste a seguir, **CT40 a CT58**, continuam a numeração da seção 3.4.2 e descrevem a configuração do ambiente, a ação do usuário e a resposta esperada do sistema, em situações de sucesso e de falha.
+&nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, o protótipo físico da seção 3.4.2 recebe cinco sensores:
+
+- **Sensor de vazamento:** detecta a presença de água no piso junto aos equipamentos;
+- **Sensor de energia:** mede a corrente elétrica consumida por um equipamento;
+- **Sensor de temperatura e umidade:** mede as condições do ambiente;
+- **Sensor de presença:** conta as passagens de pessoas por uma porta ou corredor;
+- **Sensor de tensão:** mede a tensão da rede e completa o sensor de energia no cálculo da potência.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O LCD I2C ganha uma tela por sensor, trocada por um botão com *debouncing* por hardware, e o ESP32 se conecta ao Wi-Fi e a um broker MQTT, publica as leituras e o evento do botão e assina um tópico de comando que atua sobre um LED. As subseções 3.4.3.1 a 3.4.3.20 registram o objetivo, a ligação, o funcionamento e as limitações de cada sensor. Os casos de teste, **CT40 a CT58**, continuam a numeração da seção 3.4.2 e descrevem a configuração do ambiente, a ação do usuário e a resposta esperada do sistema, em situações de sucesso e de falha.
 
 &nbsp;&nbsp;&nbsp;&nbsp;As situações partem da rotina das personas (seção 3.2.1). O técnico Marcos Oliveira precisa confiar no que o dispositivo mostra na casa de máquinas, mesmo com sinal fraco, e a JLL precisa que uma leitura com falha nunca seja confundida com uma medição real ([**RN08**](#rn08)) nem se perca quando a rede cai ([**RN07**](#rn07)). Cada caso indica a task do quadro do projeto e os requisitos que valida. Os casos foram escritos antes da execução: o resultado obtido, o status e as evidências (fotos do protótipo e prints do broker) serão registrados na execução, e os casos reprovados serão reexecutados após a correção, como pede a verificação (b) do [**RNF07**](#rnf07).
 
-#### 3.4.3.1. Ambiente de teste
+#### 3.4.3.1. Objetivo do sensor de vazamento
+
+&nbsp;&nbsp;&nbsp;&nbsp;No protótipo da sprint 2, o vazamento só pode ser inferido pelo consumo: a suspeita surge quando a vazão não chega a zero por períodos seguidos (RP12), e essa análise fica a cargo da plataforma. Esse método não percebe gotejamentos com vazão abaixo do mínimo que o YF-S201 consegue medir, nem a água que não passa pelo hidrômetro, como o transbordamento da bandeja de condensado de um equipamento de HVAC. O sensor de vazamento detecta a água diretamente no ponto em que ela se acumula.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor responde a uma dor da jornada atual do técnico Marcos Oliveira, que só percebe um vazamento ao avistar poças no piso ou ouvir o gotejamento, e para quem os vazamentos da madrugada passam despercebidos (seção 3.2.2). A presença de água ainda não está entre as grandezas listadas no RF04, que deverá incluí-la.
+
+#### 3.4.3.2. Montagem e ligação do sensor de vazamento
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor é um módulo sensor de nível de água, com trilhas expostas, saída analógica e alimentação de 3 a 5 V. Embora seja vendido para medir o nível de um líquido, aqui ele funciona como detector de vazamento: na instalação, fica deitado no piso junto ao equipamento, e, na bancada, está encaixado na protoboard para os ensaios. O módulo tem três pinos: alimentação (+), terra (−) e sinal analógico (S). Na bancada, ele é alimentado pelo pino de 3,3 V do ESP32, compartilha o GND dos demais componentes e tem o sinal ligado ao GPIO 34, conforme a Tabela X e a Figura X. O GPIO 34 estava livre, funciona apenas como entrada e pertence ao conversor ADC1, que continua disponível quando o Wi-Fi estiver ativo para a transmissão à plataforma.
+
+<div align="center">
+<sub>Tabela X – Ligação do sensor de vazamento ao ESP32</sub>
+</div>
+
+| Pino do sensor | Ligação no ESP32 | Função |
+|---|---|---|
+| + | 3,3 V | Alimentar o módulo |
+| − | GND comum | Referência compartilhada com os demais componentes |
+| S | GPIO 34 | Enviar a tensão proporcional à área molhada |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+<div align="center">
+<sub>Figura X – Protótipo físico com o sensor de vazamento ligado ao ESP32</sub><br>
+<a href="../assets/computacao/prototipo-fisico/sensor-vazamento.png"><img src="../assets/computacao/prototipo-fisico/sensor-vazamento.png" alt="Montagem em protoboard com o módulo sensor de nível de água ligado ao ESP32, ao lado dos LEDs e do módulo microSD" width="420"></a><br>
+<sup>Fonte: elaborado pelos autores (2026). As conexões estão descritas no guia de montagem.</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;A alimentação em 3,3 V, dentro da faixa de 3 a 5 V do módulo, mantém a tensão no pino S abaixo do limite de entrada do ESP32, mesmo com a placa totalmente molhada, e dispensa a adequação de nível usada no YF-S201. Ela também mantém o sinal dentro da faixa de leitura do conversor, que, com alimentação de 5 V, deixaria de distinguir as leituras com muita água. As instruções de ligação estão no [guia de montagem](../src/firmware/prototipo-fisico/prototipo-documentacao.md#sensor-de-vazamento), junto às dos demais componentes.
+
+#### 3.4.3.3. Funcionamento do sensor de vazamento
+
+&nbsp;&nbsp;&nbsp;&nbsp;Com a placa seca, as trilhas expostas não conduzem entre si. Ao entrar em contato com a água, elas passam a conduzir, e a tensão no pino S aumenta conforme a área molhada. O ESP32 converte essa tensão em um valor de 0 a 4.095, pelo conversor analógico-digital de 12 bits: valores próximos de zero indicam a placa seca, e valores maiores indicam a presença de água. O limiar que separa seco de molhado, o tempo de confirmação contra respingos e a sinalização no LCD, nos LEDs e no CSV serão definidos na integração do sensor ao firmware.
+
+#### 3.4.3.4. Limitações do sensor de vazamento
+
+&nbsp;&nbsp;&nbsp;&nbsp;Permanecem as seguintes limitações:
+
+- **Corrosão das trilhas:** a corrente entre as trilhas molhadas provoca eletrólise e desgasta a placa com o tempo. A alimentação contínua é aceitável na bancada, mas a versão de campo deve alimentar o sensor apenas no momento da leitura ou usar eletrodos resistentes à corrosão;
+- **Detecção pontual:** o sensor percebe apenas a água que alcança a área das trilhas, o que exige instalá-lo no ponto mais baixo junto ao equipamento monitorado;
+- **Leituras sem vazamento:** condensação e respingos podem gerar valores acima de zero sem que haja vazamento, o que exige um limiar calibrado na bancada.
+
+#### 3.4.3.5. Objetivo do sensor de energia
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor de energia mede a corrente elétrica consumida por um equipamento, grandeza prevista no RF04 (corrente eficaz, em A) e base do consumo de energia em kWh. Junto com a água, a energia forma o segundo eixo de utilidades da plataforma, usado na consolidação diária (RF10) e nos indicadores de consumo por área e por ocupante (RF12). Em bombas e equipamentos de HVAC, uma corrente acima do normal também indica sobrecarga ou desgaste, avaliada nos alertas do RF08.
+
+#### 3.4.3.6. Montagem e ligação do sensor de energia
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor é um transformador de corrente não invasivo SCT-013 30A/1V, com resistor de carga interno: para uma corrente de 30 A RMS no condutor abraçado, ele entrega 1 V RMS. A instalação é não invasiva, como exige a RN03, pois o sensor abraça um único condutor da carga, sem cortar nem desligar a fiação. O plugue do sensor é ligado a um jack P2 de 3 pinos na protoboard. A ponta do jack vai ao pino VN, e a manga, a um nó de polarização formado por um divisor de tensão com capacitor, conforme a Tabela X e a Figura X.
+
+<div align="center">
+<sub>Tabela X – Ligação do sensor de energia ao ESP32</sub>
+</div>
+
+| Componente | Ligação | Função |
+|---|---|---|
+| SCT-013 30A/1V | Plugue no jack P2 de 3 pinos | Medir a corrente do condutor abraçado |
+| Ponta (tip) do jack | Pino VN | Enviar o sinal da corrente |
+| Manga do jack | Nó de polarização (cerca de 1,34 V) | Servir de referência para o sinal |
+| Resistor de 10 kΩ | Do 3,3 V ao nó de polarização | Formar o divisor de tensão |
+| Resistor de 6,8 kΩ | Do nó de polarização ao GND | Formar o divisor de tensão |
+| Capacitor de 10 µF | Do nó de polarização ao GND, com o polo negativo no GND | Estabilizar o nível de polarização |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sinal do SCT-013 é alternado e fica negativo em metade de cada ciclo da rede, mas o ESP32 só lê tensões positivas. O divisor, ligado ao 3,3 V, e não ao 5 V, desloca o sinal para cerca de 1,34 V, perto do meio da faixa de leitura do conversor, e o capacitor estabiliza esse nível. O pino VN, identificado como GPIO 39 no firmware, estava livre, funciona apenas como entrada e pertence ao ADC1, que continua disponível com o Wi-Fi ativo. As instruções de ligação estão no [guia de montagem](../src/firmware/prototipo-fisico/prototipo-documentacao.md#sensor-de-corrente-sct-013-30a1v), junto às dos demais componentes.
+
+<div align="center">
+<sub>Figura X – Sensor de energia SCT-013 ligado à protoboard por jack P2</sub><br>
+<a href="../assets/computacao/prototipo-fisico/sensor-energia.png"><img src="../assets/computacao/prototipo-fisico/sensor-energia.png" alt="Sensor de corrente SCT-013 30A/1V com plugue ligado a um jack P2, cujos fios seguem para o divisor de polarização na protoboard do ESP32" width="420"></a><br>
+<sup>Fonte: elaborado pelos autores (2026). As conexões estão descritas no guia de montagem.</sup>
+</div>
+
+#### 3.4.3.7. Funcionamento do sensor de energia
+
+&nbsp;&nbsp;&nbsp;&nbsp;A corrente no condutor abraçado induz no SCT-013 uma tensão proporcional, de 1 V RMS para 30 A RMS, que oscila em torno do nível de polarização de 1,34 V. O ESP32 lê esse sinal várias vezes a cada ciclo da rede, retira o nível de polarização e calcula o valor eficaz (RMS) da corrente. A leitura muda ao ligar e desligar uma carga de teste, o que confirma a ligação. Amostras fora da faixa em que o conversor do ESP32 é confiável são marcadas como falha, como exige a RN08. Os limites dessa faixa e do nível de polarização estão no guia de montagem.
+
+#### 3.4.3.8. Limitações do sensor de energia
+
+&nbsp;&nbsp;&nbsp;&nbsp;Permanecem as seguintes limitações:
+
+- **Faixa de medição:** com o nível de polarização em cerca de 1,34 V, a medição vai até cerca de 24 A RMS. Acima disso, o período é marcado como falha;
+- **Condutor único:** o sensor deve abraçar apenas um condutor. Abraçado ao cabo inteiro, com fase e neutro juntos, as correntes se anulam e a leitura fica próxima de zero;
+- **Segurança da bancada:** os ensaios usam uma carga controlada, e o protótipo não é ligado diretamente à rede elétrica sem supervisão e isolamento adequados;
+- **Energia em kWh:** a corrente, sozinha, não fornece a energia consumida, que depende também da tensão. O cálculo em kWh combina o SCT-013 com o sensor de tensão (seção 3.4.3.18).
+
+#### 3.4.3.9. Objetivo do sensor de temperatura e umidade
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor mede a temperatura e a umidade do ambiente, grandezas previstas no RF04 (°C e %). Ele complementa a temperatura de carcaça dos equipamentos, medida pelo DS18B20, e ajuda a interpretar o funcionamento do HVAC, ativo prioritário da RN03: um ambiente que não esfria ou continua úmido enquanto o equipamento está em operação indica perda de desempenho.
+
+#### 3.4.3.10. Montagem e ligação do sensor de temperatura e umidade
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor é um módulo AHT10, que mede temperatura e umidade relativa e se comunica por I2C, no endereço fixo `0x38`. Ele substituiu a placa GY-BME/P280 usada inicialmente, que veio com o chip BMP280 e não media a umidade exigida pelo RF04. O módulo fica no segundo barramento I2C do ESP32, nos GPIO 16 e 17, separado do LCD e compartilhado com o sensor de presença, e é alimentado em 3,3 V, conforme a Tabela X e a Figura X.
+
+<div align="center">
+<sub>Tabela X – Ligação do sensor de temperatura e umidade ao ESP32</sub>
+</div>
+
+| Pino do módulo | Ligação no ESP32 | Função |
+|---|---|---|
+| VIN | 3,3 V | Alimentar o módulo |
+| GND | GND comum | Referência compartilhada com os demais componentes |
+| SDA | GPIO 16 | Transmitir os dados do I2C |
+| SCL | GPIO 17 | Transmitir o relógio do I2C |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;A alimentação em 3,3 V mantém as linhas SDA e SCL, ligadas aos resistores de pull-up do próprio módulo, no nível aceito pelo ESP32. O barramento do LCD não é usado porque o adaptador do display tem resistores de pull-up para 5 V. No segundo barramento, o endereço `0x38` não conflita com o do sensor de presença (`0x29`), e o firmware coordena o acesso dos dois sensores para que uma leitura não interfira na outra. Os GPIO 16 e 17 estão livres no módulo ESP32-WROOM-32U usado na bancada. As instruções de ligação estão no [guia de montagem](../src/firmware/prototipo-fisico/prototipo-documentacao.md#sensor-ambiental-aht10), junto às dos demais componentes.
+
+<div align="center">
+<sub>Figura X – Sensor de temperatura e umidade AHT10 ligado à protoboard</sub><br>
+<a href="../assets/computacao/prototipo-fisico/sensor-temperatura-umidade.png"><img src="../assets/computacao/prototipo-fisico/sensor-temperatura-umidade.png" alt="Módulo AHT10 encaixado na protoboard e ligado ao ESP32 pelos pinos VIN, GND, SDA e SCL" width="420"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+#### 3.4.3.11. Funcionamento do sensor de temperatura e umidade
+
+&nbsp;&nbsp;&nbsp;&nbsp;O AHT10 mede a umidade por um elemento capacitivo e a temperatura por um sensor integrado, e entrega os dois valores já convertidos pelo I2C. O ESP32 solicita uma medição, aguarda a conversão e lê a temperatura, em °C, e a umidade relativa, em %. A leitura no firmware, com a sinalização no LCD, o registro no CSV e o tratamento de falhas exigido pela RN08, será documentada com a integração do sensor.
+
+#### 3.4.3.12. Limitações do sensor de temperatura e umidade
+
+&nbsp;&nbsp;&nbsp;&nbsp;Permanecem as seguintes limitações:
+
+- **Posição do módulo:** o sensor mede o ar ao seu redor. Perto do ESP32 ou de outros componentes que aquecem, a temperatura pode ficar acima da do ambiente e a umidade, abaixo, o que exige afastá-lo dessas fontes de calor e de respingos;
+- **Barramento compartilhado:** há relatos de travamentos ocasionais do AHT10 quando ele divide o barramento I2C com outros dispositivos. A bancada deve ser observada em execuções longas, e, se isso ocorrer, o sensor pode ser reiniciado pelo firmware ou passar a um barramento próprio;
+- **Pinos do módulo:** em módulos ESP32-WROVER, os GPIO 16 e 17 são ocupados pela memória PSRAM, e o sensor precisaria de outros pinos.
+
+#### 3.4.3.13. Objetivo do sensor de presença
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor de presença conta as passagens de pessoas por uma porta ou corredor, base da contagem de pessoas prevista no RF04. Essa informação alimenta a normalização do consumo por ocupante (RN05 e RF12), que neutraliza as distorções do trabalho híbrido na comparação entre edifícios. A contagem é feita por distância a laser, sem câmera e sem identificar ninguém, como prevê a política de privacidade (seção 3.1.6.3).
+
+#### 3.4.3.14. Montagem e ligação do sensor de presença
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor é a placa VL53L0X, um sensor de distância a laser por tempo de voo (ToF), com comunicação I2C no endereço `0x29`. Ele divide o segundo barramento I2C do ESP32, nos GPIO 16 e 17, com o sensor de temperatura e umidade, e é alimentado em 3,3 V. Dos seis pinos da placa, quatro são ligados, conforme a Tabela X e a Figura X.
+
+<div align="center">
+<sub>Tabela X – Ligação do sensor de presença ao ESP32</sub>
+</div>
+
+| Pino da placa | Ligação no ESP32 | Função |
+|---|---|---|
+| VIN | 3,3 V | Alimentar a placa |
+| GND | GND comum | Referência compartilhada com os demais componentes |
+| SDA | GPIO 16 | Transmitir os dados do I2C |
+| SCL | GPIO 17 | Transmitir o relógio do I2C |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os pinos XSHUT e GPIO1 ficam sem ligação: o XSHUT serviria para desligar o sensor ou trocar seu endereço, e o GPIO1, para avisar o ESP32 de uma nova medição, recursos que o firmware não utiliza. O endereço `0x29` não conflita com o do sensor de temperatura e umidade (`0x38`), e o firmware coordena o acesso dos dois sensores ao barramento. Na instalação, o sensor fica na lateral de uma porta ou corredor, com o feixe atravessando a passagem.
+
+<div align="center">
+<sub>Figura X – Sensor de presença VL53L0X ligado à protoboard</sub><br>
+<a href="../assets/computacao/prototipo-fisico/sensor-presenca.png"><img src="../assets/computacao/prototipo-fisico/sensor-presenca.png" alt="Placa VL53L0X encaixada na protoboard e ligada ao ESP32 pelos pinos VIN, GND, SCL e SDA, com XSHUT e GPIO1 sem ligação" width="420"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+#### 3.4.3.15. Funcionamento do sensor de presença
+
+&nbsp;&nbsp;&nbsp;&nbsp;O VL53L0X mede continuamente a distância até o objeto à sua frente, a cada 50 ms. Quando a distância fica abaixo de um limiar, ajustado à largura da passagem, por duas leituras seguidas, o firmware conta uma passagem, e a próxima só é contada depois que o feixe volta a ficar livre. Ao fim de cada período de 10 s, o total de passagens é registrado no CSV e mostrado no LCD. Um sensor sem resposta, com erro de leitura ou sem nenhuma leitura no período é marcado como falha, como exige a RN08.
+
+#### 3.4.3.16. Limitações do sensor de presença
+
+&nbsp;&nbsp;&nbsp;&nbsp;Permanecem as seguintes limitações:
+
+- **Passagens, e não ocupação:** com um único sensor, não há como saber o sentido do movimento, então o firmware conta passagens, e não entradas, saídas ou o número de pessoas no ambiente. A ocupação prevista no RF04 e usada na normalização per capita da RN05 exigiria dois sensores em sequência ou um sensor com zonas, como o VL53L1X listado no BOM;
+- **Pessoas muito próximas:** duas pessoas que passam juntas podem ser contadas como uma, e uma pessoa parada no feixe conta uma única vez;
+- **Limiar de distância:** o limiar depende da largura da passagem e precisa ser ajustado na bancada e em cada instalação.
+
+#### 3.4.3.17. Objetivo do sensor de tensão
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor de tensão mede a tensão da rede que alimenta o equipamento e completa o sensor de energia. Com a tensão e a corrente medidas ao mesmo tempo, o firmware calcula a potência ativa e o consumo de energia em kWh previsto no RF04, sem depender de uma tensão nominal fixa. Esse consumo é a base da consolidação diária (RF10) e dos indicadores de energia por área e por ocupante (RF12).
+
+#### 3.4.3.18. Montagem e ligação do sensor de tensão
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor é o módulo ZMPT101B, formado por um transformador de tensão, que isola a rede do circuito do ESP32, e por um amplificador LM358, com ganho ajustável pelo trimpot da placa. O módulo é alimentado em 5 V, e sua saída chega ao pino VP do ESP32 por um divisor de tensão. O borne de entrada do transformador é ligado à fase e ao neutro da tomada por um cabo com plugue, conforme a Tabela X e a Figura X.
+
+<div align="center">
+<sub>Tabela X – Ligação do sensor de tensão ao ESP32</sub>
+</div>
+
+| Componente | Ligação | Função |
+|---|---|---|
+| VCC do módulo | 5 V (VIN) | Alimentar o módulo |
+| GND do módulo | GND comum | Referência compartilhada com os demais componentes |
+| Resistor de 10 kΩ | Da saída OUT ao pino VP | Formar o divisor de tensão |
+| Resistor de 10 kΩ | Do pino VP ao GND | Formar o divisor de tensão |
+| Borne do primário | Fase e neutro da rede, por cabo com plugue | Receber a tensão a ser medida |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;Alimentado em 5 V, o LM358 entrega uma saída centrada perto do meio da alimentação, que pode ultrapassar a faixa confiável do conversor do ESP32. O divisor reduz essa saída à metade, e o nível medido na bancada ficou em cerca de 1 V. O pino VP, identificado como GPIO 36 no firmware, estava livre, funciona apenas como entrada e pertence ao ADC1, que continua disponível com o Wi-Fi ativo.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O borne do primário fica na tensão da rede. A montagem e a desmontagem são feitas com a tomada desenergizada, o borne permanece isolado e a placa não é tocada enquanto estiver energizada. O transformador isola o ESP32 da rede, e o GND do ESP32 nunca é ligado à rede. As instruções de ligação e de calibração estão no [guia de montagem](../src/firmware/prototipo-fisico/prototipo-documentacao.md#sensor-de-tensão-zmpt101b), junto às dos demais componentes.
+
+<div align="center">
+<sub>Figura X – Sensor de tensão ZMPT101B ligado à protoboard</sub><br>
+<a href="../assets/computacao/prototipo-fisico/sensor-tensao.png"><img src="../assets/computacao/prototipo-fisico/sensor-tensao.png" alt="Módulo ZMPT101B ligado à protoboard do ESP32 pelos fios de alimentação e de sinal, com o borne do primário em primeiro plano" width="420"></a><br>
+<sup>Fonte: elaborado pelos autores (2026). As conexões estão descritas no guia de montagem.</sup>
+</div>
+
+#### 3.4.3.19. Funcionamento do sensor de tensão
+
+&nbsp;&nbsp;&nbsp;&nbsp;O transformador reduz a tensão da rede a um sinal pequeno e isolado, que o LM358 amplifica em torno de um nível de polarização. A cada segundo, o ESP32 amostra a tensão e a corrente de forma alternada durante 10 ciclos da rede e calcula a tensão eficaz (RMS). A potência ativa é a média do produto instantâneo da tensão pela corrente, e a energia de cada período é essa potência multiplicada pela duração do período. A cada 10 s, a tensão, a corrente, a potência e a energia acumulada são registradas no CSV e mostradas no LCD. Amostras fora da faixa confiável do conversor, um nível de polarização fora do esperado ou uma tensão acima de 250 V são marcados como falha, como exige a RN08, e a energia desse período não entra no total.
+
+#### 3.4.3.20. Limitações do sensor de tensão
+
+&nbsp;&nbsp;&nbsp;&nbsp;Permanecem as seguintes limitações:
+
+- **Segurança:** o primário fica na tensão da rede, por isso os ensaios na tomada só podem ser feitos com supervisão, com o borne isolado e com a montagem feita com a tomada desenergizada;
+- **Calibração:** o ganho do trimpot e o fator de conversão da tensão precisam ser calibrados com um multímetro na mesma tomada, e qualquer ajuste do trimpot exige refazer a calibração;
+- **Saturação do amplificador:** o LM358 não leva a saída até a tensão de alimentação, e um ganho alto demais corta os picos do sinal, o que exige ajustar o trimpot até a excursão indicada no guia de montagem;
+- **Rede monofásica:** o módulo mede uma única fase. Equipamentos trifásicos, como muitos *chillers*, exigiriam um sensor de tensão e um de corrente por fase.
+
+#### 3.4.3.21. Ambiente de teste
 
 &nbsp;&nbsp;&nbsp;&nbsp;Salvo indicação contrária no próprio caso, todos os testes partem do ambiente abaixo:
 
 - **Firmware:** versão da `develop` com as tasks #108, #110, #112, #115, #116, #117 e #118 integradas, compilada com um perfil que contenha energia, vazamento e ambiente. Se for usado o `PERFIL_DEV`, o YF-S201 e o VL53L0X também precisam estar ligados, porque um sensor ausente acende a sua combinação de falha e invalida os casos que observam os LEDs. Os dados de acesso do Wi-Fi e do broker ficam no arquivo de configuração fora do repositório (#115);
-- **Montagem:** pinagem do [guia de montagem](outros/montagem-prototipo-fisico.md#materiais-e-conexões): SCT-013 no GPIO 39, ZMPT101B no GPIO 36, sensor de vazamento no GPIO 34, BME280 ou BMP280 no barramento `Wire1` (GPIO 16 e 17, endereço `0x76`), LCD no barramento `Wire` (GPIO 21 e 22, endereço `0x27`), botão no GPIO 35, LEDs nos GPIO 33 (verde), 25 (amarelo), 26 (vermelho), 32 (azul) e 4 (branco) e cartão microSD FAT32 inserido;
+- **Montagem:** pinagem do [guia de montagem](outros/montagem-prototipo-fisico.md#materiais-e-conexões): SCT-013 no GPIO 39, ZMPT101B no GPIO 36, sensor de vazamento no GPIO 34, AHT10 no barramento `Wire1` (GPIO 16 e 17, endereço `0x38`), LCD no barramento `Wire` (GPIO 21 e 22, endereço `0x27`), botão no GPIO 35, LEDs nos GPIO 33 (verde), 25 (amarelo), 26 (vermelho), 32 (azul) e 4 (branco) e cartão microSD FAT32 inserido;
 - **Rede e broker:** roteador ou ponto de acesso do celular que possa ser desligado durante o teste, broker MQTT definido na #115 e um computador com o MQTT Explorer inscrito em todos os tópicos do dispositivo (`{base}/#`);
 - **Instrumentos:** Monitor Serial em 115200 baud, multímetro, alicate amperímetro, termômetro de referência, carga resistiva conhecida (por exemplo, lâmpada incandescente ou aquecedor) ligada por uma extensão com o condutor de fase acessível, conta-gotas com água, secador de cabelo e celular para cronometrar e filmar;
 - **Segurança:** o primário do ZMPT101B e a extensão da carga ficam na tensão da rede (127 V). Montar e desmontar com a tomada desligada, não tocar nos bornes energizados e manter a água longe da eletrônica.
@@ -3061,7 +3297,7 @@ Clique em uma imagem para abrir o arquivo original.
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-#### 3.4.3.2. Resumo dos casos de teste
+#### 3.4.3.22. Resumo dos casos de teste
 
 &nbsp;&nbsp;&nbsp;&nbsp;O Quadro 8 resume os casos e liga cada um à funcionalidade e à task que valida. São 12 casos de sucesso e 7 de falha, cobrindo os três sensores, o botão, os LEDs, o display e o MQTT (publicação e assinatura).
 
@@ -3095,7 +3331,7 @@ Clique em uma imagem para abrir o arquivo original.
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-#### 3.4.3.3. Casos de teste e evidências
+#### 3.4.3.23. Casos de teste e evidências
 
 &nbsp;&nbsp;&nbsp;&nbsp;Cada bloco reúne a funcionalidade validada, a situação de uso, a configuração do ambiente, a ação do usuário, a resposta esperada do sistema, o critério de aprovação e os campos de resultado obtido e status, preenchidos na execução. As evidências de cada caso devem ser salvas em `assets/computacao/prototipo-mqtt/caso_teste_XX/`.
 
@@ -3111,7 +3347,7 @@ Clique em uma imagem para abrir o arquivo original.
 | **Situação de uso** | O técnico liga um dispositivo recém-instalado na casa de máquinas e precisa saber, sem computador, se ele iniciou corretamente. |
 | **Configuração do ambiente** | Ambiente padrão, com o broker ativo, o ESP32 desligado, a sonda de vazamento seca e nenhuma carga no SCT-013. |
 | **Ação do usuário** | 1. Ligar o ESP32 pelo USB.<br>2. Observar os LEDs, o LCD e o Monitor Serial nos primeiros 30 s (3 ciclos). |
-| **Resposta esperada do sistema** | - Monitor Serial com `Reinicio: energia ligada`, o chip ambiental detectado (`BME280` ou `BMP280`) no endereço `0x76` e `SD iniciado`.<br>- Teste de lâmpadas com os 5 LEDs acesos por cerca de 1 s; em seguida, verde aceso e branco piscando a cada 1 s (`PERFIL_DEV`) ou aceso fixo (outro perfil).<br>- LCD com a tela de abertura e `SD: OK`, trocando para a primeira tela de sensor ao fechar o 1º ciclo (10 s).<br>- A partir do 1º ciclo, uma linha por ciclo no serial com `[energia]`, `[vazamento]` e `[ambiente]` em `STATUS_NORMAL`, `SD=OK` e `LCD=OK`.<br>**Critério de aprovação:** Todos os itens atendidos e nenhuma combinação de falha nos LEDs. |
+| **Resposta esperada do sistema** | - Monitor Serial com `Reinicio: energia ligada`, o sensor ambiental AHT10 no endereço `0x38` e `SD iniciado`.<br>- Teste de lâmpadas com os 5 LEDs acesos por cerca de 1 s; em seguida, verde aceso e branco piscando a cada 1 s (`PERFIL_DEV`) ou aceso fixo (outro perfil).<br>- LCD com a tela de abertura e `SD: OK`, trocando para a primeira tela de sensor ao fechar o 1º ciclo (10 s).<br>- A partir do 1º ciclo, uma linha por ciclo no serial com `[energia]`, `[vazamento]` e `[ambiente]` em `STATUS_NORMAL`, `SD=OK` e `LCD=OK`.<br>**Critério de aprovação:** Todos os itens atendidos e nenhuma combinação de falha nos LEDs. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
 | **Observações** | Tipo: Sucesso. Evidências planejadas: vídeo da inicialização e print do Monitor Serial. |
@@ -3149,7 +3385,7 @@ Clique em uma imagem para abrir o arquivo original.
 | **Situação de uso** | A temperatura do ambiente é usada para relacionar o consumo da climatização às condições da sala. |
 | **Configuração do ambiente** | Ambiente padrão, com o sensor e o termômetro de referência lado a lado há pelo menos 10 minutos, longe de fontes de calor e de correntes de ar. |
 | **Ação do usuário** | 1. Registrar a temperatura e a umidade de 6 ciclos seguidos (1 minuto) no Monitor Serial.<br>2. Ler o termômetro de referência no 6º ciclo.<br>3. Conferir a tela do ambiente no LCD e a última mensagem no broker. |
-| **Resposta esperada do sistema** | - Diferença entre a maior e a menor temperatura das 6 leituras de no máximo 1 °C.<br>- Diferença de no máximo 2 °C entre a temperatura do 6º ciclo e o termômetro de referência.<br>- Com o BME280, `umidade_relativa` entre 0% e 100%; com o BMP280, só a temperatura, sem medição de umidade.<br>- LCD com `T:xx.xC U:xx%` (ou só `T:xx.xC` no BMP280) igual ao serial do mesmo ciclo, e mensagem no broker com `tipo_medicao` igual a `temperatura_ambiente`, `unidade` igual a `C` e `STATUS_NORMAL`.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resposta esperada do sistema** | - Diferença entre a maior e a menor temperatura das 6 leituras de no máximo 1 °C.<br>- Diferença de no máximo 2 °C entre a temperatura do 6º ciclo e o termômetro de referência.<br>- `umidade_relativa` entre 0% e 100%.<br>- LCD com `T:xx.xC U:xx%` igual ao serial do mesmo ciclo, e mensagem no broker com `tipo_medicao` igual a `temperatura_ambiente`, `unidade` igual a `C` e `STATUS_NORMAL`.<br>**Critério de aprovação:** Todos os itens atendidos. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
 | **Observações** | Tipo: Sucesso. Evidências planejadas: foto do LCD ao lado do termômetro, print do Monitor Serial e do MQTT Explorer. |
@@ -3263,7 +3499,7 @@ Clique em uma imagem para abrir o arquivo original.
 | **Situação de uso** | A plataforma precisa receber cada leitura com a origem, a unidade e o status para registrar o consumo e isolar as falhas. |
 | **Configuração do ambiente** | Ambiente padrão, com o CT47 aprovado e a carga ligada ao SCT-013. |
 | **Ação do usuário** | 1. Acompanhar `{base}/telemetria` no MQTT Explorer por 2 minutos (12 ciclos).<br>2. Em 3 desses ciclos, comparar os payloads com a linha do serial da mesma amostra. |
-| **Resposta esperada do sistema** | - 12 ciclos publicados (±1), com intervalo de 10 s ± 1 s entre ciclos.<br>- Em cada ciclo, todas as medições: `corrente_rms`, `tensao_rms`, `potencia_ativa`, `energia_acumulada`, `sinal_vazamento`, `vazamento_detectado`, `temperatura_ambiente` e `umidade_relativa` (esta, só com o BME280).<br>- Todo payload é JSON válido, exibido formatado pelo MQTT Explorer, e tem os 7 campos do [**RF05**](#rf05); `timestamp_coleta` em ISO 8601 se a hora estiver sincronizada, ou vazio, como no [CT26](#ct26).<br>- Valores e unidades iguais aos do serial da mesma amostra.<br>**Critério de aprovação:** Todos os itens atendidos e nenhum payload sem campo obrigatório. |
+| **Resposta esperada do sistema** | - 12 ciclos publicados (±1), com intervalo de 10 s ± 1 s entre ciclos.<br>- Em cada ciclo, todas as medições: `corrente_rms`, `tensao_rms`, `potencia_ativa`, `energia_acumulada`, `sinal_vazamento`, `vazamento_detectado`, `temperatura_ambiente` e `umidade_relativa`.<br>- Todo payload é JSON válido, exibido formatado pelo MQTT Explorer, e tem os 7 campos do [**RF05**](#rf05); `timestamp_coleta` em ISO 8601 se a hora estiver sincronizada, ou vazio, como no [CT26](#ct26).<br>- Valores e unidades iguais aos do serial da mesma amostra.<br>**Critério de aprovação:** Todos os itens atendidos e nenhum payload sem campo obrigatório. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
 | **Observações** | Tipo: Sucesso. Evidências planejadas: prints do MQTT Explorer com o histórico do tópico e um payload aberto, e print do serial dos mesmos ciclos. |
