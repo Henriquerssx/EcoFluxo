@@ -3195,7 +3195,7 @@ Clique em uma imagem para abrir o arquivo original.
 | **Situação de uso** | O técnico liga um dispositivo recém-instalado na casa de máquinas e precisa saber, sem computador, se ele iniciou corretamente. |
 | **Configuração do ambiente** | Ambiente padrão, com o broker ativo, o ESP32 desligado, a sonda de vazamento seca e nenhuma carga no SCT-013. |
 | **Ação do usuário** | 1. Ligar o ESP32 pelo USB.<br>2. Observar os LEDs, o LCD e o Monitor Serial nos primeiros 30 s (3 ciclos). |
-| **Resposta esperada do sistema** | - Monitor Serial com `Reinicio: energia ligada`, o chip ambiental detectado (`BME280` ou `BMP280`) no endereço `0x76` e `SD iniciado`.<br>- Teste de lâmpadas com os 5 LEDs acesos por cerca de 1 s; em seguida, verde aceso e branco piscando a cada 1 s (`PERFIL_DEV`) ou aceso fixo (outro perfil).<br>- LCD com a tela de abertura e `SD: OK`, trocando para a primeira tela de sensor ao fechar o 1º ciclo (10 s).<br>- A partir do 1º ciclo, uma linha por ciclo no serial com `[energia]`, `[vazamento]` e `[ambiente]` em `STATUS_NORMAL`, `SD=OK` e `LCD=OK`.<br>**Critério de aprovação:** Todos os itens atendidos e nenhuma combinação de falha nos LEDs. |
+| **Resposta esperada do sistema** | - Monitor Serial com `Reinicio: energia ligada`, `AHT10 (temperatura e umidade) no endereco 0x38` e `SD iniciado`.<br>- Teste de lâmpadas com os 5 LEDs acesos por cerca de 1 s; em seguida, verde aceso e branco piscando a cada 1 s (`PERFIL_DEV`) ou aceso fixo (outro perfil).<br>- LCD com a tela de abertura e `SD: OK`, trocando para a primeira tela de sensor ao fechar o 1º ciclo (10 s).<br>- A partir do 1º ciclo, uma linha por ciclo no serial com `[energia]`, `[vazamento]` e `[ambiente]` em `STATUS_NORMAL`, `SD=OK` e `LCD=OK`.<br>**Critério de aprovação:** Todos os itens atendidos e nenhuma combinação de falha nos LEDs. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
 | **Observações** | Tipo: Sucesso. Evidências planejadas: vídeo da inicialização e print do Monitor Serial. |
@@ -3229,11 +3229,11 @@ Clique em uma imagem para abrir o arquivo original.
 | Campo | Descrição |
 |---|---|
 | **ID** | CT42 - MQTT |
-| **Funcionalidade validada** | Leitura de temperatura (#109, #110); [**RF04**](#rf04). |
+| **Funcionalidade validada** | Leitura de temperatura e umidade com o AHT10 (#109, #110); [**RF04**](#rf04). |
 | **Situação de uso** | A temperatura do ambiente é usada para relacionar o consumo da climatização às condições da sala. |
 | **Configuração do ambiente** | Ambiente padrão, com o sensor e o termômetro de referência lado a lado há pelo menos 10 minutos, longe de fontes de calor e de correntes de ar. |
 | **Ação do usuário** | 1. Registrar a temperatura e a umidade de 6 ciclos seguidos (1 minuto) no Monitor Serial.<br>2. Ler o termômetro de referência no 6º ciclo.<br>3. Conferir a tela do ambiente no LCD e a última mensagem no broker. |
-| **Resposta esperada do sistema** | - Diferença entre a maior e a menor temperatura das 6 leituras de no máximo 1 °C.<br>- Diferença de no máximo 2 °C entre a temperatura do 6º ciclo e o termômetro de referência.<br>- Com o BME280, `umidade_relativa` entre 0% e 100%; com o BMP280, só a temperatura, sem medição de umidade.<br>- LCD com `T:xx.xC U:xx%` (ou só `T:xx.xC` no BMP280) igual ao serial do mesmo ciclo, e mensagem no broker com `tipo_medicao` igual a `temperatura_ambiente`, `unidade` igual a `C` e `STATUS_NORMAL`.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resposta esperada do sistema** | - Diferença entre a maior e a menor temperatura das 6 leituras de no máximo 1 °C.<br>- Diferença de no máximo 2 °C entre a temperatura do 6º ciclo e o termômetro de referência.<br>- `umidade_relativa` entre 0% e 100% em todos os ciclos.<br>- LCD com `T:xx.xC U:xx%` igual ao serial do mesmo ciclo, e mensagens no broker com `tipo_medicao` igual a `temperatura_ambiente` (`unidade` igual a `C`) e `umidade_relativa` (`unidade` igual a `%`), ambas com `STATUS_NORMAL`.<br>**Critério de aprovação:** Todos os itens atendidos. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
 | **Observações** | Tipo: Sucesso. Evidências planejadas: foto do LCD ao lado do termômetro, print do Monitor Serial e do MQTT Explorer. |
