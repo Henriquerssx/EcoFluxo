@@ -5,6 +5,7 @@
 
 #include <Wire.h>
 #include <VL53L0X.h>
+#include <esp_task_wdt.h>
 #include "sensor_presenca.h"
 #include "barramento.h"
 #include "saidas.h"
@@ -66,19 +67,25 @@ static bool falhaSensorAntes = false;
 
 // Inicia o sensor e o modo continuo. Chamar com o Wire1 travado.
 static bool conecta() {
-  if (!vl.init()) return false;
+  // O prazo vem antes do init(): sem ele (padrao 0), os lacos de espera da biblioteca dentro
+  // do init() nao tem limite e podem prender a tarefa (e o Wire1) se o sensor nao responder.
   vl.setTimeout(TIMEOUT_LEITURA_MS);
+  if (!vl.init()) return false;
   vl.startContinuous(PERIODO_MEDICAO_MS);
   return vl.last_status == 0;
 }
 
 // Le cada distancia, detecta as passagens e reconecta o sensor quando ele para de responder.
+// Inscrita no watchdog de tarefas e alimentada a cada volta (50 ms ligado, 1 s reconectando):
+// se a tarefa parar, o ESP32 reinicia. O sensor apenas desconectado nao para a tarefa.
 static void tarefaPresenca(void*) {
+  esp_task_wdt_add(NULL);
   bool ligado = conectado;
   bool ocupado = false;
   uint8_t seguidas = 0;   // leituras seguidas que contrariam o estado atual
   uint8_t erros = 0;
   for (;;) {
+    esp_task_wdt_reset();
     vTaskDelay(pdMS_TO_TICKS(ligado ? PERIODO_MEDICAO_MS : PERIODO_RECONEXAO_MS));
     if (!travaWire1(ESPERA_WIRE1_MS)) continue;   // barramento ocupado pelo outro sensor
 
@@ -109,6 +116,7 @@ static void tarefaPresenca(void*) {
       continue;
     }
     erros = 0;
+    wire1Respondeu();
 
     bool perto = mm < LIMIAR_MM;
     bool longe = mm >= SEM_ALVO_MM || mm > LIMIAR_MM + HISTERESE_MM;

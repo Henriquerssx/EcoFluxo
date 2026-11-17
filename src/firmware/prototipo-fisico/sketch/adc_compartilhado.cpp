@@ -6,9 +6,9 @@
 static StaticSemaphore_t memoriaTrava;
 static SemaphoreHandle_t trava = NULL;
 
-void travaAdc() {
+bool travaAdc(uint32_t esperaMs) {
   if (trava == NULL) trava = xSemaphoreCreateMutexStatic(&memoriaTrava);
-  xSemaphoreTake(trava, portMAX_DELAY);
+  return xSemaphoreTake(trava, pdMS_TO_TICKS(esperaMs)) == pdTRUE;
 }
 
 void liberaAdc() {
@@ -16,16 +16,17 @@ void liberaAdc() {
 }
 
 void configuraPinoAdc(uint8_t pino) {
-  travaAdc();
+  // No setup() ninguem mais usa o ADC: se a trava nao vier, configura assim mesmo.
+  bool travou = travaAdc();
   pinMode(pino, INPUT);
   analogSetPinAttenuation(pino, ADC_11db);
   analogReadMilliVolts(pino);
-  liberaAdc();
+  if (travou) liberaAdc();
 }
 
-uint16_t leAdcMv(uint8_t pino) {
-  travaAdc();
-  uint16_t mv = analogReadMilliVolts(pino);
+bool leAdcMv(uint8_t pino, uint16_t* mv) {
+  if (!travaAdc()) return false;
+  *mv = analogReadMilliVolts(pino);
   liberaAdc();
-  return mv;
+  return true;
 }

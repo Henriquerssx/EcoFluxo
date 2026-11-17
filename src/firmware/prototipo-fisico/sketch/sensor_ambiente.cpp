@@ -91,6 +91,7 @@ static void captura(uint32_t decorridoMs, bool janelaAtrasada) {
     if (ok) {
       temperatura = t;
       umidade = u;
+      wire1Respondeu();
     }
   }
   if (travou) liberaWire1();

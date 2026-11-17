@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <esp_task_wdt.h>
 #include "botao.h"
 #include "adc_compartilhado.h"
 
@@ -42,6 +43,7 @@ static const uint32_t LIMIAR_SOLTA_MV = 2200;       // acima disso: solto
 static const uint32_t PERIODO_LEITURA_MS = 2;
 static const uint32_t PILHA_TAREFA = 3072;          // bytes; conferir com folgaPilhaBotao()
 static const UBaseType_t PRIORIDADE_TAREFA = 2;
+static const uint16_t VOLTAS_WDT = 500;             // 500 x 2 ms: alimenta o watchdog a cada ~1 s
 
 static TaskHandle_t tarefa = NULL;
 static volatile uint32_t acionamentos = 0;   // so a tarefa escreve (32 bits: leitura atomica)
@@ -49,19 +51,30 @@ static uint32_t consumidos = 0;              // so o loop() escreve
 
 // Le o no a cada PERIODO_LEITURA_MS e conta um acionamento na passagem de solto para
 // pressionado; segurar o botao conta uma vez.
+// Inscrita no watchdog de tarefas: se parar de voltar ao inicio do laco, o ESP32 reinicia.
 static void tarefaBotao(void*) {
-  bool pressionado = leAdcMv(PINO_BOTAO) < LIMIAR_PRESSIONA_MV;   // nao conta no boot
+  esp_task_wdt_add(NULL);
+  uint16_t mv = 0xFFFF;                 // sem leitura: considera solto
+  leAdcMv(PINO_BOTAO, &mv);
+  bool pressionado = mv < LIMIAR_PRESSIONA_MV;   // nao conta no boot
   TickType_t espera = pdMS_TO_TICKS(PERIODO_LEITURA_MS);
   if (espera == 0) espera = 1;
+  uint16_t voltas = 0;
   for (;;) {
-    uint32_t mv = leAdcMv(PINO_BOTAO);
+    // Alimenta o watchdog a cada VOLTAS_WDT voltas (~1 s), nao a cada leitura de 2 ms.
+    if (++voltas >= VOLTAS_WDT) {
+      esp_task_wdt_reset();
+      voltas = 0;
+    }
+    vTaskDelay(espera);
+    // ADC ocupado alem do prazo: pula esta leitura, sem mudar o estado.
+    if (!leAdcMv(PINO_BOTAO, &mv)) continue;
     if (!pressionado && mv < LIMIAR_PRESSIONA_MV) {
       pressionado = true;
       acionamentos = acionamentos + 1;
     } else if (pressionado && mv > LIMIAR_SOLTA_MV) {
       pressionado = false;
     }
-    vTaskDelay(espera);
   }
 }
 

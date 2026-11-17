@@ -5,6 +5,7 @@
 
 #include "sensor_vazamento.h"
 #include "adc_compartilhado.h"
+#include "saidas.h"
 
 // PENDENTE: identificador ainda nao definido pela equipe.
 static const char SENSOR_ID[] = "SENSOR_PENDENTE";
@@ -20,10 +21,21 @@ static const uint8_t LEITURAS_MEDIA = 8;   // leituras do ADC por periodo, para 
 static const uint16_t LIMIAR_MOLHADO_MV = 500;   // a partir daqui: molhado
 static const uint16_t LIMIAR_SECO_MV = 300;      // abaixo daqui: volta a seco
 
+// Falhas do proprio sensor. VALORES PROVISORIOS: medir na bancada o sinal com o sensor solto
+// (pino flutuando: GPIO 34 nao tem pull interno), em curto e com a placa toda molhada.
+// Diferenca entre a maior e a menor das LEITURAS_MEDIA leituras acima disto: sinal instavel,
+// tipico de pino flutuando (sensor ou fio solto). Placa seca ou molhada da um sinal estavel.
+static const uint16_t VARIACAO_MAX_MV = 300;
+// Sinal acima disto: ADC saturado, acima do que o divisor deixa chegar ao pino (divisor aberto
+// ou curto). Deve ficar acima do maior sinal medido com a placa toda molhada.
+static const uint16_t SINAL_MAX_MV = 3000;
+
 // Capturado no fim de cada janela e usado em fecha().
 static uint16_t sinalMv = 0;
 static bool molhado = false;
+static bool falhaSensor = false;        // ADC indisponivel, sinal instavel ou acima do maximo
 static bool falhaPeriodo = false;
+static bool falhaSensorAntes = false;
 
 static void inicia() {
   configuraPinoAdc(PINO_SENSOR);
@@ -32,11 +44,27 @@ static void inicia() {
 static void captura(uint32_t decorridoMs, bool janelaAtrasada) {
   (void)decorridoMs;
   uint32_t soma = 0;
-  for (uint8_t i = 0; i < LEITURAS_MEDIA; i++) soma += leAdcMv(PINO_SENSOR);
-  sinalMv = soma / LEITURAS_MEDIA;
+  uint16_t minMv = 0xFFFF, maxMv = 0;
+  bool adcOk = true;
+  for (uint8_t i = 0; i < LEITURAS_MEDIA && adcOk; i++) {
+    uint16_t mv;
+    adcOk = leAdcMv(PINO_SENSOR, &mv);
+    if (!adcOk) break;
+    soma += mv;
+    if (mv < minMv) minMv = mv;
+    if (mv > maxMv) maxMv = mv;
+  }
+  if (adcOk) sinalMv = soma / LEITURAS_MEDIA;
 
-  // Falha: so a janela muito atrasada (amostra perdida), como no sensor de agua.
-  falhaPeriodo = janelaAtrasada;
+  // Falha: ADC ocupado alem do prazo, sinal instavel (sensor solto), sinal acima do maximo
+  // (divisor aberto ou curto) ou janela muito atrasada (amostra perdida).
+  falhaSensor = !adcOk || (uint16_t)(maxMv - minMv) > VARIACAO_MAX_MV || sinalMv > SINAL_MAX_MV;
+  falhaPeriodo = janelaAtrasada || falhaSensor;
+  if (falhaSensor != falhaSensorAntes) {   // aviso so na mudanca de estado
+    Serial.println(falhaSensor ? "!!! Vazamento: sinal instavel ou fora da faixa (sensor solto?)"
+                               : "Vazamento: sinal de volta ao normal");
+    falhaSensorAntes = falhaSensor;
+  }
   if (falhaPeriodo) return;   // mantem o estado anterior
 
   bool antes = molhado;
@@ -58,7 +86,7 @@ static void fecha(Leitura& r) {
   r.nTelas = 1;
   if (falhaPeriodo) {
     snprintf(r.tela[0][0], TAM_TEXTO_LCD, "SEM LEITURA");
-    snprintf(r.tela[0][1], TAM_TEXTO_LCD, "Vazamento");
+    snprintf(r.tela[0][1], TAM_TEXTO_LCD, falhaSensor ? "Vazam. FALHA" : "Vazamento");
   } else {
     snprintf(r.tela[0][0], TAM_TEXTO_LCD, "%s %umV", molhado ? "MOLHADO" : "SECO", sinalMv);
     snprintf(r.tela[0][1], TAM_TEXTO_LCD, "%s", molhado ? "VAZAMENTO!" : "Sem vazam.");
@@ -68,17 +96,25 @@ static void fecha(Leitura& r) {
 // Nao ha total acumulado: o estado (seco/molhado) e lido de novo a cada periodo.
 static void restaura(uint32_t) {}
 
-static bool falhaAtiva(uint8_t) {
-  return false;   // sem falhas proprias; a janela atrasada e tratada em saidas.cpp
+// Informa se a falha i esta ativa (0: sinal instavel ou fora da faixa). A janela atrasada e
+// tratada em saidas.cpp.
+static bool falhaAtiva(uint8_t i) {
+  return i == 0 && falhaSensor;
 }
+
+// Mesma combinacao da energia (sinal analogico fora da faixa). O LED branco e o LCD dizem a
+// qual sensor ela se refere.
+static const uint8_t MASCARA_FALHA_VAZAMENTO[] = {
+  LED_R,   // 0: sinal instavel (sensor solto), acima do maximo ou ADC indisponivel
+};
 
 const Sensor sensorVazamento = {
   SENSOR_ID,
   "vazamento",
   "/telemetria_vazamento.csv",
   "vazamento_detectado",
-  0,
-  nullptr,
+  sizeof(MASCARA_FALHA_VAZAMENTO),
+  MASCARA_FALHA_VAZAMENTO,
   inicia,
   captura,
   fecha,

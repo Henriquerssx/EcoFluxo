@@ -5,6 +5,7 @@
 
 #include <math.h>
 #include <esp_timer.h>
+#include <esp_task_wdt.h>
 #include "sensor_energia.h"
 #include "saidas.h"
 #include "adc_compartilhado.h"
@@ -133,9 +134,13 @@ static uint32_t energiaBaseDecWh = 0;   // energia restaurada do cartao (decimos
 
 // Amostra uma rajada de ciclos inteiros da rede, alternando corrente e tensao, e entrega as
 // variancias, a covariancia e as medias para a janela.
+// Inscrita no watchdog de tarefas e alimentada a cada rajada (1 s): se a tarefa parar, o
+// ESP32 reinicia.
 static void tarefaEnergia(void*) {
+  esp_task_wdt_add(NULL);
   TickType_t ultimo = xTaskGetTickCount();
   for (;;) {
+    esp_task_wdt_reset();
     uint32_t n = 0;
     uint32_t somaI = 0, somaV = 0;
     uint64_t somaI2 = 0, somaV2 = 0, somaIV = 0;
@@ -143,8 +148,9 @@ static void tarefaEnergia(void*) {
     int64_t inicio = esp_timer_get_time();
     while (esp_timer_get_time() - inicio < DURACAO_RAJADA_US) {
       // O ADC1 tambem e lido pelo botao e pelo vazamento: trava so o par, para nao segurar
-      // as outras tarefas durante a rajada inteira (adc_compartilhado.h).
-      travaAdc();
+      // as outras tarefas durante a rajada inteira (adc_compartilhado.h). ADC ocupado alem do
+      // prazo: o par e perdido; sem nenhum par na rajada, ela nao entra na janela (semRajada).
+      if (!travaAdc()) continue;
       uint16_t i = analogReadMilliVolts(PINO_CORRENTE);
       uint16_t v = analogReadMilliVolts(PINO_TENSAO);
       liberaAdc();

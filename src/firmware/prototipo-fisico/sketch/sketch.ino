@@ -18,11 +18,13 @@
 //   sensor_vazamento.*  sensor de vazamento (nivel de agua e chuva, analogico): seco ou molhado
 //   sensor_ambiente.*   sensor ambiental (I2C): AHT10 (temperatura e umidade)
 //   sensor_presenca.*   sensor de distancia VL53L0X (I2C): passagens pelo feixe (tarefa de leitura propria)
-//   barramento.*        segundo barramento I2C (Wire1) e trava de acesso dividida pelos sensores I2C
+//   barramento.*        segundo barramento I2C (Wire1), trava de acesso dividida pelos sensores I2C
+//                       e recuperacao de barramento I2C preso (Wire1 e LCD)
 //   adc_compartilhado.* trava de acesso ao ADC dividida pelo botao, energia e vazamento
 //   armazenamento.*    cartao microSD: CSV, gravacao e restauracao da contagem
 //   saidas.*            LCD (telas), LEDs de estado e logica de falhas
 //   botao.*             botao de troca de tela do LCD (debouncing por hardware, filtro RC)
+//   reinicio.*          motivo do reinicio, ciclo de reinicios (modo degradado) e heap minimo
 //   hora.*              fuso horario e timestamp
 //   ciclo.h             identificacao de um periodo fechado
 //
@@ -49,6 +51,8 @@
 //   dependencias "Adafruit Unified Sensor", "Adafruit BusIO" e "Adafruit SH110X" (esta ultima exigida
 //   pelo pacote; so nos perfis com o ambiente); "VL53L0X" (Pololu, so nos perfis com a presenca)
 // SD, SPI, Wire e esp_task_wdt ja vem com o pacote ESP32.
+// Watchdog de tarefas (WDT_TIMEOUT_S): vigia o loop() e as tarefas do botao, da energia e da
+// presenca. Travou: o ESP32 reinicia e a contagem e restaurada do cartao.
 // O cartao deve estar formatado em FAT32.
 //
 // Combinacoes dos LEDs (V verde, A amarelo, R vermelho, Z azul):
@@ -56,8 +60,11 @@
 //   V+A    funcionando, mas sem gravar no cartao (ausente, FAT32 errado, erro ao abrir)
 //   V+A+Z  funcionando, gravacao incompleta no cartao (ex.: cartao cheio)
 //   V+Z    funcionando, LCD sem resposta no I2C
+//   V+R    modo degradado: 3 reinicios seguidos por watchdog ou panic; cartao desativado ate o
+//          EN ou desligar (o V+A do cartao aparece junto)
 //   R+Z    falha de medicao: vazao acima de 30 L/min (agua), corrente acima de 30 A ou tensao acima de 250 V (energia)
-//   R      falha de medicao da energia: sinal de corrente ou tensao fora da faixa do ADC ou bias fora do esperado
+//   R      falha de medicao de sinal analogico: energia (corrente ou tensao fora da faixa do ADC ou
+//          bias fora do esperado) ou vazamento (sinal instavel, sensor solto, ou acima do maximo)
 //   A+R    falha de medicao: janela de medicao maior que 15 s
 //   A+R+Z  falha de medicao de um sensor I2C: ambiente (sem resposta ou leitura fora da faixa)
 //          ou presenca (sem resposta ou erro de leitura)
@@ -81,6 +88,7 @@
 #include "hora.h"
 #include "saidas.h"
 #include "botao.h"
+#include "reinicio.h"
 #if USA_WIRE1
 #include "barramento.h"
 #endif
@@ -102,9 +110,13 @@ void fechaPeriodo(uint32_t agora) {
 
   // Cada sensor fecha a sua contagem antes do cartao ser consultado.
   for (uint8_t i = 0; i < NUM_SENSORES; i++) SENSORES[i]->captura(decorrido, falhaJanela);
+#if USA_WIRE1
+  verificaWire1();   // nenhum sensor do Wire1 respondeu ha varios periodos: libera o barramento
+#endif
 
   // Tenta o cartao antes de montar as medicoes, para a base restaurada entrar no total deste ciclo.
-  if (!sdOk) sdOk = iniciaSD();
+  // Em modo degradado o cartao fica desativado ate o proximo reinicio.
+  if (!sdOk && !modoDegradado()) sdOk = iniciaSD();
 
   amostraBoot++;
 
@@ -145,11 +157,17 @@ void fechaPeriodo(uint32_t agora) {
   Serial.print(sdOk ? (gravacaoIncompleta ? "INCOMPLETO" : "OK") : "ERRO");
   Serial.print(" LCD=");
   Serial.println(lcdOk ? "OK" : "ERRO");
+
+  // Depois de gravado o ciclo: zera o contador de reinicios apos um tempo estavel e reinicia
+  // de forma controlada se o heap estiver no fim (reinicio.h).
+  periodoConcluido(amostraBoot);
+  verificaHeap();
 }
 
 // ---------- Setup e loop ----------
 
-// Configura o watchdog para reiniciar o ESP32 se o loop() travar.
+// Configura o watchdog para reiniciar o ESP32 se o loop() ou uma tarefa inscrita (botao,
+// energia, presenca) travar.
 void iniciaWatchdog() {
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
   esp_task_wdt_config_t cfg = {};
@@ -163,27 +181,22 @@ void iniciaWatchdog() {
   esp_task_wdt_add(NULL);   // monitora a tarefa do loop()
 }
 
-// Motivo do ultimo reinicio, so para diagnostico no Monitor Serial (literais ficam na flash).
-static const char* motivoReinicio() {
-  switch (esp_reset_reason()) {
-    case ESP_RST_POWERON:   return "energia ligada";
-    case ESP_RST_EXT:       return "pino EN/RESET";
-    case ESP_RST_SW:        return "reinicio por software";
-    case ESP_RST_PANIC:     return "falha do programa (panic)";
-    case ESP_RST_INT_WDT:   return "WATCHDOG de interrupcao";
-    case ESP_RST_TASK_WDT:  return "WATCHDOG de tarefa";
-    case ESP_RST_WDT:       return "WATCHDOG";
-    case ESP_RST_BROWNOUT:  return "queda de tensao (brownout)";
-    case ESP_RST_DEEPSLEEP: return "saida do deep sleep";
-    default:                return "desconhecido";
-  }
-}
-
-// Inicia a serial, a hora, os LEDs, os sensores, o LCD, o watchdog e o cartao.
+// Inicia a serial, o controle de reinicios, o watchdog, a hora, os LEDs, os sensores, o LCD
+// e o cartao. O watchdog vem antes de qualquer tarefa ser criada, para que as tarefas do botao,
+// da energia e da presenca possam se inscrever nele.
 void setup() {
   Serial.begin(115200);
+  iniciaReinicio();
   Serial.print("Reinicio: ");
-  Serial.println(motivoReinicio());
+  Serial.print(motivoReinicio());
+  Serial.print(" (seguidos por watchdog/panic: ");
+  Serial.print(reiniciosSeguidos());
+  Serial.println(')');
+  if (modoDegradado()) {
+    Serial.println("!!! Modo degradado: ciclo de reinicios, cartao desativado ate o EN ou desligar");
+  }
+
+  iniciaWatchdog();
   iniciaHora();
 
   iniciaLeds();
@@ -197,11 +210,12 @@ void setup() {
 
   iniciaLcd();
 
-  iniciaWatchdog();
-
-  sdOk = iniciaSD();
+  // Em modo degradado o cartao nao e tentado: e a causa mais provavel do ciclo de reinicios.
+  sdOk = modoDegradado() ? false : iniciaSD();
   mostraInicio(sdOk);
-  Serial.println(sdOk ? "SD iniciado" : "!!! Falha ao iniciar o SD (confira fiacao e FAT32)");
+  if (!modoDegradado()) {
+    Serial.println(sdOk ? "SD iniciado" : "!!! Falha ao iniciar o SD (confira fiacao e FAT32)");
+  }
 
   inicioJanela = millis();
   iniciaTesteLampadas(inicioJanela);

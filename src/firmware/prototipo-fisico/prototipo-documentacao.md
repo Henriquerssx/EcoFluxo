@@ -273,6 +273,8 @@ Antes de passar água, conferir polaridade dos LEDs, alimentação, GND comum, f
 | Sem pulsos com água passando | Alimentação do sensor, sinal, sentido do fluxo e ar na tubulação |
 | Vazamento sempre SECO com a placa molhada | Alimentação do módulo, divisor, GPIO 34 e calibração do limiar |
 | Vazamento oscilando entre SECO e MOLHADO | Fio solto no GPIO 34 e calibração do limiar |
+| `Vazam. FALHA` no LCD | Fio solto no GPIO 34 (sinal instável), divisor aberto ou curto |
+| LEDs verde e vermelho com `SD: DESATIVADO` | Ciclo de reinícios por watchdog: conferir o cartão e a serial, e reiniciar pelo EN |
 | `FALHA I` com `DC I:` longe de 1340 mV | Divisor ligado ao 3,3 V, resistores, capacitor e manga do jack |
 | Corrente próxima de zero com carga ligada | Sensor abraçando um único condutor, plugue encaixado e ponta do jack no GPIO 39 |
 | Corrente diferente de zero sem carga | Plugue do sensor no jack e calibração de `RUIDO_RMS_A` |
