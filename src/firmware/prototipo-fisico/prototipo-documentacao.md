@@ -8,6 +8,7 @@ Guia da bancada com ESP32, sensor YF-S201, LCD 16×2 I2C, módulo microSD, cinco
 |---|---:|
 | ESP32 com cabo USB de dados | 1 |
 | Sensor YF-S201 | 1 |
+| Módulo sensor de nível de água (sensor de vazamento, pinos S, + e −) | 1 |
 | LCD 16×2 com adaptador I2C | 1 |
 | Módulo leitor microSD e cartão FAT32 | 1 conjunto |
 | LEDs verde, amarelo, vermelho, azul e branco | 1 de cada |
@@ -21,7 +22,7 @@ Guia da bancada com ESP32, sensor YF-S201, LCD 16×2 I2C, módulo microSD, cinco
 
 ### Alimentação e organização
 
-Montar com todas as fontes desconectadas. A placa recebe alimentação pelo USB; sensor, LCD e módulo SD utilizam 5 V na montagem descrita. Conferir a função do pino 5 V/VIN da placa e a alimentação aceita pelos módulos reais.
+Montar com todas as fontes desconectadas. A placa recebe alimentação pelo USB; o YF-S201, o LCD e o módulo SD utilizam 5 V, e o sensor de vazamento utiliza 3,3 V na montagem descrita. Conferir a função do pino 5 V/VIN da placa e a alimentação aceita pelos módulos reais.
 
 Compartilhar o GND entre todos os componentes e conferir possíveis interrupções nos barramentos da protoboard. Identificar os jumpers e manter a eletrônica protegida da água. Fechar a água e desligar todas as fontes antes de alterar conexões.
 
@@ -48,6 +49,20 @@ Na unidade descrita, o pull-up interno de 10 kΩ e dois resistores externos de 1
 O nível alto nominal desse circuito é aproximadamente 3,33 V. Confirmar o circuito da unidade utilizada e a tensão do sinal antes de conectar ao ESP32; outra configuração de saída exige adequação correspondente.
 
 Fixar as conexões hidráulicas, orientar a seta do sensor no sentido do fluxo e eliminar o ar da tubulação antes de medir.
+
+### Sensor de vazamento
+
+| Pino | Ligação |
+|---|---|
+| + | 3,3 V |
+| − | GND comum |
+| S | GPIO 34 |
+
+O GPIO 34 funciona apenas como entrada e pertence ao ADC1, que continua disponível com o Wi-Fi ativo. O pino S fornece uma tensão analógica que aumenta conforme a área molhada das trilhas.
+
+Alimentar o módulo pelo pino de 3,3 V, e não pelo de 5 V. O módulo aceita de 3 a 5 V, e, em 3,3 V, a tensão em S não ultrapassa o limite de entrada do ESP32, sem necessidade de adequação de nível.
+
+Posicionar a placa sensora no ponto mais baixo junto ao equipamento, com as trilhas voltadas para cima, e manter o módulo e os fios longe da água.
 
 ### Display LCD I2C
 
