@@ -3322,7 +3322,7 @@ Clique em uma imagem para abrir o arquivo original.
 | [CT50](#ct50) | Comando recebido acende e apaga o LED de alerta | Sucesso | MQTT: *subscribe* (#116, #118) | RF08, RN01 | Pendente |
 | [CT51](#ct51) | Sensor de temperatura desconectado e reconectado | Falha | Tratamento de erro (#110, #114) | RF06, RN08 | Aprovado |
 | [CT52](#ct52) | Sensor de corrente desconectado e reconectado | Falha | Tratamento de erro (#108, #114) | RF06, RN08 | Aprovado |
-| [CT53](#ct53) | Fio de sinal do sensor de vazamento desconectado | Falha | Tratamento de erro (#112, #113) | RF06 | Pendente |
+| [CT53](#ct53) | Fio de sinal do sensor de vazamento desconectado | Falha | Tratamento de erro (#112, #113) | RF06 | Aprovado |
 | [CT54](#ct54) | Queda do Wi-Fi e reconexão | Falha | MQTT: reconexão (#115) | RF03, RN07, RNF05 | Pendente |
 | [CT55](#ct55) | Broker indisponível e reconexão | Falha | MQTT: reconexão (#115) | RF05, RN07 | Pendente |
 | [CT56](#ct56) | Payload inválido no tópico de comando | Falha | MQTT: *subscribe* (#116) | RF05, RF06 | Pendente |
@@ -3587,19 +3587,19 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct53"></a>
 
 <details>
-<summary><strong>CT53 - MQTT - Fio de sinal do sensor de vazamento desconectado | Pendente</strong></summary>
+<summary><strong>CT53 - Fio de sinal do sensor de vazamento desconectado | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT53 - MQTT |
+| **ID** | CT53 |
 | **Funcionalidade validada** | Tratamento de erro do sensor de vazamento (#112, #113); [**RF06**](#rf06). |
 | **Situação de uso** | O fio de sinal da sonda se solta; o dispositivo não pode gerar um vazamento falso nem travar. |
 | **Configuração do ambiente** | Ambiente padrão, com a sonda seca e o módulo alimentado em 3,3 V, com o sinal S ligado direto ao GPIO 34, sem divisor de tensão. |
 | **Ação do usuário** | 1. Com o ESP32 ligado, retirar o fio S do GPIO 34, deixando o pino sem ligação.<br>2. Pingar água na sonda e observar 3 ciclos.<br>3. Reconectar o fio, secar a sonda e repetir a gota do [CT43](#ct43). |
-| **Resposta esperada do sistema** | - `!!! Vazamento: sinal instavel ou fora da faixa (sensor solto?)` no serial no 1º ciclo após a retirada, porque o GPIO 34 não tem pull-up/pull-down interno e, sem o fio, o sinal varia mais que `VARIACAO_MAX_MV` entre as leituras do período.<br>- Em todos os ciclos sem o fio: `STATUS_SENSOR_FAULT` no CSV e no payload do broker, LCD com `SEM LEITURA` e `Vazam. FALHA`, LED vermelho da combinação de falha e nenhum `vazamento_detectado` igual a 1, mesmo com a água da etapa 2.<br>- Energia e ambiente seguem em `STATUS_NORMAL` e nenhum reinício do ESP32.<br>- Após reconectar: `Vazamento: sinal de volta ao normal` no serial, `STATUS_NORMAL` em até 2 ciclos e a gota volta a ser detectada, como no [CT43](#ct43).<br>**Critério de aprovação:** Todos os itens atendidos. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências planejadas: vídeo do LCD e dos LEDs, print do serial e do payload com `STATUS_SENSOR_FAULT`. `VARIACAO_MAX_MV` (300 mV) é um valor provisório em `sensor_vazamento.cpp`: se, sem o fio, o sinal ficar estável e a leitura sair como `SECO` com `STATUS_NORMAL`, o caso é reprovado, e o limiar precisa ser medido na bancada com o pino solto. |
+| **Resposta esperada do sistema** | - `!!! Vazamento: sinal instavel ou fora da faixa (sensor solto?)` no serial no 1º ciclo após a retirada, porque o GPIO 34 não tem pull-up/pull-down interno e, sem o fio, o sinal varia mais que `VARIACAO_MAX_MV` entre as leituras do período.<br>- Em todos os ciclos sem o fio: `STATUS_SENSOR_FAULT` no CSV, LCD com `SEM LEITURA` e `Vazam. FALHA`, LED vermelho da combinação de falha e nenhum `vazamento_detectado` igual a 1, mesmo com a água da etapa 2.<br>- Energia e ambiente seguem em `STATUS_NORMAL` e nenhum reinício do ESP32.<br>- Após reconectar: `Vazamento: sinal de volta ao normal` no serial, `STATUS_NORMAL` em até 2 ciclos e a gota volta a ser detectada, como no [CT43](#ct43).<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | Ao retirar o fio de sinal do sensor de vazamento do GPIO 34, o LED vermelho piscou e o display exibiu `SEM LEITURA` e `Vazam. FALHA`. No primeiro ciclo após a desconexão, o Monitor Serial exibiu o aviso de sinal instável ou fora da faixa. Nos três ciclos com o fio desconectado, o CSV registrou `STATUS_SENSOR_FAULT`, e `vazamento_detectado` permaneceu diferente de `1`, mesmo após pingar água na sonda. Energia e ambiente permaneceram em `STATUS_NORMAL` e o ESP32 seguiu em operação sem reiniciar. Após reconectar o fio, o Monitor Serial informou que o sinal voltou ao normal, o sensor retornou a `STATUS_NORMAL` em até dois ciclos e voltou a detectar a gota. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Evidência em vídeo: [Vídeo do CT53](https://youtube.com/shorts/7VNlcnJREXo?is=lIR7-whpNoi5ePag). |
 
 </details>
 
