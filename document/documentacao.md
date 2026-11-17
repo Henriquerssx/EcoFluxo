@@ -1645,7 +1645,8 @@ flowchart LR
         subgraph Perifericos_Borda["Armazenamento Local, Display e Sinalização"]
             direction TB
             SD1["Módulo Cartão microSD FAT32 (SD1)<br/>Gravar CSV local e restaurar no boot<br/>(buffer offline previsto)"]:::implementado
-            LCD["Display LCD 16x2 I2C (S07)<br/>Exibir consumo do período, total e avisos"]:::implementado
+            LCD["Display LCD 16x2 I2C (S07)<br/>Exibir consumo do período, total e avisos<br/>(uma tela por sensor)"]:::implementado
+            BTN["Botão de troca de tela<br/>Passar o LCD para a tela seguinte"]:::implementado
             LEDS["5 LEDs de Estado (S01 a S04 e S06)<br/>Sinalizar condição normal, alerta, falha e perfil"]:::implementado
         end
     end
@@ -1673,6 +1674,7 @@ flowchart LR
     MCU <-->|"SPI"| SD1
     MCU -->|"I2C 0x27"| LCD
     MCU -->|"GPIO 33, 25, 26, 32, 4"| LEDS
+    BTN -->|"GPIO 35 (ADC)"| MCU
 
     MCU -.->|"Wi-Fi"| WIFI
     WIFI -.->|"MQTT/TLS 8883 (jll/{propriedade}/{ativo}/telemetria)"| BROKER
