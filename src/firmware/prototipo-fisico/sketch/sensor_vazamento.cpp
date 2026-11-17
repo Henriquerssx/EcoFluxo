@@ -10,8 +10,8 @@
 // PENDENTE: identificador ainda nao definido pela equipe.
 static const char SENSOR_ID[] = "SENSOR_PENDENTE";
 
-// GPIO 34: so entrada, ADC1, sem pull-up/pull-down interno. O sinal do modulo (alimentado
-// em 5 V) chega ao pino por um divisor de tensao: os valores abaixo sao medidos NO PINO.
+// GPIO 34: so entrada, ADC1, sem pull-up/pull-down interno. O modulo e alimentado em 3,3 V e
+// o sinal (S) vai direto ao pino, sem divisor de tensao: os valores abaixo sao medidos no pino.
 static const uint8_t PINO_SENSOR = 34;
 static const uint8_t LEITURAS_MEDIA = 8;   // leituras do ADC por periodo, para suavizar ruido
 
@@ -26,8 +26,8 @@ static const uint16_t LIMIAR_SECO_MV = 300;      // abaixo daqui: volta a seco
 // Diferenca entre a maior e a menor das LEITURAS_MEDIA leituras acima disto: sinal instavel,
 // tipico de pino flutuando (sensor ou fio solto). Placa seca ou molhada da um sinal estavel.
 static const uint16_t VARIACAO_MAX_MV = 300;
-// Sinal acima disto: ADC saturado, acima do que o divisor deixa chegar ao pino (divisor aberto
-// ou curto). Deve ficar acima do maior sinal medido com a placa toda molhada.
+// Sinal acima disto: acima do que o modulo entrega em 3,3 V (sinal em curto com a alimentacao).
+// Deve ficar acima do maior sinal medido com a placa toda molhada.
 static const uint16_t SINAL_MAX_MV = 3000;
 
 // Capturado no fim de cada janela e usado em fecha().
@@ -57,7 +57,7 @@ static void captura(uint32_t decorridoMs, bool janelaAtrasada) {
   if (adcOk) sinalMv = soma / LEITURAS_MEDIA;
 
   // Falha: ADC ocupado alem do prazo, sinal instavel (sensor solto), sinal acima do maximo
-  // (divisor aberto ou curto) ou janela muito atrasada (amostra perdida).
+  // (sinal em curto com a alimentacao) ou janela muito atrasada (amostra perdida).
   falhaSensor = !adcOk || (uint16_t)(maxMv - minMv) > VARIACAO_MAX_MV || sinalMv > SINAL_MAX_MV;
   falhaPeriodo = janelaAtrasada || falhaSensor;
   if (falhaSensor != falhaSensorAntes) {   // aviso so na mudanca de estado

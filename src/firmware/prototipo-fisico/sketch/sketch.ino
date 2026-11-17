@@ -29,7 +29,7 @@
 //   ciclo.h             identificacao de um periodo fechado
 //
 // Sensor de agua YF-S201: fio amarelo (sinal, passando pelo divisor de tensao) -> GPIO 27
-// Sensor de vazamento: VCC -> 5V | GND -> GND | S (sinal, passando pelo divisor de tensao) -> GPIO 34
+// Sensor de vazamento: VCC -> 3V3 | GND -> GND | S (sinal) -> GPIO 34
 // Sensor de corrente SCT-013 30A/1V (jack P2): ponta (tip) -> GPIO 39 (VN) | manga -> no do divisor de bias
 //   (10k do 3V3 ao no, 6k8 do no ao GND, 10 uF em paralelo com o 6k8 do GND); detalhes em sensor_energia.cpp
 // Sensor de tensao ZMPT101B: VCC -> 5V (VIN) | GND -> GND | OUT -> divisor 10k/10k ao GND, no do meio -> GPIO 36 (VP)

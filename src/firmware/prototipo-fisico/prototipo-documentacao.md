@@ -8,7 +8,7 @@ Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corren
 |---|---:|
 | ESP32 com cabo USB de dados | 1 |
 | Sensor YF-S201 | 1 |
-| Sensor de nível de água e chuva (saída analógica), com divisor de tensão no sinal | 1 |
+| Sensor de nível de água e chuva (saída analógica) | 1 |
 | Sensor de corrente não invasivo SCT-013 30A/1V | 1 |
 | Conector jack de áudio P2 3,5 mm fêmea, 3 pinos | 1 |
 | Módulo sensor de tensão ZMPT101B (transformador 2 mA : 2 mA e amplificador LM358) | 1 |
@@ -29,7 +29,7 @@ Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corren
 
 ### Alimentação e organização
 
-Montar com todas as fontes desconectadas. A placa recebe alimentação pelo USB; sensor, LCD e módulo SD utilizam 5 V na montagem descrita. Conferir a função do pino 5 V/VIN da placa e a alimentação aceita pelos módulos reais.
+Montar com todas as fontes desconectadas. A placa recebe alimentação pelo USB; o YF-S201, o LCD e o módulo SD utilizam 5 V, e o sensor de vazamento utiliza 3,3 V na montagem descrita. Conferir a função do pino 5 V/VIN da placa e a alimentação aceita pelos módulos reais.
 
 Compartilhar o GND entre todos os componentes e conferir possíveis interrupções nos barramentos da protoboard. Identificar os jumpers e manter a eletrônica protegida da água. Fechar a água e desligar todas as fontes antes de alterar conexões.
 
@@ -57,15 +57,15 @@ O nível alto nominal desse circuito é aproximadamente 3,33 V. Confirmar o circ
 
 Fixar as conexões hidráulicas, orientar a seta do sensor no sentido do fluxo e eliminar o ar da tubulação antes de medir.
 
-### Sensor de vazamento (nível de água e chuva)
+### Sensor de vazamento
 
 | Pino do módulo | Ligação |
 |---|---|
-| + (VCC) | 5 V |
+| + (VCC) | 3,3 V |
 | − (GND) | GND comum |
-| S (sinal) | GPIO 34, por divisor de tensão |
+| S (sinal) | GPIO 34 |
 
-Alimentado em 5 V, o sinal do módulo pode passar de 3,3 V quando a placa está molhada. O divisor de tensão mantém a tensão no GPIO 34 dentro do limite do ESP32; conferir com multímetro, com a placa molhada, antes de ligar o sinal ao pino. O GPIO 34 é somente entrada e não possui pull-up/pull-down interno.
+Alimentar o módulo pelo pino de 3,3 V, e não pelo de 5 V. O módulo aceita de 3 a 5 V, e, em 3,3 V, a tensão em S não ultrapassa o limite de entrada do ESP32, sem necessidade de adequação de nível. O GPIO 34 é somente entrada e não possui pull-up/pull-down interno.
 
 O firmware lê o sinal a cada 10 s, em mV no pino, e classifica a placa como **SECO** ou **MOLHADO** por limiar com histerese (`LIMIAR_MOLHADO_MV` e `LIMIAR_SECO_MV`, em `sensor_vazamento.cpp`). Os valores do limiar (500 mV para molhado e 300 mV para voltar a seco) foram obtidos por medição da equipe na bancada, com a placa seca e com uma gota sobre as trilhas. Para conferir ou repetir a medição, anotar o sinal exibido no LCD e no CSV nessas duas condições. A gota permanece na placa até secar, e o estado MOLHADO se mantém durante esse tempo.
 
@@ -271,9 +271,9 @@ Antes de passar água, conferir polaridade dos LEDs, alimentação, GND comum, f
 | `LCD=ERRO` | Alimentação, GND, fios e endereço do LCD |
 | `SD=ERRO` | FAT32, cartão, alimentação e pinagem SPI |
 | Sem pulsos com água passando | Alimentação do sensor, sinal, sentido do fluxo e ar na tubulação |
-| Vazamento sempre SECO com a placa molhada | Alimentação do módulo, divisor, GPIO 34 e calibração do limiar |
+| Vazamento sempre SECO com a placa molhada | Alimentação do módulo no 3,3 V, GPIO 34 e calibração do limiar |
 | Vazamento oscilando entre SECO e MOLHADO | Fio solto no GPIO 34 e calibração do limiar |
-| `Vazam. FALHA` no LCD | Fio solto no GPIO 34 (sinal instável), divisor aberto ou curto |
+| `Vazam. FALHA` no LCD | Fio solto no GPIO 34 (sinal instável) ou sinal em curto com a alimentação |
 | LEDs verde e vermelho com `SD: DESATIVADO` | Ciclo de reinícios por watchdog: conferir o cartão e a serial, e reiniciar pelo EN |
 | `FALHA I` com `DC I:` longe de 1340 mV | Divisor ligado ao 3,3 V, resistores, capacitor e manga do jack |
 | Corrente próxima de zero com carga ligada | Sensor abraçando um único condutor, plugue encaixado e ponta do jack no GPIO 39 |
