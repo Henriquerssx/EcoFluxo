@@ -26,9 +26,9 @@ Em conformidade com a modelagem do Card #130, o banco de dados da solução **Ec
 
 | Artefato | Caminho no Repositório | Descrição Técnica |
 | :--- | :--- | :--- |
-| **Script DDL** | [`database/schema.sql`](../database/schema.sql) | Script de definição de dados idempotente contendo extensões (`uuid-ossp`, `pgcrypto`), tipos ENUM, tabelas, chaves primárias/estrangeiras, índices compostos e políticas RLS. |
-| **Script DML (Seeds)** | [`database/seeds.sql`](../database/seeds.sql) | Script de carga de dados para testes de homologação, simulando localidade da JLL, nó sensor ESP32, amostras de telemetria e incidente preditivo. |
-| **Evidência Visual** | [`assets/evidencias_banco/validacao_query_supabase.png`](../assets/evidencias_banco/validacao_query_supabase.png) | Captura de tela da execução da query relacional no painel SQL do Supabase. |
+| **Script DDL** | [`database/schema.sql`](../../database/schema.sql) | Script de definição de dados idempotente contendo extensões (`uuid-ossp`, `pgcrypto`), tipos ENUM, tabelas, chaves primárias/estrangeiras, índices compostos e políticas RLS. |
+| **Script DML (Seeds)** | [`database/seeds.sql`](../../database/seeds.sql) | Script de carga de dados para testes de homologação, simulando localidade da JLL, nó sensor ESP32, amostras de telemetria e incidente preditivo. |
+| **Evidência Visual** | [`assets/evidencias_banco/validacao_query_supabase.png`](../../assets/evidencias_banco/validacao_query_supabase.png) | Captura de tela da execução da query relacional no painel SQL do Supabase. |
 
 ---
 

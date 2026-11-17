@@ -1,6 +1,6 @@
 # Código-fonte
 
-Código do projeto EcoFluxo, organizado por camada e, dentro de cada camada, por versão do protótipo. Cada versão corresponde a uma seção da [documentação](../document/documentacao.md).
+Código do projeto EcoFluxo, organizado por camada e, dentro de cada camada, por versão do protótipo. Cada versão corresponde a uma seção da [documentação](../documentacao.md).
 
 ```
 src/
@@ -10,7 +10,6 @@ src/
     │   ├── diagram.json
     │   └── libraries.txt
     └── prototipo-fisico/    # Sprint 2 em diante · seções 3.4.2 a 3.4.5 · ESP32 em bancada
-        ├── prototipo-documentacao.md   # Guia de montagem e gravação
         └── sketch/          # Pasta do sketch (aberta no Arduino IDE)
             ├── sketch.ino, sketch.yaml, config.h
             ├── sensor.h, sensores.h/.cpp, sensor_agua.h/.cpp
@@ -32,7 +31,7 @@ Para executar, abra o projeto em https://wokwi.com/projects/478420812394755073 o
 
 ## firmware/prototipo-fisico
 
-Firmware do protótipo de bancada com os sensores reais do BOM (seção 3.1.7). Na sprint 2, o protótipo físico implementa o medidor de água: um ESP32 mede o volume que passa por um sensor de fluxo YF-S201 e, a cada 10 segundos, exibe o consumo do período, o volume acumulado e o status da leitura em um display LCD 16x2 I2C, além de gravar as medições em um arquivo CSV no cartão microSD. Cinco LEDs sinalizam o estado do sistema. O limite de consumo, os alertas e os indicadores (como o WUI) não são calculados no dispositivo: ficam a cargo da plataforma. A documentação está em [`document/documentacao.md`](../document/documentacao.md). O guia de montagem e gravação está em [`prototipo-documentacao.md`](firmware/prototipo-fisico/prototipo-documentacao.md).
+Firmware do protótipo de bancada com os sensores reais do BOM (seção 3.1.7). Na sprint 2, o protótipo físico implementa o medidor de água: um ESP32 mede o volume que passa por um sensor de fluxo YF-S201 e, a cada 10 segundos, exibe o consumo do período, o volume acumulado e o status da leitura em um display LCD 16x2 I2C, além de gravar as medições em um arquivo CSV no cartão microSD. Cinco LEDs sinalizam o estado do sistema. O limite de consumo, os alertas e os indicadores (como o WUI) não são calculados no dispositivo: ficam a cargo da plataforma. A documentação está em [`document/documentacao.md`](../documentacao.md). O guia de montagem e gravação está em [`montagem-prototipo-fisico.md`](./montagem-prototipo-fisico.md).
 
 | Item | Conteúdo |
 |---|---|

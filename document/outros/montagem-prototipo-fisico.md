@@ -1,6 +1,6 @@
 # Protótipo físico — Montagem e execução
 
-Guia da bancada com ESP32, sensor YF-S201, LCD 16×2 I2C, módulo microSD, cinco LEDs e botão de troca de tela. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../../../document/documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
+Guia da bancada com ESP32, sensor YF-S201, LCD 16×2 I2C, módulo microSD, cinco LEDs e botão de troca de tela. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
 
 ## Materiais e conexões
 
@@ -87,7 +87,7 @@ GPIO ── resistor ── ânodo (+) LED cátodo (−) ── GND
 | Azul | 32 | 100 Ω |
 | Branco | 4 | 220 Ω |
 
-A tabela de estados e o significado do LED branco estão em [Funcionamento e sinalizações](../../../document/documentacao.md#3423-funcionamento-e-sinalizações).
+A tabela de estados e o significado do LED branco estão em [Funcionamento e sinalizações](../documentacao.md#3423-funcionamento-e-sinalizações).
 
 ### Botão de troca de tela
 
@@ -115,9 +115,9 @@ O firmware lê a tensão do pino pelo conversor analógico-digital e aplica dois
 ## Preparar e gravar o firmware
 
 1. Instalar na Arduino IDE o pacote de placas **ESP32** e a biblioteca **LiquidCrystal I2C**, de Frank de Brabander. `SD`, `SPI` e `Wire` acompanham o pacote ESP32.
-2. Abrir [sketch/sketch.ino](sketch/sketch.ino). Manter os arquivos `.h` e `.cpp` na mesma pasta.
+2. Abrir [sketch/sketch.ino](../../src/firmware/prototipo-fisico/sketch/sketch.ino). Manter os arquivos `.h` e `.cpp` na mesma pasta.
 3. Selecionar a placa correspondente e a porta USB. O padrão do projeto é **ESP32 Dev Module**.
-4. Confirmar `#define PERFIL PERFIL_AGUA` em [config.h](sketch/config.h), compilar e gravar. Somente o perfil de água está implementado; a troca de perfil exige nova compilação e gravação.
+4. Confirmar `#define PERFIL PERFIL_AGUA` em [config.h](../../src/firmware/prototipo-fisico/sketch/config.h), compilar e gravar. Somente o perfil de água está implementado; a troca de perfil exige nova compilação e gravação.
 5. Abrir o Monitor Serial em **115200 baud**. O ciclo está configurado para 10 s.
 
 Com `arduino-cli` e as dependências instaladas, executar a partir desta pasta:
@@ -127,7 +127,7 @@ arduino-cli compile sketch
 arduino-cli upload -p <PORTA> sketch
 ```
 
-A configuração da placa está em [sketch.yaml](sketch/sketch.yaml).
+A configuração da placa está em [sketch.yaml](../../src/firmware/prototipo-fisico/sketch/sketch.yaml).
 
 ## Conferência inicial e problemas comuns
 
