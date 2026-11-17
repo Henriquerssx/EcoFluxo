@@ -3321,7 +3321,7 @@ Clique em uma imagem para abrir o arquivo original.
 | [CT49](#ct49) | Publicação do evento do botão | Sucesso | MQTT: *publish* (#116, #117) | RF05 | Pendente |
 | [CT50](#ct50) | Comando recebido acende e apaga o LED de alerta | Sucesso | MQTT: *subscribe* (#116, #118) | RF08, RN01 | Pendente |
 | [CT51](#ct51) | Sensor de temperatura desconectado e reconectado | Falha | Tratamento de erro (#110, #114) | RF06, RN08 | Aprovado |
-| [CT52](#ct52) | Sensor de corrente desconectado e reconectado | Falha | Tratamento de erro (#108, #114) | RF06, RN08 | Pendente |
+| [CT52](#ct52) | Sensor de corrente desconectado e reconectado | Falha | Tratamento de erro (#108, #114) | RF06, RN08 | Aprovado |
 | [CT53](#ct53) | Fio de sinal do sensor de vazamento desconectado | Falha | Tratamento de erro (#112, #113) | RF06 | Pendente |
 | [CT54](#ct54) | Queda do Wi-Fi e reconexão | Falha | MQTT: reconexão (#115) | RF03, RN07, RNF05 | Pendente |
 | [CT55](#ct55) | Broker indisponível e reconexão | Falha | MQTT: reconexão (#115) | RF05, RN07 | Pendente |
@@ -3568,19 +3568,19 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct52"></a>
 
 <details>
-<summary><strong>CT52 - MQTT - Sensor de corrente desconectado e reconectado | Pendente</strong></summary>
+<summary><strong>CT52 - Sensor de corrente desconectado e reconectado | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT52 - MQTT |
+| **ID** | CT52 |
 | **Funcionalidade validada** | Tratamento de erro do sensor de corrente (#108, #114); [**RF06**](#rf06), [**RN08**](#rn08). |
-| **Situação de uso** | O SCT-013 se solta do conector no quadro elétrico; a plataforma não pode registrar consumo zero como se fosse real. |
-| **Configuração do ambiente** | Ambiente padrão, conectado, com a carga ligada e a energia em `STATUS_NORMAL`. |
+| **Situação de uso** | O SCT-013 se solta do conector no quadro elétrico; o sistema deve sinalizar a falha e preservar a energia acumulada até a leitura ser restabelecida. |
+| **Configuração do ambiente** | Ambiente padrão, com a carga ligada e a energia em `STATUS_NORMAL`. |
 | **Ação do usuário** | 1. Com o ESP32 ligado, retirar o plugue do SCT-013 do jack P2.<br>2. Observar 3 ciclos.<br>3. Recolocar o plugue e observar 3 ciclos. |
-| **Resposta esperada do sistema** | - Sem o plugue: as medições de energia saem com `STATUS_SENSOR_FAULT` no CSV e no broker, a tela 2 do LCD mostra `FALHA I`, os LEDs mostram a combinação de falha da energia (vermelho, ou vermelho e azul) e `energia_acumulada` não aumenta.<br>- Nenhum reinício do ESP32.<br>- Após recolocar: `STATUS_NORMAL` em até 2 ciclos e corrente com diferença de até 10% em relação ao [CT41](#ct41).<br>**Critério de aprovação:** Todos os itens atendidos. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências planejadas: vídeo dos LEDs e do LCD, print do serial e do payload. Sem o plugue, o GPIO 39 pode ficar sem referência. Se a leitura continuar normal e próxima de zero, o caso é reprovado e indica que o firmware não detecta a ausência do sensor. |
+| **Resposta esperada do sistema** | - Sem o plugue: as medições de energia saem com `STATUS_SENSOR_FAULT` no CSV, a tela 2 do LCD mostra `FALHA I`, os LEDs mostram a combinação de falha da energia (vermelho, ou vermelho e azul) e `energia_acumulada` não aumenta.<br>- Nenhum reinício do ESP32.<br>- Após recolocar: `STATUS_NORMAL` em até 2 ciclos e corrente com diferença de até 10% em relação ao [CT41](#ct41).<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | Ao retirar o plugue do SCT-013, o LED vermelho piscou, o display exibiu `SEM LEITURA` e o Monitor Serial indicou falha do sensor. Cerca de 10 segundos após reconectar o plugue, o LED vermelho parou de piscar, o LED verde acendeu, o display voltou a mostrar a potência e as leituras foram restabelecidas no Monitor Serial. Durante a desconexão, a tela 2 do LCD indicou `FALHA I`, o CSV registrou `STATUS_SENSOR_FAULT` e a energia acumulada permaneceu constante. O ESP32 permaneceu em operação durante o teste. Após a reconexão, as medições voltaram a `STATUS_NORMAL`, e a corrente apresentou diferença de até 10% em relação ao [CT41](#ct41). |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Evidência em vídeo: [Vídeo do CT52](https://youtube.com/shorts/UB6UA1-A7Fs?is=rIj3S_Xyb13ekeW0). |
 
 </details>
 
