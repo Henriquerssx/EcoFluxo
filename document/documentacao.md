@@ -687,10 +687,10 @@
 #### Observações
 
 - **Itens simulados por entradas manuais:** o potenciômetro (E06) e os botões E01, E02 e E05 permitem simular carga, vibração, temperatura e vazão em bancada, o que facilita testar os alertas sem depender de carga real. Esses itens são mantidos mesmo com os sensores reais instalados.
-- **Consumo de energia:** o SCT-013 mede apenas corrente. O consumo em kWh será estimado com tensão nominal e fator de potência fixos, declarados como premissa. A medição real de tensão ficou fora do escopo, por exigir ligação direta à rede elétrica.
+- **Consumo de energia:** a corrente é medida pelo SCT-013 e a tensão da rede pelo módulo ZMPT101B, amostradas na mesma rotina do ESP32. A partir das duas grandezas, o dispositivo calcula a tensão eficaz (RMS), a potência ativa e a energia ativa acumulada.
 - **Armazenamento em caso de queda de rede (RF03):** será feito em um cartão microSD, por meio de um módulo leitor SPI ligado ao ESP32.
 - **Resistor de 33 Ω:** necessário apenas se o modelo do SCT-013 for o de saída em corrente (-000). Nos modelos com saída em tensão, o resistor já é interno ao sensor.
-- **Segurança:** o SCT-013 é não invasivo e deve abraçar um único condutor de uma carga controlada. O protótipo não deve ser ligado diretamente à rede elétrica.
+- **Segurança:** o SCT-013 é não invasivo e deve abraçar um único condutor de uma carga controlada. O módulo ZMPT101B é ligado diretamente à rede elétrica de 127 V: o transformador do módulo isola o circuito do ESP32, e o primário, que opera na tensão da rede, deve ser montado com a tomada desenergizada e permanecer isolado.
 - **Resistores do protótipo físico:** a montagem usa 220 Ω nos LEDs verde, amarelo, vermelho e branco, 100 Ω no azul e dois de 10 kΩ em série no divisor do YF-S201, no lugar dos 330 Ω e 1 kΩ previstos na lista.
 
 #### Evolução para instalação em campo
@@ -2600,6 +2600,8 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 &nbsp;&nbsp;&nbsp;&nbsp;A passagem de água movimenta a hélice do YF-S201, gerando pulsos contados por interrupção. A cada 10 s, o ESP32 calcula vazão em L/min, volume do período e acumulado em litros. O volume corresponde aos pulsos divididos por 450; a vazão considera também a duração real da janela. O LCD mostra período e acumulado, enquanto a vazão aparece no Monitor Serial e no CSV. O RF04 prevê acumulado em m³; nesta bancada utiliza-se L, cuja conversão para m³ corresponde à divisão por 1.000.
 
 &nbsp;&nbsp;&nbsp;&nbsp;O arquivo `/telemetria_agua.csv` recebe três linhas por ciclo: `vazao_instantanea`, `volume_periodo` e `volume_acumulado`. As 12 colunas registram amostra, inicialização, tempo de execução, hora, identificadores, tipo, valor, unidade, status e pulsos. Ao reiniciar, o firmware procura a última linha completa de acumulado para restaurar a contagem. O watchdog tem limite provisório de 20 s e provoca reinício se a tarefa monitorada deixar de atendê-lo.
+
+&ensp;O sensor de vazamento classifica a placa como seca ou molhada a partir da tensão lida no `GPIO 34`, com histerese: o estado molhado é assumido a partir de 500 mV e a placa volta ao estado seco abaixo de 300 mV. Esses limiares foram obtidos por medição da equipe na bancada, comparando o sinal com a placa seca e com uma gota sobre as trilhas.
 
 <div align="center">
 <sub>Tabela 18 – Condições e sinalizações do protótipo físico</sub>
