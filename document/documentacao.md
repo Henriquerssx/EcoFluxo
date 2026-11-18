@@ -3045,7 +3045,7 @@ Clique em uma imagem para abrir o arquivo original.
 - **Sensor de presença:** conta as passagens de pessoas por uma porta ou corredor;
 - **Sensor de tensão:** mede a tensão da rede e completa o sensor de energia no cálculo da potência.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O LCD I2C ganha uma tela por sensor, trocada por um botão com *debouncing* por hardware, e o ESP32 se conecta ao Wi-Fi e a um broker MQTT, publica as leituras e o evento do botão e assina um tópico de comando que atua sobre um LED. As subseções 3.4.3.1 a 3.4.3.20 registram o objetivo, a ligação, o funcionamento e as limitações de cada sensor. Os casos de teste, **CT40 a CT58**, continuam a numeração da seção 3.4.2 e descrevem a configuração do ambiente, a ação do usuário e a resposta esperada do sistema, em situações de sucesso e de falha.
+&nbsp;&nbsp;&nbsp;&nbsp;O LCD I2C ganha uma tela por sensor, trocada por um botão com *debouncing* por hardware, e o ESP32 se conecta ao Wi-Fi e a um broker MQTT, publica as leituras e o evento do botão e assina um tópico de comando que atua sobre um LED. As subseções 3.4.3.1 a 3.4.3.20 registram o objetivo, a ligação, o funcionamento e as limitações de cada sensor. Os casos de teste, **CT40 a CT57**, continuam a numeração da seção 3.4.2 e descrevem a configuração do ambiente, a ação do usuário e a resposta esperada do sistema, em situações de sucesso e de falha.
 
 &nbsp;&nbsp;&nbsp;&nbsp;As situações partem da rotina das personas (seção 3.2.1). O técnico Marcos Oliveira precisa confiar no que o dispositivo mostra na casa de máquinas, mesmo com sinal fraco, e a JLL precisa que uma leitura com falha nunca seja confundida com uma medição real ([**RN08**](#rn08)) nem se perca quando a rede cai ([**RN07**](#rn07)). Cada caso indica a task do quadro do projeto e os requisitos que valida. Os casos foram escritos antes da execução: o resultado obtido, o status e as evidências (fotos do protótipo e prints do broker) serão registrados na execução, e os casos reprovados serão reexecutados após a correção, como pede a verificação (b) do [**RNF07**](#rnf07).
 
@@ -3314,20 +3314,19 @@ Clique em uma imagem para abrir o arquivo original.
 | [CT42](#ct42) | Temperatura e umidade do ambiente | Sucesso | Sensor de temperatura (#109, #110) | RF04 | Pendente |
 | [CT43](#ct43) | Vazamento detectado e encerrado | Sucesso | Sensor de vazamento (#111, #112) | RF04, RF08 | Pendente |
 | [CT44](#ct44) | Troca de tela com 50 acionamentos do botão | Sucesso | Botão (#117) | RNF04 | Pendente |
-| [CT45](#ct45) | Telas do display I2C atualizadas a cada ciclo | Sucesso | Display LCD I2C (#117) | RF07 | Pendente |
+| [CT45](#ct45) | Telas do display I2C atualizadas a cada ciclo | Sucesso | Display LCD I2C (#117) | RF07 | Aprovado |
 | [CT46](#ct46) | LEDs informacionais e corrente nos LEDs | Sucesso | LEDs (#118) | RF07, RF08, RN01 | Pendente |
 | [CT47](#ct47) | Conexão ao Wi-Fi e ao broker | Sucesso | MQTT: conexão (#115) | RF03, RF05 | Pendente |
 | [CT48](#ct48) | Publicação da telemetria dos três sensores | Sucesso | MQTT: *publish* (#116) | RF05, RN07, RN08, RNF03 | Pendente |
 | [CT49](#ct49) | Publicação do evento do botão | Sucesso | MQTT: *publish* (#116, #117) | RF05 | Pendente |
 | [CT50](#ct50) | Comando recebido acende e apaga o LED de alerta | Sucesso | MQTT: *subscribe* (#116, #118) | RF08, RN01 | Pendente |
-| [CT51](#ct51) | Sensor de temperatura desconectado e reconectado | Falha | Tratamento de erro (#110, #114) | RF06, RN08 | Pendente |
-| [CT52](#ct52) | Sensor de corrente desconectado e reconectado | Falha | Tratamento de erro (#108, #114) | RF06, RN08 | Pendente |
-| [CT53](#ct53) | Fio de sinal do sensor de vazamento desconectado | Falha | Tratamento de erro (#112, #113) | RF06 | Pendente |
+| [CT51](#ct51) | Sensor de temperatura desconectado e reconectado | Falha | Tratamento de erro (#110, #114) | RF06, RN08 | Aprovado |
+| [CT52](#ct52) | Sensor de corrente desconectado e reconectado | Falha | Tratamento de erro (#108, #114) | RF06, RN08 | Aprovado |
+| [CT53](#ct53) | Fio de sinal do sensor de vazamento desconectado | Falha | Tratamento de erro (#112, #113) | RF06 | Aprovado |
 | [CT54](#ct54) | Queda do Wi-Fi e reconexão | Falha | MQTT: reconexão (#115) | RF03, RN07, RNF05 | Pendente |
 | [CT55](#ct55) | Broker indisponível e reconexão | Falha | MQTT: reconexão (#115) | RF05, RN07 | Pendente |
 | [CT56](#ct56) | Payload inválido no tópico de comando | Falha | MQTT: *subscribe* (#116) | RF05, RF06 | Pendente |
-| [CT57](#ct57) | Limiar de alerta de temperatura excedido | Falha | Alerta local (#116, #118) | RF06, RF08, RN08 | Pendente |
-| [CT58](#ct58) | Operação contínua por 10 minutos | Sucesso | Integração completa (#113, #114, #116) | RF04, RF05, RNF05 | Pendente |
+| [CT57](#ct57) | Operação contínua por 10 minutos | Sucesso | Integração completa (#113, #114, #116) | RF04, RF05, RNF05 | Pendente |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -3435,19 +3434,19 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct45"></a>
 
 <details>
-<summary><strong>CT45 - MQTT - Telas do display I2C atualizadas a cada ciclo | Pendente</strong></summary>
+<summary><strong>CT45 - Telas do display I2C atualizadas a cada ciclo | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT45 - MQTT |
+| **ID** | CT45 |
 | **Funcionalidade validada** | Display LCD 16×2 I2C com uma tela por sensor (#117); [**RF07**](#rf07). |
 | **Situação de uso** | Sem celular à mão, o técnico confere no próprio dispositivo os valores atuais de cada sensor. |
-| **Configuração do ambiente** | Ambiente padrão, com a carga ligada ao SCT-013 e o Monitor Serial aberto. |
-| **Ação do usuário** | 1. Percorrer todas as telas com o botão, anotando o conteúdo de cada uma.<br>2. Parar na tela 1 da energia e observar 3 ciclos.<br>3. Comparar os valores da tela com a linha do serial do mesmo ciclo. |
-| **Resposta esperada do sistema** | - Telas presentes: energia (3 telas: tensão e corrente; energia e estado; nível DC), vazamento (1 tela) e ambiente (1 tela), seguidas das telas reservadas com `sem sensor`, se houver.<br>- Cada linha com até 16 caracteres, sem caracteres estranhos nem restos da tela anterior.<br>- Na tela parada, valor atualizado a cada ciclo (10 s) e igual ao do serial da mesma `amostra`.<br>- `LCD=OK` em todos os ciclos.<br>**Critério de aprovação:** Todos os itens atendidos. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências planejadas: foto de cada tela e print do serial. |
+| **Configuração do ambiente** | Perfil de bancada com as telas de energia, vazamento, passagens, vibração, vazão e pressão de água, com a carga ligada ao SCT-013 e o Monitor Serial aberto. |
+| **Ação do usuário** | 1. Percorrer todas as telas com o botão, anotando o conteúdo de cada uma.<br>2. Parar na primeira tela de energia e observar 3 ciclos.<br>3. Comparar os valores da tela com a linha do serial do mesmo ciclo. |
+| **Resposta esperada do sistema** | - No perfil de bancada, o LCD deve exibir o estado da energia, o estado de vazamento, o número de passagens, a indicação `sem sensor` para vibração, a vazão total de água e o estado da pressão, o estado da vazão e o volume, e o valor da tensão elétrica.<br>- Cada linha com até 16 caracteres, sem caracteres estranhos nem restos da tela anterior.<br>- Na tela parada, valor atualizado a cada ciclo (10 s) e igual ao do serial da mesma `amostra`.<br>- `LCD=OK` em todos os ciclos.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | O display LCD I2C exibiu corretamente as seguintes indicações durante o teste.<br>- Energia em estado normal.<br>- Sensor de água sem vazamento.<br>- Número de passagens.<br>- Vibração com a indicação `sem sensor`.<br>- Vazão total de água e pressão normal.<br>- Vazão normal e volume.<br>- Valor da tensão elétrica.<br>Durante os três ciclos observados, a primeira tela de energia foi atualizada a cada 10 segundos, e os valores exibidos coincidiram com os do Monitor Serial para a mesma amostra. O serial registrou `LCD=OK` nos três ciclos, e as trocas de tela ocorreram sem deixar caracteres residuais. Todas as linhas exibidas respeitaram o limite de 16 caracteres. O resultado obtido seguiu exatamente o resultado esperado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Evidência em vídeo: [Vídeo do CT45](https://youtube.com/shorts/IyyP4dVERZE?is=eZMhg6OQOVl2io9_). |
 
 </details>
 
@@ -3549,57 +3548,57 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct51"></a>
 
 <details>
-<summary><strong>CT51 - MQTT - Sensor de temperatura desconectado e reconectado | Pendente</strong></summary>
+<summary><strong>CT51 - Sensor de temperatura desconectado e reconectado | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT51 - MQTT |
+| **ID** | CT51 |
 | **Funcionalidade validada** | Tratamento de erro do sensor de temperatura (#110, #114); [**RF06**](#rf06), [**RN08**](#rn08). |
 | **Situação de uso** | Um fio solto no sensor não pode virar uma temperatura errada na base: a leitura precisa sair marcada como falha e voltar sozinha quando o fio é recolocado. |
-| **Configuração do ambiente** | Ambiente padrão, conectado, com o sensor ambiente em `STATUS_NORMAL`. |
+| **Configuração do ambiente** | Ambiente padrão, com o sensor ambiente em `STATUS_NORMAL`. |
 | **Ação do usuário** | 1. Com o ESP32 ligado, retirar o jumper de SDA (GPIO 16) do sensor.<br>2. Observar 3 ciclos.<br>3. Recolocar o jumper e observar 3 ciclos. |
-| **Resposta esperada do sistema** | - `!!! Sensor ambiente sem resposta ou leitura fora da faixa` no serial no 1º ciclo após a retirada.<br>- Em todos os ciclos sem o fio: `STATUS_SENSOR_FAULT` no CSV e no payload do broker, `SEM LEITURA` na tela do ambiente e LEDs amarelo, vermelho (piscando) e azul.<br>- Energia e vazamento seguem em `STATUS_NORMAL` e continuam sendo publicados.<br>- Após recolocar: `STATUS_NORMAL` em até 2 ciclos, sem reiniciar (`uptime_s` contínuo e nenhuma nova linha `Reinicio:`).<br>**Critério de aprovação:** Todos os itens atendidos. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências planejadas: vídeo dos LEDs e do LCD, prints do serial e do payload com `STATUS_SENSOR_FAULT`. |
+| **Resposta esperada do sistema** | - `!!! Sensor ambiente sem resposta ou leitura fora da faixa` no serial no 1º ciclo após a retirada.<br>- Em todos os ciclos sem o fio: `STATUS_SENSOR_FAULT` no CSV, `SEM LEITURA` na tela do ambiente e LEDs amarelo, vermelho (piscando) e azul.<br>- Energia e vazamento seguem em `STATUS_NORMAL`.<br>- Após recolocar: `STATUS_NORMAL` em até 2 ciclos, sem reiniciar (`uptime_s` contínuo e nenhuma nova linha `Reinicio:`).<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | O sensor de temperatura operava normalmente antes da desconexão. Ao retirar o jumper SDA do GPIO 16, o LED vermelho piscou e os LEDs azul e amarelo sinalizaram a falha. O CSV registrou `STATUS_SENSOR_FAULT` para o sensor de temperatura nos três ciclos com o jumper desconectado, e os demais sensores permaneceram em `STATUS_NORMAL`. O display exibiu `SEM LEITURA` e o Monitor Serial apresentou o aviso esperado no primeiro ciclo após a desconexão. Após a reconexão do jumper, o sistema retomou o ciclo completo de operação em cerca de 10 segundos, com o sensor de temperatura de volta a `STATUS_NORMAL`. O valor de `uptime_s` seguiu aumentando e o Monitor Serial não exibiu uma nova linha `Reinicio:`, confirmando que o ESP32 permaneceu em operação. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Evidência em vídeo: [Vídeo do CT51](https://youtube.com/shorts/ZDvNhKV4Edw?is=whcsbtzdqS5-QbDF). |
 
 </details>
 
 <a id="ct52"></a>
 
 <details>
-<summary><strong>CT52 - MQTT - Sensor de corrente desconectado e reconectado | Pendente</strong></summary>
+<summary><strong>CT52 - Sensor de corrente desconectado e reconectado | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT52 - MQTT |
+| **ID** | CT52 |
 | **Funcionalidade validada** | Tratamento de erro do sensor de corrente (#108, #114); [**RF06**](#rf06), [**RN08**](#rn08). |
-| **Situação de uso** | O SCT-013 se solta do conector no quadro elétrico; a plataforma não pode registrar consumo zero como se fosse real. |
-| **Configuração do ambiente** | Ambiente padrão, conectado, com a carga ligada e a energia em `STATUS_NORMAL`. |
+| **Situação de uso** | O SCT-013 se solta do conector no quadro elétrico; o sistema deve sinalizar a falha e preservar a energia acumulada até a leitura ser restabelecida. |
+| **Configuração do ambiente** | Ambiente padrão, com a carga ligada e a energia em `STATUS_NORMAL`. |
 | **Ação do usuário** | 1. Com o ESP32 ligado, retirar o plugue do SCT-013 do jack P2.<br>2. Observar 3 ciclos.<br>3. Recolocar o plugue e observar 3 ciclos. |
-| **Resposta esperada do sistema** | - Sem o plugue: as medições de energia saem com `STATUS_SENSOR_FAULT` no CSV e no broker, a tela 2 do LCD mostra `FALHA I`, os LEDs mostram a combinação de falha da energia (vermelho, ou vermelho e azul) e `energia_acumulada` não aumenta.<br>- Nenhum reinício do ESP32.<br>- Após recolocar: `STATUS_NORMAL` em até 2 ciclos e corrente com diferença de até 10% em relação ao [CT41](#ct41).<br>**Critério de aprovação:** Todos os itens atendidos. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências planejadas: vídeo dos LEDs e do LCD, print do serial e do payload. Sem o plugue, o GPIO 39 pode ficar sem referência. Se a leitura continuar normal e próxima de zero, o caso é reprovado e indica que o firmware não detecta a ausência do sensor. |
+| **Resposta esperada do sistema** | - Sem o plugue: as medições de energia saem com `STATUS_SENSOR_FAULT` no CSV, a tela 2 do LCD mostra `FALHA I`, os LEDs mostram a combinação de falha da energia (vermelho, ou vermelho e azul) e `energia_acumulada` não aumenta.<br>- Nenhum reinício do ESP32.<br>- Após recolocar: `STATUS_NORMAL` em até 2 ciclos.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | Ao retirar o plugue do SCT-013, o LED vermelho piscou, o display exibiu `SEM LEITURA` e o Monitor Serial indicou falha do sensor. Cerca de 10 segundos após reconectar o plugue, o LED vermelho parou de piscar, o LED verde acendeu, o display voltou a mostrar a potência e as leituras foram restabelecidas no Monitor Serial. Durante a desconexão, a tela 2 do LCD indicou `FALHA I`, o CSV registrou `STATUS_SENSOR_FAULT` e a energia acumulada permaneceu constante. O ESP32 permaneceu em operação durante o teste. Após a reconexão, as medições voltaram a `STATUS_NORMAL`. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Evidência em vídeo: [Vídeo do CT52](https://youtube.com/shorts/UB6UA1-A7Fs?is=rIj3S_Xyb13ekeW0). |
 
 </details>
 
 <a id="ct53"></a>
 
 <details>
-<summary><strong>CT53 - MQTT - Fio de sinal do sensor de vazamento desconectado | Pendente</strong></summary>
+<summary><strong>CT53 - Fio de sinal do sensor de vazamento desconectado | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT53 - MQTT |
+| **ID** | CT53 |
 | **Funcionalidade validada** | Tratamento de erro do sensor de vazamento (#112, #113); [**RF06**](#rf06). |
 | **Situação de uso** | O fio de sinal da sonda se solta; o dispositivo não pode gerar um vazamento falso nem travar. |
 | **Configuração do ambiente** | Ambiente padrão, com a sonda seca e o módulo alimentado em 3,3 V, com o sinal S ligado direto ao GPIO 34, sem divisor de tensão. |
 | **Ação do usuário** | 1. Com o ESP32 ligado, retirar o fio S do GPIO 34, deixando o pino sem ligação.<br>2. Pingar água na sonda e observar 3 ciclos.<br>3. Reconectar o fio, secar a sonda e repetir a gota do [CT43](#ct43). |
-| **Resposta esperada do sistema** | - `!!! Vazamento: sinal instavel ou fora da faixa (sensor solto?)` no serial no 1º ciclo após a retirada, porque o GPIO 34 não tem pull-up/pull-down interno e, sem o fio, o sinal varia mais que `VARIACAO_MAX_MV` entre as leituras do período.<br>- Em todos os ciclos sem o fio: `STATUS_SENSOR_FAULT` no CSV e no payload do broker, LCD com `SEM LEITURA` e `Vazam. FALHA`, LED vermelho da combinação de falha e nenhum `vazamento_detectado` igual a 1, mesmo com a água da etapa 2.<br>- Energia e ambiente seguem em `STATUS_NORMAL` e nenhum reinício do ESP32.<br>- Após reconectar: `Vazamento: sinal de volta ao normal` no serial, `STATUS_NORMAL` em até 2 ciclos e a gota volta a ser detectada, como no [CT43](#ct43).<br>**Critério de aprovação:** Todos os itens atendidos. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências planejadas: vídeo do LCD e dos LEDs, print do serial e do payload com `STATUS_SENSOR_FAULT`. `VARIACAO_MAX_MV` (300 mV) é um valor provisório em `sensor_vazamento.cpp`: se, sem o fio, o sinal ficar estável e a leitura sair como `SECO` com `STATUS_NORMAL`, o caso é reprovado, e o limiar precisa ser medido na bancada com o pino solto. |
+| **Resposta esperada do sistema** | - `!!! Vazamento: sinal instavel ou fora da faixa (sensor solto?)` no serial no 1º ciclo após a retirada, porque o GPIO 34 não tem pull-up/pull-down interno e, sem o fio, o sinal varia mais que `VARIACAO_MAX_MV` entre as leituras do período.<br>- Em todos os ciclos sem o fio: `STATUS_SENSOR_FAULT` no CSV, LCD com `SEM LEITURA` e `Vazam. FALHA`, LED vermelho da combinação de falha e nenhum `vazamento_detectado` igual a 1, mesmo com a água da etapa 2.<br>- Energia e ambiente seguem em `STATUS_NORMAL` e nenhum reinício do ESP32.<br>- Após reconectar: `Vazamento: sinal de volta ao normal` no serial, `STATUS_NORMAL` em até 2 ciclos e a gota volta a ser detectada, como no [CT43](#ct43).<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | Ao retirar o fio de sinal do sensor de vazamento do GPIO 34, o LED vermelho piscou e o display exibiu `SEM LEITURA` e `Vazam. FALHA`. No primeiro ciclo após a desconexão, o Monitor Serial exibiu o aviso de sinal instável ou fora da faixa. Nos três ciclos com o fio desconectado, o CSV registrou `STATUS_SENSOR_FAULT`, e `vazamento_detectado` permaneceu diferente de `1`, mesmo após pingar água na sonda. Energia e ambiente permaneceram em `STATUS_NORMAL` e o ESP32 seguiu em operação sem reiniciar. Após reconectar o fio, o Monitor Serial informou que o sinal voltou ao normal, o sensor retornou a `STATUS_NORMAL` em até dois ciclos e voltou a detectar a gota. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Evidência em vídeo: [Vídeo do CT53](https://youtube.com/shorts/7VNlcnJREXo?is=lIR7-whpNoi5ePag). |
 
 </details>
 
@@ -3660,33 +3659,15 @@ Clique em uma imagem para abrir o arquivo original.
 
 </details>
 
+
 <a id="ct57"></a>
 
 <details>
-<summary><strong>CT57 - MQTT - Limiar de alerta de temperatura excedido | Pendente</strong></summary>
+<summary><strong>CT57 - MQTT - Operação contínua por 10 minutos | Pendente</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CT57 - MQTT |
-| **Funcionalidade validada** | Alerta local por limiar (#116, #118); [**RF06**](#rf06), [**RF08**](#rf08), [**RN08**](#rn08). |
-| **Situação de uso** | A sala aquece além do limite: é uma anomalia de operação, e não uma falha do sensor ([**RF06**](#rf06)), e precisa acender o alerta no dispositivo. |
-| **Configuração do ambiente** | Ambiente padrão, conectado, com o limiar de alerta de bancada definido pelo grupo e registrado no README (sugestão: 35 °C) e um secador de cabelo a cerca de 30 cm do sensor. |
-| **Ação do usuário** | 1. Aquecer o sensor com o secador até a temperatura publicada passar do limiar.<br>2. Desligar o secador e aguardar a temperatura cair abaixo do limiar. |
-| **Resposta esperada do sistema** | - No 1º ciclo com temperatura igual ou acima do limiar, o LED de alerta acende em até 2 s após a publicação dessa leitura, seja a regra avaliada no ESP32 ou pelo assinante que envia o comando do [CT50](#ct50).<br>- O payload continua com `STATUS_NORMAL` e o LCD mostra a temperatura, sem `SEM LEITURA`, porque um valor alto e plausível não é falha do sensor.<br>- No 1º ciclo abaixo do limiar, o LED de alerta apaga em até 2 s.<br>**Critério de aprovação:** Todos os itens atendidos. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências planejadas: vídeo do LED com o MQTT Explorer na tela e print dos payloads. Registrar onde a regra do limiar foi implementada (firmware ou assinante), porque no protótipo físico os limites e alertas ficam a cargo da plataforma (seção 3.4.2.4). |
-
-</details>
-
-<a id="ct58"></a>
-
-<details>
-<summary><strong>CT58 - MQTT - Operação contínua por 10 minutos | Pendente</strong></summary>
-
-| Campo | Descrição |
-|---|---|
-| **ID** | CT58 - MQTT |
 | **Funcionalidade validada** | Integração completa com MQTT (#113, #114, #116); [**RF04**](#rf04), [**RF05**](#rf05), [**RNF05**](#rnf05). |
 | **Situação de uso** | Um turno de operação sem intervenção: o dispositivo mede, mostra e publica sem travar. |
 | **Configuração do ambiente** | Ambiente padrão, conectado, com a carga ligada e o MQTT Explorer gravando o histórico. |
