@@ -193,9 +193,16 @@ const limpar = t => t.replace(/\*\*?|__|`+|^#+\s*/gm, '').replace(/^\s*[-•]\s+
 export async function perguntarLuna(pergunta, historico = []) {
   if (!lunaConfigurada()) throw Object.assign(new Error('Luna sem IA: preencha GEMINI_API_KEY no .env do backend.'), { status: 503 });
   const contents = historico.map(m => ({ role: m.role === 'u' ? 'user' : 'model', parts: [{ text: m.text }] }));
-  contents.push({ role: 'user', parts: [{ text: pergunta }] });
+  // O resumo do painel já vai junto com a pergunta: a maioria das respostas sai na primeira chamada,
+  // sem a rodada extra de ferramenta (a fala começa mais cedo). As outras ferramentas continuam disponíveis.
+  let resumo = null;
+  try { resumo = await FERRAMENTAS.resumo_painel.executar(); } catch { /* sem resumo: o modelo usa as ferramentas */ }
+  const texto = resumo
+    ? 'Dados atuais do painel, já consultados agora (use-os sem chamar resumo_painel):\n' + JSON.stringify(resumo) + '\n\nPergunta: ' + pergunta
+    : pergunta;
+  contents.push({ role: 'user', parts: [{ text: texto }] });
 
-  const usadas = [];
+  const usadas = resumo ? ['resumo_painel'] : [];
   let historicoUsado = null, modeloUsado = null;
   for (let passo = 0; passo < MAX_PASSOS; passo++) {
     const { resp, modelo } = await chamarGemini(contents, modeloUsado);

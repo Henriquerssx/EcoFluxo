@@ -13,9 +13,11 @@ const MAX_TEXTO = 1200;
 const TEMPO_LIMITE_MS = 25000;
 const CACHE_MAX = 30;
 const cache = new Map();   // hash(voz + texto) -> Buffer WAV
+const PAUSA_SEM_COTA_MS = 3600000;
+const semCotaAte = new Map();   // modelo de voz -> até quando está sem cota
 
-// Instrução de estilo antes dos dois-pontos: o modelo segue o estilo e fala só o texto depois dela.
-const ESTILO = 'Fale em português do Brasil, com voz feminina de assistente virtual, simpática, natural e clara, em ritmo tranquilo: ';
+// Só o texto da resposta vai para a geração de voz: uma instrução de estilo antes dele acabava sendo
+// lida em voz alta. A voz feminina vem da voz escolhida (VOZES) e o português, do próprio texto.
 
 /** Cabeçalho WAV para o caso de o Google mandar PCM puro (audio/L16). */
 function comoWav(pcm, taxa) {
@@ -32,7 +34,7 @@ async function gerar(modelo, texto, voz) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': config.gemini.chave },
     body: JSON.stringify({
-      contents: [{ parts: [{ text: ESTILO + texto }] }],
+      contents: [{ parts: [{ text: texto }] }],
       generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voz } } } },
     }),
     signal: AbortSignal.timeout(TEMPO_LIMITE_MS),
@@ -60,8 +62,14 @@ export async function sintetizar(texto, voz) {
   const chave = createHash('sha1').update(nome + '|' + frase).digest('hex');
   if (cache.has(chave)) return cache.get(chave);
 
+  // Modelos com a cota do dia esgotada ficam de fora por 1 h: sem cota em todos, responde na hora
+  // (o navegador fala com a voz dele, sem esperar o Google recusar de novo).
+  const agora = Date.now();
+  const modelos = MODELOS_VOZ().filter(m => (semCotaAte.get(m) ?? 0) <= agora);
+  if (!modelos.length) throw Object.assign(new Error('Voz do Gemini sem cota agora (limite diário da chave gratuita).'), { status: 429 });
+
   let ultimoErro;
-  for (const modelo of MODELOS_VOZ()) {
+  for (const modelo of modelos) {
     try {
       const wav = await gerar(modelo, frase, nome);
       cache.set(chave, wav);
@@ -69,8 +77,9 @@ export async function sintetizar(texto, voz) {
       return wav;
     } catch (err) {
       ultimoErro = err;
-      // Cota esgotada (429) vale para todos os modelos de voz da chave: não adianta tentar os outros.
-      if (err.statusGemini === 429 || err.status === 400) break;
+      if (err.status === 400) break;
+      // A cota gratuita é por modelo (10 falas por dia): marca este e tenta o próximo.
+      if (err.statusGemini === 429) semCotaAte.set(modelo, Date.now() + PAUSA_SEM_COTA_MS);
       console.warn('[luna] voz ' + modelo + ' indisponível (' + err.message.slice(0, 70) + '); tentando o próximo modelo');
     }
   }
