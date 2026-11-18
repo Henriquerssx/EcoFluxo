@@ -8,13 +8,13 @@ export interface Preferencias {
   seguirCursor: boolean;
   /** A Luna entra voando pela tela ao abrir a plataforma (a plataforma fica travada durante a entrada). */
   entrada: boolean;
-  /** Voz feminina do Gemini usada nas respostas faladas. */
+  /** Voz das respostas faladas: "navegador" (começa na hora) ou uma voz feminina do Gemini. */
   vozLuna: string;
   /** A Luna responde com a IA (Google Gemini) consultando os dados; desligado, usa as regras locais. */
   usarIA: boolean;
 }
 
-export const PADRAO: Preferencias = { seguirCursor: true, entrada: true, vozLuna: 'Kore', usarIA: true };
+export const PADRAO: Preferencias = { seguirCursor: true, entrada: true, vozLuna: 'navegador', usarIA: true };
 const CHAVE = 'ecofluxo.luna.ajustes';
 
 let atual: Preferencias = PADRAO;

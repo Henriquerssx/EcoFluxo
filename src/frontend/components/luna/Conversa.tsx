@@ -82,7 +82,8 @@ if (typeof window !== 'undefined' && window.speechSynthesis) {
 }
 
 /** Vozes femininas do Gemini (geradas no servidor). */
-const VOZES: [string, string][] = [['Kore', 'Kore · firme'], ['Aoede', 'Aoede · leve'], ['Leda', 'Leda · jovem'], ['Sulafat', 'Sulafat · acolhedora'], ['Zephyr', 'Zephyr · animada'], ['Despina', 'Despina · suave']];
+// "navegador": voz feminina do próprio navegador, que começa a falar na hora.
+const VOZES: [string, string][] = [['navegador', 'Navegador · começa na hora'], ['Kore', 'Kore · firme'], ['Aoede', 'Aoede · leve'], ['Leda', 'Leda · jovem'], ['Sulafat', 'Sulafat · acolhedora'], ['Zephyr', 'Zephyr · animada'], ['Despina', 'Despina · suave']];
 
 /** Interruptor liga/desliga (role="switch"), no visual do HydroVolt. */
 function Interruptor({ ligado, rotulo, aoMudar }: { ligado: boolean; rotulo: string; aoMudar: (v: boolean) => void }) {
@@ -171,7 +172,7 @@ export function LunaConversa({
     r.current.falando = true; setFalando(true);
     const p = preferencias();
     try {
-      if (p.usarIA) {
+      if (p.usarIA && p.vozLuna !== 'navegador') {
         try {
           const resp = await fetch('/api/luna/voz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto: frase, voz: p.vozLuna }) });
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
@@ -377,7 +378,7 @@ export function LunaConversa({
                   </div>
                 ))}
                 <div className="ajuste">
-                  <div><b>Voz da Luna</b><small>Voz feminina gerada pelo Google Gemini.</small></div>
+                  <div><b>Voz da Luna</b><small>A do navegador começa na hora. As do Gemini soam mais naturais, mas levam uns 3 s e a chave gratuita permite poucas falas por dia.</small></div>
                   <div className="voz">
                     <label className="sr" htmlFor="luna-voz">Voz da Luna</label>
                     <select className="sel sel--line" id="luna-voz" value={prefs.vozLuna} onChange={(e) => mudarPreferencia('vozLuna', e.target.value)}>
