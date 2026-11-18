@@ -9,7 +9,7 @@
 const uint8_t MAX_MEDICOES = 4;        // medicoes (linhas do CSV) por sensor e periodo
 const uint8_t MAX_FALHAS_SENSOR = 4;   // tipos de falha de medicao por sensor
 const uint8_t TAM_TEXTO_LCD = 24;
-const uint8_t MAX_TELAS_SENSOR = 2;    // telas do LCD por sensor (o botao alterna entre elas)
+const uint8_t MAX_TELAS_SENSOR = 3;    // telas do LCD por sensor (o botao alterna entre elas)
 
 // Uma linha do CSV: tipo_medicao, valor, unidade e a coluna "pulsos".
 struct Medicao {
@@ -31,6 +31,7 @@ struct Leitura {
 
 struct Sensor {
   const char* id;                     // sensor_id no CSV
+  const char* nome;                   // nome curto do sensor na serial (ex.: "ambiente")
   const char* arquivo;                // CSV do sensor no cartao (ex.: "/telemetria_agua.csv")
   // Tipo da medicao usada para restaurar o estado apos reinicio. Deve ser a ultima
   // medicao do sensor em cada periodo, e a sua coluna "pulsos" carrega o estado.
