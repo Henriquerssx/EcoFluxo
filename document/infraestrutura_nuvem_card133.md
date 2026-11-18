@@ -36,10 +36,10 @@ flowchart LR
 ## 3. Configuração Detalhada por Serviço
 
 ### 3.1 Banco de Dados e Backend-as-a-Service (Supabase — Já Ativo)
-* **Endpoint Provisionado:** `https://icxhetffaxcjonuhbiva.supabase.co`
+* **Endpoint Provisionado:** `https://<project-ref>.supabase.co` *(configurado privadamente via variável `SUPABASE_URL` no `.env`, sem expor o identificador direto na documentação versionada)*.
 * **Região:** `sa-east-1` (São Paulo), assegurando baixa latência para os dispositivos instalados no Brasil.
-* **Esquema Aplicado:** Scripts [`database/schema.sql`](../database/schema.sql) e [`database/seeds.sql`](../database/seeds.sql) executados e homologados (Cards #130 e #131).
-* **Segurança:** *Row Level Security* (RLS) habilitado em todas as 6 tabelas públicas (`profiles`, `locations`, `devices`, `telemetry`, `alerts`, `audit_logs`).
+* **Esquema Aplicado:** Scripts [`database/schema.sql`](../database/schema.sql) e [`database/seeds.sql`](../database/seeds.sql) executados e homologados.
+* **Segurança:** *Row Level Security* (RLS) habilitado em todas as **9 tabelas públicas** (`profiles`, `locations`, `assets`, `asset_thresholds`, `devices`, `telemetry`, `alerts`, `daily_consolidations`, `audit_logs`).
 
 ### 3.2 Broker MQTT em Nuvem com TLS (HiveMQ Cloud)
 Para comunicação segura entre o ESP32 em campo e o serviço de ingestão na nuvem (atendendo ao **`RF05`** e **`RNF06`**):
@@ -47,15 +47,15 @@ Para comunicação segura entre o ESP32 em campo e o serviço de ingestão na nu
 2. **Controle de Acesso (ACL):**
    * Credencial dedicada para cada dispositivo ESP32 com permissão restrita de **Publish** no tópico `jll/{propriedade}/{ativo}/telemetria`.
    * Credencial dedicada para o serviço `telemetry-ingestor` com permissão de **Subscribe** no wildcard `jll/+/+/telemetria`.
-3. **Integração com o Contêiner de Ingestão:** O arquivo [`infra/cloud/docker-compose.cloud.yml`](../infra/cloud/docker-compose.cloud.yml) permite conectar o microsserviço `telemetry-ingestor` diretamente ao cluster MQTT em nuvem:
+3. **Integração com o Contêiner de Ingestão:** O arquivo [`infra/cloud/docker-compose.cloud.yml`](../infra/cloud/docker-compose.cloud.yml) permite conectar o microsserviço `telemetry-ingestor` diretamente ao cluster MQTT em nuvem (utilizando `--no-deps` para não iniciar o broker Mosquitto local):
    ```bash
-   docker compose -f docker-compose.yml -f infra/cloud/docker-compose.cloud.yml up -d telemetry-ingestor
+   docker compose -f docker-compose.yml -f infra/cloud/docker-compose.cloud.yml up -d --no-deps telemetry-ingestor
    ```
 
 ### 3.3 Hospedagem da Aplicação Web (Vercel)
-Configuração de variáveis de ambiente obrigatórias no painel da Vercel (**Project Settings > Environment Variables**) para conexão segura com o Supabase:
-* `NEXT_PUBLIC_SUPABASE_URL`
-* `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+Configuração de variáveis de ambiente obrigatórias no painel da Vercel (**Project Settings > Environment Variables**) para conexão segura com o Supabase (alinhadas ao [`.env.example`](../.env.example)):
+* `NEXT_PUBLIC_SUPABASE_URL` *(correspondente a `SUPABASE_URL`)*
+* `NEXT_PUBLIC_SUPABASE_ANON_KEY` *(correspondente a `SUPABASE_ANON_KEY`)*
 
 *(Nenhuma chave `service_role` ou senha de banco é exposta ao frontend.)*
 
