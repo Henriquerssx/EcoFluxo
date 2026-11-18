@@ -30,6 +30,8 @@ uint32_t amostraBase = 0;
 static bool restaurado = false;
 static uint32_t bootId = 0;
 
+uint32_t bootAtual() { return bootId; }
+
 // true se o campo e um numero inteiro sem sinal (so digitos, ao menos um, cabe em 32 bits).
 static bool soDigitos(const char* s) {
   uint8_t n = 0;

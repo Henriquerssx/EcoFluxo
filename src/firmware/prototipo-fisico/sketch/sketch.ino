@@ -1,10 +1,13 @@
-// Medidor com ESP32 + sensores do perfil (config.h) + 4 LEDs de estado + LCD 16x2 I2C + microSD
+// Medidor com ESP32 + sensores do perfil (config.h) + 5 LEDs de estado + LCD 16x2 I2C
+// + microSD + Wi-Fi e MQTT
 // Registra a cada periodo (INTERVALO_MS) as medicoes de cada sensor do perfil
 // no CSV do sensor (ex.: /telemetria_agua.csv) no cartao microSD, no formato de colunas dos RF04, RF05 e RF13.
 // Leitura fisicamente impossivel recebe STATUS_SENSOR_FAULT: e gravada (nao descartada)
 // e nao entra no volume acumulado (RF04, RF06, RN08, RP14).
-// O limite de consumo e os alertas sao calculados na plataforma, nao aqui.
-// Hora real: so estrutura (ver pendencias). Sem hora valida, timestamp_coleta fica vazio
+// Cada ciclo tambem e publicado no broker MQTT ({base}/telemetria, RF05), e cada toque no botao
+// em {base}/evento/botao. O alerta nos LEDs liga por comando MQTT ({base}/comando) ou pelo
+// limiar local de temperatura de bancada; os demais limites e alertas ficam na plataforma.
+// Hora real: NTP, iniciado com o primeiro IP. Sem hora valida, timestamp_coleta fica vazio
 // e o par boot_id + uptime_s permite ao backend reconstruir a hora depois.
 //
 // Organizacao do codigo (cada arquivo na mesma pasta e compilado junto com este):
@@ -27,7 +30,11 @@
 //   reinicio.*          motivo do reinicio, ciclo de reinicios (modo degradado) e heap minimo
 //   hora.*              fuso horario e timestamp
 //   ciclo.h             identificacao de um periodo fechado
-//   rede.*              Wi-Fi e MQTT (esp_mqtt, TLS, QoS 1), fora do loop, com reconexao automatica
+//   rede.*              Wi-Fi, MQTT (esp_mqtt, TLS, QoS 1) e NTP, fora do loop, com reconexao
+//                       automatica e fila dos comandos recebidos
+//   telemetria.*        publicacoes: medicoes do ciclo (publicarSensores) e evento do botao
+//   comandos.*          validacao e execucao dos comandos recebidos (tratarMensagemRecebida)
+//   alerta.*            alerta nos LEDs: comando MQTT e limiar local de temperatura
 //   segredos.h          dados de acesso do Wi-Fi e do broker (fora do Git; modelo em segredos.example.h)
 //
 // Sensor de agua YF-S201: fio amarelo (sinal, passando pelo divisor de tensao) -> GPIO 27
@@ -52,7 +59,8 @@
 // Bibliotecas: "LiquidCrystal I2C" (Frank de Brabander); "Adafruit AHTX0", com as
 //   dependencias "Adafruit Unified Sensor", "Adafruit BusIO" e "Adafruit SH110X" (esta ultima exigida
 //   pelo pacote; so nos perfis com o ambiente); "VL53L0X" (Pololu, so nos perfis com a presenca)
-// SD, SPI, Wire, WiFi, esp_task_wdt e o cliente MQTT do ESP-IDF (mqtt_client.h) ja vem com o pacote ESP32.
+// SD, SPI, Wire, WiFi, esp_task_wdt, o cliente MQTT do ESP-IDF (mqtt_client.h) e o leitor de
+// JSON cJSON ja vem com o pacote ESP32.
 // Watchdog de tarefas (WDT_TIMEOUT_S): vigia o loop() e as tarefas do botao, da energia e da
 // presenca. Travou: o ESP32 reinicia e a contagem e restaurada do cartao.
 // O cartao deve estar formatado em FAT32.
@@ -72,6 +80,8 @@
 //          ou presenca (sem resposta ou erro de leitura)
 //   A      sem Wi-Fi: medicao e gravacao no cartao continuam
 //   A+Z    com Wi-Fi, mas sem conexao com o broker MQTT
+//   V+A piscando  alerta: comando MQTT de ligar ou temperatura no limiar local (o amarelo
+//          pisca a cada 0,5 s; no V+A do cartao ele fica fixo)
 //   V+A+R+Z+B so no teste de lampadas, logo apos a inicializacao
 //   nenhum aceso: sem energia ou ESP32 travado
 // O branco (B) nao faz parte das combinacoes: indica o perfil compilado (config.h) e diz a quais
@@ -96,6 +106,9 @@
 #include "barramento.h"
 #endif
 #include "rede.h"
+#include "telemetria.h"
+#include "comandos.h"
+#include "alerta.h"
 
 uint32_t amostraBoot = 0;                      // periodos fechados desde este boot
 uint32_t inicioJanela = 0;
@@ -133,6 +146,9 @@ void fechaPeriodo(uint32_t agora) {
   for (uint8_t i = 0; i < NUM_SENSORES; i++) SENSORES[i]->fecha(leituras[i]);
 
   gravaCiclo(c, leituras);
+  avaliaLimiarTemperatura(leituras);
+  // Depois do cartao: publica cada medicao no broker (sem conexao, o ciclo fica so no cartao).
+  uint8_t publicadas = publicarSensores(c, leituras);
 
   // O LCD mostra a tela escolhida pelo botao, com os valores deste periodo.
   verificaLcd();
@@ -160,7 +176,16 @@ void fechaPeriodo(uint32_t agora) {
   Serial.print(" SD=");
   Serial.print(sdOk ? (gravacaoIncompleta ? "INCOMPLETO" : "OK") : "ERRO");
   Serial.print(" LCD=");
-  Serial.println(lcdOk ? "OK" : "ERRO");
+  Serial.print(lcdOk ? "OK" : "ERRO");
+  // Mensagens entregues ao cliente MQTT neste ciclo / medicoes do ciclo.
+  Serial.print(" MQTT=");
+  if (mqttConectado()) {
+    Serial.print(publicadas);
+    Serial.print('/');
+    Serial.println(totalMedicoes(leituras));
+  } else {
+    Serial.println("OFF");
+  }
 
   // Depois de gravado o ciclo: zera o contador de reinicios apos um tempo estavel e reinicia
   // de forma controlada se o heap estiver no fim (reinicio.h).
@@ -244,9 +269,13 @@ void loop() {
     Serial.print('/');
     Serial.print(totalTelasLcd());
     Serial.print(" pilha_livre=");
-    Serial.println(folgaPilhaBotao());
+    Serial.print(folgaPilhaBotao());
+    bool publicado = publicarEventoBotao(acionamentosBotao(), telaLcd(), totalTelasLcd());
+    Serial.print(" mqtt=");
+    Serial.println(publicado ? "OK" : "OFF");
   }
 
   atualizaRede(agora);
+  tratarMensagemRecebida();   // comandos do broker: ligam ou desligam o alerta nos LEDs
   atualizaLeds(agora);
 }

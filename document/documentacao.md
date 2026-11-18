@@ -3274,7 +3274,7 @@ Clique em uma imagem para abrir o arquivo original.
 
 #### 3.4.3.21. Objetivo da comunicação MQTT
 
-&nbsp;&nbsp;&nbsp;&nbsp;A comunicação MQTT leva as leituras do dispositivo até a plataforma em nuvem ([**RF05**](#rf05)) e permite que os alertas cheguem aos usuários em tempo real ([**RF07**](#rf07)). Na task #115, o ESP32 passa a se conectar ao Wi-Fi e ao broker, com reconexão automática, e a convenção de tópicos é definida. A publicação das leituras e do evento do botão e a assinatura do comando ficam para a task #116.
+&nbsp;&nbsp;&nbsp;&nbsp;A comunicação MQTT leva as leituras do dispositivo até a plataforma em nuvem ([**RF05**](#rf05)) e permite que os alertas cheguem aos usuários em tempo real ([**RF07**](#rf07)). Na task #115, o ESP32 passa a se conectar ao Wi-Fi e ao broker, com reconexão automática, e a convenção de tópicos é definida. Na task #116, o dispositivo passa a publicar as leituras de cada ciclo e o evento do botão e a assinar um tópico de comando, que liga e desliga um alerta nos LEDs.
 
 #### 3.4.3.22. Configuração do broker e do cliente de testes
 
@@ -3317,17 +3317,28 @@ Clique em uma imagem para abrir o arquivo original.
 
 #### 3.4.3.23. Funcionamento da comunicação MQTT
 
-&nbsp;&nbsp;&nbsp;&nbsp;O firmware usa o cliente MQTT do ESP-IDF, já incluído no pacote do ESP32, no lugar do PubSubClient, porque ele publica com QoS 1: o broker confirma cada mensagem, o que a fila do cartão precisa para só avançar depois do recebimento ([**RF03**](#rf03)). O Wi-Fi e o MQTT rodam em tarefas próprias, então uma queda da rede ou do broker não interrompe a medição, o cartão, o LCD nem o botão, e não aciona o watchdog. Ao conectar, o ESP32 publica `online` em `jll/predio-01/bancada-01/status`, e a mensagem fica retida no broker. Se a conexão cair sem aviso, o próprio broker publica `offline` no mesmo tópico cerca de 15 s depois. O MQTT tenta reconectar a cada 5 s, e o Wi-Fi recebe um novo pedido de conexão a cada 10 s enquanto estiver fora. Durante a queda, o LED amarelo indica falta de Wi-Fi, e o amarelo com o azul indica Wi-Fi sem broker. O serial mostra a rede e o endereço IP, mas nunca as senhas. Os tópicos seguem `jll/{propriedade}/{ativo}/{subtopico}`, com os valores provisórios `predio-01` e `bancada-01`, conforme o Quadro 7 e o [README do firmware](../src/README.md#comunicação-mqtt).
+&nbsp;&nbsp;&nbsp;&nbsp;O firmware usa o cliente MQTT do ESP-IDF, já incluído no pacote do ESP32, no lugar do PubSubClient, porque ele publica com QoS 1: o broker confirma cada mensagem, o que a fila do cartão precisa para só avançar depois do recebimento ([**RF03**](#rf03)). O Wi-Fi e o MQTT rodam em tarefas próprias, então uma queda da rede ou do broker não interrompe a medição, o cartão, o LCD nem o botão, e não aciona o watchdog. Ao conectar, o ESP32 publica `online` em `jll/predio-01/bancada-01/status`, e a mensagem fica retida no broker. Se a conexão cair sem aviso, o próprio broker publica `offline` no mesmo tópico cerca de 15 s depois. O MQTT tenta reconectar a cada 5 s, e o Wi-Fi recebe um novo pedido de conexão a cada 10 s enquanto estiver fora. Durante a queda, o LED amarelo indica falta de Wi-Fi, e o amarelo com o azul indica Wi-Fi sem broker. O serial mostra a rede e o endereço IP, mas nunca as senhas. Os tópicos seguem `jll/{propriedade}/{ativo}/{subtopico}`, com os valores provisórios `predio-01` e `bancada-01`, conforme o Quadro 7 e o [guia do código-fonte](outros/guia-codigo-fonte.md#comunicação-mqtt).
+
+&nbsp;&nbsp;&nbsp;&nbsp;A cada ciclo de 10 s, depois de gravar no cartão, o ESP32 publica em `{base}/telemetria` uma mensagem JSON por medição, com os sete campos do [**RF05**](#rf05) e os campos de ordenação e desduplicação da tabela `telemetry` do banco (`pulsos`, `amostra`, `boot_id`, `uptime_s` e `hora_valida`), como no exemplo abaixo. O `sensor_id` é o modelo do sensor (`YF-S201`, `SCT-013+ZMPT101B`, `NIVEL-AGUA`, `AHT10` e `VL53L0X`), e a hora vem do NTP (`pool.ntp.br`), sincronizado quando o Wi-Fi conecta. Leituras com falha também são publicadas, com `STATUS_SENSOR_FAULT` ([**RN08**](#rn08)). Sem conexão, o ciclo fica só no cartão, e a serial mostra `MQTT=OFF` no lugar da quantidade de medições publicadas.
+
+```json
+{"device_id":"esp32-bancada-01","sensor_id":"AHT10","timestamp_coleta":"2026-11-18T10:00:00-03:00",
+ "tipo_medicao":"temperatura_ambiente","valor":24.3,"unidade":"C","status":"STATUS_NORMAL",
+ "pulsos":0,"amostra":125,"boot_id":3,"uptime_s":40,"hora_valida":true}
+```
+
+&nbsp;&nbsp;&nbsp;&nbsp;Cada toque no botão publica em `{base}/evento/botao` o número do acionamento, a tela exibida no LCD e a hora. O dispositivo também assina `{base}/comando`, e o comando aceito é `{"comando":"led_alerta","acao":"ligar"}` ou `{"comando":"led_alerta","acao":"desligar"}`, que liga ou desliga o alerta nos LEDs já montados: o LED de alerta é o amarelo (S02, do BOM), que passa a piscar a cada 0,5 s com o verde aceso. Nas demais combinações o amarelo fica fixo, então o alerta não se confunde com as falhas, e com outras falhas ativas ele entra no rodízio das combinações. A mensagem recebida passa da tarefa do MQTT para o `loop()` por uma fila e só ali é validada: texto que não é JSON, campo ausente, comando ou ação desconhecidos, mensagem vazia ou com mais de 128 bytes são ignorados, com uma linha na serial e sem alterar nenhum LED ([**RF06**](#rf06)). O mesmo alerta liga quando a temperatura do ambiente chega a 35 °C, limiar de bancada do CT57 avaliado no próprio ESP32. Na operação, os limiares por ativo ficam na plataforma, que envia o comando ([**RF08**](#rf08)).
 
 #### 3.4.3.24. Limitações da comunicação MQTT
 
 &nbsp;&nbsp;&nbsp;&nbsp;Permanecem as seguintes limitações:
 
-- **Envio das leituras:** a telemetria, o evento do botão e o comando chegam só na task #116, assim como a hora real (NTP) e o reenvio das leituras guardadas no cartão após uma queda;
+- **Leituras durante a queda:** ficam só no cartão. O reenvio ao broker quando a rede volta ([**RF03**](#rf03)) ainda não foi implementado;
+- **Limiar local:** o limiar de 35 °C é fixo no firmware e vale só para a temperatura, e mudá-lo exige regravar o ESP32. Por isso, na operação, a regra fica na plataforma;
 - **Rede:** o ESP32 só se conecta a redes de 2,4 GHz com nome e senha. Redes com login de usuário, como a eduroam e as corporativas, não são aceitas, e os testes usam o ponto de acesso do celular;
-- **Plano gratuito:** a cota mensal limita as sessões e o tráfego, e o broker depende de um serviço externo. Para a operação nos prédios da JLL, a escolha precisa ser revista;
+- **Plano gratuito:** a cota mensal limita as sessões e o tráfego, e o broker depende de um serviço externo. No `PERFIL_DEV`, a telemetria soma cerca de 30 MB por dia, e cada assinante, como o MQTTX Web, recebe o mesmo volume. Ligada sem parar, a bancada esgotaria a cota de 1 GB em menos de um mês, então deve ficar ligada só durante os testes. Para a operação nos prédios da JLL, a escolha precisa ser revista;
 - **Identificadores provisórios:** `predio-01`, `bancada-01` e `esp32-bancada-01` valem até o cadastro dos ativos ([**RF02**](#rf02));
-- **Memória:** com todos os sensores e a rede, o firmware ocupa 85% da flash, e as próximas funções podem exigir outro esquema de partição;
+- **Memória:** com todos os sensores e a rede, o firmware ocupa 87% da flash, e as próximas funções podem exigir outro esquema de partição;
 - **Ingestão na plataforma:** a passagem das mensagens do broker para o Supabase ainda não está implementada.
 
 #### 3.4.3.25. Ambiente de teste

@@ -23,8 +23,8 @@
 // biblioteca dentro de captura(), com o Wire1 travado (a espera de 300 ms do sensor de presenca
 // cobre esse tempo).
 
-// PENDENTE: identificador ainda nao definido pela equipe.
-static const char SENSOR_ID[] = "SENSOR_PENDENTE";
+// sensor_id (RF05): modelo do sensor, no padrao da tabela telemetry do banco.
+static const char SENSOR_ID[] = "AHT10";
 
 // Espera pelo Wire1 quando o sensor de presenca esta usando o barramento.
 static const uint32_t ESPERA_WIRE1_MS = 300;

@@ -1,8 +1,8 @@
 #pragma once
 #include "ciclo.h"
 
-// A referencia de hora ainda nao existe: sera implementada junto da conexao.
-// Ate la, o relogio nao e sincronizado e toda leitura sai com hora_valida = 0.
+// A hora vem do NTP (rede.cpp), iniciado quando o Wi-Fi recebe o primeiro IP. Antes disso, ou
+// sem rede desde o boot, toda leitura sai com hora_valida = 0 e timestamp vazio.
 
 // Fuso horario BRT (UTC-3), RF10.
 void iniciaHora();

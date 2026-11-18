@@ -6,8 +6,8 @@
 #include "sensor_agua.h"
 #include "saidas.h"
 
-// PENDENTE: identificador ainda nao definido pela equipe.
-static const char SENSOR_ID[] = "SENSOR_PENDENTE";
+// sensor_id (RF05): modelo do sensor, no padrao da tabela telemetry do banco.
+static const char SENSOR_ID[] = "YF-S201";
 
 static const uint8_t PINO_SENSOR = 27;   // fio amarelo (passando pelo divisor de tensao)
 

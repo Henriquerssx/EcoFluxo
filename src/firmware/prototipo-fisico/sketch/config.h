@@ -97,3 +97,15 @@ const int MQTT_RECONEXAO_MS = 5000;     // intervalo entre tentativas de conexao
 const int MQTT_TIMEOUT_MS = 10000;      // limite de cada tentativa (TCP + TLS)
 const int MQTT_KEEPALIVE_S = 10;        // queda do broker detectada em ate ~1,5 x esse valor
 const uint32_t WIFI_REFORCO_MS = 10000; // sem Wi-Fi por mais que isso: pede nova tentativa
+// Mensagens a espera do PUBACK: ~4 ciclos de telemetria do PERFIL_DEV (cerca de 3,5 KB cada).
+const uint32_t MQTT_OUTBOX_MAX_BYTES = 16384;
+
+// Hora (timestamp_coleta, RF05): fuso BRT (UTC-3, RF10) e servidores NTP do NIC.br.
+#define FUSO_BRT        "<-03>3"
+#define NTP_SERVIDOR_1  "pool.ntp.br"
+#define NTP_SERVIDOR_2  "a.st1.ntp.br"
+
+// Alerta local de bancada (CT57): temperatura do ambiente igual ou acima deste valor acende o
+// LED de alerta. Na operacao, os limiares por ativo ficam na plataforma (RF08) e chegam ao
+// dispositivo pelo comando MQTT. Valor provisorio, escolhido para o teste com o secador.
+const float LIMIAR_TEMPERATURA_ALERTA_C = 35.0f;

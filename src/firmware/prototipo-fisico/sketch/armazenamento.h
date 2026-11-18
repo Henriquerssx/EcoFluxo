@@ -16,3 +16,6 @@ bool iniciaSD();
 
 // Grava o ciclo com uma unica abertura do arquivo. leituras[i] pertence a SENSORES[i].
 void gravaCiclo(const Ciclo& c, const Leitura* leituras);
+
+// boot_id do CSV (0 enquanto o cartao nao foi lido), repetido na telemetria MQTT.
+uint32_t bootAtual();
