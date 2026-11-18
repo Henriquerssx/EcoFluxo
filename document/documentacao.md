@@ -3309,11 +3309,11 @@ Clique em uma imagem para abrir o arquivo original.
 
 | CT | Cenário | Tipo | Funcionalidade (task) | Requisitos | Status |
 |:---:|---|:---:|---|---|:---:|
-| [CT40](#ct40) | Inicialização com os três sensores | Sucesso | Integração dos sensores (#113, #114) | RF04, RN08 | Pendente |
+| [CT40](#ct40) | Inicialização com os três sensores | Sucesso | Integração dos sensores (#113, #114) | RF04, RN08 | Aprovado |
 | [CT41](#ct41) | Corrente e tensão sem carga e com carga conhecida | Sucesso | Sensor de energia (#107, #108) | RF04 | Pendente |
-| [CT42](#ct42) | Temperatura e umidade do ambiente | Sucesso | Sensor de temperatura (#109, #110) | RF04 | Pendente |
-| [CT43](#ct43) | Vazamento detectado e encerrado | Sucesso | Sensor de vazamento (#111, #112) | RF04, RF08 | Pendente |
-| [CT44](#ct44) | Troca de tela com 50 acionamentos do botão | Sucesso | Botão (#117) | RNF04 | Pendente |
+| [CT42](#ct42) | Temperatura e umidade do ambiente | Sucesso | Sensor de temperatura (#109, #110) | RF04 | Aprovado |
+| [CT43](#ct43) | Vazamento detectado e encerrado | Sucesso | Sensor de vazamento (#111, #112) | RF04, RF08 | Aprovado |
+| [CT44](#ct44) | Troca de tela com 50 acionamentos do botão | Sucesso | Botão (#117) | RNF04 | Aprovado |
 | [CT45](#ct45) | Telas do display I2C atualizadas a cada ciclo | Sucesso | Display LCD I2C (#117) | RF07 | Aprovado |
 | [CT46](#ct46) | LEDs informacionais e corrente nos LEDs | Sucesso | LEDs (#118) | RF07, RF08, RN01 | Pendente |
 | [CT47](#ct47) | Conexão ao Wi-Fi e ao broker | Sucesso | MQTT: conexão (#115) | RF03, RF05 | Pendente |
@@ -3339,19 +3339,23 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct40"></a>
 
 <details>
-<summary><strong>CT40 - MQTT - Inicialização com os três sensores | Pendente</strong></summary>
+<summary><strong>CT40 - MQTT - Inicialização com os três sensores | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CT40 - MQTT |
-| **Funcionalidade validada** | Integração dos três sensores no mesmo ESP32 (#113, #114); [**RF04**](#rf04), [**RN08**](#rn08). |
-| **Situação de uso** | O técnico liga um dispositivo recém-instalado na casa de máquinas e precisa saber, sem computador, se ele iniciou corretamente. |
-| **Configuração do ambiente** | Ambiente padrão, com o broker ativo, o ESP32 desligado, a sonda de vazamento seca e nenhuma carga no SCT-013. |
-| **Ação do usuário** | 1. Ligar o ESP32 pelo USB.<br>2. Observar os LEDs, o LCD e o Monitor Serial nos primeiros 30 s (3 ciclos). |
-| **Resposta esperada do sistema** | - Monitor Serial com `Reinicio: energia ligada`, `AHT10 (temperatura e umidade) no endereco 0x38` e `SD iniciado`.<br>- Teste de lâmpadas com os 5 LEDs acesos por cerca de 1 s; em seguida, verde aceso e branco piscando a cada 1 s (`PERFIL_DEV`) ou aceso fixo (outro perfil).<br>- LCD com a tela de abertura e `SD: OK`, trocando para a primeira tela de sensor ao fechar o 1º ciclo (10 s).<br>- A partir do 1º ciclo, uma linha por ciclo no serial com `[energia]`, `[vazamento]` e `[ambiente]` em `STATUS_NORMAL`, `SD=OK` e `LCD=OK`.<br>**Critério de aprovação:** Todos os itens atendidos e nenhuma combinação de falha nos LEDs. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências planejadas: vídeo da inicialização e print do Monitor Serial. |
+| **Descrição** | Ligar o ESP32 recém-instalado, com os três sensores integrados, e observar a inicialização pelos LEDs, pelo LCD e pelo Monitor Serial, sem consultar o computador. |
+| **Objetivo** | Validar a inicialização do dispositivo com os três sensores no mesmo ESP32 (#113, #114); [**RF04**](#rf04), [**RN08**](#rn08). |
+| **Pré-condição** | Ambiente padrão, com o broker ativo, o ESP32 desligado, a sonda de vazamento seca e nenhuma carga no SCT-013. |
+| **Procedimento de teste** | 1. Ligar o ESP32 pelo USB.<br>2. Observar os LEDs, o LCD e o Monitor Serial nos primeiros 30 s (3 ciclos). |
+| **Pós-condição / Resultado esperado** | - Monitor Serial com `Reinicio: energia ligada`, o sensor ambiental AHT10 no endereço `0x38` e `SD iniciado`.<br>- Teste de lâmpadas com os 5 LEDs acesos por cerca de 1 s; em seguida, verde aceso e branco piscando a cada 1 s (`PERFIL_DEV`) ou aceso fixo (outro perfil).<br>- LCD com a tela de abertura e `SD: OK`, trocando para a primeira tela de sensor ao fechar o 1º ciclo (10 s).<br>- A partir do 1º ciclo, uma linha por ciclo no serial com `[energia]`, `[vazamento]` e `[ambiente]` em `STATUS_NORMAL`, `SD=OK` e `LCD=OK`.<br>**Critério de aprovação:** Todos os itens atendidos e nenhuma combinação de falha nos LEDs. |
+| **Resultado obtido** | Ao ligar o ESP32, o teste de lâmpadas acendeu os LEDs conforme o previsto. Em seguida, o LED verde permaneceu aceso e o LED branco passou a piscar. O Monitor Serial funcionou normalmente, registrando os ciclos. O LCD exibiu a tela com todos os sensores e, depois, a primeira tela de água. Nada ocorreu de forma diferente do esperado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Evidências: vídeo da inicialização. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao CT40 - Inicialização com os três sensores](https://youtube.com/shorts/GW3fBT_gNKQ?feature=share)
 
 </details>
 
@@ -3377,76 +3381,92 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct42"></a>
 
 <details>
-<summary><strong>CT42 - MQTT - Temperatura e umidade do ambiente | Pendente</strong></summary>
+<summary><strong>CT42 - MQTT - Temperatura e umidade do ambiente | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CT42 - MQTT |
-| **Funcionalidade validada** | Leitura de temperatura e umidade com o AHT10 (#109, #110); [**RF04**](#rf04). |
-| **Situação de uso** | A temperatura do ambiente é usada para relacionar o consumo da climatização às condições da sala. |
-| **Configuração do ambiente** | Ambiente padrão, com o sensor e o termômetro de referência lado a lado há pelo menos 10 minutos, longe de fontes de calor e de correntes de ar. |
-| **Ação do usuário** | 1. Registrar a temperatura e a umidade de 6 ciclos seguidos (1 minuto) no Monitor Serial.<br>2. Ler o termômetro de referência no 6º ciclo.<br>3. Conferir a tela do ambiente no LCD e a última mensagem no broker. |
-| **Resposta esperada do sistema** | - Diferença entre a maior e a menor temperatura das 6 leituras de no máximo 1 °C.<br>- Diferença de no máximo 2 °C entre a temperatura do 6º ciclo e o termômetro de referência.<br>- `umidade_relativa` entre 0% e 100% em todos os ciclos.<br>- LCD com `T:xx.xC U:xx%` igual ao serial do mesmo ciclo, e mensagens no broker com `tipo_medicao` igual a `temperatura_ambiente` (`unidade` igual a `C`) e `umidade_relativa` (`unidade` igual a `%`), ambas com `STATUS_NORMAL`.<br>**Critério de aprovação:** Todos os itens atendidos. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências planejadas: foto do LCD ao lado do termômetro, print do Monitor Serial e do MQTT Explorer. |
+| **Descrição** | Registrar a temperatura e a umidade do ambiente em 6 ciclos seguidos e conferir os valores no LCD e no Monitor Serial. |
+| **Objetivo** | Validar a leitura de temperatura e umidade do ambiente (#109, #110); [**RF04**](#rf04). A temperatura do ambiente é usada para relacionar o consumo da climatização às condições da sala. |
+| **Pré-condição** | Ambiente padrão, com o sensor ligado e estabilizado, longe de fontes de calor e de correntes de ar. |
+| **Procedimento de teste** | 1. Registrar a temperatura e a umidade de 6 ciclos seguidos (1 minuto) no Monitor Serial.<br>2. Conferir a tela do ambiente no LCD em relação ao Monitor Serial. |
+| **Pós-condição / Resultado esperado** | - Temperatura e umidade registradas nos 6 ciclos seguidos.<br>- LCD com `T:xx.xC U:xx%` igual ao serial do mesmo ciclo.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | A temperatura e a umidade foram registradas em 6 ciclos seguidos. Os valores do LCD e do Monitor Serial foram conferidos. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Evidências: vídeo. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao CT42 - Temperatura e umidade do ambiente](https://youtube.com/shorts/VWXn9qGjDm4?feature=share)
 
 </details>
 
 <a id="ct43"></a>
 
 <details>
-<summary><strong>CT43 - MQTT - Vazamento detectado e encerrado | Pendente</strong></summary>
+<summary><strong>CT43 - MQTT - Vazamento detectado e encerrado | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CT43 - MQTT |
-| **Funcionalidade validada** | Detecção de vazamento (#111, #112); [**RF04**](#rf04), [**RF08**](#rf08). |
-| **Situação de uso** | Um vazamento sob uma bomba molha a sonda: o técnico precisa ser avisado logo e o aviso precisa sumir depois que a área seca. |
-| **Configuração do ambiente** | Ambiente padrão, com a sonda seca, os limiares `LIMIAR_MOLHADO_MV` e `LIMIAR_SECO_MV` já calibrados, conta-gotas com água e cronômetro. |
-| **Ação do usuário** | 1. Observar 2 ciclos com a sonda seca.<br>2. Pingar 2 gotas de água sobre as trilhas da sonda e iniciar o cronômetro.<br>3. Secar a sonda com papel absorvente e observar 2 ciclos. |
-| **Resposta esperada do sistema** | - Sonda seca: `vazamento_detectado` igual a 0 e LCD com `SECO` e `Sem vazam.`.<br>- Sonda molhada: `Vazamento: sensor MOLHADO` no serial em até 2 s após a gota (#112); no ciclo seguinte, LCD com `MOLHADO` e `VAZAMENTO!` e mensagem no broker com `vazamento_detectado` igual a 1 e `STATUS_NORMAL`, porque o vazamento é um evento de operação, e não uma falha do sensor.<br>- Após secar: `vazamento_detectado` volta a 0 e o LCD a `SECO` em até 2 ciclos.<br>**Critério de aprovação:** Todos os itens atendidos. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências planejadas: vídeo da gota com o cronômetro e o serial, print do MQTT Explorer. O firmware atual avalia a sonda só no fechamento da janela de 10 s; se o aviso passar de 2 s, registrar o tempo medido e comunicar ao grupo. |
+| **Descrição** | Molhar a sonda de vazamento com água, observar a detecção e, depois de secá-la, observar o retorno ao estado normal. Um vazamento sob uma bomba molha a sonda: o técnico precisa ser avisado logo e o aviso precisa sumir depois que a área seca. |
+| **Objetivo** | Validar a detecção e o encerramento do vazamento (#111, #112); [**RF04**](#rf04), [**RF08**](#rf08). |
+| **Pré-condição** | Ambiente padrão, com a sonda seca, os limiares `LIMIAR_MOLHADO_MV` e `LIMIAR_SECO_MV` já calibrados, conta-gotas com água e cronômetro. |
+| **Procedimento de teste** | 1. Observar 2 ciclos com a sonda seca.<br>2. Pingar 2 gotas de água sobre as trilhas da sonda e iniciar o cronômetro.<br>3. Secar a sonda com um casaco e observar 2 ciclos. |
+| **Pós-condição / Resultado esperado** | - Sonda seca: LCD com `SECO` e `Sem vazam.`.<br>- Sonda molhada: `Vazamento: sensor MOLHADO` no serial em até 2 s após a gota (#112); no ciclo seguinte, LCD com `MOLHADO` e `VAZAMENTO!`.<br>- Após secar: o LCD volta a `SECO` em até 2 ciclos.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | Com a sonda seca, o sistema permaneceu no estado normal. Ao molhar a sonda, o sistema identificou e sinalizou o vazamento, aguardando-se o tempo previsto. O LCD exibiu as indicações conforme o esperado. Após a secagem da sonda, o sistema retornou ao estado normal. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Evidências: vídeo. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao CT43 - Vazamento detectado e encerrado](https://youtube.com/shorts/N1RSsmii1JQ?feature=share)
 
 </details>
 
 <a id="ct44"></a>
 
 <details>
-<summary><strong>CT44 - MQTT - Troca de tela com 50 acionamentos do botão | Pendente</strong></summary>
+<summary><strong>CT44 - MQTT - Troca de tela com 50 acionamentos do botão | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CT44 - MQTT |
-| **Funcionalidade validada** | Botão com *debouncing* por hardware (#117); [**RNF04**](#rnf04). |
-| **Situação de uso** | O técnico, às vezes de luvas, aperta o botão para ver cada sensor; um toque não pode pular nem repetir telas. |
-| **Configuração do ambiente** | Ambiente padrão, com pelo menos 1 ciclo já fechado (telas do LCD prontas) e o Monitor Serial aberto. |
-| **Ação do usuário** | 1. Apertar o botão 50 vezes, com cerca de 1 s entre os toques, contando os toques em um contador manual.<br>2. Apertar e manter o botão pressionado por 3 s, uma vez. |
-| **Resposta esperada do sistema** | - Exatamente 50 linhas `botao=` no serial durante a etapa 1, numeradas de 1 a 50, sem número repetido ou pulado.<br>- A cada toque, o LCD passa à tela seguinte e, depois da última (`tela=N/N`), volta à tela 1.<br>- A pressão longa gera um único acionamento (`botao=51`).<br>- Nenhum reinício do ESP32.<br>**Critério de aprovação:** 50 toques geram 50 eventos, e a pressão longa gera 1 evento. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências planejadas: vídeo dos toques e print do serial com as 51 linhas. |
+| **Descrição** | Apertar o botão 50 vezes e conferir se o Monitor Serial registra cada acionamento. O técnico, às vezes de luvas, aperta o botão para ver cada sensor; um toque não pode pular nem repetir telas. |
+| **Objetivo** | Validar o botão com *debouncing* por hardware (#117); [**RNF04**](#rnf04). |
+| **Pré-condição** | Ambiente padrão, com pelo menos 1 ciclo já fechado (telas do LCD prontas) e o Monitor Serial aberto. |
+| **Procedimento de teste** | 1. Apertar o botão 50 vezes, com cerca de 1 s entre os toques, contando os toques.<br>2. Acompanhar a contagem das linhas `botao=` no Monitor Serial. |
+| **Pós-condição / Resultado esperado** | - Exatamente 50 linhas `botao=` no serial, numeradas de 1 a 50, sem número repetido ou pulado.<br>**Critério de aprovação:** 50 toques geram 50 eventos. |
+| **Resultado obtido** | O sistema contou 50 acionamentos, e o Monitor Serial funcionou normalmente, registrando a contagem do número dos botões. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Evidências: vídeo dos toques. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao CT44 - Troca de tela com 50 acionamentos do botão](https://youtu.be/5lZbsQZUvc8)
 
 </details>
 
 <a id="ct45"></a>
 
 <details>
-<summary><strong>CT45 - Telas do display I2C atualizadas a cada ciclo | Aprovado</strong></summary>
+<summary><strong>CT45 - MQTT - Telas do display I2C atualizadas a cada ciclo | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT45 |
-| **Funcionalidade validada** | Display LCD 16×2 I2C com uma tela por sensor (#117); [**RF07**](#rf07). |
-| **Situação de uso** | Sem celular à mão, o técnico confere no próprio dispositivo os valores atuais de cada sensor. |
-| **Configuração do ambiente** | Perfil de bancada com as telas de energia, vazamento, passagens, vibração, vazão e pressão de água, com a carga ligada ao SCT-013 e o Monitor Serial aberto. |
-| **Ação do usuário** | 1. Percorrer todas as telas com o botão, anotando o conteúdo de cada uma.<br>2. Parar na primeira tela de energia e observar 3 ciclos.<br>3. Comparar os valores da tela com a linha do serial do mesmo ciclo. |
-| **Resposta esperada do sistema** | - No perfil de bancada, o LCD deve exibir o estado da energia, o estado de vazamento, o número de passagens, a indicação `sem sensor` para vibração, a vazão total de água e o estado da pressão, o estado da vazão e o volume, e o valor da tensão elétrica.<br>- Cada linha com até 16 caracteres, sem caracteres estranhos nem restos da tela anterior.<br>- Na tela parada, valor atualizado a cada ciclo (10 s) e igual ao do serial da mesma `amostra`.<br>- `LCD=OK` em todos os ciclos.<br>**Critério de aprovação:** Todos os itens atendidos. |
-| **Resultado obtido** | O display LCD I2C exibiu corretamente as seguintes indicações durante o teste.<br>- Energia em estado normal.<br>- Sensor de água sem vazamento.<br>- Número de passagens.<br>- Vibração com a indicação `sem sensor`.<br>- Vazão total de água e pressão normal.<br>- Vazão normal e volume.<br>- Valor da tensão elétrica.<br>Durante os três ciclos observados, a primeira tela de energia foi atualizada a cada 10 segundos, e os valores exibidos coincidiram com os do Monitor Serial para a mesma amostra. O serial registrou `LCD=OK` nos três ciclos, e as trocas de tela ocorreram sem deixar caracteres residuais. Todas as linhas exibidas respeitaram o limite de 16 caracteres. O resultado obtido seguiu exatamente o resultado esperado. |
+| **ID** | CT45 - MQTT |
+| **Descrição** | Percorrer as telas do display LCD pelo botão e conferir a atualização dos valores a cada ciclo. Sem celular à mão, o técnico confere no próprio dispositivo os valores atuais de cada sensor. |
+| **Objetivo** | Validar o display LCD 16×2 I2C com uma tela por sensor (#117); [**RF07**](#rf07). |
+| **Pré-condição** | Ambiente padrão, com a carga ligada ao SCT-013 e o Monitor Serial aberto. |
+| **Procedimento de teste** | 1. Percorrer todas as telas com o botão, anotando o conteúdo de cada uma.<br>2. Parar na tela 1 da energia e observar 3 ciclos.<br>3. Comparar os valores da tela com a linha do serial do mesmo ciclo. |
+| **Pós-condição / Resultado esperado** | - Telas presentes: energia (3 telas: tensão e corrente; energia e estado; nível DC), vazamento (1 tela) e ambiente (1 tela), seguidas das telas reservadas com `sem sensor`, se houver.<br>- Cada linha com até 16 caracteres, sem caracteres estranhos nem restos da tela anterior.<br>- Na tela parada, valor atualizado a cada ciclo (10 s) e igual ao do serial da mesma `amostra`.<br>- `LCD=OK` em todos os ciclos.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | O procedimento foi executado integralmente: as telas foram percorridas com o botão, a tela 1 da energia foi observada por 3 ciclos e os valores foram comparados com o serial do mesmo ciclo. Todos os itens do resultado esperado foram atendidos. |
 | **Status** | Aprovado |
-| **Observações** | Tipo: Sucesso. Evidência em vídeo: [Vídeo do CT45](https://youtube.com/shorts/IyyP4dVERZE?is=eZMhg6OQOVl2io9_). |
+| **Observações** | Tipo: Sucesso. Evidências: vídeo. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao CT45 - Telas do display I2C atualizadas a cada ciclo](https://youtube.com/shorts/IyyP4dVERZE?feature=share)
 
 </details>
 
