@@ -592,7 +592,7 @@
 &nbsp;&nbsp;&nbsp;&nbsp;O BOM refere-se ao **protótipo de bancada**, que reproduz fisicamente o circuito validado no simulador Wokwi (seção 3.4.1) e o complementa com os sensores reais previstos no requisito RF04. O desenvolvimento do projeto passa por três níveis de maturidade:
 
 1. **Protótipo simulado (Wokwi):** o ESP32 lê entradas simuladas (botões e potenciômetro), aciona LEDs de estado e exibe informações em um display LCD. Serve para validar a lógica do firmware, os estados de alerta e as mensagens, sem depender de sensores físicos.
-2. **Protótipo de bancada (escopo deste BOM):** o mesmo circuito montado em protoboard, com sensores reais para corrente elétrica (SCT-013), temperatura (DS18B20), vibração (MPU-6050), vazão de água (YF-S201), nível de reservatório (HC-SR04), temperatura, umidade e pressão do ambiente (GY-BME/P280), que permite relacionar o consumo do ar-condicionado ou do aquecimento às condições do ambiente, e contagem de pessoas (VL53L0X), que associa o consumo de energia da climatização à ocupação e alimenta os indicadores por colaborador (RF12). Um módulo relé aciona uma minibomba, o que permite gerar fluxo de água para a demonstração do sensor de vazão. Um módulo leitor de cartão microSD (SPI) realiza o armazenamento local contingencial de telemetrias sob interrupção de enlace de rede (RF03).
+2. **Protótipo de bancada (escopo deste BOM):** o mesmo circuito montado em protoboard, com sensores para corrente elétrica (`SCT-013-030` de 30 A / 1 V), tensão elétrica (`ZMPT101B`), vazão de água (`YF-S201`), detecção de vazamento (sensor de nível de água/chuva), temperatura e umidade do ambiente (`AHT10`), que permite relacionar o consumo da climatização às condições do ambiente, e contagem de passagens (`VL53L0X`), que associa o consumo de energia à ocupação e alimenta os indicadores por colaborador (RF12). Os sensores `DS18B20` (temperatura por sonda), `MPU-6050` (vibração) e `HC-SR04` (nível de reservatório) constam como **planejados**. Um conjunto de recirculação (módulo relé, minibomba, mangueira, conectores, diodo, fonte USB e reservatório) atua como **material de demonstração** para gerar fluxo de água em bancada. Um módulo leitor de cartão microSD (SPI) realiza o armazenamento local contingencial de telemetrias sob interrupção de enlace de rede (RF03).
 3. **Instalação em campo:** aplicação em ativos reais dos edifícios gerenciados pela JLL (HVAC, bombas e quadros elétricos). Esse nível está fora do escopo do MVP, conforme o TAPI [<sup>1</sup>](#r1), que prevê o uso de dispositivos de referência na validação técnica do piloto.
 
 #### Critérios de escolha dos componentes
@@ -612,8 +612,8 @@
 | **Título do projeto** | EcoFluxo - Plataforma IoT para Gestão de Facilities (JLL) |
 | **Autor** | Grupo HydroVolt |
 | **Número do documento** | S/N |
-| **Revisão** | 0.0 |
-| **Total de componentes do protótipo** | 54 |
+| **Revisão** | 1.0 |
+| **Total de componentes do protótipo** | 49 |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -629,70 +629,70 @@
 | ESP32 DevKit (30/38 pinos) | 1 | U1 | ESP32-DevKitC / ESP-WROOM-32 | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/esp32](https://curtocircuito.com.br) | 50,00 | 50,00 |
 | *Somatório* | — | — | — | — | — | — | **50,00** | — |
 | **Sensores** | | | | | | | | |
-| Sensor de corrente não invasivo SCT-013 | 1 | SCT1 | SCT-013 | Robocore | 28/10/2026 | [robocore.net/sct013](https://robocore.net) | 55,00 | 55,00 |
+| Sensor de corrente não invasivo SCT-013-030 (30 A / 1 V) | 1 | SCT1 | SCT-013-030 (saída 1 V) | CurtoCircuito | 18/11/2026 | [curtocircuito.com.br/sct013-030](https://curtocircuito.com.br) | 55,00 | 55,00 |
+| Sensor de tensão AC ZMPT101B | 1 | V1 | ZMPT101B (0–250 V AC) | RoboCore | 18/11/2026 | [robocore.net/zmpt101b](https://robocore.net) | 19,90 | 19,90 |
 | Sensor de vazão de água YF-S201 (1/2") | 1 | FS1 | YF-S201 | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/yfs201](https://baudaeletronica.com.br) | 30,00 | 30,00 |
-| Sensor de temperatura, umidade e pressão do ambiente (GY-BME/P280) | 1 | ENV1 | GY-BME/P280 (I2C 0x76 ou 0x77) | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/bme280](https://curtocircuito.com.br) | 30,00 | 30,00 |
-| Sensor de temperatura DS18B20 com sonda à prova d'água | 1 | T1 | DS18B20 (sonda inox/cabo 1 m) | Eletrogate | 28/10/2026 | [eletrogate.com/ds18b20](https://eletrogate.com) | 12,90 | 12,90 |
-| Acelerômetro/giroscópio MPU-6050 (GY-521) | 1 | VIB1 | MPU-6050 / GY-521 (I2C 0x68) | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/mpu6050](https://baudaeletronica.com.br) | 18,00 | 18,00 |
-| Sensor ultrassônico de nível de reservatório HC-SR04 | 1 | US1 | HC-SR04 | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/hcsr04](https://curtocircuito.com.br) | 12,00 | 12,00 |
-| Sensor de distância a laser VL53L0X (ToF) para contagem de pessoas | 1 | TOF1 | VL53L0X (I2C 0x29) | Robocore | 28/10/2026 | [robocore.net/vl53l0x](https://robocore.net) | 70,00 | 70,00 |
-| *Somatório* | — | — | — | — | — | — | **227,90** | — |
-| **Atuador e demonstração de água** | | | | | | | | |
-| Módulo relé 1 canal 5V | 1 | K1 | Módulo relé 5V 1 canal (JQC-3FF) | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/rele-5v](https://curtocircuito.com.br) | 8,00 | 8,00 |
-| Minibomba de água submersível 3-6V | 1 | P1 | Minibomba DC 3-6V (tipo JT-180) | Eletrogate | 28/10/2026 | [eletrogate.com/bomba-jt180](https://eletrogate.com) | 15,00 | 15,00 |
-| Mangueira de silicone transparente (1 m) | 1 | - | Mangueira silicone ~6-8 mm | Mercado Livre / Varejo | 28/10/2026 | [mercadolivre.com.br](https://mercadolivre.com.br) | 8,00 | 8,00 |
-| Adaptador espigão rosca 1/2" para mangueira | 2 | - | Conexão espigão 1/2" BSP | Leroy Merlin | 28/10/2026 | [leroymerlin.com.br](https://leroymerlin.com.br) | 10,00 | 5,00 |
-| Diodo 1N4007 (proteção da bomba) | 1 | D1 | 1N4007 | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/1n4007](https://baudaeletronica.com.br) | 0,30 | 0,30 |
-| Fonte USB 5V 2A independente (bomba) | 1 | - | Carregador USB 5V 2A | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/fonte-5v](https://curtocircuito.com.br) | 20,00 | 20,00 |
-| Reservatório (garrafa PET 2 L ou balde pequeno) | 1 | - | Recipiente reaproveitado | Reaproveitamento | 28/10/2026 | Material de Laboratório | 0,00 | 0,00 |
+| Sensor de vazamento (nível de água / chuva) | 1 | LK1 | Módulo sensor de água/chuva (LM393) | Eletrogate | 18/11/2026 | [eletrogate.com/sensor-chuva](https://eletrogate.com) | 9,90 | 9,90 |
+| Sensor de temperatura e umidade do ambiente AHT10 | 1 | ENV1 | AHT10 (I2C 0x38) | CurtoCircuito | 18/11/2026 | [curtocircuito.com.br/aht10](https://curtocircuito.com.br) | 12,50 | 12,50 |
+| Sensor de distância a laser VL53L0X (ToF) para contagem de passagens | 1 | TOF1 | VL53L0X (I2C 0x29) | Robocore | 28/10/2026 | [robocore.net/vl53l0x](https://robocore.net) | 70,00 | 70,00 |
+| Sensor de temperatura DS18B20 com sonda à prova d'água *(Planejado)* | 1 | T1 | DS18B20 (sonda inox/cabo 1 m) | Eletrogate | 28/10/2026 | [eletrogate.com/ds18b20](https://eletrogate.com) | 12,90 | 12,90 |
+| Acelerômetro/giroscópio MPU-6050 (GY-521) *(Planejado)* | 1 | VIB1 | MPU-6050 / GY-521 (I2C 0x68) | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/mpu6050](https://baudaeletronica.com.br) | 18,00 | 18,00 |
+| Sensor ultrassônico de nível de reservatório HC-SR04 *(Planejado)* | 1 | US1 | HC-SR04 | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/hcsr04](https://curtocircuito.com.br) | 12,00 | 12,00 |
+| *Somatório* | — | — | — | — | — | — | **240,20** | — |
+| **Material de demonstração (conjunto de recirculação de bancada)** | | | | | | | | |
+| Módulo relé 1 canal 5V *(material de demonstração)* | 1 | K1 | Módulo relé 5V 1 canal (JQC-3FF) | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/rele-5v](https://curtocircuito.com.br) | 8,00 | 8,00 |
+| Minibomba de água submersível 3-6V *(material de demonstração)* | 1 | P1 | Minibomba DC 3-6V (tipo JT-180) | Eletrogate | 28/10/2026 | [eletrogate.com/bomba-jt180](https://eletrogate.com) | 15,00 | 15,00 |
+| Mangueira de silicone transparente (1 m) *(material de demonstração)* | 1 | - | Mangueira silicone ~6-8 mm | Mercado Livre / Varejo | 28/10/2026 | [mercadolivre.com.br](https://mercadolivre.com.br) | 8,00 | 8,00 |
+| Adaptador espigão rosca 1/2" para mangueira *(material de demonstração)* | 2 | - | Conexão espigão 1/2" BSP | Leroy Merlin | 28/10/2026 | [leroymerlin.com.br](https://leroymerlin.com.br) | 10,00 | 5,00 |
+| Diodo 1N4007 (proteção da bomba) *(material de demonstração)* | 1 | D1 | 1N4007 | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/1n4007](https://baudaeletronica.com.br) | 0,30 | 0,30 |
+| Fonte USB 5V 2A independente (bomba) *(material de demonstração)* | 1 | - | Carregador USB 5V 2A | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/fonte-5v](https://curtocircuito.com.br) | 20,00 | 20,00 |
+| Reservatório (garrafa PET 2 L ou balde pequeno) *(material de demonstração)* | 1 | - | Recipiente reaproveitado | Reaproveitamento | 28/10/2026 | Material de Laboratório | 0,00 | 0,00 |
 | *Somatório* | — | — | — | — | — | — | **61,30** | — |
 | **Sinalização e interface** | | | | | | | | |
 | LED 5mm verde - S01 Normal | 1 | S01 | LED 5mm difuso verde | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-verde](https://curtocircuito.com.br) | 0,30 | 0,30 |
 | LED 5mm amarelo - S02 Alerta | 1 | S02 | LED 5mm difuso amarelo | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-amarelo](https://curtocircuito.com.br) | 0,30 | 0,30 |
 | LED 5mm vermelho - S03 Crítico/Falha | 1 | S03 | LED 5mm difuso vermelho | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-vermelho](https://curtocircuito.com.br) | 0,30 | 0,30 |
 | LED 5mm azul - S04 Comunicação | 1 | S04 | LED 5mm difuso azul | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-azul](https://curtocircuito.com.br) | 0,30 | 0,30 |
-| LED 5mm branco - S06 Água | 1 | S06 | LED 5mm branco | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-branco](https://curtocircuito.com.br) | 0,50 | 0,50 |
-| Botão táctil (push button) 6x6mm | 5 | E01 a E05 | Chave táctil 6x6x5mm | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/push-button](https://baudaeletronica.com.br) | 2,00 | 0,40 |
+| LED 5mm branco - S06 Perfil | 1 | S06 | LED 5mm branco | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-branco](https://curtocircuito.com.br) | 0,50 | 0,50 |
+| Botão táctil (push button) 6x6mm (troca de tela) | 1 | BTN1 | Chave táctil 6x6x5mm | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/push-button](https://baudaeletronica.com.br) | 0,40 | 0,40 |
 | Potenciômetro 10kΩ (carga simulada) | 1 | E06 | Trimpot/pot linear B10K | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/pot-10k](https://baudaeletronica.com.br) | 3,00 | 3,00 |
 | Display LCD 16x2 (HD44780) | 1 | S07 | LCD 1602 (fundo azul) | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/lcd1602](https://curtocircuito.com.br) | 20,00 | 20,00 |
 | Módulo adaptador I2C para LCD (PCF8574) | 1 | S07 | PCF8574 backpack (I2C 0x27) | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/pcf8574](https://curtocircuito.com.br) | 8,00 | 8,00 |
-| *Somatório* | — | — | — | — | — | — | **34,70** | — |
+| *Somatório* | — | — | — | — | — | — | **33,10** | — |
 | **Armazenamento local** | | | | | | | | |
 | Módulo leitor de cartão microSD (SPI) | 1 | SD1 | Módulo micro SD card SPI | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/modulo-microsd](https://curtocircuito.com.br) | 50,00 | 50,00 |
 | Cartão microSD (16GB FAT32) | 1 | - | Cartão recebido pela equipe | Reaproveitamento / Equipe | 28/10/2026 | Material de Laboratório | 0,00 | 0,00 |
 | *Somatório* | — | — | — | — | — | — | **50,00** | — |
 | **Componentes passivos** | | | | | | | | |
-| Resistor 330Ω 1/4W (LEDs) | 5 | R1 a R5 | Resistor 330Ω 5% | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/res-330r](https://baudaeletronica.com.br) | 0,50 | 0,10 |
-| Resistor 10kΩ 1/4W (bias do SCT-013) | 2 | R6, R7 | Resistor 10kΩ 5% | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/res-10k](https://baudaeletronica.com.br) | 0,20 | 0,10 |
-| Resistor 4,7kΩ 1/4W (pull-up DS18B20) | 1 | R8 | Resistor 4,7kΩ 5% | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/res-4k7](https://baudaeletronica.com.br) | 0,10 | 0,10 |
-| Resistor 1kΩ 1/4W (divisores de tensão do YF-S201 e do ECHO do HC-SR04) | 6 | R9 a R14 | Resistor 1kΩ 5% | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/res-1k](https://baudaeletronica.com.br) | 0,60 | 0,10 |
-| Resistor burden 33Ω 1/4W | 1 | R15 | Resistor 33Ω 5% | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/res-33r](https://baudaeletronica.com.br) | 0,10 | 0,10 |
-| Resistor 10kΩ 1/4W (divisor de tensão do YF-S201) | 2 | R16, R17 | Resistor 10kΩ 5% | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/res-10k](https://baudaeletronica.com.br) | 0,20 | 0,10 |
-| Capacitor eletrolítico 10µF/16V | 1 | C1 | Capacitor 10µF 16V | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/cap-10uf](https://baudaeletronica.com.br) | 0,50 | 0,50 |
-| *Somatório* | — | — | — | — | — | — | **2,20** | — |
+| Resistor 10kΩ 1/4W (divisor YF-S201, filtro RC botão, bias SCT-013-030) | 7 | R1 a R7 | Resistor 10kΩ 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/res-10k](https://baudaeletronica.com.br) | 0,70 | 0,10 |
+| Resistor 6,8kΩ 1/4W (condicionamento de sinal) | 1 | R8 | Resistor 6,8kΩ 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/res-6k8](https://baudaeletronica.com.br) | 0,10 | 0,10 |
+| Resistor 220Ω 1/4W (LEDs verde, amarelo, vermelho e branco) | 4 | R9 a R12 | Resistor 220Ω 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/res-220r](https://baudaeletronica.com.br) | 0,40 | 0,10 |
+| Resistor 100Ω 1/4W (LED azul) | 1 | R13 | Resistor 100Ω 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/res-100r](https://baudaeletronica.com.br) | 0,10 | 0,10 |
+| Capacitor cerâmico 100nF (filtro RC do botão) | 1 | C1 | Capacitor cerâmico 100nF | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/cap-100nf](https://baudaeletronica.com.br) | 0,30 | 0,30 |
+| *Somatório* | — | — | — | — | — | — | **1,60** | — |
 | **Diversos e infraestrutura** | | | | | | | | |
 | Protoboard 830 pontos | 1 | PB1 | Protoboard 830 furos | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/protoboard-830](https://curtocircuito.com.br) | 20,00 | 20,00 |
 | Kit jumpers macho-macho (40 un) | 1 | - | Jumper M-M 20cm | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/jumpers-mm](https://curtocircuito.com.br) | 12,00 | 12,00 |
 | Kit jumpers macho-fêmea (40 un) | 1 | - | Jumper M-F 20cm | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/jumpers-mf](https://curtocircuito.com.br) | 12,00 | 12,00 |
-| Conector P2 3,5mm fêmea (breakout) para SCT-013 | 1 | J1 | Jack P2 estéreo fêmea p/ protoboard | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/jack-p2](https://baudaeletronica.com.br) | 3,00 | 3,00 |
+| Conector P2 3,5mm fêmea (breakout) para SCT-013-030 | 1 | J1 | Jack P2 estéreo fêmea p/ protoboard | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/jack-p2](https://baudaeletronica.com.br) | 3,00 | 3,00 |
+| Cabo de alimentação com plugue 2P (para ZMPT101B) | 1 | - | Cabo força 2P 1,5m | CurtoCircuito | 18/11/2026 | [curtocircuito.com.br/cabo-forca](https://curtocircuito.com.br) | 12,00 | 12,00 |
 | Cabo USB para ESP32 (micro-USB ou USB-C) | 1 | - | Cabo USB dados | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/cabo-usb](https://curtocircuito.com.br) | 10,00 | 10,00 |
-| *Somatório* | — | — | — | — | — | — | **57,00** | — |
-| **TOTAL GERAL** | **54** | — | — | — | — | — | **R$ 483,10** | — |
+| *Somatório* | — | — | — | — | — | — | **69,00** | — |
+| **TOTAL GERAL** | **49** | — | — | — | — | — | **R$ 505,20** | — |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-*Nota metodológica sobre as cotações: Todos os valores unitários foram cotados entre 26/10/2026 e 28/10/2026 em distribuidores e fornecedores formais de componentes eletrônicos atuantes no mercado brasileiro (CurtoCircuito, Baú da Eletrônica, Robocore e Eletrogate), considerando preços à vista com incidência de tributos (ICMS e IPI). Os links indicados nas linhas da tabela registram a rastreabilidade da origem dos custos estimados para aquisição no território nacional.*
+*Nota metodológica sobre as cotações: Todos os valores unitários foram cotados entre 26/10/2026 e 18/11/2026 em distribuidores e fornecedores formais de componentes eletrônicos atuantes no mercado brasileiro (CurtoCircuito, Baú da Eletrônica, Robocore e Eletrogate), considerando preços à vista com incidência de tributos (ICMS e IPI). Os links indicados nas linhas da tabela registram a rastreabilidade da origem dos custos estimados para aquisição no território nacional.*
 
 #### Observações
 
-- **Itens simulados por entradas manuais:** o potenciômetro (E06) e os botões E01, E02 e E05 permitem simular carga, vibração, temperatura e vazão em bancada, o que facilita testar os alertas sem depender de carga real. Esses itens são mantidos mesmo com os sensores reais instalados.
-- **Consumo de energia:** a corrente é medida pelo SCT-013 e a tensão da rede pelo módulo ZMPT101B, amostradas na mesma rotina do ESP32. A partir das duas grandezas, o dispositivo calcula a tensão eficaz (RMS), a potência ativa e a energia ativa acumulada.
+- **Sensores planejados e material de demonstração:** os sensores `DS18B20`, `MPU-6050` e `HC-SR04` estão marcados como **planejados** na lista. O conjunto hidráulico de recirculação (relé `K1`, minibomba `P1`, mangueira, adaptadores, diodo `1N4007`, fonte USB 5 V e reservatório) compõe o **material de demonstração** da bancada, sem atuação em ativos reais.
+- **Consumo de energia:** a corrente é medida pelo `SCT-013-030` (30 A / 1 V, com resistor *burden* interno, dispensando resistor externo de 33 Ω) e a tensão da rede pelo módulo `ZMPT101B` com cabo e plugue 2P, amostradas na mesma rotina do ESP32 para cálculo da tensão eficaz (RMS), potência ativa e energia ativa acumulada.
 - **Armazenamento em caso de queda de rede (RF03):** será feito em um cartão microSD, por meio de um módulo leitor SPI ligado ao ESP32.
-- **Resistor de 33 Ω:** necessário apenas se o modelo do SCT-013 for o de saída em corrente (-000). Nos modelos com saída em tensão, o resistor já é interno ao sensor.
-- **Segurança:** o SCT-013 é não invasivo e deve abraçar um único condutor de uma carga controlada. O módulo ZMPT101B é ligado diretamente à rede elétrica de 127 V: o transformador do módulo isola o circuito do ESP32, e o primário, que opera na tensão da rede, deve ser montado com a tomada desenergizada e permanecer isolado.
-- **Resistores do protótipo físico:** a montagem usa 220 Ω nos LEDs verde, amarelo, vermelho e branco, 100 Ω no azul e dois de 10 kΩ em série no divisor do YF-S201, no lugar dos 330 Ω e 1 kΩ previstos na lista.
+- **Segurança:** o `SCT-013-030` é não invasivo e deve abraçar um único condutor de uma carga controlada. O módulo `ZMPT101B` é ligado à rede elétrica de 127 V via cabo com plugue 2P: o transformador do módulo isola o circuito do ESP32, e o primário deve ser montado com a tomada desenergizada e permanecer isolado.
+- **Passivos e botão do protótipo físico:** a lista de passivos reflete a montagem real em bancada (`7 × 10 kΩ`, `1 × 6,8 kΩ`, `4 × 220 Ω`, `1 × 100 Ω` e `1 × 100 nF`), incluindo os `2 × 10 kΩ` em série no divisor do `YF-S201` e o filtro RC (`2 × 10 kΩ` + `100 nF`) do botão táctil de troca de tela (`BTN1`).
 
 #### Evolução para instalação em campo
 
@@ -1615,7 +1615,7 @@
 
 _Vídeo de explicação sobre a arquitetura da solução: (coloque aqui o link do vídeo)_
 
-&nbsp;&nbsp;&nbsp;&nbsp;A arquitetura técnica da solução **EcoFluxo**, ilustrada na Figura 11 e especificada na Tabela 10, organiza-se em quatro camadas: **Percepção**, **Processamento na Borda**, **Comunicação** e **Aplicação**. As camadas de **Percepção** e **Processamento na Borda** já possuem o núcleo **implementado** em bancada (Sprint 2), com o sensor de vazão `YF-S201`, o microcontrolador `ESP32 DevKitC`, o display LCD 16×2 I2C, cinco LEDs de estado e gravação local em cartão microSD FAT32 ([**RF03**](#rf03), [**RF04**](#rf04), [**RNF05**](#rnf05)). Os demais sensores previstos (`SCT-013`, `DS18B20`, `MPU-6050`, `BME280`, `VL53L0X` e definição de escopo do `HC-SR04`), bem como toda a camada de **Comunicação** (Wi-Fi 2,4 GHz, NTP, Broker MQTT/TLS com QoS 1 e *flush* FIFO) e a camada de **Aplicação** (ingestão, *heartbeat* de 90 s, alertas via Realtime e consolidação D-1 no **Supabase** + interface responsiva na **Vercel**), estão **planejados** para as Sprints 3 e 4.
+&nbsp;&nbsp;&nbsp;&nbsp;A arquitetura técnica da solução **EcoFluxo**, ilustrada na Figura 11 e especificada na Tabela 10, organiza-se em quatro camadas: **Percepção**, **Processamento na Borda**, **Comunicação** e **Aplicação**. As camadas de **Percepção** e **Processamento na Borda** já possuem o núcleo **implementado** em bancada (Sprint 2), com o sensor de vazão `YF-S201`, o microcontrolador `ESP32 DevKitC`, o display LCD 16×2 I2C, o botão táctil de troca de tela (`GPIO 35`), cinco LEDs de estado e gravação local em cartão microSD FAT32 ([**RF03**](#rf03), [**RF04**](#rf04), [**RNF05**](#rnf05)). Os sensores integrados na evolução do protótipo (`SCT-013-030`, `ZMPT101B`, sensor de vazamento, `AHT10` e `VL53L0X`), os sensores ainda **planejados** (`DS18B20`, `MPU-6050` e `HC-SR04`), bem como toda a camada de **Comunicação** (Wi-Fi 2,4 GHz, NTP, Broker MQTT/TLS com QoS 1 e *flush* FIFO) e a camada de **Aplicação** (ingestão, *heartbeat* de 90 s, alertas via Realtime e consolidação D-1 no **Supabase** + interface responsiva na **Vercel**), compõem a arquitetura completa prevista para as Sprints 3 e 4.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Por diretriz de negócio ([**RN02**](#rn02), [**RN03**](#rn03), [**RNF03**](#rnf03), [**RNF08**](#rnf08)), a arquitetura opera em **monitoramento exclusivamente passivo**: não há atuadores para intervir nos equipamentos da JLL nem integração com o sistema legado de Ordens de Serviço (o relé `K1` e a minibomba `P1` do BOM atendem apenas à recirculação hidráulica da bancada). Cabe ressaltar que a montagem atual do `YF-S201` em linha na bancada ainda não comprova a instalação não invasiva em campo prevista no [**RF04**](#rf04).
 
@@ -1631,23 +1631,25 @@ flowchart LR
     subgraph Camada_Percepcao["1. Camada de Percepção (Sensores)"]
         direction TB
         FS1["Sensor de Vazão YF-S201 (FS1)<br/>Medir vazão e volume de água"]:::implementado
-        SCT1["Transformador de Corrente SCT-013 (SCT1)<br/>Medir corrente AC e estimar energia"]:::planejado
-        T1["Sonda de Temperatura DS18B20 (T1)<br/>Medir temperatura de carcaça"]:::planejado
-        VIB1["Acelerômetro/Giroscópio MPU-6050 (VIB1)<br/>Medir vibração mecânica"]:::planejado
-        ENV1["Sensor Ambiental BME280 (ENV1)<br/>Medir temperatura e umidade do ambiente"]:::planejado
-        TOF1["Sensor Laser ToF VL53L0X (TOF1)<br/>Contar ocupantes no ambiente"]:::planejado
-        US1["Sensor Ultrassônico HC-SR04 (US1)<br/>Medir nível de água [A CONFIRMAR escopo]"]:::planejado
+        SCT1["Transformador de Corrente SCT-013-030 (SCT1)<br/>Medir corrente AC (30 A / 1 V)"]:::planejado
+        V1["Sensor de Tensão AC ZMPT101B (V1)<br/>Medir tensão RMS da rede"]:::planejado
+        LK1["Sensor de Vazamento (LK1)<br/>Detectar presença de água"]:::planejado
+        ENV1["Sensor Ambiental AHT10 (ENV1)<br/>Medir temperatura e umidade do ambiente"]:::planejado
+        TOF1["Sensor Laser ToF VL53L0X (TOF1)<br/>Contar passagens no ambiente"]:::planejado
+        T1["Sonda de Temperatura DS18B20 (T1)<br/>Medir temperatura de carcaça [Planejado]"]:::planejado
+        VIB1["Acelerômetro/Giroscópio MPU-6050 (VIB1)<br/>Medir vibração mecânica [Planejado]"]:::planejado
+        US1["Sensor Ultrassônico HC-SR04 (US1)<br/>Medir nível de água [Planejado]"]:::planejado
     end
 
     subgraph Camada_Borda["2. Camada de Processamento na Borda"]
         direction TB
         MCU["Microcontrolador ESP32 DevKitC (U1)<br/>Amostrar sensores, validar falhas e gravar SD<br/>(Wi-Fi e MQTT previstos)"]:::implementado
 
-        subgraph Perifericos_Borda["Armazenamento Local, Display e Sinalização"]
+        subgraph Perifericos_Borda["Armazenamento Local, Display, Botão e Sinalização"]
             direction TB
             SD1["Módulo Cartão microSD FAT32 (SD1)<br/>Gravar CSV local e restaurar no boot<br/>(buffer offline previsto)"]:::implementado
-            LCD["Display LCD 16x2 I2C (S07)<br/>Exibir consumo do período, total e avisos<br/>(uma tela por sensor)"]:::implementado
-            BTN["Botão de troca de tela<br/>Passar o LCD para a tela seguinte"]:::implementado
+            LCD["Display LCD 16x2 I2C (S07)<br/>Exibir leituras do período, total e avisos<br/>(uma tela por sensor)"]:::implementado
+            BTN["Botão de Troca de Tela (BTN1)<br/>Alternar telas do LCD (filtro RC)"]:::implementado
             LEDS["5 LEDs de Estado (S01 a S04 e S06)<br/>Sinalizar condição normal, alerta, falha e perfil"]:::implementado
         end
     end
@@ -1665,17 +1667,19 @@ flowchart LR
     end
 
     FS1 -->|"GPIO 27"| MCU
-    SCT1 -->|"ADC [A DEFINIR]"| MCU
+    SCT1 -->|"GPIO 39 (ADC)"| MCU
+    V1 -->|"GPIO 36 (ADC)"| MCU
+    LK1 -->|"GPIO 34"| MCU
+    ENV1 -->|"Wire1 I2C 0x38 (GPIO 16/17)"| MCU
+    TOF1 -->|"Wire1 I2C 0x29 (GPIO 16/17)"| MCU
     T1 -->|"1-Wire [A DEFINIR]"| MCU
     VIB1 -->|"I2C 0x68"| MCU
-    ENV1 -->|"I2C 0x76/0x77"| MCU
-    TOF1 -->|"I2C 0x29"| MCU
     US1 -->|"GPIO [A DEFINIR]"| MCU
 
-    MCU <-->|"SPI"| SD1
-    MCU -->|"I2C 0x27"| LCD
+    MCU <-->|"SPI (GPIO 5, 18, 19, 23)"| SD1
+    MCU -->|"Wire I2C 0x27 (GPIO 21/22)"| LCD
+    BTN -->|"GPIO 35 (ADC + RC)"| MCU
     MCU -->|"GPIO 33, 25, 26, 32, 4"| LEDS
-    BTN -->|"GPIO 35 (ADC)"| MCU
 
     MCU -.->|"Wi-Fi"| WIFI
     WIFI -.->|"MQTT/TLS 8883 (jll/{propriedade}/{ativo}/telemetria)"| BROKER
@@ -1706,15 +1710,17 @@ flowchart LR
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | **ESP32 DevKitC / ESP-WROOM-32 (`U1`)** | Microcontrolador (Processamento na Borda) | Coordenar o ciclo de aquisição (`10 s` implementado em bancada; `30 s` previsto no [**RF04**](#rf04)), rotular falhas (`STATUS_SENSOR_FAULT`), gerenciar o *Watchdog Timer*, atualizar LCD e LEDs, gravar/restaurar no microSD ([**RF03**](#rf03), [**RNF05**](#rnf05)) e publicar telemetria JSON via MQTT ([**RF05**](#rf05)). | Placa `esp32:esp32:esp32` (core 3.3.12), 30/38 pinos, Dual-Core 32-bit, ADC de 12 bits (0 a 4095), Wi-Fi IEEE 802.11 b/g/n integrado, alimentação 5 V via USB, *Watchdog Timer* configurado em 20 s (bancada) / 5 s (Wokwi). | Cabeada (GPIO, ADC, I2C, SPI, 1-Wire, UART Serial 115200 baud) e Sem Fio (Wi-Fi 2,4 GHz — planejado). | **Implementado** *(leitura de água, LCD, LEDs, SD local e Watchdog)* / **Planejado** *(Wi-Fi, NTP, MQTT e demais sensores)* |
 | **Sensor de Vazão de Água `YF-S201` (`FS1`)** | Sensor (Percepção) | Medir a vazão instantânea de água e permitir o cálculo do volume do período e acumulado ([**RF04**](#rf04)). | Grandeza: vazão e volume de água; Unidades: L/min e L (bancada) / m³ (previsto no [**RF04**](#rf04)); Rosca 1/2"; Efeito Hall; Faixa de operação: 1 a 30 L/min (> 30 L/min → `STATUS_SENSOR_FAULT`); Fator nominal: 450 pulsos/L (F = 7,5 × Q); Precisão: **`[A CONFIRMAR conforme datasheet]`** *(pendente de calibração após erro de 42,3% observado no [CT27](#ct27))*. | Cabeada — Alimentação 5 V, saída digital por interrupção (`FALLING`) no **`GPIO 27`**, com divisor de tensão (10 kΩ interno + 2 × 10 kΩ externos em série → ≈ 3,33 V). | **Implementado** |
-| **Transformador de Corrente `SCT-013` (`SCT1`)** | Sensor (Percepção) | Medir de forma não invasiva (*split-core*) a corrente elétrica eficaz (RMS) e estimar o consumo acumulado de energia ativa ([**RF04**](#rf04), [**RNF08**](#rnf08)). | Grandeza: corrente elétrica alternada e energia ativa; Unidades: A (RMS) e kWh; Condicionamento previsto no BOM: resistor *burden* de 33 Ω (`R15`), divisor de *bias* com 2 × 10 kΩ (`R6`, `R7`) e capacitor de 10 μF/16 V (`C1`); Faixa de operação e precisão: **`[A CONFIRMAR]`**. | Cabeada — Conector P2 (`J1`) ligado a entrada analógica ADC do ESP32 (**GPIO `[A DEFINIR]`**). | **Planejado** |
-| **Sonda de Temperatura `DS18B20` (`T1`)** | Sensor (Percepção) | Medir por contato a temperatura de superfície/carcaça de equipamentos críticos ([**RF04**](#rf04), [**RNF02**](#rnf02)). | Grandeza: temperatura; Unidade: °C; Sonda inox à prova d'água (cabo 1 m); Faixa de validação prevista: -20 °C a 150 °C; Resolução/tempo de leitura ([**RNF02**](#rnf02)): até 750 ms em 12 bits; Precisão: **`[A CONFIRMAR]`**. | Cabeada — Barramento digital **1-Wire** com resistor de *pull-up* de 4,7 kΩ (`R8`) (**GPIO `[A DEFINIR]`**). | **Planejado** |
-| **Acelerômetro e Giroscópio `MPU-6050` / `GY-521` (`VIB1`)** | Sensor (Percepção) | Medir a vibração mecânica na carcaça de motores e compressores de climatização ([**RF04**](#rf04), [**RNF02**](#rnf02)). | Grandeza: vibração mecânica; Unidade: aceleração (g) ou velocidade RMS (mm/s) ([**RF04**](#rf04)); Faixa de operação e precisão: **`[A CONFIRMAR]`**. | Cabeada — Barramento **I2C** no endereço `0x68` (`SDA = GPIO 21`, `SCL = GPIO 22`). | **Planejado** |
-| **Sensor Ambiental `BME280` / `GY-BME/P280` (`ENV1`)** | Sensor (Percepção) | Medir a temperatura e a umidade relativa do ambiente para relacionar o consumo de climatização às condições externas ([**RF04**](#rf04)). | Grandezas: temperatura (°C), umidade relativa (%) e pressão atmosférica; Faixa de operação e precisão: **`[A CONFIRMAR]`**. | Cabeada — Barramento **I2C** no endereço `0x76` ou `0x77` (`SDA = GPIO 21`, `SCL = GPIO 22`). | **Planejado** |
-| **Sensor de Distância Laser ToF `VL53L0X` (`TOF1`)** | Sensor (Percepção) | Contar o número de pessoas no ambiente sem uso de câmera para cálculo de indicadores por ocupante ([**RF04**](#rf04)). | Grandeza: distância por tempo de voo (*Time-of-Flight*) / contagem de pessoas (número de ocupantes); Faixa de operação e precisão: **`[A CONFIRMAR]`**. | Cabeada — Barramento **I2C** no endereço `0x29` (`SDA = GPIO 21`, `SCL = GPIO 22`). | **Planejado** |
-| **Sensor Ultrassônico `HC-SR04` (`US1`)** | Sensor (Percepção) | Medir nível de água em reservatório. | Grandeza: distância / nível; Unidade: cm; Condicionamento no BOM: divisor de tensão com resistores de 1 kΩ (`R9–R14`) no pino `ECHO`; Faixa e precisão: **`[A CONFIRMAR]`**; Escopo: **`[A CONFIRMAR se faz parte da solução ou só da bancada]`**. | Cabeada — Pinos digitais `TRIG` e `ECHO` (**GPIOs `[A DEFINIR]`**). | **Planejado** |
-| **Display LCD 16×2 (`HD44780`) + Adaptador I2C `PCF8574` (`S07`)** | Display (Apresentador Local) | Exibir localmente, em telas trocadas pelo botão, o volume do período (`P:0.000L`), o volume acumulado (`T:0.000 L`), a vazão do período (`V:0.00L/min`), o aviso `SEM LEITURA` e o status do cartão (`SD: OK`, `SD: ERRO`, `SD!`). | Display alfanumérico de 16 colunas × 2 linhas, luz de fundo azul, alimentação 5 V, com verificação de resposta no barramento I2C a cada ciclo. | Cabeada — Barramento **I2C** no endereço `0x27` (`SDA = GPIO 21`, `SCL = GPIO 22`, `VCC = 5V`, `GND`). | **Implementado** |
+| **Transformador de Corrente `SCT-013-030` (`SCT1`)** | Sensor (Percepção) | Medir de forma não invasiva (*split-core*) a corrente elétrica eficaz (RMS) para cálculo de potência e energia em conjunto com o `ZMPT101B` ([**RF04**](#rf04), [**RNF08**](#rnf08)). | Grandeza: corrente elétrica alternada; Unidade: A (RMS); Modelo 30 A / 1 V com resistor *burden* interno (dispensa resistor externo de 33 Ω); Faixa de operação: 0 a 30 A AC. | Cabeada — Conector P2 (`J1`) com divisor de *bias* conectado ao **`GPIO 39` (ADC)** do ESP32. | **Planejado** *(Sprint 3)* |
+| **Sensor de Tensão AC `ZMPT101B` (`V1`)** | Sensor (Percepção) | Medir a tensão elétrica eficaz (RMS) da rede para cálculo de potência ativa e energia acumulada ([**RF04**](#rf04)). | Grandeza: tensão elétrica alternada; Unidade: V (RMS); Faixa de operação: 0 a 250 V AC (isolado por transformador); Alimentação: 5 V; Cabo com plugue 2P no primário. | Cabeada — Saída analógica conectada ao **`GPIO 36` (ADC)** do ESP32. | **Planejado** *(Sprint 3)* |
+| **Sensor de Vazamento (`LK1`)** | Sensor (Percepção) | Detectar presença de água/vazamento em salas técnicas e bandejas de condensado ([**RF04**](#rf04), [**RF08**](#rf08)). | Grandeza: presença/nível de água (condutividade); Saída analógica/digital; Alimentação: `3,3 V` (direto, sem divisor). | Cabeada — Saída de sinal conectada ao **`GPIO 34`** do ESP32. | **Planejado** *(Sprint 3)* |
+| **Sensor Ambiental `AHT10` (`ENV1`)** | Sensor (Percepção) | Medir a temperatura e a umidade relativa do ambiente para relacionar o consumo de climatização às condições externas ([**RF04**](#rf04)). | Grandezas: temperatura (°C) e umidade relativa (%); Faixa de operação: -40 °C a +85 °C (±0,3 °C) e 0% a 100% UR (±2%). | Cabeada — Barramento **I2C (`Wire1`)** no endereço `0x38` (`SDA = GPIO 16`, `SCL = GPIO 17`). | **Planejado** *(Sprint 3)* |
+| **Sensor de Distância Laser ToF `VL53L0X` (`TOF1`)** | Sensor (Percepção) | Contar passagens de pessoas no ambiente sem uso de câmera para cálculo de indicadores por ocupante ([**RF04**](#rf04), [**RF12**](#rf12)). | Grandeza: distância por tempo de voo (*Time-of-Flight*) / contagem de passagens; Faixa de operação: até 2 m; Precisão: ±3%. | Cabeada — Barramento **I2C (`Wire1`)** no endereço `0x29` (`SDA = GPIO 16`, `SCL = GPIO 17`). | **Planejado** |
+| **Sonda de Temperatura `DS18B20` (`T1`)** | Sensor (Percepção) | Medir por contato a temperatura de superfície/carcaça de equipamentos críticos ([**RF04**](#rf04), [**RNF02**](#rnf02)). | Grandeza: temperatura; Unidade: °C; Sonda inox à prova d'água (cabo 1 m); Faixa de operação: -55 °C a +125 °C; Resolução: 9 a 12 bits (até 750 ms). | Cabeada — Barramento digital **1-Wire** (**GPIO `[A DEFINIR]`**). | **Planejado** |
+| **Acelerômetro e Giroscópio `MPU-6050` / `GY-521` (`VIB1`)** | Sensor (Percepção) | Medir a vibração mecânica na carcaça de motores e compressores de climatização ([**RF04**](#rf04), [**RNF02**](#rnf02)). | Grandeza: vibração mecânica; Unidade: aceleração (g) ou velocidade RMS (mm/s) ([**RF04**](#rf04)). | Cabeada — Barramento **I2C** no endereço `0x68` (`SDA = GPIO 21`, `SCL = GPIO 22`). | **Planejado** |
+| **Sensor Ultrassônico `HC-SR04` (`US1`)** | Sensor (Percepção) | Medir nível de água em reservatório. | Grandeza: distância / nível; Unidade: cm; Faixa de operação: 2 cm a 400 cm. | Cabeada — Pinos digitais `TRIG` e `ECHO` (**GPIOs `[A DEFINIR]`**). | **Planejado** |
+| **Display LCD 16×2 (`HD44780`) + Adaptador I2C `PCF8574` (`S07`)** | Display (Apresentador Local) | Exibir localmente, em telas trocadas pelo botão, o volume do período (`P:0.000L`), o volume acumulado (`T:0.000 L`), a vazão do período (`V:0.00L/min`), o aviso `SEM LEITURA` e o status do cartão (`SD: OK`, `SD: ERRO`, `SD!`). | Display alfanumérico de 16 colunas × 2 linhas, luz de fundo azul, alimentação 5 V, com verificação de resposta no barramento I2C a cada ciclo. | Cabeada — Barramento **I2C (`Wire`)** no endereço `0x27` (`SDA = GPIO 21`, `SCL = GPIO 22`, `VCC = 5V`, `GND`). | **Implementado** |
 | **Conjunto de 5 LEDs de Estado (`S01` a `S04`, `S06`)** | Sinalizadores Visuais (Interface Local) | Sinalizar localmente a condição de operação: Verde (normal), Amarelo (alerta/SD/janela), Vermelho (crítico/falha de sensor piscando a 200 ms), Azul (erro de LCD/SD/sensor) e Branco (identifica o perfil compilado). | 5 LEDs difusos de 5 mm com rotinas não bloqueantes de combinação, alternância a cada 2 s entre múltiplas falhas e teste de lâmpadas de 1 s na inicialização. | Cabeada — Saídas digitais: Verde `GPIO 33` (220 Ω), Amarelo `GPIO 25` (220 Ω), Vermelho `GPIO 26` (220 Ω), Azul `GPIO 32` (100 Ω) e Branco `GPIO 4` (220 Ω). | **Implementado** |
-| **Botão táctil de troca de tela** | Entrada Local (Interface Local) | Passar o LCD para a tela seguinte a cada acionamento; após a última tela, volta à primeira. | Filtro RC contra a trepidação do contato (2 × 10 kΩ e 100 nF; constantes de tempo de 2 ms na subida e 1 ms na descida); acionamento contado quando a tensão cai abaixo de 1500 mV e liberado quando volta a superar 2200 mV. | Cabeada — Entrada analógica no **`GPIO 35`**, com R1 ligado ao `3,3 V` (o `GPIO 35` não tolera tensão acima de 3,3 V). | **Implementado** |
+| **Botão Táctil de Troca de Tela (`BTN1`)** | Entrada Analógica/ADC (Interface Local) | Passar o LCD para a tela seguinte a cada acionamento; após a última tela, volta à primeira ([**RNF04**](#rnf04)). | Filtro RC contra trepidação (`2 × 10 kΩ` e `100 nF`; constantes de tempo de 2 ms na subida e 1 ms na descida); acionamento contado abaixo de `1500 mV` e liberado acima de `2200 mV` em tarefa FreeRTOS. | Cabeada — Entrada analógica no **`GPIO 35`**, com R1 ligado ao `3,3 V` (o `GPIO 35` não tolera tensão acima de `3,3 V`). | **Implementado** |
 | **Módulo Leitor microSD (`SD1`) + Cartão 16 GB FAT32** | Armazenamento Local (Contingência) | Gravar localmente as medições em CSV (`/telemetria_agua.csv`), restaurar o acumulado após reinício e, na versão conectada, operar como *buffer offline* (FIFO) em quedas de Wi-Fi de até 24 horas ([**RF03**](#rf03), [**RNF05**](#rnf05), [**RN07**](#rn07)). | Cartão microSD de 16 GB em FAT32; registra 3 linhas por ciclo com 12 colunas; lê os últimos 600 bytes do arquivo no *boot* para restaurar `amostra`, `boot_id` e `pulsos`. | Cabeada — Barramento **SPI (VSPI)**: `CS = GPIO 5`, `SCK = GPIO 18`, `MISO = GPIO 19`, `MOSI = GPIO 23` (5 V / `GND`). | **Implementado** *(gravação e restauro local)* / **Planejado** *(reenvio FIFO pós-reconexão)* |
 | **Broker MQTT em Nuvem (previsto `Eclipse Mosquitto`)** | Middleware de Mensageria (Comunicação) | Receber as mensagens JSON publicadas pelos dispositivos ESP32 e roteá-las para o serviço de ingestão da plataforma central ([**RF05**](#rf05)). | Broker MQTT em nuvem (solução de referência prevista: **Eclipse Mosquitto**) operando sobre **TLS (porta 8883)**, **QoS 1** (`PUBACK`), credencial individual por dispositivo e lista de controle de acesso (**ACL**) restrita ao tópico `jll/{propriedade}/{ativo}/telemetria`. | Sem Fio a partir do ESP32 (via **Wi-Fi IEEE 802.11 b/g/n**) e Rede IP/TLS com o backend. | **Planejado** |
 | **Backend e Banco de Dados (`Supabase`)** | Persistência e Processamento (Aplicação) | Subscrever os tópicos MQTT, persistir as leituras sem duplicidade, avaliar regras de transição de estado e o *heartbeat* de desconexão (90 s) e enviar alertas em tempo real à interface ([**RF05**](#rf05), [**RF07**](#rf07), [**RNF02**](#rnf02)). | Banco PostgreSQL no **Supabase** com controle de acesso e entrega de eventos via **Supabase Realtime** (*Postgres Changes* ou *Broadcast*). | Rede IP / HTTPS / WebSockets (WSS) e cliente assinante MQTT sobre TLS. | **Planejado** |
@@ -1726,7 +1732,7 @@ flowchart LR
 
 #### Decisões Arquiteturais e Restrições de Projeto
 
-&nbsp;&nbsp;&nbsp;&nbsp;Complementando a Figura 11 e a Tabela 10, destacam-se as principais decisões e restrições que orientam a arquitetura nas quatro camadas (os detalhes de código e montagem do firmware estão na seção 3.4.2):
+&nbsp;&nbsp;&nbsp;&nbsp;Complementando a Figura 11 e a Tabela 10, destacam-se as principais decisões e restrições que orientam a arquitetura nas quatro camadas (os detalhes de código e montagem do firmware estão na seção 3.4.2, e a especificação detalhada do banco de dados, Supabase, broker MQTT e infraestrutura está em [Plataforma e Infraestrutura](outros/plataforma-infraestrutura.md)):
 
 - **Borda não bloqueante e modularidade:** o ESP32 opera em ciclos não bloqueantes (`10 s` em bancada; `30 s` parametrizável no MVP) com *Watchdog Timer* de `20 s`, interface única de transdutores e rotulagem de leituras inválidas com `STATUS_SENSOR_FAULT` sem descarte ([**RF04**](#rf04), [**RF06**](#rf06), [**RN08**](#rn08)).
 - **Contingência local e limitação conhecida:** o cartão microSD FAT32 (`16 GB`) persiste os dados localmente e atuará como *buffer* FIFO de até `24 h` em quedas de Wi-Fi; como limitação atual ([CT34](#ct34) e [CT35](#ct35)), se o cartão falhar ou estiver ausente, as amostras do ciclo não ficam retidas em RAM.
@@ -1750,16 +1756,18 @@ flowchart LR
 | **ESP32 ↔ Módulo microSD (`SD1`)** | Barramento **SPI (`VSPI`)** bidirecional | `CS = GPIO 5`, `SCK = GPIO 18`, `MISO = GPIO 19`, `MOSI = GPIO 23` | Alimentação em `5 V` e `GND` comum; escrita CSV e leitura de restauração. | **Implementado** |
 | **ESP32 → Display LCD 16×2 (`S07`)** | Barramento **I2C** | `SDA = GPIO 21`, `SCL = GPIO 22` (`0x27`) | Alimentação em `5 V` e `GND`; endereço ajustável para `0x3F` em `saidas.cpp`. | **Implementado** |
 | **ESP32 → 5 LEDs de Estado (`S01`–`S04`, `S06`)** | Saídas digitais dedicadas | Verde `GPIO 33`, Amarelo `GPIO 25`, Vermelho `GPIO 26`, Azul `GPIO 32`, Branco `GPIO 4` | Resistor limitador no ânodo e cátodo ao `GND`: `220 Ω` (Verde, Amarelo, Vermelho e Branco) e `100 Ω` (Azul).* | **Implementado** |
-| **Botão de troca de tela → ESP32** | Entrada analógica (ADC) com filtro RC | `GPIO 35` | R1 de `10 kΩ` do `3,3 V` ao nó do botão, R2 de `10 kΩ` do nó ao GPIO e capacitor de `100 nF` do GPIO ao `GND`; o `GPIO 35` não tolera tensão acima de `3,3 V`. | **Implementado** |
-| **Transformador `SCT-013` (`SCT1`) → ESP32** | Entrada analógica via conector P2 (`J1`) | Entrada **ADC** (`[A DEFINIR]`) | Divisor de *bias* (`2 × 10 kΩ`), capacitor `10 µF/16 V` e resistor *burden* de `33 Ω` (para modelos com saída em corrente). | **Planejado** |
-| **Sonda Térmica `DS18B20` (`T1`) → ESP32** | Barramento digital **1-Wire** | GPIO digital (`[A DEFINIR]`) | Resistor de *pull-up* de `4,7 kΩ` (`R8`) entre dados e `3,3 V`. | **Planejado** |
-| **Acelerômetro `MPU-6050` (`VIB1`) → ESP32** | Barramento **I2C** compartilhado | `SDA = GPIO 21`, `SCL = GPIO 22` (`0x68`) | Endereço exclusivo no barramento I2C compartilhado. | **Planejado** |
-| **Sensor Ambiental `BME280` (`ENV1`) → ESP32** | Barramento **I2C** compartilhado | `SDA = GPIO 21`, `SCL = GPIO 22` (`0x76` ou `0x77`) | Endereço exclusivo configurável no barramento I2C compartilhado. | **Planejado** |
-| **Sensor Laser ToF `VL53L0X` (`TOF1`) → ESP32** | Barramento **I2C** compartilhado | `SDA = GPIO 21`, `SCL = GPIO 22` (`0x29`) | Endereço exclusivo no barramento I2C compartilhado. | **Planejado** |
-| **Sensor Ultrassônico `HC-SR04` (`US1`) → ESP32** | Pinos digitais `TRIG` e `ECHO` | GPIOs digitais (`[A DEFINIR]`) | Divisor resistivo previsto no BOM (`1 kΩ`, `R9–R14`) no pino `ECHO` (`5 V → 3,3 V`); escopo em confirmação. | **Planejado** |
+| **Botão de Troca de Tela (`BTN1`) → ESP32** | Entrada ADC com filtro RC | `GPIO 35` (`3,3 V`, `GND`) | Filtro RC contra trepidação: `R1 = 10 kΩ` (`3,3 V` ao nó do botão), `R2 = 10 kΩ` (nó ao `GPIO 35`) e `C = 100 nF` (`GPIO 35` ao `GND`); `GPIO 35` não tolera acima de `3,3 V`. | **Implementado** |
+| **Transformador `SCT-013-030` (`SCT1`) → ESP32** | Entrada analógica via conector P2 (`J1`) | `GPIO 39` (**ADC**) | Modelo 30 A / 1 V com resistor *burden* interno; divisor de *bias* resistivo (`10 kΩ` / `6,8 kΩ`) para centralização do sinal na faixa do ADC. | **Planejado** *(Sprint 3)* |
+| **Sensor de Tensão `ZMPT101B` (`V1`) → ESP32** | Entrada analógica | `GPIO 36` (**ADC**) | Alimentação `5 V`; primário ligado via cabo com plugue 2P à rede AC (isolado por transformador). | **Planejado** *(Sprint 3)* |
+| **Sensor de Vazamento (`LK1`) → ESP32** | Entrada analógica/digital | `GPIO 34` | Alimentação `3,3 V` com sinal direto no `GPIO 34` (sem divisor de tensão). | **Planejado** *(Sprint 3)* |
+| **Sensor Ambiental `AHT10` (`ENV1`) → ESP32** | Barramento **I2C (`Wire1`)** compartilhado | `SDA = GPIO 16`, `SCL = GPIO 17` (`0x38`) | Barramento I2C secundário (`3,3 V` e `GND`) compartilhado com o `VL53L0X`. | **Planejado** *(Sprint 3)* |
+| **Sensor Laser ToF `VL53L0X` (`TOF1`) → ESP32** | Barramento **I2C (`Wire1`)** compartilhado | `SDA = GPIO 16`, `SCL = GPIO 17` (`0x29`) | Endereço exclusivo no barramento I2C secundário (`3,3 V` e `GND`). | **Planejado** |
+| **Sonda Térmica `DS18B20` (`T1`) → ESP32** | Barramento digital **1-Wire** | GPIO digital (`[A DEFINIR]`) | Planejado para etapas futuras. | **Planejado** |
+| **Acelerômetro `MPU-6050` (`VIB1`) → ESP32** | Barramento **I2C (`Wire`)** compartilhado | `SDA = GPIO 21`, `SCL = GPIO 22` (`0x68`) | Endereço exclusivo no barramento I2C principal; planejado para etapas futuras. | **Planejado** |
+| **Sensor Ultrassônico `HC-SR04` (`US1`) → ESP32** | Pinos digitais `TRIG` e `ECHO` | GPIOs digitais (`[A DEFINIR]`) | Planejado para etapas futuras. | **Planejado** |
 
 <div align="center">
-<sup>Fonte: elaborado pelos autores (2026). *Nota de coerência: conforme a seção 3.1.7 e o guia físico (seção 3.4.2), a montagem real em bancada substituiu os resistores de 330 Ω e 1 kΩ listados inicialmente no BOM por 220 Ω/100 Ω nos LEDs e 2 × 10 kΩ em série no divisor do YF-S201.</sup>
+<sup>Fonte: elaborado pelos autores (2026). *Nota de coerência: os valores de resistores e capacitores do Quadro 4 correspondem exatamente à lista atualizada do BOM (seção 3.1.7) e ao guia de montagem física (`montagem-prototipo-fisico.md`).</sup>
 </div>
 
 **Comunicação Sem Fio (Enlace Wi-Fi e Dispositivos Envolvidos)**
@@ -1779,11 +1787,10 @@ flowchart LR
 | Protocolo / Barramento | Camada | Meio / Porta / Parâmetros | Dispositivos envolvidos | Finalidade na arquitetura | Status |
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | **Interrupção Digital (`FALLING`)** | Percepção ↔ Borda | Cabeada (`GPIO 27`) | `YF-S201` → `ESP32` | Contagem assíncrona de pulsos de vazão sem bloquear o laço principal. | **Implementado** |
-| **I2C** | Percepção / Borda | Cabeada (`GPIO 21` SDA, `GPIO 22` SCL) | `ESP32` ↔ `LCD` (`0x27`), `MPU-6050` (`0x68`), `BME280` (`0x76`/`0x77`), `VL53L0X` (`0x29`) | Barramento serial síncrono compartilhado para display local e sensores digitais endereçados. | **Implementado** *(LCD)* / **Planejado** *(sensores)* |
+| **I2C (`Wire` e `Wire1`)** | Percepção / Borda | Cabeada (`Wire`: `GPIO 21` SDA, `GPIO 22` SCL; `Wire1`: `GPIO 16` SDA, `GPIO 17` SCL) | `ESP32` ↔ `LCD` (`0x27`), `AHT10` (`0x38`), `VL53L0X` (`0x29`), `MPU-6050` (`0x68`) | Barramentos seriais síncronos para display local e sensores digitais endereçados. | **Implementado** *(LCD)* / **Planejado** *(sensores)* |
 | **SPI (`VSPI`)** | Processamento na Borda | Cabeada (`GPIO 5, 18, 19, 23`) | `ESP32` ↔ `Módulo microSD` | Gravação CSV e leitura rápida de restauração / buffer FIFO no cartão FAT32. | **Implementado** |
 | **UART / Serial USB** | Borda (Diagnóstico) | Cabo USB (`115.200 baud`) | `ESP32` ↔ Computador de bancada | Gravação de firmware e emissão de logs de depuração no Monitor Serial. | **Implementado** |
-| **Leitura analógica (ADC)** | Borda (Interface Local) | Cabeada (`GPIO 35`) | Botão → `ESP32` | Detecção do acionamento do botão por limiares de tensão (`1500 mV` e `2200 mV`), contando um único acionamento por toque. | **Implementado** |
-| **ADC Analógico / 1-Wire** | Percepção ↔ Borda | Cabeada (pinos `[A DEFINIR]`) | `SCT-013` → `ESP32`; `DS18B20` → `ESP32` | Leitura de corrente AC condicionada (ADC 12 bits) e temperatura em sonda blindada (1-Wire). | **Planejado** |
+| **ADC Analógico / 1-Wire** | Percepção ↔ Borda | Cabeada (`GPIO 35`, `39`, `36`, `34`; 1-Wire `[A DEFINIR]`) | Botão (`GPIO 35`, limiares `1500 mV` / `2200 mV`), `SCT-013-030` (`39`), `ZMPT101B` (`36`), Vazamento (`34`), `DS18B20` | Leitura de botão com histerese, corrente AC, tensão AC, vazamento e temperatura em sonda (planejado). | **Implementado** *(botão)* / **Planejado** *(sensores)* |
 | **Wi-Fi (`IEEE 802.11 b/g/n`)** | Comunicação | Sem fio (`2,4 GHz`) | `ESP32` ↔ Ponto de Acesso Predial | Enlace local sem fio conectando o dispositivo de borda à Internet e ao Broker MQTT. | **Planejado** |
 | **NTP** | Comunicação | Rede IP (`UDP`, porta `123`) | `ESP32` ↔ Servidor NTP (`UTC-3`) | Sincronização horária em BRT para preenchimento do `timestamp_coleta` (ISO 8601). | **Planejado** *(base em `hora.cpp`)* |
 | **MQTT (`v3.1.1+`) sobre TLS** | Comunicação ↔ Aplicação | Rede IP cifrada (`TCP`, porta `8883`), **QoS 1** (`PUBACK`) | `ESP32` → `Broker MQTT (previsto Mosquitto)` → `Supabase` | Publicação e subscrição leve de payloads JSON em `jll/{propriedade}/{ativo}/telemetria` com ACL por dispositivo. | **Planejado** |
@@ -1823,7 +1830,7 @@ flowchart LR
 | ID | Requisito / Regra | Camadas e componentes da arquitetura envolvidos | Mecanismo arquitetural (protocolos, fluxos e controles) | Estado na arquitetura |
 | :---: | :--- | :--- | :--- | :--- |
 | [**RF03**](#rf03) | Conectividade Wi-Fi e contingência com buffer offline | **Borda** (`ESP32 U1`, `microSD SD1`) → **Comunicação** (`Wi-Fi 802.11`, broker MQTT previsto `Mosquitto`) → **Aplicação** (`Supabase`) | Gravação contínua em FAT32 via `SPI` (`GPIO 5, 18, 19, 23`); reconexão Wi-Fi em segundo plano e *flush* cronológico (FIFO) condicionado a `PUBACK` (`QoS 1`) com desduplicação na ingestão. | **Parcial** *(SD local implementado; Wi-Fi e flush FIFO planejados)* |
-| [**RF04**](#rf04) | Coleta não invasiva de leituras operacionais e *utilities* | **Percepção** (`YF-S201`, `SCT-013`, `DS18B20`, `MPU-6050`, `BME280`, `VL53L0X`) → **Borda** (`ESP32 U1`) | Aquisição sob contrato `sensor.h` em ciclo não bloqueante (`10 s` em bancada; `30 s` parametrizável), preservando falhas (`STATUS_SENSOR_FAULT`) sem descarte; sensores externos não invasivos previstos para campo. | **Parcial** *(`YF-S201` em linha na bancada; demais sensores e campo planejados)* |
+| [**RF04**](#rf04) | Coleta não invasiva de leituras operacionais e *utilities* | **Percepção** (`YF-S201`, `SCT-013-030`, `ZMPT101B`, vazamento, `AHT10`, `VL53L0X`, `DS18B20`, `MPU-6050`) → **Borda** (`ESP32 U1`) | Aquisição sob contrato `sensor.h` em ciclo não bloqueante (`10 s` em bancada; `30 s` parametrizável), preservando falhas (`STATUS_SENSOR_FAULT`) sem descarte; sensores externos não invasivos previstos para campo. | **Parcial** *(`YF-S201` em linha na bancada; demais sensores e campo planejados)* |
 | [**RF05**](#rf05) | Formatação, publicação e ingestão de telemetria MQTT | **Borda** (`ESP32 U1`) → **Comunicação** (`Wi-Fi`, `NTP`, broker MQTT previsto `Mosquitto`) → **Aplicação** (`Supabase`) | Empacotamento JSON com os sete campos obrigatórios (`device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade`, `status`), publicação `MQTT/TLS` (porta `8883`, `QoS 1`) em `jll/{propriedade}/{ativo}/telemetria` e ingestão no PostgreSQL. | **Planejado** *(base temporal `TZ` em `hora.cpp`)* |
 | [**RF06**](#rf06) | Validação de dados e isolamento de falhas de sensoriamento | **Borda** (`ESP32 U1`, `LCD S07`, `LEDs`) → **Aplicação** (`Supabase`) | Validação em dois níveis: borda sinaliza `STATUS_SENSOR_FAULT` (ex.: vazão `> 30 L/min` ou janela `> 15 s`) e exibe no LCD/LEDs sem descartar; backend valida faixas físicas e isola falhas em log técnico, excluindo-as de totais e ESG. | **Parcial** *(borda implementada; auditoria e exclusão no backend planejadas)* |
 | [**RF07**](#rf07) | Monitoramento em tempo real do estado de ativos críticos | **Borda** (`ESP32 U1`, `LCD`, `LEDs`) → **Comunicação** (broker MQTT) → **Aplicação** (`Supabase`, `Vercel`) | Avaliação contínua de telemetrias para classificar `Normal`, `Atenção` e `Crítico` (prioridade *Tier 1*) e controle de *heartbeat* para marcar `Desconectado` após 3 ciclos sem dados (`90 s`), propagado via `WSS`. | **Parcial** *(sinalização local implementada; máquina de estados e heartbeat planejados)* |
@@ -3039,11 +3046,11 @@ Clique em uma imagem para abrir o arquivo original.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, o protótipo físico da seção 3.4.2 recebe cinco sensores:
 
-- **Sensor de vazamento:** detecta a presença de água no piso junto aos equipamentos;
-- **Sensor de energia:** mede a corrente elétrica consumida por um equipamento;
-- **Sensor de temperatura e umidade:** mede as condições do ambiente;
-- **Sensor de presença:** conta as passagens de pessoas por uma porta ou corredor;
-- **Sensor de tensão:** mede a tensão da rede e completa o sensor de energia no cálculo da potência.
+- **Sensor de vazamento:** detecta a presença de água no piso junto aos equipamentos (`GPIO 34`);
+- **Sensor de energia (`SCT-013-030`):** mede a corrente elétrica consumida por um equipamento (`GPIO 39`);
+- **Sensor de temperatura e umidade (`AHT10`):** mede as condições do ambiente (`Wire1` `GPIO 16/17`, `0x38`);
+- **Sensor de presença (`VL53L0X`):** conta as passagens de pessoas por uma porta ou corredor (`Wire1` `GPIO 16/17`, `0x29`);
+- **Sensor de tensão (`ZMPT101B`):** mede a tensão da rede e completa o sensor de energia no cálculo da potência (`GPIO 36`).
 
 &nbsp;&nbsp;&nbsp;&nbsp;O LCD I2C ganha uma tela por sensor, trocada por um botão com *debouncing* por hardware, e o ESP32 se conecta ao Wi-Fi e a um broker MQTT, publica as leituras e o evento do botão e assina um tópico de comando que atua sobre um LED. As subseções 3.4.3.1 a 3.4.3.20 registram o objetivo, a ligação, o funcionamento e as limitações de cada sensor. Os casos de teste, **CT40 a CT57**, continuam a numeração da seção 3.4.2 e descrevem a configuração do ambiente, a ação do usuário e a resposta esperada do sistema, em situações de sucesso e de falha.
 
@@ -3079,7 +3086,7 @@ Clique em uma imagem para abrir o arquivo original.
 <sup>Fonte: elaborado pelos autores (2026). As conexões estão descritas no guia de montagem.</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;A alimentação em 3,3 V, dentro da faixa de 3 a 5 V do módulo, mantém a tensão no pino S abaixo do limite de entrada do ESP32, mesmo com a placa totalmente molhada, e dispensa a adequação de nível usada no YF-S201. Ela também mantém o sinal dentro da faixa de leitura do conversor, que, com alimentação de 5 V, deixaria de distinguir as leituras com muita água. As instruções de ligação estão no [guia de montagem](../src/firmware/prototipo-fisico/prototipo-documentacao.md#sensor-de-vazamento), junto às dos demais componentes.
+&nbsp;&nbsp;&nbsp;&nbsp;A alimentação em 3,3 V, dentro da faixa de 3 a 5 V do módulo, mantém a tensão no pino S abaixo do limite de entrada do ESP32, mesmo com a placa totalmente molhada, e dispensa a adequação de nível usada no YF-S201. Ela também mantém o sinal dentro da faixa de leitura do conversor, que, com alimentação de 5 V, deixaria de distinguir as leituras com muita água. As instruções de ligação estão no [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vazamento), junto às dos demais componentes.
 
 #### 3.4.3.3. Funcionamento do sensor de vazamento
 
@@ -3118,7 +3125,7 @@ Clique em uma imagem para abrir o arquivo original.
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;O sinal do SCT-013 é alternado e fica negativo em metade de cada ciclo da rede, mas o ESP32 só lê tensões positivas. O divisor, ligado ao 3,3 V, e não ao 5 V, desloca o sinal para cerca de 1,34 V, perto do meio da faixa de leitura do conversor, e o capacitor estabiliza esse nível. O pino VN, identificado como GPIO 39 no firmware, estava livre, funciona apenas como entrada e pertence ao ADC1, que continua disponível com o Wi-Fi ativo. As instruções de ligação estão no [guia de montagem](../src/firmware/prototipo-fisico/prototipo-documentacao.md#sensor-de-corrente-sct-013-30a1v), junto às dos demais componentes.
+&nbsp;&nbsp;&nbsp;&nbsp;O sinal do SCT-013 é alternado e fica negativo em metade de cada ciclo da rede, mas o ESP32 só lê tensões positivas. O divisor, ligado ao 3,3 V, e não ao 5 V, desloca o sinal para cerca de 1,34 V, perto do meio da faixa de leitura do conversor, e o capacitor estabiliza esse nível. O pino VN, identificado como GPIO 39 no firmware, estava livre, funciona apenas como entrada e pertence ao ADC1, que continua disponível com o Wi-Fi ativo. As instruções de ligação estão no [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-corrente-sct-013-30a1v), junto às dos demais componentes.
 
 <div align="center">
 <sub>Figura X – Sensor de energia SCT-013 ligado à protoboard por jack P2</sub><br>
@@ -3162,7 +3169,7 @@ Clique em uma imagem para abrir o arquivo original.
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;A alimentação em 3,3 V mantém as linhas SDA e SCL, ligadas aos resistores de pull-up do próprio módulo, no nível aceito pelo ESP32. O barramento do LCD não é usado porque o adaptador do display tem resistores de pull-up para 5 V. No segundo barramento, o endereço `0x38` não conflita com o do sensor de presença (`0x29`), e o firmware coordena o acesso dos dois sensores para que uma leitura não interfira na outra. Os GPIO 16 e 17 estão livres no módulo ESP32-WROOM-32U usado na bancada. As instruções de ligação estão no [guia de montagem](../src/firmware/prototipo-fisico/prototipo-documentacao.md#sensor-ambiental-aht10), junto às dos demais componentes.
+&nbsp;&nbsp;&nbsp;&nbsp;A alimentação em 3,3 V mantém as linhas SDA e SCL, ligadas aos resistores de pull-up do próprio módulo, no nível aceito pelo ESP32. O barramento do LCD não é usado porque o adaptador do display tem resistores de pull-up para 5 V. No segundo barramento, o endereço `0x38` não conflita com o do sensor de presença (`0x29`), e o firmware coordena o acesso dos dois sensores para que uma leitura não interfira na outra. Os GPIO 16 e 17 estão livres no módulo ESP32-WROOM-32U usado na bancada. As instruções de ligação estão no [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-ambiental-aht10), junto às dos demais componentes.
 
 <div align="center">
 <sub>Figura X – Sensor de temperatura e umidade AHT10 ligado à protoboard</sub><br>
@@ -3221,7 +3228,7 @@ Clique em uma imagem para abrir o arquivo original.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Permanecem as seguintes limitações:
 
-- **Passagens, e não ocupação:** com um único sensor, não há como saber o sentido do movimento, então o firmware conta passagens, e não entradas, saídas ou o número de pessoas no ambiente. A ocupação prevista no RF04 e usada na normalização per capita da RN05 exigiria dois sensores em sequência ou um sensor com zonas, como o VL53L1X listado no BOM;
+- **Passagens, e não ocupação:** com um único sensor, não há como saber o sentido do movimento, então o firmware conta passagens, e não entradas, saídas ou o número de pessoas no ambiente. A ocupação prevista no RF04 e usada na normalização per capita da RN05 exigiria dois sensores em sequência ou um sensor com múltiplas zonas (o `VL53L0X` listado no BOM mede apenas distância em zona única);
 - **Pessoas muito próximas:** duas pessoas que passam juntas podem ser contadas como uma, e uma pessoa parada no feixe conta uma única vez;
 - **Limiar de distância:** o limiar depende da largura da passagem e precisa ser ajustado na bancada e em cada instalação.
 
@@ -3251,7 +3258,7 @@ Clique em uma imagem para abrir o arquivo original.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Alimentado em 5 V, o LM358 entrega uma saída centrada perto do meio da alimentação, que pode ultrapassar a faixa confiável do conversor do ESP32. O divisor reduz essa saída à metade, e o nível medido na bancada ficou em cerca de 1 V. O pino VP, identificado como GPIO 36 no firmware, estava livre, funciona apenas como entrada e pertence ao ADC1, que continua disponível com o Wi-Fi ativo.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O borne do primário fica na tensão da rede. A montagem e a desmontagem são feitas com a tomada desenergizada, o borne permanece isolado e a placa não é tocada enquanto estiver energizada. O transformador isola o ESP32 da rede, e o GND do ESP32 nunca é ligado à rede. As instruções de ligação e de calibração estão no [guia de montagem](../src/firmware/prototipo-fisico/prototipo-documentacao.md#sensor-de-tensão-zmpt101b), junto às dos demais componentes.
+&nbsp;&nbsp;&nbsp;&nbsp;O borne do primário fica na tensão da rede. A montagem e a desmontagem são feitas com a tomada desenergizada, o borne permanece isolado e a placa não é tocada enquanto estiver energizada. O transformador isola o ESP32 da rede, e o GND do ESP32 nunca é ligado à rede. As instruções de ligação e de calibração estão no [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-tensão-zmpt101b), junto às dos demais componentes.
 
 <div align="center">
 <sub>Figura X – Sensor de tensão ZMPT101B ligado à protoboard</sub><br>
@@ -3277,7 +3284,7 @@ Clique em uma imagem para abrir o arquivo original.
 &nbsp;&nbsp;&nbsp;&nbsp;Salvo indicação contrária no próprio caso, todos os testes partem do ambiente abaixo:
 
 - **Firmware:** versão da `develop` com as tasks #108, #110, #112, #115, #116, #117 e #118 integradas, compilada com um perfil que contenha energia, vazamento e ambiente. Se for usado o `PERFIL_DEV`, o YF-S201 e o VL53L0X também precisam estar ligados, porque um sensor ausente acende a sua combinação de falha e invalida os casos que observam os LEDs. Os dados de acesso do Wi-Fi e do broker ficam no arquivo de configuração fora do repositório (#115);
-- **Montagem:** pinagem do [guia de montagem](outros/montagem-prototipo-fisico.md#materiais-e-conexões): SCT-013 no GPIO 39, ZMPT101B no GPIO 36, sensor de vazamento alimentado em 3,3 V com o sinal direto no GPIO 34, sem divisor de tensão, AHT10 no barramento `Wire1` (GPIO 16 e 17, endereço `0x38`, alimentado em 3,3 V e compartilhado com o VL53L0X no endereço `0x29`), LCD no barramento `Wire` (GPIO 21 e 22, endereço `0x27`), botão no GPIO 35, LEDs nos GPIO 33 (verde), 25 (amarelo), 26 (vermelho), 32 (azul) e 4 (branco) e cartão microSD FAT32 inserido;
+- **Montagem:** pinagem do [guia de montagem](outros/montagem-prototipo-fisico.md#materiais-e-conexões): `SCT-013-030` no `GPIO 39`, `ZMPT101B` no `GPIO 36`, sensor de vazamento alimentado em `3,3 V` com o sinal direto no `GPIO 34` (sem divisor de tensão), `AHT10` no barramento `Wire1` (`GPIO 16` e `17`, endereço `0x38`, alimentado em `3,3 V` e compartilhado com o `VL53L0X` no endereço `0x29`), LCD no barramento `Wire` (`GPIO 21` e `22`, endereço `0x27`), botão no `GPIO 35`, LEDs nos `GPIO 33` (verde), `25` (amarelo), `26` (vermelho), `32` (azul) e `4` (branco) e cartão microSD FAT32 inserido;
 - **Rede e broker:** roteador ou ponto de acesso do celular que possa ser desligado durante o teste, broker MQTT definido na #115 e um computador com o MQTT Explorer inscrito em todos os tópicos do dispositivo (`{base}/#`);
 - **Instrumentos:** Monitor Serial em 115200 baud, multímetro, alicate amperímetro, termômetro de referência, carga resistiva conhecida (por exemplo, lâmpada incandescente ou aquecedor) ligada por uma extensão com o condutor de fase acessível, conta-gotas com água, secador de cabelo e celular para cronometrar e filmar;
 - **Segurança:** o primário do ZMPT101B e a extensão da carga ficam na tensão da rede (127 V). Montar e desmontar com a tomada desligada, não tocar nos bornes energizados e manter a água longe da eletrônica.
@@ -3346,9 +3353,9 @@ Clique em uma imagem para abrir o arquivo original.
 | **ID** | CT40 - MQTT |
 | **Descrição** | Ligar o ESP32 recém-instalado, com os três sensores integrados, e observar a inicialização pelos LEDs, pelo LCD e pelo Monitor Serial, sem consultar o computador. |
 | **Objetivo** | Validar a inicialização do dispositivo com os três sensores no mesmo ESP32 (#113, #114); [**RF04**](#rf04), [**RN08**](#rn08). |
-| **Pré-condição** | Ambiente padrão, com o broker ativo, o ESP32 desligado, a sonda de vazamento seca e nenhuma carga no SCT-013. |
+| **Pré-condição** | Ambiente padrão, com o broker ativo, o ESP32 desligado, a sonda de vazamento seca e nenhuma carga no SCT-013-030. |
 | **Procedimento de teste** | 1. Ligar o ESP32 pelo USB.<br>2. Observar os LEDs, o LCD e o Monitor Serial nos primeiros 30 s (3 ciclos). |
-| **Pós-condição / Resultado esperado** | - Monitor Serial com `Reinicio: energia ligada`, o sensor ambiental AHT10 no endereço `0x38` e `SD iniciado`.<br>- Teste de lâmpadas com os 5 LEDs acesos por cerca de 1 s; em seguida, verde aceso e branco piscando a cada 1 s (`PERFIL_DEV`) ou aceso fixo (outro perfil).<br>- LCD com a tela de abertura e `SD: OK`, trocando para a primeira tela de sensor ao fechar o 1º ciclo (10 s).<br>- A partir do 1º ciclo, uma linha por ciclo no serial com `[energia]`, `[vazamento]` e `[ambiente]` em `STATUS_NORMAL`, `SD=OK` e `LCD=OK`.<br>**Critério de aprovação:** Todos os itens atendidos e nenhuma combinação de falha nos LEDs. |
+| **Pós-condição / Resultado esperado** | - Monitor Serial com `Reinicio: energia ligada`, o sensor ambiental `AHT10` no endereço `0x38` e `SD iniciado`.<br>- Teste de lâmpadas com os 5 LEDs acesos por cerca de 1 s; em seguida, verde aceso e branco piscando a cada 1 s (`PERFIL_DEV`) ou aceso fixo (outro perfil).<br>- LCD com a tela de abertura e `SD: OK`, trocando para a primeira tela de sensor ao fechar o 1º ciclo (10 s).<br>- A partir do 1º ciclo, uma linha por ciclo no serial com `[energia]`, `[vazamento]` e `[ambiente]` em `STATUS_NORMAL`, `SD=OK` e `LCD=OK`.<br>**Critério de aprovação:** Todos os itens atendidos e nenhuma combinação de falha nos LEDs. |
 | **Resultado obtido** | Ao ligar o ESP32, o teste de lâmpadas acendeu os LEDs conforme o previsto. Em seguida, o LED verde permaneceu aceso e o LED branco passou a piscar. O Monitor Serial funcionou normalmente, registrando os ciclos. O LCD exibiu a tela com todos os sensores e, depois, a primeira tela de água. Nada ocorreu de forma diferente do esperado. |
 | **Status** | Aprovado |
 | **Observações** | Tipo: Sucesso. Evidências: vídeo da inicialização. |
@@ -3388,7 +3395,7 @@ Clique em uma imagem para abrir o arquivo original.
 | **ID** | CT42 - MQTT |
 | **Descrição** | Registrar a temperatura e a umidade do ambiente em 6 ciclos seguidos e conferir os valores no LCD e no Monitor Serial. |
 | **Objetivo** | Validar a leitura de temperatura e umidade do ambiente (#109, #110); [**RF04**](#rf04). A temperatura do ambiente é usada para relacionar o consumo da climatização às condições da sala. |
-| **Pré-condição** | Ambiente padrão, com o sensor ligado e estabilizado, longe de fontes de calor e de correntes de ar. |
+| **Pré-condição** | Ambiente padrão, com o sensor `AHT10` ligado e estabilizado, longe de fontes de calor e de correntes de ar. |
 | **Procedimento de teste** | 1. Registrar a temperatura e a umidade de 6 ciclos seguidos (1 minuto) no Monitor Serial.<br>2. Conferir a tela do ambiente no LCD em relação ao Monitor Serial. |
 | **Pós-condição / Resultado esperado** | - Temperatura e umidade registradas nos 6 ciclos seguidos.<br>- LCD com `T:xx.xC U:xx%` igual ao serial do mesmo ciclo.<br>**Critério de aprovação:** Todos os itens atendidos. |
 | **Resultado obtido** | A temperatura e a umidade foram registradas em 6 ciclos seguidos. Os valores do LCD e do Monitor Serial foram conferidos. |
@@ -3520,7 +3527,7 @@ Clique em uma imagem para abrir o arquivo original.
 | **Situação de uso** | A plataforma precisa receber cada leitura com a origem, a unidade e o status para registrar o consumo e isolar as falhas. |
 | **Configuração do ambiente** | Ambiente padrão, com o CT47 aprovado e a carga ligada ao SCT-013. |
 | **Ação do usuário** | 1. Acompanhar `{base}/telemetria` no MQTT Explorer por 2 minutos (12 ciclos).<br>2. Em 3 desses ciclos, comparar os payloads com a linha do serial da mesma amostra. |
-| **Resposta esperada do sistema** | - 12 ciclos publicados (±1), com intervalo de 10 s ± 1 s entre ciclos.<br>- Em cada ciclo, todas as medições: `corrente_rms`, `tensao_rms`, `potencia_ativa`, `energia_acumulada`, `sinal_vazamento`, `vazamento_detectado`, `temperatura_ambiente` e `umidade_relativa`.<br>- Todo payload é JSON válido, exibido formatado pelo MQTT Explorer, e tem os 7 campos do [**RF05**](#rf05); `timestamp_coleta` em ISO 8601 se a hora estiver sincronizada, ou vazio, como no [CT26](#ct26).<br>- Valores e unidades iguais aos do serial da mesma amostra.<br>**Critério de aprovação:** Todos os itens atendidos e nenhum payload sem campo obrigatório. |
+| **Resposta esperada do sistema** | - 12 ciclos publicados (±1), com intervalo de 10 s ± 1 s entre ciclos.<br>- Em cada ciclo, todas as medições: `corrente_rms`, `tensao_rms`, `potencia_ativa`, `energia_acumulada`, `sinal_vazamento`, `vazamento_detectado`, `temperatura_ambiente` e `umidade_relativa` (`AHT10`).<br>- Todo payload é JSON válido, exibido formatado pelo MQTT Explorer, e tem os 7 campos do [**RF05**](#rf05); `timestamp_coleta` em ISO 8601 se a hora estiver sincronizada, ou vazio, como no [CT26](#ct26).<br>- Valores e unidades iguais aos do serial da mesma amostra.<br>**Critério de aprovação:** Todos os itens atendidos e nenhum payload sem campo obrigatório. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
 | **Observações** | Tipo: Sucesso. Evidências planejadas: prints do MQTT Explorer com o histórico do tópico e um payload aberto, e print do serial dos mesmos ciclos. |
