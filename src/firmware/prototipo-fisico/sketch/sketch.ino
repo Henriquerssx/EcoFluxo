@@ -18,6 +18,8 @@
 //   botao.*             botao de troca de tela do LCD (debouncing por hardware, filtro RC)
 //   hora.*              fuso horario e timestamp
 //   ciclo.h             identificacao de um periodo fechado
+//   rede.*              Wi-Fi e MQTT (esp_mqtt, TLS, QoS 1), fora do loop, com reconexao automatica
+//   segredos.h          dados de acesso do Wi-Fi e do broker (fora do Git; modelo em segredos.example.h)
 //
 // Sensor de agua YF-S201: fio amarelo (sinal, passando pelo divisor de tensao) -> GPIO 27
 // LCD I2C: GND -> GND | VCC -> 5V (VIN) | SDA -> GPIO 21 | SCL -> GPIO 22
@@ -29,7 +31,7 @@
 //   10k do pull-up ao pino e capacitor de 100nF do pino ao GND; leitura por ADC com
 //   histerese, numa tarefa propria do FreeRTOS (detalhes em botao.cpp)
 // Biblioteca: "LiquidCrystal I2C" (Frank de Brabander)
-// SD, SPI, Wire e esp_task_wdt ja vem com o pacote ESP32.
+// SD, SPI, Wire, WiFi, esp_task_wdt e o cliente MQTT do ESP-IDF (mqtt_client.h) ja vem com o pacote ESP32.
 // O cartao deve estar formatado em FAT32.
 //
 // Combinacoes dos LEDs (V verde, A amarelo, R vermelho, Z azul):
@@ -39,13 +41,15 @@
 //   V+Z    funcionando, LCD sem resposta no I2C
 //   R+Z    falha de medicao do sensor de agua: vazao acima de 30 L/min
 //   A+R    falha de medicao: janela de medicao maior que 15 s
+//   A      sem Wi-Fi: medicao e gravacao no cartao continuam
+//   A+Z    com Wi-Fi, mas sem conexao com o broker MQTT
 //   V+A+R+Z+B so no teste de lampadas, logo apos a inicializacao
 //   nenhum aceso: sem energia ou ESP32 travado
 // O branco (B) nao faz parte das combinacoes: indica o perfil compilado (config.h) e diz a quais
 // sensores as demais luzes se referem. Aceso fixo: so agua. Apagado: so energia. Piscando: os dois.
 // O vermelho pisca rapido (S03) dentro das combinacoes que o usam; os demais ficam fixos.
 // Com mais de uma falha ativa, as combinacoes se alternam a cada ROTACAO_LED_MS.
-// Reservadas (ainda nao detectaveis): A, A+Z (conexao/envio), R (sensor sem sinal).
+// Reservada (ainda nao detectavel): R (sensor sem sinal).
 
 #include <esp_task_wdt.h>
 #include <esp_system.h>
@@ -56,6 +60,7 @@
 #include "hora.h"
 #include "saidas.h"
 #include "botao.h"
+#include "rede.h"
 
 uint32_t amostraBoot = 0;                      // periodos fechados desde este boot
 uint32_t inicioJanela = 0;
@@ -166,6 +171,8 @@ void setup() {
   mostraInicio(sdOk);
   Serial.println(sdOk ? "SD iniciado" : "!!! Falha ao iniciar o SD (confira fiacao e FAT32)");
 
+  iniciaRede();   // nao bloqueia: Wi-Fi e MQTT conectam em segundo plano
+
   inicioJanela = millis();
   iniciaTesteLampadas(inicioJanela);
 }
@@ -190,5 +197,6 @@ void loop() {
     Serial.println(folgaPilhaBotao());
   }
 
+  atualizaRede(agora);
   atualizaLeds(agora);
 }

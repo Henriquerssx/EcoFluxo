@@ -86,7 +86,7 @@ O sistema conta ainda com um controlador local responsável por ler e processar 
 | :--- | :--- | :--- |
 | **Supabase** | Banco de Dados e Autenticação em Nuvem | Armazena o histórico de medições em banco PostgreSQL, valida o acesso dos usuários (tokens JWT) e garante o isolamento dos dados de cada cliente (*Row Level Security* - RLS). |
 | **Vercel** | Hospedagem do Painel Web | Mantém disponível na internet a aplicação web da plataforma EcoFluxo acessada por computadores e celulares, com atualização contínua e segura. |
-| **Eclipse Mosquitto / HiveMQ Cloud** | Servidor de Mensagens (*Broker* MQTT) | Recebe e encaminha em tempo real as mensagens de medição e os alertas enviados pelos controladores ESP32 para a nuvem. |
+| **EMQX Cloud** | Servidor de Mensagens (*Broker* MQTT) | Recebe e encaminha em tempo real as mensagens de medição e os alertas enviados pelos controladores ESP32 para a nuvem. |
 | **Arduino IDE 2.x / VS Code (PlatformIO)** | Ferramenta de Gravação e Manutenção | Programa utilizado pela equipe técnica responsável para atualizar e gravar o software embarcado (firmware C++) nos controladores ESP32, quando necessário. |
 
 ### 1.2. Requisitos de Conectividade
@@ -107,10 +107,9 @@ O sistema conta ainda com um controlador local responsável por ler e processar 
   * **Barramento 1-Wire:** Comunicação digital de fio único com resistor de pull-up para leitura da sonda de temperatura blindada DS18B20.
 
 * **Requisitos de Infraestrutura / Liberações de Rede (TI do Edifício):**
-  * **Broker MQTT:** Eclipse Mosquitto (testes locais) ou HiveMQ Cloud (servidor em nuvem gerenciado).
+  * **Broker MQTT:** EMQX Cloud (plano Serverless, servidor em nuvem gerenciado), com conexão cifrada e usuário próprio para cada dispositivo.
   * **Portas a liberar na rede predial:**
-    * **Porta 1883 (TCP):** Comunicação MQTT padrão para testes de bancada em rede local.
-    * **Porta 8883 (TCP com TLS/SSL):** Canal seguro e criptografado para transmissão de telemetria em produção.
+    * **Porta 8883 (TCP com TLS/SSL):** Canal seguro e criptografado para transmissão de telemetria, usado tanto nos testes quanto em produção.
     * **Porta 443 (HTTPS):** Acesso à interface web e APIs em nuvem.
   * **Estrutura de Tópicos MQTT:**
     * Telemetria contínua: `jll/{propriedade_id}/{ativo_id}/telemetria` (contendo os campos padrão de leitura: `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade`, `status`).

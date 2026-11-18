@@ -16,9 +16,6 @@ const char CSV_CABECALHO[] =
   "amostra,boot_id,uptime_s,timestamp_coleta,hora_valida,device_id,sensor_id,"
   "tipo_medicao,valor,unidade,status,pulsos";
 
-// PENDENTE: identificador ainda nao definido pela equipe.
-const char DEVICE_ID[] = "DEVICE_PENDENTE";
-
 const char STATUS_NORMAL[] = "STATUS_NORMAL";
 const char STATUS_FALHA[]  = "STATUS_SENSOR_FAULT";
 

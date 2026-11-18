@@ -1556,7 +1556,7 @@
 - **(a) Acesso por perfil:** um roteiro automatizado de requisições, autenticado com cada conta, chama todas as rotas de página e de API das áreas do Quadro 3. Meta: 100% das combinações marcadas como "Não" retornam HTTP 403, sem dados no corpo da resposta; as marcadas como "Só leitura" recusam alterações com HTTP 403; e, sem sessão, todas as rotas retornam HTTP 401 ou levam à tela de login;
 - **(b) Senhas:** consulta à tabela de usuários do Supabase. Meta: 100% das senhas aparecem como *hash* bcrypt (prefixo `$2`), e a busca pelas senhas das contas de teste no repositório e nos logs retorna zero ocorrências;
 - **(c) Sessão:** após o login, a aba de cookies das ferramentas do navegador mostra o cookie de sessão. Meta: o cookie tem os atributos HttpOnly, Secure e SameSite=Lax, e `document.cookie`, no console, não mostra o token. No uso padrão do pacote `@supabase/ssr`, os cookies de sessão podem ser lidos pelo navegador; para cumprir este item, o login e a renovação da sessão precisam ser feitos pelo servidor da aplicação. Essa escolha será confirmada na arquitetura da solução (seção 3.3.5), e, se a equipe optar pelo uso padrão, este item e as seções 3.1.6.8 e 3.1.6.10 serão revistos juntos;
-- **(d) Comunicação:** uma requisição por `http://` e conexões de teste ao broker MQTT. Meta: o `http://` é redirecionado para `https://` com certificado válido; um cliente MQTT sem TLS ou sem credencial é recusado; um dispositivo que tenta publicar no tópico de um ativo que não é seu (`jll/{propriedade}/{ativo}/telemetria`, [**RF05**](#rf05)) é barrado pela lista de controle de acesso (ACL) do broker, e a mensagem não chega aos assinantes; e o log do broker mostra os dispositivos conectados pela porta 8883. O broker previsto na arquitetura é o **Eclipse Mosquitto** (seção 3.3.5), configurado com TLS e ACL por tópico;
+- **(d) Comunicação:** uma requisição por `http://` e conexões de teste ao broker MQTT. Meta: o `http://` é redirecionado para `https://` com certificado válido; um cliente MQTT sem TLS ou sem credencial é recusado; um dispositivo que tenta publicar no tópico de um ativo que não é seu (`jll/{propriedade}/{ativo}/telemetria`, [**RF05**](#rf05)) é barrado pela lista de controle de acesso (ACL) do broker, e a mensagem não chega aos assinantes; e o painel do broker mostra os dispositivos conectados pela porta 8883. O broker adotado na arquitetura é o **EMQX Cloud** (seção 3.3.5), configurado com TLS e ACL por tópico;
 - **(e) Banco e chaves:** consulta às tabelas do Supabase e varredura do repositório e do código enviado ao navegador. Meta: acesso por linha (RLS) ativo em 100% das tabelas; uma consulta direta às tabelas com a chave pública (*anon*), sem login, retorna vazio; e nenhuma chave secreta (chave de serviço do Supabase ou credencial do broker) é encontrada. A chave pública fica no navegador por definição, e é a RLS que limita o que ela alcança;
 - **(f) Registro de acessos:** para cada perfil, um login correto, um com senha errada e um acesso negado; depois, um registro com data de mais de 6 meses, inserido de propósito. Meta: 100% dos eventos aparecem no registro com usuário, endereço IP, data e hora, rota e resultado, e o registro antigo é apagado pela rotina de retenção (seção 3.1.6.7).
 
@@ -1616,7 +1616,7 @@ _Vídeo de explicação sobre a arquitetura da solução: (coloque aqui o link d
 
 &nbsp;&nbsp;&nbsp;&nbsp;A arquitetura técnica da solução **EcoFluxo**, ilustrada na Figura 11 e detalhada na Tabela 10, divide-se em quatro camadas: Percepção, Processamento na Borda, Comunicação e Aplicação. Na **Camada de Percepção** e na **Camada de Processamento na Borda**, encontram-se os componentes já **implementados** no protótipo físico da Sprint 2: o sensor de vazão de efeito Hall **YF-S201** (`FS1`, faixa de 1 a 30 L/min e fator nominal de 450 pulsos/L, pendente de calibração após o [CT27](#ct27)), conectado ao `GPIO 27` por meio de um divisor de tensão (10 kΩ interno e 20 kΩ externos, reduzindo o sinal de 5 V para ≈ 3,33 V); o microcontrolador **ESP32 DevKitC** (`U1`), que totaliza os pulsos por interrupção a cada 10 s sem bloquear o laço principal, supervisiona a execução com *Watchdog Timer* de 20 s e atribui `STATUS_SENSOR_FAULT` a leituras fora de escala sem descartá-las ([**RF04**](#rf04)); o **Display LCD 16×2 I2C** (`0x27`, `SDA = GPIO 21`, `SCL = GPIO 22`), que exibe o volume do período, o acumulado e avisos locais; os **cinco LEDs de estado** (`GPIO 33, 25, 26, 32 e 4`); e o módulo **cartão microSD FAT32** (`SD1`) via SPI (`GPIO 5, 18, 19 e 23`), que persiste localmente o arquivo `/telemetria_agua.csv` e restaura a contagem acumulada após reinicializações ([**RF03**](#rf03), [**RNF05**](#rnf05)). Para as próximas sprints, **está prevista** a integração dos demais sensores externos especificados no [**RF04**](#rf04) e no [**RNF08**](#rnf08) — transformador de corrente **SCT-013**, sonda térmica **DS18B20**, acelerômetro **MPU-6050** (`0x68`), sensor ambiental **BME280** (`0x76`/`0x77`) e sensor óptico de ocupação **VL53L1X** (`0x29`), além da definição sobre o sensor ultrassônico **HC-SR04** — mantendo o ciclo nominal parametrizável de 30 s. A solução **não possui atuadores** para intervir nos equipamentos da JLL, atuando exclusivamente em modo de monitoramento; cabe destacar que, até o momento, o protótipo em bancada utiliza o `YF-S201` em linha e ainda não comprova a instalação não invasiva em campo prevista no [**RF04**](#rf04) e no [**RNF08**](#rnf08). O módulo relé (`K1`) e a minibomba submersível (`P1`) listados no BOM servem apenas para circular água na bancada de testes e não são controlados pelo ESP32.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A **Camada de Comunicação** e a **Camada de Aplicação** encontram-se **planejadas** para as Sprints 3 e 4. No enlace de comunicação, **está previsto** que o ESP32 mantenha conexão sem fio com a rede **Wi-Fi corporativa (IEEE 802.11 b/g/n)**, sincronize o horário via NTP e retenha as medições no cartão microSD durante quedas de rede de até 24 horas, retransmitindo o lote acumulado em ordem cronológica (FIFO) sem perdas nem duplicidades após a reconexão ([**RF03**](#rf03), [**RNF05**](#rnf05), [**RN07**](#rn07)). As leituras serão formatadas em JSON (`device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade` e `status`) e publicadas no **Broker MQTT em nuvem (previsto `Eclipse Mosquitto`)** sobre conexão cifrada **TLS (porta 8883)**, com **QoS 1** (`PUBACK`) e permissão restrita ao tópico `jll/{propriedade}/{ativo}/telemetria` ([**RF05**](#rf05)). Na aplicação, caberá ao backend no **Supabase (PostgreSQL)** subscrever os tópicos MQTT, gravar as séries temporais e monitorar a conectividade por *heartbeat*, alterando o estado do ativo para `Desconectado` quando o tempo desde a última transmissão ultrapassar três ciclos nominais sem telemetria (90 s), além de classificar os estados `Normal`, `Atenção` e `Crítico` ([**RF07**](#rf07)). Os estados e alertas serão entregues via **Supabase Realtime** para a interface web e mobile responsiva (≥ 360 px) hospedada na **Vercel** ([**RNF08**](#rnf08)), buscando atender à meta de projeto do [**RNF02**](#rnf02) (tempo entre a coleta e a exibição do alerta de até 5 s no p95 e máximo de 10 s, estimada a partir das referências bibliográficas e a ser medida no protótipo online, com alertas de ativos *Tier 1* posicionados no topo da fila); no sentido inverso, o fluxo de comandos permitirá ao usuário confirmar alertas e parametrizar dispositivos e limiares pela interface.
+&nbsp;&nbsp;&nbsp;&nbsp;A **Camada de Comunicação** e a **Camada de Aplicação** encontram-se **planejadas** para as Sprints 3 e 4. No enlace de comunicação, **está previsto** que o ESP32 mantenha conexão sem fio com a rede **Wi-Fi corporativa (IEEE 802.11 b/g/n)**, sincronize o horário via NTP e retenha as medições no cartão microSD durante quedas de rede de até 24 horas, retransmitindo o lote acumulado em ordem cronológica (FIFO) sem perdas nem duplicidades após a reconexão ([**RF03**](#rf03), [**RNF05**](#rnf05), [**RN07**](#rn07)). As leituras serão formatadas em JSON (`device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade` e `status`) e publicadas no **Broker MQTT em nuvem (`EMQX Cloud`)** sobre conexão cifrada **TLS (porta 8883)**, com **QoS 1** (`PUBACK`) e permissão restrita ao tópico `jll/{propriedade}/{ativo}/telemetria` ([**RF05**](#rf05)). Na aplicação, caberá ao backend no **Supabase (PostgreSQL)** subscrever os tópicos MQTT, gravar as séries temporais e monitorar a conectividade por *heartbeat*, alterando o estado do ativo para `Desconectado` quando o tempo desde a última transmissão ultrapassar três ciclos nominais sem telemetria (90 s), além de classificar os estados `Normal`, `Atenção` e `Crítico` ([**RF07**](#rf07)). Os estados e alertas serão entregues via **Supabase Realtime** para a interface web e mobile responsiva (≥ 360 px) hospedada na **Vercel** ([**RNF08**](#rnf08)), buscando atender à meta de projeto do [**RNF02**](#rnf02) (tempo entre a coleta e a exibição do alerta de até 5 s no p95 e máximo de 10 s, estimada a partir das referências bibliográficas e a ser medida no protótipo online, com alertas de ativos *Tier 1* posicionados no topo da fila); no sentido inverso, o fluxo de comandos permitirá ao usuário confirmar alertas e parametrizar dispositivos e limiares pela interface.
 
 <div align="center">
 <sub>Figura 11 – Diagrama em blocos da arquitetura técnica da solução EcoFluxo</sub><br>
@@ -1653,7 +1653,7 @@ flowchart LR
     subgraph Camada_Comunicacao["3. Camada de Comunicação"]
         direction TB
         WIFI["Rede Sem Fio Corporativa<br/>Conectar via Wi-Fi 802.11 e sincronizar NTP"]:::planejado
-        BROKER["Broker MQTT em Nuvem (previsto Eclipse Mosquitto)<br/>Receber e rotear telemetria JSON (QoS 1 / ACL)"]:::planejado
+        BROKER["Broker MQTT em Nuvem (EMQX Cloud)<br/>Receber e rotear telemetria JSON (QoS 1 / ACL)"]:::planejado
     end
 
     subgraph Camada_Aplicacao["4. Camada de Aplicação"]
@@ -1712,7 +1712,7 @@ flowchart LR
 | **Display LCD 16×2 (`HD44780`) + Adaptador I2C `PCF8574` (`S07`)** | Display (Apresentador Local) | Exibir localmente o volume do período (`P:0.000L`), o volume acumulado (`T:0.000 L`), o aviso `SEM LEITURA` e o status do cartão (`SD: OK`, `SD: ERRO`, `SD!`). | Display alfanumérico de 16 colunas × 2 linhas, luz de fundo azul, alimentação 5 V, com verificação de resposta no barramento I2C a cada ciclo. | Cabeada — Barramento **I2C** no endereço `0x27` (`SDA = GPIO 21`, `SCL = GPIO 22`, `VCC = 5V`, `GND`). | **Implementado** |
 | **Conjunto de 5 LEDs de Estado (`S01` a `S04`, `S06`)** | Sinalizadores Visuais (Interface Local) | Sinalizar localmente a condição de operação: Verde (normal), Amarelo (alerta/SD/janela), Vermelho (crítico/falha de sensor piscando a 200 ms), Azul (erro de LCD/SD/sensor) e Branco (identifica o perfil compilado). | 5 LEDs difusos de 5 mm com rotinas não bloqueantes de combinação, alternância a cada 2 s entre múltiplas falhas e teste de lâmpadas de 1 s na inicialização. | Cabeada — Saídas digitais: Verde `GPIO 33` (220 Ω), Amarelo `GPIO 25` (220 Ω), Vermelho `GPIO 26` (220 Ω), Azul `GPIO 32` (100 Ω) e Branco `GPIO 4` (220 Ω). | **Implementado** |
 | **Módulo Leitor microSD (`SD1`) + Cartão 16 GB FAT32** | Armazenamento Local (Contingência) | Gravar localmente as medições em CSV (`/telemetria_agua.csv`), restaurar o acumulado após reinício e, na versão conectada, operar como *buffer offline* (FIFO) em quedas de Wi-Fi de até 24 horas ([**RF03**](#rf03), [**RNF05**](#rnf05), [**RN07**](#rn07)). | Cartão microSD de 16 GB em FAT32; registra 3 linhas por ciclo com 12 colunas; lê os últimos 600 bytes do arquivo no *boot* para restaurar `amostra`, `boot_id` e `pulsos`. | Cabeada — Barramento **SPI (VSPI)**: `CS = GPIO 5`, `SCK = GPIO 18`, `MISO = GPIO 19`, `MOSI = GPIO 23` (5 V / `GND`). | **Implementado** *(gravação e restauro local)* / **Planejado** *(reenvio FIFO pós-reconexão)* |
-| **Broker MQTT em Nuvem (previsto `Eclipse Mosquitto`)** | Middleware de Mensageria (Comunicação) | Receber as mensagens JSON publicadas pelos dispositivos ESP32 e roteá-las para o serviço de ingestão da plataforma central ([**RF05**](#rf05)). | Broker MQTT em nuvem (solução de referência prevista: **Eclipse Mosquitto**) operando sobre **TLS (porta 8883)**, **QoS 1** (`PUBACK`), credencial individual por dispositivo e lista de controle de acesso (**ACL**) restrita ao tópico `jll/{propriedade}/{ativo}/telemetria`. | Sem Fio a partir do ESP32 (via **Wi-Fi IEEE 802.11 b/g/n**) e Rede IP/TLS com o backend. | **Planejado** |
+| **Broker MQTT em Nuvem (`EMQX Cloud`)** | Middleware de Mensageria (Comunicação) | Receber as mensagens JSON publicadas pelos dispositivos ESP32 e roteá-las para o serviço de ingestão da plataforma central ([**RF05**](#rf05)). | Broker MQTT em nuvem (**EMQX Cloud**, plano Serverless) operando sobre **TLS (porta 8883)**, **QoS 1** (`PUBACK`), credencial individual por dispositivo e lista de controle de acesso (**ACL**) restrita ao tópico `jll/{propriedade}/{ativo}/telemetria`. | Sem Fio a partir do ESP32 (via **Wi-Fi IEEE 802.11 b/g/n**) e Rede IP/TLS com o backend. | **Planejado** |
 | **Backend e Banco de Dados (`Supabase`)** | Persistência e Processamento (Aplicação) | Subscrever os tópicos MQTT, persistir as leituras sem duplicidade, avaliar regras de transição de estado e o *heartbeat* de desconexão (90 s) e enviar alertas em tempo real à interface ([**RF05**](#rf05), [**RF07**](#rf07), [**RNF02**](#rnf02)). | Banco PostgreSQL no **Supabase** com controle de acesso e entrega de eventos via **Supabase Realtime** (*Postgres Changes* ou *Broadcast*). | Rede IP / HTTPS / WebSockets (WSS) e cliente assinante MQTT sobre TLS. | **Planejado** |
 | **Aplicação Web e Mobile (`Vercel`)** | Dashboard e Interface do Usuário (Aplicação) | Apresentar o estado dos ativos (`Normal`, `Atenção`, `Crítico` ou `Desconectado`), a fila de alertas priorizada para o técnico no celular e os painéis gerenciais no computador, além de enviar confirmações e configurações ao backend ([**RF07**](#rf07), [**RNF02**](#rnf02), [**RNF08**](#rnf08)). | Aplicação web responsiva (telas a partir de 360 px sem rolagem horizontal) hospedada na **Vercel** sobre HTTPS. | Rede IP / HTTPS / WSS integrada ao Supabase. | **Planejado** |
 
@@ -1765,9 +1765,9 @@ flowchart LR
 
 &nbsp;&nbsp;&nbsp;&nbsp;A arquitetura **não possui atuadores** para intervir elétrica ou mecanicamente nos equipamentos da JLL (chillers, bombas, quadros elétricos ou registros hidráulicos), operando em monitoramento exclusivamente passivo para preservar segurança e garantias de fábrica ([**RF04**](#rf04), [**RN03**](#rn03), [**RNF08**](#rnf08)). O **módulo relé 5 V (`K1`, JQC-3FF)**, a **minibomba DC 3–6 V (`P1`, JT-180)** e o **diodo `1N4007` (`D1`)** listados no BOM (seção 3.1.7) compõem apenas a bancada auxiliar de recirculação hidráulica para gerar fluxo no `YF-S201`, sem ligação lógica ao ESP32 nem acionamento pelo Broker MQTT ou pelo dashboard.
 
-**Broker MQTT em Nuvem: previsto Eclipse Mosquitto (planejado)**
+**Broker MQTT em Nuvem: EMQX Cloud (planejado)**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Middleware *Publish/Subscribe* em nuvem (com o **Eclipse Mosquitto** adotado como solução de referência prevista) que desacopla os dispositivos de campo dos serviços em nuvem ([**RF05**](#rf05), [**RNF03**](#rnf03)). Na arquitetura, seus requisitos operacionais são:
+&nbsp;&nbsp;&nbsp;&nbsp;Middleware *Publish/Subscribe* em nuvem que desacopla os dispositivos de campo dos serviços em nuvem ([**RF05**](#rf05), [**RNF03**](#rnf03)). A equipe adotou o **EMQX Cloud** (plano Serverless) no lugar do Eclipse Mosquitto, antes previsto, porque ele já oferece TLS na porta 8883, credencial por dispositivo e ACL por tópico sem exigir um servidor próprio para manter. Como o protocolo é o MQTT padrão, uma troca futura de broker exige apenas mudar os dados de acesso do firmware. O broker foi configurado na task #115 (deployment `jll-ecofluxo`, plano gratuito, região `us-east-1`), com um usuário para o ESP32 e outro para o cliente de testes MQTTX Web, cada um com permissão só nos seus tópicos, e a configuração está descrita na seção 3.4.3.22. Na arquitetura, seus requisitos operacionais são:
 
 - **Segurança e ACL ([**RNF06**](#rnf06)):** comunicação cifrada **MQTT sobre TLS (porta 8883)**, credenciais por dispositivo e **Lista de Controle de Acesso (ACL)** restringindo cada ESP32 ao tópico `jll/{propriedade}/{ativo}/telemetria` (escolha preliminar a validar na seção 3.4.3).
 - **Garantia de entrega e formato aberto ([**RF03**](#rf03), [**RF05**](#rf05), [**RNF03**](#rnf03), [**RNF05**](#rnf05)):** **QoS 1 (`PUBACK`)** para confirmar recebimento antes do avanço da fila FIFO no microSD e transporte de *payload* **JSON** com os sete campos obrigatórios (`device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade` e `status`) acrescidos de metadados de sequência para desduplicação.
@@ -1841,7 +1841,7 @@ flowchart LR
 | **ADC Analógico / 1-Wire** | Percepção ↔ Borda | Cabeada (pinos `[A DEFINIR]`) | `SCT-013` → `ESP32`; `DS18B20` → `ESP32` | Leitura de corrente AC condicionada (ADC 12 bits) e temperatura em sonda blindada (1-Wire). | **Planejado** |
 | **Wi-Fi (`IEEE 802.11 b/g/n`)** | Comunicação | Sem fio (`2,4 GHz`) | `ESP32` ↔ Ponto de Acesso Predial | Enlace local sem fio conectando o dispositivo de borda à Internet e ao Broker MQTT. | **Planejado** |
 | **NTP** | Comunicação | Rede IP (`UDP`, porta `123`) | `ESP32` ↔ Servidor NTP (`UTC-3`) | Sincronização horária em BRT para preenchimento do `timestamp_coleta` (ISO 8601). | **Planejado** *(base em `hora.cpp`)* |
-| **MQTT (`v3.1.1+`) sobre TLS** | Comunicação ↔ Aplicação | Rede IP cifrada (`TCP`, porta `8883`), **QoS 1** (`PUBACK`) | `ESP32` → `Broker MQTT (previsto Mosquitto)` → `Supabase` | Publicação e subscrição leve de payloads JSON em `jll/{propriedade}/{ativo}/telemetria` com ACL por dispositivo. | **Planejado** |
+| **MQTT (`v3.1.1+`) sobre TLS** | Comunicação ↔ Aplicação | Rede IP cifrada (`TCP`, porta `8883`), **QoS 1** (`PUBACK`) | `ESP32` → `Broker MQTT (EMQX Cloud)` → `Supabase` | Publicação e subscrição leve de payloads JSON em `jll/{propriedade}/{ativo}/telemetria` com ACL por dispositivo. | **Planejado** |
 | **HTTPS (`HTTP sobre TLS`)** | Aplicação | Rede IP cifrada (`TCP`, porta `443`) | `Vercel` ↔ `Supabase` (usuários ↔ backend) | Autenticação, consultas D-1, exportação `.csv`, cadastro de ativos/limiares e confirmação de alertas. | **Planejado** |
 | **WebSockets Seguros (`WSS`)** | Aplicação | Conexão persistente TLS (`Supabase Realtime`) | `Supabase` → `Vercel` (navegador/mobile) | Entrega em tempo real de mudanças de estado e alertas para técnico e coordenador. | **Planejado** |
 
@@ -1855,7 +1855,7 @@ flowchart LR
 
 1. **Fluxo de Dados em Operação Normal (aquisição até visualização):**
    - *Aquisição na borda:* ao fechar cada janela (`10 s` em bancada; `30 s` nominais previstos), o ESP32 calcula as grandezas padronizadas, sinaliza falhas físicas/de ciclo com `STATUS_SENSOR_FAULT` sem descartar o registro, atualiza LCD e LEDs e grava no cartão microSD.
-   - *Transmissão MQTT (planejado):* com Wi-Fi conectado e hora sincronizada via NTP, o dispositivo empacota os sete campos obrigatórios em JSON ([**RF05**](#rf05)) e publica via **MQTT/TLS (porta 8883, QoS 1)** no tópico `jll/{propriedade}/{ativo}/telemetria` do broker MQTT em nuvem (previsto Eclipse Mosquitto) aguardando `PUBACK`.
+   - *Transmissão MQTT (planejado):* com Wi-Fi conectado e hora sincronizada via NTP, o dispositivo empacota os sete campos obrigatórios em JSON ([**RF05**](#rf05)) e publica via **MQTT/TLS (porta 8883, QoS 1)** no tópico `jll/{propriedade}/{ativo}/telemetria` do broker MQTT em nuvem (EMQX Cloud) aguardando `PUBACK`.
    - *Ingestão e entrega (planejado):* o Supabase associa (`device_id`, `sensor_id`) → ativo, isola `STATUS_SENSOR_FAULT` dos totalizadores, atualiza *heartbeat* e limiares, envia alertas por **Supabase Realtime (`WSS`)** à interface na **Vercel** (*Tier 1* no topo da fila móvel) e executa a consolidação diária **D-1** para séries temporais, indicadores ESG e `.csv`.
 
 2. **Fluxo de Contingência Offline e Recuperação Cronológica:**
@@ -1877,14 +1877,14 @@ flowchart LR
 
 | ID | Requisito / Regra | Camadas e componentes da arquitetura envolvidos | Mecanismo arquitetural (protocolos, fluxos e controles) | Estado na arquitetura |
 | :---: | :--- | :--- | :--- | :--- |
-| [**RF03**](#rf03) | Conectividade Wi-Fi e contingência com buffer offline | **Borda** (`ESP32 U1`, `microSD SD1`) → **Comunicação** (`Wi-Fi 802.11`, broker MQTT previsto `Mosquitto`) → **Aplicação** (`Supabase`) | Gravação contínua em FAT32 via `SPI` (`GPIO 5, 18, 19, 23`); reconexão Wi-Fi em segundo plano e *flush* cronológico (FIFO) condicionado a `PUBACK` (`QoS 1`) com desduplicação na ingestão. | **Parcial** *(SD local implementado; Wi-Fi e flush FIFO planejados)* |
+| [**RF03**](#rf03) | Conectividade Wi-Fi e contingência com buffer offline | **Borda** (`ESP32 U1`, `microSD SD1`) → **Comunicação** (`Wi-Fi 802.11`, broker MQTT `EMQX Cloud`) → **Aplicação** (`Supabase`) | Gravação contínua em FAT32 via `SPI` (`GPIO 5, 18, 19, 23`); reconexão Wi-Fi em segundo plano e *flush* cronológico (FIFO) condicionado a `PUBACK` (`QoS 1`) com desduplicação na ingestão. | **Parcial** *(SD local implementado; Wi-Fi e flush FIFO planejados)* |
 | [**RF04**](#rf04) | Coleta não invasiva de leituras operacionais e *utilities* | **Percepção** (`YF-S201`, `SCT-013`, `DS18B20`, `MPU-6050`, `BME280`, `VL53L1X`) → **Borda** (`ESP32 U1`) | Aquisição sob contrato `sensor.h` em ciclo não bloqueante (`10 s` em bancada; `30 s` parametrizável), preservando falhas (`STATUS_SENSOR_FAULT`) sem descarte; sensores externos não invasivos previstos para campo. | **Parcial** *(`YF-S201` em linha na bancada; demais sensores e campo planejados)* |
-| [**RF05**](#rf05) | Formatação, publicação e ingestão de telemetria MQTT | **Borda** (`ESP32 U1`) → **Comunicação** (`Wi-Fi`, `NTP`, broker MQTT previsto `Mosquitto`) → **Aplicação** (`Supabase`) | Empacotamento JSON com os sete campos obrigatórios (`device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade`, `status`), publicação `MQTT/TLS` (porta `8883`, `QoS 1`) em `jll/{propriedade}/{ativo}/telemetria` e ingestão no PostgreSQL. | **Planejado** *(base temporal `TZ` em `hora.cpp`)* |
+| [**RF05**](#rf05) | Formatação, publicação e ingestão de telemetria MQTT | **Borda** (`ESP32 U1`) → **Comunicação** (`Wi-Fi`, `NTP`, broker MQTT `EMQX Cloud`) → **Aplicação** (`Supabase`) | Empacotamento JSON com os sete campos obrigatórios (`device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade`, `status`), publicação `MQTT/TLS` (porta `8883`, `QoS 1`) em `jll/{propriedade}/{ativo}/telemetria` e ingestão no PostgreSQL. | **Planejado** *(base temporal `TZ` em `hora.cpp`)* |
 | [**RF06**](#rf06) | Validação de dados e isolamento de falhas de sensoriamento | **Borda** (`ESP32 U1`, `LCD S07`, `LEDs`) → **Aplicação** (`Supabase`) | Validação em dois níveis: borda sinaliza `STATUS_SENSOR_FAULT` (ex.: vazão `> 30 L/min` ou janela `> 15 s`) e exibe no LCD/LEDs sem descartar; backend valida faixas físicas e isola falhas em log técnico, excluindo-as de totais e ESG. | **Parcial** *(borda implementada; auditoria e exclusão no backend planejadas)* |
 | [**RF07**](#rf07) | Monitoramento em tempo real do estado de ativos críticos | **Borda** (`ESP32 U1`, `LCD`, `LEDs`) → **Comunicação** (broker MQTT) → **Aplicação** (`Supabase`, `Vercel`) | Avaliação contínua de telemetrias para classificar `Normal`, `Atenção` e `Crítico` (prioridade *Tier 1*) e controle de *heartbeat* para marcar `Desconectado` após 3 ciclos sem dados (`90 s`), propagado via `WSS`. | **Parcial** *(sinalização local implementada; máquina de estados e heartbeat planejados)* |
 | [**RF08**](#rf08) | Detecção de anomalias operacionais e geração de alertas | **Aplicação** (`Supabase` PostgreSQL + Realtime `WSS`, `Vercel` via `HTTPS`) | Motor de regras compara leituras válidas com limiares parametrizáveis por tipo de ativo (sem regravar firmware), ordena fila móvel por severidade e *Tier 1*, aplica histerese de `60 min`, registra confirmação e escala após `30 min` para o coordenador. | **Planejado** |
 | [**RNF01**](#rnf01) | Adequação funcional (correção funcional) | **Percepção** + **Borda** (`ESP32`) → **Aplicação** (`Supabase` Validador + Consolidador D-1, `Vercel`) | Exclusão compulsória de `STATUS_SENSOR_FAULT`, desduplicação `QoS 1`/FIFO, recálculo (*upsert*) D-1 para lotes atrasados e regras determinísticas de severidade; calibração do `YF-S201` pendente após erro de `42,3%` no [CT27](#ct27). | **Parcial** *(exclusão local implementada; calibração e backend D-1 planejados)* |
-| [**RNF02**](#rnf02) | Eficiência de desempenho (comportamento em relação ao tempo) | **Percepção** + **Borda** (`ESP32`) → **Comunicação** (`Wi-Fi`, `NTP`, broker MQTT previsto `Mosquitto`) → **Aplicação** (`Supabase Realtime WSS`, `Vercel`) | Interrupção `FALLING` e ciclo `millis()` não bloqueantes, sincronismo `NTP` (`BRT`), `MQTT QoS 1` e entrega via `Supabase Realtime` (*Postgres Changes* ou *Broadcast*) dimensionados para alerta em `p95 ≤ 5 s` (máx. `10 s`) com *Tier 1* no topo. | **Planejado** *(borda não bloqueante implementada; latência a medir no protótipo online)* |
+| [**RNF02**](#rnf02) | Eficiência de desempenho (comportamento em relação ao tempo) | **Percepção** + **Borda** (`ESP32`) → **Comunicação** (`Wi-Fi`, `NTP`, broker MQTT `EMQX Cloud`) → **Aplicação** (`Supabase Realtime WSS`, `Vercel`) | Interrupção `FALLING` e ciclo `millis()` não bloqueantes, sincronismo `NTP` (`BRT`), `MQTT QoS 1` e entrega via `Supabase Realtime` (*Postgres Changes* ou *Broadcast*) dimensionados para alerta em `p95 ≤ 5 s` (máx. `10 s`) com *Tier 1* no topo. | **Planejado** *(borda não bloqueante implementada; latência a medir no protótipo online)* |
 | [**RNF03**](#rnf03) | Compatibilidade (interoperabilidade e coexistência) | **Borda** (`ESP32`) → **Comunicação** (broker MQTT) → **Aplicação** (`Supabase`, `Vercel`) | Contratos abertos (JSON no MQTT do [**RF05**](#rf05) e `.csv` UTF-8 com BOM e delimitador `;` no [**RF13**](#rf13) para Excel e Power BI) e coexistência passiva, sem atuadores em campo nem integração com o sistema legado de OS da JLL ([**RN02**](#rn02)). | **Planejado** *(CSV local sem BOM/vírgula na bancada; contrato completo planejado)* |
 | [**RNF05**](#rnf05) | Confiabilidade (tolerância a falhas e recuperabilidade) | **Borda** (`ESP32 U1`, *Watchdog* `20 s`, `microSD SD1`) → **Comunicação** (broker MQTT QoS 1) → **Aplicação** (`Supabase`) | Supervisão por *Watchdog*, restauração de contadores no *boot*, retenção não volátil em `microSD` FAT32 (`16 GB`) para quedas de até `24 h` e retransmissão ordenada sem duplicidades (limitada nos [CT34](#ct34)–[CT35](#ct35) quando o cartão falha). | **Parcial** *(WDT e restauro no SD implementados; retenção RAM e flush planejados)* |
 | [**RNF06**](#rnf06) | Segurança (confidencialidade, integridade, autenticidade e responsabilização) | **Comunicação** (broker MQTT TLS/ACL) → **Aplicação** (`Supabase Auth/RLS/Logs`, `Vercel HTTPS/RBAC`) | `MQTT/TLS` (`8883`) com credenciais e `ACL` por tópico; `HTTPS` na Vercel; `RBAC` no servidor (Quadro 3, HTTP `403`/`401`); sessão em cookie `HttpOnly`, `Secure` e `SameSite=Lax`; senhas em `bcrypt`; `RLS` em 100% das tabelas; zero segredos no código; logs por 6 meses. | **Planejado** |
@@ -1899,9 +1899,9 @@ flowchart LR
 
 **Relação com os Requisitos Funcionais (`RF03` a `RF08`)**
 
-- [**RF03**](#rf03) (**Conectividade Wi-Fi e Contingência com Buffer Offline**): na camada de borda, o ESP32 já persiste amostras no cartão microSD FAT32 via barramento SPI (`GPIO 5, 18, 19 e 23`) em `/telemetria_agua.csv` e restaura contadores no *boot* (`armazenamento.cpp`); nas Sprints 3 e 4, o módulo Wi-Fi `802.11 b/g/n` executará reconexão automática em segundo plano e o esvaziamento cronológico (FIFO) do *buffer* condicionado ao `PUBACK` (QoS 1) do broker MQTT em nuvem (previsto Eclipse Mosquitto), permitindo que o backend no **Supabase** grave as leituras em ordem sem duplicidade.
+- [**RF03**](#rf03) (**Conectividade Wi-Fi e Contingência com Buffer Offline**): na camada de borda, o ESP32 já persiste amostras no cartão microSD FAT32 via barramento SPI (`GPIO 5, 18, 19 e 23`) em `/telemetria_agua.csv` e restaura contadores no *boot* (`armazenamento.cpp`); nas Sprints 3 e 4, o módulo Wi-Fi `802.11 b/g/n` executará reconexão automática em segundo plano e o esvaziamento cronológico (FIFO) do *buffer* condicionado ao `PUBACK` (QoS 1) do broker MQTT em nuvem (EMQX Cloud), permitindo que o backend no **Supabase** grave as leituras em ordem sem duplicidade.
 - [**RF04**](#rf04) (**Coleta Não Invasiva de Leituras Operacionais e Utilities**): na camada de percepção, o sensor `YF-S201` já opera em bancada no `GPIO 27` sob o contrato modular `sensor.h` em ciclo não bloqueante (`10 s` em bancada; `30 s` nominais parametrizáveis no MVP), atribuindo `STATUS_SENSOR_FAULT` a leituras fora de faixa sem descartá-las; como o `YF-S201` está montado em linha na bancada, o atendimento integral à instalação não invasiva em campo ([**RN03**](#rn03)) dependerá da integração dos sensores externos previstos (`SCT-013`, `DS18B20`, `MPU-6050`, `BME280` e `VL53L1X`) e de validação nos ativos da JLL.
-- [**RF05**](#rf05) (**Formatação, Publicação e Ingestão de Telemetria MQTT**): o ESP32 atuará como publicador empacotando os sete campos obrigatórios (`device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade` e `status`) em JSON com hora sincronizada por **NTP (`UTC-3`)**, publicando via **MQTT/TLS (porta 8883, QoS 1)** no tópico `jll/{propriedade}/{ativo}/telemetria` do broker MQTT em nuvem (previsto **Eclipse Mosquitto**), de onde o serviço assinante no **Supabase** decodifica o pacote, resolve (`device_id`, `sensor_id`) para o ativo cadastrado ([**RF02**](#rf02)) e persiste os registros no PostgreSQL.
+- [**RF05**](#rf05) (**Formatação, Publicação e Ingestão de Telemetria MQTT**): o ESP32 atuará como publicador empacotando os sete campos obrigatórios (`device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade` e `status`) em JSON com hora sincronizada por **NTP (`UTC-3`)**, publicando via **MQTT/TLS (porta 8883, QoS 1)** no tópico `jll/{propriedade}/{ativo}/telemetria` do broker MQTT em nuvem (**EMQX Cloud**), de onde o serviço assinante no **Supabase** decodifica o pacote, resolve (`device_id`, `sensor_id`) para o ativo cadastrado ([**RF02**](#rf02)) e persiste os registros no PostgreSQL.
 - [**RF06**](#rf06) (**Validação de Dados e Isolamento de Falhas de Sensoriamento**): a arquitetura distribui a validação em duas etapas: na borda, o ESP32 identifica valores fora da escala nominal (ex.: vazão `> 30 L/min`) ou atrasos de ciclo (`> 15 s`), rotula `STATUS_SENSOR_FAULT`, mantém a linha bruta no CSV e sinaliza localmente no LCD (`"SEM LEITURA"`) e nos LEDs; na aplicação, o pipeline de validação do **Supabase** verifica faixas físicas absolutas (como `-20 °C` a `150 °C` para temperatura e limites nominais de corrente), direciona pacotes inválidos ou corrompidos apenas para o log de auditoria técnica (excluindo-os de totalizadores e cálculos ESG) e encaminha desvios fisicamente plausíveis ao motor de alertas, além de detectar inatividade prolongada de medidores de pulso.
 - [**RF07**](#rf07) (**Monitoramento em Tempo Real do Estado de Ativos Críticos**): na camada de aplicação, o backend no **Supabase** processa as telemetrias válidas e o *heartbeat* de cada dispositivo, classificando os ativos em `Normal`, `Atenção` ou `Crítico` (com prioridade para ativos *Tier 1*, [**RN03**](#rn03)) e transitando para `Desconectado` quando o intervalo sem transmissão ultrapassar três ciclos nominais (`90 s`). As transições são propagadas via **Supabase Realtime (`WSS`)** para atualização imediata na interface na **Vercel** (organizada em abas por especialidade para o técnico), complementando a sinalização local em campo por LCD e LEDs.
 - [**RF08**](#rf08) (**Detecção de Anomalias Operacionais e Geração de Alertas**): o motor de regras e alertas no **Supabase** compara as telemetrias válidas aos limiares parametrizados por tipo de ativo pelo coordenador (evitando regravação do firmware, [**RNF07**](#rnf07)), gera eventos ordenados por severidade e criticidade *Tier 1* na fila móvel do técnico via `WSS`, aplica janela de histerese de `60 min` contra disparos repetidos e recebe a confirmação do técnico via **HTTPS** na **Vercel**, elevando automaticamente a `Crítico` e notificando o `Coordenador de Facilities` se não houver confirmação em `30 min`, sem acionar sistemas externos de OS ([**RN02**](#rn02)).
@@ -1909,16 +1909,16 @@ flowchart LR
 **Relação com os Requisitos Não Funcionais (`RNF01`, `RNF02`, `RNF03`, `RNF05`, `RNF06` e `RNF08`)**
 
 - [**RNF01**](#rnf01) (**Adequação funcional: correção funcional**): a exatidão dos totais de consumo D-1, indicadores ESG e severidades de alerta é garantida arquiteturalmente pela combinação de quatro mecanismos no fluxo `ESP32 → broker MQTT → Supabase`: (i) rotulagem na borda e isolamento no backend de registros `STATUS_SENSOR_FAULT` para que nunca contaminem somatórios; (ii) desduplicação na ingestão para evitar contagem dupla em retransmissões `QoS 1` ou *flush* do microSD; (iii) rotina agendada em `UTC-3` com recálculo completo (*upsert*) dos dias afetados por lotes atrasados; e (iv) avaliação determinística de limiares no PostgreSQL. Em bancada, permanece pendente a calibração hidráulica do `YF-S201` após o desvio de `42,3%` registrado no [CT27](#ct27), condição necessária para atingir a tolerância de 2 casas decimais no protótipo online.
-- [**RNF02**](#rnf02) (**Eficiência de desempenho: comportamento em relação ao tempo**): o orçamento de latência da arquitetura combina aquisição não bloqueante por interrupção (`FALLING`) e laço `millis()` no **ESP32**, sincronização horária **NTP** (para medição precisa entre `timestamp_coleta` e exibição), publicação **MQTT QoS 1** no broker MQTT (previsto Mosquitto) e entrega assíncrona via **Supabase Realtime (`WSS`)** (avaliando *Postgres Changes* ou *Broadcast*) para a aplicação na **Vercel**, visando manter a exibição de alertas em `p95 ≤ 5 s` (máximo `10 s`) com ativos *Tier 1* ordenados no topo da fila, métrica a ser validada no protótipo online (seção 3.4.4).
-- [**RNF03**](#rnf03) (**Compatibilidade: interoperabilidade e coexistência**): a interoperabilidade apoia-se em formatos abertos e documentados entre camadas (JSON padronizado no broker MQTT em nuvem (previsto Eclipse Mosquitto) ([**RF05**](#rf05)) e exportação `.csv` em UTF-8 com BOM e delimitador `;` no backend/frontend ([**RF13**](#rf13)) para abertura direta no Excel pt-BR e importação no Power BI), enquanto a coexistência é preservada pelo caráter exclusivamente passivo da arquitetura (sem atuadores nos ativos prediais e sem chamadas ao sistema legado de chamados da JLL, [**RN02**](#rn02)).
+- [**RNF02**](#rnf02) (**Eficiência de desempenho: comportamento em relação ao tempo**): o orçamento de latência da arquitetura combina aquisição não bloqueante por interrupção (`FALLING`) e laço `millis()` no **ESP32**, sincronização horária **NTP** (para medição precisa entre `timestamp_coleta` e exibição), publicação **MQTT QoS 1** no broker MQTT (EMQX Cloud) e entrega assíncrona via **Supabase Realtime (`WSS`)** (avaliando *Postgres Changes* ou *Broadcast*) para a aplicação na **Vercel**, visando manter a exibição de alertas em `p95 ≤ 5 s` (máximo `10 s`) com ativos *Tier 1* ordenados no topo da fila, métrica a ser validada no protótipo online (seção 3.4.4).
+- [**RNF03**](#rnf03) (**Compatibilidade: interoperabilidade e coexistência**): a interoperabilidade apoia-se em formatos abertos e documentados entre camadas (JSON padronizado no broker MQTT em nuvem (EMQX Cloud) ([**RF05**](#rf05)) e exportação `.csv` em UTF-8 com BOM e delimitador `;` no backend/frontend ([**RF13**](#rf13)) para abertura direta no Excel pt-BR e importação no Power BI), enquanto a coexistência é preservada pelo caráter exclusivamente passivo da arquitetura (sem atuadores nos ativos prediais e sem chamadas ao sistema legado de chamados da JLL, [**RN02**](#rn02)).
 - [**RNF05**](#rnf05) (**Confiabilidade: tolerância a falhas e recuperabilidade**): na borda, o *Watchdog Timer* de `20 s` recupera travamentos e o módulo **microSD FAT32 de 16 GB (`SD1`)** já assegura gravação local e restauração de contadores no *boot*; na arquitetura conectada, o cartão atuará como fila FIFO para até `24 h` de desconexão Wi-Fi, com avanço condicionado ao `PUBACK` do broker MQTT e desduplicação no **Supabase** para atingir pelo menos `95%` das leituras esperadas. Registra-se como limitação atual ([CT34](#ct34) e [CT35](#ct35)) que a indisponibilidade do cartão ainda não mantém amostras em RAM.
-- [**RNF06**](#rnf06) (**Segurança: confidencialidade, integridade, autenticidade e responsabilização**): a arquitetura aplica defesa em profundidade entre dispositivos, mensageria, banco e interface web: (i) enlace dispositivo ↔ broker restrito a **MQTT sobre TLS (porta 8883)** com credenciais individuais e **ACL** por tópico no broker MQTT (previsto Mosquitto); (ii) tráfego de usuários exclusivamente em **HTTPS** na **Vercel** com redirecionamento de HTTP; (iii) controle de acesso **RBAC** aplicado no servidor conforme o Quadro 3 (retornando HTTP `403` ou `401`) e sessão gerenciada no servidor com cookies `HttpOnly`, `Secure` e `SameSite=Lax`; (iv) senhas armazenadas com *hash* `bcrypt`, **Row-Level Security (RLS)** ativa em 100% das tabelas do **Supabase** e ausência de chaves secretas no repositório ou no cliente; e (v) registro de auditoria de acessos mantido por `6 meses` (LGPD e Marco Civil da Internet).
+- [**RNF06**](#rnf06) (**Segurança: confidencialidade, integridade, autenticidade e responsabilização**): a arquitetura aplica defesa em profundidade entre dispositivos, mensageria, banco e interface web: (i) enlace dispositivo ↔ broker restrito a **MQTT sobre TLS (porta 8883)** com credenciais individuais e **ACL** por tópico no broker MQTT (EMQX Cloud); (ii) tráfego de usuários exclusivamente em **HTTPS** na **Vercel** com redirecionamento de HTTP; (iii) controle de acesso **RBAC** aplicado no servidor conforme o Quadro 3 (retornando HTTP `403` ou `401`) e sessão gerenciada no servidor com cookies `HttpOnly`, `Secure` e `SameSite=Lax`; (iv) senhas armazenadas com *hash* `bcrypt`, **Row-Level Security (RLS)** ativa em 100% das tabelas do **Supabase** e ausência de chaves secretas no repositório ou no cliente; e (v) registro de auditoria de acessos mantido por `6 meses` (LGPD e Marco Civil da Internet).
 - [**RNF08**](#rnf08) (**Portabilidade: instalabilidade e adaptabilidade**): atendido pelo desacoplamento em `sensor.h`, tópicos parametrizáveis (`jll/{propriedade}/{ativo}/telemetria`), interface responsiva (`≥ 360 px`) na Vercel e montagem externa prevista sem perfuração dos ativos.
 
 **Relação com as Regras de Negócio (`RN01`, `RN07` e `RN08`)**
 
 - [**RN01**](#rn01) (**Política de Consolidação Temporal e Segregação Operacional da Informação**): refletida diretamente na bifurcação da camada de aplicação entre **fluxo operacional em tempo real** e **fluxo analítico consolidado em D-1**. O caminho `ESP32 → broker MQTT → Supabase Realtime (WSS) → Vercel (interface móvel)` entrega estados e alertas acionáveis ao técnico de forma imediata e leve (sem gráficos gerenciais); em paralelo, a rotina agendada no **Supabase** (`00:00 BRT`, disponibilizada às `06:00 BRT`) fecha os agregados diários **D-1** que alimentam os painéis do coordenador e do consultor de sustentabilidade, vedando alterações retroativas sem registro em log de auditoria.
-- [**RN07**](#rn07) (**Continuidade Operacional e Preservação Cronológica sob Falhas de Conectividade**): atendida de ponta a ponta para ambientes prediais de sinal instável (subsolos e casas de máquinas) pela articulação entre a marcação temporal original no **ESP32** (via **NTP** em `BRT`, complementada por `amostra`, `boot_id` e `uptime_s`), a retenção local em fila FIFO no **microSD (`SD1`)**, a confirmação de entrega `QoS 1` (`PUBACK`) no broker MQTT (previsto Mosquitto) e a persistência ordenada e desduplicada no **Supabase**, evitando lacunas na série histórica após quedas de Wi-Fi.
+- [**RN07**](#rn07) (**Continuidade Operacional e Preservação Cronológica sob Falhas de Conectividade**): atendida de ponta a ponta para ambientes prediais de sinal instável (subsolos e casas de máquinas) pela articulação entre a marcação temporal original no **ESP32** (via **NTP** em `BRT`, complementada por `amostra`, `boot_id` e `uptime_s`), a retenção local em fila FIFO no **microSD (`SD1`)**, a confirmação de entrega `QoS 1` (`PUBACK`) no broker MQTT (EMQX Cloud) e a persistência ordenada e desduplicada no **Supabase**, evitando lacunas na série histórica após quedas de Wi-Fi.
 - [**RN08**](#rn08) (**Isolamento de Telemetrias Espúrias e Integridade da Base Analítica**): implementada conjuntamente na borda e no backend: qualquer leitura fora dos limites físicos plausíveis ou oriunda de falha de transdutor/ciclo recebe imediatamente o rótulo `STATUS_SENSOR_FAULT` no **ESP32** ou no validador do **Supabase**, permanece preservada no log técnico de instrumentação para rastreio e é compulsoriamente excluída das rotinas de totalização de consumo, consolidação **D-1** e cálculo de indicadores ESG ([**RF10**](#rf10), [**RF12**](#rf12)).
 
 
@@ -3122,7 +3122,7 @@ Clique em uma imagem para abrir o arquivo original.
 - **Sensor de presença:** conta as passagens de pessoas por uma porta ou corredor;
 - **Sensor de tensão:** mede a tensão da rede e completa o sensor de energia no cálculo da potência.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O LCD I2C ganha uma tela por sensor, trocada por um botão com *debouncing* por hardware, e o ESP32 se conecta ao Wi-Fi e a um broker MQTT, publica as leituras e o evento do botão e assina um tópico de comando que atua sobre um LED. As subseções 3.4.3.1 a 3.4.3.20 registram o objetivo, a ligação, o funcionamento e as limitações de cada sensor. Os casos de teste, **CT40 a CT58**, continuam a numeração da seção 3.4.2 e descrevem a configuração do ambiente, a ação do usuário e a resposta esperada do sistema, em situações de sucesso e de falha.
+&nbsp;&nbsp;&nbsp;&nbsp;O LCD I2C ganha uma tela por sensor, trocada por um botão com *debouncing* por hardware, e o ESP32 se conecta ao Wi-Fi e a um broker MQTT, publica as leituras e o evento do botão e assina um tópico de comando que atua sobre um LED. As subseções 3.4.3.1 a 3.4.3.20 registram o objetivo, a ligação, o funcionamento e as limitações de cada sensor, e as subseções 3.4.3.21 a 3.4.3.24 fazem o mesmo para a comunicação MQTT. Os casos de teste, **CT40 a CT58**, continuam a numeração da seção 3.4.2 e descrevem a configuração do ambiente, a ação do usuário e a resposta esperada do sistema, em situações de sucesso e de falha.
 
 &nbsp;&nbsp;&nbsp;&nbsp;As situações partem da rotina das personas (seção 3.2.1). O técnico Marcos Oliveira precisa confiar no que o dispositivo mostra na casa de máquinas, mesmo com sinal fraco, e a JLL precisa que uma leitura com falha nunca seja confundida com uma medição real ([**RN08**](#rn08)) nem se perca quando a rede cai ([**RN07**](#rn07)). Cada caso indica a task do quadro do projeto e os requisitos que valida. Os casos foram escritos antes da execução: o resultado obtido, o status e as evidências (fotos do protótipo e prints do broker) serão registrados na execução, e os casos reprovados serão reexecutados após a correção, como pede a verificação (b) do [**RNF07**](#rnf07).
 
@@ -3349,25 +3349,83 @@ Clique em uma imagem para abrir o arquivo original.
 - **Saturação do amplificador:** o LM358 não leva a saída até a tensão de alimentação, e um ganho alto demais corta os picos do sinal, o que exige ajustar o trimpot até a excursão indicada no guia de montagem;
 - **Rede monofásica:** o módulo mede uma única fase. Equipamentos trifásicos, como muitos *chillers*, exigiriam um sensor de tensão e um de corrente por fase.
 
-#### 3.4.3.21. Ambiente de teste
+#### 3.4.3.21. Objetivo da comunicação MQTT
+
+&nbsp;&nbsp;&nbsp;&nbsp;A comunicação MQTT leva as leituras do dispositivo até a plataforma em nuvem ([**RF05**](#rf05)) e permite que os alertas cheguem aos usuários em tempo real ([**RF07**](#rf07)). Na task #115, o ESP32 passa a se conectar ao Wi-Fi e ao broker, com reconexão automática, e a convenção de tópicos é definida. A publicação das leituras e do evento do botão e a assinatura do comando ficam para a task #116.
+
+#### 3.4.3.22. Configuração do broker e do cliente de testes
+
+&nbsp;&nbsp;&nbsp;&nbsp;O broker é o EMQX Cloud no plano Serverless, gratuito, escolhido na seção 3.3.5. O deployment `jll-ecofluxo` fica na região `us-east-1` da AWS, com limite de gasto zerado: se a cota mensal gratuita (1 milhão de minutos de sessão e 1 GB de tráfego) acabar, o broker é suspenso, sem cobrança. O plano só aceita conexões cifradas. O ESP32 usa MQTT sobre TLS na porta 8883, e o MQTTX Web, cliente que roda no navegador e é usado para acompanhar as mensagens e tirar os prints dos testes, usa WebSocket com TLS na porta 8084, conforme a Tabela X.
+
+<div align="center">
+<sub>Tabela X – Dados de conexão ao broker EMQX Cloud</sub>
+</div>
+
+| Item | ESP32 | MQTTX Web |
+|---|---|---|
+| Endereço | `mqtts://kf92b66e.ala.us-east-1.emqxsl.com:8883` | `wss://kf92b66e.ala.us-east-1.emqxsl.com`, porta `8084`, *path* `/mqtt` |
+| Usuário | `esp32-bancada-01` | `mqttx-web` |
+| Client ID | `esp32-bancada-01` | Automático (`mqttx_...`) |
+| Certificado | Arquivo `emqxsl-ca.crt` do *Deployment Overview* (DigiCert Global Root G2, válido até 15/01/2038), copiado para o `segredos.h` | O do navegador, com a opção SSL/TLS ligada |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;Cada usuário tem uma senha própria, que não entra na documentação nem no repositório. No ESP32, os dados de acesso ficam no arquivo `segredos.h`, ignorado pelo Git e criado a partir do modelo `segredos.example.h`, que traz só valores de exemplo, como `SENHA_DO_DISPOSITIVO`. O MQTTX Web nunca deve usar o Client ID do ESP32, porque dois clientes com o mesmo identificador fazem o broker desconectar o mais antigo.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Sem regras, o broker libera todos os tópicos para qualquer usuário. Para que cada um acesse só o necessário ([**RNF06**](#rnf06)), foram criadas as regras da Tabela X em *Access Control > Authorization*. As regras de cada usuário são avaliadas antes da regra geral, e todo o resto cai na negação de `#`. A negação fica na regra geral porque o console não aceita, no mesmo usuário, uma permissão em um tópico e uma negação em `#`. Por isso, todo usuário novo precisa de uma regra própria, ou conecta mas não publica nem assina nada.
+
+<div align="center">
+<sub>Tabela X – Permissões dos usuários no broker</sub>
+</div>
+
+| Usuário | Tópico | Ação | Permissão |
+|---|---|---|---|
+| `esp32-bancada-01` | `jll/predio-01/bancada-01/#` | Publicar e assinar | Permitir |
+| `mqttx-web` | `jll/#` | Publicar e assinar | Permitir |
+| Todos os usuários | `#` | Publicar e assinar | Negar |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os usuários foram criados em *Access Control > Authentication*, e o endereço e o certificado estão em *Deployment Overview*. No MQTTX Web, a conexão usa os dados da Tabela X, e a assinatura de `jll/predio-01/bancada-01/#` com QoS 1 mostra todas as mensagens do dispositivo. Em 17/11/2026, um teste sem o ESP32, publicando `{"msg": "hello"}` em `jll/predio-01/bancada-01/teste`, confirmou que o login, o TLS, as permissões e a assinatura funcionam. Para conectar o ESP32, o `segredos.example.h` é copiado para `segredos.h`, e os valores de exemplo são trocados pelo nome e senha do Wi-Fi de 2,4 GHz, pelo endereço, usuário e senha da Tabela X e pelas linhas do certificado, cada uma entre aspas e terminada em `\n`.
+
+#### 3.4.3.23. Funcionamento da comunicação MQTT
+
+&nbsp;&nbsp;&nbsp;&nbsp;O firmware usa o cliente MQTT do ESP-IDF, já incluído no pacote do ESP32, no lugar do PubSubClient, porque ele publica com QoS 1: o broker confirma cada mensagem, o que a fila do cartão precisa para só avançar depois do recebimento ([**RF03**](#rf03)). O Wi-Fi e o MQTT rodam em tarefas próprias, então uma queda da rede ou do broker não interrompe a medição, o cartão, o LCD nem o botão, e não aciona o watchdog. Ao conectar, o ESP32 publica `online` em `jll/predio-01/bancada-01/status`, e a mensagem fica retida no broker. Se a conexão cair sem aviso, o próprio broker publica `offline` no mesmo tópico cerca de 15 s depois. O MQTT tenta reconectar a cada 5 s, e o Wi-Fi recebe um novo pedido de conexão a cada 10 s enquanto estiver fora. Durante a queda, o LED amarelo indica falta de Wi-Fi, e o amarelo com o azul indica Wi-Fi sem broker. O serial mostra a rede e o endereço IP, mas nunca as senhas. Os tópicos seguem `jll/{propriedade}/{ativo}/{subtopico}`, com os valores provisórios `predio-01` e `bancada-01`, conforme o Quadro 7 e o [README do firmware](../src/README.md#comunicação-mqtt).
+
+#### 3.4.3.24. Limitações da comunicação MQTT
+
+&nbsp;&nbsp;&nbsp;&nbsp;Permanecem as seguintes limitações:
+
+- **Envio das leituras:** a telemetria, o evento do botão e o comando chegam só na task #116, assim como a hora real (NTP) e o reenvio das leituras guardadas no cartão após uma queda;
+- **Rede:** o ESP32 só se conecta a redes de 2,4 GHz com nome e senha. Redes com login de usuário, como a eduroam e as corporativas, não são aceitas, e os testes usam o ponto de acesso do celular;
+- **Plano gratuito:** a cota mensal limita as sessões e o tráfego, e o broker depende de um serviço externo. Para a operação nos prédios da JLL, a escolha precisa ser revista;
+- **Identificadores provisórios:** `predio-01`, `bancada-01` e `esp32-bancada-01` valem até o cadastro dos ativos ([**RF02**](#rf02));
+- **Memória:** com todos os sensores e a rede, o firmware ocupa 85% da flash, e as próximas funções podem exigir outro esquema de partição;
+- **Ingestão na plataforma:** a passagem das mensagens do broker para o Supabase ainda não está implementada.
+
+#### 3.4.3.25. Ambiente de teste
 
 &nbsp;&nbsp;&nbsp;&nbsp;Salvo indicação contrária no próprio caso, todos os testes partem do ambiente abaixo:
 
 - **Firmware:** versão da `develop` com as tasks #108, #110, #112, #115, #116, #117 e #118 integradas, compilada com um perfil que contenha energia, vazamento e ambiente. Se for usado o `PERFIL_DEV`, o YF-S201 e o VL53L0X também precisam estar ligados, porque um sensor ausente acende a sua combinação de falha e invalida os casos que observam os LEDs. Os dados de acesso do Wi-Fi e do broker ficam no arquivo de configuração fora do repositório (#115);
 - **Montagem:** pinagem do [guia de montagem](../src/firmware/prototipo-fisico/prototipo-documentacao.md#materiais-e-conexões): SCT-013 no GPIO 39, ZMPT101B no GPIO 36, sensor de vazamento no GPIO 34, AHT10 no barramento `Wire1` (GPIO 16 e 17, endereço `0x38`), LCD no barramento `Wire` (GPIO 21 e 22, endereço `0x27`), botão no GPIO 35, LEDs nos GPIO 33 (verde), 25 (amarelo), 26 (vermelho), 32 (azul) e 4 (branco) e cartão microSD FAT32 inserido;
-- **Rede e broker:** roteador ou ponto de acesso do celular que possa ser desligado durante o teste, broker MQTT definido na #115 e um computador com o MQTT Explorer inscrito em todos os tópicos do dispositivo (`{base}/#`);
+- **Rede e broker:** roteador ou ponto de acesso do celular que possa ser desligado durante o teste, broker MQTT EMQX Cloud configurado na #115 e um computador com o MQTTX Web inscrito em todos os tópicos do dispositivo (`{base}/#`);
 - **Instrumentos:** Monitor Serial em 115200 baud, multímetro, alicate amperímetro, termômetro de referência, carga resistiva conhecida (por exemplo, lâmpada incandescente ou aquecedor) ligada por uma extensão com o condutor de fase acessível, conta-gotas com água, secador de cabelo e celular para cronometrar e filmar;
 - **Segurança:** o primário do ZMPT101B e a extensão da carga ficam na tensão da rede (127 V). Montar e desmontar com a tomada desligada, não tocar nos bornes energizados e manter a água longe da eletrônica.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os tópicos e o formato do comando do Quadro 7 são uma referência preliminar, adotada para que os resultados esperados possam ser verificados. Antes da execução, eles devem ser substituídos pela convenção documentada no README na task #115. O prefixo `{base}` corresponde a `jll/{propriedade}/{ativo}`, a estrutura de tópicos do [**RF05**](#rf05).
+&nbsp;&nbsp;&nbsp;&nbsp;Os tópicos do Quadro 7 seguem a convenção documentada no README do firmware na task #115, e todas as mensagens são publicadas com QoS 1. O prefixo `{base}` corresponde a `jll/{propriedade}/{ativo}`, a estrutura de tópicos do [**RF05**](#rf05).
 
 <div align="center">
-<sub>Quadro 7 – Tópicos e mensagens MQTT de referência para os testes</sub>
+<sub>Quadro 7 – Tópicos e mensagens MQTT usados nos testes</sub>
 </div>
 
 | Uso | Tópico | Sentido | Conteúdo esperado |
 |---|---|---|---|
-| Estado da conexão | `{base}/status` | ESP32 → broker | `online` ao conectar ao broker |
+| Estado da conexão | `{base}/status` | ESP32 → broker | `online` ao conectar ao broker e `offline`, publicado pelo próprio broker, quando a conexão cai sem aviso. As duas mensagens ficam retidas |
 | Telemetria | `{base}/telemetria` | ESP32 → broker | JSON com os campos obrigatórios do [**RF05**](#rf05): `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade` e `status` |
 | Evento do botão | `{base}/evento/botao` | ESP32 → broker | JSON com o número do acionamento e a tela exibida no LCD |
 | Comando | `{base}/comando` | broker → ESP32 | `{"comando":"led_alerta","acao":"ligar"}` ou `{"comando":"led_alerta","acao":"desligar"}` |
@@ -3376,7 +3434,7 @@ Clique em uma imagem para abrir o arquivo original.
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-#### 3.4.3.22. Resumo dos casos de teste
+#### 3.4.3.26. Resumo dos casos de teste
 
 &nbsp;&nbsp;&nbsp;&nbsp;O Quadro 8 resume os casos e liga cada um à funcionalidade e à task que valida. São 12 casos de sucesso e 7 de falha, cobrindo os três sensores, o botão, os LEDs, o display e o MQTT (publicação e assinatura).
 
@@ -3410,7 +3468,7 @@ Clique em uma imagem para abrir o arquivo original.
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-#### 3.4.3.23. Casos de teste e evidências
+#### 3.4.3.27. Casos de teste e evidências
 
 &nbsp;&nbsp;&nbsp;&nbsp;Cada bloco reúne a funcionalidade validada, a situação de uso, a configuração do ambiente, a ação do usuário, a resposta esperada do sistema, o critério de aprovação e os campos de resultado obtido e status, preenchidos na execução. As evidências de cada caso devem ser salvas em `assets/computacao/prototipo-mqtt/caso_teste_XX/`.
 
@@ -3448,7 +3506,7 @@ Clique em uma imagem para abrir o arquivo original.
 | **Resposta esperada do sistema** | - Sem carga: `corrente_rms` de no máximo 0,10 A nos 3 ciclos.<br>- Com carga: `corrente_rms` com erro de até 10% em relação ao alicate e `tensao_rms` com erro de até 10% em relação ao multímetro, nos 3 ciclos.<br>- `potencia_ativa` positiva e com diferença de até 10% em relação ao produto da tensão pela corrente do mesmo ciclo (carga resistiva).<br>- `energia_acumulada` crescendo a cada ciclo com carga e constante sem carga.<br>- Os mesmos valores na tela 1 do LCD e no tópico de telemetria, com `status` igual a `STATUS_NORMAL`.<br>**Critério de aprovação:** Todos os itens atendidos nos 3 ciclos de cada condição. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências planejadas: tabela com as leituras e os valores dos instrumentos, foto do alicate e do LCD e print do MQTT Explorer. |
+| **Observações** | Tipo: Sucesso. Evidências planejadas: tabela com as leituras e os valores dos instrumentos, foto do alicate e do LCD e print do MQTTX Web. |
 
 </details>
 
@@ -3467,7 +3525,7 @@ Clique em uma imagem para abrir o arquivo original.
 | **Resposta esperada do sistema** | - Diferença entre a maior e a menor temperatura das 6 leituras de no máximo 1 °C.<br>- Diferença de no máximo 2 °C entre a temperatura do 6º ciclo e o termômetro de referência.<br>- `umidade_relativa` entre 0% e 100%.<br>- LCD com `T:xx.xC U:xx%` igual ao serial do mesmo ciclo, e mensagem no broker com `tipo_medicao` igual a `temperatura_ambiente`, `unidade` igual a `C` e `STATUS_NORMAL`.<br>**Critério de aprovação:** Todos os itens atendidos. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências planejadas: foto do LCD ao lado do termômetro, print do Monitor Serial e do MQTT Explorer. |
+| **Observações** | Tipo: Sucesso. Evidências planejadas: foto do LCD ao lado do termômetro, print do Monitor Serial e do MQTTX Web. |
 
 </details>
 
@@ -3486,7 +3544,7 @@ Clique em uma imagem para abrir o arquivo original.
 | **Resposta esperada do sistema** | - Sonda seca: `vazamento_detectado` igual a 0 e LCD com `SECO` e `Sem vazam.`.<br>- Sonda molhada: `Vazamento: sensor MOLHADO` no serial em até 2 s após a gota (#112); no ciclo seguinte, LCD com `MOLHADO` e `VAZAMENTO!` e mensagem no broker com `vazamento_detectado` igual a 1 e `STATUS_NORMAL`, porque o vazamento é um evento de operação, e não uma falha do sensor.<br>- Após secar: `vazamento_detectado` volta a 0 e o LCD a `SECO` em até 2 ciclos.<br>**Critério de aprovação:** Todos os itens atendidos. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências planejadas: vídeo da gota com o cronômetro e o serial, print do MQTT Explorer. O firmware atual avalia a sonda só no fechamento da janela de 10 s; se o aviso passar de 2 s, registrar o tempo medido e comunicar ao grupo. |
+| **Observações** | Tipo: Sucesso. Evidências planejadas: vídeo da gota com o cronômetro e o serial, print do MQTTX Web. O firmware atual avalia a sonda só no fechamento da janela de 10 s; se o aviso passar de 2 s, registrar o tempo medido e comunicar ao grupo. |
 
 </details>
 
@@ -3557,12 +3615,12 @@ Clique em uma imagem para abrir o arquivo original.
 | **ID** | CT47 - MQTT |
 | **Funcionalidade validada** | Conexão Wi-Fi e MQTT (#115); [**RF03**](#rf03), [**RF05**](#rf05). |
 | **Situação de uso** | Na instalação, o dispositivo precisa entrar sozinho na rede do prédio e avisar a plataforma que está ativo. |
-| **Configuração do ambiente** | Ambiente padrão, com o MQTT Explorer conectado ao broker e inscrito em `{base}/#`, o ESP32 desligado e um cronômetro. |
-| **Ação do usuário** | 1. Ligar o ESP32 e iniciar o cronômetro.<br>2. Acompanhar o Monitor Serial e o MQTT Explorer. |
+| **Configuração do ambiente** | Ambiente padrão, com o MQTTX Web conectado ao broker e inscrito em `{base}/#`, o ESP32 desligado e um cronômetro. |
+| **Ação do usuário** | 1. Ligar o ESP32 e iniciar o cronômetro.<br>2. Acompanhar o Monitor Serial e o MQTTX Web. |
 | **Resposta esperada do sistema** | - Serial com a conexão ao Wi-Fi (rede e endereço IP) e ao broker.<br>- `online` em `{base}/status` em até 30 s após ligar o ESP32.<br>- Nenhuma senha impressa no serial, e o arquivo com os dados de acesso ignorado pelo Git (`git check-ignore` retorna o caminho do arquivo).<br>**Critério de aprovação:** Todos os itens atendidos. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências planejadas: print do MQTT Explorer com a mensagem `online` e do serial com a conexão. |
+| **Observações** | Tipo: Sucesso. Evidências planejadas: print do MQTTX Web com a mensagem `online` e do serial com a conexão. |
 
 </details>
 
@@ -3577,11 +3635,11 @@ Clique em uma imagem para abrir o arquivo original.
 | **Funcionalidade validada** | *Publish* dos sensores (#116); [**RF05**](#rf05), [**RN07**](#rn07), [**RN08**](#rn08), [**RNF03**](#rnf03). |
 | **Situação de uso** | A plataforma precisa receber cada leitura com a origem, a unidade e o status para registrar o consumo e isolar as falhas. |
 | **Configuração do ambiente** | Ambiente padrão, com o CT47 aprovado e a carga ligada ao SCT-013. |
-| **Ação do usuário** | 1. Acompanhar `{base}/telemetria` no MQTT Explorer por 2 minutos (12 ciclos).<br>2. Em 3 desses ciclos, comparar os payloads com a linha do serial da mesma amostra. |
-| **Resposta esperada do sistema** | - 12 ciclos publicados (±1), com intervalo de 10 s ± 1 s entre ciclos.<br>- Em cada ciclo, todas as medições: `corrente_rms`, `tensao_rms`, `potencia_ativa`, `energia_acumulada`, `sinal_vazamento`, `vazamento_detectado`, `temperatura_ambiente` e `umidade_relativa`.<br>- Todo payload é JSON válido, exibido formatado pelo MQTT Explorer, e tem os 7 campos do [**RF05**](#rf05); `timestamp_coleta` em ISO 8601 se a hora estiver sincronizada, ou vazio, como no [CT26](#ct26).<br>- Valores e unidades iguais aos do serial da mesma amostra.<br>**Critério de aprovação:** Todos os itens atendidos e nenhum payload sem campo obrigatório. |
+| **Ação do usuário** | 1. Acompanhar `{base}/telemetria` no MQTTX Web por 2 minutos (12 ciclos).<br>2. Em 3 desses ciclos, comparar os payloads com a linha do serial da mesma amostra. |
+| **Resposta esperada do sistema** | - 12 ciclos publicados (±1), com intervalo de 10 s ± 1 s entre ciclos.<br>- Em cada ciclo, todas as medições: `corrente_rms`, `tensao_rms`, `potencia_ativa`, `energia_acumulada`, `sinal_vazamento`, `vazamento_detectado`, `temperatura_ambiente` e `umidade_relativa`.<br>- Todo payload é JSON válido, exibido formatado pelo MQTTX Web, e tem os 7 campos do [**RF05**](#rf05); `timestamp_coleta` em ISO 8601 se a hora estiver sincronizada, ou vazio, como no [CT26](#ct26).<br>- Valores e unidades iguais aos do serial da mesma amostra.<br>**Critério de aprovação:** Todos os itens atendidos e nenhum payload sem campo obrigatório. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências planejadas: prints do MQTT Explorer com o histórico do tópico e um payload aberto, e print do serial dos mesmos ciclos. |
+| **Observações** | Tipo: Sucesso. Evidências planejadas: prints do MQTTX Web com o histórico do tópico e um payload aberto, e print do serial dos mesmos ciclos. |
 
 </details>
 
@@ -3597,10 +3655,10 @@ Clique em uma imagem para abrir o arquivo original.
 | **Situação de uso** | O acionamento local do dispositivo fica registrado na plataforma, por exemplo, para saber quando o técnico conferiu o equipamento. |
 | **Configuração do ambiente** | Ambiente padrão, conectado, com o celular filmando a tela do computador e o botão. |
 | **Ação do usuário** | 1. Apertar o botão 10 vezes, com cerca de 2 s entre os toques. |
-| **Resposta esperada do sistema** | - 10 mensagens em `{base}/evento/botao`, uma por toque, com o número do acionamento igual ao do serial e a tela exibida.<br>- Cada mensagem aparece no MQTT Explorer em até 2 s após o toque, medido no vídeo.<br>- Nenhuma mensagem duplicada.<br>**Critério de aprovação:** 10 de 10 toques publicados em até 2 s, sem duplicidade. |
+| **Resposta esperada do sistema** | - 10 mensagens em `{base}/evento/botao`, uma por toque, com o número do acionamento igual ao do serial e a tela exibida.<br>- Cada mensagem aparece no MQTTX Web em até 2 s após o toque, medido no vídeo.<br>- Nenhuma mensagem duplicada.<br>**Critério de aprovação:** 10 de 10 toques publicados em até 2 s, sem duplicidade. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências planejadas: vídeo e print do MQTT Explorer com as 10 mensagens. |
+| **Observações** | Tipo: Sucesso. Evidências planejadas: vídeo e print do MQTTX Web com as 10 mensagens. |
 
 </details>
 
@@ -3614,7 +3672,7 @@ Clique em uma imagem para abrir o arquivo original.
 | **ID** | CT50 - MQTT |
 | **Funcionalidade validada** | *Subscribe* de comandos (#116, #118); [**RF08**](#rf08), [**RN01**](#rn01). |
 | **Situação de uso** | Ao gerar um alerta, a plataforma sinaliza no próprio dispositivo, e o sinal é limpo quando o alerta é resolvido. |
-| **Configuração do ambiente** | Ambiente padrão, conectado, com o LED de alerta apagado, o MQTT Explorer pronto para publicar em `{base}/comando` e o celular filmando a tela do computador e o LED juntos. |
+| **Configuração do ambiente** | Ambiente padrão, conectado, com o LED de alerta apagado, o MQTTX Web pronto para publicar em `{base}/comando` e o celular filmando a tela do computador e o LED juntos. |
 | **Ação do usuário** | 1. Publicar o comando de ligar.<br>2. Após 5 s, publicar o comando de desligar.<br>3. Repetir as etapas 1 e 2 cinco vezes. |
 | **Resposta esperada do sistema** | - Serial registra cada comando recebido.<br>- O LED de alerta acende em até 2 s após cada comando de ligar e apaga em até 2 s após cada comando de desligar, medido no vídeo.<br>- Os demais LEDs não mudam.<br>- A telemetria continua sendo publicada a cada 10 s durante o teste.<br>**Critério de aprovação:** 10 de 10 comandos executados em até 2 s. |
 | **Resultado obtido** | _A preencher na execução._ |
@@ -3690,12 +3748,12 @@ Clique em uma imagem para abrir o arquivo original.
 | **ID** | CT54 - MQTT |
 | **Funcionalidade validada** | Reconexão automática ao Wi-Fi (#115); [**RF03**](#rf03), [**RN07**](#rn07), [**RNF05**](#rnf05). |
 | **Situação de uso** | O sinal some no subsolo: o dispositivo não pode parar de medir e precisa voltar sozinho à rede. |
-| **Configuração do ambiente** | Ambiente padrão, conectado, com o ponto de acesso que pode ser desligado, o MQTT Explorer aberto e um cronômetro. |
+| **Configuração do ambiente** | Ambiente padrão, conectado, com o ponto de acesso que pode ser desligado, o MQTTX Web aberto e um cronômetro. |
 | **Ação do usuário** | 1. Anotar a última `amostra` publicada e desligar o ponto de acesso.<br>2. Manter desligado por 60 s (6 ciclos).<br>3. Religar o ponto de acesso e cronometrar até a mensagem `online`. |
-| **Resposta esperada do sistema** | - Durante a queda: 1 linha por ciclo no serial (6 linhas), gravação contínua no CSV, botão e LCD funcionando e nenhum reinício.<br>- O LED verde deixa de indicar conectado e normal em até 10 s após a queda (registrar a combinação de LEDs usada).<br>- Serial registra as tentativas de reconexão.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar (`uptime_s` contínuo).<br>- As amostras do período sem rede estão no CSV.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resposta esperada do sistema** | - Durante a queda: 1 linha por ciclo no serial (6 linhas), gravação contínua no CSV, botão e LCD funcionando e nenhum reinício.<br>- O LED verde se apaga e o amarelo acende em até 10 s após a queda.<br>- `offline` em `{base}/status` cerca de 15 s após a queda, publicado pelo broker.<br>- Serial registra as tentativas de reconexão.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar (`uptime_s` contínuo).<br>- As amostras do período sem rede estão no CSV.<br>**Critério de aprovação:** Todos os itens atendidos. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências planejadas: vídeo dos LEDs, print do serial com a queda e a volta e print do MQTT Explorer com o intervalo sem mensagens. O reenvio das leituras guardadas no cartão ([**RF03**](#rf03)) não é exigido nesta sprint; registrar se as amostras da queda chegaram ao broker, como referência para o protótipo online (seção 3.4.4). |
+| **Observações** | Tipo: Falha. Evidências planejadas: vídeo dos LEDs, print do serial com a queda e a volta e print do MQTTX Web com o intervalo sem mensagens. O reenvio das leituras guardadas no cartão ([**RF03**](#rf03)) não é exigido nesta sprint; registrar se as amostras da queda chegaram ao broker, como referência para o protótipo online (seção 3.4.4). Na task #115, confere-se a volta do `online`, e a volta da telemetria é conferida na task #116. |
 
 </details>
 
@@ -3709,12 +3767,12 @@ Clique em uma imagem para abrir o arquivo original.
 | **ID** | CT55 - MQTT |
 | **Funcionalidade validada** | Reconexão automática ao broker (#115); [**RF05**](#rf05), [**RN07**](#rn07). |
 | **Situação de uso** | O servidor do broker para sem a rede do prédio cair; o dispositivo continua medindo e volta sozinho. |
-| **Configuração do ambiente** | Ambiente padrão, conectado, com o Wi-Fi mantido e um broker que a equipe possa parar (serviço Mosquitto local). Com broker em nuvem, desconectar a internet do roteador mantendo a rede Wi-Fi local. |
-| **Ação do usuário** | 1. Parar o broker (ou cortar a internet do roteador) por 60 s.<br>2. Religar e cronometrar até a mensagem `online`. |
-| **Resposta esperada do sistema** | - Serial mostra o Wi-Fi conectado e a falha de conexão ao broker, com novas tentativas.<br>- Medição, CSV, LCD e botão continuam funcionando, sem reinício.<br>- O LED verde deixa de indicar conectado e normal enquanto o broker está fora.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Configuração do ambiente** | Ambiente padrão, conectado, com o Wi-Fi mantido. Como o broker fica em nuvem (EMQX Cloud), a queda é simulada desconectando a internet do roteador e mantendo a rede Wi-Fi local. |
+| **Ação do usuário** | 1. Cortar a internet do roteador por 60 s, mantendo o Wi-Fi.<br>2. Religar e cronometrar até a mensagem `online`. |
+| **Resposta esperada do sistema** | - Serial mostra o Wi-Fi conectado e a falha de conexão ao broker, com novas tentativas.<br>- Medição, CSV, LCD e botão continuam funcionando, sem reinício.<br>- O LED verde se apaga e o amarelo e o azul acendem enquanto o broker está fora.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar.<br>**Critério de aprovação:** Todos os itens atendidos. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências planejadas: print do serial e do MQTT Explorer antes, durante e depois. |
+| **Observações** | Tipo: Falha. Evidências planejadas: print do serial e do MQTTX Web antes, durante e depois. Na task #115, confere-se a volta do `online`, e a volta da telemetria é conferida na task #116. |
 
 </details>
 
@@ -3728,12 +3786,12 @@ Clique em uma imagem para abrir o arquivo original.
 | **ID** | CT56 - MQTT |
 | **Funcionalidade validada** | Validação do comando recebido (#116); [**RF05**](#rf05), [**RF06**](#rf06). |
 | **Situação de uso** | Uma mensagem corrompida ou de outro sistema chega ao tópico de comando; o dispositivo não pode travar nem agir por engano. |
-| **Configuração do ambiente** | Ambiente padrão, conectado, com o LED de alerta apagado e o MQTT Explorer pronto para publicar em `{base}/comando`. |
+| **Configuração do ambiente** | Ambiente padrão, conectado, com o LED de alerta apagado e o MQTTX Web pronto para publicar em `{base}/comando`. |
 | **Ação do usuário** | 1. Publicar, com 10 s entre eles: (a) `abc`; (b) `{"comando":"led_alerta"` (JSON incompleto); (c) `{"acao":"ligar"}` (sem o campo `comando`); (d) `{"comando":"desconhecido","acao":"ligar"}`; (e) mensagem vazia; (f) texto com 1.000 caracteres.<br>2. Publicar o comando válido de ligar. |
 | **Resposta esperada do sistema** | - Para cada payload de (a) a (f): uma linha no serial informando que o payload foi ignorado, nenhum LED alterado, nenhum reinício e telemetria publicada no ciclo normal.<br>- O comando válido da etapa 2 acende o LED de alerta em até 2 s.<br>**Critério de aprovação:** 6 de 6 payloads inválidos ignorados com registro no serial e comando válido executado. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências planejadas: print do MQTT Explorer com as publicações e do serial com os registros. |
+| **Observações** | Tipo: Falha. Evidências planejadas: print do MQTTX Web com as publicações e do serial com os registros. |
 
 </details>
 
@@ -3752,7 +3810,7 @@ Clique em uma imagem para abrir o arquivo original.
 | **Resposta esperada do sistema** | - No 1º ciclo com temperatura igual ou acima do limiar, o LED de alerta acende em até 2 s após a publicação dessa leitura, seja a regra avaliada no ESP32 ou pelo assinante que envia o comando do [CT50](#ct50).<br>- O payload continua com `STATUS_NORMAL` e o LCD mostra a temperatura, sem `SEM LEITURA`, porque um valor alto e plausível não é falha do sensor.<br>- No 1º ciclo abaixo do limiar, o LED de alerta apaga em até 2 s.<br>**Critério de aprovação:** Todos os itens atendidos. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências planejadas: vídeo do LED com o MQTT Explorer na tela e print dos payloads. Registrar onde a regra do limiar foi implementada (firmware ou assinante), porque no protótipo físico os limites e alertas ficam a cargo da plataforma (seção 3.4.2.4). |
+| **Observações** | Tipo: Falha. Evidências planejadas: vídeo do LED com o MQTTX Web na tela e print dos payloads. Registrar onde a regra do limiar foi implementada (firmware ou assinante), porque no protótipo físico os limites e alertas ficam a cargo da plataforma (seção 3.4.2.4). |
 
 </details>
 
@@ -3766,12 +3824,12 @@ Clique em uma imagem para abrir o arquivo original.
 | **ID** | CT58 - MQTT |
 | **Funcionalidade validada** | Integração completa com MQTT (#113, #114, #116); [**RF04**](#rf04), [**RF05**](#rf05), [**RNF05**](#rnf05). |
 | **Situação de uso** | Um turno de operação sem intervenção: o dispositivo mede, mostra e publica sem travar. |
-| **Configuração do ambiente** | Ambiente padrão, conectado, com a carga ligada e o MQTT Explorer gravando o histórico. |
-| **Ação do usuário** | 1. Deixar o sistema funcionando por 10 minutos, apertando o botão uma vez por minuto.<br>2. Ao final, conferir o serial, os CSVs e o histórico do MQTT Explorer. |
+| **Configuração do ambiente** | Ambiente padrão, conectado, com a carga ligada e o MQTTX Web gravando o histórico. |
+| **Ação do usuário** | 1. Deixar o sistema funcionando por 10 minutos, apertando o botão uma vez por minuto.<br>2. Ao final, conferir o serial, os CSVs e o histórico do MQTTX Web. |
 | **Resposta esperada do sistema** | - 60 ciclos (±1) no serial, com a `amostra` crescendo de 1 em 1 e nenhuma nova linha `Reinicio:`.<br>- 60 ciclos (±1) publicados no broker, sem medição faltando em nenhum ciclo.<br>- CSV de cada sensor com o mesmo número de ciclos do serial.<br>- 10 eventos do botão publicados.<br>- Nenhum ciclo com `STATUS_SENSOR_FAULT` e nenhuma combinação de falha nos LEDs.<br>**Critério de aprovação:** Todos os itens atendidos. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências planejadas: prints do serial no início e no fim, contagem das mensagens no MQTT Explorer e CSVs do cartão. |
+| **Observações** | Tipo: Sucesso. Evidências planejadas: prints do serial no início e no fim, contagem das mensagens no MQTTX Web e CSVs do cartão. |
 
 </details>
 

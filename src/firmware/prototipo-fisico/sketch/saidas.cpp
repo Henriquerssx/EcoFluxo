@@ -4,6 +4,7 @@
 #include "armazenamento.h"
 #include "sensores.h"
 #include "saidas.h"
+#include "rede.h"
 
 const uint8_t LCD_ENDERECO = 0x27;    // se nao funcionar, troque 0x27 por 0x3F
 static LiquidCrystal_I2C lcd(LCD_ENDERECO, 16, 2);
@@ -16,7 +17,9 @@ const uint8_t MASCARA_JANELA = LED_A | LED_R;           // janela maior que TOLE
 const uint8_t MASCARA_SD = LED_V | LED_A;               // cartao ausente ou com erro: nada e gravado
 const uint8_t MASCARA_SD_INCOMPLETO = LED_V | LED_A | LED_Z;   // cartao aceitou a escrita so em parte
 const uint8_t MASCARA_LCD = LED_V | LED_Z;              // LCD sem resposta no I2C
-const uint8_t MAX_FALHAS_SISTEMA = 4;
+const uint8_t MASCARA_SEM_WIFI = LED_A;                 // sem Wi-Fi: medicoes so no cartao
+const uint8_t MASCARA_SEM_BROKER = LED_A | LED_Z;       // com Wi-Fi, mas sem sessao com o broker
+const uint8_t MAX_FALHAS_SISTEMA = 5;
 const uint8_t MAX_FALHAS_ATIVAS = NUM_SENSORES * MAX_FALHAS_SENSOR + MAX_FALHAS_SISTEMA;
 
 const uint8_t MASCARA_SAUDAVEL = LED_V;
@@ -197,6 +200,8 @@ void atualizaLeds(uint32_t agora) {
     if (!sdOk)                      ativas[n++] = MASCARA_SD;
     if (sdOk && gravacaoIncompleta) ativas[n++] = MASCARA_SD_INCOMPLETO;
     if (!lcdOk)                     ativas[n++] = MASCARA_LCD;
+    if (!wifiConectado())           ativas[n++] = MASCARA_SEM_WIFI;
+    else if (!mqttConectado())      ativas[n++] = MASCARA_SEM_BROKER;
 
     mascara = n ? ativas[(agora / ROTACAO_LED_MS) % n] : MASCARA_SAUDAVEL;
     // Vermelho pisca rapido (S03); os outros LEDs da combinacao ficam fixos.

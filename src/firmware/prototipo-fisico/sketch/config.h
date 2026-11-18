@@ -27,3 +27,16 @@ const uint32_t INTERVALO_MS = 10000;
 const uint32_t TOLERANCIA_JANELA_MS = 15000;
 
 const uint32_t WDT_TIMEOUT_S = 20;             // valor provisorio
+
+// Identificacao nos topicos MQTT: jll/{propriedade}/{ativo}/{subtopico} (RF05).
+// PENDENTE: valores provisorios ate a equipe definir o cadastro dos ativos (RF02).
+#define MQTT_PROPRIEDADE  "predio-01"
+#define MQTT_ATIVO        "bancada-01"
+// Identificador do dispositivo: vai no CSV (device_id, RF05) e e o client ID no broker.
+const char DEVICE_ID[] = "esp32-bancada-01";
+
+// Reconexao (CT54, CT55: voltar em ate 30 s, sem reiniciar).
+const int MQTT_RECONEXAO_MS = 5000;     // intervalo entre tentativas de conexao ao broker
+const int MQTT_TIMEOUT_MS = 10000;      // limite de cada tentativa (TCP + TLS)
+const int MQTT_KEEPALIVE_S = 10;        // queda do broker detectada em ate ~1,5 x esse valor
+const uint32_t WIFI_REFORCO_MS = 10000; // sem Wi-Fi por mais que isso: pede nova tentativa

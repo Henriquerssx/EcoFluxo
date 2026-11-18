@@ -10,6 +10,9 @@
 .env.production
 *.env
 
+# Dados de acesso do Wi-Fi e do broker MQTT do firmware (modelo versionado: segredos.example.h)
+segredos.h
+
 # Databases
 *.csv
 *.tsv

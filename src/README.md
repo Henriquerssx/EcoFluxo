@@ -47,6 +47,7 @@ Firmware do protótipo de bancada com os sensores reais do BOM (seção 3.1.7). 
 | Amostragem | A cada 10 s (RP10 e RP13), com vazão, volume do período e volume acumulado |
 | Registro | `/telemetria_agua.csv`, três linhas por período, nas colunas dos RF04, RF05 e RF13 |
 | Status | `STATUS_NORMAL` ou `STATUS_SENSOR_FAULT` |
+| Comunicação | Wi-Fi 2,4 GHz e MQTT sobre TLS (porta 8883) com QoS 1, pelo cliente MQTT do ESP-IDF; convenção de tópicos abaixo |
 
 | Arquivo (`sketch/`) | Conteúdo |
 |---|---|
@@ -59,9 +60,32 @@ Firmware do protótipo de bancada com os sensores reais do BOM (seção 3.1.7). 
 | `saidas.h` / `.cpp` | LCD, LEDs de estado e lógica de combinação das falhas |
 | `hora.h` / `.cpp` | Fuso horário (BRT) e montagem do `timestamp_coleta` |
 | `ciclo.h` | Identificação de um período fechado (amostra, uptime e hora) |
+| `rede.h` / `.cpp` | Wi-Fi e MQTT: conexão, reconexão automática e publicação com QoS 1, em tarefas próprias, fora do `loop()` |
+| `segredos.example.h` | Modelo dos dados de acesso do Wi-Fi e do broker, só com valores de exemplo; a cópia preenchida (`segredos.h`) fica fora do Git |
 | `sketch.yaml` | Placa padrão para o `arduino-cli` |
 
-Dependência externa: biblioteca **LiquidCrystal I2C** (Frank de Brabander). As bibliotecas `SD` e `SPI` já vêm com o pacote ESP32.
+Dependência externa: biblioteca **LiquidCrystal I2C** (Frank de Brabander). As bibliotecas `SD`, `SPI` e `WiFi` e o cliente MQTT do ESP-IDF (`mqtt_client.h`) já vêm com o pacote ESP32.
+
+### Comunicação MQTT
+
+O cliente MQTT do ESP-IDF foi escolhido no lugar do PubSubClient porque publica com QoS 1, isto é, o broker confirma cada mensagem (PUBACK), o que a fila do cartão microSD precisa para só avançar depois do recebimento (RF03 e RF05). Ele também faz TLS, envia a mensagem de `offline` quando a conexão cai sem aviso e reconecta sozinho numa tarefa própria. Assim, uma queda do Wi-Fi ou do broker não interrompe a medição, o cartão, o LCD nem o botão, e não aciona o watchdog.
+
+**Convenção de tópicos:** `jll/{propriedade}/{ativo}/{subtopico}`, com `{propriedade}` e `{ativo}` definidos em `config.h` (`MQTT_PROPRIEDADE` e `MQTT_ATIVO`). Os valores atuais, `predio-01` e `bancada-01`, são provisórios até o cadastro dos ativos (RF02).
+
+| Subtópico | Sentido | QoS | Retido | Conteúdo |
+|---|---|:---:|:---:|---|
+| `status` | ESP32 → broker | 1 | Sim | `online` ao conectar; `offline`, publicado pelo broker (*Last Will*), quando a conexão cai |
+| `telemetria` | ESP32 → broker | 1 | Não | JSON com os campos do RF05: `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade` e `status` (task #116) |
+| `evento/botao` | ESP32 → broker | 1 | Não | JSON com o número do acionamento e a tela exibida no LCD (task #116) |
+| `comando` | broker → ESP32 | 1 | Não | JSON `{"comando":"led_alerta","acao":"ligar"}` ou `"desligar"` (task #116) |
+
+Exemplo com os valores atuais: `jll/predio-01/bancada-01/status`. Para acompanhar tudo do dispositivo num cliente como o MQTTX Web, assine `jll/predio-01/bancada-01/#`.
+
+**Broker:** EMQX Cloud (plano Serverless, deployment `jll-ecofluxo`), só com TLS. A configuração do broker, os usuários, as permissões e o uso do MQTTX Web estão na seção 3.4.3.22 da [documentação](../document/documentacao.md), e os testes CT47, CT54 e CT55, na seção 3.4.3.27.
+
+**Dados de acesso:** copie `sketch/segredos.example.h` para `sketch/segredos.h` e troque os valores de exemplo pelo Wi-Fi, pelo endereço do broker (`mqtts://...:8883`), pelo usuário e senha do dispositivo e pelo certificado da CA do broker, como descrito na seção 3.4.3.22. O `segredos.h` está no `.gitignore` (confira com `git check-ignore src/firmware/prototipo-fisico/sketch/segredos.h`), e nenhuma senha é impressa na serial. Sem esse arquivo, a compilação para com uma mensagem indicando o modelo.
+
+**Sinalização:** amarelo aceso indica que o ESP32 está sem Wi-Fi, e amarelo com azul, que há Wi-Fi mas não há conexão com o broker. Nos dois casos, a medição e a gravação no cartão continuam, e a reconexão é automática.
 
 Para compilar e gravar, abra `firmware/prototipo-fisico/sketch/sketch.ino` no Arduino IDE com a placa "ESP32 Dev Module", ou, a partir de `src/firmware/prototipo-fisico`, use o `arduino-cli`:
 
@@ -72,7 +96,7 @@ arduino-cli upload -p <PORTA> sketch
 
 Impacto em memória (perfil de água, compilação com a placa "ESP32 Dev Module"): 374.017 bytes de flash (28% do limite do perfil) e 25.640 bytes de RAM estática (7%).
 
-Limitações desta versão: sem conectividade (Wi-Fi, MQTT ou chip SIM) nem hora real, sem filtro de ruído e sem detecção de fio rompido, pois um período sem pulsos é indistinguível de um período sem consumo. Se o cartão estiver ausente ou falhar, as medições do período não são retidas em memória.
+Limitações desta versão: a conexão com o broker está implementada, mas a telemetria ainda não é publicada (task #116) e não há hora real nem envio da fila do cartão após uma queda. Também não há filtro de ruído nem detecção de fio rompido, pois um período sem pulsos é indistinguível de um período sem consumo. Se o cartão estiver ausente ou falhar, as medições do período não são retidas em memória.
 
 ## Próximas camadas
 
