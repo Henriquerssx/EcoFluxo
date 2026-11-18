@@ -3547,19 +3547,19 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct46"></a>
 
 <details>
-<summary><strong>CT46 - MQTT - LEDs informacionais e corrente nos LEDs | Pendente</strong></summary>
+<summary><strong> CT46 - MQTT - Publicação do evento do botão | Pendente</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CT46 - MQTT |
-| **Funcionalidade validada** | Saídas informacionais (#118); [**RF07**](#rf07), [**RF08**](#rf08), [**RN01**](#rn01). |
-| **Situação de uso** | O LED é a primeira coisa que o técnico vê ao entrar na sala: o verde precisa significar conectado e normal, e o vermelho, alerta. |
-| **Configuração do ambiente** | Ambiente padrão, com o Wi-Fi e o broker ativos, nenhuma falha ativa e o multímetro disponível. |
-| **Ação do usuário** | 1. Observar os LEDs por 3 ciclos com o sistema conectado e sem falhas.<br>2. Com o LED verde aceso, medir a tensão no seu resistor; acender o LED de alerta (comando enviado pelo MQTTX Web ou função de teste da #118) e medir a tensão no resistor dele. Calcular a corrente por I = V/R.<br>3. Acionar as funções de acender e apagar de cada LED, uma de cada vez. |
-| **Resposta esperada do sistema** | - Conectado e sem falha: verde aceso fixo, amarelo, vermelho e azul apagados, branco conforme o perfil.<br>- Corrente calculada entre 5 mA e 10 mA no LED verde e no LED de alerta.<br>- Cada LED acende e apaga pela sua função sem alterar os demais.<br>- Tabela LED × significado no README igual ao comportamento observado.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Funcionalidade validada** | *Publish* do evento do botão (#116, #117); [**RF05**](#rf05). |
+| **Situação de uso** | O acionamento local do dispositivo fica registrado na plataforma, por exemplo, para saber quando o técnico conferiu o equipamento. |
+| **Configuração do ambiente** | Ambiente padrão, conectado, com o celular filmando a tela do computador e o botão. |
+| **Ação do usuário** | 1. Apertar o botão 10 vezes, com cerca de 2 s entre os toques. |
+| **Resposta esperada do sistema** | - 10 mensagens em `{base}/evento/botao`, uma por toque, com o número do acionamento igual ao do serial e a tela exibida.<br>- Cada mensagem aparece no MQTT Explorer em até 2 s após o toque, medido no vídeo.<br>- Nenhuma mensagem duplicada.<br>**Critério de aprovação:** 10 de 10 toques publicados em até 2 s, sem duplicidade. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências planejadas: foto dos LEDs montados, foto do multímetro em cada medição e cálculo da corrente. |
+| **Observações** | Tipo: Sucesso. Evidências planejadas: vídeo e print do MQTT Explorer com as 10 mensagens. |
 
 </details>
 
@@ -3604,19 +3604,19 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct49"></a>
 
 <details>
-<summary><strong>CT49 - MQTT - Publicação do evento do botão | Pendente</strong></summary>
+<summary><strong>CT49 - MQTT - Broker indisponível e reconexão | Pendente</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CT49 - MQTT |
-| **Funcionalidade validada** | *Publish* do evento do botão (#116, #117); [**RF05**](#rf05). |
-| **Situação de uso** | O acionamento local do dispositivo fica registrado na plataforma, por exemplo, para saber quando o técnico conferiu o equipamento. |
-| **Configuração do ambiente** | Ambiente padrão, conectado, com o celular filmando a tela do computador e o botão. |
-| **Ação do usuário** | 1. Apertar o botão 10 vezes, com cerca de 2 s entre os toques. |
-| **Resposta esperada do sistema** | - 10 mensagens em `{base}/evento/botao`, uma por toque, com o número do acionamento igual ao do serial e a tela exibida.<br>- Cada mensagem aparece no MQTT Explorer em até 2 s após o toque, medido no vídeo.<br>- Nenhuma mensagem duplicada.<br>**Critério de aprovação:** 10 de 10 toques publicados em até 2 s, sem duplicidade. |
+| **Funcionalidade validada** | Reconexão automática ao broker (#115); [**RF05**](#rf05), [**RN07**](#rn07). |
+| **Situação de uso** | O servidor do broker para sem a rede do prédio cair; o dispositivo continua medindo e volta sozinho. |
+| **Configuração do ambiente** | Ambiente padrão, conectado, com o Wi-Fi mantido e um broker que a equipe possa parar (serviço Mosquitto local). Com broker em nuvem, desconectar a internet do roteador mantendo a rede Wi-Fi local. |
+| **Ação do usuário** | 1. Parar o broker (ou cortar a internet do roteador) por 60 s.<br>2. Religar e cronometrar até a mensagem `online`. |
+| **Resposta esperada do sistema** | - Serial mostra o Wi-Fi conectado e a falha de conexão ao broker, com novas tentativas.<br>- Medição, CSV, LCD e botão continuam funcionando, sem reinício.<br>- O LED verde deixa de indicar conectado e normal enquanto o broker está fora.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar.<br>**Critério de aprovação:** Todos os itens atendidos. |
 | **Resultado obtido** | _A preencher na execução._ |
 | **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências planejadas: vídeo e print do MQTT Explorer com as 10 mensagens. |
+| **Observações** | Tipo: Falha. Evidências planejadas: print do serial e do MQTT Explorer antes, durante e depois. |
 
 </details>
 
@@ -3715,43 +3715,6 @@ Clique em uma imagem para abrir o arquivo original.
 
 </details>
 
-<a id="ct55"></a>
-
-<details>
-<summary><strong>CT55 - MQTT - Broker indisponível e reconexão | Pendente</strong></summary>
-
-| Campo | Descrição |
-|---|---|
-| **ID** | CT55 - MQTT |
-| **Funcionalidade validada** | Reconexão automática ao broker (#115); [**RF05**](#rf05), [**RN07**](#rn07). |
-| **Situação de uso** | O servidor do broker para sem a rede do prédio cair; o dispositivo continua medindo e volta sozinho. |
-| **Configuração do ambiente** | Ambiente padrão, conectado, com o Wi-Fi mantido e um broker que a equipe possa parar (serviço Mosquitto local). Com broker em nuvem, desconectar a internet do roteador mantendo a rede Wi-Fi local. |
-| **Ação do usuário** | 1. Parar o broker (ou cortar a internet do roteador) por 60 s.<br>2. Religar e cronometrar até a mensagem `online`. |
-| **Resposta esperada do sistema** | - Serial mostra o Wi-Fi conectado e a falha de conexão ao broker, com novas tentativas.<br>- Medição, CSV, LCD e botão continuam funcionando, sem reinício.<br>- O LED verde deixa de indicar conectado e normal enquanto o broker está fora.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar.<br>**Critério de aprovação:** Todos os itens atendidos. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências planejadas: print do serial e do MQTT Explorer antes, durante e depois. |
-
-</details>
-
-<a id="ct56"></a>
-
-<details>
-<summary><strong>CT56 - MQTT - Payload inválido no tópico de comando | Pendente</strong></summary>
-
-| Campo | Descrição |
-|---|---|
-| **ID** | CT56 - MQTT |
-| **Funcionalidade validada** | Validação do comando recebido (#116); [**RF05**](#rf05), [**RF06**](#rf06). |
-| **Situação de uso** | Uma mensagem corrompida ou de outro sistema chega ao tópico de comando; o dispositivo não pode travar nem agir por engano. |
-| **Configuração do ambiente** | Ambiente padrão, conectado, com o LED de alerta apagado e o MQTT Explorer pronto para publicar em `{base}/comando`. |
-| **Ação do usuário** | 1. Publicar, com 10 s entre eles: (a) `abc`; (b) `{"comando":"led_alerta"` (JSON incompleto); (c) `{"acao":"ligar"}` (sem o campo `comando`); (d) `{"comando":"desconhecido","acao":"ligar"}`; (e) mensagem vazia; (f) texto com 1.000 caracteres.<br>2. Publicar o comando válido de ligar. |
-| **Resposta esperada do sistema** | - Para cada payload de (a) a (f): uma linha no serial informando que o payload foi ignorado, nenhum LED alterado, nenhum reinício e telemetria publicada no ciclo normal.<br>- O comando válido da etapa 2 acende o LED de alerta em até 2 s.<br>**Critério de aprovação:** 6 de 6 payloads inválidos ignorados com registro no serial e comando válido executado. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências planejadas: print do MQTT Explorer com as publicações e do serial com os registros. |
-
-</details>
 
 ### 3.4.4. Protótipo Físico do Projeto (online) (sprint 4)	
 
