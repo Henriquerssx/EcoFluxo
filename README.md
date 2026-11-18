@@ -77,7 +77,7 @@
 ├── assets/               # Imagens usadas na documentação e no README
 ├── database/             # Scripts SQL do banco (schema.sql e seeds.sql)
 ├── document/             # Documentação do projeto (documentacao.md e TemplateManual.md)
-│   └── outros/           # Guias de marca, banco de dados, código-fonte e montagem
+│   └── outros/           # Guias de marca, plataforma/infraestrutura, código-fonte e montagem
 ├── src/                  # Código-fonte do projeto
 └── README.md             # Guia introdutório do projeto
 ```
