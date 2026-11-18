@@ -87,15 +87,15 @@ Com os contêineres em execução, é possível simular o envio de um pacote JSO
 ```bash
 docker exec ecofluxo-mqtt-broker mosquitto_pub \
   -h localhost \
-  -t "jll/torre-sul/barrilete-a/telemetria" \
+  -t "jll/torre-sul/hvac-01/telemetria" \
   -q 1 \
-  -m '{"device_code":"ECO-ESP32-001","pressure_bar":3.48,"flow_rate_lmin":0.45,"accumulated_volume_m3":125.4500,"adc_raw_value":1420,"hardware_status":"OPERACIONAL"}'
+  -m '{"device_id":"ECO-ESP32-001","sensor_id":"YF-S201","tipo_medicao":"vazao_instantanea","valor":4.5,"unidade":"L/min","status":"STATUS_NORMAL","pulsos":338,"amostra":1,"boot_id":1,"uptime_s":30,"hora_valida":true}'
 ```
 
 **Resultado esperado nos logs (`docker compose logs telemetry-ingestor`):**
 ```text
 [INFO] Conectado ao Broker MQTT (mqtt-broker:1883). Assinando tópico: jll/+/+/telemetria
-[INFO] Telemetria persistida: ECO-ESP32-001 | P=3.48 bar | Q=0.45 L/min | Status=OPERACIONAL
+[INFO] Telemetria persistida: ECO-ESP32-001 | YF-S201 (vazao_instantanea) = 4.5000 L/min | Status=STATUS_NORMAL
 ```
 
 ---
@@ -105,7 +105,7 @@ docker exec ecofluxo-mqtt-broker mosquitto_pub \
 | Requisito / Norma | Atendimento pela Infraestrutura Docker |
 | :--- | :--- |
 | **`RF05`** (Ingestão MQTT) | Broker Mosquitto configurado com QoS 1 e tópico hierárquico `jll/+/+/telemetria`, integrado ao assinante Python. |
-| **`RF06` / `RN08`** (Isolamento de Falhas) | Pipeline de ingestão valida faixas físicas e isola falhas instrumentais antes da persistência analítica. |
-| **`RF08`** (Geração de Alertas) | Geração automática de alerta crítico em `public.alerts` quando um nó reporta estado diferente de `OPERACIONAL`. |
+| **`RF06` / `RN08`** (Isolamento de Falhas) | Pipeline de ingestão valida faixas físicas e isola falhas instrumentais (`STATUS_SENSOR_FAULT`) antes da persistência analítica. |
+| **`RF08`** (Geração de Alertas) | Geração automática de alerta `Crítico` em `public.alerts` quando um nó reporta `STATUS_SENSOR_FAULT`. |
 | **`RNF06`** (Segurança) | Execução do contêiner Python com usuário não-root (`appuser`), isolamento em rede bridge privada (`ecofluxo-net`) e injeção de segredos exclusivamente via `.env` (fora da imagem). |
 | **`RNF08`** (Portabilidade) | Ambiente completo reproduzível com um único comando `docker compose up -d --build` em qualquer sistema operacional. |
