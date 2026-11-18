@@ -1,0 +1,52 @@
+# ==============================================================================
+# PROJETO: EcoFluxo - HydroVolt | Parceria JLL
+# Orquestração Docker da Infraestrutura IoT (Card #132)
+# ==============================================================================
+
+services:
+  mqtt-broker:
+    image: eclipse-mosquitto:2.0
+    container_name: ecofluxo-mqtt-broker
+    restart: unless-stopped
+    ports:
+      - "1883:1883"   # MQTT TCP (ESP32 / Clientes locais)
+      - "9001:9001"   # MQTT over WebSockets
+    volumes:
+      - ./infra/docker/mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_pub -h localhost -t healthcheck -m ok || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - ecofluxo-net
+
+  telemetry-ingestor:
+    build:
+      context: ./src/ingestion
+      dockerfile: Dockerfile
+    container_name: ecofluxo-telemetry-ingestor
+    restart: unless-stopped
+    depends_on:
+      mqtt-broker:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      MQTT_HOST: mqtt-broker
+      MQTT_PORT: "1883"
+      MQTT_USE_TLS: "false"
+      MQTT_TOPIC: "jll/+/+/telemetria"
+    networks:
+      - ecofluxo-net
+
+networks:
+  ecofluxo-net:
+    driver: bridge
+
+volumes:
+  mosquitto_data:
+  mosquitto_log:
