@@ -1613,7 +1613,7 @@
 
 ### 3.3.5. Arquitetura da Solução (sprint 3)
 
-_Vídeo de explicação sobre a arquitetura da solução: (coloque aqui o link do vídeo)_
+_Vídeo de explicação sobre a arquitetura da solução:_ [▶ Assistir ao vídeo EcoFluxo - Arquitetura da Solução](https://youtu.be/c9d7qrddjx0)
 
 &nbsp;&nbsp;&nbsp;&nbsp;A arquitetura técnica da solução **EcoFluxo**, ilustrada na Figura 11 e especificada na Tabela 10, organiza-se em quatro camadas: **Percepção**, **Processamento na Borda**, **Comunicação** e **Aplicação**. As camadas de **Percepção** e **Processamento na Borda** já possuem o núcleo **implementado** em bancada (Sprint 2), com o sensor de vazão `YF-S201`, o microcontrolador `ESP32 DevKitC`, o display LCD 16×2 I2C, cinco LEDs de estado e gravação local em cartão microSD FAT32 ([**RF03**](#rf03), [**RF04**](#rf04), [**RNF05**](#rnf05)). Os demais sensores previstos (`SCT-013`, `DS18B20`, `MPU-6050`, `BME280`, `VL53L0X` e definição de escopo do `HC-SR04`), bem como toda a camada de **Comunicação** (Wi-Fi 2,4 GHz, NTP, Broker MQTT/TLS com QoS 1 e *flush* FIFO) e a camada de **Aplicação** (ingestão, *heartbeat* de 90 s, alertas via Realtime e consolidação D-1 no **Supabase** + interface responsiva na **Vercel**), estão **planejados** para as Sprints 3 e 4.
 
