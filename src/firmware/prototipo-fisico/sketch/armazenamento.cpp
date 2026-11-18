@@ -30,10 +30,21 @@ uint32_t amostraBase = 0;
 static bool restaurado = false;
 static uint32_t bootId = 0;
 
-// Separa a linha em campos (sem strtok, para preservar campos vazios).
+// true se o campo e um numero inteiro sem sinal (so digitos, ao menos um, cabe em 32 bits).
+static bool soDigitos(const char* s) {
+  uint8_t n = 0;
+  for (; *s; s++, n++) {
+    if (*s < '0' || *s > '9' || n >= 10) return false;
+  }
+  return n > 0;
+}
+
+// Separa a linha em campos (sem strtok, para preservar campos vazios) e confere se ela e uma
+// linha valida deste dispositivo e deste sensor, para que uma linha corrompida no cartao nao
+// vire um total absurdo na restauracao.
 // Devolve a amostra, o boot_id, o tipo_medicao (aponta para dentro de linha) e os pulsos.
-static bool interpretaLinha(char* linha, uint32_t* amostra, uint32_t* boot, const char** tipo,
-                            uint32_t* pulsosLinha) {
+static bool interpretaLinha(char* linha, const char* sensorId, uint32_t* amostra, uint32_t* boot,
+                            const char** tipo, uint32_t* pulsosLinha) {
   char* campo[NUM_CAMPOS];
   uint8_t n = 0;
   campo[n++] = linha;
@@ -45,6 +56,12 @@ static bool interpretaLinha(char* linha, uint32_t* amostra, uint32_t* boot, cons
     }
   }
   if (n != NUM_CAMPOS) return false;
+  // amostra, boot_id, uptime_s e pulsos: inteiros; hora_valida: 0 ou 1.
+  if (!soDigitos(campo[0]) || !soDigitos(campo[1]) || !soDigitos(campo[2]) ||
+      !soDigitos(campo[11])) return false;
+  if (strcmp(campo[4], "0") != 0 && strcmp(campo[4], "1") != 0) return false;
+  if (strcmp(campo[5], DEVICE_ID) != 0 || strcmp(campo[6], sensorId) != 0) return false;
+  if (strcmp(campo[10], STATUS_NORMAL) != 0 && strcmp(campo[10], STATUS_FALHA) != 0) return false;
   *amostra = strtoul(campo[0], nullptr, 10);
   *boot = strtoul(campo[1], nullptr, 10);
   *tipo = campo[7];
@@ -82,7 +99,9 @@ static bool restauraSensor(const Sensor* sensor, uint32_t* amostra, uint32_t* bo
       linha[len] = 0;
       uint32_t a, b, p;
       const char* tipo;
-      if (interpretaLinha(linha, &a, &b, &tipo, &p) && strcmp(tipo, sensor->tipoRestauro) == 0) {
+      // Linha invalida e ignorada: a busca continua na linha anterior.
+      if (interpretaLinha(linha, sensor->id, &a, &b, &tipo, &p) &&
+          strcmp(tipo, sensor->tipoRestauro) == 0) {
         *amostra = a;
         *boot = b;
         sensor->restaura(p);

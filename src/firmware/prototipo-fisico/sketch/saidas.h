@@ -25,13 +25,12 @@ void iniciaTesteLampadas(uint32_t agora);      // todos os LEDs acesos por um in
 // Se o LCD voltou depois de ficar sem resposta, reinicia o display.
 void verificaLcd();
 
-// Mostra as duas linhas e, na segunda, o aviso "SD!" quando o cartao nao esta gravando.
-void atualizaLcd(const char* linha1, const char* linha2);
-
-// Telas do LCD: cada sensor entrega as suas a cada periodo (Leitura::tela), seguidas das
-// telas reservadas aos sensores ainda sem codigo (TELAS_PENDENTES, sensores.cpp). O botao
-// escolhe qual delas aparece. guardaTelas() copia as telas do periodo e redesenha a
-// escolhida; proximaTela() passa para a seguinte (volta para a primeira no fim).
+// Telas do LCD: cada sensor entrega as suas a cada periodo (Leitura::tela), na ordem de
+// SENSORES, seguidas das telas reservadas aos sensores ainda sem codigo (TELAS_PENDENTES,
+// sensores.cpp). O botao escolhe qual delas aparece. guardaTelas() copia as telas do periodo
+// e redesenha a escolhida; proximaTela() passa para a seguinte (volta para a primeira no fim).
+// A segunda linha recebe o aviso "SD!" quando o cartao nao esta gravando.
+// Chamar do loop(), nunca de uma ISR nem da tarefa do botao: a escrita no LCD usa o I2C.
 void guardaTelas(const Leitura* leituras);
 void proximaTela();
 uint8_t telaLcd();         // tela exibida, a partir de 1 (0 antes do primeiro periodo)
