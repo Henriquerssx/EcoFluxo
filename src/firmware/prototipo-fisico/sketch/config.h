@@ -84,3 +84,28 @@ const uint32_t INTERVALO_MS = 10000;
 const uint32_t TOLERANCIA_JANELA_MS = 15000;
 
 const uint32_t WDT_TIMEOUT_S = 20;             // valor provisorio
+
+// Identificacao nos topicos MQTT: jll/{propriedade}/{ativo}/{subtopico} (RF05).
+// PENDENTE: valores provisorios ate a equipe definir o cadastro dos ativos (RF02).
+#define MQTT_PROPRIEDADE  "predio-01"
+#define MQTT_ATIVO        "bancada-01"
+// Identificador do dispositivo: vai no CSV (device_id, RF05) e e o client ID no broker.
+const char DEVICE_ID[] = "esp32-bancada-01";
+
+// Reconexao (CT54, CT55: voltar em ate 30 s, sem reiniciar).
+const int MQTT_RECONEXAO_MS = 5000;     // intervalo entre tentativas de conexao ao broker
+const int MQTT_TIMEOUT_MS = 10000;      // limite de cada tentativa (TCP + TLS)
+const int MQTT_KEEPALIVE_S = 10;        // queda do broker detectada em ate ~1,5 x esse valor
+const uint32_t WIFI_REFORCO_MS = 10000; // sem Wi-Fi por mais que isso: pede nova tentativa
+// Mensagens a espera do PUBACK: ~4 ciclos de telemetria do PERFIL_DEV (cerca de 3,5 KB cada).
+const uint32_t MQTT_OUTBOX_MAX_BYTES = 16384;
+
+// Hora (timestamp_coleta, RF05): fuso BRT (UTC-3, RF10) e servidores NTP do NIC.br.
+#define FUSO_BRT        "<-03>3"
+#define NTP_SERVIDOR_1  "pool.ntp.br"
+#define NTP_SERVIDOR_2  "a.st1.ntp.br"
+
+// Alerta local de bancada (CT57): temperatura do ambiente igual ou acima deste valor acende o
+// LED de alerta. Na operacao, os limiares por ativo ficam na plataforma (RF08) e chegam ao
+// dispositivo pelo comando MQTT. Valor provisorio, escolhido para o teste com o secador.
+const float LIMIAR_TEMPERATURA_ALERTA_C = 35.0f;

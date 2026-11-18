@@ -1,0 +1,5 @@
+/* Tailwind: utilitários e componentes para as próximas telas. O preflight está desligado em
+   tailwind.config.ts; o reset e o visual da HydroVolt vêm de hydrovolt.css. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

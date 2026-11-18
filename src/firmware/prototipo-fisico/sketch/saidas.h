@@ -11,6 +11,8 @@ const uint8_t LED_Z = 8;   // azul     (GPIO 32)
 // O branco (GPIO 4) e reservado ao perfil do dispositivo (saidas.cpp): nao entra nas
 // combinacoes de falha dos sensores.
 const uint8_t LED_B = 16;  // branco   (GPIO 4)
+// O alerta (comando MQTT ou limiar local, alerta.h) usa os LEDs existentes: verde aceso e
+// amarelo piscando, como mais uma combinacao (saidas.cpp).
 
 // Janela de medicao atrasada: definida no sketch (quem controla o ciclo).
 extern bool falhaJanela;

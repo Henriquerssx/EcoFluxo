@@ -6,6 +6,8 @@
 #include "saidas.h"
 #include "barramento.h"
 #include "reinicio.h"
+#include "rede.h"
+#include "alerta.h"
 
 const uint8_t LCD_ENDERECO = 0x27;    // se nao funcionar, troque 0x27 por 0x3F
 static LiquidCrystal_I2C lcd(LCD_ENDERECO, 16, 2);
@@ -19,13 +21,21 @@ const uint8_t MASCARA_SD = LED_V | LED_A;               // cartao ausente ou com
 const uint8_t MASCARA_SD_INCOMPLETO = LED_V | LED_A | LED_Z;   // cartao aceitou a escrita so em parte
 const uint8_t MASCARA_LCD = LED_V | LED_Z;              // LCD sem resposta no I2C
 const uint8_t MASCARA_DEGRADADO = LED_V | LED_R;        // modo degradado: ciclo de reinicios, cartao desativado
-const uint8_t MAX_FALHAS_SISTEMA = 5;
+const uint8_t MASCARA_SEM_WIFI = LED_A;                 // sem Wi-Fi: medicoes so no cartao
+const uint8_t MASCARA_SEM_BROKER = LED_A | LED_Z;       // com Wi-Fi, mas sem sessao com o broker
+// Alerta (comando MQTT ou limiar local, alerta.h): verde aceso e amarelo piscando. Nas demais
+// combinacoes o amarelo fica fixo, entao o piscar nao se confunde com o V+A do cartao.
+// PISCA_A nao e um pino: so marca que o amarelo desta combinacao pisca.
+const uint8_t PISCA_A = 0x40;
+const uint8_t MASCARA_ALERTA = LED_V | LED_A | PISCA_A;
+const uint8_t MAX_FALHAS_SISTEMA = 7;
 const uint8_t MAX_FALHAS_ATIVAS = NUM_SENSORES * MAX_FALHAS_SENSOR + MAX_FALHAS_SISTEMA;
 
 const uint8_t MASCARA_SAUDAVEL = LED_V;
 const uint8_t MASCARA_TESTE = LED_V | LED_A | LED_R | LED_Z | LED_B;
 
 const uint32_t LED_FALHA_MS = 200;             // "piscando rapido" (S03)
+const uint32_t LED_ALERTA_MS = 500;            // amarelo piscando no alerta (S02)
 const uint32_t LED_BRANCO_MS = 1000;           // branco piscando (so no PERFIL_DEV)
 const uint32_t ROTACAO_LED_MS = 2000;          // tempo de cada combinacao com varias falhas
 const uint32_t TESTE_LAMPADAS_MS = 1000;       // todos os LEDs acesos apos a inicializacao
@@ -212,10 +222,16 @@ void atualizaLeds(uint32_t agora) {
     if (sdOk && gravacaoIncompleta) ativas[n++] = MASCARA_SD_INCOMPLETO;
     if (!lcdOk)                     ativas[n++] = MASCARA_LCD;
     if (modoDegradado())            ativas[n++] = MASCARA_DEGRADADO;
+    if (!wifiConectado())           ativas[n++] = MASCARA_SEM_WIFI;
+    else if (!mqttConectado())      ativas[n++] = MASCARA_SEM_BROKER;
+    if (alertaLigado())             ativas[n++] = MASCARA_ALERTA;
 
     mascara = n ? ativas[(agora / ROTACAO_LED_MS) % n] : MASCARA_SAUDAVEL;
     // Vermelho pisca rapido (S03); os outros LEDs da combinacao ficam fixos.
     if ((mascara & LED_R) && ((agora / LED_FALHA_MS) & 1)) mascara &= ~LED_R;
+    // Amarelo pisca so na combinacao do alerta (S02).
+    if ((mascara & PISCA_A) && ((agora / LED_ALERTA_MS) & 1)) mascara &= ~LED_A;
+    mascara &= ~PISCA_A;
   }
   mascara |= mascaraBranco(agora);
   escreveLeds(mascara);

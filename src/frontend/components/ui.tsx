@@ -1,0 +1,200 @@
+'use client';
+// Peças de interface reaproveitadas pelas telas (mesmo HTML e classes do painel original).
+import { Fragment, useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import type { Comunicacao, Nivel, Situacao, StatusLeitura } from '@/lib/tipos';
+import { grupoMedicao } from '@/lib/medicoes';
+
+/* Ícones (traço 1.8, 24x24) */
+export const IC = {
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  gauge: '<path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-5"/>',
+  bell: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  arrowR: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+  tri: '<path d="M12 4l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.6v.01"/>',
+  oct: '<path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 8v5M12 16v.01"/>',
+  off: '<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  refresh: '<path d="M20 11a8 8 0 0 0-14-4L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14 4l2-2"/><path d="M20 20v-5h-5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  ur: '<path d="M7 17L17 7"/><path d="M8 7h9v9"/>',
+  chevD: '<path d="M6 9l6 6 6-6"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  chevL: '<path d="M15 6l-6 6 6 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/>',
+  building: '<path d="M4 21V5l8-2v18"/><path d="M12 9h8v12"/><path d="M8 8v.01M8 12v.01M8 16v.01M16 13v.01M16 17v.01"/>',
+  bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  drop: '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
+  wave: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  signal: '<path d="M4 18v-2M9 18v-5M14 18v-8M19 18V6"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  send: '<path d="M5 12h13"/><path d="M12 5l7 7-7 7"/>',
+  stop: '<rect x="7" y="7" width="10" height="10" rx="2"/>',
+  sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  vol: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
+} as const;
+export type NomeIcone = keyof typeof IC;
+
+export function Icone({ n, cls }: { n: NomeIcone; cls?: string }) {
+  return <svg className={'i' + (cls ? ' ' + cls : '')} viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: IC[n] }} />;
+}
+
+export const LVL: Record<Nivel, { t: string; i: NomeIcone }> = {
+  normal: { t: 'Normal', i: 'check' },
+  atencao: { t: 'Atenção', i: 'tri' },
+  critico: { t: 'Crítico', i: 'oct' },
+  desconectado: { t: 'Desconectado', i: 'off' },
+};
+export const SIT: Record<Situacao, string> = { PENDENTE: 'Pendente', CONFIRMADO: 'Reconhecido', RESOLVIDO: 'Resolvido' };
+export const EstadoIcone = ({ nivel }: { nivel: Nivel }) => (
+  <span className={'st ' + nivel}><Icone n={LVL[nivel].i} />{LVL[nivel].t}</span>
+);
+export const iconeDoTipo = (t: string): NomeIcone =>
+  /HVAC|CHILLER/i.test(t) ? 'cpu' : /HIDRO|AGUA/i.test(t) ? 'drop' : /QUADRO|ELETR|ENERG/i.test(t) ? 'bolt' : /BOMBA/i.test(t) ? 'wave' : 'gauge';
+
+/** Aparência de um estado: texto, ícone e classe de cor do HydroVolt (normal, atencao, desconectado). */
+export interface Aparencia { t: string; i: NomeIcone; cls: 'normal' | 'atencao' | 'desconectado' }
+
+/** Comunicação do dispositivo (RF07). */
+export const COM: Record<Comunicacao, Aparencia> = {
+  conectado: { t: 'Conectado', i: 'check', cls: 'normal' },
+  desconectado: { t: 'Desconectado', i: 'off', cls: 'desconectado' },
+};
+/** Status que o próprio firmware grava em cada leitura (RF06). */
+export const LEITURA: Record<StatusLeitura, Aparencia> = {
+  STATUS_NORMAL: { t: 'Válida', i: 'check', cls: 'normal' },
+  STATUS_SENSOR_FAULT: { t: 'Falha de sensor', i: 'tri', cls: 'atencao' },
+};
+
+const ICONE_GRUPO: Record<string, NomeIcone> = { energia: 'bolt', agua: 'drop', ambiente: 'gauge', presenca: 'signal' };
+export const iconeDaMedicao = (m: string): NomeIcone => ICONE_GRUPO[grupoMedicao(m) ?? ''] ?? 'wave';
+
+export const Chip = ({ a }: { a: Aparencia }) => (
+  <span className={'chip chip--' + a.cls}><Icone n={a.i} cls="sm" />{a.t}</span>
+);
+export const Estado = ({ a }: { a: Aparencia }) => (
+  <span className={'st ' + a.cls}><Icone n={a.i} />{a.t}</span>
+);
+
+/** Botão redondo com ícone (rb). */
+export function Rb({ icone, label, cls, onClick, type = 'button', ariaPressed }: { icone: NomeIcone; label: string; cls?: string; onClick?: () => void; type?: 'button' | 'submit'; ariaPressed?: boolean }) {
+  return (
+    <button type={type} className={'rb ' + (cls ?? '')} aria-label={label} aria-pressed={ariaPressed} onClick={onClick}>
+      <Icone n={icone} cls="sm" />
+    </button>
+  );
+}
+
+/** Título com as palavras animadas na entrada (classe .w). */
+export const Palavras = ({ texto }: { texto: string }) => (
+  <>
+    {texto.split(' ').map((w, i) => (
+      <Fragment key={i}>
+        {i > 0 ? ' ' : ''}
+        <span className="w"><span style={{ '--wi': i } as CSSProperties}>{w}</span></span>
+      </Fragment>
+    ))}
+  </>
+);
+
+export const Pulso = ({ estilo }: { estilo?: CSSProperties }) => (
+  <svg className="pulso" style={estilo} viewBox="0 0 48 48" aria-hidden="true">
+    <rect width="48" height="48" rx="12" fill="#0B4A5A" />
+    <path d="M14.5 22.5a11 11 0 0 1 11 11" fill="none" stroke="#fff" strokeWidth="4.4" strokeLinecap="round" />
+    <path d="M14.5 13.5a20 20 0 0 1 20 20" fill="none" stroke="#fff" strokeWidth="4.4" strokeLinecap="round" />
+    <circle cx="15.5" cy="32.5" r="4.4" fill="#E30613" />
+  </svg>
+);
+
+// Posição anterior de cada indicador, para ele deslizar do botão antigo para o novo.
+const POSICOES: Record<string, { x: number; w: number }> = {};
+
+/** Coloca o indicador (.ind) sob o botão ativo do grupo, com a transição do original. */
+function posicionar(c: HTMLElement | null, chave: string) {
+  if (!c) return;
+  const ind = c.querySelector<HTMLElement>(':scope > .ind');
+  const on = c.querySelector<HTMLElement>(':scope > button.on, :scope > button[aria-pressed="true"]');
+  if (!ind) return;
+  if (!on) { ind.style.opacity = '0'; return; }
+  const x = on.offsetLeft, w = on.offsetWidth, p = POSICOES[chave];
+  ind.style.opacity = '1';
+  if (p && (p.x !== x || p.w !== w)) {
+    ind.style.transition = 'none'; ind.style.transform = 'translateX(' + p.x + 'px)'; ind.style.width = p.w + 'px';
+    void ind.offsetWidth; ind.style.transition = '';
+  } else if (!p) {
+    ind.style.transition = 'none'; requestAnimationFrame(() => { ind.style.transition = ''; });
+  }
+  ind.style.transform = 'translateX(' + x + 'px)'; ind.style.width = w + 'px';
+  POSICOES[chave] = { x, w };
+}
+
+export function useIndicador<T extends HTMLElement = HTMLDivElement>(chave: string) {
+  const ref = useRef<T>(null);
+  useLayoutEffect(() => posicionar(ref.current, chave));
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout>;
+    const r = () => { clearTimeout(t); t = setTimeout(() => posicionar(ref.current, chave), 120); };
+    window.addEventListener('resize', r);
+    // As fontes da web mudam a largura dos botões quando terminam de carregar.
+    document.fonts?.ready.then(() => posicionar(ref.current, chave));
+    return () => { clearTimeout(t); window.removeEventListener('resize', r); };
+  }, [chave]);
+  return ref;
+}
+
+/** Botões segmentados (seg) com o indicador deslizante. */
+export function Segmentado<T extends string>({ chave, valor, opcoes, label, aoMudar }: { chave: string; valor: T; opcoes: [T, string][]; label: string; aoMudar: (v: T) => void }) {
+  const ref = useIndicador(chave);
+  return (
+    <div className="seg" role="group" aria-label={label} data-key={chave} ref={ref}>
+      {opcoes.map(([v, t]) => (
+        <button key={v} aria-pressed={v === valor} onClick={() => aoMudar(v)}>{t}</button>
+      ))}
+      <span className="ind" />
+    </div>
+  );
+}
+
+export const Vazio = ({ children }: { children: ReactNode }) => <div className="empty">{children}</div>;
+
+/** Chip de nível (Normal, Atenção, Crítico, Desconectado). */
+export const ChipNivel = ({ nivel }: { nivel: Nivel }) => (
+  <span className={'chip chip--' + nivel}><Icone n={LVL[nivel].i} cls="sm" />{LVL[nivel].t}</span>
+);
+
+/** Paginação do HydroVolt: "Exibindo X de Y", pontos e setas. */
+export function Paginador({ pagina, paginas, exibidos, total, mudar }: { pagina: number; paginas: number; exibidos: number; total: number; mudar: (p: number) => void }) {
+  return (
+    <div className="pager">
+      <span>Exibindo {exibidos} de {total}</span>
+      <div className="pg">
+        {paginas <= 10 ? (
+          <span className="dots" aria-hidden="true">{Array.from({ length: paginas }, (_, i) => <i key={i} className={i + 1 === pagina ? 'on' : ''} />)}</span>
+        ) : <span>{pagina} / {paginas}</span>}
+        <button className="rb rb--line rb--sm" aria-label="Página anterior" disabled={pagina <= 1} onClick={() => mudar(pagina - 1)}><Icone n="chevL" cls="sm" /></button>
+        <button className="rb rb--line rb--sm" aria-label="Próxima página" disabled={pagina >= paginas} onClick={() => mudar(pagina + 1)}><Icone n="chev" cls="sm" /></button>
+      </div>
+    </div>
+  );
+}
+
+/** Cabeçalho da página (phead): título com as palavras animadas, trilha e ações. */
+export function Cabecalho({ titulo, crumb, acoes, eyebrow }: { titulo: string; crumb: string; acoes?: ReactNode; eyebrow?: string }) {
+  return (
+    <div className="phead">
+      <div>
+        {eyebrow ? <div className="ebw" style={{ marginBottom: 8 }}>{eyebrow}</div> : null}
+        <h2><Palavras texto={titulo} /></h2>
+        <div className="crumb">Portfólio <span className="sl">/</span> Sudeste <span className="sl">/</span> {crumb}</div>
+      </div>
+      {acoes ? <div className="actions">{acoes}</div> : null}
+    </div>
+  );
+}

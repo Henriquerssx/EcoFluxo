@@ -16,9 +16,6 @@ const char CSV_CABECALHO[] =
   "amostra,boot_id,uptime_s,timestamp_coleta,hora_valida,device_id,sensor_id,"
   "tipo_medicao,valor,unidade,status,pulsos";
 
-// PENDENTE: identificador ainda nao definido pela equipe.
-const char DEVICE_ID[] = "DEVICE_PENDENTE";
-
 const char STATUS_NORMAL[] = "STATUS_NORMAL";
 const char STATUS_FALHA[]  = "STATUS_SENSOR_FAULT";
 
@@ -32,6 +29,8 @@ uint32_t amostraBase = 0;
 
 static bool restaurado = false;
 static uint32_t bootId = 0;
+
+uint32_t bootAtual() { return bootId; }
 
 // true se o campo e um numero inteiro sem sinal (so digitos, ao menos um, cabe em 32 bits).
 static bool soDigitos(const char* s) {

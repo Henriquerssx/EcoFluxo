@@ -7,8 +7,8 @@
 #include "adc_compartilhado.h"
 #include "saidas.h"
 
-// PENDENTE: identificador ainda nao definido pela equipe.
-static const char SENSOR_ID[] = "SENSOR_PENDENTE";
+// sensor_id (RF05): modelo do sensor, no padrao da tabela telemetry do banco.
+static const char SENSOR_ID[] = "NIVEL-AGUA";
 
 // GPIO 34: so entrada, ADC1, sem pull-up/pull-down interno. O modulo e alimentado em 3,3 V e
 // o sinal (S) vai direto ao pino, sem divisor de tensao: os valores abaixo sao medidos no pino.

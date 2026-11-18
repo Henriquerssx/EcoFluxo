@@ -1,0 +1,94 @@
+// Leituras (tabela telemetry).
+import { exigirBanco, verificar } from '../database/supabase.js';
+
+// Chave de desduplicação da tabela (uq_telemetry_dedup): retransmissões QoS 1 não duplicam.
+const CHAVE = 'device_id,sensor_id,tipo_medicao,recorded_at,boot_id,amostra';
+const CAMPOS = 'id, device_id, asset_id, sensor_id, tipo_medicao, valor, unidade, status, recorded_at';
+
+/** Grava um lote; linhas repetidas são ignoradas. Retorna as linhas gravadas (com id). */
+export async function inserirLote(linhas) {
+  if (!linhas.length) return [];
+  const r = await exigirBanco().from('telemetry')
+    .upsert(linhas, { onConflict: CHAVE, ignoreDuplicates: true })
+    .select(CAMPOS);
+  return verificar(r, 'gravar telemetria') ?? [];
+}
+
+/**
+ * Último valor válido de uma medição até um instante (usado nos acumulados de energia e água).
+ * @returns {Promise<{ valor: number, unidade: string, recorded_at: string } | null>}
+ */
+export async function ultimoValorAte(deviceId, tipo, ateIso) {
+  const r = await exigirBanco().from('telemetry')
+    .select('valor, unidade, recorded_at')
+    .eq('device_id', deviceId).eq('tipo_medicao', tipo).eq('status', 'STATUS_NORMAL')
+    .lte('recorded_at', ateIso)
+    .order('recorded_at', { ascending: false }).limit(1);
+  const linhas = verificar(r, 'ler ' + tipo);
+  return linhas?.[0] ?? null;
+}
+
+/** Leituras mais recentes dos dispositivos, da mais nova para a mais antiga. */
+export async function ultimasLeituras(deviceIds, limite) {
+  if (!deviceIds.length) return [];
+  const r = await exigirBanco().from('telemetry')
+    .select(CAMPOS)
+    .in('device_id', deviceIds)
+    .order('recorded_at', { ascending: false }).limit(limite);
+  return verificar(r, 'ler últimas leituras') ?? [];
+}
+
+/** Leituras gravadas desde um instante: total e válidas (sem STATUS_SENSOR_FAULT). */
+export async function contarDesde(deviceIds, desdeIso) {
+  if (!deviceIds.length) return { total: 0, validas: 0 };
+  const base = () => exigirBanco().from('telemetry').select('id', { count: 'exact', head: true }).in('device_id', deviceIds).gte('recorded_at', desdeIso);
+  const [total, validas] = await Promise.all([base(), base().eq('status', 'STATUS_NORMAL')]);
+  if (total.error || validas.error) throw Object.assign(new Error('contar leituras: ' + (total.error || validas.error).message), { status: 502 });
+  return { total: total.count ?? 0, validas: validas.count ?? 0 };
+}
+
+/** Leituras recebidas e válidas de um ativo desde um instante (coluna "Saúde" do painel). */
+export async function contarDoAtivo(assetId, desdeIso) {
+  const base = () => exigirBanco().from('telemetry').select('id', { count: 'exact', head: true }).eq('asset_id', assetId).gte('recorded_at', desdeIso);
+  const [total, validas] = await Promise.all([base(), base().eq('status', 'STATUS_NORMAL')]);
+  if (total.error || validas.error) throw Object.assign(new Error('contar leituras: ' + (total.error || validas.error).message), { status: 502 });
+  return { total: total.count ?? 0, validas: validas.count ?? 0 };
+}
+
+/** Última leitura de um ativo, para a coluna "Leitura". */
+export async function ultimaLeituraDoAtivo(assetId) {
+  const r = await exigirBanco().from('telemetry')
+    .select('tipo_medicao, valor, unidade, status, recorded_at')
+    .eq('asset_id', assetId)
+    .order('recorded_at', { ascending: false }).limit(1);
+  return verificar(r, 'ler última leitura')?.[0] ?? null;
+}
+
+/** Leituras mais recentes dos ativos, da mais nova para a mais antiga (tela de Ativos). */
+export async function ultimasDosAtivos(assetIds, limite) {
+  if (!assetIds.length) return [];
+  const r = await exigirBanco().from('telemetry')
+    .select(CAMPOS)
+    .in('asset_id', assetIds)
+    .order('recorded_at', { ascending: false }).limit(limite);
+  return verificar(r, 'ler leituras dos ativos') ?? [];
+}
+
+/** Primeira leitura válida de uma medição depois de um instante (início do consumo no gráfico). */
+export async function primeiroValorDesde(deviceId, tipo, desdeIso) {
+  const r = await exigirBanco().from('telemetry')
+    .select('valor, unidade, recorded_at')
+    .eq('device_id', deviceId).eq('tipo_medicao', tipo).eq('status', 'STATUS_NORMAL')
+    .gt('recorded_at', desdeIso)
+    .order('recorded_at', { ascending: true }).limit(1);
+  return verificar(r, 'ler primeira leitura de ' + tipo)?.[0] ?? null;
+}
+
+/** Leituras de uma medição desde um instante, da mais antiga para a mais nova (histórico da Luna). */
+export async function leiturasDaMedicao(tipo, desdeIso, limite) {
+  const r = await exigirBanco().from('telemetry')
+    .select('valor, unidade, status, recorded_at, sensor_id')
+    .eq('tipo_medicao', tipo).gte('recorded_at', desdeIso)
+    .order('recorded_at', { ascending: true }).limit(limite);
+  return verificar(r, 'ler histórico de ' + tipo) ?? [];
+}

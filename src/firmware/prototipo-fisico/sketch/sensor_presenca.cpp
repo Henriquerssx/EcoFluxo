@@ -25,8 +25,8 @@
 // Uma pessoa parada no feixe conta uma vez; pessoas muito juntas podem contar como uma.
 // captura() so le e zera a contagem da janela.
 
-// PENDENTE: identificador ainda nao definido pela equipe.
-static const char SENSOR_ID[] = "SENSOR_PENDENTE";
+// sensor_id (RF05): modelo do sensor, no padrao da tabela telemetry do banco.
+static const char SENSOR_ID[] = "VL53L0X";
 
 // VALORES PROVISORIOS: ajustar na bancada conforme a largura da passagem (distancia ate a
 // parede ou o batente oposto). O LCD mostra a distancia lida para ajudar na calibracao.

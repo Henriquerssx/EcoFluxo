@@ -49,8 +49,8 @@
 // As leituras dos dois canais sao alternadas, nao simultaneas: o atraso entre elas (uma
 // conversao do ADC) e a defasagem propria do ZMPT101B nao sao compensados (ver pendencias).
 
-// PENDENTE: identificador ainda nao definido pela equipe.
-static const char SENSOR_ID[] = "SENSOR_PENDENTE";
+// sensor_id (RF05): modelo do sensor, no padrao da tabela telemetry do banco.
+static const char SENSOR_ID[] = "SCT-013+ZMPT101B";
 
 // GPIO 39 (VN): ADC1, so entrada, sem pull interno e fora dos pinos de strapping. O jack sem o
 // sensor deixa o pino flutuando (ver pendencias).
