@@ -1,0 +1,51 @@
+'use client';
+// Ajustes da Luna escolhidos por quem usa o painel. Ficam no navegador (localStorage) só como
+// conveniência: se o navegador bloquear o armazenamento, valem os padrões e nada quebra.
+import { useSyncExternalStore } from 'react';
+
+export interface Preferencias {
+  /** Os olhos da Luna acompanham o cursor. */
+  seguirCursor: boolean;
+  /** A Luna entra voando pela tela ao abrir a plataforma (a plataforma fica travada durante a entrada). */
+  entrada: boolean;
+  /** Voz feminina do Gemini usada nas respostas faladas. */
+  vozLuna: string;
+  /** A Luna responde com a IA (Google Gemini) consultando os dados; desligado, usa as regras locais. */
+  usarIA: boolean;
+}
+
+export const PADRAO: Preferencias = { seguirCursor: true, entrada: true, vozLuna: 'Kore', usarIA: true };
+const CHAVE = 'ecofluxo.luna.ajustes';
+
+let atual: Preferencias = PADRAO;
+let lido = false;
+const ouvintes = new Set<() => void>();
+
+function ler(): Preferencias {
+  if (!lido && typeof window !== 'undefined') {
+    lido = true;
+    try {
+      const salvo = window.localStorage.getItem(CHAVE);
+      if (salvo) atual = { ...PADRAO, ...JSON.parse(salvo) };
+    } catch { /* armazenamento bloqueado: ficam os padrões */ }
+  }
+  return atual;
+}
+
+/** Valor atual, para ler fora do React (eventos e temporizadores). */
+export const preferencias = (): Preferencias => ler();
+
+export function mudarPreferencia<K extends keyof Preferencias>(chave: K, valor: Preferencias[K]) {
+  atual = { ...ler(), [chave]: valor };
+  try { window.localStorage.setItem(CHAVE, JSON.stringify(atual)); } catch { /* vale só nesta aba */ }
+  ouvintes.forEach((f) => f());
+}
+
+/** Ajustes atuais, atualizados quando mudam em qualquer parte do painel. */
+export function usePreferencias(): Preferencias {
+  return useSyncExternalStore(
+    (f) => { ouvintes.add(f); return () => { ouvintes.delete(f); }; },
+    ler,
+    () => PADRAO,
+  );
+}

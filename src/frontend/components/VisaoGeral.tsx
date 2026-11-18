@@ -1,0 +1,290 @@
+'use client';
+// Visão geral: tudo lido do banco (ESP32 ou MQTTX Web -> EMQX -> backend -> Supabase).
+// Nesta etapa nenhum limiar gera alertas: os blocos de alertas, mapa de ocorrências e reconhecimento
+// ficam vazios até a próxima sprint. Sem leitura no banco, os cards mostram "—" e avisos de espera.
+import { Fragment, type CSSProperties, type ReactNode } from 'react';
+import type { VisaoGeral as Dados } from '@/lib/tipos';
+import { casas, dur, fAuto, fDec, haQuanto } from '@/lib/formato';
+import { nomeMedicao, valorLeitura } from '@/lib/medicoes';
+import { statusConsumo } from '@/lib/luna';
+import { Contador, GraficoEnergia, Medidor, unidadeEnergia } from './Graficos';
+import { EstadoIcone, Estado, Icone, LEITURA, LVL, Palavras, Rb, SIT, Segmentado, iconeDaMedicao, iconeDoTipo, type NomeIcone } from './ui';
+
+const SL = () => <> <span className="sl">/</span> </>;
+
+export interface EstadoVisao {
+  tabela: boolean;
+  heat: '7' | '14';
+  gauge: 'all' | 'crit';
+  todosAlertas: boolean;
+  todosAtivos: boolean;
+  todasMedicoes: boolean;
+}
+
+export type Destino = 'card-alertas' | 'card-ativos' | 'card-medicoes';
+
+export interface AcoesVisao {
+  exportar: () => void;
+  irPara: (id: Destino) => void;
+  mudar: (p: Partial<EstadoVisao>) => void;
+}
+
+function Kpi({ dark, icone, lb, val, unit, cls, sic, stx, abrir }: { dark: boolean; icone: NomeIcone; lb: ReactNode; val: ReactNode; unit: string; cls: string; sic: NomeIcone; stx: string; abrir?: () => void }) {
+  return (
+    <section className={'card kpi' + (dark ? ' card--dark' : '')}>
+      <div className="top-row">
+        <span className={'rb ' + (dark ? 'rb--dark' : 'rb--line') + ' rb--sm'} aria-hidden="true"><Icone n={icone} cls="sm" /></span>
+        <span className="lb">{lb}</span>
+        {abrir ? <span style={{ marginLeft: 'auto' }}><Rb icone="ur" label="Abrir" cls={dark ? 'rb--light rb--sm' : 'rb--line rb--sm'} onClick={abrir} /></span> : null}
+      </div>
+      <div className="big num">{val}{unit ? <small>{unit}</small> : null}</div>
+      <div className={'kst ' + cls}><Icone n={sic} />{stx}</div>
+    </section>
+  );
+}
+
+const DOW = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+const nivelPonto = (c: number) => (c <= 0 ? '' : c === 1 ? 'l1' : c === 2 ? 'l3' : c === 3 ? 'l2' : 'l4');
+const MAX_MEDICOES = 12;
+
+/** Últimos n dias (AAAA-MM-DD, hora local), para o mapa vazio antes da resposta do banco. */
+function ultimosDias(n: number) {
+  const r: string[] = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 86400000);
+    r.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
+  }
+  return r;
+}
+
+/** Sem backend ou sem banco, o painel recebe os dados vazios e mostra só "—" e os avisos de espera. */
+export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; edificio: string; e: EstadoVisao; acoes: AcoesVisao; gatilho: number }) {
+  const scope = edificio;
+  const en = d.energia, wa = d.agua, al = d.alertas, di = d.disponibilidade;
+  const aguaL = !!wa && wa.total < 1;
+  const se = statusConsumo(en, 'energia'), sa = statusConsumo(wa, 'água');
+  const valorAgua = wa ? (aguaL ? wa.total * 1000 : wa.total) : 0;
+  // Bancada: consumo pequeno, mostrado em Wh enquanto o total for menor que 1 kWh.
+  const energiaWh = !!en && en.total < 1;
+  const valorEnergia = en ? (energiaWh ? en.total * 1000 : en.total) : 0;
+  const unGrafico = en ? unidadeEnergia(en) : 'kWh';
+
+  const rec = al.lista, mostra = est.todosAlertas ? rec : rec.slice(0, 3);
+
+  const nd = Number(est.heat);
+  const mapa = d.mapa.linhas.length ? d.mapa : { dias: ultimosDias(14), linhas: [{ site: edificio, contagens: new Array(14).fill(0) as number[] }] };
+  const dias = mapa.dias.slice(-nd);
+  let k = 0;
+
+  const gl = est.gauge === 'crit' ? d.reconhecimento.criticos : d.reconhecimento.todos, pct = gl.total ? (gl.reconhecidos / gl.total) * 100 : 0;
+  const att = est.todosAtivos ? d.ativosAtencao : d.ativosAtencao.slice(0, 5);
+  const medicoes = est.todasMedicoes ? d.medicoes : d.medicoes.slice(0, MAX_MEDICOES);
+
+  return (
+    <>
+      <div className="phead">
+        <div>
+          <h2><Palavras texto="Visão geral do portfólio" /></h2>
+          <div className="crumb">Portfólio<SL />Sudeste<SL />{scope}</div>
+        </div>
+        <div className="actions">
+          <button className="btn btn--outline" onClick={acoes.exportar}><Icone n="doc" cls="sm" />Exportar relatório</button>
+          <button className="btn btn--cta" onClick={() => acoes.irPara('card-alertas')}>Ver alertas</button>
+        </div>
+      </div>
+
+      <div className="grid g4">
+        <Kpi dark icone="bolt" lb={<>Energia nas<br />últimas 24 h</>} val={en ? <Contador valor={valorEnergia} dec={casas(valorEnergia)} texto={fAuto(valorEnergia)} gatilho={gatilho} /> : '—'} unit={energiaWh ? 'Wh' : 'kWh'} cls={se[0]} sic={se[1]} stx={se[2]} />
+        <Kpi dark={false} icone="drop" lb={<>Água nas<br />últimas 24 h</>} val={wa ? <Contador valor={valorAgua} dec={casas(valorAgua)} texto={fAuto(valorAgua)} gatilho={gatilho} /> : '—'} unit={aguaL ? 'L' : 'm³'} cls={sa[0]} sic={sa[1]} stx={sa[2]} />
+        <Kpi
+          dark={false} icone="bell" lb={<>Alertas<br />abertos</>}
+          val={al.abertos ? <Contador valor={al.abertos} texto={String(al.abertos)} gatilho={gatilho} /> : '—'}
+          unit=""
+          cls={al.criticos ? 'crit' : 'ok'} sic={al.criticos ? 'oct' : al.abertos ? 'check' : 'info'}
+          stx={al.abertos ? al.criticos + ' crítico' + (al.criticos === 1 ? '' : 's') : 'Nenhum alerta aberto'}
+          abrir={() => acoes.irPara('card-alertas')}
+        />
+        <Kpi
+          dark={false} icone="gauge" lb={<>Disponibilidade<br />dos ativos</>}
+          val={di.percentual === null ? '—' : <Contador valor={Number(di.percentual.toFixed(1))} dec={1} texto={fDec(di.percentual, 1)} gatilho={gatilho} />}
+          unit={di.percentual === null ? '' : '%'}
+          cls={di.percentual === null || di.foraDoNormal ? 'warn' : 'ok'}
+          sic={di.percentual === null ? 'info' : di.foraDoNormal ? 'tri' : 'check'}
+          stx={di.percentual === null ? 'Nenhum ativo cadastrado' : di.foraDoNormal + ' ativo' + (di.foraDoNormal === 1 ? '' : 's') + ' fora do normal'}
+          abrir={() => acoes.irPara('card-ativos')}
+        />
+      </div>
+
+      <div className="grid g21">
+        <section className="card" aria-label="Consumo de energia nas últimas 24 horas">
+          <div className="chead" style={{ marginBottom: 6 }}>
+            <div>
+              <h3>Consumo de energia nas últimas 24 h</h3>
+              <div className="cap">{unGrafico + ' por hora · ' + scope + (en ? ' · pico às ' + en.pico.rotulo : '')}</div>
+            </div>
+            <Segmentado chave="tbl" valor={est.tabela ? '1' : '0'} label="Forma de exibição" opcoes={[['0', 'Gráfico'], ['1', 'Tabela']]} aoMudar={(v) => acoes.mudar({ tabela: v === '1' })} />
+          </div>
+          {en ? (
+            <>
+              {est.tabela ? null : <div className="lgl"><span><i />Hoje</span><span><i className="prev" />24 h anteriores</span></div>}
+              <GraficoEnergia e={en} tabela={est.tabela} />
+            </>
+          ) : (
+            <div className="empty">Sem leituras de energia nas últimas 24 h. O gráfico aparece quando o ESP32 publicar a energia acumulada.</div>
+          )}
+        </section>
+        <section className="card" id="card-alertas" aria-label="Alertas recentes" style={{ display: 'flex', flexDirection: 'column' }}>
+          <div className="chead"><h3>Alertas recentes</h3><Rb icone="ur" label="Ver todos os alertas" cls="rb--line" onClick={() => acoes.mudar({ todosAlertas: true })} /></div>
+          <ul className="plist" style={est.todosAlertas ? { maxHeight: 420, overflow: 'auto' } : undefined}>
+            {mostra.length ? mostra.map((a) => (
+              <li key={a.id}>
+                <span className={'av lv-' + a.nivel}><Icone n={LVL[a.nivel].i} /></span>
+                <div className="t">
+                  <b>{a.titulo}</b>
+                  <small>{LVL[a.nivel].t + ' · ' + a.site + ' · ' + SIT[a.situacao] + ' · há ' + dur(a.haMin)}</small>
+                </div>
+              </li>
+            )) : (
+              <li><div className="t"><small>Nenhum alerta aberto.</small></div></li>
+            )}
+          </ul>
+          {rec.length > 3 ? (
+            <a href="#" className="red-link" style={{ marginTop: 'auto', paddingTop: 14 }} onClick={(ev) => { ev.preventDefault(); acoes.mudar({ todosAlertas: !est.todosAlertas }); }}>
+              {est.todosAlertas ? 'Mostrar só os recentes ↑' : 'Ver todos os alertas →'}
+            </a>
+          ) : null}
+        </section>
+      </div>
+
+      <div className="grid g21">
+        <section className="card" aria-label="Mapa de ocorrências">
+          <div className="chead">
+            <div><h3>Mapa de ocorrências</h3><div className="cap">Alertas por edifício e por dia</div></div>
+            <div className="r">
+              <label className="sr" htmlFor="f-heat">Janela do mapa</label>
+              <select className="sel sel--line" id="f-heat" value={est.heat} onChange={(ev) => acoes.mudar({ heat: ev.target.value as '7' | '14' })}>
+                <option value="7">Semanal</option>
+                <option value="14">Quinzenal</option>
+              </select>
+            </div>
+          </div>
+          <div className="legend" style={{ gridTemplateColumns: 'repeat(4,auto)', justifyContent: 'start', marginBottom: 14 }}>
+            <span><i style={{ background: 'var(--aqua-bright)' }} />1 ocorrência</span>
+            <span><i style={{ background: 'var(--aqua)' }} />2</span>
+            <span><i style={{ background: 'var(--base)' }} />3</span>
+            <span><i style={{ background: 'var(--deep)' }} />4 ou mais</span>
+          </div>
+          <div className="heat" style={{ '--cols': nd } as CSSProperties}>
+            {mapa.linhas.map((l) => (
+              <Fragment key={l.site}>
+                <div className="rl on">{l.site}</div>
+                {l.contagens.slice(-nd).map((c, j) => {
+                  const p = dias[j].split('-');
+                  return (
+                    <span
+                      key={j}
+                      className={'dot ' + nivelPonto(c)}
+                      style={{ '--d': k++ } as CSSProperties}
+                      role="img"
+                      aria-label={l.site + ', ' + p[2] + '/' + p[1] + '/' + p[0] + ': ' + c + ' ocorrência(s)'}
+                      data-tip={l.site + ' · ' + p[2] + '/' + p[1] + ' · ' + (c ? c + ' ocorrência' + (c > 1 ? 's' : '') : 'sem ocorrências')}
+                    />
+                  );
+                })}
+              </Fragment>
+            ))}
+            <div />
+            {dias.map((s, j) => <div className="cl" key={s}>{j === nd - 1 ? 'Hoje' : DOW[new Date(s + 'T12:00:00').getDay()]}</div>)}
+          </div>
+        </section>
+        <section className="card" aria-label="Taxa de reconhecimento" style={{ display: 'flex', flexDirection: 'column' }}>
+          <div className="chead" style={{ marginBottom: 8 }}>
+            <h3>Reconhecimento</h3>
+            <Segmentado chave="gauge" valor={est.gauge} label="Escopo do indicador" opcoes={[['all', 'Todos'], ['crit', 'Críticos']]} aoMudar={(v) => acoes.mudar({ gauge: v })} />
+          </div>
+          <Medidor pct={pct} big={gl.total ? Math.round(pct) + '%' : '—'} sub={gl.total ? 'dos alertas ativos' : 'sem alertas ativos'} />
+          <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, border: '1px solid var(--line)', borderRadius: 18, padding: '10px 12px' }}>
+            <span className="cap">{gl.reconhecidos + ' de ' + gl.total + ' reconhecidos'}</span>
+            <span className="tag">{gl.total - gl.reconhecidos + ' aguardando'}</span>
+          </div>
+        </section>
+      </div>
+
+      <section className="card" id="card-ativos" aria-label="Ativos que precisam de atenção">
+        <div className="chead">
+          <h3>Ativos que precisam de atenção</h3>
+          {d.ativosAtencao.length > 5 ? (
+            <button className="btn btn--line btn--sm" onClick={() => acoes.mudar({ todosAtivos: !est.todosAtivos })}>
+              {est.todosAtivos ? 'Mostrar os 5 primeiros' : <>Ver todos os ativos <Icone n="arrowR" cls="sm" /></>}
+            </button>
+          ) : (
+            <span className="cap">{'Desconectado após ' + d.ciclosSemLeitura + ' ciclos sem leitura'}</span>
+          )}
+        </div>
+        <div className="tw">
+          <table className="tbl">
+            <thead><tr><th>Ativo</th><th>Edifício</th><th className="r">Leitura</th><th>Saúde</th><th>Status</th></tr></thead>
+            <tbody>
+              {att.length ? att.map((a, i) => (
+                <tr key={a.id} style={{ '--r': i } as CSSProperties}>
+                  <td>
+                    <div className="who">
+                      <span className="av"><Icone n={iconeDoTipo(a.tipo)} /></span>
+                      <div><b>{a.nome}</b><small>{a.codigo + ' · ' + (a.local || a.tipo)}</small></div>
+                    </div>
+                  </td>
+                  <td>{a.site}</td>
+                  <td className="r num">{a.leitura ? valorLeitura(a.leitura) : 'Sem dado'}</td>
+                  <td>
+                    {a.saude === null ? <span className="cap">Sem leitura em 24 h</span> : (
+                      <div className={'hbar ' + (a.estado === 'critico' ? 'crit' : a.estado === 'atencao' ? 'warn' : '')} title="Leituras válidas nas últimas 24 h">
+                        <span><i style={{ width: a.saude + '%' }} /></span><b>{a.saude}%</b>
+                      </div>
+                    )}
+                  </td>
+                  <td><EstadoIcone nivel={a.estado} /></td>
+                </tr>
+              )) : (
+                <tr><td colSpan={5}><div className="empty">{d.totais.ativos ? 'Todos os ativos estão normais.' : 'Nenhum ativo cadastrado no banco.'}</div></td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="card" id="card-medicoes" aria-label="Medições recebidas">
+        <div className="chead">
+          <div><h3>Medições recebidas</h3><div className="cap">Última leitura de cada medição gravada no banco</div></div>
+          {d.medicoes.length > MAX_MEDICOES ? (
+            <button className="btn btn--line btn--sm" onClick={() => acoes.mudar({ todasMedicoes: !est.todasMedicoes })}>
+              {est.todasMedicoes ? 'Mostrar menos' : <>Ver todas <Icone n="arrowR" cls="sm" /></>}
+            </button>
+          ) : null}
+        </div>
+        <div className="tw">
+          <table className="tbl">
+            <thead><tr><th>Medição</th><th>Dispositivo</th><th className="r">Valor</th><th>Recebida</th><th>Status</th></tr></thead>
+            <tbody>
+              {medicoes.length ? medicoes.map((l, i) => (
+                <tr key={l.id} style={{ '--r': i } as CSSProperties}>
+                  <td>
+                    <div className="who">
+                      <span className="av"><Icone n={iconeDaMedicao(l.medicao)} /></span>
+                      <div><b>{nomeMedicao(l.medicao)}</b><small>{l.sensor + ' · ' + l.medicao}</small></div>
+                    </div>
+                  </td>
+                  <td>{l.dispositivo}</td>
+                  <td className="r num">{valorLeitura(l)}</td>
+                  <td>{haQuanto(l.em)}</td>
+                  <td><Estado a={LEITURA[l.status]} /></td>
+                </tr>
+              )) : (
+                <tr><td colSpan={5}><div className="empty">Aguardando a primeira leitura do broker.</div></td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </>
+  );
+}

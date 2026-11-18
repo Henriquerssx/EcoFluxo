@@ -1,0 +1,22 @@
+{
+  "name": "ecofluxo-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "EcoFluxo: ingestão MQTT (EMQX Cloud), persistência no Supabase e Visão geral do portfólio",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test --experimental-test-module-mocks \"tests/*.test.js\""
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.0",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3",
+    "mqtt": "^5.16.1"
+  }
+}
