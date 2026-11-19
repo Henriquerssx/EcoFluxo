@@ -92,7 +92,7 @@ const uint32_t WDT_TIMEOUT_S = 20;             // valor provisorio
 // Identificador do dispositivo: vai no CSV (device_id, RF05) e e o client ID no broker.
 const char DEVICE_ID[] = "esp32-bancada-01";
 
-// Reconexao (CT54, CT55: voltar em ate 30 s, sem reiniciar).
+// Reconexao (CT54: voltar em ate 30 s, sem reiniciar).
 const int MQTT_RECONEXAO_MS = 5000;     // intervalo entre tentativas de conexao ao broker
 const int MQTT_TIMEOUT_MS = 10000;      // limite de cada tentativa (TCP + TLS)
 const int MQTT_KEEPALIVE_S = 10;        // queda do broker detectada em ate ~1,5 x esse valor
@@ -105,7 +105,7 @@ const uint32_t MQTT_OUTBOX_MAX_BYTES = 16384;
 #define NTP_SERVIDOR_1  "pool.ntp.br"
 #define NTP_SERVIDOR_2  "a.st1.ntp.br"
 
-// Alerta local de bancada (CT57): temperatura do ambiente igual ou acima deste valor acende o
+// Alerta local de bancada: temperatura do ambiente igual ou acima deste valor acende o
 // LED de alerta. Na operacao, os limiares por ativo ficam na plataforma (RF08) e chegam ao
 // dispositivo pelo comando MQTT. Valor provisorio, escolhido para o teste com o secador.
 const float LIMIAR_TEMPERATURA_ALERTA_C = 35.0f;

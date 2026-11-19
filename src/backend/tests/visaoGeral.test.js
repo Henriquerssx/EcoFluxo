@@ -15,7 +15,7 @@ const dispositivos = [
 ];
 const leituras = [
   { id: 3, device_id: 'd1', sensor_id: 'AHT10', tipo_medicao: 'temperatura_ambiente', valor: '24.6', unidade: 'C', status: 'STATUS_NORMAL', recorded_at: iso(AGORA - 5000) },
-  { id: 2, device_id: 'd1', sensor_id: 'AHT10', tipo_medicao: 'umidade_ambiente', valor: '61', unidade: '%', status: 'STATUS_NORMAL', recorded_at: iso(AGORA - 5000) },
+  { id: 2, device_id: 'd1', sensor_id: 'AHT10', tipo_medicao: 'umidade_relativa', valor: '61', unidade: '%', status: 'STATUS_NORMAL', recorded_at: iso(AGORA - 5000) },
   { id: 1, device_id: 'd1', sensor_id: 'AHT10', tipo_medicao: 'temperatura_ambiente', valor: '24.1', unidade: 'C', status: 'STATUS_NORMAL', recorded_at: iso(AGORA - 15000) },
 ];
 
@@ -58,7 +58,7 @@ test('Visão geral de todos os edifícios', async () => {
   assert.deepEqual(d.leituras24h, { total: 100, validas: 97, falhas: 3 });
   assert.equal(d.ultimasLeituras.length, 3);
   assert.equal(d.ultimasLeituras[0].dispositivo, 'esp32-bancada-01');
-  assert.deepEqual(d.medicoes.map(m => [m.medicao, m.valor]), [['temperatura_ambiente', 24.6], ['umidade_ambiente', 61]], 'só a leitura mais nova de cada medição');
+  assert.deepEqual(d.medicoes.map(m => [m.medicao, m.valor]), [['temperatura_ambiente', 24.6], ['umidade_relativa', 61]], 'só a leitura mais nova de cada medição');
   assert.deepEqual(d.dispositivos.map(x => [x.codigo, x.estado]), [['esp32-chiller-01', 'desconectado'], ['esp32-bancada-01', 'conectado']]);
   assert.equal(d.ciclosSemLeitura, 3);
   // Blocos de alerta vazios, mapa zerado e só o chiller (sem comunicação) fora do normal.

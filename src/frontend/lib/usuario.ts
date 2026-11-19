@@ -1,2 +1,2 @@
 // Perfil exibido até o login da plataforma existir (persona da coordenadora de facilities).
-export const USUARIO = { name: 'Ana', greet: 'Bem-vinda', person: 'Ana Souza', full: 'Gestora de facilities', ini: 'AS' } as const;
+export const USUARIO = { name: 'Juliana', greet: 'Bem-vinda', person: 'Juliana Ribeiro', full: 'Coordenadora de facilities', ini: 'JR' } as const;

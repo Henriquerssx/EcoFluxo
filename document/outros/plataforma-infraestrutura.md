@@ -9,7 +9,7 @@
 ## Sumário
 
 - [1. Visão Geral da Plataforma](#1-visão-geral-da-plataforma)
-- [2. Banco de Dados IoT (Supabase / PostgreSQL)](#2-banco-de-dados-iot-supabase--postgresql)
+- [2. Banco de Dados IoT (Supabase / PostgreSQL)](#2-banco-de-dados-iot-supabase-postgresql)
   - [2.1 Pilares de Modelagem](#21-pilares-de-modelagem)
   - [2.2 Modelo Conceitual (Entidades e Cardinalidades)](#22-modelo-conceitual-entidades-e-cardinalidades)
   - [2.3 Modelo Lógico e Normalização (1FN, 2FN, 3FN)](#23-modelo-lógico-e-normalização-1fn-2fn-3fn)
@@ -326,10 +326,10 @@ erDiagram
 | `id` | `BIGSERIAL` | **PK** | Não | Auto-incremento | Chave sequencial de 64 bits para inserção rápida (*append-only*). |
 | `device_id` | `UUID` | **FK** / **UK** | Não | — | Aponta para `devices(id)` (`ON DELETE CASCADE`) (`RF05`). |
 | `asset_id` | `UUID` | **FK** | Sim | `NULL` | Aponta para `assets(id)` resolvido na ingestão (`RF02`, `RF05`). |
-| `sensor_id` | `VARCHAR(50)` | **UK** | Não | — | Identificador do sensor (`'YF-S201'`, `'SCT-013-030'`, `'ZMPT101B'`, `'AHT10'`, `'VL53L0X'`, `'VAZAMENTO'`, `'DS18B20'`, `'MPU-6050'`) (`RF04`, `RF05`). |
-| `tipo_medicao` | `VARCHAR(50)` | **UK** | Não | — | Grandeza física medida (`'vazao_instantanea'`, `'volume_periodo'`, `'volume_acumulado'`, `'corrente_rms'`, `'tensao_rms'`, `'potencia_ativa'`, `'energia_kwh'`, `'temperatura_ambiente'`, `'umidade_ambiente'`, `'passagens'`, `'vazamento'`). |
+| `sensor_id` | `VARCHAR(50)` | **UK** | Não | — | Identificador do sensor (`'YF-S201'`, `'SCT-013+ZMPT101B'`, `'NIVEL-AGUA'`, `'AHT10'`, `'VL53L0X'`; planejados: `'DS18B20'`, `'MPU-6050'`) (`RF04`, `RF05`). |
+| `tipo_medicao` | `VARCHAR(50)` | **UK** | Não | — | Grandeza física medida (`'vazao_instantanea'`, `'volume_periodo'`, `'volume_acumulado'`, `'corrente_rms'`, `'tensao_rms'`, `'potencia_ativa'`, `'energia_acumulada'`, `'sinal_vazamento'`, `'vazamento_detectado'`, `'temperatura_ambiente'`, `'umidade_relativa'`, `'passagens'`). |
 | `valor` | `NUMERIC(14,4)` | — | Não | — | Valor numérico quantificado da grandeza (`RF04`, `RF05`). |
-| `unidade` | `VARCHAR(20)` | — | Não | — | Unidade padronizada (`'L/min'`, `'L'`, `'m3'`, `'A'`, `'V'`, `'W'`, `'kWh'`, `'C'`, `'%'`, `'passagens'`). |
+| `unidade` | `VARCHAR(20)` | — | Não | — | Unidade padronizada (`'L/min'`, `'L'`, `'A'`, `'V'`, `'W'`, `'Wh'`, `'mV'`, `'bool'`, `'C'`, `'%'`, `'un'`). |
 | `status` | `telemetry_status`| — | Não | `'STATUS_NORMAL'` | Rótulo de validação: `'STATUS_NORMAL'` ou `'STATUS_SENSOR_FAULT'` (`RF06`, `RN08`). |
 | `pulsos` | `BIGINT` | — | Sim | `0` | Contagem de pulsos acumulada no ciclo quando aplicável (`armazenamento.cpp`). |
 | `amostra` | `BIGINT` | **UK** | Sim | `NULL` | Sequencial da amostra gerada pelo firmware (`armazenamento.cpp`). |
@@ -497,14 +497,12 @@ flowchart TD
 
 ## 4. Infraestrutura Docker, Broker MQTT e Nuvem
 
-> *(Seção preparada para consolidar a documentação das entregas de containerização do Broker MQTT e implantação em nuvem após a integração das respectivas branches na `develop`.)*
-
 ### 4.1 Broker MQTT e Containerização (Docker)
 
-- **Serviço previsto:** Broker MQTT (`Eclipse Mosquitto`) empacotado em container Docker (`infra/docker/mosquitto/config/mosquitto.conf`), responsável por receber as publicações JSON do ESP32 (`QoS 1`, porta `1883` em bancada / `8883` com TLS em produção).
-- **Documentação detalhada:** *[a integrar a partir da entrega de infraestrutura Docker (#132)]*.
+- **Broker em uso:** EMQX Cloud (plano Serverless), com TLS na porta `8883`, QoS 1 e ACL por usuário (seção 3.4.3.22 da documentação). O Mosquitto em container Docker (`infra/docker/mosquitto/config/mosquitto.conf`, porta `1883`, sem TLS) fica só para testes locais do serviço de ingestão.
+- **Documentação detalhada:** [infraestrutura Docker (#132)](infraestrutura_docker_card132.md).
 
 ### 4.2 Orquestração e Implantação em Nuvem
 
-- **Serviço previsto:** Orquestração dos serviços em nuvem (`infra/cloud/docker-compose.cloud.yml`) integrando o Broker MQTT ao backend/banco no Supabase e à aplicação web na Vercel.
-- **Documentação detalhada:** *[a integrar a partir da entrega de infraestrutura em nuvem (#133)]*.
+- **Serviço:** Orquestração dos serviços em nuvem (`infra/cloud/docker-compose.cloud.yml`) integrando o Broker MQTT ao backend/banco no Supabase e à aplicação web na Vercel.
+- **Documentação detalhada:** [infraestrutura em nuvem (#133)](infraestrutura_nuvem_card133.md).

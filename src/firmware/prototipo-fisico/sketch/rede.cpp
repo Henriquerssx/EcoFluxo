@@ -9,10 +9,10 @@
 #if __has_include("segredos.h")
   #include "segredos.h"
 #else
-  #error "Os segredos não estão definidos,preencha os dados de acesso no segredos.h."
+  #error "Os segredos não estão definidos, preencha os dados de acesso no segredos.h."
 #endif
 
-// Biblioteca: o esp_mqtt foi porque publica com QoS 1
+// Biblioteca: o esp_mqtt foi escolhido porque publica com QoS 1
 // (PUBACK), exigido para a fila do cartao so avancar depois da confirmacao (RF03, RF05), faz TLS,
 // envia a mensagem de "offline" (Last Will) e reconecta sozinho numa tarefa propria.
 
