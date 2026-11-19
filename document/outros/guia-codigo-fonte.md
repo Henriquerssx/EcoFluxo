@@ -11,9 +11,12 @@ src/
     │   └── libraries.txt
     └── prototipo-fisico/    # Sprint 2 em diante · seções 3.4.2 a 3.4.5 · ESP32 em bancada
         └── sketch/          # Pasta do sketch (aberta no Arduino IDE)
-            ├── sketch.ino, sketch.yaml, config.h
-            ├── sensor.h, sensores.h/.cpp, sensor_agua.h/.cpp
-            ├── armazenamento.h/.cpp, saidas.h/.cpp
+            ├── sketch.ino, sketch.yaml, config.h, segredos.example.h
+            ├── sensor.h, sensores.h/.cpp, sensor_agua.h/.cpp, sensor_energia.h/.cpp
+            ├── sensor_vazamento.h/.cpp, sensor_ambiente.h/.cpp, sensor_presenca.h/.cpp
+            ├── armazenamento.h/.cpp, saidas.h/.cpp, botao.h/.cpp, alerta.h/.cpp
+            ├── rede.h/.cpp, telemetria.h/.cpp, comandos.h/.cpp
+            ├── barramento.h/.cpp, adc_compartilhado.h/.cpp, reinicio.h/.cpp
             └── hora.h/.cpp, ciclo.h
 ```
 
@@ -44,7 +47,7 @@ Firmware do protótipo de bancada com os sensores reais do BOM (seção 3.1.7). 
 | Saídas | LCD 16x2 I2C (GPIO 21 e 22, endereço `0x27`), LEDs verde (33), amarelo (25), vermelho (26), azul (32) e branco (4, indica o perfil compilado) |
 | Armazenamento | Cartão microSD via SPI (CS 5, SCK 18, MOSI 23, MISO 19), formatado em FAT32 |
 | Amostragem | A cada 10 s (RP10 e RP13), com vazão, volume do período e volume acumulado |
-| Registro | `/telemetria_agua.csv`, três linhas por período, nas colunas dos RF04, RF05 e RF13 |
+| Registro | Um CSV por sensor (`/telemetria_agua.csv`, `/telemetria_ambiente.csv`, `/telemetria_vazamento.csv`…); no de água, três linhas por período, nas colunas dos RF04, RF05 e RF13 |
 | Status | `STATUS_NORMAL` ou `STATUS_SENSOR_FAULT` |
 | Comunicação | Wi-Fi 2,4 GHz e MQTT sobre TLS (porta 8883) com QoS 1, pelo cliente MQTT do ESP-IDF; convenção de tópicos abaixo |
 
@@ -55,15 +58,26 @@ Firmware do protótipo de bancada com os sensores reais do BOM (seção 3.1.7). 
 | `sensor.h` | Contrato comum de sensor (`Sensor`, `Medicao` e `Leitura`) |
 | `sensores.h` / `.cpp` | Lista dos sensores do perfil escolhido |
 | `sensor_agua.h` / `.cpp` | Sensor YF-S201: contagem de pulsos, calibração, vazão, volume e falha de vazão |
+| `sensor_energia.h` / `.cpp` | Corrente pelo SCT-013 30A/1V e tensão pelo ZMPT101B: corrente RMS, tensão RMS, potência ativa e energia acumulada |
+| `sensor_vazamento.h` / `.cpp` | Sensor de vazamento (nível de água): estado seco ou molhado, com histerese, e falha de sinal instável |
+| `sensor_ambiente.h` / `.cpp` | Sensor AHT10 no `Wire1`: temperatura e umidade relativa |
+| `sensor_presenca.h` / `.cpp` | Sensor VL53L0X no `Wire1`: contagem de passagens pelo feixe a cada período |
+| `botao.h` / `.cpp` | Botão de troca de tela do LCD, com *debouncing* por hardware (filtro RC) e histerese na leitura por ADC |
+| `alerta.h` / `.cpp` | Alerta no dispositivo (verde aceso e amarelo piscando), ligado por comando MQTT ou pelo limiar local de temperatura |
 | `armazenamento.h` / `.cpp` | Cartão microSD: criação do CSV, gravação do ciclo e restauração da contagem |
 | `saidas.h` / `.cpp` | LCD, LEDs de estado e lógica de combinação das falhas |
 | `hora.h` / `.cpp` | Fuso horário (BRT) e montagem do `timestamp_coleta` |
 | `ciclo.h` | Identificação de um período fechado (amostra, uptime e hora) |
 | `rede.h` / `.cpp` | Wi-Fi e MQTT: conexão, reconexão automática e publicação com QoS 1, em tarefas próprias, fora do `loop()` |
+| `telemetria.h` / `.cpp` | Publicações MQTT do dispositivo (telemetria e evento do botão), todas com QoS 1 e payload JSON |
+| `comandos.h` / `.cpp` | Validação e execução dos comandos recebidos em `{base}/comando` |
+| `barramento.h` / `.cpp` | Segundo barramento I2C (`Wire1`), só em 3,3 V, dividido entre os sensores ambiente e presença |
+| `adc_compartilhado.h` / `.cpp` | Acesso ao ADC dividido entre tarefas (botão, energia e vazamento) |
+| `reinicio.h` / `.cpp` | Motivo do reinício, contador de reinícios seguidos por watchdog e verificação do heap |
 | `segredos.example.h` | Modelo dos dados de acesso do Wi-Fi e do broker, só com valores de exemplo; a cópia preenchida (`segredos.h`) fica fora do Git |
 | `sketch.yaml` | Placa padrão para o `arduino-cli` |
 
-Dependência externa: biblioteca **LiquidCrystal I2C** (Frank de Brabander). As bibliotecas `SD`, `SPI` e `WiFi` e o cliente MQTT do ESP-IDF (`mqtt_client.h`) já vêm com o pacote ESP32.
+Dependências externas: **LiquidCrystal I2C** (Frank de Brabander), **Adafruit AHTX0** e **VL53L0X** (Pololu). As bibliotecas `SD`, `SPI` e `WiFi` e o cliente MQTT do ESP-IDF (`mqtt_client.h`) já vêm com o pacote ESP32.
 
 ### Comunicação MQTT
 
@@ -95,8 +109,8 @@ arduino-cli upload -p <PORTA> sketch
 
 Impacto em memória (perfil de água, compilação com a placa "ESP32 Dev Module"): 374.149 bytes de flash (28% do limite do perfil) e 25.680 bytes de RAM estática (7%).
 
-Limitações desta versão: a conexão com o broker está implementada, mas a telemetria ainda não é publicada (task #116) e não há hora real nem envio da fila do cartão após uma queda. Também não há filtro de ruído nem detecção de fio rompido, pois um período sem pulsos é indistinguível de um período sem consumo. Se o cartão estiver ausente ou falhar, as medições do período não são retidas em memória.
+Limitações desta versão: a telemetria é publicada por MQTT e a hora vem do NTP, mas ainda não há envio da fila do cartão após uma queda. Também não há filtro de ruído nem detecção de fio rompido, pois um período sem pulsos é indistinguível de um período sem consumo. Se o cartão estiver ausente ou falhar, as medições do período não são retidas em memória.
 
 ## Próximas camadas
 
-Quando o projeto tiver backend e frontend (sprints 3 a 5), cada um ganha a sua pasta ao lado de `firmware/`, por exemplo `src/backend/` e `src/frontend/`.
+O backend (`src/backend/`), o painel (`src/frontend/`) e o serviço de ingestão (`src/ingestion/`) já têm pastas próprias ao lado de `firmware/`; o backend tem um README com as instruções de execução.

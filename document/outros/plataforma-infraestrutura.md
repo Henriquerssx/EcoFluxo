@@ -497,14 +497,12 @@ flowchart TD
 
 ## 4. Infraestrutura Docker, Broker MQTT e Nuvem
 
-> *(Seção preparada para consolidar a documentação das entregas de containerização do Broker MQTT e implantação em nuvem após a integração das respectivas branches na `develop`.)*
-
 ### 4.1 Broker MQTT e Containerização (Docker)
 
-- **Serviço previsto:** Broker MQTT (`Eclipse Mosquitto`) empacotado em container Docker (`infra/docker/mosquitto/config/mosquitto.conf`), responsável por receber as publicações JSON do ESP32 (`QoS 1`, porta `1883` em bancada / `8883` com TLS em produção).
-- **Documentação detalhada:** *[a integrar a partir da entrega de infraestrutura Docker (#132)]*.
+- **Broker em uso:** EMQX Cloud (plano Serverless), com TLS na porta `8883`, QoS 1 e ACL por usuário (seção 3.4.3.22 da documentação). O Mosquitto em container Docker (`infra/docker/mosquitto/config/mosquitto.conf`, porta `1883`, sem TLS) fica só para testes locais do serviço de ingestão.
+- **Documentação detalhada:** [infraestrutura Docker (#132)](infraestrutura_docker_card132.md).
 
 ### 4.2 Orquestração e Implantação em Nuvem
 
-- **Serviço previsto:** Orquestração dos serviços em nuvem (`infra/cloud/docker-compose.cloud.yml`) integrando o Broker MQTT ao backend/banco no Supabase e à aplicação web na Vercel.
-- **Documentação detalhada:** *[a integrar a partir da entrega de infraestrutura em nuvem (#133)]*.
+- **Serviço:** Orquestração dos serviços em nuvem (`infra/cloud/docker-compose.cloud.yml`) integrando o Broker MQTT ao backend/banco no Supabase e à aplicação web na Vercel.
+- **Documentação detalhada:** [infraestrutura em nuvem (#133)](infraestrutura_nuvem_card133.md).

@@ -44,7 +44,7 @@
 
 **2. Coleta segura e resiliente (RF02, RF03, RF04 / RN03, RN07)**
 - **Não invasiva:** sensores de contato e *split-core*, que não violam a garantia de *chillers*, bombas e quadros elétricos, com leituras a cada 30 segundos.
-- **Contingência offline:** se o Wi-Fi cair, o ESP32 guarda as leituras no cartão microSD durante quedas de até 24 horas e, ao reconectar, retransmite tudo em ordem cronológica (FIFO), sem duplicar registros no banco. O reenvio ainda não está implementado: o protótipo físico atual não tem Wi-Fi nem MQTT e só grava as leituras no cartão.
+- **Contingência offline:** se o Wi-Fi cair, o ESP32 guarda as leituras no cartão microSD durante quedas de até 24 horas e, ao reconectar, retransmite tudo em ordem cronológica (FIFO), sem duplicar registros no banco. O reenvio ainda não está implementado: o protótipo físico já publica por MQTT, mas, durante a queda, só grava as leituras no cartão.
 
 **3. Filtro de dados espúrios (RF05, RF06 / RN08)**
 - Leituras fisicamente impossíveis ou de sensores desconectados recebem a marcação `STATUS_SENSOR_FAULT`.
@@ -78,7 +78,9 @@
 ├── database/             # Scripts SQL do banco (schema.sql e seeds.sql)
 ├── document/             # Documentação do projeto (documentacao.md e TemplateManual.md)
 │   └── outros/           # Guias de marca, plataforma/infraestrutura, código-fonte e montagem
+├── infra/                # Configuração do Docker (Mosquitto local) e da nuvem
 ├── src/                  # Código-fonte do projeto
+├── docker-compose.yml    # Ambiente local de testes da ingestão
 └── README.md             # Guia introdutório do projeto
 ```
 
@@ -86,6 +88,9 @@
 
 ```text
 src/
+├── backend/              # Servidor Express: assinatura MQTT, gravação no Supabase, API e Luna
+├── frontend/             # Painel web (Next.js)
+├── ingestion/            # Serviço de ingestão em Python (Docker)
 └── firmware/
     ├── prototipo-wokwi/     # Sprint 1: simulação no Wokwi (seção 3.4.1)
     │   ├── sketch.ino           # Firmware do ESP32
@@ -96,7 +101,7 @@ src/
 
 ## Configuração para desenvolvimento e execução do código
 
-&nbsp;&nbsp;&nbsp;&nbsp;O protótipo simulado não precisa de instalação local. A montagem do protótipo físico está no [guia de montagem](document/outros/montagem-prototipo-fisico.md), e o Manual de Instruções será incluído nas próximas sprints.
+&nbsp;&nbsp;&nbsp;&nbsp;O protótipo simulado não precisa de instalação local. A montagem do protótipo físico está no [guia de montagem](document/outros/montagem-prototipo-fisico.md), o [Manual de Instruções](document/TemplateManual.md) lista os componentes da solução, e o backend e o painel têm instruções próprias em [src/backend/README.md](src/backend/README.md).
 
 ### Pré-requisitos
 
@@ -135,6 +140,7 @@ cd g01
 
 - 0.1.0 — 23/10/2026 — Entendimento do negócio e do usuário: contexto da indústria, 5 Forças de Porter, SWOT, Canvas de proposta de valor, matriz de riscos, política de privacidade, BOM e personas; requisitos funcionais, regras de negócio e matriz de rastreabilidade; e protótipo inicial no Wokwi.
 - 0.2.0 — 06/11/2026 — Jornada do usuário e storyboard, requisitos não funcionais, protótipo físico offline e casos de teste de bancada.
+- 0.3.0 — 20/11/2026 — Metodologia RM-ODP, arquitetura da solução, protótipo com MQTT e I2C, Manual de Instruções (versão inicial) e anexo do circuito RC.
 
 ## Licença
 

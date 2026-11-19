@@ -6,6 +6,8 @@
 **Revisor(a) da Entrega:** Ana  
 **Data:** 17/11/2026 | **Versão:** 1.0 (Final)
 
+> O broker oficial do projeto é o EMQX Cloud (seção 3.4.3.22 da documentação). O Mosquitto deste ambiente Docker é usado só para testes locais do serviço de ingestão, sem TLS.
+
 ---
 
 ## 1. Objetivo e Visão Geral da Arquitetura em Contêineres
@@ -14,7 +16,7 @@ Para assegurar portabilidade, isolamento de dependências e reprodutibilidade em
 
 ```mermaid
 flowchart LR
-    ESP["Nó Sensor ESP32 / Simulador"] -->|"MQTT TCP :1883<br/>Tópico: jll/+/+/telemetria"| MOSQ["Contêiner: ecofluxo-mqtt-broker<br/>(Eclipse Mosquitto 2.0)"]
+    ESP["Simulador (mosquitto_pub)"] -->|"MQTT TCP :1883<br/>Tópico: jll/+/+/telemetria"| MOSQ["Contêiner: ecofluxo-mqtt-broker<br/>(Eclipse Mosquitto 2.0)"]
     MOSQ -->|"Rede interna: ecofluxo-net<br/>QoS 1 (PUBACK)"| ING["Contêiner: ecofluxo-telemetry-ingestor<br/>(Python 3.11-slim)"]
     ING -->|"HTTPS / PostgREST"| SUPA[("Supabase Cloud<br/>(PostgreSQL 15)")]
 
@@ -31,11 +33,11 @@ flowchart LR
 
 | Arquivo | Função na Infraestrutura |
 | :--- | :--- |
-| [`docker-compose.yml`](../docker-compose.yml) | Arquivo principal de orquestração definindo serviços, rede `ecofluxo-net`, volumes, variáveis de ambiente e *healthchecks*. |
-| [`infra/docker/mosquitto/config/mosquitto.conf`](../infra/docker/mosquitto/config/mosquitto.conf) | Configuração do broker Eclipse Mosquitto (portas `1883` MQTT e `9001` WebSockets, persistência QoS 1 e logs). |
-| [`src/ingestion/Dockerfile`](../src/ingestion/Dockerfile) | Receita de construção da imagem do serviço de ingestão baseada em `python:3.11-slim`, executada com usuário não-root (`appuser`). |
-| [`src/ingestion/app.py`](../src/ingestion/app.py) | Microsserviço assinante MQTT que valida payloads JSON, isola falhas físicas (`RF06`/`RN08`), persiste telemetrias e gera alertas (`RF08`). |
-| [`src/ingestion/requirements.txt`](../src/ingestion/requirements.txt) | Lista fixada de dependências (`paho-mqtt`, `requests`, `python-dotenv`). |
+| [`docker-compose.yml`](../../docker-compose.yml) | Arquivo principal de orquestração definindo serviços, rede `ecofluxo-net`, volumes, variáveis de ambiente e *healthchecks*. |
+| [`infra/docker/mosquitto/config/mosquitto.conf`](../../infra/docker/mosquitto/config/mosquitto.conf) | Configuração do broker Eclipse Mosquitto (portas `1883` MQTT e `9001` WebSockets, persistência QoS 1 e logs). |
+| [`src/ingestion/Dockerfile`](../../src/ingestion/Dockerfile) | Receita de construção da imagem do serviço de ingestão baseada em `python:3.11-slim`, executada com usuário não-root (`appuser`). |
+| [`src/ingestion/app.py`](../../src/ingestion/app.py) | Microsserviço assinante MQTT que valida payloads JSON, isola falhas físicas (`RF06`/`RN08`), persiste telemetrias e gera alertas (`RF08`). |
+| [`src/ingestion/requirements.txt`](../../src/ingestion/requirements.txt) | Lista fixada de dependências (`paho-mqtt`, `requests`, `python-dotenv`). |
 
 ---
 

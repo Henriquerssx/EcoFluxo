@@ -22,7 +22,7 @@ Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corren
 | Resistor de 100 Ω | 1 |
 | Resistores de 10 kΩ | 7 |
 | Resistor de 6,8 kΩ | 1 |
-| Botão táctil (push button) | 1 |
+| Botão tátil (push button) | 1 |
 | Capacitor de 100 nF | 1 |
 | Capacitor eletrolítico de 10 µF | 1 |
 | Protoboard e jumpers | 1 conjunto |
