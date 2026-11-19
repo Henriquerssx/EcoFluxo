@@ -3299,7 +3299,19 @@ Clique em uma imagem para abrir o arquivo original.
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os usuários foram criados em *Access Control > Authentication*, e o endereço e o certificado estão em *Deployment Overview*. No MQTTX Web, a conexão usa os dados da Tabela X, e a assinatura de `jll/predio-01/bancada-01/#` com QoS 1 mostra todas as mensagens do dispositivo. Em 17/11/2026, um teste sem o ESP32, publicando `{"msg": "hello"}` em `jll/predio-01/bancada-01/teste`, confirmou que o login, o TLS, as permissões e a assinatura funcionam. Para conectar o ESP32, o `segredos.example.h` é copiado para `segredos.h`, e os valores de exemplo são trocados pelo nome e senha do Wi-Fi de 2,4 GHz, pelo endereço, usuário e senha da Tabela X e pelas linhas do certificado, cada uma entre aspas e terminada em `\n`.
+&nbsp;&nbsp;&nbsp;&nbsp;Os usuários foram criados em *Access Control > Authentication*, e o endereço e o certificado estão em *Deployment Overview* (Figura X). No MQTTX Web, a conexão usa os dados da Tabela X, e a assinatura de `jll/predio-01/bancada-01/#` com QoS 1 mostra todas as mensagens do dispositivo (Figura X). Em 17/11/2026, um teste sem o ESP32, publicando `{"msg": "hello"}` em `jll/predio-01/bancada-01/teste`, confirmou que o login, o TLS, as permissões e a assinatura funcionam. Para conectar o ESP32, o `segredos.example.h` é copiado para `segredos.h`, e os valores de exemplo são trocados pelo nome e senha do Wi-Fi de 2,4 GHz, pelo endereço, usuário e senha da Tabela X e pelas linhas do certificado, cada uma entre aspas e terminada em `\n`.
+
+<div align="center">
+<sub>Figura X – Deployment jll-ecofluxo em execução no console do EMQX Cloud</sub><br>
+<a href="../assets/computacao/prototipo-mqtt/broker-emqx-deployment.png"><img src="../assets/computacao/prototipo-mqtt/broker-emqx-deployment.png" alt="Painel Deployment Overview do EMQX Cloud com o deployment jll-ecofluxo no plano Serverless, status Running, sessões ativas e endereço do broker" width="720"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+<div align="center">
+<sub>Figura X – MQTTX Web conectado ao broker e recebendo a telemetria do ESP32</sub><br>
+<a href="../assets/computacao/prototipo-mqtt/mqttx-web-telemetria.jpg"><img src="../assets/computacao/prototipo-mqtt/mqttx-web-telemetria.jpg" alt="MQTTX Web com a assinatura jll/predio-01/bancada-01/# em QoS 1, mostrando mensagens JSON de telemetria do AHT10 e do VL53L0X publicadas pelo esp32-bancada-01" width="720"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 #### 3.4.3.23. Funcionamento da comunicação MQTT
 
