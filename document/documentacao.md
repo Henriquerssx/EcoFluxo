@@ -2523,8 +2523,6 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 &nbsp;&nbsp;&nbsp;&nbsp;O arquivo `/telemetria_agua.csv` recebe três linhas por ciclo: `vazao_instantanea`, `volume_periodo` e `volume_acumulado`. As 12 colunas registram amostra, inicialização, tempo de execução, hora, identificadores, tipo, valor, unidade, status e pulsos. Ao reiniciar, o firmware procura a última linha completa de acumulado para restaurar a contagem. O watchdog tem limite provisório de 20 s e provoca reinício se a tarefa monitorada deixar de atendê-lo.
 
-&ensp;O sensor de vazamento classifica a placa como seca ou molhada a partir da tensão lida no `GPIO 34`, com histerese: o estado molhado é assumido a partir de 500 mV e a placa volta ao estado seco abaixo de 300 mV. Esses limiares foram obtidos por medição da equipe na bancada, comparando o sinal com a placa seca e com uma gota sobre as trilhas.
-
 <div align="center">
 <sub>Tabela 18 – Condições e sinalizações do protótipo físico</sub>
 </div>
@@ -3037,7 +3035,7 @@ Clique em uma imagem para abrir o arquivo original.
 
 #### 3.4.3.1. Objetivo do sensor de vazamento
 
-&nbsp;&nbsp;&nbsp;&nbsp;No protótipo da sprint 2, o vazamento só pode ser inferido pelo consumo: a suspeita surge quando a vazão não chega a zero por períodos seguidos (RP12), e essa análise fica a cargo da plataforma. Esse método não percebe gotejamentos com vazão abaixo do mínimo que o YF-S201 consegue medir, nem a água que não passa pelo hidrômetro, como o transbordamento da bandeja de condensado de um equipamento de HVAC. O sensor de vazamento detecta a água diretamente no ponto em que ela se acumula.
+&nbsp;&nbsp;&nbsp;&nbsp;No protótipo da sprint 2, o vazamento só podia ser inferido pelo consumo: a suspeita surge quando a vazão não chega a zero por períodos seguidos (RP12), e essa análise fica a cargo da plataforma. Esse método não percebe gotejamentos com vazão abaixo do mínimo que o YF-S201 consegue medir, nem a água que não passa pelo hidrômetro, como o transbordamento da bandeja de condensado de um equipamento de HVAC. O sensor de vazamento detecta a água diretamente no ponto em que ela se acumula.
 
 &nbsp;&nbsp;&nbsp;&nbsp;O sensor responde a uma dor da jornada atual do técnico Marcos Oliveira, que só percebe um vazamento ao avistar poças no piso ou ouvir o gotejamento, e para quem os vazamentos da madrugada passam despercebidos (seção 3.2.2). A presença de água ainda não está entre as grandezas listadas no RF04, que deverá incluí-la.
 
@@ -3069,7 +3067,7 @@ Clique em uma imagem para abrir o arquivo original.
 
 #### 3.4.3.3. Funcionamento do sensor de vazamento
 
-&nbsp;&nbsp;&nbsp;&nbsp;Com a placa seca, as trilhas expostas não conduzem entre si. Ao entrar em contato com a água, elas passam a conduzir, e a tensão no pino S aumenta conforme a área molhada. O ESP32 converte essa tensão em um valor de 0 a 4.095, pelo conversor analógico-digital de 12 bits: valores próximos de zero indicam a placa seca, e valores maiores indicam a presença de água. O limiar que separa seco de molhado, o tempo de confirmação contra respingos e a sinalização no LCD, nos LEDs e no CSV serão definidos na integração do sensor ao firmware.
+&nbsp;&nbsp;&nbsp;&nbsp;Com a placa seca, as trilhas expostas não conduzem entre si. Ao entrar em contato com a água, elas passam a conduzir, e a tensão no pino S aumenta conforme a área molhada. O ESP32 converte essa tensão em um valor de 0 a 4.095, pelo conversor analógico-digital de 12 bits: valores próximos de zero indicam a placa seca, e valores maiores indicam a presença de água. O estado molhado é assumido a partir de 500 mV e a placa volta ao estado seco abaixo de 300 mV, limiares obtidos por medição da equipe na bancada. A cada ciclo, o LCD mostra `SECO` ou `MOLHADO` com o sinal em mV e o aviso `VAZAMENTO!`, o CSV `/telemetria_vazamento.csv` registra o sinal e o estado, e um sinal instável, típico de sensor solto, acende o LED vermelho.
 
 #### 3.4.3.4. Limitações do sensor de vazamento
 
@@ -3158,7 +3156,7 @@ Clique em uma imagem para abrir o arquivo original.
 
 #### 3.4.3.11. Funcionamento do sensor de temperatura e umidade
 
-&nbsp;&nbsp;&nbsp;&nbsp;O AHT10 mede a umidade por um elemento capacitivo e a temperatura por um sensor integrado, e entrega os dois valores já convertidos pelo I2C. O ESP32 solicita uma medição, aguarda a conversão e lê a temperatura, em °C, e a umidade relativa, em %. A leitura no firmware, com a sinalização no LCD, o registro no CSV e o tratamento de falhas exigido pela RN08, será documentada com a integração do sensor.
+&nbsp;&nbsp;&nbsp;&nbsp;O AHT10 mede a umidade por um elemento capacitivo e a temperatura por um sensor integrado, e entrega os dois valores já convertidos pelo I2C. O ESP32 solicita uma medição, aguarda a conversão e lê a temperatura, em °C, e a umidade relativa, em %. O firmware aceita de -40 a 85 °C e de 0 a 100 %, mostra `T:` e `U:` no LCD, grava em `/telemetria_ambiente.csv` e, em falha, mostra `SEM LEITURA` e grava os últimos valores válidos com `STATUS_SENSOR_FAULT` (RN08).
 
 #### 3.4.3.12. Limitações do sensor de temperatura e umidade
 
@@ -3337,7 +3335,7 @@ Clique em uma imagem para abrir o arquivo original.
 - **Plano gratuito:** a cota mensal limita as sessões e o tráfego, e o broker depende de um serviço externo. No `PERFIL_DEV`, a telemetria soma cerca de 30 MB por dia, e cada assinante, como o MQTTX Web, recebe o mesmo volume. Ligada sem parar, a bancada esgotaria a cota de 1 GB em menos de um mês, então deve ficar ligada só durante os testes. Para a operação nos prédios da JLL, a escolha precisa ser revista;
 - **Identificadores provisórios:** `predio-01`, `bancada-01` e `esp32-bancada-01` valem até o cadastro dos ativos ([**RF02**](#rf02));
 - **Memória:** com todos os sensores e a rede, o firmware ocupa 87% da flash, e as próximas funções podem exigir outro esquema de partição;
-- **Ingestão na plataforma:** a passagem das mensagens do broker para o Supabase ainda não está implementada.
+- **Ingestão na plataforma:** a passagem das mensagens do broker para o Supabase já está no código (backend e `src/ingestion`), mas ainda não tem caso de teste nesta seção.
 
 #### 3.4.3.25. Ambiente de teste
 
