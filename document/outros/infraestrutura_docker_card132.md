@@ -57,7 +57,7 @@ flowchart LR
 * **Comportamento:**
   1. Conecta ao broker na rede interna `ecofluxo-net` (`MQTT_HOST=mqtt-broker`).
   2. Assina o padrão de tópicos `jll/+/+/telemetria` com `QoS 1`.
-  3. Valida limites físicos plausíveis (`0 <= pressure_bar <= 15` e `0 <= flow_rate_lmin <= 50`). Leituras fora de faixa são rotuladas como falha física (`RF06` / `RN08`) e disparam alerta crítico automático na tabela `public.alerts` (`RF08`).
+  3. Valida limites físicos plausíveis (`-20 <= temperatura_carcaca <= 150`, `-40 <= temperatura_ambiente <= 85`, `0 <= umidade_relativa <= 100`, `0 <= vazao_instantanea <= 30` e `0 <= corrente_rms <= 200`). Leituras fora de faixa são rotuladas como falha física (`RF06` / `RN08`) e disparam alerta crítico automático na tabela `public.alerts` (`RF08`).
   4. Resolve `device_code` para o `UUID` correspondente no Supabase (com cache local em memória) e envia o registro para `public.telemetry` via HTTPS.
 
 ---

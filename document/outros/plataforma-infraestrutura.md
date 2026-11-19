@@ -326,10 +326,10 @@ erDiagram
 | `id` | `BIGSERIAL` | **PK** | Não | Auto-incremento | Chave sequencial de 64 bits para inserção rápida (*append-only*). |
 | `device_id` | `UUID` | **FK** / **UK** | Não | — | Aponta para `devices(id)` (`ON DELETE CASCADE`) (`RF05`). |
 | `asset_id` | `UUID` | **FK** | Sim | `NULL` | Aponta para `assets(id)` resolvido na ingestão (`RF02`, `RF05`). |
-| `sensor_id` | `VARCHAR(50)` | **UK** | Não | — | Identificador do sensor (`'YF-S201'`, `'SCT-013-030'`, `'ZMPT101B'`, `'AHT10'`, `'VL53L0X'`, `'VAZAMENTO'`, `'DS18B20'`, `'MPU-6050'`) (`RF04`, `RF05`). |
+| `sensor_id` | `VARCHAR(50)` | **UK** | Não | — | Identificador do sensor (`'YF-S201'`, `'SCT-013+ZMPT101B'`, `'NIVEL-AGUA'`, `'AHT10'`, `'VL53L0X'`; planejados: `'DS18B20'`, `'MPU-6050'`) (`RF04`, `RF05`). |
 | `tipo_medicao` | `VARCHAR(50)` | **UK** | Não | — | Grandeza física medida (`'vazao_instantanea'`, `'volume_periodo'`, `'volume_acumulado'`, `'corrente_rms'`, `'tensao_rms'`, `'potencia_ativa'`, `'energia_acumulada'`, `'sinal_vazamento'`, `'vazamento_detectado'`, `'temperatura_ambiente'`, `'umidade_relativa'`, `'passagens'`). |
 | `valor` | `NUMERIC(14,4)` | — | Não | — | Valor numérico quantificado da grandeza (`RF04`, `RF05`). |
-| `unidade` | `VARCHAR(20)` | — | Não | — | Unidade padronizada (`'L/min'`, `'L'`, `'m3'`, `'A'`, `'V'`, `'W'`, `'kWh'`, `'C'`, `'%'`, `'passagens'`). |
+| `unidade` | `VARCHAR(20)` | — | Não | — | Unidade padronizada (`'L/min'`, `'L'`, `'A'`, `'V'`, `'W'`, `'Wh'`, `'mV'`, `'bool'`, `'C'`, `'%'`, `'un'`). |
 | `status` | `telemetry_status`| — | Não | `'STATUS_NORMAL'` | Rótulo de validação: `'STATUS_NORMAL'` ou `'STATUS_SENSOR_FAULT'` (`RF06`, `RN08`). |
 | `pulsos` | `BIGINT` | — | Sim | `0` | Contagem de pulsos acumulada no ciclo quando aplicável (`armazenamento.cpp`). |
 | `amostra` | `BIGINT` | **UK** | Sim | `NULL` | Sequencial da amostra gerada pelo firmware (`armazenamento.cpp`). |
