@@ -3709,7 +3709,7 @@ Clique em uma imagem para abrir o arquivo original.
 | **Resposta esperada do sistema** | - Durante a queda: 1 linha por ciclo no serial (6 linhas), gravação contínua no CSV, botão e LCD funcionando e nenhum reinício.<br>- O LED verde deixa de indicar conectado e normal em até 10 s após a queda (registrar a combinação de LEDs usada).<br>- Serial registra as tentativas de reconexão.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar (`uptime_s` contínuo).<br>- As amostras do período sem rede estão no CSV.<br>**Critério de aprovação:** Todos os itens atendidos. |
 | **Resultado obtido** | Ao desligar o ponto de acesso, o dispositivo perdeu a conexão e o status no broker passou a `offline`, enquanto o Monitor Serial continuou registrando os ciclos de medição, sem reinício do ESP32. Ao religar o ponto de acesso, o dispositivo se reconectou sozinho ao Wi-Fi e ao broker, e o status voltou a `online` em cerca de 10 s, dentro do limite de 30 s, com a telemetria chegando de novo ao broker. |
 | **Status** | Aprovado |
-| **Observações** | Tipo: Falha. Evidência em vídeo: [Vídeo do CT54](https://youtube.com/shorts/Ta6KwrdO1Wc). O reenvio das leituras guardadas no cartão ([**RF03**](#rf03)) não é exigido nesta sprint; registrar se as amostras da queda chegaram ao broker, como referência para o protótipo online (seção 3.4.4). |
+| **Observações** | Tipo: Falha. Evidência em vídeo: [Vídeo do CT54](https://youtube.com/shorts/Ta6KwrdO1Wc). |
 
 </details>
 
