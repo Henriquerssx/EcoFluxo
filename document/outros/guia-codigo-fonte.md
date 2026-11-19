@@ -80,7 +80,7 @@ O cliente MQTT do ESP-IDF foi escolhido no lugar do PubSubClient porque publica 
 
 Exemplo com os valores atuais: `jll/predio-01/bancada-01/status`. Para acompanhar tudo do dispositivo num cliente como o MQTTX Web, assine `jll/predio-01/bancada-01/#`.
 
-**Broker:** EMQX Cloud (plano Serverless, deployment `jll-ecofluxo`), só com TLS. A configuração do broker, os usuários, as permissões e o uso do MQTTX Web estão na seção 3.4.3.22 da [documentação](../documentacao.md), e os testes CT47, CT54 e CT55, na seção 3.4.3.27.
+**Broker:** EMQX Cloud (plano Serverless, deployment `jll-ecofluxo`), só com TLS. A configuração do broker, os usuários, as permissões e o uso do MQTTX Web estão na seção 3.4.3.22 da [documentação](../documentacao.md), e os testes CT47, CT49, CT54 e CT55, na seção 3.4.3.27.
 
 **Dados de acesso:** copie `sketch/segredos.example.h` para `sketch/segredos.h` e troque os valores de exemplo pelo Wi-Fi, pelo endereço do broker (`mqtts://...:8883`), pelo usuário e senha do dispositivo e pelo certificado da CA do broker, como descrito na seção 3.4.3.22. O `segredos.h` está no `.gitignore` (confira com `git check-ignore src/firmware/prototipo-fisico/sketch/segredos.h`), e nenhuma senha é impressa na serial. Sem esse arquivo, a compilação para com uma mensagem indicando o modelo.
 

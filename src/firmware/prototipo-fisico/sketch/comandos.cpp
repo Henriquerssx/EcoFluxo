@@ -7,7 +7,7 @@
 
 static uint32_t perdidosAvisados = 0;
 
-// Registra na serial que o payload foi ignorado e por que (CT56).
+// Registra na serial que o payload foi ignorado e por que.
 static void ignora(const MensagemComando& m, const char* motivo) {
   Serial.print("Comando ignorado (");
   Serial.print(m.tamanho);
