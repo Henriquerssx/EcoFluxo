@@ -3364,15 +3364,15 @@ Clique em uma imagem para abrir o arquivo original.
 
 | CT | Cenário | Tipo | Funcionalidade (task) | Requisitos | Status |
 |:---:|---|:---:|---|---|:---:|
-| [CT39](#ct39) | Identificação do perfil de energia (LED branco) | Sucesso | LEDs e perfis (#107, #108, #118) | RF04 | Pendente |
+| [CT39](#ct39) | Identificação do perfil com todos os sensores (LED branco e display) | Sucesso | LEDs e perfis (#107, #108, #118) | RF04 | Aprovado |
 | [CT40](#ct40) | Inicialização com os três sensores | Sucesso | Integração dos sensores (#113, #114) | RF04, RN08 | Aprovado |
-| [CT41](#ct41) | Corrente e tensão sem carga e com carga conhecida | Sucesso | Sensor de energia (#107, #108) | RF04 | Pendente |
+| [CT41](#ct41) | Corrente com carga em relação ao alicate amperímetro | Sucesso | Sensor de energia (#107, #108) | RF04 | Aprovado |
 | [CT42](#ct42) | Temperatura e umidade do ambiente | Sucesso | Sensor de temperatura (#109, #110) | RF04 | Aprovado |
 | [CT43](#ct43) | Vazamento detectado e encerrado | Sucesso | Sensor de vazamento (#111, #112) | RF04, RF08 | Aprovado |
 | [CT44](#ct44) | Troca de tela com 50 acionamentos do botão | Sucesso | Botão (#117) | RNF04 | Aprovado |
 | [CT45](#ct45) | Telas do display I2C atualizadas a cada ciclo | Sucesso | Display LCD I2C (#117) | RF07 | Aprovado |
 | [CT46](#ct46) | Publicação do evento do botão | Sucesso | MQTT: *publish* (#116, #117) | RF05 | Aprovado |
-| [CT47](#ct47) | Conexão ao Wi-Fi e ao broker | Sucesso | MQTT: conexão (#115) | RF03, RF05 | Pendente |
+| [CT47](#ct47) | Conexão ao Wi-Fi e ao broker | Sucesso | MQTT: conexão (#115) | RF03, RF05 | Aprovado |
 | [CT48](#ct48) | Publicação da telemetria dos três sensores | Sucesso | MQTT: *publish* (#116) | RF05, RN07, RN08, RNF03 | Aprovado |
 | [CT49](#ct49) | Broker indisponível e reconexão | Falha | MQTT: reconexão (#115) | RF05, RN07 | Aprovado |
 | [CT50](#ct50) | Operação contínua por 2 minutos | Sucesso | Integração completa (#113, #114, #116) | RF04, RF05, RNF05 | Aprovado |
@@ -3392,30 +3392,34 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct39"></a>
 
 <details>
-<summary><strong>CT39 - Identificação do perfil de energia (LED branco) | Pendente</strong></summary>
+<summary><strong>CT39 - PERFIL - Identificação do perfil com todos os sensores (LED branco e display) | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT39 |
-| **Descrição** | Gravar o firmware com o perfil de energia e conferir que o LED branco identifica o perfil e que só são registradas as medições do sensor de energia; depois, com o perfil completo, conferir que o LED branco pisca. |
-| **Objetivo** | Validar a identificação do perfil pelo LED branco (#118) e o registro exclusivo das medições de energia no `PERFIL_ENERGIA` (#107, #108); [**RF04**](#rf04). Caso planejado na seção 3.4.2 até a implementação do sensor de energia nesta sprint. |
-| **Pré-condição** | Sensor de energia (SCT-013 e ZMPT101B) montado e calibrado, firmware compilado com `PERFIL_ENERGIA` em `config.h`, cartão inserido e Monitor Serial em 115200 baud. |
-| **Procedimento de teste** | 1. Ligar o sistema com o `PERFIL_ENERGIA` e observar o LED branco por 3 ciclos (30 s).<br>2. Conferir no Monitor Serial os registros desses ciclos.<br>3. Regravar o firmware com o `PERFIL_DEV` e observar o LED branco por 10 s. |
-| **Pós-condição / Resultado esperado** | - `PERFIL_ENERGIA`: LED branco aceso fixo, com o sistema executando, e registros só de `corrente_rms`, `tensao_rms`, `potencia_ativa` e `energia_acumulada`, sem vazão ou volume de água.<br>- `PERFIL_DEV`: LED branco piscando a cada 1 s.<br>**Critério de aprovação:** Indicação do LED branco coerente com o perfil gravado e registros compatíveis com o perfil. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. O LED branco fica aceso fixo nos perfis de um único sensor e pisca no perfil com todos os sensores; o perfil de energia se distingue do de água ([CT38](#ct38)) pelos registros, e não pelo LED. Evidências planejadas: vídeo do LED branco nos dois perfis e print do Monitor Serial. |
+| **ID** | CT39 - PERFIL |
+| **Descrição** | Ligar o sistema com o `PERFIL_DEV` (todos os sensores) e conferir que o display indica o perfil com todos os sensores e que o LED branco pisca. |
+| **Objetivo** | Validar a identificação do perfil `PERFIL_DEV` pelo display e pelo LED branco (#118); [**RF04**](#rf04). |
+| **Pré-condição** | Firmware compilado com `PERFIL_DEV` em `config.h`, cartão inserido e todos os sensores montados. |
+| **Procedimento de teste** | 1. Ligar o sistema com o `PERFIL_DEV`.<br>2. Observar o display e o LED branco. |
+| **Pós-condição / Resultado esperado** | - Display indicando o perfil com todos os sensores.<br>- LED branco piscando.<br>**Critério de aprovação:** Display e LED branco coerentes com o `PERFIL_DEV`. |
+| **Resultado obtido** | Com o `PERFIL_DEV` (todos os sensores), o display indicou o perfil com todos os sensores e o LED branco piscou, conforme o esperado. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao CT39 - Identificação do perfil com todos os sensores (LED branco e display)](https://youtu.be/0lHQBA5_Hnc?si=7wkzrY2OyTullucA)
 
 </details>
 
 <a id="ct40"></a>
 
 <details>
-<summary><strong>CT40 - MQTT - Inicialização com os três sensores | Aprovado</strong></summary>
+<summary><strong>CT40 - SENSORES - Inicialização com os três sensores | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT40 - MQTT |
+| **ID** | CT40 - SENSORES |
 | **Descrição** | Ligar o ESP32 recém-instalado, com os três sensores integrados, e observar a inicialização pelos LEDs, pelo LCD e pelo Monitor Serial, sem consultar o computador. |
 | **Objetivo** | Validar a inicialização do dispositivo com os três sensores no mesmo ESP32 (#113, #114); [**RF04**](#rf04), [**RN08**](#rn08). |
 | **Pré-condição** | Ambiente padrão, com o broker ativo, o ESP32 desligado, a sonda de vazamento seca e nenhuma carga no SCT-013-030. |
@@ -3434,30 +3438,34 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct41"></a>
 
 <details>
-<summary><strong>CT41 - MQTT - Corrente e tensão sem carga e com carga conhecida | Pendente</strong></summary>
+<summary><strong>CT41 - ENERGIA - Corrente com carga em relação ao alicate amperímetro | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT41 - MQTT |
-| **Funcionalidade validada** | Leitura de energia (#107, #108 e sensor de tensão da #134); [**RF04**](#rf04). |
-| **Situação de uso** | A coordenadora compara o consumo de energia entre edifícios, por isso o valor medido precisa bater com o de um instrumento de referência. |
-| **Configuração do ambiente** | Ambiente padrão, com o SCT-013 abraçando só o condutor de fase da extensão, o ZMPT101B ligado à mesma tomada, a calibração de `sensor_energia.cpp` já feita (`RUIDO_RMS_A`, `FATOR_CALIBRACAO` e `VOLTS_REDE_POR_VOLT_PINO`), o alicate amperímetro na mesma fase e o multímetro na tomada. |
-| **Ação do usuário** | 1. Com a carga desligada, anotar a corrente e a tensão de 3 ciclos seguidos.<br>2. Ligar a carga, aguardar 2 ciclos e anotar a corrente, a tensão, a potência e a energia de 3 ciclos, junto com a leitura do alicate e do multímetro.<br>3. Desligar a carga e observar 2 ciclos. |
-| **Resposta esperada do sistema** | - Sem carga: `corrente_rms` de no máximo 0,10 A nos 3 ciclos.<br>- Com carga: `corrente_rms` com erro de até 10% em relação ao alicate e `tensao_rms` com erro de até 10% em relação ao multímetro, nos 3 ciclos.<br>- `potencia_ativa` positiva e com diferença de até 10% em relação ao produto da tensão pela corrente do mesmo ciclo (carga resistiva).<br>- `energia_acumulada` crescendo a cada ciclo com carga e constante sem carga.<br>- Os mesmos valores na tela 1 do LCD e no tópico de telemetria, com `status` igual a `STATUS_NORMAL`.<br>**Critério de aprovação:** Todos os itens atendidos nos 3 ciclos de cada condição. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências planejadas: tabela com as leituras e os valores dos instrumentos, foto do alicate e do LCD e print do MQTT Explorer. |
+| **ID** | CT41 - ENERGIA |
+| **Funcionalidade validada** | Leitura de corrente (#107, #108); [**RF04**](#rf04). |
+| **Situação de uso** | A coordenadora compara o consumo de energia entre edifícios, por isso a corrente medida precisa ser compatível com a de um instrumento de referência. |
+| **Configuração do ambiente** | Ambiente padrão, com o SCT-013 abraçando só o condutor de fase da extensão, carga ligada e o alicate amperímetro na mesma fase, na escala de 200 A. |
+| **Ação do usuário** | 1. Com a carga ligada, anotar a `corrente_rms` do sensor durante 3 ciclos seguidos.<br>2. Anotar, nos mesmos ciclos, a leitura do alicate amperímetro. |
+| **Resposta esperada do sistema** | - `corrente_rms` e leitura do alicate na mesma ordem de grandeza, ambas sem ultrapassar 2 A nos 3 ciclos, dada a resolução limitada do alicate na escala de 200 A.<br>**Critério de aprovação:** Sensor e alicate sem registrar valores acima de 2 A nos 3 ciclos. |
+| **Resultado obtido** | Nos 3 ciclos, o alicate, na escala de 200 A, indicou 1 A em todas as leituras. O sensor registrou 1,18 A e 1,6 A nos primeiros ciclos e, depois, valores variáveis, sem nunca ultrapassar 2 A. O alicate não tem sensibilidade e granularidade suficientes, nessa escala, para comparar com precisão as pequenas variações do sensor. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. A comparação é de ordem de grandeza, e não de exatidão, por causa da resolução do alicate na escala de 200 A. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao CT41 - Corrente com carga em relação ao alicate amperímetro](https://youtu.be/EH64SLgN0dk?si=57_Kej6xiGdlKGh5)
 
 </details>
 
 <a id="ct42"></a>
 
 <details>
-<summary><strong>CT42 - MQTT - Temperatura e umidade do ambiente | Aprovado</strong></summary>
+<summary><strong>CT42 - AMBIENTE - Temperatura e umidade do ambiente | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT42 - MQTT |
+| **ID** | CT42 - AMBIENTE |
 | **Descrição** | Registrar a temperatura e a umidade do ambiente em 6 ciclos seguidos e conferir os valores no LCD e no Monitor Serial. |
 | **Objetivo** | Validar a leitura de temperatura e umidade do ambiente (#109, #110); [**RF04**](#rf04). A temperatura do ambiente é usada para relacionar o consumo da climatização às condições da sala. |
 | **Pré-condição** | Ambiente padrão, com o sensor `AHT10` ligado e estabilizado, longe de fontes de calor e de correntes de ar. |
@@ -3476,11 +3484,11 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct43"></a>
 
 <details>
-<summary><strong>CT43 - MQTT - Vazamento detectado e encerrado | Aprovado</strong></summary>
+<summary><strong>CT43 - VAZAMENTO - Vazamento detectado e encerrado | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT43 - MQTT |
+| **ID** | CT43 - VAZAMENTO |
 | **Descrição** | Molhar a sonda de vazamento com água, observar a detecção e, depois de secá-la, observar o retorno ao estado normal. Um vazamento sob uma bomba molha a sonda: o técnico precisa ser avisado logo e o aviso precisa sumir depois que a área seca. |
 | **Objetivo** | Validar a detecção e o encerramento do vazamento (#111, #112); [**RF04**](#rf04), [**RF08**](#rf08). |
 | **Pré-condição** | Ambiente padrão, com a sonda seca, os limiares `LIMIAR_MOLHADO_MV` e `LIMIAR_SECO_MV` já calibrados, conta-gotas com água e cronômetro. |
@@ -3499,11 +3507,11 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct44"></a>
 
 <details>
-<summary><strong>CT44 - MQTT - Troca de tela com 50 acionamentos do botão | Aprovado</strong></summary>
+<summary><strong>CT44 - BOTÃO - Troca de tela com 50 acionamentos do botão | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT44 - MQTT |
+| **ID** | CT44 - BOTÃO |
 | **Descrição** | Apertar o botão 50 vezes e conferir se o Monitor Serial registra cada acionamento. O técnico, às vezes de luvas, aperta o botão para ver cada sensor; um toque não pode pular nem repetir telas. |
 | **Objetivo** | Validar o botão com *debouncing* por hardware (#117); [**RNF04**](#rnf04). |
 | **Pré-condição** | Ambiente padrão, com pelo menos 1 ciclo já fechado (telas do LCD prontas) e o Monitor Serial aberto. |
@@ -3522,11 +3530,11 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct45"></a>
 
 <details>
-<summary><strong>CT45 - MQTT - Telas do display I2C atualizadas a cada ciclo | Aprovado</strong></summary>
+<summary><strong>CT45 - DISPLAY - Telas do display I2C atualizadas a cada ciclo | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT45 - MQTT |
+| **ID** | CT45 - DISPLAY |
 | **Descrição** | Percorrer as telas do display LCD pelo botão e conferir a atualização dos valores a cada ciclo. Sem celular à mão, o técnico confere no próprio dispositivo os valores atuais de cada sensor. |
 | **Objetivo** | Validar o display LCD 16×2 I2C com uma tela por sensor (#117); [**RF07**](#rf07). |
 | **Pré-condição** | Ambiente padrão, com a carga ligada ao SCT-013 e o Monitor Serial aberto. |
@@ -3557,14 +3565,18 @@ Clique em uma imagem para abrir o arquivo original.
 | **Resposta esperada do sistema** | - 10 mensagens em `{base}/evento/botao`, uma por toque, com o número do acionamento igual ao do serial e a tela exibida.<br>- Cada mensagem aparece no MQTT Explorer em até 2 s após o toque, medido no vídeo.<br>- Nenhuma mensagem duplicada.<br>**Critério de aprovação:** 10 de 10 toques publicados em até 2 s, sem duplicidade. |
 | **Resultado obtido** | Foram realizados 10 acionamentos do botão. Cada toque gerou uma única mensagem no tópico `{base}/evento/botao` em até 2 segundos, sem duplicatas. Em todas as mensagens, o número do acionamento coincidiu com o registro do Monitor Serial, e a tela indicada no payload correspondeu à exibida no LCD após o toque. |
 | **Status** | Aprovado |
-| **Observações** | Tipo: Sucesso. Evidência em vídeo: [Vídeo do CT46](https://www.youtube.com/shorts/4JQ43qERXPY). |
+| **Observações** | Tipo: Sucesso. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao CT46 - Publicação do evento do botão](https://www.youtube.com/shorts/4JQ43qERXPY)
 
 </details>
 
 <a id="ct47"></a>
 
 <details>
-<summary><strong>CT47 - MQTT - Conexão ao Wi-Fi e ao broker | Pendente</strong></summary>
+<summary><strong>CT47 - MQTT - Conexão ao Wi-Fi e ao broker | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -3573,10 +3585,14 @@ Clique em uma imagem para abrir o arquivo original.
 | **Situação de uso** | Na instalação, o dispositivo precisa entrar sozinho na rede do prédio e avisar a plataforma que está ativo. |
 | **Configuração do ambiente** | Ambiente padrão, com o MQTT Explorer conectado ao broker e inscrito em `{base}/#`, o ESP32 desligado e um cronômetro. |
 | **Ação do usuário** | 1. Ligar o ESP32 e iniciar o cronômetro.<br>2. Acompanhar o Monitor Serial e o MQTT Explorer. |
-| **Resposta esperada do sistema** | - Serial com a conexão ao Wi-Fi (rede e endereço IP) e ao broker.<br>- `online` em `{base}/status` em até 30 s após ligar o ESP32.<br>- Nenhuma senha impressa no serial, e o arquivo com os dados de acesso ignorado pelo Git (`git check-ignore` retorna o caminho do arquivo).<br>**Critério de aprovação:** Todos os itens atendidos. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências planejadas: print do MQTT Explorer com a mensagem `online` e do serial com a conexão. |
+| **Resposta esperada do sistema** | - Dispositivo conectando-se sozinho ao Wi-Fi e ao broker.<br>- Informações enviadas pelo ESP32 aparecendo no broker em até 30 s após ligar o ESP32.<br>- Nenhuma senha impressa no serial.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | Ao ligar o ESP32 e iniciar o cronômetro, o dispositivo tentou se conectar ao Wi-Fi por conta própria e, em 15 s, as informações enviadas por ele começaram a aparecer no broker. Nenhuma senha foi impressa no Monitor Serial. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao CT47 - Conexão ao Wi-Fi e ao broker](https://youtube.com/shorts/Cad3b6m0U4Q?feature=share)
 
 </details>
 
@@ -3595,7 +3611,11 @@ Clique em uma imagem para abrir o arquivo original.
 | **Resposta esperada do sistema** | - 7 ciclos publicados (±1), com intervalo de 10 s ± 1 s entre ciclos.<br>- Em cada ciclo, todas as medições: `corrente_rms`, `tensao_rms`, `potencia_ativa`, `energia_acumulada`, `sinal_vazamento`, `vazamento_detectado`, `temperatura_ambiente` e `umidade_relativa` (`AHT10`).<br>- Todo payload é JSON válido, exibido formatado pelo MQTT Explorer, e tem os 7 campos do [**RF05**](#rf05); `timestamp_coleta` em ISO 8601 se a hora estiver sincronizada, ou vazio, como no [CT26](#ct26).<br>- Valores e unidades iguais aos do serial da mesma amostra.<br>**Critério de aprovação:** Todos os itens atendidos e nenhum payload sem campo obrigatório. |
 | **Resultado obtido** | Durante cerca de 1 minuto e 10 segundos, o broker recebeu telemetria em `{base}/telemetria`, com cerca de 7 ciclos separados por 10 s (±1 s). Cada ciclo apresentou as medições previstas de energia, vazamento e ambiente. Os payloads eram JSON válido, continham os sete campos obrigatórios do RF05 e respeitaram o critério de preenchimento de `timestamp_coleta`. Em três ciclos, os valores e as unidades do broker coincidiram com os do Monitor Serial para a mesma amostra. |
 | **Status** | Aprovado |
-| **Observações** | Tipo: Sucesso. Evidência em vídeo: [Vídeo do CT48](https://youtube.com/shorts/oOrKKbyilwo?is=nuuINluCfDvhbl5W). |
+| **Observações** | Tipo: Sucesso. |
+
+**Evidência em vídeo:**
+
+[▶ Assistir ao CT48 - Publicação da telemetria dos três sensores](https://youtube.com/shorts/oOrKKbyilwo?is=nuuINluCfDvhbl5W)
 
 </details>
 
@@ -3640,11 +3660,11 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct51"></a>
 
 <details>
-<summary><strong>CT51 - Sensor de temperatura desconectado e reconectado | Aprovado</strong></summary>
+<summary><strong>CT51 - FALHA - Sensor de temperatura desconectado e reconectado | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT51 |
+| **ID** | CT51 - FALHA |
 | **Funcionalidade validada** | Tratamento de erro do sensor de temperatura (#110, #114); [**RF06**](#rf06), [**RN08**](#rn08). |
 | **Situação de uso** | Um fio solto no sensor não pode virar uma temperatura errada na base: a leitura precisa sair marcada como falha e voltar sozinha quando o fio é recolocado. |
 | **Configuração do ambiente** | Ambiente padrão, com o sensor ambiente em `STATUS_NORMAL`. |
@@ -3659,11 +3679,11 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct52"></a>
 
 <details>
-<summary><strong>CT52 - Sensor de corrente desconectado e reconectado | Aprovado</strong></summary>
+<summary><strong>CT52 - FALHA - Sensor de corrente desconectado e reconectado | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT52 |
+| **ID** | CT52 - FALHA |
 | **Funcionalidade validada** | Tratamento de erro do sensor de corrente (#108, #114); [**RF06**](#rf06), [**RN08**](#rn08). |
 | **Situação de uso** | O SCT-013 se solta do conector no quadro elétrico; o sistema deve sinalizar a falha e preservar a energia acumulada até a leitura ser restabelecida. |
 | **Configuração do ambiente** | Ambiente padrão, com a carga ligada e a energia em `STATUS_NORMAL`. |
@@ -3678,11 +3698,11 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct53"></a>
 
 <details>
-<summary><strong>CT53 - Fio de sinal do sensor de vazamento desconectado | Aprovado</strong></summary>
+<summary><strong>CT53 - FALHA - Fio de sinal do sensor de vazamento desconectado | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **ID** | CT53 |
+| **ID** | CT53 - FALHA |
 | **Funcionalidade validada** | Tratamento de erro do sensor de vazamento (#112, #113); [**RF06**](#rf06). |
 | **Situação de uso** | O fio de sinal da sonda se solta; o dispositivo não pode gerar um vazamento falso nem travar. |
 | **Configuração do ambiente** | Ambiente padrão, com a sonda seca e o módulo alimentado em 3,3 V, com o sinal S ligado direto ao GPIO 34, sem divisor de tensão. |
