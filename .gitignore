@@ -1,6 +1,18 @@
 # Prerequisites
 *.d
 
+# Environment Variables & Secrets (CRÍTICO: Nunca commitar segredos no Git)
+.env
+.env.local
+.env.*.local
+.env.development
+.env.test
+.env.production
+*.env
+
+# Dados de acesso do Wi-Fi e do broker MQTT do firmware (modelo versionado: segredos.example.h)
+segredos.h
+
 # Databases
 *.csv
 *.tsv
@@ -37,7 +49,12 @@
 *.out
 *.app
 
-#outros
+# IDEs & System files
+.DS_Store
+.vscode/
+.idea/
+
+# Outros
 .claude/
 GEMINI.md
 CLAUDE.md

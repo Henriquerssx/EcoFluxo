@@ -3,23 +3,80 @@
 
 // Perfil do dispositivo, escolhido em tempo de compilacao: so o codigo dos sensores do
 // perfil entra no binario. Trocar o perfil exige recompilar e gravar de novo.
-#define PERFIL_AGUA     1
-#define PERFIL_ENERGIA  2
-#define PERFIL_DEV      3   // os dois sensores no mesmo ESP32
+#define PERFIL_AGUA            1
+#define PERFIL_ENERGIA         2   // so a energia: corrente SCT-013 e tensao ZMPT101B
+#define PERFIL_DEV             3   // todos os sensores implementados (agua, energia, vazamento, ambiente e presenca)
+#define PERFIL_VAZAMENTO       4   // so o sensor de vazamento
+#define PERFIL_AGUA_VAZAMENTO  5   // agua e vazamento no mesmo ESP32
+#define PERFIL_AMBIENTE        6   // so o sensor ambiental AHT10
+#define PERFIL_PRESENCA        7   // so o sensor de distancia VL53L0X (passagens)
 
-#define PERFIL PERFIL_AGUA
+#define PERFIL PERFIL_DEV
 
 #if PERFIL == PERFIL_AGUA
-  #define USA_AGUA     1
-  #define USA_ENERGIA  0
-  #define TITULO_LCD   "Medidor de agua "   // 16 colunas
-#elif PERFIL == PERFIL_ENERGIA || PERFIL == PERFIL_DEV
-  #error "Sensor de energia ainda nao implementado (previsto para a proxima sprint)."
+  #define USA_AGUA       1
+  #define USA_ENERGIA    0
+  #define USA_VAZAMENTO  0
+  #define USA_AMBIENTE   0
+  #define USA_PRESENCA   0
+  #define TITULO_LCD     "Medidor de agua "   // 16 colunas
+#elif PERFIL == PERFIL_ENERGIA
+  #define USA_AGUA       0
+  #define USA_ENERGIA    1
+  #define USA_VAZAMENTO  0
+  #define USA_AMBIENTE   0
+  #define USA_PRESENCA   0
+  #define TITULO_LCD     "Medidor energia "
+#elif PERFIL == PERFIL_DEV
+  #define USA_AGUA       1
+  #define USA_ENERGIA    1
+  #define USA_VAZAMENTO  1
+  #define USA_AMBIENTE   1
+  #define USA_PRESENCA   1
+  #define TITULO_LCD     "Todos sensores  "
+#elif PERFIL == PERFIL_VAZAMENTO
+  #define USA_AGUA       0
+  #define USA_ENERGIA    0
+  #define USA_VAZAMENTO  1
+  #define USA_AMBIENTE   0
+  #define USA_PRESENCA   0
+  #define TITULO_LCD     "Sensor vazamento"
+#elif PERFIL == PERFIL_AGUA_VAZAMENTO
+  #define USA_AGUA       1
+  #define USA_ENERGIA    0
+  #define USA_VAZAMENTO  1
+  #define USA_AMBIENTE   0
+  #define USA_PRESENCA   0
+  #define TITULO_LCD     "Agua + vazamento"
+#elif PERFIL == PERFIL_AMBIENTE
+  #define USA_AGUA       0
+  #define USA_ENERGIA    0
+  #define USA_VAZAMENTO  0
+  #define USA_AMBIENTE   1
+  #define USA_PRESENCA   0
+  #define TITULO_LCD     "Temp. e umidade "
+#elif PERFIL == PERFIL_PRESENCA
+  #define USA_AGUA       0
+  #define USA_ENERGIA    0
+  #define USA_VAZAMENTO  0
+  #define USA_AMBIENTE   0
+  #define USA_PRESENCA   1
+  #define TITULO_LCD     "Passagens       "
 #else
   #error "PERFIL invalido em config.h."
 #endif
 
-#define NUM_SENSORES (USA_AGUA + USA_ENERGIA)
+#define NUM_SENSORES (USA_AGUA + USA_ENERGIA + USA_VAZAMENTO + USA_AMBIENTE + USA_PRESENCA)
+
+// Barramento I2C do LCD (Wire).
+const uint8_t PINO_SDA = 21;
+const uint8_t PINO_SCL = 22;
+
+// Segundo barramento I2C (Wire1), so em 3,3 V, para os sensores I2C (ver barramento.h).
+// GPIO 16 e 17: livres no ESP32-WROOM-32U (sem PSRAM). Num modulo WROVER, eles sao da PSRAM.
+#define USA_WIRE1 (USA_AMBIENTE || USA_PRESENCA)
+const uint8_t PINO_SDA_WIRE1 = 16;
+const uint8_t PINO_SCL_WIRE1 = 17;
 
 // Periodo de registro (RP10, RP13): 10 s, como no prototipo do Wokwi.
 const uint32_t INTERVALO_MS = 10000;
@@ -27,3 +84,28 @@ const uint32_t INTERVALO_MS = 10000;
 const uint32_t TOLERANCIA_JANELA_MS = 15000;
 
 const uint32_t WDT_TIMEOUT_S = 20;             // valor provisorio
+
+// Identificacao nos topicos MQTT: jll/{propriedade}/{ativo}/{subtopico} (RF05).
+// PENDENTE: valores provisorios ate a equipe definir o cadastro dos ativos (RF02).
+#define MQTT_PROPRIEDADE  "predio-01"
+#define MQTT_ATIVO        "bancada-01"
+// Identificador do dispositivo: vai no CSV (device_id, RF05) e e o client ID no broker.
+const char DEVICE_ID[] = "esp32-bancada-01";
+
+// Reconexao (CT54: voltar em ate 30 s, sem reiniciar).
+const int MQTT_RECONEXAO_MS = 5000;     // intervalo entre tentativas de conexao ao broker
+const int MQTT_TIMEOUT_MS = 10000;      // limite de cada tentativa (TCP + TLS)
+const int MQTT_KEEPALIVE_S = 10;        // queda do broker detectada em ate ~1,5 x esse valor
+const uint32_t WIFI_REFORCO_MS = 10000; // sem Wi-Fi por mais que isso: pede nova tentativa
+// Mensagens a espera do PUBACK: ~4 ciclos de telemetria do PERFIL_DEV (cerca de 3,5 KB cada).
+const uint32_t MQTT_OUTBOX_MAX_BYTES = 16384;
+
+// Hora (timestamp_coleta, RF05): fuso BRT (UTC-3, RF10) e servidores NTP do NIC.br.
+#define FUSO_BRT        "<-03>3"
+#define NTP_SERVIDOR_1  "pool.ntp.br"
+#define NTP_SERVIDOR_2  "a.st1.ntp.br"
+
+// Alerta local de bancada: temperatura do ambiente igual ou acima deste valor acende o
+// LED de alerta. Na operacao, os limiares por ativo ficam na plataforma (RF08) e chegam ao
+// dispositivo pelo comando MQTT. Valor provisorio, escolhido para o teste com o secador.
+const float LIMIAR_TEMPERATURA_ALERTA_C = 35.0f;

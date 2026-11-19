@@ -1,0 +1,204 @@
+// Luna · agente de dados. Modo local: regras sobre os dados da API.
+// Modo api: POST no seu backend de IA, com a chave guardada no servidor.
+// Nesta etapa ela responde sobre as leituras gravadas no banco, o consumo e a comunicação dos
+// dispositivos. Não há limiares nem alertas.
+import type { Consumo, Leitura, VisaoGeral } from './tipos';
+import { fAuto, fDec, fInt, haQuanto, normalizar } from './formato';
+import { MEDICOES, nomeMedicao, valorLeitura } from './medicoes';
+import { USUARIO } from './usuario';
+
+export type TomLuna = 'normal' | 'atencao' | 'desconectado';
+
+export type CartaoLuna =
+  | { type: 'kpis'; items: [string, string | number, string][] }
+  | { type: 'list'; items: { level: TomLuna; icon?: string; title: string; sub: string }[] }
+  | { type: 'spark'; title: string; values: number[]; peak: number };
+
+export interface RespostaLuna { text: string; speak: string; cards: CartaoLuna[]; src: string[] }
+
+export interface MensagemLuna {
+  role: 'u' | 'm';
+  text?: string;
+  thinking?: boolean;
+  shown?: string | null;
+  streaming?: boolean;
+  cards?: CartaoLuna[];
+  src?: string[];
+}
+
+/** Energia com a unidade legível: Wh abaixo de 1 kWh (bancada), kWh acima. */
+export const energiaTexto = (kwh: number) => (kwh < 1 ? fAuto(kwh * 1000) + ' Wh' : fAuto(kwh) + ' kWh');
+
+export function statusConsumo(c: Consumo | null, oque: string): ['ok' | 'warn', 'info' | 'check' | 'tri', string] {
+  if (!c) return ['warn', 'info', 'Sem leituras de ' + oque + ' nas últimas 24 h'];
+  if (c.variacao === null) return ['ok', 'info', 'Sem base nas 24 h anteriores'];
+  return c.variacao <= 0
+    ? ['ok', 'check', fDec(-c.variacao, 1) + '% abaixo das 24 h anteriores']
+    : ['warn', 'tri', fDec(c.variacao, 1) + '% acima das 24 h anteriores'];
+}
+
+// Palavras da pergunta que apontam para cada medição do firmware.
+const PALAVRAS: Record<string, RegExp> = {
+  temperatura_ambiente: /temperat|calor|graus/,
+  umidade_relativa: /umidade/,
+  corrente_rms: /corrente|amper/,
+  tensao_rms: /tensao|volt/,
+  potencia_ativa: /potencia|watt/,
+  energia_acumulada: /energia acumulada/,
+  vazao_instantanea: /vazao|fluxo de agua/,
+  volume_periodo: /volume/,
+  volume_acumulado: /volume/,
+  sinal_vazamento: /vazamento|vaza/,
+  vazamento_detectado: /vazamento|vaza/,
+  passagens: /passag|presenca|pessoa|ocupa/,
+};
+
+const tom = (l: Leitura): TomLuna => (l.status === 'STATUS_SENSOR_FAULT' ? 'atencao' : 'normal');
+const itemLeitura = (l: Leitura) => ({ level: tom(l), title: nomeMedicao(l.medicao) + ': ' + valorLeitura(l), sub: l.dispositivo + ' · ' + l.sensor + ' · ' + haQuanto(l.em) });
+
+export function localMind(q: string, d: VisaoGeral | null, edificio: string): RespostaLuna {
+  const n = normalizar(q);
+  if (!d) return { text: 'Ainda não recebi dados do banco. Assim que o backend responder, eu leio as leituras gravadas.', speak: 'Ainda não recebi dados do banco.', cards: [], src: [] };
+  const semLeitura = { text: 'Ainda não há leituras no banco. Elas aparecem quando o ESP32 ou o MQTTX Web publicar no broker.', speak: 'Ainda não há leituras no banco.', cards: [], src: ['telemetria'] };
+
+  // Dispositivo pelo código (ex.: esp32-bancada-01).
+  const disp = d.dispositivos.find((x) => n.includes(normalizar(x.codigo)));
+  if (disp) {
+    const meds = d.medicoes.filter((l) => l.dispositivo === disp.codigo);
+    return {
+      text: disp.codigo + (disp.ativo ? ' (' + disp.ativo + ')' : '') + ' está ' + (disp.estado === 'conectado' ? 'conectado' : 'sem comunicação') + ', com último contato ' + haQuanto(disp.ultimoContato) + '. ' + (meds.length ? 'Tenho ' + meds.length + ' medições recentes dele.' : 'Não há leituras dele no banco.'),
+      speak: disp.codigo + ' está ' + (disp.estado === 'conectado' ? 'conectado.' : 'sem comunicação.'),
+      cards: meds.length ? [{ type: 'list', items: meds.slice(0, 6).map(itemLeitura) }] : [], src: ['dispositivos', 'telemetria'],
+    };
+  }
+
+  // Medição específica (temperatura, umidade, corrente...).
+  const tipos = Object.keys(MEDICOES).filter((m) => PALAVRAS[m]?.test(n));
+  if (tipos.length && !/consumo|24 ?h|kwh|m3/.test(n)) {
+    const achadas = d.medicoes.filter((l) => tipos.includes(l.medicao));
+    if (!achadas.length) return { text: 'Não há leitura de ' + nomeMedicao(tipos[0]).toLowerCase() + ' no banco ainda.', speak: 'Não há essa leitura ainda.', cards: [], src: ['telemetria'] };
+    const l = achadas[0];
+    return {
+      text: 'A última leitura de ' + nomeMedicao(l.medicao).toLowerCase() + ' é ' + valorLeitura(l) + ', do ' + l.sensor + ' no ' + l.dispositivo + ', recebida ' + haQuanto(l.em) + '.' + (l.status === 'STATUS_SENSOR_FAULT' ? ' O firmware marcou essa leitura como falha de sensor.' : ''),
+      speak: nomeMedicao(l.medicao) + ': ' + valorLeitura(l) + '.',
+      cards: [{ type: 'list', items: achadas.map(itemLeitura) }], src: ['telemetria'],
+    };
+  }
+
+  if (/desconect|sem comunic|offline|wi-?fi|conectad|dispositiv|esp32/.test(n)) {
+    const off = d.dispositivos.filter((x) => x.estado === 'desconectado');
+    if (!d.dispositivos.length) return { text: 'Não há dispositivos ativos na tabela devices.', speak: 'Não há dispositivos cadastrados.', cards: [], src: ['dispositivos'] };
+    return {
+      text: d.totais.conectados + ' de ' + d.totais.dispositivos + ' dispositivo(s) estão se comunicando. ' + (off.length ? 'Sem comunicação: ' + off.map((x) => x.codigo + ' (' + haQuanto(x.ultimoContato) + ')').join('; ') + '. Verifique alimentação, Wi-Fi e a conexão com o broker.' : 'Nenhum está sem comunicação.'),
+      speak: d.totais.conectados + ' de ' + d.totais.dispositivos + ' dispositivos conectados.',
+      cards: [{ type: 'list', items: d.dispositivos.map((x) => ({ level: x.estado === 'conectado' ? 'normal' : 'desconectado', icon: 'cpu', title: x.codigo, sub: x.estado === 'conectado' ? 'conectado · ' + haQuanto(x.ultimoContato) : 'sem comunicação · ' + haQuanto(x.ultimoContato) })) }],
+      src: ['dispositivos', 'heartbeat de ' + d.ciclosSemLeitura + ' ciclos'],
+    };
+  }
+
+  if (/alerta|critic|ocorrenc|reconhec|atencao|ativo/.test(n)) {
+    const al = d.alertas;
+    const fora = d.ativosAtencao;
+    if (!al.abertos)
+      return {
+        text: 'Não há alertas abertos no banco. ' + (fora.length ? fora.length + ' ativo(s) fora do normal: ' + fora.map((a) => a.nome + ' (' + (a.estado === 'desconectado' ? 'sem comunicação' : a.estado) + ')').join('; ') + '.' : 'Todos os ativos estão normais.'),
+        speak: 'Não há alertas abertos.', cards: fora.length ? [{ type: 'list', items: fora.slice(0, 5).map((a) => ({ level: a.estado === 'desconectado' ? 'desconectado' : 'atencao', title: a.nome, sub: a.codigo + ' · ' + haQuanto(a.ultimaComunicacao) })) }] : [], src: ['alertas', 'ativos'],
+      };
+    return {
+      text: 'Há ' + al.abertos + ' alerta(s) aberto(s): ' + al.criticos + ' crítico(s) e ' + al.pendentes + ' pendente(s). O mais recente: ' + al.lista[0].titulo + '.',
+      speak: al.abertos + ' alertas abertos.',
+      cards: [{ type: 'list', items: al.lista.slice(0, 4).map((a) => ({ level: 'atencao', icon: a.nivel === 'critico' ? 'oct' : 'tri', title: a.titulo, sub: a.site + ' · há ' + a.haMin + ' min' })) }], src: ['alertas'],
+    };
+  }
+
+  if (/falha|defeito|erro|fault|invalid/.test(n)) {
+    const l24 = d.leituras24h;
+    if (!l24.total) return semLeitura;
+    const falhas = d.medicoes.filter((l) => l.status === 'STATUS_SENSOR_FAULT');
+    return {
+      text: 'Nas últimas 24 h chegaram ' + fInt(l24.total) + ' leituras: ' + fInt(l24.validas) + ' válidas e ' + fInt(l24.falhas) + ' marcadas pelo firmware como falha de sensor.' + (falhas.length ? ' Na leitura mais recente, estão com falha: ' + falhas.map((l) => nomeMedicao(l.medicao)).join(', ') + '.' : ''),
+      speak: fInt(l24.falhas) + ' leituras com falha de sensor nas últimas 24 horas.',
+      cards: [{ type: 'kpis', items: [['Leituras', fInt(l24.total), '24 h'], ['Válidas', fInt(l24.validas), ''], ['Com falha', fInt(l24.falhas), '']] }], src: ['telemetria'],
+    };
+  }
+
+  if (/agua|hidro|m3/.test(n)) {
+    const w = d.agua;
+    return w
+      ? { text: 'Nas últimas 24 h, ' + edificio + ' consumiu ' + fAuto(w.total) + ' m³ de água. ' + statusConsumo(w, 'água')[2] + '.', speak: 'Foram ' + fAuto(w.total) + ' metros cúbicos de água nas últimas 24 horas.', cards: [{ type: 'spark', title: 'm³ por hora · 24 h', values: w.porHora.map((x) => x.valor), peak: w.porHora.findIndex((x) => x.valor === w.pico.valor) }], src: ['volume acumulado', 'série 24 h'] }
+      : { text: 'Não há leituras de volume de água nas últimas 24 h.', speak: 'Não há leituras de água.', cards: [], src: [] };
+  }
+  if (/energia|consumo|kwh|pico|carga/.test(n)) {
+    const e = d.energia;
+    return e
+      ? {
+          text: 'Nas últimas 24 h, ' + edificio + ' consumiu ' + energiaTexto(e.total) + ', ' + statusConsumo(e, 'energia')[2] + '. O pico foi às ' + e.pico.rotulo + ', com ' + energiaTexto(e.pico.valor) + '.',
+          speak: 'Foram ' + fAuto(e.total) + ' quilowatts-hora nas últimas 24 horas. O pico foi às ' + e.pico.rotulo + '.',
+          cards: [{ type: 'spark', title: 'kWh por hora · 24 h', values: e.porHora.map((x) => x.valor), peak: e.porHora.findIndex((x) => x.valor === e.pico.valor) }, { type: 'kpis', items: [['Total', fAuto(e.total), 'kWh'], ['24 h anteriores', fAuto(e.anterior), 'kWh']] }],
+          src: ['energia acumulada', 'série 24 h'],
+        }
+      : { text: 'Não há leituras de energia nas últimas 24 h.', speak: 'Não há leituras de energia.', cards: [], src: [] };
+  }
+
+  if (/leitura|chegou|recebid|mqtt|broker|ultima|sensor|dado/.test(n)) {
+    if (!d.ultimasLeituras.length) return semLeitura;
+    const l = d.ultimasLeituras[0];
+    return {
+      text: 'A leitura mais recente chegou ' + haQuanto(l.em) + ': ' + nomeMedicao(l.medicao).toLowerCase() + ' de ' + valorLeitura(l) + ', do ' + l.dispositivo + '. Nas últimas 24 h foram ' + fInt(d.leituras24h.total) + ' leituras gravadas.',
+      speak: 'A última leitura chegou ' + haQuanto(l.em) + '.',
+      cards: [{ type: 'list', items: d.ultimasLeituras.slice(0, 5).map(itemLeitura) }], src: ['telemetria'],
+    };
+  }
+
+  if (/resum|hoje|visao|geral|como esta|status|panorama|situacao/.test(n)) {
+    const e = d.energia, w = d.agua;
+    if (!d.leituras24h.total && !d.dispositivos.length) return semLeitura;
+    return {
+      text: edificio + ': ' + d.totais.conectados + ' de ' + d.totais.dispositivos + ' dispositivo(s) conectados e ' + fInt(d.leituras24h.total) + ' leituras gravadas nas últimas 24 h. ' + (e ? 'Energia: ' + fAuto(e.total) + ' kWh. ' : '') + (w ? 'Água: ' + fAuto(w.total) + ' m³.' : ''),
+      speak: fInt(d.leituras24h.total) + ' leituras nas últimas 24 horas.',
+      cards: [{ type: 'kpis', items: ([['Leituras', fInt(d.leituras24h.total), '24 h'], ['Conectados', d.totais.conectados + ' de ' + d.totais.dispositivos, '']] as [string, string | number, string][]).concat(e ? [['Energia 24 h', fAuto(e.total), 'kWh']] : []).concat(w ? [['Água 24 h', fAuto(w.total), 'm³']] : []) }],
+      src: ['telemetria', 'dispositivos'],
+    };
+  }
+  if (/^(oi|ola|hi|hey|bom dia|boa tarde|boa noite|e ai)\b|luna|o que voce|ajuda|pode fazer/.test(n))
+    return { text: 'Oi! Eu sou a Luna, a agente de dados do EcoFluxo. Leio as leituras que os sensores da bancada enviam pelo broker e que ficam gravadas no banco. Pergunte por uma medição, pela energia ou pela água, pelos dispositivos ou peça um resumo.', speak: 'Oi! Eu sou a Luna. Como posso ajudar?', cards: [], src: [] };
+  return { text: 'Ainda não tenho esse dado. Posso responder sobre as medições recebidas, energia e água e a comunicação dos dispositivos.', speak: 'Não tenho esse dado.', cards: [], src: [] };
+}
+
+export interface ConfigLuna { ia: boolean }
+
+/**
+ * Pergunta à Luna. Com a IA ligada, o backend chama o Google Gemini, que consulta os dados da
+ * plataforma (painel, ativos, alertas, histórico e fluxo) antes de responder. Se a IA não responder,
+ * a Luna usa as regras locais sobre os dados do painel e avisa.
+ */
+export async function perguntar(q: string, cfg: ConfigLuna, d: VisaoGeral | null, edificio: string, historico: MensagemLuna[]): Promise<RespostaLuna> {
+  if (cfg.ia) {
+    try {
+      const hist = historico.filter((m) => m.text).slice(-8).map((m) => ({ role: m.role, text: m.text }));
+      const r = await fetch('/api/luna', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pergunta: q, historico: hist }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.erro || 'HTTP ' + r.status);
+      return { text: j.texto, speak: j.fala || j.texto, cards: j.cartoes || [], src: [...(j.fontes || []), 'IA · ' + (j.modelo || 'Gemini')] };
+    } catch (err) {
+      const loc = localMind(q, d, edificio);
+      loc.text = 'A IA não respondeu agora (' + (err as Error).message + '). Respondi com as regras locais: ' + loc.text;
+      return loc;
+    }
+  }
+  await new Promise((r) => setTimeout(r, 450 + Math.random() * 350));
+  return localMind(q, d, edificio);
+}
+
+export const SUGG = ['Resuma os dados de hoje', 'Qual a última temperatura?', 'Os dispositivos estão conectados?', 'Como foi a energia nas últimas 24 h?'];
+export const LUNA_SUG = [
+  ['grid', 'Resuma os dados de hoje'],
+  ['wave', 'Qual foi a última leitura recebida?'],
+  ['gauge', 'Qual a última temperatura?'],
+  ['cpu', 'Os dispositivos estão conectados?'],
+  ['bolt', 'Como foi a energia nas últimas 24 h?'],
+  ['drop', 'E o consumo de água?'],
+] as const;
+
+/** "Oi, Luna, ..." chama a Luna: o chamado sai da pergunta e o resto é respondido. */
+export const semChamado = (s: string) => s.replace(/^\s*(oi|olá|ola|hi|hai|rai|hey|ei|e aí)?[\s,!.]*luna[\s,!.?:]*/i, '').trim();

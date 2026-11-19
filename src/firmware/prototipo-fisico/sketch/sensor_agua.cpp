@@ -6,8 +6,8 @@
 #include "sensor_agua.h"
 #include "saidas.h"
 
-// PENDENTE: identificador ainda nao definido pela equipe.
-static const char SENSOR_ID[] = "SENSOR_PENDENTE";
+// sensor_id (RF05): modelo do sensor, no padrao da tabela telemetry do banco.
+static const char SENSOR_ID[] = "YF-S201";
 
 static const uint8_t PINO_SENSOR = 27;   // fio amarelo (passando pelo divisor de tensao)
 
@@ -65,7 +65,7 @@ static void captura(uint32_t decorridoMs, bool janelaAtrasada) {
   }
 }
 
-// Monta as medicoes do periodo e os textos do LCD.
+// Monta as medicoes do periodo e as telas do LCD.
 static void fecha(Leitura& r) {
   uint32_t totalPulsos = pulsosValidosBase + pulsosValidosBoot;
   float volPeriodo = deltaPeriodo / PULSOS_POR_LITRO;
@@ -77,12 +77,18 @@ static void fecha(Leitura& r) {
   r.med[1] = {"volume_periodo", "L", volPeriodo, 3, deltaPeriodo};
   r.med[2] = {"volume_acumulado", "L", volTotal, 3, totalPulsos};
 
+  // Tela 1: volume do periodo e acumulado. Tela 2: vazao instantanea.
+  r.nTelas = 2;
   if (falhaPeriodo) {
-    snprintf(r.lcd[0], TAM_TEXTO_LCD, "SEM LEITURA");
+    snprintf(r.tela[0][0], TAM_TEXTO_LCD, "SEM LEITURA");
+    snprintf(r.tela[1][0], TAM_TEXTO_LCD, "SEM LEITURA");
+    snprintf(r.tela[1][1], TAM_TEXTO_LCD, "V:--");
   } else {
-    snprintf(r.lcd[0], TAM_TEXTO_LCD, "P:%.3fL NORMAL", volPeriodo);
+    snprintf(r.tela[0][0], TAM_TEXTO_LCD, "P:%.3fL NORMAL", volPeriodo);
+    snprintf(r.tela[1][0], TAM_TEXTO_LCD, "Vazao NORMAL");
+    snprintf(r.tela[1][1], TAM_TEXTO_LCD, "V:%.2fL/min", vazaoPeriodo);   // cabe com " SD!"
   }
-  snprintf(r.lcd[1], TAM_TEXTO_LCD, "T:%.3f L", volTotal);
+  snprintf(r.tela[0][1], TAM_TEXTO_LCD, "T:%.3f L", volTotal);
 }
 
 // Recebe do cartao o total de pulsos validos gravado antes do reinicio.
@@ -101,6 +107,7 @@ static const uint8_t MASCARA_FALHA_AGUA[] = {
 
 const Sensor sensorAgua = {
   SENSOR_ID,
+  "agua",
   "/telemetria_agua.csv",
   "volume_acumulado",
   sizeof(MASCARA_FALHA_AGUA),

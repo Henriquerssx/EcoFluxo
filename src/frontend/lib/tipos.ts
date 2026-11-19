@@ -1,0 +1,171 @@
+// Tipos da API do backend (src/backend). Espelham o que /api/visao-geral e /api/saude devolvem.
+// Tudo vem do banco. Nesta etapa nenhum limiar gera alertas: a tabela alerts fica vazia e os blocos
+// de alertas, mapa de ocorrências e reconhecimento aparecem vazios.
+
+export type Nivel = 'critico' | 'atencao' | 'desconectado' | 'normal';
+export type Situacao = 'PENDENTE' | 'CONFIRMADO' | 'RESOLVIDO';
+export type Comunicacao = 'conectado' | 'desconectado';
+export type StatusLeitura = 'STATUS_NORMAL' | 'STATUS_SENSOR_FAULT';
+
+export interface PontoHora {
+  rotulo: string;
+  valor: number;
+  anterior: number;
+}
+
+/** Consumo das últimas 24 h (energia em kWh, água em m³). null quando não há leituras. */
+export interface Consumo {
+  total: number;
+  anterior: number;
+  variacao: number | null;
+  porHora: PontoHora[];
+  pico: { rotulo: string; valor: number };
+}
+
+/** Uma linha da tabela telemetry, como o painel mostra. */
+export interface Leitura {
+  id: number;
+  dispositivo: string;
+  site: string;
+  sensor: string;
+  medicao: string;
+  valor: number;
+  unidade: string;
+  status: StatusLeitura;
+  em: string;
+}
+
+export interface Dispositivo {
+  id: string;
+  codigo: string;
+  ativo: string | null;
+  codigoAtivo: string | null;
+  tipoAtivo: string | null;
+  site: string;
+  local: string;
+  cicloS: number | null;
+  ultimoContato: string | null;
+  estado: Comunicacao;
+}
+
+export interface AlertaPainel {
+  id: string;
+  titulo: string;
+  ativo: string;
+  codigo: string;
+  site: string;
+  nivel: Nivel;
+  situacao: Situacao;
+  haMin: number;
+}
+
+export interface AtivoAtencao {
+  id: string;
+  codigo: string;
+  nome: string;
+  tipo: string;
+  site: string;
+  local: string;
+  estado: Nivel;
+  leitura: { medicao: string; valor: number; unidade: string } | null;
+  ultimaComunicacao: string | null;
+  saude: number | null;
+}
+
+export interface Contagem {
+  total: number;
+  reconhecidos: number;
+}
+
+export interface VisaoGeral {
+  atualizadoEm: string;
+  escopo: string;
+  sites: { nome: string; dispositivos: number; alertas: number }[];
+  totais: { sites: number; ativos: number; dispositivos: number; conectados: number };
+  energia: Consumo | null;
+  agua: Consumo | null;
+  alertas: { abertos: number; criticos: number; pendentes: number; lista: AlertaPainel[] };
+  reconhecimento: { todos: Contagem; criticos: Contagem };
+  disponibilidade: { percentual: number | null; foraDoNormal: number; desconectados: number };
+  mapa: { dias: string[]; linhas: { site: string; contagens: number[] }[] };
+  ativosAtencao: AtivoAtencao[];
+  leituras24h: { total: number; validas: number; falhas: number };
+  ultimasLeituras: Leitura[];
+  medicoes: Leitura[];
+  dispositivos: Dispositivo[];
+  ciclosSemLeitura: number;
+}
+
+export interface Saude {
+  banco: { configurado: boolean; faltando: string[] };
+  mqtt: { configurado: boolean; conectado: boolean; ultimaMensagem: string | null; erro: string | null; mensagens: number };
+  ingestao: { recebidas: number; gravadas: number; rejeitadas: number; ultimaGravacao: string | null; ultimoErro: string | null; naoCadastrados: string[]; fila: number };
+  paineisAbertos: number;
+  em: string;
+}
+
+/* Tela de Ativos (/api/ativos) */
+export type GrupoAtivo = 'agua' | 'energia' | 'climatizacao' | 'presenca';
+
+export interface LeituraAtivo {
+  medicao: string;
+  sensor: string;
+  dispositivo: string;
+  valor: number;
+  unidade: string;
+  status: StatusLeitura;
+  em: string;
+}
+
+export interface AtivoTela {
+  id: string;
+  codigo: string;
+  nome: string;
+  tipo: string;
+  especialidade: string | null;
+  tier1: boolean;
+  grupo: GrupoAtivo | null;
+  site: string;
+  local: string;
+  andar: string;
+  estado: Nivel;
+  ultimaComunicacao: string | null;
+  dispositivo: string | null;
+  principal: LeituraAtivo | null;
+  medicoes: LeituraAtivo[];
+  /** Referência: leituras de outros ativos do mesmo local ligadas a este (ar-condicionado: presença e energia). */
+  relacionadas: (LeituraAtivo & { ativo: string; codigoAtivo: string })[];
+  alertasAbertos: number;
+}
+
+export interface Ativos {
+  atualizadoEm: string;
+  ciclosSemLeitura: number;
+  grupos: { chave: GrupoAtivo; nome: string; ativo: string; medicoes: string[] }[];
+  ativos: AtivoTela[];
+}
+
+/* Central de alertas (/api/alertas) */
+export interface AlertaTela {
+  id: string;
+  titulo: string;
+  mensagem: string;
+  ativo: string;
+  codigo: string;
+  tier1: boolean;
+  local: string;
+  medicao: string;
+  leitura: { valor: number; unidade: string } | null;
+  nivel: Nivel;
+  situacao: Situacao;
+  escalonado: boolean;
+  criadoEm: string;
+  reconhecidoEm: string | null;
+  haMin: number;
+}
+
+export interface Alertas {
+  atualizadoEm: string;
+  dias: number;
+  alertas: AlertaTela[];
+}
