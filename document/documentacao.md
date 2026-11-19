@@ -3343,7 +3343,7 @@ Clique em uma imagem para abrir o arquivo original.
 
 - **Firmware:** versão da `develop` com as tasks #108, #110, #112, #115, #116, #117 e #118 integradas, compilada com um perfil que contenha energia, vazamento e ambiente. Se for usado o `PERFIL_DEV`, o YF-S201 e o VL53L0X também precisam estar ligados, porque um sensor ausente acende a sua combinação de falha e invalida os casos que observam os LEDs. Os dados de acesso do Wi-Fi e do broker ficam no arquivo de configuração fora do repositório (#115);
 - **Montagem:** pinagem do [guia de montagem](outros/montagem-prototipo-fisico.md#materiais-e-conexões): `SCT-013-030` no `GPIO 39`, `ZMPT101B` no `GPIO 36`, sensor de vazamento alimentado em `3,3 V` com o sinal direto no `GPIO 34` (sem divisor de tensão), `AHT10` no barramento `Wire1` (`GPIO 16` e `17`, endereço `0x38`, alimentado em `3,3 V` e compartilhado com o `VL53L0X` no endereço `0x29`), LCD no barramento `Wire` (`GPIO 21` e `22`, endereço `0x27`), botão no `GPIO 35`, LEDs nos `GPIO 33` (verde), `25` (amarelo), `26` (vermelho), `32` (azul) e `4` (branco) e cartão microSD FAT32 inserido;
-- **Rede e broker:** roteador ou ponto de acesso do celular que possa ser desligado durante o teste, broker MQTT definido na #115 e um computador com o MQTT Explorer inscrito em todos os tópicos do dispositivo (`{base}/#`);
+- **Rede e broker:** roteador ou ponto de acesso do celular que possa ser desligado durante o teste, broker EMQX Cloud (seção 3.4.3.22) e um computador com o MQTTX Web inscrito em todos os tópicos do dispositivo (`{base}/#`);
 - **Instrumentos:** Monitor Serial em 115200 baud, multímetro, alicate amperímetro, termômetro de referência, carga resistiva conhecida (por exemplo, lâmpada incandescente ou aquecedor) ligada por uma extensão com o condutor de fase acessível, conta-gotas com água, secador de cabelo e celular para cronometrar e filmar;
 - **Segurança:** o primário do ZMPT101B e a extensão da carga ficam na tensão da rede (127 V). Montar e desmontar com a tomada desligada, não tocar nos bornes energizados e manter a água longe da eletrônica.
 
@@ -3366,7 +3366,7 @@ Clique em uma imagem para abrir o arquivo original.
 
 #### 3.4.3.26. Resumo dos casos de teste
 
-&nbsp;&nbsp;&nbsp;&nbsp;O Quadro 8 resume os casos e liga cada um à funcionalidade e à task que valida. São 12 casos de sucesso e 5 de falha, cobrindo os três sensores, o botão, os LEDs, o display e o MQTT (publicação e assinatura).
+&nbsp;&nbsp;&nbsp;&nbsp;O Quadro 8 resume os casos e liga cada um à funcionalidade e à task que valida. São 12 casos de sucesso e 5 de falha, cobrindo os seis sensores, o botão, os LEDs, o display e o MQTT (publicação e assinatura).
 
 <div align="center">
 <sub>Quadro 8 – Casos de teste do protótipo com MQTT e I2C</sub>
@@ -3504,7 +3504,7 @@ Clique em uma imagem para abrir o arquivo original.
 | **Objetivo** | Validar a detecção e o encerramento do vazamento (#111, #112); [**RF04**](#rf04), [**RF08**](#rf08). |
 | **Pré-condição** | Ambiente padrão, com a sonda seca, os limiares `LIMIAR_MOLHADO_MV` e `LIMIAR_SECO_MV` já calibrados, conta-gotas com água e cronômetro. |
 | **Procedimento de teste** | 1. Observar 2 ciclos com a sonda seca.<br>2. Pingar 2 gotas de água sobre as trilhas da sonda e iniciar o cronômetro.<br>3. Secar a sonda com um casaco e observar 2 ciclos. |
-| **Pós-condição / Resultado esperado** | - Sonda seca: LCD com `SECO` e `Sem vazam.`.<br>- Sonda molhada: `Vazamento: sensor MOLHADO` no serial em até 2 s após a gota (#112); no ciclo seguinte, LCD com `MOLHADO` e `VAZAMENTO!`.<br>- Após secar: o LCD volta a `SECO` em até 2 ciclos.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Pós-condição / Resultado esperado** | - Sonda seca: LCD com `SECO` e `Sem vazam.`.<br>- Sonda molhada: `Vazamento: sensor MOLHADO` no serial em até 10 s após a gota, no fechamento do ciclo (#112); no mesmo ciclo, LCD com `MOLHADO` e `VAZAMENTO!`.<br>- Após secar: o LCD volta a `SECO` em até 2 ciclos.<br>**Critério de aprovação:** Todos os itens atendidos. |
 | **Resultado obtido** | Com a sonda seca, o sistema permaneceu no estado normal. Ao molhar a sonda, o sistema identificou e sinalizou o vazamento, aguardando-se o tempo previsto. O LCD exibiu as indicações conforme o esperado. Após a secagem da sonda, o sistema retornou ao estado normal. |
 | **Status** | Aprovado |
 | **Observações** | Tipo: Sucesso. Evidências: vídeo. |
@@ -3573,7 +3573,7 @@ Clique em uma imagem para abrir o arquivo original.
 | **Situação de uso** | O acionamento local do dispositivo fica registrado na plataforma, por exemplo, para saber quando o técnico conferiu o equipamento. |
 | **Configuração do ambiente** | Ambiente padrão, conectado, com o celular filmando a tela do computador e o botão. |
 | **Ação do usuário** | 1. Apertar o botão 10 vezes, com cerca de 2 s entre os toques. |
-| **Resposta esperada do sistema** | - 10 mensagens em `{base}/evento/botao`, uma por toque, com o número do acionamento igual ao do serial e a tela exibida.<br>- Cada mensagem aparece no MQTT Explorer em até 2 s após o toque, medido no vídeo.<br>- Nenhuma mensagem duplicada.<br>**Critério de aprovação:** 10 de 10 toques publicados em até 2 s, sem duplicidade. |
+| **Resposta esperada do sistema** | - 10 mensagens em `{base}/evento/botao`, uma por toque, com o número do acionamento igual ao do serial e a tela exibida.<br>- Cada mensagem aparece no MQTTX Web em até 2 s após o toque, medido no vídeo.<br>- Nenhuma mensagem duplicada.<br>**Critério de aprovação:** 10 de 10 toques publicados em até 2 s, sem duplicidade. |
 | **Resultado obtido** | Foram realizados 10 acionamentos do botão. Cada toque gerou uma única mensagem no tópico `{base}/evento/botao` em até 2 segundos, sem duplicatas. Em todas as mensagens, o número do acionamento coincidiu com o registro do Monitor Serial, e a tela indicada no payload correspondeu à exibida no LCD após o toque. |
 | **Status** | Aprovado |
 | **Observações** | Tipo: Sucesso. |
@@ -3594,8 +3594,8 @@ Clique em uma imagem para abrir o arquivo original.
 | **ID** | CT47 - MQTT |
 | **Funcionalidade validada** | Conexão Wi-Fi e MQTT (#115); [**RF03**](#rf03), [**RF05**](#rf05). |
 | **Situação de uso** | Na instalação, o dispositivo precisa entrar sozinho na rede do prédio e avisar a plataforma que está ativo. |
-| **Configuração do ambiente** | Ambiente padrão, com o MQTT Explorer conectado ao broker e inscrito em `{base}/#`, o ESP32 desligado e um cronômetro. |
-| **Ação do usuário** | 1. Ligar o ESP32 e iniciar o cronômetro.<br>2. Acompanhar o Monitor Serial e o MQTT Explorer. |
+| **Configuração do ambiente** | Ambiente padrão, com o MQTTX Web conectado ao broker e inscrito em `{base}/#`, o ESP32 desligado e um cronômetro. |
+| **Ação do usuário** | 1. Ligar o ESP32 e iniciar o cronômetro.<br>2. Acompanhar o Monitor Serial e o MQTTX Web. |
 | **Resposta esperada do sistema** | - Dispositivo conectando-se sozinho ao Wi-Fi e ao broker.<br>- Informações enviadas pelo ESP32 aparecendo no broker em até 30 s após ligar o ESP32.<br>- Nenhuma senha impressa no serial.<br>**Critério de aprovação:** Todos os itens atendidos. |
 | **Resultado obtido** | Ao ligar o ESP32 e iniciar o cronômetro, o dispositivo tentou se conectar ao Wi-Fi por conta própria e, em 15 s, as informações enviadas por ele começaram a aparecer no broker. Nenhuma senha foi impressa no Monitor Serial. |
 | **Status** | Aprovado |
@@ -3618,8 +3618,8 @@ Clique em uma imagem para abrir o arquivo original.
 | **Funcionalidade validada** | *Publish* dos sensores (#116); [**RF05**](#rf05), [**RN07**](#rn07), [**RN08**](#rn08), [**RNF03**](#rnf03). |
 | **Situação de uso** | A plataforma precisa receber cada leitura com a origem, a unidade e o status para registrar o consumo e isolar as falhas. |
 | **Configuração do ambiente** | Ambiente padrão, com o CT47 aprovado e a carga ligada ao SCT-013. |
-| **Ação do usuário** | 1. Acompanhar `{base}/telemetria` no MQTT Explorer por 1 minuto e 10 segundos (cerca de 7 ciclos).<br>2. Em 3 desses ciclos, comparar os payloads com a linha do serial da mesma amostra. |
-| **Resposta esperada do sistema** | - 7 ciclos publicados (±1), com intervalo de 10 s ± 1 s entre ciclos.<br>- Em cada ciclo, todas as medições: `corrente_rms`, `tensao_rms`, `potencia_ativa`, `energia_acumulada`, `sinal_vazamento`, `vazamento_detectado`, `temperatura_ambiente` e `umidade_relativa` (`AHT10`).<br>- Todo payload é JSON válido, exibido formatado pelo MQTT Explorer, e tem os 7 campos do [**RF05**](#rf05); `timestamp_coleta` em ISO 8601 se a hora estiver sincronizada, ou vazio, como no [CT26](#ct26).<br>- Valores e unidades iguais aos do serial da mesma amostra.<br>**Critério de aprovação:** Todos os itens atendidos e nenhum payload sem campo obrigatório. |
+| **Ação do usuário** | 1. Acompanhar `{base}/telemetria` no MQTTX Web por 1 minuto e 10 segundos (cerca de 7 ciclos).<br>2. Em 3 desses ciclos, comparar os payloads com a linha do serial da mesma amostra. |
+| **Resposta esperada do sistema** | - 7 ciclos publicados (±1), com intervalo de 10 s ± 1 s entre ciclos.<br>- Em cada ciclo, todas as medições: `corrente_rms`, `tensao_rms`, `potencia_ativa`, `energia_acumulada`, `sinal_vazamento`, `vazamento_detectado`, `temperatura_ambiente` e `umidade_relativa` (`AHT10`), `vazao_instantanea`, `volume_periodo` e `volume_acumulado` (`YF-S201`) e `passagens` (`VL53L0X`).<br>- Todo payload é JSON válido, exibido formatado pelo MQTTX Web, e tem os 7 campos do [**RF05**](#rf05); `timestamp_coleta` em ISO 8601 se a hora estiver sincronizada, ou vazio, como no [CT26](#ct26).<br>- Valores e unidades iguais aos do serial da mesma amostra.<br>**Critério de aprovação:** Todos os itens atendidos e nenhum payload sem campo obrigatório. |
 | **Resultado obtido** | Durante cerca de 1 minuto e 10 segundos, o broker recebeu telemetria em `{base}/telemetria`, com cerca de 7 ciclos separados por 10 s (±1 s). Cada ciclo apresentou as medições previstas de energia, vazamento e ambiente. Os payloads eram JSON válido, continham os sete campos obrigatórios do RF05 e respeitaram o critério de preenchimento de `timestamp_coleta`. Em três ciclos, os valores e as unidades do broker coincidiram com os do Monitor Serial para a mesma amostra. |
 | **Status** | Aprovado |
 | **Observações** | Tipo: Sucesso. |
@@ -3640,12 +3640,12 @@ Clique em uma imagem para abrir o arquivo original.
 | **ID** | CT49 - MQTT |
 | **Funcionalidade validada** | Reconexão automática ao broker (#115); [**RF05**](#rf05), [**RN07**](#rn07). |
 | **Situação de uso** | O servidor do broker para sem a rede do prédio cair; o dispositivo continua medindo e volta sozinho. |
-| **Configuração do ambiente** | Ambiente padrão, conectado, com o Wi-Fi mantido e um broker que a equipe possa parar (serviço Mosquitto local). Com broker em nuvem, desconectar a internet do roteador mantendo a rede Wi-Fi local. |
-| **Ação do usuário** | 1. Parar o broker (ou cortar a internet do roteador) por pelo menos 60 s.<br>2. Religar e cronometrar até a mensagem `online`. |
+| **Configuração do ambiente** | Ambiente padrão, conectado, com o Wi-Fi mantido e o broker EMQX Cloud ativo, com acesso ao console. |
+| **Ação do usuário** | 1. Parar o broker pelo botão *Stop* do console do EMQX Cloud por pelo menos 60 s.<br>2. Religar pelo botão *Start* e cronometrar até a mensagem `online`. |
 | **Resposta esperada do sistema** | - Serial mostra o Wi-Fi conectado e a falha de conexão ao broker, com novas tentativas.<br>- Medição, CSV, LCD e botão continuam funcionando, sem reinício.<br>- O LED verde deixa de indicar conectado e normal enquanto o broker está fora.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar.<br>**Critério de aprovação:** Todos os itens atendidos. |
-| **Resultado obtido** | Com o broker indisponível, o Monitor Serial passou a registrar `MQTT sem conexao com o broker (erro 1, codigo 0)` a cada ciclo, enquanto a `amostra` seguiu crescendo de 1 em 1 (por exemplo, de 205 a 215) e as leituras dos sensores continuaram sendo exibidas, sem reinício do ESP32. A indisponibilidade durou mais que os 60 s previstos, porque o broker demorou alguns minutos para cair e voltar. Depois que o broker voltou, o dispositivo se reconectou sozinho, publicou `online` e a telemetria voltou a chegar ao tópico `{base}/telemetria`, sem reiniciar. |
+| **Resultado obtido** | Com o broker indisponível, o Monitor Serial passou a registrar `MQTT sem conexao com o broker (erro 1, codigo 0)` a cada ciclo, enquanto a `amostra` seguiu crescendo de 1 em 1 (por exemplo, de 205 a 215) e as leituras dos sensores continuaram sendo exibidas, com os LEDs sinalizando a falta de conexão ao broker e sem reinício do ESP32. A indisponibilidade durou mais que os 60 s previstos, porque o broker demorou alguns minutos para parar e voltar com o *Stop* e o *Start*. Depois que o broker voltou, o dispositivo se reconectou sozinho, publicou `online` e a telemetria voltou a chegar ao tópico `{base}/telemetria`, sem reiniciar. |
 | **Status** | Aprovado |
-| **Observações** | Tipo: Falha. Evidência em vídeo: [Vídeo do CT49](https://youtube.com/shorts/-B-mhWEQ2kg). Durante o teste, o serial também registrou avisos de sinal da corrente fora da faixa do ADC, sem relação com a conexão MQTT. |
+| **Observações** | Tipo: Falha. Evidência em vídeo: [Vídeo do CT49](https://youtube.com/shorts/-B-mhWEQ2kg). Durante o teste, o serial também registrou avisos de sinal da corrente fora da faixa do ADC, sem relação com a conexão MQTT. Limitação: o broker demora alguns minutos para parar e voltar com o *Stop* e o *Start* do console. |
 
 </details>
 
@@ -3735,7 +3735,7 @@ Clique em uma imagem para abrir o arquivo original.
 | **ID** | CT54 - MQTT |
 | **Funcionalidade validada** | Reconexão automática ao Wi-Fi (#115); [**RF03**](#rf03), [**RN07**](#rn07), [**RNF05**](#rnf05). |
 | **Situação de uso** | O sinal some no subsolo: o dispositivo não pode parar de medir e precisa voltar sozinho à rede. |
-| **Configuração do ambiente** | Ambiente padrão, conectado, com o ponto de acesso que pode ser desligado, o MQTT Explorer aberto e um cronômetro. |
+| **Configuração do ambiente** | Ambiente padrão, conectado, com o ponto de acesso que pode ser desligado, o MQTTX Web aberto e um cronômetro. |
 | **Ação do usuário** | 1. Anotar a última `amostra` publicada e desligar o ponto de acesso.<br>2. Manter desligado por 60 s (6 ciclos).<br>3. Religar o ponto de acesso e cronometrar até a mensagem `online`. |
 | **Resposta esperada do sistema** | - Durante a queda: 1 linha por ciclo no serial (6 linhas), gravação contínua no CSV, botão e LCD funcionando e nenhum reinício.<br>- O LED verde deixa de indicar conectado e normal em até 10 s após a queda (registrar a combinação de LEDs usada).<br>- Serial registra as tentativas de reconexão.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar (`uptime_s` contínuo).<br>- As amostras do período sem rede estão no CSV.<br>**Critério de aprovação:** Todos os itens atendidos. |
 | **Resultado obtido** | Ao desligar o ponto de acesso, o dispositivo perdeu a conexão e o status no broker passou a `offline`, enquanto o Monitor Serial continuou registrando os ciclos de medição, sem reinício do ESP32. Ao religar o ponto de acesso, o dispositivo se reconectou sozinho ao Wi-Fi e ao broker, e o status voltou a `online` em cerca de 10 s, dentro do limite de 30 s, com a telemetria chegando de novo ao broker. |
