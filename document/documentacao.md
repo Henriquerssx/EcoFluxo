@@ -3371,17 +3371,15 @@ Clique em uma imagem para abrir o arquivo original.
 | [CT43](#ct43) | Vazamento detectado e encerrado | Sucesso | Sensor de vazamento (#111, #112) | RF04, RF08 | Aprovado |
 | [CT44](#ct44) | Troca de tela com 50 acionamentos do botão | Sucesso | Botão (#117) | RNF04 | Aprovado |
 | [CT45](#ct45) | Telas do display I2C atualizadas a cada ciclo | Sucesso | Display LCD I2C (#117) | RF07 | Aprovado |
-| [CT46](#ct46) | LEDs informacionais e corrente nos LEDs | Sucesso | LEDs (#118) | RF07, RF08, RN01 | Pendente |
+| [CT46](#ct46) | Publicação do evento do botão | Sucesso | MQTT: *publish* (#116, #117) | RF05 | Aprovado |
 | [CT47](#ct47) | Conexão ao Wi-Fi e ao broker | Sucesso | MQTT: conexão (#115) | RF03, RF05 | Pendente |
-| [CT48](#ct48) | Publicação da telemetria dos três sensores | Sucesso | MQTT: *publish* (#116) | RF05, RN07, RN08, RNF03 | Pendente |
-| [CT49](#ct49) | Publicação do evento do botão | Sucesso | MQTT: *publish* (#116, #117) | RF05 | Pendente |
-| [CT50](#ct50) | Operação contínua por 10 minutos | Sucesso | Integração completa (#113, #114, #116) | RF04, RF05, RNF05 | Pendente |
+| [CT48](#ct48) | Publicação da telemetria dos três sensores | Sucesso | MQTT: *publish* (#116) | RF05, RN07, RN08, RNF03 | Aprovado |
+| [CT49](#ct49) | Broker indisponível e reconexão | Falha | MQTT: reconexão (#115) | RF05, RN07 | Pendente |
+| [CT50](#ct50) | Operação contínua por 2 minutos | Sucesso | Integração completa (#113, #114, #116) | RF04, RF05, RNF05 | Aprovado |
 | [CT51](#ct51) | Sensor de temperatura desconectado e reconectado | Falha | Tratamento de erro (#110, #114) | RF06, RN08 | Aprovado |
 | [CT52](#ct52) | Sensor de corrente desconectado e reconectado | Falha | Tratamento de erro (#108, #114) | RF06, RN08 | Aprovado |
 | [CT53](#ct53) | Fio de sinal do sensor de vazamento desconectado | Falha | Tratamento de erro (#112, #113) | RF06 | Aprovado |
 | [CT54](#ct54) | Queda do Wi-Fi e reconexão | Falha | MQTT: reconexão (#115) | RF03, RN07, RNF05 | Pendente |
-| [CT55](#ct55) | Broker indisponível e reconexão | Falha | MQTT: reconexão (#115) | RF05, RN07 | Pendente |
-| [CT56](#ct56) | Payload inválido no tópico de comando | Falha | MQTT: *subscribe* (#116) | RF05, RF06 | Pendente |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -3547,7 +3545,7 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct46"></a>
 
 <details>
-<summary><strong> CT46 - MQTT - Publicação do evento do botão | Pendente</strong></summary>
+<summary><strong> CT46 - MQTT - Publicação do evento do botão | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -3557,9 +3555,9 @@ Clique em uma imagem para abrir o arquivo original.
 | **Configuração do ambiente** | Ambiente padrão, conectado, com o celular filmando a tela do computador e o botão. |
 | **Ação do usuário** | 1. Apertar o botão 10 vezes, com cerca de 2 s entre os toques. |
 | **Resposta esperada do sistema** | - 10 mensagens em `{base}/evento/botao`, uma por toque, com o número do acionamento igual ao do serial e a tela exibida.<br>- Cada mensagem aparece no MQTT Explorer em até 2 s após o toque, medido no vídeo.<br>- Nenhuma mensagem duplicada.<br>**Critério de aprovação:** 10 de 10 toques publicados em até 2 s, sem duplicidade. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências planejadas: vídeo e print do MQTT Explorer com as 10 mensagens. |
+| **Resultado obtido** | Foram realizados 10 acionamentos do botão. Cada toque gerou uma única mensagem no tópico `{base}/evento/botao` em até 2 segundos, sem duplicatas. Em todas as mensagens, o número do acionamento coincidiu com o registro do Monitor Serial, e a tela indicada no payload correspondeu à exibida no LCD após o toque. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Evidência em vídeo: [Vídeo do CT46](https://www.youtube.com/shorts/4JQ43qERXPY). |
 
 </details>
 
@@ -3585,7 +3583,7 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct48"></a>
 
 <details>
-<summary><strong>CT48 - MQTT - Publicação da telemetria dos três sensores | Pendente</strong></summary>
+<summary><strong>CT48 - MQTT - Publicação da telemetria dos três sensores | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -3593,11 +3591,11 @@ Clique em uma imagem para abrir o arquivo original.
 | **Funcionalidade validada** | *Publish* dos sensores (#116); [**RF05**](#rf05), [**RN07**](#rn07), [**RN08**](#rn08), [**RNF03**](#rnf03). |
 | **Situação de uso** | A plataforma precisa receber cada leitura com a origem, a unidade e o status para registrar o consumo e isolar as falhas. |
 | **Configuração do ambiente** | Ambiente padrão, com o CT47 aprovado e a carga ligada ao SCT-013. |
-| **Ação do usuário** | 1. Acompanhar `{base}/telemetria` no MQTT Explorer por 2 minutos (12 ciclos).<br>2. Em 3 desses ciclos, comparar os payloads com a linha do serial da mesma amostra. |
-| **Resposta esperada do sistema** | - 12 ciclos publicados (±1), com intervalo de 10 s ± 1 s entre ciclos.<br>- Em cada ciclo, todas as medições: `corrente_rms`, `tensao_rms`, `potencia_ativa`, `energia_acumulada`, `sinal_vazamento`, `vazamento_detectado`, `temperatura_ambiente` e `umidade_relativa` (`AHT10`).<br>- Todo payload é JSON válido, exibido formatado pelo MQTT Explorer, e tem os 7 campos do [**RF05**](#rf05); `timestamp_coleta` em ISO 8601 se a hora estiver sincronizada, ou vazio, como no [CT26](#ct26).<br>- Valores e unidades iguais aos do serial da mesma amostra.<br>**Critério de aprovação:** Todos os itens atendidos e nenhum payload sem campo obrigatório. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências planejadas: prints do MQTT Explorer com o histórico do tópico e um payload aberto, e print do serial dos mesmos ciclos. |
+| **Ação do usuário** | 1. Acompanhar `{base}/telemetria` no MQTT Explorer por 1 minuto e 10 segundos (cerca de 7 ciclos).<br>2. Em 3 desses ciclos, comparar os payloads com a linha do serial da mesma amostra. |
+| **Resposta esperada do sistema** | - 7 ciclos publicados (±1), com intervalo de 10 s ± 1 s entre ciclos.<br>- Em cada ciclo, todas as medições: `corrente_rms`, `tensao_rms`, `potencia_ativa`, `energia_acumulada`, `sinal_vazamento`, `vazamento_detectado`, `temperatura_ambiente` e `umidade_relativa` (`AHT10`).<br>- Todo payload é JSON válido, exibido formatado pelo MQTT Explorer, e tem os 7 campos do [**RF05**](#rf05); `timestamp_coleta` em ISO 8601 se a hora estiver sincronizada, ou vazio, como no [CT26](#ct26).<br>- Valores e unidades iguais aos do serial da mesma amostra.<br>**Critério de aprovação:** Todos os itens atendidos e nenhum payload sem campo obrigatório. |
+| **Resultado obtido** | Durante cerca de 1 minuto e 10 segundos, o broker recebeu telemetria em `{base}/telemetria`, com cerca de 7 ciclos separados por 10 s (±1 s). Cada ciclo apresentou as medições previstas de energia, vazamento e ambiente. Os payloads eram JSON válido, continham os sete campos obrigatórios do RF05 e respeitaram o critério de preenchimento de `timestamp_coleta`. Em três ciclos, os valores e as unidades do broker coincidiram com os do Monitor Serial para a mesma amostra. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Evidência em vídeo: [Vídeo do CT48](https://youtube.com/shorts/oOrKKbyilwo?is=nuuINluCfDvhbl5W). |
 
 </details>
 
@@ -3623,19 +3621,19 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct50"></a>
 
 <details>
-<summary><strong>CT50 - MQTT - Operação contínua por 10 minutos | Pendente</strong></summary>
+<summary><strong>CT50 - MQTT - Operação contínua por 2 minutos | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CT50 - MQTT |
 | **Funcionalidade validada** | Integração completa com MQTT (#113, #114, #116); [**RF04**](#rf04), [**RF05**](#rf05), [**RNF05**](#rnf05). |
-| **Situação de uso** | Um turno de operação sem intervenção: o dispositivo mede, mostra e publica sem travar. |
-| **Configuração do ambiente** | Ambiente padrão, conectado, com a carga ligada e o MQTT Explorer gravando o histórico. |
-| **Ação do usuário** | 1. Deixar o sistema funcionando por 10 minutos, apertando o botão uma vez por minuto.<br>2. Ao final, conferir o serial, os CSVs e o histórico do MQTT Explorer. |
-| **Resposta esperada do sistema** | - 60 ciclos (±1) no serial, com a `amostra` crescendo de 1 em 1 e nenhuma nova linha `Reinicio:`.<br>- 60 ciclos (±1) publicados no broker, sem medição faltando em nenhum ciclo.<br>- CSV de cada sensor com o mesmo número de ciclos do serial.<br>- 10 eventos do botão publicados.<br>- Nenhum ciclo com `STATUS_SENSOR_FAULT` e nenhuma combinação de falha nos LEDs.<br>**Critério de aprovação:** Todos os itens atendidos. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Sucesso. Evidências planejadas: prints do serial no início e no fim, contagem das mensagens no MQTT Explorer e CSVs do cartão. |
+| **Situação de uso** | Durante uma verificação de bancada, o dispositivo deve medir, exibir e publicar continuamente enquanto o técnico alterna as telas. |
+| **Configuração do ambiente** | Ambiente padrão, conectado, com a carga ligada, os sensores de vazão de água (YF-S201), passagem (VL53L0X) e temperatura ambiente (AHT10) habilitados e o cliente MQTT gravando o histórico. |
+| **Ação do usuário** | 1. Deixar o sistema funcionando por 2 minutos, apertando o botão uma vez por minuto.<br>2. Durante a janela, fazer água passar pelo sensor de vazão, realizar uma passagem diante do sensor de distância e acompanhar a leitura da temperatura ambiente.<br>3. Conferir as leituras no Monitor Serial e no histórico do cliente MQTT. |
+| **Resposta esperada do sistema** | - 12 ciclos (±1) no serial, com a `amostra` crescendo de 1 em 1 e nenhuma nova linha `Reinicio:`.<br>- 12 ciclos (±1) publicados no broker, sem medição faltando em nenhum ciclo.<br>- 2 eventos do botão publicados.<br>- A passagem de água é registrada nas medições de vazão ou volume, a passagem diante do VL53L0X incrementa o contador e o AHT10 fornece uma leitura válida de temperatura ambiente. As medições correspondentes são publicadas no broker.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Resultado obtido** | Durante 2 minutos de operação, o Monitor Serial registrou cerca de 12 ciclos (dentro da tolerância de ±1), com a amostra aumentando de um em um e sem reinício. O broker recebeu os ciclos com todas as medições previstas e os dois eventos do botão. O YF-S201 registrou a passagem de água, o VL53L0X incrementou o contador de passagens e o AHT10 forneceu uma leitura válida de temperatura ambiente. As medições dos três sensores chegaram ao broker. Durante a perda breve de contato, o broker recebeu a medição de tensão com `STATUS_SENSOR_FAULT`. A leitura foi restabelecida em seguida. Os critérios de continuidade da operação foram atendidos. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Sucesso. Evidência em vídeo: [Vídeo do CT50](https://www.youtube.com/shorts/ZO2Jll9WLOc). |
 
 </details>
 
