@@ -3374,7 +3374,7 @@ Clique em uma imagem para abrir o arquivo original.
 | [CT46](#ct46) | Publicação do evento do botão | Sucesso | MQTT: *publish* (#116, #117) | RF05 | Aprovado |
 | [CT47](#ct47) | Conexão ao Wi-Fi e ao broker | Sucesso | MQTT: conexão (#115) | RF03, RF05 | Pendente |
 | [CT48](#ct48) | Publicação da telemetria dos três sensores | Sucesso | MQTT: *publish* (#116) | RF05, RN07, RN08, RNF03 | Aprovado |
-| [CT49](#ct49) | Broker indisponível e reconexão | Falha | MQTT: reconexão (#115) | RF05, RN07 | Pendente |
+| [CT49](#ct49) | Broker indisponível e reconexão | Falha | MQTT: reconexão (#115) | RF05, RN07 | Aprovado |
 | [CT50](#ct50) | Operação contínua por 2 minutos | Sucesso | Integração completa (#113, #114, #116) | RF04, RF05, RNF05 | Aprovado |
 | [CT51](#ct51) | Sensor de temperatura desconectado e reconectado | Falha | Tratamento de erro (#110, #114) | RF06, RN08 | Aprovado |
 | [CT52](#ct52) | Sensor de corrente desconectado e reconectado | Falha | Tratamento de erro (#108, #114) | RF06, RN08 | Aprovado |
@@ -3602,7 +3602,7 @@ Clique em uma imagem para abrir o arquivo original.
 <a id="ct49"></a>
 
 <details>
-<summary><strong>CT49 - MQTT - Broker indisponível e reconexão | Pendente</strong></summary>
+<summary><strong>CT49 - MQTT - Broker indisponível e reconexão | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -3612,9 +3612,9 @@ Clique em uma imagem para abrir o arquivo original.
 | **Configuração do ambiente** | Ambiente padrão, conectado, com o Wi-Fi mantido e um broker que a equipe possa parar (serviço Mosquitto local). Com broker em nuvem, desconectar a internet do roteador mantendo a rede Wi-Fi local. |
 | **Ação do usuário** | 1. Parar o broker (ou cortar a internet do roteador) por 60 s.<br>2. Religar e cronometrar até a mensagem `online`. |
 | **Resposta esperada do sistema** | - Serial mostra o Wi-Fi conectado e a falha de conexão ao broker, com novas tentativas.<br>- Medição, CSV, LCD e botão continuam funcionando, sem reinício.<br>- O LED verde deixa de indicar conectado e normal enquanto o broker está fora.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar.<br>**Critério de aprovação:** Todos os itens atendidos. |
-| **Resultado obtido** | _A preencher na execução._ |
-| **Status** | Pendente |
-| **Observações** | Tipo: Falha. Evidências planejadas: print do serial e do MQTT Explorer antes, durante e depois. |
+| **Resultado obtido** | Com o broker indisponível, o Monitor Serial passou a registrar `MQTT sem conexao com o broker (erro 1, codigo 0)` a cada ciclo, enquanto a `amostra` seguiu crescendo de 1 em 1 (por exemplo, de 205 a 215) e as leituras dos sensores continuaram sendo exibidas, sem reinício do ESP32. A indisponibilidade durou mais que os 60 s previstos, porque o broker demorou alguns minutos para cair e voltar. Depois que o broker voltou, o dispositivo se reconectou sozinho, publicou `online` e a telemetria voltou a chegar ao tópico `{base}/telemetria`, sem reiniciar. |
+| **Status** | Aprovado |
+| **Observações** | Tipo: Falha. Evidência em vídeo: [Vídeo do CT49](https://youtube.com/shorts/-B-mhWEQ2kg). Durante o teste, o serial também registrou avisos de sinal da corrente fora da faixa do ADC, sem relação com a conexão MQTT. |
 
 </details>
 
