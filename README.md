@@ -43,7 +43,7 @@
 - Qualquer tentativa de acessar a rota de outro perfil é bloqueada com erro HTTP 403.
 
 **2. Coleta segura e resiliente (RF02, RF03, RF04 / RN03, RN07)**
-- **Não invasiva:** sensores de contato e *split-core*, que não violam a garantia de *chillers*, bombas e quadros elétricos, com leituras a cada 30 segundos.
+- **Não invasiva:** sensores de contato e *split-core*, que não violam a garantia de *chillers*, bombas e quadros elétricos, com leituras a cada 30 segundos (10 s na bancada).
 - **Contingência offline:** se o Wi-Fi cair, o ESP32 guarda as leituras no cartão microSD durante quedas de até 24 horas e, ao reconectar, retransmite tudo em ordem cronológica (FIFO), sem duplicar registros no banco. O reenvio ainda não está implementado: o protótipo físico já publica por MQTT, mas, durante a queda, só grava as leituras no cartão.
 
 **3. Filtro de dados espúrios (RF05, RF06 / RN08)**
@@ -62,7 +62,7 @@
 - **Comparação justa:** a plataforma bloqueia comparações entre edifícios que usem bases diferentes (por exemplo, consumo por pessoa contra consumo por área).
 - **Exportação:** download completo em `.csv`, em UTF-8.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na sprint 1, a lógica de alertas foi validada em um protótipo no simulador Wokwi, com ESP32, botões, LEDs e display, que monitora um equipamento de ar-condicionado (HVAC-01) e um hidrômetro (AGUA-01). Na sprint 2, o medidor de água foi montado em bancada, com ESP32, sensor YF-S201, LCD, microSD e LEDs. A documentação completa está em [document/documentacao.md](document/documentacao.md).
+&nbsp;&nbsp;&nbsp;&nbsp;Na sprint 1, a lógica de alertas foi validada em um protótipo no simulador Wokwi, com ESP32, botões, LEDs e display, que monitora um equipamento de ar-condicionado (HVAC-01) e um hidrômetro (AGUA-01). Na sprint 2, o medidor de água foi montado em bancada, com ESP32, sensor YF-S201, LCD, microSD e LEDs. Na sprint 3, a bancada recebeu os sensores de vazamento, corrente, tensão, ambiente e presença e passou a publicar as medições por MQTT no broker EMQX Cloud. A documentação completa está em [document/documentacao.md](document/documentacao.md).
 
 ## Link de demonstração
 

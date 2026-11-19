@@ -47,7 +47,7 @@ VALID_TELEMETRY_STATUSES = {"STATUS_NORMAL", "STATUS_SENSOR_FAULT"}
 PHYSICAL_LIMITS: dict[str, tuple[float, float]] = {
     "temperatura_carcaca": (-20.0, 150.0),
     "temperatura_ambiente": (-40.0, 85.0),
-    "umidade_ambiente": (0.0, 100.0),
+    "umidade_relativa": (0.0, 100.0),
     "vazao_instantanea": (0.0, 30.0),
     "corrente_rms": (0.0, 200.0),
 }

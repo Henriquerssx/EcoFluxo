@@ -196,10 +196,10 @@ CREATE TABLE IF NOT EXISTS public.telemetry (
     id BIGSERIAL PRIMARY KEY,
     device_id UUID NOT NULL REFERENCES public.devices(id) ON DELETE CASCADE,
     asset_id UUID REFERENCES public.assets(id) ON DELETE SET NULL,
-    sensor_id VARCHAR(50) NOT NULL,         -- Identificador do sensor (ex: 'YF-S201', 'SCT-013', 'DS18B20', 'MPU-6050', 'BME280', 'VL53L1X')
-    tipo_medicao VARCHAR(50) NOT NULL,      -- Grandeza (ex: 'vazao_instantanea', 'volume_periodo', 'volume_acumulado', 'corrente_rms', 'energia_kwh', 'temperatura_carcaca', 'vibracao', 'temperatura_ambiente', 'umidade_ambiente', 'ocupacao_pessoas', 'vazamento')
+    sensor_id VARCHAR(50) NOT NULL,         -- Identificador do sensor (ex: 'YF-S201', 'SCT-013+ZMPT101B', 'NIVEL-AGUA', 'AHT10', 'VL53L0X'; planejados: 'DS18B20', 'MPU-6050')
+    tipo_medicao VARCHAR(50) NOT NULL,      -- Grandeza (ex: 'vazao_instantanea', 'volume_periodo', 'volume_acumulado', 'corrente_rms', 'tensao_rms', 'potencia_ativa', 'energia_acumulada', 'sinal_vazamento', 'vazamento_detectado', 'temperatura_ambiente', 'umidade_relativa', 'passagens'; planejados: 'temperatura_carcaca', 'vibracao')
     valor NUMERIC(14, 4) NOT NULL,          -- Valor numérico medido
-    unidade VARCHAR(20) NOT NULL,           -- Unidade de engenharia (ex: 'L/min', 'L', 'm3', 'A', 'kWh', 'C', 'g', '%', 'ocupantes')
+    unidade VARCHAR(20) NOT NULL,           -- Unidade de engenharia (ex: 'L/min', 'L', 'A', 'V', 'W', 'Wh', 'mV', 'bool', 'C', '%', 'un')
     status telemetry_status NOT NULL DEFAULT 'STATUS_NORMAL', -- 'STATUS_NORMAL' ou 'STATUS_SENSOR_FAULT' (RF06 / RN08)
     pulsos BIGINT DEFAULT 0,                -- Contagem acumulada de pulsos quando aplicável (armazenamento.cpp)
     amostra BIGINT,                         -- Sequencial da amostra gerada na borda (armazenamento.cpp)

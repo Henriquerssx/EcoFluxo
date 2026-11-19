@@ -14,8 +14,8 @@ Em alinhamento integral com a seção `3.3.5 (Arquitetura da Solução)` da docu
 
 ```mermaid
 flowchart LR
-    ESP["ESP32 DevKitC<br/>(Campo JLL)"] -->|"Wi-Fi + MQTT/TLS :8883<br/>QoS 1 + ACL por tópico"| HIVE["Broker MQTT em Nuvem<br/>(EMQX Cloud Serverless)"]
-    HIVE -->|"MQTT/TLS :8883<br/>Assinatura jll/+/+/telemetria"| ING["Serviço de Ingestão<br/>(telemetry-ingestor)"]
+    ESP["ESP32 DevKitC<br/>(Campo JLL)"] -->|"Wi-Fi + MQTT/TLS :8883<br/>QoS 1 + ACL por tópico"| BROKER["Broker MQTT em Nuvem<br/>(EMQX Cloud Serverless)"]
+    BROKER -->|"MQTT/TLS :8883<br/>Assinatura jll/+/+/telemetria"| ING["Serviço de Ingestão<br/>(telemetry-ingestor)"]
     ING -->|"HTTPS / PostgREST<br/>Service / Anon Key"| SUPA[("Supabase Cloud<br/>PostgreSQL 15 - sa-east-1")]
     SUPA -->|"HTTPS"| VERCEL["Plataforma Web / Mobile<br/>(Vercel Edge Network)"]
     VERCEL -->|"HTTPS"| USER["Operadores JLL<br/>(Técnico, Coordenador, Consultor)"]
@@ -67,7 +67,7 @@ Configuração de variáveis de ambiente obrigatórias no painel da Vercel (**Pr
 2. **Criptografia em Trânsito:**
    * Dispositivo $\leftrightarrow$ Broker MQTT: **TLS 1.2/1.3 (Porta 8883)**.
    * Ingestor / Frontend $\leftrightarrow$ Supabase: **HTTPS (TLS)**.
-3. **Conformidade LGPD e Marco Civil (Art. 15):** Dados armazenados em região brasileira (`sa-east-1`) com trilha de auditoria em `public.audit_logs`.
+3. **Conformidade LGPD e Marco Civil (Art. 15):** Banco de dados em região brasileira (`sa-east-1`); a telemetria passa pelo broker EMQX nos Estados Unidos (`us-east-1`) com trilha de auditoria em `public.audit_logs`.
 
 ---
 
