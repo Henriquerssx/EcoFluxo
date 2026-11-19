@@ -1615,7 +1615,7 @@
 
 _Vídeo de explicação sobre a arquitetura da solução:_ [▶ Assistir ao vídeo EcoFluxo - Arquitetura da Solução](https://youtu.be/c9d7qrddjx0)
 
-&nbsp;&nbsp;&nbsp;&nbsp;A arquitetura técnica da solução **EcoFluxo**, ilustrada na Figura 11 e especificada na Tabela 10, organiza-se em quatro camadas: **Percepção**, **Processamento na Borda**, **Comunicação** e **Aplicação**. As camadas de **Percepção** e **Processamento na Borda** já possuem o núcleo **implementado** em bancada (Sprint 2), com o sensor de vazão `YF-S201`, o microcontrolador `ESP32 DevKitC`, o display LCD 16×2 I2C, o botão táctil de troca de tela (`GPIO 35`), cinco LEDs de estado e gravação local em cartão microSD FAT32 ([**RF03**](#rf03), [**RF04**](#rf04), [**RNF05**](#rnf05)). Os sensores integrados na evolução do protótipo (`SCT-013-030`, `ZMPT101B`, sensor de vazamento, `AHT10` e `VL53L0X`), os sensores ainda **planejados** (`DS18B20`, `MPU-6050` e `HC-SR04`), bem como toda a camada de **Comunicação** (Wi-Fi 2,4 GHz, NTP, Broker MQTT/TLS com QoS 1 e *flush* FIFO) e a camada de **Aplicação** (ingestão, *heartbeat* de 90 s, alertas via Realtime e consolidação D-1 no **Supabase** + interface responsiva na **Vercel**), compõem a arquitetura completa prevista para as Sprints 3 e 4.
+&nbsp;&nbsp;&nbsp;&nbsp;A arquitetura técnica da solução **EcoFluxo**, ilustrada na Figura 11 e especificada na Tabela 10, organiza-se em quatro camadas: **Percepção**, **Processamento na Borda**, **Comunicação** e **Aplicação**. As camadas de **Percepção** e **Processamento na Borda** já possuem o núcleo **implementado** em bancada (Sprint 2), com o sensor de vazão `YF-S201`, o microcontrolador `ESP32 DevKitC`, o display LCD 16×2 I2C, o botão táctil de troca de tela (`GPIO 35`), cinco LEDs de estado e gravação local em cartão microSD FAT32 ([**RF03**](#rf03), [**RF04**](#rf04), [**RNF05**](#rnf05)). Na Sprint 3, foram **implementados** os sensores `SCT-013-030`, `ZMPT101B`, de vazamento, `AHT10` e `VL53L0X` e a camada de **Comunicação** (Wi-Fi 2,4 GHz, NTP e broker MQTT/TLS com QoS 1). Os sensores ainda **planejados** (`DS18B20`, `MPU-6050` e `HC-SR04`), o *flush* FIFO e a camada de **Aplicação** (ingestão, *heartbeat* de 90 s, alertas via SSE e consolidação D-1 no **Supabase** + interface responsiva na **Vercel**) completam a arquitetura prevista para as Sprints 4 e 5.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Por diretriz de negócio ([**RN02**](#rn02), [**RN03**](#rn03), [**RNF03**](#rnf03), [**RNF08**](#rnf08)), a arquitetura opera em **monitoramento exclusivamente passivo**: não há atuadores para intervir nos equipamentos da JLL nem integração com o sistema legado de Ordens de Serviço (o relé `K1` e a minibomba `P1` do BOM atendem apenas à recirculação hidráulica da bancada). Cabe ressaltar que a montagem atual do `YF-S201` em linha na bancada ainda não comprova a instalação não invasiva em campo prevista no [**RF04**](#rf04).
 
@@ -1631,11 +1631,11 @@ flowchart LR
     subgraph Camada_Percepcao["1. Camada de Percepção (Sensores)"]
         direction TB
         FS1["Sensor de Vazão YF-S201 (FS1)<br/>Medir vazão e volume de água"]:::implementado
-        SCT1["Transformador de Corrente SCT-013-030 (SCT1)<br/>Medir corrente AC (30 A / 1 V)"]:::planejado
-        V1["Sensor de Tensão AC ZMPT101B (V1)<br/>Medir tensão RMS da rede"]:::planejado
-        LK1["Sensor de Vazamento (LK1)<br/>Detectar presença de água"]:::planejado
-        ENV1["Sensor Ambiental AHT10 (ENV1)<br/>Medir temperatura e umidade do ambiente"]:::planejado
-        TOF1["Sensor Laser ToF VL53L0X (TOF1)<br/>Contar passagens no ambiente"]:::planejado
+        SCT1["Transformador de Corrente SCT-013-030 (SCT1)<br/>Medir corrente AC (30 A / 1 V)"]:::implementado
+        V1["Sensor de Tensão AC ZMPT101B (V1)<br/>Medir tensão RMS da rede"]:::implementado
+        LK1["Sensor de Vazamento (LK1)<br/>Detectar presença de água"]:::implementado
+        ENV1["Sensor Ambiental AHT10 (ENV1)<br/>Medir temperatura e umidade do ambiente"]:::implementado
+        TOF1["Sensor Laser ToF VL53L0X (TOF1)<br/>Contar passagens no ambiente"]:::implementado
         T1["Sonda de Temperatura DS18B20 (T1)<br/>Medir temperatura de carcaça [Planejado]"]:::planejado
         VIB1["Acelerômetro/Giroscópio MPU-6050 (VIB1)<br/>Medir vibração mecânica [Planejado]"]:::planejado
         US1["Sensor Ultrassônico HC-SR04 (US1)<br/>Medir nível de água [Planejado]"]:::planejado
@@ -1643,7 +1643,7 @@ flowchart LR
 
     subgraph Camada_Borda["2. Camada de Processamento na Borda"]
         direction TB
-        MCU["Microcontrolador ESP32 DevKitC (U1)<br/>Amostrar sensores, validar falhas e gravar SD<br/>(Wi-Fi e MQTT previstos)"]:::implementado
+        MCU["Microcontrolador ESP32 DevKitC (U1)<br/>Amostrar sensores, validar falhas e gravar SD<br/>(Wi-Fi, NTP e MQTT/TLS)"]:::implementado
 
         subgraph Perifericos_Borda["Armazenamento Local, Display, Botão e Sinalização"]
             direction TB
@@ -1656,13 +1656,13 @@ flowchart LR
 
     subgraph Camada_Comunicacao["3. Camada de Comunicação"]
         direction TB
-        WIFI["Rede Sem Fio Corporativa<br/>Conectar via Wi-Fi 802.11 e sincronizar NTP"]:::planejado
-        BROKER["Broker MQTT em Nuvem (EMQX Cloud)<br/>Receber e rotear telemetria JSON (QoS 1 / ACL)"]:::planejado
+        WIFI["Rede Sem Fio 2,4 GHz<br/>Conectar via Wi-Fi 802.11 e sincronizar NTP"]:::implementado
+        BROKER["Broker MQTT em Nuvem (EMQX Cloud)<br/>Receber e rotear telemetria JSON (QoS 1 / ACL)"]:::implementado
     end
 
     subgraph Camada_Aplicacao["4. Camada de Aplicação"]
         direction TB
-        SUPA["Backend e Banco no Supabase (PostgreSQL)<br/>Ingerir MQTT, controlar heartbeat (90 s) e gerar alertas"]:::planejado
+        SUPA["Backend (Express) e Banco no Supabase (PostgreSQL)<br/>Assinar MQTT e gravar a telemetria, controlar heartbeat (90 s) e gerar alertas (planejado)"]:::planejado
         VERCEL["Aplicação Web e Mobile na Vercel<br/>Exibir estados, fila de alertas Tier 1 e dashboards"]:::planejado
     end
 
@@ -1682,16 +1682,17 @@ flowchart LR
     MCU -->|"GPIO 33, 25, 26, 32, 4"| LEDS
 
     MCU -.->|"Wi-Fi"| WIFI
-    WIFI -.->|"MQTT/TLS 8883 (jll/{propriedade}/{ativo}/telemetria)"| BROKER
+    WIFI -.->|"MQTT/TLS 8883 (telemetria, status e evento/botao)"| BROKER
+    BROKER -.->|"MQTT/TLS 8883 (comando led_alerta)"| MCU
     BROKER -.->|"MQTT/TLS 8883"| SUPA
-    SUPA -.->|"HTTPS / WSS"| VERCEL
+    SUPA -.->|"HTTPS / SSE"| VERCEL
 
     VERCEL ==>|"HTTPS"| SUPA
 
     subgraph Legenda["Legenda"]
         direction LR
-        LEG1["Componente Implementado<br/>(Protótipo Físico - Sprint 2)"]:::implementado
-        LEG2["Componente Planejado<br/>(Sprints 3 e 4)"]:::planejado
+        LEG1["Componente Implementado<br/>(Protótipo Físico - Sprints 2 e 3)"]:::implementado
+        LEG2["Componente Planejado<br/>(Sprints 4 e 5)"]:::planejado
         LA[" "] -->|"Linha Contínua: Conexão Cabeada"| LB[" "]
         LC[" "] -.->|"Linha Tracejada: Conexão Sem Fio / Rede"| LD[" "]
         LE[" "] ==>|"Seta Grossa: Fluxo de Comandos"| LF[" "]
@@ -1708,13 +1709,13 @@ flowchart LR
 
 | Componente | Tipo | Função | Especificações | Conexão/Interface | Status |
 | :--- | :--- | :--- | :--- | :--- | :---: |
-| **ESP32 DevKitC / ESP-WROOM-32 (`U1`)** | Microcontrolador (Processamento na Borda) | Coordenar o ciclo de aquisição (`10 s` implementado em bancada; `30 s` previsto no [**RF04**](#rf04)), rotular falhas (`STATUS_SENSOR_FAULT`), gerenciar o *Watchdog Timer*, atualizar LCD e LEDs, gravar/restaurar no microSD ([**RF03**](#rf03), [**RNF05**](#rnf05)) e publicar telemetria JSON via MQTT ([**RF05**](#rf05)). | Placa `esp32:esp32:esp32` (core 3.3.12), 30/38 pinos, Dual-Core 32-bit, ADC de 12 bits (0 a 4095), Wi-Fi IEEE 802.11 b/g/n integrado, alimentação 5 V via USB, *Watchdog Timer* configurado em 20 s (bancada) / 5 s (Wokwi). | Cabeada (GPIO, ADC, I2C, SPI, 1-Wire, UART Serial 115200 baud) e Sem Fio (Wi-Fi 2,4 GHz — planejado). | **Implementado** *(leitura de água, LCD, LEDs, SD local e Watchdog)* / **Planejado** *(Wi-Fi, NTP, MQTT e demais sensores)* |
+| **ESP32 DevKitC / ESP-WROOM-32 (`U1`)** | Microcontrolador (Processamento na Borda) | Coordenar o ciclo de aquisição (`10 s` implementado em bancada; `30 s` previsto no [**RF04**](#rf04)), rotular falhas (`STATUS_SENSOR_FAULT`), gerenciar o *Watchdog Timer*, atualizar LCD e LEDs, gravar/restaurar no microSD ([**RF03**](#rf03), [**RNF05**](#rnf05)) e publicar telemetria JSON via MQTT ([**RF05**](#rf05)). | Placa `esp32:esp32:esp32` (core 3.3.12), 30/38 pinos, Dual-Core 32-bit, ADC de 12 bits (0 a 4095), Wi-Fi IEEE 802.11 b/g/n integrado, alimentação 5 V via USB, *Watchdog Timer* configurado em 20 s (bancada) / 5 s (Wokwi). | Cabeada (GPIO, ADC, I2C, SPI, 1-Wire, UART Serial 115200 baud) e Sem Fio (Wi-Fi 2,4 GHz). | **Implementado** *(sensores da bancada, LCD, LEDs, SD local, Watchdog, Wi-Fi, NTP e MQTT)* / **Planejado** *(`DS18B20`, `MPU-6050` e `HC-SR04`)* |
 | **Sensor de Vazão de Água `YF-S201` (`FS1`)** | Sensor (Percepção) | Medir a vazão instantânea de água e permitir o cálculo do volume do período e acumulado ([**RF04**](#rf04)). | Grandeza: vazão e volume de água; Unidades: L/min e L (bancada) / m³ (previsto no [**RF04**](#rf04)); Rosca 1/2"; Efeito Hall; Faixa de operação: 1 a 30 L/min (> 30 L/min → `STATUS_SENSOR_FAULT`); Fator nominal: 450 pulsos/L (F = 7,5 × Q); Precisão: **`[A CONFIRMAR conforme datasheet]`** *(pendente de calibração após erro de 42,3% observado no [CT27](#ct27))*. | Cabeada — Alimentação 5 V, saída digital por interrupção (`FALLING`) no **`GPIO 27`**, com divisor de tensão (10 kΩ interno + 2 × 10 kΩ externos em série → ≈ 3,33 V). | **Implementado** |
-| **Transformador de Corrente `SCT-013-030` (`SCT1`)** | Sensor (Percepção) | Medir de forma não invasiva (*split-core*) a corrente elétrica eficaz (RMS) para cálculo de potência e energia em conjunto com o `ZMPT101B` ([**RF04**](#rf04), [**RNF08**](#rnf08)). | Grandeza: corrente elétrica alternada; Unidade: A (RMS); Modelo 30 A / 1 V com resistor *burden* interno (dispensa resistor externo de 33 Ω); Faixa de operação: 0 a 30 A AC. | Cabeada — Conector P2 (`J1`) com divisor de *bias* conectado ao **`GPIO 39` (ADC)** do ESP32. | **Planejado** *(Sprint 3)* |
-| **Sensor de Tensão AC `ZMPT101B` (`V1`)** | Sensor (Percepção) | Medir a tensão elétrica eficaz (RMS) da rede para cálculo de potência ativa e energia acumulada ([**RF04**](#rf04)). | Grandeza: tensão elétrica alternada; Unidade: V (RMS); Faixa de operação: 0 a 250 V AC (isolado por transformador); Alimentação: 5 V; Cabo com plugue 2P no primário. | Cabeada — Saída analógica conectada ao **`GPIO 36` (ADC)** do ESP32. | **Planejado** *(Sprint 3)* |
-| **Sensor de Vazamento (`LK1`)** | Sensor (Percepção) | Detectar presença de água/vazamento em salas técnicas e bandejas de condensado ([**RF04**](#rf04), [**RF08**](#rf08)). | Grandeza: presença/nível de água (condutividade); Saída analógica/digital; Alimentação: `3,3 V` (direto, sem divisor). | Cabeada — Saída de sinal conectada ao **`GPIO 34`** do ESP32. | **Planejado** *(Sprint 3)* |
-| **Sensor Ambiental `AHT10` (`ENV1`)** | Sensor (Percepção) | Medir a temperatura e a umidade relativa do ambiente para relacionar o consumo de climatização às condições externas ([**RF04**](#rf04)). | Grandezas: temperatura (°C) e umidade relativa (%); Faixa de operação: -40 °C a +85 °C (±0,3 °C) e 0% a 100% UR (±2%). | Cabeada — Barramento **I2C (`Wire1`)** no endereço `0x38` (`SDA = GPIO 16`, `SCL = GPIO 17`). | **Planejado** *(Sprint 3)* |
-| **Sensor de Distância Laser ToF `VL53L0X` (`TOF1`)** | Sensor (Percepção) | Contar passagens de pessoas no ambiente sem uso de câmera para cálculo de indicadores por ocupante ([**RF04**](#rf04), [**RF12**](#rf12)). | Grandeza: distância por tempo de voo (*Time-of-Flight*) / contagem de passagens; Faixa de operação: até 2 m; Precisão: ±3%. | Cabeada — Barramento **I2C (`Wire1`)** no endereço `0x29` (`SDA = GPIO 16`, `SCL = GPIO 17`). | **Planejado** |
+| **Transformador de Corrente `SCT-013-030` (`SCT1`)** | Sensor (Percepção) | Medir de forma não invasiva (*split-core*) a corrente elétrica eficaz (RMS) para cálculo de potência e energia em conjunto com o `ZMPT101B` ([**RF04**](#rf04), [**RNF08**](#rnf08)). | Grandeza: corrente elétrica alternada; Unidade: A (RMS); Modelo 30 A / 1 V com resistor *burden* interno (dispensa resistor externo de 33 Ω); Faixa de operação: 0 a 30 A AC. | Cabeada — Conector P2 (`J1`) com divisor de *bias* conectado ao **`GPIO 39` (ADC)** do ESP32. | **Implementado** *(Sprint 3)* |
+| **Sensor de Tensão AC `ZMPT101B` (`V1`)** | Sensor (Percepção) | Medir a tensão elétrica eficaz (RMS) da rede para cálculo de potência ativa e energia acumulada ([**RF04**](#rf04)). | Grandeza: tensão elétrica alternada; Unidade: V (RMS); Faixa de operação: 0 a 250 V AC (isolado por transformador); Alimentação: 5 V; Cabo com plugue 2P no primário. | Cabeada — Saída analógica conectada ao **`GPIO 36` (ADC)** do ESP32. | **Implementado** *(Sprint 3)* |
+| **Sensor de Vazamento (`LK1`)** | Sensor (Percepção) | Detectar presença de água/vazamento em salas técnicas e bandejas de condensado ([**RF04**](#rf04), [**RF08**](#rf08)). | Grandeza: presença/nível de água (condutividade); Saída analógica/digital; Alimentação: `3,3 V` (direto, sem divisor). | Cabeada — Saída de sinal conectada ao **`GPIO 34`** do ESP32. | **Implementado** *(Sprint 3)* |
+| **Sensor Ambiental `AHT10` (`ENV1`)** | Sensor (Percepção) | Medir a temperatura e a umidade relativa do ambiente para relacionar o consumo de climatização às condições externas ([**RF04**](#rf04)). | Grandezas: temperatura (°C) e umidade relativa (%); Faixa de operação: -40 °C a +85 °C (±0,3 °C) e 0% a 100% UR (±2%). | Cabeada — Barramento **I2C (`Wire1`)** no endereço `0x38` (`SDA = GPIO 16`, `SCL = GPIO 17`). | **Implementado** *(Sprint 3)* |
+| **Sensor de Distância Laser ToF `VL53L0X` (`TOF1`)** | Sensor (Percepção) | Contar passagens de pessoas no ambiente sem uso de câmera para cálculo de indicadores por ocupante ([**RF04**](#rf04), [**RF12**](#rf12)). | Grandeza: distância por tempo de voo (*Time-of-Flight*) / contagem de passagens; Faixa de operação: até 2 m; Precisão: ±3%. | Cabeada — Barramento **I2C (`Wire1`)** no endereço `0x29` (`SDA = GPIO 16`, `SCL = GPIO 17`). | **Implementado** *(Sprint 3)* |
 | **Sonda de Temperatura `DS18B20` (`T1`)** | Sensor (Percepção) | Medir por contato a temperatura de superfície/carcaça de equipamentos críticos ([**RF04**](#rf04), [**RNF02**](#rnf02)). | Grandeza: temperatura; Unidade: °C; Sonda inox à prova d'água (cabo 1 m); Faixa de operação: -55 °C a +125 °C; Resolução: 9 a 12 bits (até 750 ms). | Cabeada — Barramento digital **1-Wire** (**GPIO `[A DEFINIR]`**). | **Planejado** |
 | **Acelerômetro e Giroscópio `MPU-6050` / `GY-521` (`VIB1`)** | Sensor (Percepção) | Medir a vibração mecânica na carcaça de motores e compressores de climatização ([**RF04**](#rf04), [**RNF02**](#rnf02)). | Grandeza: vibração mecânica; Unidade: aceleração (g) ou velocidade RMS (mm/s) ([**RF04**](#rf04)). | Cabeada — Barramento **I2C** no endereço `0x68` (`SDA = GPIO 21`, `SCL = GPIO 22`). | **Planejado** |
 | **Sensor Ultrassônico `HC-SR04` (`US1`)** | Sensor (Percepção) | Medir nível de água em reservatório. | Grandeza: distância / nível; Unidade: cm; Faixa de operação: 2 cm a 400 cm. | Cabeada — Pinos digitais `TRIG` e `ECHO` (**GPIOs `[A DEFINIR]`**). | **Planejado** |
@@ -1722,9 +1723,9 @@ flowchart LR
 | **Conjunto de 5 LEDs de Estado (`S01` a `S04`, `S06`)** | Sinalizadores Visuais (Interface Local) | Sinalizar localmente a condição de operação: Verde (normal), Amarelo (alerta/SD/janela), Vermelho (crítico/falha de sensor piscando a 200 ms), Azul (erro de LCD/SD/sensor) e Branco (identifica o perfil compilado). | 5 LEDs difusos de 5 mm com rotinas não bloqueantes de combinação, alternância a cada 2 s entre múltiplas falhas e teste de lâmpadas de 1 s na inicialização. | Cabeada — Saídas digitais: Verde `GPIO 33` (220 Ω), Amarelo `GPIO 25` (220 Ω), Vermelho `GPIO 26` (220 Ω), Azul `GPIO 32` (100 Ω) e Branco `GPIO 4` (220 Ω). | **Implementado** |
 | **Botão Táctil de Troca de Tela (`BTN1`)** | Entrada Analógica/ADC (Interface Local) | Passar o LCD para a tela seguinte a cada acionamento; após a última tela, volta à primeira ([**RNF04**](#rnf04)). | Filtro RC contra trepidação (`2 × 10 kΩ` e `100 nF`; constantes de tempo de 2 ms na subida e 1 ms na descida); acionamento contado abaixo de `1500 mV` e liberado acima de `2200 mV` em tarefa FreeRTOS. | Cabeada — Entrada analógica no **`GPIO 35`**, com R1 ligado ao `3,3 V` (o `GPIO 35` não tolera tensão acima de `3,3 V`). | **Implementado** |
 | **Módulo Leitor microSD (`SD1`) + Cartão 16 GB FAT32** | Armazenamento Local (Contingência) | Gravar localmente as medições em CSV (`/telemetria_agua.csv`), restaurar o acumulado após reinício e, na versão conectada, operar como *buffer offline* (FIFO) em quedas de Wi-Fi de até 24 horas ([**RF03**](#rf03), [**RNF05**](#rnf05), [**RN07**](#rn07)). | Cartão microSD de 16 GB em FAT32; registra 3 linhas por ciclo com 12 colunas; lê os últimos 600 bytes do arquivo no *boot* para restaurar `amostra`, `boot_id` e `pulsos`. | Cabeada — Barramento **SPI (VSPI)**: `CS = GPIO 5`, `SCK = GPIO 18`, `MISO = GPIO 19`, `MOSI = GPIO 23` (5 V / `GND`). | **Implementado** *(gravação e restauro local)* / **Planejado** *(reenvio FIFO pós-reconexão)* |
-| **Broker MQTT em Nuvem (`EMQX Cloud`)** | Middleware de Mensageria (Comunicação) | Receber as mensagens JSON publicadas pelos dispositivos ESP32 e roteá-las para o serviço de ingestão da plataforma central ([**RF05**](#rf05)). | Broker MQTT em nuvem (**EMQX Cloud**, plano Serverless) operando sobre **TLS (porta 8883)**, **QoS 1** (`PUBACK`), credencial individual por dispositivo e lista de controle de acesso (**ACL**) restrita ao tópico `jll/{propriedade}/{ativo}/telemetria`. | Sem Fio a partir do ESP32 (via **Wi-Fi IEEE 802.11 b/g/n**) e Rede IP/TLS com o backend. | **Planejado** |
-| **Backend e Banco de Dados (`Supabase`)** | Persistência e Processamento (Aplicação) | Subscrever os tópicos MQTT, persistir as leituras sem duplicidade, avaliar regras de transição de estado e o *heartbeat* de desconexão (90 s) e enviar alertas em tempo real à interface ([**RF05**](#rf05), [**RF07**](#rf07), [**RNF02**](#rnf02)). | Banco PostgreSQL no **Supabase** com controle de acesso e entrega de eventos via **Supabase Realtime** (*Postgres Changes* ou *Broadcast*). | Rede IP / HTTPS / WebSockets (WSS) e cliente assinante MQTT sobre TLS. | **Planejado** |
-| **Aplicação Web e Mobile (`Vercel`)** | Dashboard e Interface do Usuário (Aplicação) | Apresentar o estado dos ativos (`Normal`, `Atenção`, `Crítico` ou `Desconectado`), a fila de alertas priorizada para o técnico no celular e os painéis gerenciais no computador, além de enviar confirmações e configurações ao backend ([**RF07**](#rf07), [**RNF02**](#rnf02), [**RNF08**](#rnf08)). | Aplicação web responsiva (telas a partir de 360 px sem rolagem horizontal) hospedada na **Vercel** sobre HTTPS. | Rede IP / HTTPS / WSS integrada ao Supabase. | **Planejado** |
+| **Broker MQTT em Nuvem (`EMQX Cloud`)** | Middleware de Mensageria (Comunicação) | Receber as mensagens JSON publicadas pelos dispositivos ESP32 e roteá-las para o serviço de ingestão da plataforma central ([**RF05**](#rf05)). | Broker MQTT em nuvem (**EMQX Cloud**, plano Serverless) operando sobre **TLS (porta 8883)**, **QoS 1** (`PUBACK`), credencial individual por dispositivo e lista de controle de acesso (**ACL**) restrita aos tópicos do próprio dispositivo (`jll/{propriedade}/{ativo}/#`). | Sem Fio a partir do ESP32 (via **Wi-Fi IEEE 802.11 b/g/n**) e Rede IP/TLS com o backend. | **Implementado** |
+| **Backend (`Express` e `src/ingestion`) e Banco de Dados (`Supabase`)** | Persistência e Processamento (Aplicação) | Subscrever os tópicos MQTT, persistir as leituras sem duplicidade, avaliar regras de transição de estado e o *heartbeat* de desconexão (90 s) e enviar alertas em tempo real à interface ([**RF05**](#rf05), [**RF07**](#rf07), [**RNF02**](#rnf02)). | Banco PostgreSQL no **Supabase** com controle de acesso; o backend `Express` assina os tópicos MQTT, grava no banco e entrega os eventos à interface por **SSE** (*Server-Sent Events*). | Rede IP / HTTPS / SSE e cliente assinante MQTT sobre TLS. | **Parcial** *(assinatura MQTT e gravação no código, sem teste documentado; alertas planejados)* |
+| **Aplicação Web e Mobile (`Vercel`)** | Dashboard e Interface do Usuário (Aplicação) | Apresentar o estado dos ativos (`Normal`, `Atenção`, `Crítico` ou `Desconectado`), a fila de alertas priorizada para o técnico no celular e os painéis gerenciais no computador, além de enviar confirmações e configurações ao backend ([**RF07**](#rf07), [**RNF02**](#rnf02), [**RNF08**](#rnf08)). | Aplicação web responsiva (telas a partir de 360 px sem rolagem horizontal) hospedada na **Vercel** sobre HTTPS. | Rede IP / HTTPS / SSE integrada ao backend. | **Planejado** |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -1732,12 +1733,12 @@ flowchart LR
 
 #### Decisões Arquiteturais e Restrições de Projeto
 
-&nbsp;&nbsp;&nbsp;&nbsp;Complementando a Figura 11 e a Tabela 10, destacam-se as principais decisões e restrições que orientam a arquitetura nas quatro camadas (os detalhes de código e montagem do firmware estão na seção 3.4.2, e a especificação detalhada do banco de dados, Supabase, broker MQTT e infraestrutura está em [Plataforma e Infraestrutura](outros/plataforma-infraestrutura.md)):
+&nbsp;&nbsp;&nbsp;&nbsp;Complementando a Figura 11 e a Tabela 10, destacam-se as principais decisões e restrições que orientam a arquitetura nas quatro camadas (os detalhes de código e montagem do firmware estão nas seções 3.4.2 e 3.4.3, e a especificação detalhada do banco de dados, Supabase, broker MQTT e infraestrutura está em [Plataforma e Infraestrutura](outros/plataforma-infraestrutura.md)):
 
 - **Borda não bloqueante e modularidade:** o ESP32 opera em ciclos não bloqueantes (`10 s` em bancada; `30 s` parametrizável no MVP) com *Watchdog Timer* de `20 s`, interface única de transdutores e rotulagem de leituras inválidas com `STATUS_SENSOR_FAULT` sem descarte ([**RF04**](#rf04), [**RF06**](#rf06), [**RN08**](#rn08)).
 - **Contingência local e limitação conhecida:** o cartão microSD FAT32 (`16 GB`) persiste os dados localmente e atuará como *buffer* FIFO de até `24 h` em quedas de Wi-Fi; como limitação atual ([CT34](#ct34) e [CT35](#ct35)), se o cartão falhar ou estiver ausente, as amostras do ciclo não ficam retidas em RAM.
 - **Segurança e segregação operacional:** comunicação dispositivo ↔ broker via **MQTT/TLS (porta 8883, QoS 1)** com ACL por tópico, no **EMQX Cloud** (plano Serverless), adotado no lugar do Eclipse Mosquitto, antes previsto, por já oferecer TLS, credencial por dispositivo e ACL sem um servidor próprio para manter (configuração na seção 3.4.3.22); banco no **Supabase** com **RLS** em 100% das tabelas e auditoria de acessos por 6 meses; aplicação na **Vercel** (≥ `360 px`) com **RBAC** no servidor (técnico vê apenas fila móvel em tempo real; coordenador e consultor acessam painéis **D-1** consolidados às `00:00 BRT` / `06:00 BRT` e exportação `.csv` UTF-8 com `;`).
-- **Ausência de atuadores e de integração externa:** não há comandos nuvem → ESP32 para acionar ativos da JLL nem abertura automática de chamados no sistema legado de OS ([**RN02**](#rn02), [**RNF03**](#rnf03)).
+- **Ausência de atuadores e de integração externa:** não há comandos nuvem → ESP32 para acionar ativos da JLL nem abertura automática de chamados no sistema legado de OS ([**RN02**](#rn02), [**RNF03**](#rnf03)); o único comando recebido é o `led_alerta`, que liga o alerta nos LEDs do próprio dispositivo (seção 3.4.3.23).
 
 #### Conexões Físicas, Comunicação Sem Fio e Protocolos
 
@@ -1757,17 +1758,17 @@ flowchart LR
 | **ESP32 → Display LCD 16×2 (`S07`)** | Barramento **I2C** | `SDA = GPIO 21`, `SCL = GPIO 22` (`0x27`) | Alimentação em `5 V` e `GND`; endereço ajustável para `0x3F` em `saidas.cpp`. | **Implementado** |
 | **ESP32 → 5 LEDs de Estado (`S01`–`S04`, `S06`)** | Saídas digitais dedicadas | Verde `GPIO 33`, Amarelo `GPIO 25`, Vermelho `GPIO 26`, Azul `GPIO 32`, Branco `GPIO 4` | Resistor limitador no ânodo e cátodo ao `GND`: `220 Ω` (Verde, Amarelo, Vermelho e Branco) e `100 Ω` (Azul).* | **Implementado** |
 | **Botão de Troca de Tela (`BTN1`) → ESP32** | Entrada ADC com filtro RC | `GPIO 35` (`3,3 V`, `GND`) | Filtro RC contra trepidação: `R1 = 10 kΩ` (`3,3 V` ao nó do botão), `R2 = 10 kΩ` (nó ao `GPIO 35`) e `C = 100 nF` (`GPIO 35` ao `GND`); `GPIO 35` não tolera acima de `3,3 V`. | **Implementado** |
-| **Transformador `SCT-013-030` (`SCT1`) → ESP32** | Entrada analógica via conector P2 (`J1`) | `GPIO 39` (**ADC**) | Modelo 30 A / 1 V com resistor *burden* interno; divisor de *bias* resistivo (`10 kΩ` / `6,8 kΩ`) para centralização do sinal na faixa do ADC. | **Planejado** *(Sprint 3)* |
-| **Sensor de Tensão `ZMPT101B` (`V1`) → ESP32** | Entrada analógica | `GPIO 36` (**ADC**) | Alimentação `5 V`; primário ligado via cabo com plugue 2P à rede AC (isolado por transformador). | **Planejado** *(Sprint 3)* |
-| **Sensor de Vazamento (`LK1`) → ESP32** | Entrada analógica/digital | `GPIO 34` | Alimentação `3,3 V` com sinal direto no `GPIO 34` (sem divisor de tensão). | **Planejado** *(Sprint 3)* |
-| **Sensor Ambiental `AHT10` (`ENV1`) → ESP32** | Barramento **I2C (`Wire1`)** compartilhado | `SDA = GPIO 16`, `SCL = GPIO 17` (`0x38`) | Barramento I2C secundário (`3,3 V` e `GND`) compartilhado com o `VL53L0X`. | **Planejado** *(Sprint 3)* |
-| **Sensor Laser ToF `VL53L0X` (`TOF1`) → ESP32** | Barramento **I2C (`Wire1`)** compartilhado | `SDA = GPIO 16`, `SCL = GPIO 17` (`0x29`) | Endereço exclusivo no barramento I2C secundário (`3,3 V` e `GND`). | **Planejado** |
+| **Transformador `SCT-013-030` (`SCT1`) → ESP32** | Entrada analógica via conector P2 (`J1`) | `GPIO 39` (**ADC**) | Modelo 30 A / 1 V com resistor *burden* interno; divisor de *bias* resistivo (`10 kΩ` / `6,8 kΩ`) com capacitor de `10 µF` para centralização do sinal na faixa do ADC. | **Implementado** *(Sprint 3)* |
+| **Sensor de Tensão `ZMPT101B` (`V1`) → ESP32** | Entrada analógica | `GPIO 36` (**ADC**) | Alimentação `5 V`; saída reduzida por divisor `10 kΩ` / `10 kΩ` antes do `GPIO 36`; primário ligado via cabo com plugue 2P à rede AC (isolado por transformador). | **Implementado** *(Sprint 3)* |
+| **Sensor de Vazamento (`LK1`) → ESP32** | Entrada analógica/digital | `GPIO 34` | Alimentação `3,3 V` com sinal direto no `GPIO 34` (sem divisor de tensão). | **Implementado** *(Sprint 3)* |
+| **Sensor Ambiental `AHT10` (`ENV1`) → ESP32** | Barramento **I2C (`Wire1`)** compartilhado | `SDA = GPIO 16`, `SCL = GPIO 17` (`0x38`) | Barramento I2C secundário (`3,3 V` e `GND`) compartilhado com o `VL53L0X`. | **Implementado** *(Sprint 3)* |
+| **Sensor Laser ToF `VL53L0X` (`TOF1`) → ESP32** | Barramento **I2C (`Wire1`)** compartilhado | `SDA = GPIO 16`, `SCL = GPIO 17` (`0x29`) | Endereço exclusivo no barramento I2C secundário (`3,3 V` e `GND`). | **Implementado** *(Sprint 3)* |
 | **Sonda Térmica `DS18B20` (`T1`) → ESP32** | Barramento digital **1-Wire** | GPIO digital (`[A DEFINIR]`) | Planejado para etapas futuras. | **Planejado** |
 | **Acelerômetro `MPU-6050` (`VIB1`) → ESP32** | Barramento **I2C (`Wire`)** compartilhado | `SDA = GPIO 21`, `SCL = GPIO 22` (`0x68`) | Endereço exclusivo no barramento I2C principal; planejado para etapas futuras. | **Planejado** |
 | **Sensor Ultrassônico `HC-SR04` (`US1`) → ESP32** | Pinos digitais `TRIG` e `ECHO` | GPIOs digitais (`[A DEFINIR]`) | Planejado para etapas futuras. | **Planejado** |
 
 <div align="center">
-<sup>Fonte: elaborado pelos autores (2026). *Nota de coerência: os valores de resistores e capacitores do Quadro 4 correspondem exatamente à lista atualizada do BOM (seção 3.1.7) e ao guia de montagem física (`montagem-prototipo-fisico.md`).</sup>
+<sup>Fonte: elaborado pelos autores (2026). *Os valores de resistores e capacitores do Quadro 4 seguem o guia de montagem física (`montagem-prototipo-fisico.md`).</sup>
 </div>
 
 **Comunicação Sem Fio (Enlace Wi-Fi e Dispositivos Envolvidos)**
@@ -1787,15 +1788,15 @@ flowchart LR
 | Protocolo / Barramento | Camada | Meio / Porta / Parâmetros | Dispositivos envolvidos | Finalidade na arquitetura | Status |
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | **Interrupção Digital (`FALLING`)** | Percepção ↔ Borda | Cabeada (`GPIO 27`) | `YF-S201` → `ESP32` | Contagem assíncrona de pulsos de vazão sem bloquear o laço principal. | **Implementado** |
-| **I2C (`Wire` e `Wire1`)** | Percepção / Borda | Cabeada (`Wire`: `GPIO 21` SDA, `GPIO 22` SCL; `Wire1`: `GPIO 16` SDA, `GPIO 17` SCL) | `ESP32` ↔ `LCD` (`0x27`), `AHT10` (`0x38`), `VL53L0X` (`0x29`), `MPU-6050` (`0x68`) | Barramentos seriais síncronos para display local e sensores digitais endereçados. | **Implementado** *(LCD)* / **Planejado** *(sensores)* |
+| **I2C (`Wire` e `Wire1`)** | Percepção / Borda | Cabeada (`Wire`: `GPIO 21` SDA, `GPIO 22` SCL; `Wire1`: `GPIO 16` SDA, `GPIO 17` SCL) | `ESP32` ↔ `LCD` (`0x27`), `AHT10` (`0x38`), `VL53L0X` (`0x29`), `MPU-6050` (`0x68`) | Barramentos seriais síncronos para display local e sensores digitais endereçados. | **Implementado** *(LCD, `AHT10` e `VL53L0X`)* / **Planejado** *(`MPU-6050`)* |
 | **SPI (`VSPI`)** | Processamento na Borda | Cabeada (`GPIO 5, 18, 19, 23`) | `ESP32` ↔ `Módulo microSD` | Gravação CSV e leitura rápida de restauração / buffer FIFO no cartão FAT32. | **Implementado** |
 | **UART / Serial USB** | Borda (Diagnóstico) | Cabo USB (`115.200 baud`) | `ESP32` ↔ Computador de bancada | Gravação de firmware e emissão de logs de depuração no Monitor Serial. | **Implementado** |
-| **ADC Analógico / 1-Wire** | Percepção ↔ Borda | Cabeada (`GPIO 35`, `39`, `36`, `34`; 1-Wire `[A DEFINIR]`) | Botão (`GPIO 35`, limiares `1500 mV` / `2200 mV`), `SCT-013-030` (`39`), `ZMPT101B` (`36`), Vazamento (`34`), `DS18B20` | Leitura de botão com histerese, corrente AC, tensão AC, vazamento e temperatura em sonda (planejado). | **Implementado** *(botão)* / **Planejado** *(sensores)* |
-| **Wi-Fi (`IEEE 802.11 b/g/n`)** | Comunicação | Sem fio (`2,4 GHz`) | `ESP32` ↔ Ponto de Acesso Predial | Enlace local sem fio conectando o dispositivo de borda à Internet e ao Broker MQTT. | **Planejado** |
-| **NTP** | Comunicação | Rede IP (`UDP`, porta `123`) | `ESP32` ↔ Servidor NTP (`UTC-3`) | Sincronização horária em BRT para preenchimento do `timestamp_coleta` (ISO 8601). | **Planejado** *(base em `hora.cpp`)* |
-| **MQTT (`v3.1.1+`) sobre TLS** | Comunicação ↔ Aplicação | Rede IP cifrada (`TCP`, porta `8883`), **QoS 1** (`PUBACK`) | `ESP32` → `Broker MQTT (EMQX Cloud)` → `Supabase` | Publicação e subscrição leve de payloads JSON em `jll/{propriedade}/{ativo}/telemetria` com ACL por dispositivo. | **Planejado** |
+| **ADC Analógico / 1-Wire** | Percepção ↔ Borda | Cabeada (`GPIO 35`, `39`, `36`, `34`; 1-Wire `[A DEFINIR]`) | Botão (`GPIO 35`, limiares `1500 mV` / `2200 mV`), `SCT-013-030` (`39`), `ZMPT101B` (`36`), Vazamento (`34`), `DS18B20` | Leitura de botão com histerese, corrente AC, tensão AC, vazamento e temperatura em sonda (planejado). | **Implementado** *(botão, `SCT-013-030`, `ZMPT101B` e vazamento)* / **Planejado** *(`DS18B20`)* |
+| **Wi-Fi (`IEEE 802.11 b/g/n`)** | Comunicação | Sem fio (`2,4 GHz`) | `ESP32` ↔ Ponto de Acesso Predial | Enlace local sem fio conectando o dispositivo de borda à Internet e ao Broker MQTT. | **Implementado** |
+| **NTP** | Comunicação | Rede IP (`UDP`, porta `123`) | `ESP32` ↔ Servidor NTP (`UTC-3`) | Sincronização horária em BRT para preenchimento do `timestamp_coleta` (ISO 8601). | **Implementado** |
+| **MQTT (`v3.1.1+`) sobre TLS** | Comunicação ↔ Aplicação | Rede IP cifrada (`TCP`, porta `8883`), **QoS 1** (`PUBACK`) | `ESP32` ↔ `Broker MQTT (EMQX Cloud)` → backend (`Express`) → `Supabase` | Publicação e subscrição leve de payloads JSON em `jll/{propriedade}/{ativo}/telemetria`, `status` e `evento/botao`, e assinatura de `comando`, com ACL por dispositivo. | **Implementado** |
 | **HTTPS (`HTTP sobre TLS`)** | Aplicação | Rede IP cifrada (`TCP`, porta `443`) | `Vercel` ↔ `Supabase` (usuários ↔ backend) | Autenticação, consultas D-1, exportação `.csv`, cadastro de ativos/limiares e confirmação de alertas. | **Planejado** |
-| **WebSockets Seguros (`WSS`)** | Aplicação | Conexão persistente TLS (`Supabase Realtime`) | `Supabase` → `Vercel` (navegador/mobile) | Entrega em tempo real de mudanças de estado e alertas para técnico e coordenador. | **Planejado** |
+| **Server-Sent Events (`SSE`)** | Aplicação | Conexão HTTP persistente (`/api/eventos`) | backend (`Express`) → interface (navegador/mobile) | Entrega em tempo real de mudanças de estado e alertas para técnico e coordenador. | **Parcial** *(no código, sem teste documentado)* |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -1807,17 +1808,17 @@ flowchart LR
 
 1. **Fluxo de Dados em Operação Normal (aquisição até visualização):**
    - *Aquisição na borda:* ao fechar cada janela (`10 s` em bancada; `30 s` nominais previstos), o ESP32 calcula as grandezas padronizadas, sinaliza falhas físicas/de ciclo com `STATUS_SENSOR_FAULT` sem descartar o registro, atualiza LCD e LEDs e grava no cartão microSD.
-   - *Transmissão MQTT (planejado):* com Wi-Fi conectado e hora sincronizada via NTP, o dispositivo empacota os sete campos obrigatórios em JSON ([**RF05**](#rf05)) e publica via **MQTT/TLS (porta 8883, QoS 1)** no tópico `jll/{propriedade}/{ativo}/telemetria` do broker MQTT em nuvem (EMQX Cloud) aguardando `PUBACK`.
-   - *Ingestão e entrega (planejado):* o Supabase associa (`device_id`, `sensor_id`) → ativo, isola `STATUS_SENSOR_FAULT` dos totalizadores, atualiza *heartbeat* e limiares, envia alertas por **Supabase Realtime (`WSS`)** à interface na **Vercel** (*Tier 1* no topo da fila móvel) e executa a consolidação diária **D-1** para séries temporais, indicadores ESG e `.csv`.
+   - *Transmissão MQTT:* com Wi-Fi conectado e hora sincronizada via NTP, o dispositivo empacota os sete campos obrigatórios em JSON ([**RF05**](#rf05)) e publica via **MQTT/TLS (porta 8883, QoS 1)** no tópico `jll/{propriedade}/{ativo}/telemetria` do broker MQTT em nuvem (EMQX Cloud) aguardando `PUBACK`.
+   - *Ingestão e entrega (parcial):* o backend assina os tópicos MQTT, grava no Supabase e associa (`device_id`, `sensor_id`) → ativo, isola `STATUS_SENSOR_FAULT` dos totalizadores, atualiza *heartbeat* e limiares, envia alertas por **SSE** à interface na **Vercel** (*Tier 1* no topo da fila móvel) e executa a consolidação diária **D-1** para séries temporais, indicadores ESG e `.csv`.
 
 2. **Fluxo de Contingência Offline e Recuperação Cronológica:**
    - *Retenção local:* na queda do Wi-Fi, o ESP32 mantém a coleta sem bloqueios e acumula as amostras no **buffer FIFO do microSD** com os carimbos originais (`timestamp_coleta` ou `boot_id` + `uptime_s`) por até 24 horas ([**RF03**](#rf03), [**RNF05**](#rnf05), [**RN07**](#rn07)).
-   - *Detecção de ausência:* após `90 s` (três ciclos nominais) sem telemetria, o Supabase altera o ativo para **`Desconectado`** no dashboard ([**RF07**](#rf07)).
+   - *Detecção de ausência:* após `90 s` (três ciclos nominais) sem telemetria, o backend altera o ativo para **`Desconectado`** no dashboard ([**RF07**](#rf07)).
    - *Sincronização pós-retorno:* restabelecida a rede, o ESP32 esvazia o *buffer* em **ordem cronológica (FIFO)** avançando apenas após cada `PUBACK`; no Supabase, a ingestão desduplica registros e recalcula (*upsert*) os consolidados D-1 afetados ([**RF10**](#rf10)).
 
 3. **Fluxo de Comandos de Aplicação e Limites de Atuação:**
    - *Comandos usuário → plataforma (`VERCEL ==> SUPABASE` na Figura 11):* ocorrem exclusivamente por **HTTPS** autenticado para: (i) confirmar recebimento de alertas pelo técnico em campo dentro do prazo de `30 min` para evitar escalonamento ([**RF08**](#rf08)); (ii) cadastrar dispositivos/ativos e ajustar limiares operacionais sem regravar firmware ([**RF02**](#rf02), [**RNF07**](#rnf07)); e (iii) solicitar relatórios e exportações `.csv` ([**RF13**](#rf13), [**RNF03**](#rnf03)).
-   - *Inexistência de comandos descendentes e de integração externa:* não há comandos nuvem → ESP32 para acionar equipamentos prediais da JLL nem envio de dados ao sistema externo de Ordens de Serviço ([**RN02**](#rn02), [**RNF03**](#rnf03)).
+   - *Limite dos comandos descendentes e ausência de integração externa:* não há comandos nuvem → ESP32 para acionar equipamentos prediais da JLL; o único comando recebido é o `led_alerta`, que liga o alerta nos LEDs do próprio dispositivo (seção 3.4.3.23) nem envio de dados ao sistema externo de Ordens de Serviço ([**RN02**](#rn02), [**RNF03**](#rnf03)).
 
 #### Rastreabilidade da Arquitetura com Requisitos e Regras de Negócio
 
