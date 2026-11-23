@@ -12,7 +12,8 @@ const uint8_t LED_Z = 8;   // azul     (GPIO 32)
 // combinacoes de falha dos sensores.
 const uint8_t LED_B = 16;  // branco   (GPIO 4)
 // O alerta (comando MQTT ou limiar local, alerta.h) usa os LEDs existentes: verde aceso e
-// amarelo piscando, como mais uma combinacao (saidas.cpp).
+// amarelo piscando, como mais uma combinacao (saidas.cpp). O portal do Wi-Fi aberto (portal.h)
+// e verde aceso e azul piscando.
 
 // Janela de medicao atrasada: definida no sketch (quem controla o ciclo).
 extern bool falhaJanela;
@@ -35,6 +36,8 @@ void verificaLcd();
 // Chamar do loop(), nunca de uma ISR nem da tarefa do botao: a escrita no LCD usa o I2C.
 void guardaTelas(const Leitura* leituras);
 void proximaTela();
+// Redesenha a tela atual (ex.: ao abrir ou fechar o portal do Wi-Fi, que tem tela propria).
+void redesenhaLcd();
 uint8_t telaLcd();         // tela exibida, a partir de 1 (0 antes do primeiro periodo)
 uint8_t totalTelasLcd();
 

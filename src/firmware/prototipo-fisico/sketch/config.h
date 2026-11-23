@@ -100,6 +100,18 @@ const uint32_t WIFI_REFORCO_MS = 10000; // sem Wi-Fi por mais que isso: pede nov
 // Mensagens a espera do PUBACK: ~4 ciclos de telemetria do PERFIL_DEV (cerca de 3,5 KB cada).
 const uint32_t MQTT_OUTBOX_MAX_BYTES = 16384;
 
+// Portal de configuracao do Wi-Fi (portal.h): segurar o botao abre uma rede propria do ESP32
+// com uma pagina para escolher a rede e digitar a senha. A senha da rede do portal fica no
+// segredos.h (SENHA_AP_PORTAL).
+const uint32_t TEMPO_SEGURAR_PORTAL_MS = 10000;   // botao pressionado por esse tempo abre ou fecha o portal
+const uint32_t TEMPO_MAXIMO_PORTAL_MS = 300000;   // 5 min sem salvar: o portal fecha e volta para a rede salva
+const uint32_t ESPERA_APOS_SALVAR_MS = 2000;      // tempo para a pagina de confirmacao chegar ao celular
+#define NOME_AP_PORTAL "EcoFluxo"
+// IP da rede do portal. Fora das faixas privadas (e nao o 192.168.4.1 padrao) porque o
+// Android 12+ ignora o teste de internet quando o DNS responde um IP privado e nao mostra o
+// aviso "entrar na rede". O endereco so existe dentro da rede do portal.
+const uint8_t IP_AP_PORTAL[4] = {4, 3, 2, 1};
+
 // Hora (timestamp_coleta, RF05): fuso BRT (UTC-3, RF10) e servidores NTP do NIC.br.
 #define FUSO_BRT        "<-03>3"
 #define NTP_SERVIDOR_1  "pool.ntp.br"
