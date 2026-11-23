@@ -15,6 +15,9 @@
 #if USA_PRESENCA
 #include "sensor_presenca.h"
 #endif
+#if USA_VIBRACAO
+#include "sensor_vibracao.h"
+#endif
 
 // A ordem desta lista e a ordem das telas do LCD.
 const Sensor* const SENSORES[NUM_SENSORES] = {
@@ -33,11 +36,16 @@ const Sensor* const SENSORES[NUM_SENSORES] = {
 #if USA_PRESENCA
   &sensorPresenca,
 #endif
+#if USA_VIBRACAO
+  &sensorVibracao,
+#endif
 };
 
 // Ao implementar um destes sensores, apagar aqui as linhas das medicoes que ele passa a
 // mostrar nas proprias telas (Leitura::tela). Ate 16 caracteres por nome.
+// O nullptr no fim marca o fim da lista e nao e uma tela: assim a lista pode ficar vazia
+// (C++ nao aceita vetor de tamanho zero). Hoje nenhum sensor tem tela reservada.
 const char* const TELAS_PENDENTES[] = {
-  "Vibracao",           // MPU-6050
+  nullptr,
 };
-const uint8_t NUM_TELAS_PENDENTES = sizeof(TELAS_PENDENTES) / sizeof(TELAS_PENDENTES[0]);
+const uint8_t NUM_TELAS_PENDENTES = sizeof(TELAS_PENDENTES) / sizeof(TELAS_PENDENTES[0]) - 1;
