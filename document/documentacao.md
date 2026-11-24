@@ -3798,6 +3798,12 @@ Siga as nomenclaturas e convenções já utilizadas anteriormente, e não se esq
 
 O módulo GY-521 com MPU-6050 foi instalado na protoboard do EcoFluxo para medir vibração mecânica. O firmware usa o acelerômetro do módulo e calcula a aceleração RMS nos eixos X, Y e Z e a RMS resultante, em **g**. A amostragem ocorre a 500 Hz, e os resultados são consolidados a cada ciclo de telemetria de 10 segundos. O giroscópio permanece desativado para a aquisição de dados de vibração.
 
+<div align="center">
+<sub>Módulo GY-521 com MPU-6050 instalado na protoboard do EcoFluxo</sub><br>
+<img src="../assets/computacao/prototipo-fisico/sensor-vibracao-mpu6050.jpeg" alt="Módulo MPU-6050 montado na protoboard, com LED verde aceso" width="420"><br>
+<sup>Fonte: fotografia do grupo (2026).</sup>
+</div>
+
 **Roteiro de verificação em bancada**
 
 1. Grave o firmware com `PERFIL_DEV` para a bancada completa ou `PERFIL_VIBRACAO` para isolar o teste. Confirme no monitor serial que o módulo foi reconhecido no endereço `0x68`.
