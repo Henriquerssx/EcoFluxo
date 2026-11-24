@@ -3826,6 +3826,66 @@ Siga as nomenclaturas e convenções já utilizadas anteriormente, e não se esq
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os blocos abaixo seguem o formato da seção 3.4.3: situação de uso, configuração do ambiente, ação do usuário e resposta esperada do sistema, com o critério de aprovação. Os campos de resultado obtido, status e evidência serão preenchidos na execução dos testes.
 
+<a id="cs01"></a>
+
+<details>
+<summary><strong>CS01 - Operação normal, do sensor ao painel | Planejado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CS01 |
+| **Situação de uso** | No início do dia, ou antes de visitar um edifício, a coordenadora Juliana Ribeiro abre o painel para ver se os equipamentos estão funcionando. O que aparece na tela precisa ser o mesmo que está sendo medido no local. |
+| **Persona e necessidade de negócio** | Juliana Ribeiro (cenários "início do dia" e "visita a outro edifício", seção 3.2.1) e Marcos Oliveira. A JLL quer acompanhar os equipamentos sem depender de anotações manuais e planilhas separadas (seção 3.1.3.1). |
+| **Requisitos** | [**RF04**](#rf04), [**RF05**](#rf05), [**RF07**](#rf07), [**RNF03**](#rnf03). |
+| **Configuração do ambiente** | Ambiente padrão, com Wi-Fi e broker ativos, todos os sensores em `STATUS_NORMAL` e nenhum alerta aberto para os quatro ativos. |
+| **Ação do usuário** | 1. Ligar o ESP32 e aguardar a mensagem `online` em `{base}/status`.<br>2. Abrir a tela de ativos no computador e no celular.<br>3. Durante 2 minutos (12 ciclos), comparar a cada ciclo os valores do LCD com os do painel. |
+| **Resposta esperada do sistema** | - `online` em `{base}/status` e, a cada 10 s, uma mensagem por medição em `{base}/telemetria` com os sete campos do [**RF05**](#rf05).<br>- No painel, os quatro ativos em `Normal`, com a última leitura de cada sensor atualizada a cada ciclo, sem recarregar a página, e o horário da última comunicação ([**RF07**](#rf07)).<br>- Os valores do painel iguais aos do LCD no mesmo ciclo, considerando o arredondamento de cada tela.<br>- Nenhuma leitura com `STATUS_SENSOR_FAULT`.<br>**Critério de aprovação:** 12 ciclos seguidos exibidos no painel, sem ciclo faltando, com os valores iguais aos do LCD e os quatro ativos em `Normal` no computador e no celular. |
+| **Resultado obtido** | Não executado nesta etapa. |
+| **Status** | Planejado |
+| **Observações** | Tipo: Sucesso. Evidências sugeridas: vídeo com o LCD e o painel lado a lado e print do MQTTX Web com as mensagens do período. |
+
+</details>
+
+<a id="cs02"></a>
+
+<details>
+<summary><strong>CS02 - Temperatura do ar-condicionado acima do limiar gera alerta | Planejado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CS02 |
+| **Situação de uso** | Durante a ronda, a temperatura do ar-condicionado, um ativo Tier 1, passa do limite cadastrado. O técnico Marcos Oliveira precisa receber o alerta no celular na hora, com o ativo e o valor medido, e a coordenadora vê o mesmo alerta no painel. |
+| **Persona e necessidade de negócio** | Marcos Oliveira (cenário "alerta crítico", seção 3.2.1) e Juliana Ribeiro. Uma falha em um equipamento crítico pode parar a operação do cliente (seção 3.1.3.1), por isso a climatização tem prioridade ([**RN03**](#rn03)), e o alerta não abre chamados no sistema de ordens de serviço ([**RN02**](#rn02)). |
+| **Requisitos** | [**RF07**](#rf07), [**RF08**](#rf08), [**RN02**](#rn02), [**RN03**](#rn03), [**RNF02**](#rnf02), [**RNF07**](#rnf07). |
+| **Configuração do ambiente** | Ambiente padrão, com o ativo `Ar-condicionado` cadastrado como Tier 1 (`is_tier_1 = true`) e sem alerta aberto para ele. Antes do teste, anotar a temperatura medida pelo `AHT10` e cadastrar na plataforma, para esse ativo, um limiar de atenção 2 °C acima dela, sem regravar o firmware. O limiar precisa ficar abaixo de 35 °C, o limiar local do ESP32 (seção 3.4.3.23), para que o alerta venha da plataforma. |
+| **Ação do usuário** | 1. Segurar o `AHT10` entre os dedos até a temperatura passar do limiar.<br>2. Anotar o `timestamp_coleta` da primeira leitura acima do limiar no MQTTX Web e cronometrar até o alerta aparecer no celular.<br>3. Manter o sensor aquecido por mais 3 ciclos e observar a fila de alertas. |
+| **Resposta esperada do sistema** | - A leitura acima do limiar chega com `STATUS_NORMAL`, porque é uma medição real, e não uma falha de sensor.<br>- Um alerta aparece na tela de alertas, no celular e no computador, com a prioridade `Atenção`, o ativo `Ar-condicionado`, o valor medido e a situação `Pendente`, em até 10 s após o `timestamp_coleta` ([**RNF02**](#rnf02)).<br>- O ativo `Ar-condicionado` passa para `Atenção`.<br>- A plataforma publica `{"comando":"led_alerta","acao":"ligar"}` em `{base}/comando`, e o LED amarelo do dispositivo pisca com o verde aceso (seção 3.4.3.23).<br>- Nos ciclos seguintes, com a temperatura ainda acima do limiar, não surge outro alerta para a mesma anomalia ([**RF08**](#rf08)).<br>- Nenhuma requisição sai da plataforma para o sistema de chamados da JLL ([**RN02**](#rn02)).<br>**Critério de aprovação:** um único alerta, com os dados corretos, exibido em até 10 s, o ativo em `Atenção` e o LED de alerta ligado. |
+| **Resultado obtido** | Não executado nesta etapa. |
+| **Status** | Planejado |
+| **Observações** | Tipo: Sucesso. Evidências sugeridas: vídeo do celular com o alerta e do LED do dispositivo, e print do MQTTX Web com a leitura e o comando. A medição completa do [**RNF02**](#rnf02), com 30 disparos, repete este fluxo. |
+
+</details>
+
+<a id="cs03"></a>
+
+<details>
+<summary><strong>CS03 - Consumo de energia de uma carga conhecida chega correto ao painel | Planejado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CS03 |
+| **Situação de uso** | No fechamento do mês, o consultor Pedro Vaz usa o consumo de energia dos edifícios para calcular os indicadores ESG. Se o número do painel não for o mesmo medido no local, o relatório leva um dado distorcido ao cliente. |
+| **Persona e necessidade de negócio** | Pedro Vaz (cenários "fechamento da apuração mensal" e "apresentação de resultados", seção 3.2.1) e Juliana Ribeiro. Os indicadores vão para relatórios ESG de clientes e investidores ([**RNF01**](#rnf01)). |
+| **Requisitos** | [**RF04**](#rf04), [**RF05**](#rf05), [**RF11**](#rf11), [**RNF01**](#rnf01). |
+| **Configuração do ambiente** | Ambiente padrão, com a carga resistiva conhecida ligada pela extensão, o `SCT-013-030` no condutor de fase e o `ZMPT101B` na mesma tomada (seção 3.4.3.25). Seguir as regras de segurança da seção 3.4.3.25. |
+| **Ação do usuário** | 1. Com a carga desligada, anotar a `energia_acumulada` (Wh) da última mensagem no MQTTX Web e o indicador "Energia nas últimas 24 h" da visão geral do painel.<br>2. Ligar a carga por 10 minutos e, nesse período, comparar a corrente da tela de ativos com a do LCD em 3 ciclos.<br>3. Desligar a carga e, no ciclo seguinte, anotar de novo os dois valores. |
+| **Resposta esperada do sistema** | - Com a carga ligada, a corrente do ativo `Caixa de energia` no painel igual à do LCD no mesmo ciclo.<br>- O aumento do indicador "Energia nas últimas 24 h" igual ao aumento da `energia_acumulada` publicada no período, convertida para kWh quando o painel usar essa unidade.<br>- Nenhuma leitura de energia com `STATUS_SENSOR_FAULT` no período.<br>**Critério de aprovação:** a diferença entre o aumento mostrado no painel e o aumento publicado pelo dispositivo não passa do arredondamento do painel. |
+| **Resultado obtido** | Não executado nesta etapa. |
+| **Status** | Planejado |
+| **Observações** | Tipo: Sucesso. Evidências sugeridas: prints do painel e do MQTTX Web no início e no fim e a planilha com o cálculo. O alicate amperímetro só confirma a ordem de grandeza da corrente, por causa da resolução limitada na escala de 200 A ([CT41](#ct41)). |
+
+</details>
+
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)	
 
 _Registre as situações de uso do sistema revisadas utilizando a modelagem UML para descrever os fluxos de teste. <br>
