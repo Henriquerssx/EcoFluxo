@@ -24,6 +24,7 @@
 | 19/11/2026 | 0.4 | Grupo HydroVolt | Revisão final da Sprint 3: barramentos I2C, tópicos MQTT, ferramenta de gravação, itens planejados sinalizados, capacitor eletrolítico de 10 µF (item 24) e fotos do AHT10, do SCT-013-030 e dos capacitores |
 
 | 24/11/2026 | 0.5 | Laiza Guimarães | Preenchimento e consolidação da Seção 1.2 (Requisitos de Conectividade): tipo de Wi-Fi, necessidade de internet, endereço e portas do broker MQTT (EMQX Cloud), tabela de liberação de portas para TI e navegadores compatíveis com o dashboard (Card #159) |
+| 24/11/2026 | 0.6 | Heitor Goulart | Preenchimento da Seção 3 (Guia de Instalação): local e fixação do módulo central, alimentação, posicionamento de cada sensor, conferência da instalação pelo display, LEDs e dashboard, e gravação do firmware (Card #177) |
 
 ---
 
@@ -196,11 +197,153 @@ Descreva passo a passo como montar fisicamente os dispositivos IoT de sua soluç
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5.
 
-Descreva passo a passo como instalar os dispositivos IoT no espaço físico adequado, conectando-os à rede, de acordo com o que foi levantado com seu parceiro de projeto.
+Este guia é para quem vai instalar o EcoFluxo no edifício, normalmente o técnico de manutenção predial. O dispositivo chega montado (Seção 2) e com o software já gravado: instalar significa escolher o local, fixar o módulo central, posicionar cada sensor no equipamento, ligar e conferir se está tudo funcionando. Nos edifícios da JLL, esses pontos ficam em casas de máquinas, salas técnicas e quadros elétricos, perto dos equipamentos monitorados (climatização, *chillers*, bombas e quadros).
 
-* **Posicionamento e Alcance:** Especifique propriedades, limites e alcance do dispositivo em relação ao espaço destinado (ex.: distância máxima do roteador, altura de fixação).
-* **Grau de Proteção e Ambiente:** Especificações de proteção elétrica/invólucro (ex.: grau IP contra água e poeira em ambiente externo).
-* **Instalação do Firmware/Software:** Especifique como gravar ou atualizar os softwares no microcontrolador/dispositivo.
+> ⚠️ **Segurança antes de começar:**
+> * O `Sensor de Corrente Não Invasivo SCT-013-030` é instalado dentro do quadro elétrico e o `Sensor de Tensão AC ZMPT101B` é ligado à tomada. Mexer no quadro elétrico é tarefa de profissional habilitado (**NR-10**), com luvas isolantes e, sempre que possível, com o circuito desligado.
+> * Para instalar sensores acima de 2 m do piso, siga a **NR-35** (trabalho em altura).
+> * Antes de mexer na tubulação de água, feche o registro.
+
+### 3.1. Antes de ir ao local
+
+Confira estes itens antes de levar o dispositivo ao ponto de instalação:
+
+1. **Equipamento definido:** confirme com a coordenação de *facilities* qual equipamento este dispositivo vai monitorar. O cadastro do dispositivo na plataforma é feito pela coordenação (RF02), e não pelo técnico.
+2. **Rede:** confirme que há Wi-Fi de **2,4 GHz** com senha no local e que a TI liberou as portas da Seção 1.2.4 (checklist da Seção 1.2.6).
+3. **Tomadas:** são necessárias duas tomadas perto do ponto de instalação, uma para o carregador USB do `ESP32 DevKit` e outra para o plugue do `ZMPT101B`.
+4. **Cartão de memória:** confira se o `Cartão MicroSD 16GB (FAT32)` está encaixado no leitor. Ele guarda as medições quando a rede cai, e só deve ser colocado ou retirado com o dispositivo desligado.
+5. **Material de fixação:** abraçadeiras de nylon, fita dupla face de alta fixação, fita veda-rosca, chave de grifo ou inglesa, luvas isolantes e um celular com acesso ao dashboard.
+
+### 3.2. Onde instalar o módulo central
+
+O módulo central é a protoboard com o `ESP32 DevKit`, o `Display LCD 16x2`, os LEDs, o botão e o leitor de cartão. Escolha o local seguindo a tabela:
+
+| Critério | O que observar |
+| :--- | :--- |
+| **Perto do equipamento** | No protótipo, os sensores são ligados ao módulo central por cabos *jumper* curtos. Por isso, o módulo fica ao lado do equipamento monitorado, e não em outra sala. |
+| **Fora do equipamento** | Fixe o módulo na parede ou em uma estrutura ao lado, e nunca sobre o equipamento. A vibração de motores e bombas solta os *jumpers*, e furar o equipamento compromete a garantia do fabricante (RF04). |
+| **Local seco** | Mantenha o módulo longe de respingos, de bandejas de condensado e do piso que pode alagar. Se houver tubulação de água por perto, instale o módulo acima dela ou ao lado, nunca embaixo. |
+| **Sinal de Wi-Fi** | No ponto exato da instalação, conecte o celular à rede de 2,4 GHz e abra uma página qualquer. Se ela demorar ou não carregar, o sinal não serve: escolha outro ponto ou peça um repetidor à TI. |
+| **Visível e alcançável** | Deixe o display e os LEDs à altura dos olhos e o botão ao alcance da mão, porque é por eles que o técnico confere o estado do dispositivo no local. |
+
+**Grau de proteção:** o protótipo atual **não tem caixa de proteção** e, por isso, não tem grau IP. Ele só pode ser instalado em **ambiente interno, seco e abrigado**. Para a instalação definitiva em campo estão previstas uma caixa com proteção contra poeira e umidade (**IP65**) e uma fonte industrial.
+
+**Fixação:** prenda a protoboard em uma superfície plana com fita dupla face ou coloque-a dentro de uma caixa plástica parafusada na parede. Prenda os cabos com abraçadeiras para que nenhum fio fique esticado ou solto.
+
+### 3.3. Alimentação
+
+1. O `ESP32 DevKit` é alimentado pelo **cabo USB de dados** do kit, ligado a um carregador USB na tomada. O carregador **não faz parte do kit** e precisa fornecer **5 V e pelo menos 1 A**, porque o ESP32 tem picos de cerca de 0,5 A ao transmitir pelo Wi-Fi, somados ao consumo do display, do cartão e dos sensores. Carregadores de menos de 1 A podem fazer o dispositivo reiniciar sozinho. Durante os testes, o cabo também pode ser ligado a um computador.
+2. Ligue o carregador somente depois de posicionar todos os sensores (Seção 3.4).
+3. A `Fonte de Alimentação USB 5V 2A` do kit é exclusiva da minibomba da bancada de demonstração e não alimenta o dispositivo instalado.
+4. Se a energia cair, o dispositivo desliga e volta a funcionar sozinho quando a energia retorna. O total acumulado de água e de energia é retomado a partir do cartão de memória.
+
+### 3.4. Posicionamento de cada sensor
+
+#### 3.4.1. Sensor de Fluxo de Água YF-S201
+
+* **Onde:** na tubulação de água do ramal que será medido (rosca de 1/2"). Este é o único sensor **invasivo** do kit: ele entra no lugar de um trecho do cano, então a instalação deve ser feita por quem tem prática com encanamento.
+* **Como instalar:** feche o registro, aplique fita veda-rosca nas duas pontas e rosqueie o sensor com a **seta do corpo apontando no sentido em que a água corre**. Com a seta ao contrário, o sensor não mede corretamente.
+* **Depois de instalar:** abra o registro devagar e deixe a água correr por alguns segundos para tirar o ar da tubulação. Confira se não há gotejamento nas roscas.
+* **Limites:** o sensor mede de **1 a 30 L/min**. Abaixo de 1 L/min, a precisão não é garantida; acima de 30 L/min, o dispositivo marca a leitura como falha.
+
+#### 3.4.2. Sensor de Corrente Não Invasivo SCT-013-030
+
+* **Onde:** no quadro elétrico, no cabo que alimenta o equipamento monitorado (motor, bomba ou *chiller*).
+* **Como instalar:** abra a garra do sensor e abrace **somente o fio de fase**. Se a garra abraçar o cabo inteiro, com fase e neutro juntos, a leitura fica perto de zero. Feche a garra até ouvir o clique da trava e encaixe o plugue P2 no conector do módulo central.
+* **Sentido:** se a potência aparecer negativa no display (Seção 3.6), basta virar o sensor no fio.
+* **Limites:** o sensor aceita até 30 A, mas no protótipo a medição é confiável até cerca de **24 A**. Para equipamentos com corrente maior, é preciso um sensor de outro modelo.
+
+#### 3.4.3. Sensor de Tensão AC ZMPT101B
+
+* **Onde:** o plugue do sensor vai em uma tomada de 127 V, de preferência do mesmo circuito do equipamento monitorado, para que a potência calculada corresponda a ele.
+* **Cuidados:** a placa do sensor fica ligada à rede elétrica. Encaixe e retire o plugue sem tocar na placa e mantenha o borne isolado. O sensor mede até 250 V.
+
+#### 3.4.4. Sensor de Vazamento
+
+* **Onde:** no piso, no ponto mais baixo onde a água se acumula primeiro, por exemplo junto à base da bomba, embaixo da bandeja de condensado ou abaixo das conexões da tubulação.
+* **Como instalar:** deite a placa sensora no piso com as trilhas metálicas para cima e prenda as bordas com fita, sem cobrir as trilhas. O módulo pequeno ligado a ela (comparador) fica em local elevado, fora do alcance da água.
+
+#### 3.4.5. Sensor Ambiental AHT10
+
+* **Onde:** no ar da sala, para medir a temperatura e a umidade do ambiente, e não a do equipamento.
+* **Cuidados:** mantenha o sensor longe de saídas de ar-condicionado, da carcaça de motores, do sol direto e do próprio `ESP32 DevKit`, que esquenta um pouco durante o uso. Não encoste o sensor em superfícies quentes.
+
+#### 3.4.6. Sensor de Distância Laser ToF VL53L0X
+
+* **Onde:** na lateral de uma porta ou corredor, com o feixe atravessando a passagem na horizontal, apontado para o batente ou a parede do lado oposto.
+* **Altura:** na altura do tronco de um adulto. Assim o feixe pega o corpo, que passa uma vez só. Mais baixo, ele pega as pernas, que passam pelo feixe uma de cada vez e podem gerar contagem dobrada; mais alto, pode não pegar pessoas baixas. O feixe se abre em um cone de cerca de 25°, e a altura certa deve ser confirmada no local com algumas passagens de teste (Seção 3.6).
+* **Largura da passagem:** o sensor conta uma pessoa quando algo passa a menos de **1 m** dele. Em passagens mais largas que isso, a equipe técnica precisa ajustar o limite no software antes da instalação.
+* **Cuidados:** mantenha a lente limpa, sem sol direto, e não deixe nada parado no caminho do feixe (vaso, caixa, porta que fica aberta). Esse sensor conta passagens, mas não identifica pessoas nem diferencia entrada de saída.
+
+#### 3.4.7. Acelerômetro e Giroscópio MPU-6050 (GY-521)
+
+* **Onde:** na carcaça do motor ou da bomba, o mais perto possível do mancal (a peça que apoia o eixo). É por ele que a vibração do eixo chega à carcaça, e é nesse ponto que a norma de avaliação de vibração em máquinas (ISO 20816) indica fazer a medição.
+* **Como instalar:** limpe a superfície e prenda o sensor de forma **rígida**, com abraçadeira ou fita dupla face de alta fixação, sem furar o equipamento. Se o sensor ficar com folga, ele mede o balanço da própria placa, e não a vibração da máquina. Prenda também o cabo, para que ele não seja puxado pelo movimento.
+* **Observação:** o MPU-6050 é um sensor de bancada. Na instalação definitiva, ele deve ser trocado por um acelerômetro industrial.
+
+> Os sensores `DS18B20` (temperatura por sonda) e `HC-SR04` (nível de reservatório) ainda estão planejados e não fazem parte desta instalação.
+
+### 3.5. Ligar o dispositivo
+
+1. Confira se o cartão de memória está encaixado e se todos os sensores estão conectados.
+2. Ligue o carregador USB na tomada. Todos os LEDs acendem juntos por cerca de 1 segundo (teste das lâmpadas).
+3. O display mostra `Todos sensores` na primeira linha e `SD: OK` na segunda. Se aparecer `SD: ERRO`, desligue o dispositivo, reencaixe o cartão e ligue de novo.
+4. Cerca de 10 segundos depois, o display passa a mostrar as medições.
+5. Se for a primeira vez que o dispositivo é usado nesta rede Wi-Fi, configure a rede seguindo o Guia de Configuração (Seção 4) e depois volte para a Seção 3.6.
+
+### 3.6. Como saber se a instalação está correta
+
+Faça as quatro conferências abaixo, na ordem. Para todas elas basta olhar o dispositivo e o celular, sem nenhuma ferramenta.
+
+**1. LEDs:** com tudo funcionando, o **LED verde fica aceso fixo** e o **LED branco pisca a cada 1 segundo**. O branco piscando é normal nesta versão: ele indica que o dispositivo está configurado para ler todos os sensores. Se outra combinação aparecer, consulte a tabela de LEDs abaixo.
+
+**2. Telas do display:** cada toque curto no botão passa para a tela seguinte. Percorra todas as telas e faça o teste rápido de cada sensor. Nenhuma tela deve mostrar `SEM LEITURA`.
+
+| Tela | Sensor | O que deve aparecer | Teste rápido |
+| :---: | :--- | :--- | :--- |
+| **1** | `YF-S201` | Volume do período e total (`P:0.000L NORMAL` / `T:12.345 L`) | Abra uma torneira do ramal: o volume do período (`P:`) deve subir. |
+| **2** | `YF-S201` | Vazão (`Vazao NORMAL` / `V:0.00L/min`) | Com a torneira aberta, a vazão (`V:`) deve ficar acima de zero. |
+| **3** | `SCT-013-030` e `ZMPT101B` | Tensão e corrente (`127.0V 1.23A`) e potência (`P:156.2W`) | A tensão deve ficar perto de 127 V. Com o equipamento ligado, a corrente sobe e a potência deve ser **positiva**. |
+| **4** | `SCT-013-030` e `ZMPT101B` | Energia acumulada (`E:12.3Wh`) e estado (`NORMAL`) | O estado deve ser `NORMAL`, e não `FALHA I`, `FALHA V` ou `FALHA I+V`. |
+| **5** | `SCT-013-030` e `ZMPT101B` | Tela de diagnóstico (`DC I:1340 V:1000`) | Tela de uso da equipe técnica: o instalador não precisa conferir nada nela. |
+| **6** | Sensor de Vazamento | `SECO` e `Sem vazam.` | Pingue uma gota de água nas trilhas: a tela muda para `MOLHADO` e `VAZAMENTO!`. Seque a placa depois do teste, porque ela continua marcando vazamento enquanto estiver molhada. |
+| **7** | `AHT10` | Temperatura e umidade (`T:24.3C U:55%`) | Os valores devem ser parecidos com os de um termômetro da sala. |
+| **8** | `VL53L0X` | Passagens e distância (`Passagens: 0` / `D:1350mm`) | Com a passagem livre, a distância (`D:`) deve ser maior que 1100 mm, ou aparecer como `D:--` quando a parede oposta está fora do alcance. Passe pelo feixe: a contagem sobe (ela zera a cada 10 segundos). |
+| **9** | `MPU-6050` | Vibração total (`RMS:0.012g` / `Vibracao`) | Com o equipamento ligado, o valor deve ser maior do que com ele desligado. |
+| **10** | `MPU-6050` | Vibração por eixo (`X:0.010 Y:0.008` / `Z:0.005 g`) | Nenhum teste: tela de consulta. |
+| **11** | `MPU-6050` | Diagnóstico (`G:1.00g T:28C` / `NORMAL`) | Com o equipamento desligado, o valor `G:` deve ficar perto de **1,00 g**. Isso mostra que o sensor está lendo corretamente. |
+
+> Se o aviso `SD!` aparecer no fim da segunda linha de qualquer tela, o cartão de memória não está gravando. Desligue o dispositivo e reencaixe o cartão.
+
+**3. Conexão com a internet:** confira os LEDs mais uma vez. **Amarelo aceso sozinho** significa que o dispositivo não conectou ao Wi-Fi: refaça a configuração da Seção 4 ou procure um ponto com sinal melhor. **Amarelo e azul acesos** significa que o Wi-Fi funciona, mas o dispositivo não chega ao servidor: peça à TI para liberar a porta **8883** (Seção 1.2.4). Se nenhum dos dois aparecer, o dispositivo está conectado.
+
+**4. Dashboard:** no celular, abra o dashboard da plataforma EcoFluxo e localize o equipamento monitorado. Ele não deve aparecer como `Desconectado`, e o horário da última comunicação deve ser de poucos segundos atrás (o dispositivo envia medições a cada 10 segundos).
+
+Se as quatro conferências derem certo, a instalação está concluída. Deixe o dispositivo funcionando por 2 minutos e confira se o LED verde continua aceso, sem nenhum LED vermelho piscando.
+
+**Tabela de LEDs para a instalação:**
+
+| LEDs acesos | O que significa | O que fazer |
+| :--- | :--- | :--- |
+| Verde fixo (com o branco piscando) | Tudo funcionando | Nada. |
+| Amarelo | Sem Wi-Fi | Configurar a rede (Seção 4) ou melhorar o sinal no local. |
+| Amarelo + azul | Com Wi-Fi, mas sem conexão com o servidor | Pedir à TI a liberação da porta 8883 e conferir se a rede tem internet. |
+| Verde + amarelo (e `SD!` no display) | Cartão de memória ausente ou com erro | Desligar, reencaixar o cartão e ligar de novo. |
+| Verde + azul | Display sem resposta | Conferir os cabos do display na protoboard. |
+| Amarelo + azul + vermelho piscando | Sensor ambiental, de distância ou de vibração sem resposta | Ver qual tela mostra `SEM LEITURA` e conferir os cabos desse sensor. |
+| Azul + vermelho piscando | Leitura acima do limite do sensor (vazão, corrente, tensão ou vibração) | Conferir se o sensor é adequado ao equipamento (Seção 3.4). |
+| Amarelo + vermelho piscando | Ciclo de medição atrasado | Desligar e ligar de novo. Se continuar, chamar a equipe técnica. |
+| Verde + vermelho piscando (e `SD: DESATIVADO` ao ligar) | O dispositivo reiniciou várias vezes seguidas | Chamar a equipe técnica. |
+| Verde + amarelo piscando | Alerta de medição, como temperatura alta ou um aviso enviado pela plataforma | Não é defeito de instalação (ver Seção 5). |
+| Verde + azul piscando | Portal de configuração do Wi-Fi aberto | Terminar a configuração (Seção 4). |
+
+> Quando há mais de um problema ao mesmo tempo, as combinações se alternam a cada 2 segundos.
+
+### 3.7. Software do dispositivo (firmware)
+
+O dispositivo sai da bancada com o software gravado e configurado para ler todos os sensores, então **o instalador não precisa gravar nada**. A troca da rede Wi-Fi é feita pelo celular, sem regravar o software (Seção 4).
+
+Gravar ou atualizar o software é tarefa da equipe técnica responsável. Isso é necessário, por exemplo, para trocar o conjunto de sensores lidos, ajustar o limite de distância do `VL53L0X` ou recalibrar a medição de energia. A gravação é feita pelo cabo USB, com o Arduino IDE 2.x ou o `arduino-cli`, seguindo o passo a passo do [guia do protótipo físico](outros/montagem-prototipo-fisico.md#preparar-e-gravar-o-firmware). A rede Wi-Fi salva continua gravada no dispositivo depois de uma nova gravação do software.
 
 ---
 
