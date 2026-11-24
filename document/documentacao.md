@@ -3792,6 +3792,160 @@ _Aqui você deve registrar diversas situações de uso de seu sistema como um to
 **Desta vez, utilize diagramas de sequência UML para descrever os fluxos de teste do sistema.** <br>
 Siga as nomenclaturas e convenções já utilizadas anteriormente, e não se esqueça dos alinhamentos de negócios e experiência do usuário para pensar em situações representativas. Inclua figuras do protótipo físico e dashboards, além de descrições dos testes realizados para ilustrar o funcionamento do protótipo._
 
+#### 3.4.4.1. Cenários de teste do sistema completo
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os cenários a seguir descrevem situações de uso da plataforma EcoFluxo como um todo, do sensor na bancada até a tela do usuário: o ESP32 mede e publica no broker EMQX Cloud, o backend grava as leituras no Supabase e o painel web mostra os ativos e os alertas (seção 3.3.5). Cada cenário parte da rotina de uma persona (seção 3.2.1) e de uma necessidade da JLL registrada nos requisitos (seções 3.3.1 a 3.3.3) ou na matriz de riscos (seção 3.1.5), e serve de base para os testes do protótipo online. São seis cenários, identificados pelo prefixo **CS** (cenário do sistema): três de sucesso, que mostram a operação normal, o alerta de uma leitura fora do limite e o registro do consumo de energia, e três de falha, que reproduzem o sensor desconectado, a queda do Wi-Fi e o broker indisponível.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os cenários de falha seguem os pontos fracos já conhecidos da solução: dados de sensores incompletos ou inconsistentes (ameaça A2), alertas incorretos (ameaça A5), o sinal fraco das casas de máquinas e subsolos, apontado pela JLL na Sprint Review 1, e a dependência de um broker externo no plano gratuito (seção 3.4.3.24). Em todos eles, a regra é a mesma: uma leitura com falha nunca pode aparecer como uma medição real ([**RN08**](#rn08)), e uma queda de comunicação não pode interromper a coleta ([**RN07**](#rn07)).
+
+**Ambiente de teste**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Salvo indicação contrária no próprio cenário, todos partem do ambiente abaixo:
+
+- **Dispositivo:** o mesmo ambiente da seção 3.4.3.25, com o firmware da `develop` compilado com o `PERFIL_DEV`, todos os sensores ligados, incluindo o `MPU-6050`, que passou a fazer parte desse perfil, no barramento `Wire1` (endereço `0x68`), e o cartão microSD inserido, publicando em `jll/predio-01/bancada-01` (Tabela 25);
+- **Plataforma:** backend em execução e conectado ao broker, com o local da bancada, os quatro ativos (`Caixa d'água`, `Caixa de energia`, `Ar-condicionado` e `Presença de pessoas`) e o dispositivo `esp32-bancada-01` cadastrados no Supabase, com ciclo de 10 s (`sampling_interval_s = 10`), conforme o [README do backend](../src/backend/README.md). Com esse ciclo, um ativo fica `Desconectado` depois de 3 ciclos sem leitura, ou seja, 30 s ([**RF07**](#rf07));
+- **Interfaces:** painel web aberto em um computador, como a coordenadora, e em um celular, como o técnico;
+- **Instrumentos:** MQTTX Web inscrito em `{base}/#` (Quadro 7), Monitor Serial em 115200 baud, acesso ao console do EMQX Cloud, cronômetro e celular para filmar. O ESP32 e o computador de teste ficam sincronizados por NTP, para comparar o `timestamp_coleta` com o horário em que a informação aparece no painel.
+
+<div align="center">
+<sub>Quadro 9 – Cenários de teste do sistema completo</sub>
+</div>
+
+| ID | Cenário | Tipo | Persona | Necessidade da JLL | Requisitos | Status |
+|:---:|---|:---:|---|---|---|:---:|
+| [CS01](#cs01) | Operação normal, do sensor ao painel | Sucesso | Juliana Ribeiro | Ver o estado real dos equipamentos sem ir até eles | RF04, RF05, RF07, RNF03 | Planejado |
+| [CS02](#cs02) | Temperatura do ar-condicionado acima do limiar gera alerta | Sucesso | Marcos Oliveira | Saber na hora quando um ativo Tier 1 sai do normal | RF07, RF08, RN02, RN03, RNF02, RNF07 | Planejado |
+| [CS03](#cs03) | Consumo de energia de uma carga conhecida chega correto ao painel | Sucesso | Pedro Vaz | Usar números corretos nos relatórios ESG | RF04, RF05, RF11, RNF01 | Planejado |
+| [CS04](#cs04) | Sensor de temperatura desconectado durante a operação | Falha | Marcos Oliveira | Não confundir falha de sensor com anomalia do equipamento | RF06, RF07, RF08, RN08 | Planejado |
+| [CS05](#cs05) | Queda do Wi-Fi na casa de máquinas | Falha | Marcos Oliveira | Continuar coletando com sinal fraco e não confiar em dado parado | RF03, RF07, RN07, RNF05 | Planejado |
+| [CS06](#cs06) | Broker indisponível com a rede do prédio funcionando | Falha | Juliana Ribeiro | Saber quando os dados pararam de chegar | RF03, RF05, RF07, RN07 | Planejado |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os blocos abaixo seguem o formato da seção 3.4.3: situação de uso, configuração do ambiente, ação do usuário e resposta esperada do sistema, com o critério de aprovação. Os campos de resultado obtido, status e evidência serão preenchidos na execução dos testes.
+
+<a id="cs01"></a>
+
+<details>
+<summary><strong>CS01 - Operação normal, do sensor ao painel | Planejado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CS01 |
+| **Situação de uso** | No início do dia, ou antes de visitar um edifício, a coordenadora Juliana Ribeiro abre o painel para ver se os equipamentos estão funcionando. O que aparece na tela precisa ser o mesmo que está sendo medido no local. |
+| **Persona e necessidade de negócio** | Juliana Ribeiro (cenários "início do dia" e "visita a outro edifício", seção 3.2.1) e Marcos Oliveira. A JLL quer acompanhar os equipamentos sem depender de anotações manuais e planilhas separadas (seção 3.1.3.1). |
+| **Requisitos** | [**RF04**](#rf04), [**RF05**](#rf05), [**RF07**](#rf07), [**RNF03**](#rnf03). |
+| **Configuração do ambiente** | Ambiente padrão, com Wi-Fi e broker ativos, todos os sensores em `STATUS_NORMAL` e nenhum alerta aberto para os quatro ativos. |
+| **Ação do usuário** | 1. Ligar o ESP32 e aguardar a mensagem `online` em `{base}/status`.<br>2. Abrir a tela de ativos no computador e no celular.<br>3. Durante 2 minutos (12 ciclos), comparar a cada ciclo os valores do LCD com os do painel. |
+| **Resposta esperada do sistema** | - `online` em `{base}/status` e, a cada 10 s, uma mensagem por medição em `{base}/telemetria` com os sete campos do [**RF05**](#rf05).<br>- No painel, os quatro ativos em `Normal`, com a última leitura de cada sensor atualizada a cada ciclo, sem recarregar a página, e o horário da última comunicação ([**RF07**](#rf07)).<br>- Os valores do painel iguais aos do LCD no mesmo ciclo, considerando o arredondamento de cada tela.<br>- Nenhuma leitura com `STATUS_SENSOR_FAULT`.<br>**Critério de aprovação:** 12 ciclos seguidos exibidos no painel, sem ciclo faltando, com os valores iguais aos do LCD e os quatro ativos em `Normal` no computador e no celular. |
+| **Resultado obtido** | Não executado nesta etapa. |
+| **Status** | Planejado |
+| **Observações** | Tipo: Sucesso. Evidências sugeridas: vídeo com o LCD e o painel lado a lado e print do MQTTX Web com as mensagens do período. |
+
+</details>
+
+<a id="cs02"></a>
+
+<details>
+<summary><strong>CS02 - Temperatura do ar-condicionado acima do limiar gera alerta | Planejado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CS02 |
+| **Situação de uso** | Durante a ronda, a temperatura do ar-condicionado, um ativo Tier 1, passa do limite cadastrado. O técnico Marcos Oliveira precisa receber o alerta no celular na hora, com o ativo e o valor medido, e a coordenadora vê o mesmo alerta no painel. |
+| **Persona e necessidade de negócio** | Marcos Oliveira (cenário "alerta crítico", seção 3.2.1) e Juliana Ribeiro. Uma falha em um equipamento crítico pode parar a operação do cliente (seção 3.1.3.1), por isso a climatização tem prioridade ([**RN03**](#rn03)), e o alerta não abre chamados no sistema de ordens de serviço ([**RN02**](#rn02)). |
+| **Requisitos** | [**RF07**](#rf07), [**RF08**](#rf08), [**RN02**](#rn02), [**RN03**](#rn03), [**RNF02**](#rnf02), [**RNF07**](#rnf07). |
+| **Configuração do ambiente** | Ambiente padrão, com o ativo `Ar-condicionado` cadastrado como Tier 1 (`is_tier_1 = true`) e sem alerta aberto para ele. Antes do teste, anotar a temperatura medida pelo `AHT10` e cadastrar na plataforma, para esse ativo, um limiar de atenção 2 °C acima dela, sem regravar o firmware. O limiar precisa ficar abaixo de 35 °C, o limiar local do ESP32 (seção 3.4.3.23), para que o alerta venha da plataforma. |
+| **Ação do usuário** | 1. Segurar o `AHT10` entre os dedos até a temperatura passar do limiar.<br>2. Anotar o `timestamp_coleta` da primeira leitura acima do limiar no MQTTX Web e cronometrar até o alerta aparecer no celular.<br>3. Manter o sensor aquecido por mais 3 ciclos e observar a fila de alertas. |
+| **Resposta esperada do sistema** | - A leitura acima do limiar chega com `STATUS_NORMAL`, porque é uma medição real, e não uma falha de sensor.<br>- Um alerta aparece na tela de alertas, no celular e no computador, com a prioridade `Atenção`, o ativo `Ar-condicionado`, o valor medido e a situação `Pendente`, em até 10 s após o `timestamp_coleta` ([**RNF02**](#rnf02)).<br>- O ativo `Ar-condicionado` passa para `Atenção`.<br>- A plataforma publica `{"comando":"led_alerta","acao":"ligar"}` em `{base}/comando`, e o LED amarelo do dispositivo pisca com o verde aceso (seção 3.4.3.23).<br>- Nos ciclos seguintes, com a temperatura ainda acima do limiar, não surge outro alerta para a mesma anomalia ([**RF08**](#rf08)).<br>- Nenhuma requisição sai da plataforma para o sistema de chamados da JLL ([**RN02**](#rn02)).<br>**Critério de aprovação:** um único alerta, com os dados corretos, exibido em até 10 s, o ativo em `Atenção` e o LED de alerta ligado. |
+| **Resultado obtido** | Não executado nesta etapa. |
+| **Status** | Planejado |
+| **Observações** | Tipo: Sucesso. Evidências sugeridas: vídeo do celular com o alerta e do LED do dispositivo, e print do MQTTX Web com a leitura e o comando. A medição completa do [**RNF02**](#rnf02), com 30 disparos, repete este fluxo. |
+
+</details>
+
+<a id="cs03"></a>
+
+<details>
+<summary><strong>CS03 - Consumo de energia de uma carga conhecida chega correto ao painel | Planejado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CS03 |
+| **Situação de uso** | No fechamento do mês, o consultor Pedro Vaz usa o consumo de energia dos edifícios para calcular os indicadores ESG. Se o número do painel não for o mesmo medido no local, o relatório leva um dado distorcido ao cliente. |
+| **Persona e necessidade de negócio** | Pedro Vaz (cenários "fechamento da apuração mensal" e "apresentação de resultados", seção 3.2.1) e Juliana Ribeiro. Os indicadores vão para relatórios ESG de clientes e investidores ([**RNF01**](#rnf01)). |
+| **Requisitos** | [**RF04**](#rf04), [**RF05**](#rf05), [**RF11**](#rf11), [**RNF01**](#rnf01). |
+| **Configuração do ambiente** | Ambiente padrão, com a carga resistiva conhecida ligada pela extensão, o `SCT-013-030` no condutor de fase e o `ZMPT101B` na mesma tomada (seção 3.4.3.25). Seguir as regras de segurança da seção 3.4.3.25. |
+| **Ação do usuário** | 1. Com a carga desligada, anotar a `energia_acumulada` (Wh) da última mensagem no MQTTX Web e o indicador "Energia nas últimas 24 h" da visão geral do painel.<br>2. Ligar a carga por 10 minutos e, nesse período, comparar a corrente da tela de ativos com a do LCD em 3 ciclos.<br>3. Desligar a carga e, no ciclo seguinte, anotar de novo os dois valores. |
+| **Resposta esperada do sistema** | - Com a carga ligada, a corrente do ativo `Caixa de energia` no painel igual à do LCD no mesmo ciclo.<br>- O aumento do indicador "Energia nas últimas 24 h" igual ao aumento da `energia_acumulada` publicada no período, convertida para kWh quando o painel usar essa unidade.<br>- Nenhuma leitura de energia com `STATUS_SENSOR_FAULT` no período.<br>**Critério de aprovação:** a diferença entre o aumento mostrado no painel e o aumento publicado pelo dispositivo não passa do arredondamento do painel. |
+| **Resultado obtido** | Não executado nesta etapa. |
+| **Status** | Planejado |
+| **Observações** | Tipo: Sucesso. Evidências sugeridas: prints do painel e do MQTTX Web no início e no fim e a planilha com o cálculo. O alicate amperímetro só confirma a ordem de grandeza da corrente, por causa da resolução limitada na escala de 200 A ([CT41](#ct41)). |
+
+</details>
+
+<a id="cs04"></a>
+
+<details>
+<summary><strong>CS04 - Sensor de temperatura desconectado durante a operação | Planejado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CS04 |
+| **Situação de uso** | Um fio do sensor do ar-condicionado se solta. A falha não pode virar uma temperatura errada no painel, nem um alerta falso no celular do técnico, nem entrar nos totais usados nos relatórios. |
+| **Persona e necessidade de negócio** | Marcos Oliveira, que não costuma conferir se uma leitura digital é confiável, e Pedro Vaz, que precisa de dados válidos (seção 3.2.1). Corresponde às ameaças A2 e A5 da matriz de riscos (seção 3.1.5). |
+| **Requisitos** | [**RF06**](#rf06), [**RF07**](#rf07), [**RF08**](#rf08), [**RN08**](#rn08). |
+| **Configuração do ambiente** | Ambiente padrão, com o `AHT10` em `STATUS_NORMAL`, o limiar do CS02 cadastrado para o `Ar-condicionado` e nenhum alerta aberto para esse ativo. |
+| **Ação do usuário** | 1. Com o sistema em operação, retirar o jumper de SDA (`GPIO 16`) do `AHT10`, como no [CT51](#ct51).<br>2. Observar 6 ciclos (60 s) no LCD, no MQTTX Web e no painel.<br>3. Recolocar o jumper e observar mais 3 ciclos. |
+| **Resposta esperada do sistema** | - No dispositivo: `SEM LEITURA` na tela do ambiente, LEDs amarelo, vermelho (piscando) e azul, e mensagens de temperatura e umidade publicadas com `STATUS_SENSOR_FAULT`, enquanto energia e vazamento seguem em `STATUS_NORMAL`.<br>- No painel: a medição do `Ar-condicionado` sinalizada como falha de sensor, sem aparecer como uma temperatura válida.<br>- Nenhum alerta de temperatura criado, porque falha de sensor não é anomalia do equipamento ([**RF06**](#rf06)).<br>- O ativo não passa para `Desconectado`, porque o dispositivo continua se comunicando.<br>- As leituras com falha ficam gravadas na base e fora das médias e dos totais ([**RN08**](#rn08)).<br>- Após recolocar o jumper: `STATUS_NORMAL` em até 2 ciclos e a temperatura válida de volta ao painel, sem reiniciar o ESP32.<br>**Critério de aprovação:** todos os itens atendidos. |
+| **Resultado obtido** | Não executado nesta etapa. |
+| **Status** | Planejado |
+| **Observações** | Tipo: Falha. Evidências sugeridas: vídeo do dispositivo e do painel durante a retirada e a volta do jumper e print do MQTTX Web com as mensagens marcadas com `STATUS_SENSOR_FAULT`. |
+
+</details>
+
+<a id="cs05"></a>
+
+<details>
+<summary><strong>CS05 - Queda do Wi-Fi na casa de máquinas | Planejado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CS05 |
+| **Situação de uso** | O sinal some na casa de máquinas. O dispositivo precisa continuar medindo, e o painel precisa mostrar que os dados pararam de chegar, para a coordenadora não tomar uma leitura antiga como atual. Quando o sinal volta, tudo se recupera sozinho. |
+| **Persona e necessidade de negócio** | Marcos Oliveira (cenário "casa de máquinas ou subsolo", seção 3.2.1) e Juliana Ribeiro. A JLL apontou na Sprint Review 1 o sinal fraco e as redes bloqueadas nos prédios dos clientes ([**RF03**](#rf03)). |
+| **Requisitos** | [**RF03**](#rf03), [**RF07**](#rf07), [**RN07**](#rn07), [**RNF05**](#rnf05). |
+| **Configuração do ambiente** | Ambiente padrão, com o ponto de acesso que pode ser desligado, os quatro ativos em `Normal` e o painel aberto. |
+| **Ação do usuário** | 1. Anotar a última `amostra` publicada e desligar o ponto de acesso.<br>2. Manter desligado por 2 minutos (12 ciclos), observando o dispositivo e o painel.<br>3. Religar o ponto de acesso e cronometrar até a mensagem `online` e até os ativos voltarem a `Normal`. |
+| **Resposta esperada do sistema** | - No dispositivo: LED amarelo em até 10 s, medição e gravação no cartão contínuas e nenhum reinício, como no [CT54](#ct54).<br>- O broker publica `offline` em `{base}/status` cerca de 15 s após a queda.<br>- No painel: os quatro ativos em `Desconectado` em até 40 s após a queda (3 ciclos sem leitura mais o ciclo em andamento), sem continuar como `Normal` com a última leitura.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar, e os ativos de volta a `Normal` no primeiro ciclo recebido.<br>- As leituras do período sem rede, gravadas no cartão, chegam à base em ordem, com o `timestamp_coleta` original e sem duplicidade, conferidas pela `amostra` ([**RF03**](#rf03)).<br>**Critério de aprovação:** todos os itens atendidos. |
+| **Resultado obtido** | Não executado nesta etapa. |
+| **Status** | Planejado |
+| **Observações** | Tipo: Falha. Evidências sugeridas: vídeo do dispositivo e do painel durante a queda e a volta, e comparação entre o CSV do cartão e a base. Se o reenvio do cartão ainda não estiver implementado (seção 3.4.3.24), o último item deve ser registrado como não atendido, com a lacuna de leituras na base. |
+
+</details>
+
+<a id="cs06"></a>
+
+<details>
+<summary><strong>CS06 - Broker indisponível com a rede do prédio funcionando | Planejado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CS06 |
+| **Situação de uso** | O broker em nuvem sai do ar, por falha do serviço ou porque a cota do plano gratuito acabou, enquanto a rede do prédio continua funcionando. O dispositivo não pode parar de medir, a plataforma precisa mostrar que os dados pararam de chegar, e tudo deve voltar sozinho quando o broker voltar. |
+| **Persona e necessidade de negócio** | Juliana Ribeiro, que hoje precisa buscar outra fonte de dados quando a plataforma de um parceiro falha (seção 3.2.1). O broker é um serviço externo, e a JLL não pode perder a coleta por causa dele (seção 3.4.3.24). |
+| **Requisitos** | [**RF03**](#rf03), [**RF05**](#rf05), [**RF07**](#rf07), [**RN07**](#rn07). |
+| **Configuração do ambiente** | Ambiente padrão, com o Wi-Fi mantido, os quatro ativos em `Normal`, o painel aberto e acesso ao console do EMQX Cloud e à rota `GET /api/saude` do backend. |
+| **Ação do usuário** | 1. Parar o broker pelo botão *Stop* do console do EMQX Cloud, como no [CT49](#ct49).<br>2. Depois que o broker parar, manter parado por mais 60 s, observando o dispositivo, o painel e a `GET /api/saude`.<br>3. Religar pelo botão *Start* e cronometrar, a partir do broker em execução, até a mensagem `online` e até os ativos voltarem a `Normal`. |
+| **Resposta esperada do sistema** | - No dispositivo: LEDs amarelo e azul (Wi-Fi sem broker), novas tentativas de conexão no serial, medição, cartão, LCD e botão funcionando e nenhum reinício.<br>- No backend: a `GET /api/saude` mostra o MQTT desconectado.<br>- No painel: os quatro ativos em `Desconectado` após 3 ciclos sem leitura.<br>- Após religar: o ESP32 e o backend se reconectam sozinhos, `online` e telemetria de volta em até 30 s, a `GET /api/saude` mostra o MQTT conectado e os ativos voltam a `Normal`.<br>- As leituras do período sem broker chegam à base como no CS05 ([**RF03**](#rf03)).<br>**Critério de aprovação:** todos os itens atendidos, sem reiniciar o ESP32 nem o backend. |
+| **Resultado obtido** | Não executado nesta etapa. |
+| **Status** | Planejado |
+| **Observações** | Tipo: Falha. Evidências sugeridas: vídeo do dispositivo e do painel e prints do console do EMQX Cloud e da `GET /api/saude`. O broker demora alguns minutos para parar e voltar pelo console ([CT49](#ct49)). |
+
+</details>
+
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)	
 
 _Registre as situações de uso do sistema revisadas utilizando a modelagem UML para descrever os fluxos de teste. <br>
