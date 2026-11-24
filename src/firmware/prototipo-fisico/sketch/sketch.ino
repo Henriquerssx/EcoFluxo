@@ -21,21 +21,27 @@
 //   sensor_vazamento.*  sensor de vazamento (nivel de agua e chuva, analogico): seco ou molhado
 //   sensor_ambiente.*   sensor ambiental (I2C): AHT10 (temperatura e umidade)
 //   sensor_presenca.*   sensor de distancia VL53L0X (I2C): passagens pelo feixe (tarefa de leitura propria)
+//   sensor_vibracao.*   sensor de vibracao MPU-6050 (I2C): aceleracao RMS por eixo e resultante (tarefa de
+//                       leitura propria, FIFO do chip)
 //   barramento.*        segundo barramento I2C (Wire1), trava de acesso dividida pelos sensores I2C
 //                       e recuperacao de barramento I2C preso (Wire1 e LCD)
 //   adc_compartilhado.* trava de acesso ao ADC dividida pelo botao, energia e vazamento
 //   armazenamento.*    cartao microSD: CSV, gravacao e restauracao da contagem
 //   saidas.*            LCD (telas), LEDs de estado e logica de falhas
-//   botao.*             botao de troca de tela do LCD (debouncing por hardware, filtro RC)
+//   botao.*             botao: toque curto troca a tela do LCD, segurar abre o portal do Wi-Fi
+//                       (debouncing por hardware, filtro RC)
 //   reinicio.*          motivo do reinicio, ciclo de reinicios (modo degradado) e heap minimo
 //   hora.*              fuso horario e timestamp
 //   ciclo.h             identificacao de um periodo fechado
 //   rede.*              Wi-Fi, MQTT (esp_mqtt, TLS, QoS 1) e NTP, fora do loop, com reconexao
-//                       automatica e fila dos comandos recebidos
+//                       automatica e fila dos comandos recebidos; rede salva na NVS e abertura
+//                       e fechamento do portal do Wi-Fi
+//   portal.*            pagina do portal do Wi-Fi: DNS cativo, servidor web e busca de redes
 //   telemetria.*        publicacoes: medicoes do ciclo (publicarSensores) e evento do botao
 //   comandos.*          validacao e execucao dos comandos recebidos (tratarMensagemRecebida)
 //   alerta.*            alerta nos LEDs: comando MQTT e limiar local de temperatura
-//   segredos.h          dados de acesso do Wi-Fi e do broker (fora do Git; modelo em segredos.example.h)
+//   segredos.h          rede Wi-Fi reserva, senha do portal e dados do broker (fora do Git;
+//                       modelo em segredos.example.h)
 //
 // Sensor de agua YF-S201: fio amarelo (sinal, passando pelo divisor de tensao) -> GPIO 27
 // Sensor de vazamento: VCC -> 3V3 | GND -> GND | S (sinal) -> GPIO 34
@@ -49,20 +55,28 @@
 //   Separado do LCD porque o adaptador do LCD tem pull-ups para 5 V em SDA/SCL.
 // Sensor de presenca VL53L0X (I2C 0x29, mesmo barramento Wire1 do ambiente): VIN -> 3V3 | GND -> GND
 //   | SDA -> GPIO 16 | SCL -> GPIO 17 | XSHUT e GPIO1 soltos
+// Sensor de vibracao MPU-6050 / GY-521 (I2C 0x68, mesmo barramento Wire1): VCC -> 3V3 | GND -> GND
+//   | SDA -> GPIO 16 | SCL -> GPIO 17 | AD0 -> GND | INT solto
 // Modulo microSD (SPI): CS -> GPIO 5 | SCK -> GPIO 18 | MOSI -> GPIO 23 | MISO -> GPIO 19
 //                       VCC -> 5V | GND -> GND
 // LEDs (cada um com resistor proprio, catodo no GND):
 //   verde GPIO 33 | amarelo GPIO 25 | vermelho GPIO 26 | azul GPIO 32 | branco GPIO 4
-// Botao de troca de tela: GPIO 35, com pull-up de 10k no 3V3, botao do pull-up ao GND,
+// Botao: GPIO 35, com pull-up de 10k no 3V3, botao do pull-up ao GND,
 //   10k do pull-up ao pino e capacitor de 100nF do pino ao GND; leitura por ADC com
 //   histerese, numa tarefa propria do FreeRTOS (detalhes em botao.cpp)
+//   Toque curto: proxima tela do LCD (contado ao soltar). Segurar 10 s (TEMPO_SEGURAR_PORTAL_MS):
+//   abre o portal do Wi-Fi, a rede "EcoFluxo" (senha no segredos.h) com a pagina em
+//   http://4.3.2.1 para escolher a rede e a senha; segurar 10 s de novo fecha. Ao salvar, o
+//   ESP32 conecta na rede nova sem reiniciar; sem salvar, o portal fecha sozinho em 5 min.
+//   A rede salva fica na NVS; sem rede salva, vale a reserva do segredos.h.
 // Bibliotecas: "LiquidCrystal I2C" (Frank de Brabander); "Adafruit AHTX0", com as
 //   dependencias "Adafruit Unified Sensor", "Adafruit BusIO" e "Adafruit SH110X" (esta ultima exigida
-//   pelo pacote; so nos perfis com o ambiente); "VL53L0X" (Pololu, so nos perfis com a presenca)
+//   pelo pacote; so nos perfis com o ambiente); "VL53L0X" (Pololu, so nos perfis com a presenca).
+//   O MPU-6050 nao usa biblioteca: os registradores sao lidos direto (sensor_vibracao.cpp).
 // SD, SPI, Wire, WiFi, esp_task_wdt, o cliente MQTT do ESP-IDF (mqtt_client.h) e o leitor de
 // JSON cJSON ja vem com o pacote ESP32.
-// Watchdog de tarefas (WDT_TIMEOUT_S): vigia o loop() e as tarefas do botao, da energia e da
-// presenca. Travou: o ESP32 reinicia e a contagem e restaurada do cartao.
+// Watchdog de tarefas (WDT_TIMEOUT_S): vigia o loop() e as tarefas do botao, da energia, da
+// presenca e da vibracao. Travou: o ESP32 reinicia e a contagem e restaurada do cartao.
 // O cartao deve estar formatado em FAT32.
 //
 // Combinacoes dos LEDs (V verde, A amarelo, R vermelho, Z azul):
@@ -73,13 +87,18 @@
 //   V+R    modo degradado: 3 reinicios seguidos por watchdog ou panic; cartao desativado ate o
 //          EN ou desligar (o V+A do cartao aparece junto)
 //   R+Z    falha de medicao: vazao acima de 30 L/min (agua), corrente acima de 30 A ou tensao acima de 250 V (energia)
+//          ou aceleracao no limite da escala de 4 g (vibracao)
 //   R      falha de medicao de sinal analogico: energia (corrente ou tensao fora da faixa do ADC ou
-//          bias fora do esperado) ou vazamento (sinal instavel, sensor solto, ou acima do maximo)
+//          bias fora do esperado), vazamento (sinal instavel, sensor solto, ou acima do maximo) ou
+//          vibracao (valor congelado, gravidade ou temperatura interna do chip fora da faixa)
 //   A+R    falha de medicao: janela de medicao maior que 15 s
-//   A+R+Z  falha de medicao de um sensor I2C: ambiente (sem resposta ou leitura fora da faixa)
-//          ou presenca (sem resposta ou erro de leitura)
+//   A+R+Z  falha de medicao de um sensor I2C: ambiente (sem resposta ou leitura fora da faixa),
+//          presenca (sem resposta ou erro de leitura) ou vibracao (sem resposta, chip nao
+//          reconhecido, chip reiniciado, FIFO estourada ou poucas amostras)
 //   A      sem Wi-Fi: medicao e gravacao no cartao continuam
 //   A+Z    com Wi-Fi, mas sem conexao com o broker MQTT
+//   V+Z piscando  portal do Wi-Fi aberto (o azul pisca a cada 0,5 s; no V+Z do LCD ele fica
+//          fixo). Medicao e gravacao no cartao continuam
 //   V+A piscando  alerta: comando MQTT de ligar ou temperatura no limiar local (o amarelo
 //          pisca a cada 0,5 s; no V+A do cartao ele fica fixo)
 //   V+A+R+Z+B so no teste de lampadas, logo apos a inicializacao
@@ -196,7 +215,7 @@ void fechaPeriodo(uint32_t agora) {
 // ---------- Setup e loop ----------
 
 // Configura o watchdog para reiniciar o ESP32 se o loop() ou uma tarefa inscrita (botao,
-// energia, presenca) travar.
+// energia, presenca, vibracao) travar.
 void iniciaWatchdog() {
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
   esp_task_wdt_config_t cfg = {};
@@ -212,7 +231,7 @@ void iniciaWatchdog() {
 
 // Inicia a serial, o controle de reinicios, o watchdog, a hora, os LEDs, os sensores, o LCD
 // e o cartao. O watchdog vem antes de qualquer tarefa ser criada, para que as tarefas do botao,
-// da energia e da presenca possam se inscrever nele.
+// da energia, da presenca e da vibracao possam se inscrever nele.
 void setup() {
   Serial.begin(115200);
   iniciaReinicio();
@@ -258,6 +277,9 @@ void loop() {
   uint32_t agora = millis();
   if (agora - inicioJanela >= INTERVALO_MS) fechaPeriodo(agora);
 
+  // Botao segurado por TEMPO_SEGURAR_PORTAL_MS: abre ou fecha o portal do Wi-Fi.
+  if (lerPedidoPortal()) alternaPortal(agora);
+
   // Cada acionamento passa para a proxima tela do LCD. A linha na serial numera os
   // acionamentos, para conferir o teste dos 50 toques.
   if (lerBotao()) {
@@ -276,6 +298,13 @@ void loop() {
   }
 
   atualizaRede(agora);
+  // O portal abre pelo botao e fecha sozinho (rede salva ou tempo maximo): o LCD troca de tela
+  // na mudanca.
+  static bool portalAntes = false;
+  if (portalAberto() != portalAntes) {
+    portalAntes = portalAberto();
+    redesenhaLcd();
+  }
   tratarMensagemRecebida();   // comandos do broker: ligam ou desligam o alerta nos LEDs
   atualizaLeds(agora);
 }
