@@ -23,6 +23,8 @@
 | 18/11/2026 | 0.3 | Grupo HydroVolt | Atualização do kit conforme BOM revisado: troca do BME280 pelo AHT10, especificação do SCT-013-030 (30 A / 1 V), inclusão do ZMPT101B (e cabo), sensor de vazamento, VL53L0X, botão, jack P2, passivos atualizados, pinagem I2C (`Wire` e `Wire1`) e seção de descarte |
 | 19/11/2026 | 0.4 | Grupo HydroVolt | Revisão final da Sprint 3: barramentos I2C, tópicos MQTT, ferramenta de gravação, itens planejados sinalizados, capacitor eletrolítico de 10 µF (item 24) e fotos do AHT10, do SCT-013-030 e dos capacitores |
 
+| 24/11/2026 | 0.5 | Laiza Guimarães | Preenchimento e consolidação da Seção 1.2 (Requisitos de Conectividade): tipo de Wi-Fi, necessidade de internet, endereço e portas do broker MQTT (EMQX Cloud), tabela de liberação de portas para TI e navegadores compatíveis com o dashboard (Card #159) |
+
 ---
 
 ## 1. Componentes e Recursos
@@ -101,35 +103,60 @@ O sistema conta ainda com um controlador local responsável por ler e processar 
 | **Arduino IDE 2.x / arduino-cli** | Ferramenta de Gravação e Manutenção | Programa utilizado pela equipe técnica responsável para atualizar e gravar o software embarcado (firmware C++) nos controladores ESP32, quando necessário. |
 
 ### 1.2. Requisitos de Conectividade
-*Abaixo estão listadas as redes, protocolos de comunicação, barramentos de hardware e especificações de backend necessários para a operação contínua e segura da plataforma EcoFluxo.*
+*Esta seção detalha o tipo de rede sem fio, a necessidade de internet, os endereços e portas de comunicação, os navegadores compatíveis e as conexões locais necessários para instalar e operar a plataforma EcoFluxo de forma contínua e segura.*
 
-* **Redes e Comunicação Sem Fio:**
-  * **Wi-Fi Predial 802.11 b/g/n (2.4 GHz):** O dispositivo conecta-se à rede sem fio local de automação predial da JLL, que precisa ser de 2.4 GHz com nome e senha (redes com login de usuário, como as corporativas, não são aceitas). A infraestrutura de TI do edifício deve garantir cobertura de sinal nas salas técnicas e liberar rede na frequência de 2.4 GHz (o microcontrolador não opera em redes puras de 5 GHz).
-  * **Memória de Contingência contra Quedas de Rede (Buffer Offline):** Caso o sinal Wi-Fi caia ou oscile, a operação da máquina não é interrompida. O ESP32 continua gravando as medições no cartão MicroSD local, com a ordem cronológica preservada. A retransmissão automática dessas medições quando a conexão retornar está prevista para as próximas versões.
+#### 1.2.1. Rede Wi-Fi Suportada pelo Dispositivo
+- **Padrão e frequência:** O controlador ESP32 conecta-se exclusivamente a redes Wi-Fi na frequência de **2,4 GHz** (padrão **IEEE 802.11 b/g/n**). Redes que operam apenas em **5 GHz não são compatíveis** com o dispositivo.
+- **Tipo de autenticação:** A rede deve utilizar nome da rede (SSID) e senha padrão (**WPA2/WPA3 Pessoal**). Redes corporativas que exigem login individual com usuário e senha ou certificado digital (autenticação *Enterprise* / 802.1X) **não são aceitas**.
+- **Cobertura no local de instalação:** Antes de fixar o equipamento, confirme que o sinal Wi-Fi de 2,4 GHz chega com estabilidade até a sala técnica, casa de máquinas ou quadro elétrico onde o módulo será instalado.
 
-* **Protocolos de Aplicação e Transporte:**
-  * **MQTT v3.1.1 (Message Queuing Telemetry Transport):** Protocolo leve e assíncrono para publicação contínua de medições (a cada 10 segundos na bancada; 30 segundos previstos na operação) e recebimento dos comandos de alerta. Utiliza nível de garantia de entrega **QoS 1** (o broker confirma o recebimento de cada mensagem).
-  * **HTTP / HTTPS (REST):** Protocolo web padrão para requisições seguras entre a interface do usuário (computador e celular) e o backend em nuvem (servidor Node.js com banco Supabase), com autenticação por tokens JWT em cookies seguros, prevista para o protótipo online.
-  * **NTP (Network Time Protocol):** Sincronização horária automática via internet (porta UDP 123 sincronizada com servidores oficiais `pool.ntp.br`), garantindo que todos os carimbos de data/hora (*timestamp*) estejam no fuso de Brasília (UTC-3), facilitando a auditoria de turnos pela equipe de manutenção.
+#### 1.2.2. Necessidade de Conexão com a Internet e Contingência Offline
+- **Conexão com a internet obrigatória para operação em nuvem:** **Sim**, a rede Wi-Fi utilizada pelo dispositivo precisa ter acesso ativo à internet para:
+1. Enviar em tempo real as medições coletadas para o servidor de mensagens (**broker MQTT**) na nuvem;
+2. Sincronizar automaticamente a data e a hora do dispositivo via internet (**NTP**), garantindo o registro correto dos horários de cada leitura no fuso de Brasília (UTC-3);
+3. Permitir que técnicos, coordenadores e consultores acessem o **painel web (dashboard)** e os dados armazenados na plataforma em nuvem.
+- **Funcionamento durante quedas de Wi-Fi ou internet (contingência local):** Se o Wi-Fi ou a internet falharem temporariamente, **a máquina monitorada continua operando normalmente** e o dispositivo não perde os registros: o ESP32 segue exibindo os valores no visor LCD local e gravando as medições em ordem cronológica no cartão **MicroSD (FAT32)** interno. *(A retransmissão automática desses dados gravados no cartão após o restabelecimento da conexão está prevista para versões futuras.)*
 
-* **Barramentos e Conexões Físicas Locais:**
-  * **Barramento I2C Principal (`Wire` - 100 kHz):** Comunicação entre o ESP32, o Display LCD 16×2 (endereço `0x27`) utilizando `GPIO 21` (SDA) e `GPIO 22` (SCL).
-  * **Barramento I2C Secundário (`Wire1` - 100 kHz):** Barramento dedicado para o sensor ambiental `AHT10` (endereço `0x38`) o sensor de distância `VL53L0X` (`0x29`) e o sensor de vibração planejado `MPU-6050` (`0x68`) nos pinos `GPIO 16` (SDA) e `GPIO 17` (SCL).
-  * **Barramento SPI (`VSPI`):** Linhas de leitura e escrita dedicadas (`CS = GPIO 5`, `SCK = GPIO 18`, `MISO = GPIO 19`, `MOSI = GPIO 23`) para comunicação direta com o módulo de cartão MicroSD.
-  * **Entradas Analógicas (ADC) e Digitais:** `YF-S201` (`GPIO 27` com divisor `2 × 10 kΩ`), botão de troca de tela (`GPIO 35` com filtro RC `2 × 10 kΩ + 100 nF`), `SCT-013-030` (`GPIO 39`), `ZMPT101B` (`GPIO 36`) e sensor de vazamento (`GPIO 34`).
-  * **Barramento 1-Wire (planejado):** Comunicação digital de fio único prevista para a sonda de temperatura blindada `DS18B20`.
+#### 1.2.3. Endereço e Porta do Broker MQTT (Comunicação em Tempo Real)
+- **Serviço utilizado:** **EMQX Cloud** (plano *Serverless*, instância `jll-ecofluxo`, hospedada na região AWS `us-east-1`), com comunicação criptografada (TLS/SSL) e usuário e senha individuais para cada dispositivo.
+- **Endereço e porta para o dispositivo (ESP32) e servidor da plataforma:** `mqtts://kf92b66e.ala.us-east-1.emqxsl.com`, **porta `8883`** (TCP sobre TLS/SSL, utilizando o certificado de autoridade `emqxsl-ca.crt` / DigiCert Global Root G2).
+- **Endereço e porta para acompanhamento técnico via navegador (MQTTX Web):** `wss://kf92b66e.ala.us-east-1.emqxsl.com` (caminho `/mqtt`), **porta `8084`** (WebSocket seguro / WSS).
+- **Comportamento de comunicação:** O dispositivo utiliza o protocolo **MQTT v3.1.1** com garantia de entrega **QoS 1** (o servidor confirma o recebimento de cada mensagem) e envia medições a cada **10 segundos** na configuração de bancada (com intervalo de 30 segundos previsto para operação contínua). O único comando recebido pelo equipamento destina-se ao alerta luminoso nos LEDs (`led_alerta`), sem atuação direta nem desligamento de máquinas prediais.
+- **Estrutura de tópicos MQTT:**
+- **Telemetria contínua:** `jll/{propriedade_id}/{ativo_id}/telemetria` (campos: `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade`, `status`).
+- **Estado de conexão:** `jll/{propriedade_id}/{ativo_id}/status` (`online` ou `offline`).
+- **Evento do botão físico:** `jll/{propriedade_id}/{ativo_id}/evento/botao`.
+- **Comando recebido pelo dispositivo:** `jll/{propriedade_id}/{ativo_id}/comando` (`led_alerta`).
 
-* **Requisitos de Infraestrutura / Liberações de Rede (TI do Edifício):**
-  * **Broker MQTT:** EMQX Cloud (plano Serverless, servidor em nuvem gerenciado), com conexão cifrada e usuário próprio para cada dispositivo.
-  * **Portas a liberar na rede predial:**
-    * **Porta 8883 (TCP com TLS/SSL):** Canal seguro e criptografado para transmissão de telemetria, usado pelo ESP32; o cliente de testes MQTTX Web usa a porta 8084 (WSS).
-    * **Porta 123 (UDP):** Sincronização do relógio por NTP.
-    * **Porta 443 (HTTPS):** Acesso à interface web e APIs em nuvem.
-  * **Estrutura de Tópicos MQTT:**
-    * Telemetria contínua: `jll/{propriedade_id}/{ativo_id}/telemetria` (contendo os campos padrão de leitura: `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade`, `status`).
-    * Estado de conexão: `jll/{propriedade_id}/{ativo_id}/status` (`online` ou `offline`).
-    * Evento do botão: `jll/{propriedade_id}/{ativo_id}/evento/botao`.
-    * Comando recebido pelo dispositivo: `jll/{propriedade_id}/{ativo_id}/comando` (`led_alerta`, que liga ou desliga o alerta nos LEDs).
+#### 1.2.4. Resumo de Endereços e Portas para Liberação pela TI do Edifício
+Caso a rede predial possua bloqueios ou *firewall*, a equipe de TI deve liberar o acesso de saída (*outbound*) aos seguintes destinos:
+
+| Serviço / Finalidade | Endereço / Servidor | Protocolo e Porta | Quem Utiliza |
+| :--- | :--- | :--- | :--- |
+| **Broker MQTT (Telemetria e Comandos)** | `kf92b66e.ala.us-east-1.emqxsl.com` | **TCP `8883`** (MQTT com TLS/SSL) | Dispositivo ESP32 e Backend |
+| **Broker MQTT (Diagnóstico Web - MQTTX)** | `kf92b66e.ala.us-east-1.emqxsl.com` (`/mqtt`) | **TCP `8084`** (WSS - WebSocket TLS) | Navegador da equipe técnica (testes) |
+| **Sincronização de Relógio (NTP)** | `pool.ntp.br` e `a.st1.ntp.br` | **UDP `123`** (NTP, fuso UTC-3) | Dispositivo ESP32 |
+| **Dashboard Web e APIs em Nuvem** | Plataforma Web (Vercel) e Banco (Supabase) | **TCP `443`** (HTTPS) | Navegador dos usuários e Servidor |
+
+#### 1.2.5. Navegadores e Requisitos para Acesso ao Dashboard Web
+- **Navegadores compatíveis (em uma das duas versões mais recentes de cada):**
+- **Computador (Windows, macOS ou Linux):** **Google Chrome** ou **Microsoft Edge**.
+- **Celular Android:** **Google Chrome**.
+- **iPhone (iOS):** **Safari**.
+- **Requisitos de acesso:** Conexão ativa com a internet (protocolo **HTTPS**, porta **443**), **cookies habilitados** no navegador (necessários para manter o login seguro da sessão) e tela com largura mínima de **360 px** (a interface adapta-se de celulares a monitores desktop sem rolagem horizontal).
+- **Endereço de acesso:** O painel web (hospedado na **Vercel**) deve ser acessado pelo link oficial do ambiente publicado fornecido pela equipe técnica ou coordenação responsável pela implantação.
+
+#### 1.2.6. Checklist Rápido de Conectividade Antes da Instalação
+1. Confirmar que há rede Wi-Fi **2,4 GHz** com nome (SSID) e senha no local de instalação do sensor.
+2. Verificar se a rede possui **acesso à internet** e se as portas **8883 (TCP)**, **123 (UDP)** e **443 (TCP)** estão liberadas pela TI do edifício.
+3. Garantir que o usuário possui um dos **navegadores compatíveis** (Chrome, Edge ou Safari atualizados) com cookies habilitados para acessar o dashboard.
+
+#### 1.2.7. Barramentos e Conexões Físicas Locais (Hardware do Dispositivo)
+- **Barramento I2C Principal (`Wire` - 100 kHz):** Comunicação entre o ESP32 e o Display LCD 16×2 (endereço `0x27`) utilizando `GPIO 21` (SDA) e `GPIO 22` (SCL).
+- **Barramento I2C Secundário (`Wire1` - 100 kHz):** Barramento dedicado para o sensor ambiental `AHT10` (endereço `0x38`), o sensor de distância `VL53L0X` (`0x29`) e o sensor de vibração planejado `MPU-6050` (`0x68`) nos pinos `GPIO 16` (SDA) e `GPIO 17` (SCL).
+- **Barramento SPI (`VSPI`):** Linhas de leitura e escrita dedicadas (`CS = GPIO 5`, `SCK = GPIO 18`, `MISO = GPIO 19`, `MOSI = GPIO 23`) para comunicação direta com o módulo de cartão MicroSD.
+- **Entradas Analógicas (ADC) e Digitais:** `YF-S201` (`GPIO 27` com divisor `2 × 10 kΩ`), botão de troca de tela (`GPIO 35` com filtro RC `2 × 10 kΩ + 100 nF`), `SCT-013-030` (`GPIO 39`), `ZMPT101B` (`GPIO 36`) e sensor de vazamento (`GPIO 34`).
+- **Barramento 1-Wire (planejado):** Comunicação digital de fio único prevista para a sonda de temperatura blindada `DS18B20`.
 
 ---
 
