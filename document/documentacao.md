@@ -3792,6 +3792,21 @@ _Aqui você deve registrar diversas situações de uso de seu sistema como um to
 **Desta vez, utilize diagramas de sequência UML para descrever os fluxos de teste do sistema.** <br>
 Siga as nomenclaturas e convenções já utilizadas anteriormente, e não se esqueça dos alinhamentos de negócios e experiência do usuário para pensar em situações representativas. Inclua figuras do protótipo físico e dashboards, além de descrições dos testes realizados para ilustrar o funcionamento do protótipo._
 
+#### 3.4.4.1. Cenários de teste do sistema completo
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os cenários a seguir descrevem situações de uso da plataforma EcoFluxo como um todo, do sensor na bancada até a tela do usuário: o ESP32 mede e publica no broker EMQX Cloud, o backend grava as leituras no Supabase e o painel web mostra os ativos e os alertas (seção 3.3.5). Cada cenário parte da rotina de uma persona (seção 3.2.1) e de uma necessidade da JLL registrada nos requisitos (seções 3.3.1 a 3.3.3) ou na matriz de riscos (seção 3.1.5), e serve de base para os testes do protótipo online. São seis cenários, identificados pelo prefixo **CS** (cenário do sistema): três de sucesso, que mostram a operação normal, o alerta de uma leitura fora do limite e o registro do consumo de energia, e três de falha, que reproduzem o sensor desconectado, a queda do Wi-Fi e o broker indisponível.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os cenários de falha seguem os pontos fracos já conhecidos da solução: dados de sensores incompletos ou inconsistentes (ameaça A2), alertas incorretos (ameaça A5), o sinal fraco das casas de máquinas e subsolos, apontado pela JLL na Sprint Review 1, e a dependência de um broker externo no plano gratuito (seção 3.4.3.24). Em todos eles, a regra é a mesma: uma leitura com falha nunca pode aparecer como uma medição real ([**RN08**](#rn08)), e uma queda de comunicação não pode interromper a coleta ([**RN07**](#rn07)).
+
+**Ambiente de teste**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Salvo indicação contrária no próprio cenário, todos partem do ambiente abaixo:
+
+- **Dispositivo:** o mesmo ambiente da seção 3.4.3.25, com o firmware da `develop` compilado com o `PERFIL_DEV`, todos os sensores ligados e o cartão microSD inserido, publicando em `jll/predio-01/bancada-01` (Tabela 25);
+- **Plataforma:** backend em execução e conectado ao broker, com o local da bancada, os quatro ativos (`Caixa d'água`, `Caixa de energia`, `Ar-condicionado` e `Presença de pessoas`) e o dispositivo `esp32-bancada-01` cadastrados no Supabase, com ciclo de 10 s (`sampling_interval_s = 10`), conforme o [README do backend](../src/backend/README.md). Com esse ciclo, um ativo fica `Desconectado` depois de 3 ciclos sem leitura, ou seja, 30 s ([**RF07**](#rf07));
+- **Interfaces:** painel web aberto em um computador, como a coordenadora, e em um celular, como o técnico;
+- **Instrumentos:** MQTTX Web inscrito em `{base}/#` (Quadro 7), Monitor Serial em 115200 baud, acesso ao console do EMQX Cloud, cronômetro e celular para filmar. O ESP32 e o computador de teste ficam sincronizados por NTP, para comparar o `timestamp_coleta` com o horário em que a informação aparece no painel.
+
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)	
 
 _Registre as situações de uso do sistema revisadas utilizando a modelagem UML para descrever os fluxos de teste. <br>
