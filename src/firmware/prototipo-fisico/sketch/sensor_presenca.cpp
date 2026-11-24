@@ -16,7 +16,7 @@
 // ha como saber o sentido, e o firmware grava passagens, nao entradas, saidas nem ocupacao.
 //
 // Ligacao: VIN -> 3V3 | GND -> GND | SDA -> GPIO 16 | SCL -> GPIO 17 | XSHUT e GPIO1 soltos
-// Divide o barramento Wire1 (so 3,3 V) com o sensor ambiente (ver barramento.h).
+// Divide o barramento Wire1 (so 3,3 V) com os sensores ambiente e de vibracao (ver barramento.h).
 //
 // Medicao: o sensor mede sozinho, em modo continuo, a cada PERIODO_MEDICAO_MS, e uma tarefa do
 // FreeRTOS le cada distancia. Uma passagem e contada quando algo fica mais perto que LIMIAR_MM

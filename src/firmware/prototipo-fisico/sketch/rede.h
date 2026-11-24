@@ -20,11 +20,27 @@ struct MensagemComando {
   char texto[MAX_PAYLOAD_COMANDO + 1];  // payload terminado em zero
 };
 
+// Rede Wi-Fi: a escolhida no portal (portal.h) fica na NVS (Preferences, namespace NVS_REDE em
+// rede.cpp). Sem rede salva na NVS, vale a reserva WIFI_SSID / WIFI_SENHA do segredos.h.
+
 void iniciaRede();                 // no setup(): inicia o Wi-Fi e o cliente MQTT (nao bloqueia)
-void atualizaRede(uint32_t agora); // no loop(): reforca a reconexao do Wi-Fi e inicia o NTP
+// No loop(): reforca a reconexao do Wi-Fi, inicia o NTP e, com o portal aberto, atende a pagina
+// e fecha o portal (rede salva ou TEMPO_MAXIMO_PORTAL_MS sem salvar).
+void atualizaRede(uint32_t agora);
 
 bool wifiConectado();              // Wi-Fi com endereco IP
 bool mqttConectado();              // sessao ativa com o broker
+
+// Abre o portal do Wi-Fi ou, se ja estiver aberto, fecha e volta para a rede salva. Chamar do
+// loop() quando o botao completar TEMPO_SEGURAR_PORTAL_MS (lerPedidoPortal, botao.h).
+void alternaPortal(uint32_t agora);
+bool portalAberto();               // rede do portal no ar (inclui a espera apos salvar)
+
+// Chamada pela pagina do portal (portal.cpp) ao salvar: grava a rede na NVS (so se mudou) e
+// agenda a troca: depois de ESPERA_APOS_SALVAR_MS o portal fecha e o ESP32 conecta na rede
+// nova, sem reiniciar. ssid com 1 a 32 caracteres; senha vazia (rede aberta) ou 8 a 63.
+// Retorna false se a NVS nao gravou (a rede atual continua valendo).
+bool salvaRedeWifi(const char* ssid, const char* senha);
 
 // Publica em jll/{propriedade}/{ativo}/{subtopico} com QoS 1 (o broker confirma com PUBACK).
 // Retorna false se nao houver sessao com o broker; a mensagem nao e guardada para depois.

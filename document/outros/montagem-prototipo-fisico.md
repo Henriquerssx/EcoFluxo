@@ -1,6 +1,6 @@
 # Protótipo físico — Montagem e execução
 
-Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corrente SCT-013, sensor de tensão ZMPT101B, sensor ambiental AHT10, sensor de distância VL53L0X, LCD 16×2 I2C, módulo microSD, cinco LEDs e botão de troca de tela. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
+Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corrente SCT-013, sensor de tensão ZMPT101B, sensor ambiental AHT10, sensor de distância VL53L0X, LCD 16×2 I2C, módulo microSD, cinco LEDs e botão de troca de tela e de configuração do Wi-Fi. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
 
 ## Materiais e conexões
 
@@ -226,11 +226,11 @@ GPIO ── resistor ── ânodo (+) LED cátodo (−) ── GND
 | Azul | 32 | 100 Ω |
 | Branco | 4 | 220 Ω |
 
-A tabela de estados e o significado do LED branco estão em [Funcionamento e sinalizações](../documentacao.md#3423-funcionamento-e-sinalizações).
+A tabela de estados e o significado do LED branco estão em [Funcionamento e sinalizações](../documentacao.md#3423-funcionamento-e-sinalizações). Com o portal de configuração do Wi-Fi aberto, o LED verde permanece aceso e o azul pisca a cada 0,5 s ([Configurar o Wi-Fi](#configurar-o-wi-fi)).
 
 ### Botão de troca de tela
 
-Cada acionamento do botão passa o LCD para a tela seguinte e, após a última, retorna à primeira. O circuito utiliza dois resistores de 10 kΩ e um capacitor de 100 nF, que formam um filtro RC contra a trepidação do contato:
+Cada toque curto no botão passa o LCD para a tela seguinte e, após a última, retorna à primeira. Manter o botão pressionado por 10 s abre o portal de configuração do Wi-Fi, descrito em [Configurar o Wi-Fi](#configurar-o-wi-fi). O circuito utiliza dois resistores de 10 kΩ e um capacitor de 100 nF, que formam um filtro RC contra a trepidação do contato:
 
 ```text
 3,3 V ── R1 10 kΩ ──┬── R2 10 kΩ ──┬── GPIO 35
@@ -249,14 +249,15 @@ Cada acionamento do botão passa o LCD para a tela seguinte e, após a última, 
 
 O R1 deve ser ligado ao pino de 3,3 V, e não ao de 5 V, pois o GPIO 35 não tolera tensão acima de 3,3 V. Com o botão solto, o pino permanece em 3,3 V; com o botão pressionado, o capacitor descarrega pelo R2 e o pino vai a 0 V. As constantes de tempo são de 2 ms na subida, (R1 + R2) × C, e de 1 ms na descida, R2 × C.
 
-O firmware lê a tensão do pino pelo conversor analógico-digital e aplica dois limiares: o acionamento é contado quando a tensão cai abaixo de 1500 mV, e um novo acionamento só é aceito depois que a tensão volta a superar 2200 mV. Manter o botão pressionado conta um único acionamento. Os limiares estão definidos em `botao.cpp`. As telas ficam disponíveis após o fechamento do primeiro período de medição; antes disso, o LCD mantém a tela de abertura.
+O firmware lê a tensão do pino pelo conversor analógico-digital e aplica dois limiares: o botão é considerado pressionado quando a tensão cai abaixo de 1500 mV e solto quando a tensão volta a superar 2200 mV. O toque curto é contado uma única vez, no momento em que o botão é solto. Quando o botão permanece pressionado por 10 s, o firmware abre ou fecha o portal do Wi-Fi no mesmo instante, e esse toque não troca a tela. Os limiares estão definidos em `botao.cpp`, e o tempo de 10 s, em `TEMPO_SEGURAR_PORTAL_MS` no `config.h`. As telas ficam disponíveis após o fechamento do primeiro período de medição; antes disso, o LCD mantém a tela de abertura.
 
 ## Preparar e gravar o firmware
 
-1. Instalar na Arduino IDE o pacote de placas **ESP32** e as bibliotecas **LiquidCrystal I2C**, de Frank de Brabander, **Adafruit AHTX0**, com as dependências **Adafruit Unified Sensor**, **Adafruit BusIO** e **Adafruit SH110X** (esta última exigida pelo pacote), e **VL53L0X**, de Pololu (necessária nos perfis com o sensor de presença). `SD`, `SPI` e `Wire` acompanham o pacote ESP32.
+1. Instalar na Arduino IDE o pacote de placas **ESP32** e as bibliotecas **LiquidCrystal I2C**, de Frank de Brabander, **Adafruit AHTX0**, com as dependências **Adafruit Unified Sensor**, **Adafruit BusIO** e **Adafruit SH110X** (esta última exigida pelo pacote), e **VL53L0X**, de Pololu (necessária nos perfis com o sensor de presença). `SD`, `SPI`, `Wire`, `WiFi`, `WebServer`, `DNSServer` e `Preferences` acompanham o pacote ESP32.
 2. Abrir [sketch/sketch.ino](../../src/firmware/prototipo-fisico/sketch/sketch.ino). Manter os arquivos `.h` e `.cpp` na mesma pasta.
-3. Selecionar a placa correspondente e a porta USB. O padrão do projeto é **ESP32 Dev Module**.
-4. Escolher o perfil em `#define PERFIL` no [config.h](../../src/firmware/prototipo-fisico/sketch/config.h), compilar e gravar. A troca de perfil exige nova compilação e gravação. Perfis implementados:
+3. Copiar o `segredos.example.h` para `segredos.h`, na mesma pasta, e preencher os valores: a rede Wi-Fi reserva (`WIFI_SSID` e `WIFI_SENHA`), a senha da rede do portal de configuração (`SENHA_AP_PORTAL`, de 8 a 63 caracteres) e os dados do broker, conforme a [seção 3.4.3.22 da documentação](../documentacao.md#34322-configuração-do-broker-e-do-cliente-de-testes). O `segredos.h` não é versionado no Git, e a compilação não prossegue sem ele.
+4. Selecionar a placa correspondente e a porta USB. O padrão do projeto é **ESP32 Dev Module**.
+5. Escolher o perfil em `#define PERFIL` no [config.h](../../src/firmware/prototipo-fisico/sketch/config.h), compilar e gravar. A troca de perfil exige nova compilação e gravação. Perfis implementados:
 
    | Perfil | Sensores | CSV no cartão | LED branco |
    |---|---|---|---|
@@ -271,7 +272,7 @@ O firmware lê a tensão do pino pelo conversor analógico-digital e aplica dois
    O `PERFIL_DEV` exige todos os sensores montados, inclusive o VL53L0X: sem ele, a presença aparece em falha. Para montar apenas parte dos sensores, usar o perfil correspondente.
 
    O LCD mostra as telas dos sensores do perfil (duas para o YF-S201, três para a energia (SCT-013 e ZMPT101B), uma para o vazamento, uma para o sensor ambiental e uma para a presença), seguidas das telas reservadas aos sensores ainda sem firmware. O botão de troca de tela alterna entre elas.
-5. Abrir o Monitor Serial em **115200 baud**. O ciclo está configurado para 10 s.
+6. Abrir o Monitor Serial em **115200 baud**. O ciclo está configurado para 10 s.
 
 Com `arduino-cli` e as dependências instaladas, executar a partir desta pasta:
 
@@ -281,6 +282,20 @@ arduino-cli upload -p <PORTA> sketch
 ```
 
 A configuração da placa está em [sketch.yaml](../../src/firmware/prototipo-fisico/sketch/sketch.yaml).
+
+## Configurar o Wi-Fi
+
+O ESP32 conecta-se apenas a redes de 2,4 GHz protegidas por nome e senha. A rede é escolhida pelo celular, sem nova compilação, por meio do portal de configuração:
+
+1. Manter o botão pressionado por 10 s. O LCD passa a exibir `Wi-Fi EcoFluxo` e `4.3.2.1`, o LED verde permanece aceso e o azul pisca.
+2. No celular, conectar-se à rede `EcoFluxo`, com a senha definida em `SENHA_AP_PORTAL` no `segredos.h`.
+3. A página de configuração abre automaticamente. Caso não abra, acessar `http://4.3.2.1` no navegador.
+4. Escolher a rede na lista, ou digitar o nome no campo de rede oculta, informar a senha e tocar em **Salvar e conectar**. A senha fica vazia apenas em redes abertas. O link **Procurar redes de novo** atualiza a lista.
+5. Após a confirmação, a rede `EcoFluxo` sai do ar em cerca de 2 s, e o ESP32 conecta-se à rede escolhida sem reiniciar. O Monitor Serial exibe `Wi-Fi conectado: rede <nome>, IP <endereço>`.
+
+Sem uma rede salva, o portal fecha sozinho após 5 min, e o ESP32 volta a usar a rede anterior. Manter o botão pressionado por mais 10 s também fecha o portal. Enquanto o portal está aberto, a medição, a gravação no cartão e o LCD continuam em funcionamento, e os ciclos desse intervalo ficam registrados apenas no cartão.
+
+A rede salva pelo portal fica gravada na memória não volátil do ESP32 (NVS) e é mantida após reinícios e após nova gravação do firmware, desde que a opção de apagar toda a flash antes da gravação esteja desativada na Arduino IDE. Enquanto nenhuma rede tiver sido salva pelo portal, o ESP32 usa a rede reserva definida no `segredos.h`.
 
 ## Conferência inicial e problemas comuns
 
@@ -308,5 +323,8 @@ Antes de passar água, conferir polaridade dos LEDs, alimentação, GND comum, f
 | LED não acende | Polaridade, resistor, GPIO e contato na protoboard |
 | Botão não troca a tela | Fechamento do primeiro período, ligação do R1 ao 3,3 V, GPIO 35 e posição do capacitor |
 | Um acionamento avança mais de uma tela | Valor do capacitor e ligação do R2 entre o botão e o GPIO 35 |
+| Segurar o botão não abre o portal | Botão mantido pressionado, sem soltar, por 10 s, ligação do R1 ao 3,3 V e GPIO 35 |
+| Celular conectado à rede `EcoFluxo` sem abrir a página | Acessar `http://4.3.2.1` no navegador |
+| LED amarelo aceso após salvar a rede | Senha da rede, rede de 2,4 GHz e alcance do sinal; abrir o portal novamente para corrigir |
 
 As explicações do ciclo de medição e da organização dos arquivos ficam na documentação principal. Os registros de execução dos testes também são mantidos nela.
