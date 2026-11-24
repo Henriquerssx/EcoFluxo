@@ -592,7 +592,7 @@
 &nbsp;&nbsp;&nbsp;&nbsp;O BOM refere-se ao **protótipo de bancada**, que reproduz fisicamente o circuito validado no simulador Wokwi (seção 3.4.1) e o complementa com os sensores reais previstos no requisito RF04. O desenvolvimento do projeto passa por três níveis de maturidade:
 
 1. **Protótipo simulado (Wokwi):** o ESP32 lê entradas simuladas (botões e potenciômetro), aciona LEDs de estado e exibe informações em um display LCD. Serve para validar a lógica do firmware, os estados de alerta e as mensagens, sem depender de sensores físicos.
-2. **Protótipo de bancada (escopo deste BOM):** o mesmo circuito montado em protoboard, com sensores para corrente elétrica (`SCT-013-030` de 30 A / 1 V), tensão elétrica (`ZMPT101B`), vazão de água (`YF-S201`), detecção de vazamento (sensor de nível de água/chuva), temperatura e umidade do ambiente (`AHT10`), que permite relacionar o consumo da climatização às condições do ambiente, e contagem de passagens (`VL53L0X`), que associa o consumo de energia à ocupação e alimenta os indicadores por colaborador (RF12). Os sensores `DS18B20` (temperatura por sonda), `MPU-6050` (vibração) e `HC-SR04` (nível de reservatório) constam como **planejados**. Um conjunto de recirculação (módulo relé, minibomba, mangueira, conectores, diodo, fonte USB e reservatório) atua como **material de demonstração** para gerar fluxo de água em bancada. Um módulo leitor de cartão microSD (SPI) realiza o armazenamento local contingencial de telemetrias sob interrupção de enlace de rede (RF03).
+2. **Protótipo de bancada (escopo deste BOM):** o mesmo circuito montado em protoboard, com sensores para corrente elétrica (`SCT-013-030` de 30 A / 1 V), tensão elétrica (`ZMPT101B`), vazão de água (`YF-S201`), detecção de vazamento (sensor de nível de água/chuva), temperatura e umidade do ambiente (`AHT10`), que permite relacionar o consumo da climatização às condições do ambiente, contagem de passagens (`VL53L0X`), que associa o consumo de energia à ocupação e alimenta os indicadores por colaborador (RF12), e vibração mecânica (`MPU-6050`), incluída na montagem física atual. Os sensores `DS18B20` (temperatura por sonda) e `HC-SR04` (nível de reservatório) constam como **planejados**. Um conjunto de recirculação (módulo relé, minibomba, mangueira, conectores, diodo, fonte USB e reservatório) atua como **material de demonstração** para gerar fluxo de água em bancada. Um módulo leitor de cartão microSD (SPI) realiza o armazenamento local contingencial de telemetrias sob interrupção de enlace de rede (RF03).
 3. **Instalação em campo:** aplicação em ativos reais dos edifícios gerenciados pela JLL (HVAC, bombas e quadros elétricos). Esse nível está fora do escopo do MVP, conforme o TAPI [<sup>1</sup>](#r1), que prevê o uso de dispositivos de referência na validação técnica do piloto.
 
 #### Critérios de escolha dos componentes
@@ -636,7 +636,7 @@
 | Sensor de temperatura e umidade do ambiente AHT10 | 1 | ENV1 | AHT10 (I2C 0x38) | CurtoCircuito | 18/11/2026 | [curtocircuito.com.br/aht10](https://curtocircuito.com.br) | 12,50 | 12,50 |
 | Sensor de distância a laser VL53L0X (ToF) para contagem de passagens | 1 | TOF1 | VL53L0X (I2C 0x29) | Robocore | 28/10/2026 | [robocore.net/vl53l0x](https://robocore.net) | 70,00 | 70,00 |
 | Sensor de temperatura DS18B20 com sonda à prova d'água *(Planejado)* | 1 | T1 | DS18B20 (sonda inox/cabo 1 m) | Eletrogate | 28/10/2026 | [eletrogate.com/ds18b20](https://eletrogate.com) | 12,90 | 12,90 |
-| Acelerômetro/giroscópio MPU-6050 (GY-521) *(Planejado)* | 1 | VIB1 | MPU-6050 / GY-521 (I2C 0x68) | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/mpu6050](https://baudaeletronica.com.br) | 18,00 | 18,00 |
+| Acelerômetro/giroscópio MPU-6050 (GY-521) | 1 | VIB1 | MPU-6050 / GY-521 (I2C 0x68) | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/mpu6050](https://baudaeletronica.com.br) | 18,00 | 18,00 |
 | Sensor ultrassônico de nível de reservatório HC-SR04 *(Planejado)* | 1 | US1 | HC-SR04 | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/hcsr04](https://curtocircuito.com.br) | 12,00 | 12,00 |
 | *Somatório* | — | — | — | — | — | — | **240,20** | — |
 | **Material de demonstração (conjunto de recirculação de bancada)** | | | | | | | | |
@@ -689,7 +689,7 @@
 
 #### Observações
 
-- **Sensores planejados e material de demonstração:** os sensores `DS18B20`, `MPU-6050` e `HC-SR04` estão marcados como **planejados** na lista. O conjunto hidráulico de recirculação (relé `K1`, minibomba `P1`, mangueira, adaptadores, diodo `1N4007`, fonte USB 5 V e reservatório) compõe o **material de demonstração** da bancada, sem atuação em ativos reais.
+- **Sensores planejados e material de demonstração:** os sensores `DS18B20` e `HC-SR04` estão marcados como **planejados** na lista. O conjunto hidráulico de recirculação (relé `K1`, minibomba `P1`, mangueira, adaptadores, diodo `1N4007`, fonte USB 5 V e reservatório) compõe o **material de demonstração** da bancada, sem atuação em ativos reais.
 - **Consumo de energia:** a corrente é medida pelo `SCT-013-030` (30 A / 1 V, com resistor *burden* interno, dispensando resistor externo de 33 Ω) e a tensão da rede pelo módulo `ZMPT101B` com cabo e plugue 2P, amostradas na mesma rotina do ESP32 para cálculo da tensão eficaz (RMS), potência ativa e energia ativa acumulada.
 - **Armazenamento em caso de queda de rede (RF03):** é feito em um cartão microSD, por meio de um módulo leitor SPI ligado ao ESP32.
 - **Segurança:** o `SCT-013-030` é não invasivo e deve abraçar um único condutor de uma carga controlada. O módulo `ZMPT101B` é ligado à rede elétrica de 127 V via cabo com plugue 2P: o transformador do módulo isola o circuito do ESP32, e o primário deve ser montado com a tomada desenergizada e permanecer isolado.
@@ -1853,6 +1853,8 @@ flowchart LR
 
 
 ### 3.3.6. Arquitetura do Protótipo (sprint 4)
+
+O acelerômetro `MPU-6050` (`VIB1`) faz parte da montagem física atual. No ESP32, ele compartilha o barramento secundário `Wire1` com o AHT10 e o VL53L0X, usando o endereço `0x68`. O firmware coleta a aceleração nos três eixos e consolida a vibração em valores RMS em **g**, atendendo à grandeza de vibração prevista no [**RF04**](#rf04). A pinagem e o roteiro de conferência constam no [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mpu-6050-gy-521).
 
 _Vídeo de explicação sobre a arquitetura do protótipo físico: (coloque aqui o link do vídeo)_
 
@@ -3791,6 +3793,18 @@ Clique em uma imagem para abrir o arquivo original.
 _Aqui você deve registrar diversas situações de uso de seu sistema como um todo, indicando exemplos de ação do usuário e resposta do sistema, apontando como o ambiente deverá estar configurado para receber a ação e produzir a resposta. Estes registros serão utilizados para testar seu sistema, portanto, descreva várias situações, incluindo não apenas casos de sucesso, mas também de falha nos comportamentos do sistema. <br>
 **Desta vez, utilize diagramas de sequência UML para descrever os fluxos de teste do sistema.** <br>
 Siga as nomenclaturas e convenções já utilizadas anteriormente, e não se esqueça dos alinhamentos de negócios e experiência do usuário para pensar em situações representativas. Inclua figuras do protótipo físico e dashboards, além de descrições dos testes realizados para ilustrar o funcionamento do protótipo._
+
+#### 3.4.4.1. Sensor de vibração MPU-6050
+
+O módulo GY-521 com MPU-6050 foi instalado na protoboard do EcoFluxo para medir vibração mecânica. O firmware usa o acelerômetro do módulo e calcula a aceleração RMS nos eixos X, Y e Z e a RMS resultante, em **g**. A amostragem ocorre a 500 Hz, e os resultados são consolidados a cada ciclo de telemetria de 10 segundos. O giroscópio permanece desativado para a aquisição de dados de vibração.
+
+**Roteiro de verificação em bancada**
+
+1. Grave o firmware com `PERFIL_DEV` para a bancada completa ou `PERFIL_VIBRACAO` para isolar o teste. Confirme no monitor serial que o módulo foi reconhecido no endereço `0x68`.
+2. Compare ciclos com o módulo em repouso e sob vibração. Confira os campos `vibracao_rms_x`, `vibracao_rms_y`, `vibracao_rms_z` e `vibracao_rms`, identificados por `sensor_id` igual a `MPU-6050`, e registre a variação observada.
+3. Em um teste de falha, inicie a bancada sem o módulo conectado e confira a indicação `STATUS_SENSOR_FAULT`. Registre separadamente a leitura local e, quando disponível, o recebimento da telemetria pela plataforma.
+
+O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mpu-6050-gy-521) detalha a ligação elétrica e a conferência inicial.
 
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)	
 
