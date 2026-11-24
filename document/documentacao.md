@@ -3802,7 +3802,7 @@ Siga as nomenclaturas e convenções já utilizadas anteriormente, e não se esq
 
 &nbsp;&nbsp;&nbsp;&nbsp;Salvo indicação contrária no próprio cenário, todos partem do ambiente abaixo:
 
-- **Dispositivo:** o mesmo ambiente da seção 3.4.3.25, com o firmware da `develop` compilado com o `PERFIL_DEV`, todos os sensores ligados e o cartão microSD inserido, publicando em `jll/predio-01/bancada-01` (Tabela 25);
+- **Dispositivo:** o mesmo ambiente da seção 3.4.3.25, com o firmware da `develop` compilado com o `PERFIL_DEV`, todos os sensores ligados, incluindo o `MPU-6050`, que passou a fazer parte desse perfil, no barramento `Wire1` (endereço `0x68`), e o cartão microSD inserido, publicando em `jll/predio-01/bancada-01` (Tabela 25);
 - **Plataforma:** backend em execução e conectado ao broker, com o local da bancada, os quatro ativos (`Caixa d'água`, `Caixa de energia`, `Ar-condicionado` e `Presença de pessoas`) e o dispositivo `esp32-bancada-01` cadastrados no Supabase, com ciclo de 10 s (`sampling_interval_s = 10`), conforme o [README do backend](../src/backend/README.md). Com esse ciclo, um ativo fica `Desconectado` depois de 3 ciclos sem leitura, ou seja, 30 s ([**RF07**](#rf07));
 - **Interfaces:** painel web aberto em um computador, como a coordenadora, e em um celular, como o técnico;
 - **Instrumentos:** MQTTX Web inscrito em `{base}/#` (Quadro 7), Monitor Serial em 115200 baud, acesso ao console do EMQX Cloud, cronômetro e celular para filmar. O ESP32 e o computador de teste ficam sincronizados por NTP, para comparar o `timestamp_coleta` com o horário em que a informação aparece no painel.
