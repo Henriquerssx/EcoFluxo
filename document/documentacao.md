@@ -1856,7 +1856,75 @@ flowchart LR
 
 _Vídeo de explicação sobre a arquitetura do protótipo físico: (inserir link do vídeo)._
 
-_Descrição detalhada das tecnologias utilizadas (visão de tecnologia)._
+#### Visão de Tecnologia (RM-ODP)
+
+&nbsp;&nbsp;&nbsp;&nbsp;Em continuidade à metodologia RM-ODP apresentada na seção 2.2.5, esta subseção concretiza os objetos tecnológicos, os padrões implementáveis e os pontos de referência de conformidade adotados no protótipo IoT **EcoFluxo**. A escolha das tecnologias equilibra custo de bancada, compatibilidade elétrica de 3,3 V, confiabilidade na coleta e aderência aos requisitos funcionais, não funcionais e regras de negócio.
+
+**1. Camada de Percepção (Sensores e Condicionamento)**
+
+&nbsp;&nbsp;&nbsp;&nbsp;A aquisição de grandezas físicas combina medição elétrica não invasiva e sensoriamento hidrométrico e ambiental em bancada:
+
+- **Energia elétrica:** transformador de corrente *split-core* `SCT-013-030` (30 A / 1 V, com resistor *burden* interno e circuito de *bias* em ~1,34 V) e módulo de tensão AC isolado `ZMPT101B` (0 a 250 V AC com divisor resistivo `10 kΩ / 10 kΩ`), ambos amostrados no `ADC1` do ESP32 (`GPIO 39` e `GPIO 36`) para cálculo de corrente RMS, tensão RMS, potência ativa e energia acumulada ([**RF04**](#rf04)).
+- **Água e vazamento:** sensor de fluxo em linha `YF-S201` (efeito Hall, 1 a 30 L/min, interrupção `FALLING` no `GPIO 27` com divisor para ~3,33 V) e módulo condutivo de vazamento com comparador `LM393` (`GPIO 34`, alimentação direta em 3,3 V com histerese de 300 mV a 500 mV) ([**RF04**](#rf04), [**RF08**](#rf08)).
+- **Ambiente e ocupação:** sensor digital `AHT10` (temperatura e umidade, I2C `0x38`) e sensor óptico laser *Time-of-Flight* `VL53L0X` (contagem de passagens até 2 m sem câmera, I2C `0x29`), compartilhando o barramento I2C secundário `Wire1` (`GPIO 16` e `GPIO 17`, 3,3 V) ([**RF04**](#rf04), [**RF12**](#rf12)).
+- **Expansão planejada:** sonda térmica `DS18B20` (barramento digital 1-Wire), acelerômetro/giroscópio `MPU-6050` (I2C `0x68` em `Wire1`) e sensor ultrassônico `HC-SR04` (pulsos digitais `TRIG`/`ECHO`).
+
+**2. Camada de Processamento na Borda e Interface Local**
+
+&nbsp;&nbsp;&nbsp;&nbsp;O processamento embarcado utiliza o microcontrolador **ESP32 DevKitC (`ESP-WROOM-32`)**, programado em **C++** sobre o ecossistema **Arduino Core para ESP32** (`esp32:esp32:esp32`) e **FreeRTOS**:
+
+- **Execução concorrente e tolerância a falhas:** o laço de medição opera de forma não bloqueante (`10 s` em bancada; `30 s` parametrizáveis no MVP) sob supervisão de *Watchdog Timer* de 20 s, enquanto Wi-Fi, MQTT e leitura do botão executam em tarefas dedicadas. Leituras fora de faixa recebem o rótulo `STATUS_SENSOR_FAULT` sem descarte ([**RF06**](#rf06), [**RN08**](#rn08), [**RNF05**](#rnf05)).
+- **Interface local e contingência:** o display **LCD 16×2 (`HD44780`)** com adaptador I2C `PCF8574` (`Wire`, `0x27`, `GPIO 21`/`22`) exibe leituras e avisos alternados pelo botão tátil com filtro RC em hardware (`GPIO 35`, [**RNF04**](#rnf04)). Cinco **LEDs de 5 mm** sinalizam estado operacional e falhas locais. O módulo **microSD SPI (`VSPI`)** com cartão FAT32 de 16 GB grava arquivos CSV por sensor, restaura contadores no *boot* e sustenta a estratégia de *buffer offline* FIFO ([**RF03**](#rf03), [**RN07**](#rn07)).
+- **Ausência de atuadores em campo:** não há acionamento remoto de equipamentos prediais da JLL ([**RN02**](#rn02)); o conjunto hidráulico de recirculação (relé `K1` e minibomba `P1`) é restrito à simulação em bancada, e o único comando descendente recebido pelo dispositivo aciona o alerta visual nos LEDs locais (`led_alerta`).
+
+**3. Camada de Comunicação e Mensageria**
+
+&nbsp;&nbsp;&nbsp;&nbsp;A conectividade de rede apoia-se em protocolos abertos e cifrados:
+
+- **Rede sem fio e sincronismo:** enlace **Wi-Fi IEEE 802.11 b/g/n (2,4 GHz)** com autenticação WPA2 (SSID e senha) e sincronização de relógio via **NTP** (`UDP`, porta `123`, fuso `UTC-3`) para geração de `timestamp_coleta` em formato ISO 8601.
+- **Broker MQTT:** o ambiente conectado utiliza o **EMQX Cloud (plano Serverless)** operando com **MQTT v3.1.1+ sobre TLS (`TCP`, porta `8883`)**, nível de entrega **QoS 1** (`PUBACK`), cliente nativo do **ESP-IDF** no ESP32, credenciais individuais por dispositivo e **ACL** restrita à hierarquia `jll/{propriedade}/{ativo}/#` ([**RF05**](#rf05), [**RNF06**](#rnf06)). Para desenvolvimento e testes locais containerizados, a solução também suporta orquestração via **Docker Compose** com **Eclipse Mosquitto 2.0** (`TCP 1883` e WebSocket `9001`).
+
+**4. Camada de Aplicação, Persistência e Interface do Usuário**
+
+&nbsp;&nbsp;&nbsp;&nbsp;A plataforma em nuvem adota arquitetura modular baseada em tecnologias web padronizadas:
+
+- **Backend e ingestão:** API em **Node.js 20+** com **Express 4**, cliente **mqtt 5** e `@supabase/supabase-js`, responsável por assinar tópicos MQTT, persistir leituras sem duplicidade, calcular *heartbeat* (`Desconectado`) e enviar atualizações em tempo real via **Server-Sent Events (`SSE`)** em `/api/eventos`. Um serviço auxiliar de ingestão em **Python** (`paho-mqtt`, `requests`) empacotado em **Docker** complementa o pipeline de coleta.
+- **Banco de dados e segurança:** **PostgreSQL** gerenciado no **Supabase**, com políticas de **Row Level Security (`RLS`)**, autenticação via **JWT** e separação entre dados operacionais em tempo real e consolidação histórica **D-1** ([**RF01**](#rf01), [**RF10**](#rf10), [**RN01**](#rn01), [**RNF06**](#rnf06)).
+- **Dashboard e assistente:** interface responsiva (≥ 360 px) construída em **Next.js 15**, **React 19**, **TypeScript** e **Tailwind CSS**, com deploy previsto na **Vercel** sobre **HTTPS (`TCP 443`)**, atendendo técnicos em smartphones e coordenadores/consultores em desktops ([**RF07**](#rf07), [**RF11**](#rf11) a [**RF13**](#rf13), [**RNF08**](#rnf08)). O painel integra ainda o assistente **Luna**, suportado pela API **Google Gemini**.
+
+**5. Fluxos e Padrões de Mensagens (Envio e Recebimento)**
+
+&nbsp;&nbsp;&nbsp;&nbsp;A troca de mensagens entre a borda e a plataforma ocorre sobre **MQTT v3.1.1+ com TLS (porta 8883) e QoS 1**, garantindo confirmação de entrega (`PUBACK`) em ambos os sentidos por meio de contratos JSON UTF-8:
+
+- **Fluxo de envio (ESP32 → Broker EMQX Cloud → Backend/Supabase → Dashboard):** ao final de cada janela de coleta (`10 s` em bancada; `30 s` previstos), o ESP32 publica no tópico `jll/predio-01/bancada-01/telemetria` um payload com os sete campos obrigatórios do [**RF05**](#rf05), identificando o dispositivo (`device_id`), o sensor (`sensor_id`), o instante sincronizado via NTP (`timestamp_coleta`), a grandeza medida (`tipo_medicao`, `valor` e `unidade`) e a validade da leitura (`status`: `OK` ou `STATUS_SENSOR_FAULT`). O backend consome a mensagem, grava no PostgreSQL e encaminha atualizações ao painel via SSE.
+
+```json
+{
+  "device_id": "esp32-bancada-01",
+  "sensor_id": "sct013-01",
+  "timestamp_coleta": "2026-11-19T14:30:00-03:00",
+  "tipo_medicao": "corrente_rms",
+  "valor": 1.24,
+  "unidade": "A",
+  "status": "OK"
+}
+```
+
+- **Fluxo de recebimento (Plataforma → Broker EMQX Cloud → ESP32):** o ESP32 mantém assinatura ativa no tópico `jll/predio-01/bancada-01/comando`. Quando a plataforma precisa sinalizar um alerta no dispositivo de bancada, publica o comando `led_alerta` com o campo booleano `ativo` (`true` para acionar e `false` para desligar a sinalização visual nos LEDs locais), sem acionar equipamentos prediais da JLL ([**RN02**](#rn02)).
+
+```json
+{
+  "comando": "led_alerta",
+  "ativo": true
+}
+```
+
+**6. Pontos de Referência de Conformidade (RM-ODP)**
+
+- **Programático:** contrato da API REST/SSE do backend (`Express`), interface modular de sensores no firmware (`sensor.h`) e esquema relacional com `RLS` no PostgreSQL.
+- **Perceptual:** telas do display LCD 16×2, códigos luminosos dos 5 LEDs, fila móvel de alertas e painéis gerenciais/ESG na interface web.
+- **De intercâmbio:** arquivos CSV gravados no cartão microSD (FAT32) e exportação `.csv` UTF-8 da plataforma ([**RF13**](#rf13)).
+- **De interoperabilidade:** protocolo MQTT v3.1.1+ sobre TLS 8883 (`QoS 1`) com payload JSON padronizado ([**RF05**](#rf05)), sincronismo NTP (`UDP 123`) e comunicação HTTPS (`TCP 443`).
 
 _Diagrama de blocos da arquitetura com especificação das tecnologias utilizadas._
 
