@@ -3886,6 +3886,66 @@ Siga as nomenclaturas e convenções já utilizadas anteriormente, e não se esq
 
 </details>
 
+<a id="cs04"></a>
+
+<details>
+<summary><strong>CS04 - Sensor de temperatura desconectado durante a operação | Planejado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CS04 |
+| **Situação de uso** | Um fio do sensor do ar-condicionado se solta. A falha não pode virar uma temperatura errada no painel, nem um alerta falso no celular do técnico, nem entrar nos totais usados nos relatórios. |
+| **Persona e necessidade de negócio** | Marcos Oliveira, que não costuma conferir se uma leitura digital é confiável, e Pedro Vaz, que precisa de dados válidos (seção 3.2.1). Corresponde às ameaças A2 e A5 da matriz de riscos (seção 3.1.5). |
+| **Requisitos** | [**RF06**](#rf06), [**RF07**](#rf07), [**RF08**](#rf08), [**RN08**](#rn08). |
+| **Configuração do ambiente** | Ambiente padrão, com o `AHT10` em `STATUS_NORMAL`, o limiar do CS02 cadastrado para o `Ar-condicionado` e nenhum alerta aberto para esse ativo. |
+| **Ação do usuário** | 1. Com o sistema em operação, retirar o jumper de SDA (`GPIO 16`) do `AHT10`, como no [CT51](#ct51).<br>2. Observar 6 ciclos (60 s) no LCD, no MQTTX Web e no painel.<br>3. Recolocar o jumper e observar mais 3 ciclos. |
+| **Resposta esperada do sistema** | - No dispositivo: `SEM LEITURA` na tela do ambiente, LEDs amarelo, vermelho (piscando) e azul, e mensagens de temperatura e umidade publicadas com `STATUS_SENSOR_FAULT`, enquanto energia e vazamento seguem em `STATUS_NORMAL`.<br>- No painel: a medição do `Ar-condicionado` sinalizada como falha de sensor, sem aparecer como uma temperatura válida.<br>- Nenhum alerta de temperatura criado, porque falha de sensor não é anomalia do equipamento ([**RF06**](#rf06)).<br>- O ativo não passa para `Desconectado`, porque o dispositivo continua se comunicando.<br>- As leituras com falha ficam gravadas na base e fora das médias e dos totais ([**RN08**](#rn08)).<br>- Após recolocar o jumper: `STATUS_NORMAL` em até 2 ciclos e a temperatura válida de volta ao painel, sem reiniciar o ESP32.<br>**Critério de aprovação:** todos os itens atendidos. |
+| **Resultado obtido** | Não executado nesta etapa. |
+| **Status** | Planejado |
+| **Observações** | Tipo: Falha. Evidências sugeridas: vídeo do dispositivo e do painel durante a retirada e a volta do jumper e print do MQTTX Web com as mensagens marcadas com `STATUS_SENSOR_FAULT`. |
+
+</details>
+
+<a id="cs05"></a>
+
+<details>
+<summary><strong>CS05 - Queda do Wi-Fi na casa de máquinas | Planejado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CS05 |
+| **Situação de uso** | O sinal some na casa de máquinas. O dispositivo precisa continuar medindo, e o painel precisa mostrar que os dados pararam de chegar, para a coordenadora não tomar uma leitura antiga como atual. Quando o sinal volta, tudo se recupera sozinho. |
+| **Persona e necessidade de negócio** | Marcos Oliveira (cenário "casa de máquinas ou subsolo", seção 3.2.1) e Juliana Ribeiro. A JLL apontou na Sprint Review 1 o sinal fraco e as redes bloqueadas nos prédios dos clientes ([**RF03**](#rf03)). |
+| **Requisitos** | [**RF03**](#rf03), [**RF07**](#rf07), [**RN07**](#rn07), [**RNF05**](#rnf05). |
+| **Configuração do ambiente** | Ambiente padrão, com o ponto de acesso que pode ser desligado, os quatro ativos em `Normal` e o painel aberto. |
+| **Ação do usuário** | 1. Anotar a última `amostra` publicada e desligar o ponto de acesso.<br>2. Manter desligado por 2 minutos (12 ciclos), observando o dispositivo e o painel.<br>3. Religar o ponto de acesso e cronometrar até a mensagem `online` e até os ativos voltarem a `Normal`. |
+| **Resposta esperada do sistema** | - No dispositivo: LED amarelo em até 10 s, medição e gravação no cartão contínuas e nenhum reinício, como no [CT54](#ct54).<br>- O broker publica `offline` em `{base}/status` cerca de 15 s após a queda.<br>- No painel: os quatro ativos em `Desconectado` em até 40 s após a queda (3 ciclos sem leitura mais o ciclo em andamento), sem continuar como `Normal` com a última leitura.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar, e os ativos de volta a `Normal` no primeiro ciclo recebido.<br>- As leituras do período sem rede, gravadas no cartão, chegam à base em ordem, com o `timestamp_coleta` original e sem duplicidade, conferidas pela `amostra` ([**RF03**](#rf03)).<br>**Critério de aprovação:** todos os itens atendidos. |
+| **Resultado obtido** | Não executado nesta etapa. |
+| **Status** | Planejado |
+| **Observações** | Tipo: Falha. Evidências sugeridas: vídeo do dispositivo e do painel durante a queda e a volta, e comparação entre o CSV do cartão e a base. Se o reenvio do cartão ainda não estiver implementado (seção 3.4.3.24), o último item deve ser registrado como não atendido, com a lacuna de leituras na base. |
+
+</details>
+
+<a id="cs06"></a>
+
+<details>
+<summary><strong>CS06 - Broker indisponível com a rede do prédio funcionando | Planejado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CS06 |
+| **Situação de uso** | O broker em nuvem sai do ar, por falha do serviço ou porque a cota do plano gratuito acabou, enquanto a rede do prédio continua funcionando. O dispositivo não pode parar de medir, a plataforma precisa mostrar que os dados pararam de chegar, e tudo deve voltar sozinho quando o broker voltar. |
+| **Persona e necessidade de negócio** | Juliana Ribeiro, que hoje precisa buscar outra fonte de dados quando a plataforma de um parceiro falha (seção 3.2.1). O broker é um serviço externo, e a JLL não pode perder a coleta por causa dele (seção 3.4.3.24). |
+| **Requisitos** | [**RF03**](#rf03), [**RF05**](#rf05), [**RF07**](#rf07), [**RN07**](#rn07). |
+| **Configuração do ambiente** | Ambiente padrão, com o Wi-Fi mantido, os quatro ativos em `Normal`, o painel aberto e acesso ao console do EMQX Cloud e à rota `GET /api/saude` do backend. |
+| **Ação do usuário** | 1. Parar o broker pelo botão *Stop* do console do EMQX Cloud, como no [CT49](#ct49).<br>2. Depois que o broker parar, manter parado por mais 60 s, observando o dispositivo, o painel e a `GET /api/saude`.<br>3. Religar pelo botão *Start* e cronometrar, a partir do broker em execução, até a mensagem `online` e até os ativos voltarem a `Normal`. |
+| **Resposta esperada do sistema** | - No dispositivo: LEDs amarelo e azul (Wi-Fi sem broker), novas tentativas de conexão no serial, medição, cartão, LCD e botão funcionando e nenhum reinício.<br>- No backend: a `GET /api/saude` mostra o MQTT desconectado.<br>- No painel: os quatro ativos em `Desconectado` após 3 ciclos sem leitura.<br>- Após religar: o ESP32 e o backend se reconectam sozinhos, `online` e telemetria de volta em até 30 s, a `GET /api/saude` mostra o MQTT conectado e os ativos voltam a `Normal`.<br>- As leituras do período sem broker chegam à base como no CS05 ([**RF03**](#rf03)).<br>**Critério de aprovação:** todos os itens atendidos, sem reiniciar o ESP32 nem o backend. |
+| **Resultado obtido** | Não executado nesta etapa. |
+| **Status** | Planejado |
+| **Observações** | Tipo: Falha. Evidências sugeridas: vídeo do dispositivo e do painel e prints do console do EMQX Cloud e da `GET /api/saude`. O broker demora alguns minutos para parar e voltar pelo console ([CT49](#ct49)). |
+
+</details>
+
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)	
 
 _Registre as situações de uso do sistema revisadas utilizando a modelagem UML para descrever os fluxos de teste. <br>
