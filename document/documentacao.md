@@ -3929,38 +3929,38 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 
 &nbsp;&nbsp;&nbsp;&nbsp;Segundo Halliday, Resnick e Walker [<sup>46</sup>](#r46), para um circuito RC ideal com capacitor inicialmente descarregado e fonte de tensão constante, a tensão durante o carregamento é descrita pela expressão a seguir:
 
-$$
+```math
 V_C(t)=V_f\left(1-e^{-\frac{t}{RC}}\right)
-$$
+```
 
 &nbsp;&nbsp;&nbsp;&nbsp;Em que:
 
-- $V_C(t)$ representa a tensão no capacitor no instante $t$, em volts (V);
-- $V_f$ representa a tensão constante fornecida pela fonte, em volts (V);
-- $t$ representa o tempo decorrido desde o início do carregamento, em segundos (s);
-- $R$ representa a resistência equivalente do circuito, em ohms (Ω);
-- $C$ representa a capacitância, em farads (F);
-- $e$ representa o número de Euler.
+- $`V_C(t)`$ representa a tensão no capacitor no instante $`t`$, em volts (V);
+- $`V_f`$ representa a tensão constante fornecida pela fonte, em volts (V);
+- $`t`$ representa o tempo decorrido desde o início do carregamento, em segundos (s);
+- $`R`$ representa a resistência equivalente do circuito, em ohms (Ω);
+- $`C`$ representa a capacitância, em farads (F);
+- $`e`$ representa o número de Euler.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A velocidade de carregamento do capacitor é caracterizada pela **constante de tempo**, representada pela letra grega $\tau$ (tau). Essa grandeza corresponde ao produto entre a resistência equivalente e a capacitância [<sup>46</sup>](#r46), conforme a expressão a seguir:
+&nbsp;&nbsp;&nbsp;&nbsp;A velocidade de carregamento do capacitor é caracterizada pela **constante de tempo**, representada pela letra grega $`\tau`$ (tau). Essa grandeza corresponde ao produto entre a resistência equivalente e a capacitância [<sup>46</sup>](#r46), conforme a expressão a seguir:
 
-$$
+```math
 \tau=R_{eq}\cdot C
-$$
+```
 
 &nbsp;&nbsp;&nbsp;&nbsp;A constante de tempo é expressa em segundos e indica a rapidez com que a tensão do capacitor se aproxima de seu valor final. Quanto maior a resistência equivalente ou a capacitância, maior será o tempo necessário para o carregamento. Por outro lado, valores menores desses componentes resultam em um processo mais rápido.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O significado físico de $\tau$ pode ser compreendido substituindo $t=\tau$ na equação de carregamento:
+&nbsp;&nbsp;&nbsp;&nbsp;O significado físico de $`\tau`$ pode ser compreendido substituindo $`t=\tau`$ na equação de carregamento:
 
-$$
+```math
 V_C(\tau)=V_f\left(1-e^{-1}\right)
-$$
+```
 
-$$
+```math
 V_C(\tau)\approx0{,}632\cdot V_f
-$$
+```
 
-&nbsp;&nbsp;&nbsp;&nbsp;Portanto, após uma constante de tempo, a tensão do capacitor atinge aproximadamente **63,2% da tensão final**. Como $Q=CV_C$, a carga acumulada também corresponde a 63,2% da carga final. Após cinco constantes de tempo ($5\tau$), essa proporção chega a aproximadamente 99,3%, indicando que o capacitor está praticamente carregado.
+&nbsp;&nbsp;&nbsp;&nbsp;Portanto, após uma constante de tempo, a tensão do capacitor atinge aproximadamente **63,2% da tensão final**. Como $`Q=CV_C`$, a carga acumulada também corresponde a 63,2% da carga final. Após cinco constantes de tempo ($`5\tau`$), essa proporção chega a aproximadamente 99,3%, indicando que o capacitor está praticamente carregado.
 
 
 #### 6.1.3. Dimensionamento do circuito RC
@@ -3971,53 +3971,53 @@ $$
 
 &nbsp;&nbsp;&nbsp;&nbsp;Partindo da relação entre a constante de tempo, a resistência equivalente e a capacitância:
 
-$$
+```math
 \tau=R_{eq}\cdot C
-$$
+```
 
 &nbsp;&nbsp;&nbsp;&nbsp;Isolando a resistência equivalente:
 
-$$
+```math
 R_{eq}=\frac{\tau}{C}
-$$
+```
 
 &nbsp;&nbsp;&nbsp;&nbsp;Considerando a constante de tempo desejada de 60 segundos e a capacitância de 2200 µF:
 
-$$
+```math
 C=2200\cdot10^{-6}=0{,}0022\ F
-$$
+```
 
-$$
+```math
 R_{eq}=\frac{60}{0{,}0022}
-$$
+```
 
-$$
+```math
 \boxed{R_{eq}\approx27272{,}73\ \Omega}
-$$
+```
 
 **Cálculo do resistor R2 ideal**
 
 &nbsp;&nbsp;&nbsp;&nbsp;Como o circuito utiliza dois resistores associados em paralelo, a resistência equivalente é determinada pela seguinte expressão:
 
-$$
+```math
 \frac{1}{R_{eq}}=\frac{1}{R_1}+\frac{1}{R_2}
-$$
+```
 
 &nbsp;&nbsp;&nbsp;&nbsp;Isolando o valor de R2:
 
-$$
+```math
 R_2=\frac{R_{eq}\cdot R_1}{R_1-R_{eq}}
-$$
+```
 
 &nbsp;&nbsp;&nbsp;&nbsp;Substituindo a resistência equivalente ideal e o valor de R1:
 
-$$
+```math
 R_2=\frac{27272{,}73\cdot68000}{68000-27272{,}73}
-$$
+```
 
-$$
+```math
 \boxed{R_2\approx45{,}54\ \text{k}\Omega}
-$$
+```
 
 **Seleção dos componentes utilizados**
 
@@ -4044,51 +4044,51 @@ $$
 
 &nbsp;&nbsp;&nbsp;&nbsp;Após a definição dos resistores utilizados, foi calculada a resistência equivalente da associação em paralelo entre R1 e R2, utilizando seus valores nominais:
 
-$$
+```math
 R_{eq}=\frac{R_1\cdot R_2}{R_1+R_2}
-$$
+```
 
 &nbsp;&nbsp;&nbsp;&nbsp;Substituindo os valores em quilohms:
 
-$$
+```math
 R_{eq}=\frac{68\cdot47}{68+47}
-$$
+```
 
-$$
+```math
 R_{eq}=\frac{3196}{115}
-$$
+```
 
-$$
+```math
 \boxed{R_{eq}\approx27{,}79\ \text{k}\Omega}
-$$
+```
 
 **Cálculo da constante de tempo teórica**
 
 &nbsp;&nbsp;&nbsp;&nbsp;Com a resistência equivalente determinada, foi calculada a constante de tempo teórica do circuito, considerando a capacitância de 2200 µF:
 
-$$
+```math
 \tau_{teo}=R_{eq}\cdot C
-$$
+```
 
 &nbsp;&nbsp;&nbsp;&nbsp;Convertendo os valores para as unidades do Sistema Internacional:
 
-$$
+```math
 R_{eq}\approx27791{,}30\ \Omega
-$$
+```
 
-$$
+```math
 C=0{,}0022\ F
-$$
+```
 
 &nbsp;&nbsp;&nbsp;&nbsp;Substituindo na equação:
 
-$$
+```math
 \tau_{teo}=27791{,}30\cdot0{,}0022
-$$
+```
 
-$$
+```math
 \boxed{\tau_{teo}\approx61{,}14\ s}
-$$
+```
 
 &nbsp;&nbsp;&nbsp;&nbsp;O resultado está no intervalo permitido de 50 a 70 s.
 
@@ -4096,45 +4096,45 @@ $$
 
 &nbsp;&nbsp;&nbsp;&nbsp;A partir da constante de tempo calculada, foi definida a equação que representa o comportamento esperado da tensão no capacitor durante o carregamento. Considerando uma fonte ideal de tensão contínua de 5 V e um capacitor inicialmente descarregado, utiliza-se:
 
-$$
+```math
 V_C(t)=V_f\left(1-e^{-\frac{t}{\tau}}\right)
-$$
+```
 
 &nbsp;&nbsp;&nbsp;&nbsp;Substituindo a tensão nominal e a constante de tempo teórica:
 
-$$
+```math
 \boxed{V_C(t)=5\left(1-e^{-\frac{t}{61{,}14}}\right)}
-$$
+```
 
 &nbsp;&nbsp;&nbsp;&nbsp;Essa expressão permite calcular a tensão teórica no capacitor em diferentes instantes e construir a curva de carregamento que será utilizada posteriormente na comparação com os dados experimentais.
 
 **Previsão teórica do carregamento**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Para verificar o comportamento esperado do circuito, foram considerados dois instantes representativos: uma constante de tempo ($\tau$) e cinco constantes de tempo ($5\tau$).
+&nbsp;&nbsp;&nbsp;&nbsp;Para verificar o comportamento esperado do circuito, foram considerados dois instantes representativos: uma constante de tempo ($`\tau`$) e cinco constantes de tempo ($`5\tau`$).
 
 &nbsp;&nbsp;&nbsp;&nbsp;Após uma constante de tempo, correspondente a aproximadamente 61,14 segundos, a tensão no capacitor deve atingir cerca de 63,2% da tensão final:
 
-$$
+```math
 V_C(\tau)=5\left(1-e^{-1}\right)
-$$
+```
 
-$$
+```math
 V_C(\tau)\approx5\cdot0{,}632
-$$
+```
 
-$$
+```math
 \boxed{V_C(\tau)\approx3{,}16\ V}
-$$
+```
 
 &nbsp;&nbsp;&nbsp;&nbsp;Após cinco constantes de tempo, correspondentes a aproximadamente 305,70 segundos, o capacitor deve atingir cerca de 99,3% da tensão final:
 
-$$
+```math
 V_C(5\tau)=5\left(1-e^{-5}\right)
-$$
+```
 
-$$
+```math
 \boxed{V_C(5\tau)\approx4{,}97\ V}
-$$
+```
 
 #### 6.1.4. Materiais e montagem experimental
 
@@ -4294,7 +4294,7 @@ $$
 
 #### 6.1.7. Análise e comparação teórica
 
-&nbsp;&nbsp;&nbsp;&nbsp;A comparação utiliza a função teórica obtida na seção 6.1.3, com **τ = 61,14 s** e alimentação nominal de **5 V**, e uma segunda previsão com a alimentação medida de **4,64 V**. Nesta segunda curva, mantém-se a mesma constante de tempo e substitui-se apenas a tensão da fonte: $V_C(t)=4{,}64(1-e^{-t/61{,}14})$. Considera-se a alimentação constante em cada previsão.
+&nbsp;&nbsp;&nbsp;&nbsp;A comparação utiliza a função teórica obtida na seção 6.1.3, com **τ = 61,14 s** e alimentação nominal de **5 V**, e uma segunda previsão com a alimentação medida de **4,64 V**. Nesta segunda curva, mantém-se a mesma constante de tempo e substitui-se apenas a tensão da fonte: $`V_C(t)=4{,}64(1-e^{-t/61{,}14})`$. Considera-se a alimentação constante em cada previsão.
 
 <div align="center">
 <sub>Tabela 30 – Comparação entre tensões teóricas e experimentais</sub>
@@ -4325,25 +4325,25 @@ $$
 
 &nbsp;&nbsp;&nbsp;&nbsp;Foi realizado um ajuste por mínimos quadrados não lineares dos 50 pares medidos, com igual peso para cada ponto, utilizando Python e a função curve_fit do SciPy. O modelo adotado foi:
 
-$$
+```math
 V_{ajuste}(t)=A\left(1-e^{-\frac{t}{\tau_{exp}}}\right)
-$$
+```
 
 &nbsp;&nbsp;&nbsp;&nbsp;O ajuste forneceu **A ≈ 4,30 V** e **τ experimental ≈ 67,94 s**:
 
-$$
+```math
 V_{ajuste}(t)\approx 4{,}30\left(1-e^{-\frac{t}{67{,}94}}\right)
-$$
+```
 
 &nbsp;&nbsp;&nbsp;&nbsp;A representa a tensão assintótica estimada pelo modelo e não deve ser confundida com a tensão de alimentação, cuja leitura medida foi de **4,64 V**. O controle da condição inicial e da referência temporal, assim como suas limitações de registro, está descrito na seção 6.1.5.
 
 &nbsp;&nbsp;&nbsp;&nbsp;A diferença percentual em relação à constante de tempo teórica foi calculada com os valores sem arredondamento. Os resultados são apresentados com duas casas decimais:
 
-$$
+```math
 E_{\%}=\frac{|\tau_{exp}-\tau_{teo}|}{\tau_{teo}}\cdot100
 =\frac{|67{,}93617-61{,}14087|}{61{,}14087}\cdot100
 \approx 11{,}11\%
-$$
+```
 
 <div align="center">
 <sub>Figura 30 – Ajuste exponencial dos dados experimentais</sub><br>
@@ -4354,19 +4354,19 @@ $$
 
 **Conferência pelo critério de 63,2%**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Usando a tensão assintótica ajustada sem arredondamento, $A=4{,}304771$ V, o nível correspondente a uma constante de tempo é:
+&nbsp;&nbsp;&nbsp;&nbsp;Usando a tensão assintótica ajustada sem arredondamento, $`A=4{,}304771`$ V, o nível correspondente a uma constante de tempo é:
 
-$$
+```math
 V_C(\tau)=A(1-e^{-1})\approx2{,}7211\ \mathrm{V}
-$$
+```
 
 &nbsp;&nbsp;&nbsp;&nbsp;Esse nível está entre as leituras de 2,67 V em 66 s e 2,81 V em 72 s. Por interpolação linear:
 
-$$
+```math
 \tau_{63{,}2\%}\approx66+
 \frac{2{,}7211-2{,}67}{2{,}81-2{,}67}(72-66)
 \approx68{,}19\ \mathrm{s}
-$$
+```
 
 &nbsp;&nbsp;&nbsp;&nbsp;O resultado é próximo dos 67,94 s obtidos no ajuste global. Essa é uma conferência de coerência com a amplitude estimada pelo mesmo conjunto de dados, e não uma validação independente da tensão final. Usar 63,2% de 5 V avaliaria outro nível de tensão, incompatível com a assíntota estimada para estas medições.
 
@@ -4390,7 +4390,7 @@ $$
 
 &nbsp;&nbsp;&nbsp;&nbsp;A leitura de **4,28 V aos 300 s** corresponde à tensão no capacitor, enquanto a tensão medida na saída de alimentação do ESP32 foi de **4,64 V**. A alimentação ficou **0,36 V (7,2%) abaixo dos 5 V nominais**, contribuindo para reduzir a tensão em relação à previsão original. Esse desvio medido não constitui uma especificação de tolerância da placa, nem uma leitura isolada demonstra a estabilidade da fonte durante toda a coleta.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Substituindo apenas a alimentação na equação teórica, obtém-se $V_C(t)=4{,}64(1-e^{-t/61{,}14})$. Aos 300 s, essa previsão é de aproximadamente **4,61 V**, ainda acima dos **4,28 V** medidos em cerca de **0,33 V (7,1%)**. A diferença diminui em relação aos 0,68 V da previsão nominal, mas não desaparece. A amplitude ajustada de aproximadamente 4,30 V também permanece cerca de **0,34 V (7,2%) abaixo da alimentação medida**. Portanto, a alimentação menor explica parte do desvio, e outros efeitos ainda precisam ser investigados.
+&nbsp;&nbsp;&nbsp;&nbsp;Substituindo apenas a alimentação na equação teórica, obtém-se $`V_C(t)=4{,}64(1-e^{-t/61{,}14})`$. Aos 300 s, essa previsão é de aproximadamente **4,61 V**, ainda acima dos **4,28 V** medidos em cerca de **0,33 V (7,1%)**. A diferença diminui em relação aos 0,68 V da previsão nominal, mas não desaparece. A amplitude ajustada de aproximadamente 4,30 V também permanece cerca de **0,34 V (7,2%) abaixo da alimentação medida**. Portanto, a alimentação menor explica parte do desvio, e outros efeitos ainda precisam ser investigados.
 
 &nbsp;&nbsp;&nbsp;&nbsp;O pequeno erro do ajuste exponencial indica que uma curva com amplitude e constante de tempo livres descreve bem os dados. Isso não equivale a confirmar a previsão original de 5 V e τ = 61,14 s: o ajuste utiliza parâmetros estimados a partir das próprias medições.
 
