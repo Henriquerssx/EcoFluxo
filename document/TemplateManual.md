@@ -199,7 +199,7 @@ Descreva passo a passo como montar fisicamente os dispositivos IoT de sua soluç
 Este guia é para quem vai instalar o EcoFluxo no edifício, normalmente o técnico de manutenção predial. O dispositivo chega montado (Seção 2) e com o software já gravado: instalar significa escolher o local, fixar o módulo central, posicionar cada sensor no equipamento, ligar e conferir se está tudo funcionando. Nos edifícios da JLL, esses pontos ficam em casas de máquinas, salas técnicas e quadros elétricos, perto dos equipamentos monitorados (climatização, *chillers*, bombas e quadros).
 
 > ⚠️ **Segurança antes de começar:**
-> * O `Sensor de Corrente Não Invasivo SCT-013-030` é instalado dentro do quadro elétrico e o `Sensor de Tensão AC ZMPT101B` é ligado à tomada. Mexer no quadro elétrico é tarefa de profissional habilitado (**NR-10**), com luvas isolantes e, sempre que possível, com o circuito desligado.
+> * O `Transformador de Corrente SCT-013-030` é instalado dentro do quadro elétrico e o `Sensor de Tensão AC ZMPT101B` é ligado à tomada. Mexer no quadro elétrico é tarefa de profissional habilitado (**NR-10**), com luvas isolantes e, sempre que possível, com o circuito desligado.
 > * Para instalar sensores acima de 2 m do piso, siga a **NR-35** (trabalho em altura).
 > * Antes de mexer na tubulação de água, feche o registro.
 
@@ -209,13 +209,15 @@ Confira estes itens antes de levar o dispositivo ao ponto de instalação:
 
 1. **Equipamento definido:** confirme com a coordenação de *facilities* qual equipamento este dispositivo vai monitorar. O cadastro do dispositivo na plataforma é feito pela coordenação (RF02), e não pelo técnico.
 2. **Rede:** confirme que há Wi-Fi de **2,4 GHz** com senha no local e que a TI liberou as portas da Seção 1.2.4 (checklist da Seção 1.2.6).
-3. **Tomadas:** são necessárias duas tomadas perto do ponto de instalação, uma para o carregador USB do `ESP32 DevKit` e outra para o plugue do `ZMPT101B`.
-4. **Cartão de memória:** confira se o `Cartão MicroSD 16GB (FAT32)` está encaixado no leitor. Ele guarda as medições quando a rede cai, e só deve ser colocado ou retirado com o dispositivo desligado.
+3. **Tomadas:** são necessárias duas tomadas perto do ponto de instalação, uma para o carregador USB do `ESP32 DevKitC` e outra para o plugue do `ZMPT101B`.
+4. **Cartão de memória:** confira se o cartão de 16 GB (FAT32) está encaixado no `Módulo Leitor microSD SPI (SD1)` no leitor. Ele guarda as medições quando a rede cai, e só deve ser colocado ou retirado com o dispositivo desligado.
 5. **Material de fixação:** abraçadeiras de nylon, fita dupla face de alta fixação, fita veda-rosca, chave de grifo ou inglesa, luvas isolantes e um celular com acesso ao dashboard.
 
 ### 3.2. Onde instalar o módulo central
 
-O módulo central é a protoboard com o `ESP32 DevKit`, o `Display LCD 16x2`, os LEDs, o botão e o leitor de cartão. Escolha o local seguindo a tabela:
+O módulo central é a protoboard (`PB1`) com o `ESP32 DevKitC (U1)`, o display LCD (`S07`), os LEDs, o botão e o leitor de cartão. Escolha o local seguindo a Tabela 4.
+
+**Tabela 4: Critérios para escolher o local do módulo central**
 
 | Critério | O que observar |
 | :--- | :--- |
@@ -231,50 +233,50 @@ O módulo central é a protoboard com o `ESP32 DevKit`, o `Display LCD 16x2`, os
 
 ### 3.3. Alimentação
 
-1. O `ESP32 DevKit` é alimentado pelo **cabo USB de dados** do kit, ligado a um carregador USB na tomada. O carregador **não faz parte do kit** e precisa fornecer **5 V e pelo menos 1 A**, porque o ESP32 tem picos de cerca de 0,5 A ao transmitir pelo Wi-Fi, somados ao consumo do display, do cartão e dos sensores. Carregadores de menos de 1 A podem fazer o dispositivo reiniciar sozinho. Durante os testes, o cabo também pode ser ligado a um computador.
+1. O `ESP32 DevKitC` é alimentado pelo **cabo USB de dados** do kit, ligado a um carregador USB na tomada. O carregador **não faz parte do kit** e precisa fornecer **5 V e pelo menos 1 A**, porque o ESP32 tem picos de cerca de 0,5 A ao transmitir pelo Wi-Fi, somados ao consumo do display, do cartão e dos sensores. Carregadores de menos de 1 A podem fazer o dispositivo reiniciar sozinho. Durante os testes, o cabo também pode ser ligado a um computador.
 2. Ligue o carregador somente depois de posicionar todos os sensores (Seção 3.4).
-3. A `Fonte de Alimentação USB 5V 2A` do kit é exclusiva da minibomba da bancada de demonstração e não alimenta o dispositivo instalado.
+3. A fonte USB 5 V 2 A do kit é exclusiva da minibomba da bancada de demonstração e não alimenta o dispositivo instalado.
 4. Se a energia cair, o dispositivo desliga e volta a funcionar sozinho quando a energia retorna. O total acumulado de água e de energia é retomado a partir do cartão de memória.
 
 ### 3.4. Posicionamento de cada sensor
 
-#### 3.4.1. Sensor de Fluxo de Água YF-S201
+#### 3.4.1. Sensor de Vazão de Água YF-S201 (FS1)
 
 * **Onde:** na tubulação de água do ramal que será medido (rosca de 1/2"). Este é o único sensor **invasivo** do kit: ele entra no lugar de um trecho do cano, então a instalação deve ser feita por quem tem prática com encanamento.
 * **Como instalar:** feche o registro, aplique fita veda-rosca nas duas pontas e rosqueie o sensor com a **seta do corpo apontando no sentido em que a água corre**. Com a seta ao contrário, o sensor não mede corretamente.
 * **Depois de instalar:** abra o registro devagar e deixe a água correr por alguns segundos para tirar o ar da tubulação. Confira se não há gotejamento nas roscas.
 * **Limites:** o sensor mede de **1 a 30 L/min**. Abaixo de 1 L/min, a precisão não é garantida; acima de 30 L/min, o dispositivo marca a leitura como falha.
 
-#### 3.4.2. Sensor de Corrente Não Invasivo SCT-013-030
+#### 3.4.2. Transformador de Corrente SCT-013-030 (SCT1)
 
 * **Onde:** no quadro elétrico, no cabo que alimenta o equipamento monitorado (motor, bomba ou *chiller*).
 * **Como instalar:** abra a garra do sensor e abrace **somente o fio de fase**. Se a garra abraçar o cabo inteiro, com fase e neutro juntos, a leitura fica perto de zero. Feche a garra até ouvir o clique da trava e encaixe o plugue P2 no conector do módulo central.
 * **Sentido:** se a potência aparecer negativa no display (Seção 3.6), basta virar o sensor no fio.
 * **Limites:** o sensor aceita até 30 A, mas no protótipo a medição é confiável até cerca de **24 A**. Para equipamentos com corrente maior, é preciso um sensor de outro modelo.
 
-#### 3.4.3. Sensor de Tensão AC ZMPT101B
+#### 3.4.3. Sensor de Tensão AC ZMPT101B (V1)
 
 * **Onde:** o plugue do sensor vai em uma tomada de 127 V, de preferência do mesmo circuito do equipamento monitorado, para que a potência calculada corresponda a ele.
 * **Cuidados:** a placa do sensor fica ligada à rede elétrica. Encaixe e retire o plugue sem tocar na placa e mantenha o borne isolado. O sensor mede até 250 V.
 
-#### 3.4.4. Sensor de Vazamento
+#### 3.4.4. Sensor de Vazamento / Nível de Água (LK1)
 
 * **Onde:** no piso, no ponto mais baixo onde a água se acumula primeiro, por exemplo junto à base da bomba, embaixo da bandeja de condensado ou abaixo das conexões da tubulação.
 * **Como instalar:** deite a placa sensora no piso com as trilhas metálicas para cima e prenda as bordas com fita, sem cobrir as trilhas. O módulo pequeno ligado a ela (comparador) fica em local elevado, fora do alcance da água.
 
-#### 3.4.5. Sensor Ambiental AHT10
+#### 3.4.5. Sensor Ambiental AHT10 (ENV1)
 
 * **Onde:** no ar da sala, para medir a temperatura e a umidade do ambiente, e não a do equipamento.
-* **Cuidados:** mantenha o sensor longe de saídas de ar-condicionado, da carcaça de motores, do sol direto e do próprio `ESP32 DevKit`, que esquenta um pouco durante o uso. Não encoste o sensor em superfícies quentes.
+* **Cuidados:** mantenha o sensor longe de saídas de ar-condicionado, da carcaça de motores, do sol direto e do próprio `ESP32 DevKitC`, que esquenta um pouco durante o uso. Não encoste o sensor em superfícies quentes.
 
-#### 3.4.6. Sensor de Distância Laser ToF VL53L0X
+#### 3.4.6. Sensor de Distância Laser ToF VL53L0X (TOF1)
 
 * **Onde:** na lateral de uma porta ou corredor, com o feixe atravessando a passagem na horizontal, apontado para o batente ou a parede do lado oposto.
 * **Altura:** na altura do tronco de um adulto. Assim o feixe pega o corpo, que passa uma vez só. Mais baixo, ele pega as pernas, que passam pelo feixe uma de cada vez e podem gerar contagem dobrada; mais alto, pode não pegar pessoas baixas. O feixe se abre em um cone de cerca de 25°, e a altura certa deve ser confirmada no local com algumas passagens de teste (Seção 3.6).
 * **Largura da passagem:** o sensor conta uma pessoa quando algo passa a menos de **1 m** dele. Em passagens mais largas que isso, a equipe técnica precisa ajustar o limite no software antes da instalação.
 * **Cuidados:** mantenha a lente limpa, sem sol direto, e não deixe nada parado no caminho do feixe (vaso, caixa, porta que fica aberta). Esse sensor conta passagens, mas não identifica pessoas nem diferencia entrada de saída.
 
-#### 3.4.7. Acelerômetro e Giroscópio MPU-6050 (GY-521)
+#### 3.4.7. Acelerômetro e Giroscópio MPU-6050 / GY-521 (VIB1)
 
 * **Onde:** na carcaça do motor ou da bomba, o mais perto possível do mancal (a peça que apoia o eixo). É por ele que a vibração do eixo chega à carcaça, e é nesse ponto que a norma de avaliação de vibração em máquinas (ISO 20816) indica fazer a medição.
 * **Como instalar:** limpe a superfície e prenda o sensor de forma **rígida**, com abraçadeira ou fita dupla face de alta fixação, sem furar o equipamento. Se o sensor ficar com folga, ele mede o balanço da própria placa, e não a vibração da máquina. Prenda também o cabo, para que ele não seja puxado pelo movimento.
@@ -294,9 +296,11 @@ O módulo central é a protoboard com o `ESP32 DevKit`, o `Display LCD 16x2`, os
 
 Faça as quatro conferências abaixo, na ordem. Para todas elas basta olhar o dispositivo e o celular, sem nenhuma ferramenta.
 
-**1. LEDs:** com tudo funcionando, o **LED verde fica aceso fixo** e o **LED branco pisca a cada 1 segundo**. O branco piscando é normal nesta versão: ele indica que o dispositivo está configurado para ler todos os sensores. Se outra combinação aparecer, consulte a tabela de LEDs abaixo.
+**1. LEDs:** com tudo funcionando, o **LED verde fica aceso fixo** e o **LED branco pisca a cada 1 segundo**. O branco piscando é normal nesta versão: ele indica que o dispositivo está configurado para ler todos os sensores. Se outra combinação aparecer, consulte a Tabela 6.
 
-**2. Telas do display:** cada toque curto no botão passa para a tela seguinte. Percorra todas as telas e faça o teste rápido de cada sensor. Nenhuma tela deve mostrar `SEM LEITURA`.
+**2. Telas do display:** cada toque curto no botão passa para a tela seguinte. Percorra todas as telas e faça o teste rápido de cada sensor (Tabela 5). Nenhuma tela deve mostrar `SEM LEITURA`.
+
+**Tabela 5: Telas do display e teste rápido de cada sensor**
 
 | Tela | Sensor | O que deve aparecer | Teste rápido |
 | :---: | :--- | :--- | :--- |
@@ -320,7 +324,7 @@ Faça as quatro conferências abaixo, na ordem. Para todas elas basta olhar o di
 
 Se as quatro conferências derem certo, a instalação está concluída. Deixe o dispositivo funcionando por 2 minutos e confira se o LED verde continua aceso, sem nenhum LED vermelho piscando.
 
-**Tabela de LEDs para a instalação:**
+**Tabela 6: Combinações de LEDs durante a instalação**
 
 | LEDs acesos | O que significa | O que fazer |
 | :--- | :--- | :--- |
