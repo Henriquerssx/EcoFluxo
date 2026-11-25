@@ -28,6 +28,11 @@ const uint8_t MASCARA_SEM_BROKER = LED_A | LED_Z;       // com Wi-Fi, mas sem se
 // PISCA_A nao e um pino: so marca que o amarelo desta combinacao pisca.
 const uint8_t PISCA_A = 0x40;
 const uint8_t MASCARA_ALERTA = LED_V | LED_A | PISCA_A;
+// Portal do Wi-Fi aberto (portal.h): verde aceso e azul piscando. No V+Z do LCD o azul fica
+// fixo. Com o portal aberto, "sem Wi-Fi" e "sem broker" nao aparecem: a falta de rede e
+// proposital. PISCA_Z, como o PISCA_A, so marca que o azul desta combinacao pisca.
+const uint8_t PISCA_Z = 0x80;
+const uint8_t MASCARA_PORTAL = LED_V | LED_Z | PISCA_Z;
 const uint8_t MAX_FALHAS_SISTEMA = 7;
 const uint8_t MAX_FALHAS_ATIVAS = NUM_SENSORES * MAX_FALHAS_SENSOR + MAX_FALHAS_SISTEMA;
 
@@ -36,6 +41,7 @@ const uint8_t MASCARA_TESTE = LED_V | LED_A | LED_R | LED_Z | LED_B;
 
 const uint32_t LED_FALHA_MS = 200;             // "piscando rapido" (S03)
 const uint32_t LED_ALERTA_MS = 500;            // amarelo piscando no alerta (S02)
+const uint32_t LED_PORTAL_MS = 500;            // azul piscando com o portal do Wi-Fi aberto
 const uint32_t LED_BRANCO_MS = 1000;           // branco piscando (so no PERFIL_DEV)
 const uint32_t ROTACAO_LED_MS = 2000;          // tempo de cada combinacao com varias falhas
 const uint32_t TESTE_LAMPADAS_MS = 1000;       // todos os LEDs acesos apos a inicializacao
@@ -127,8 +133,23 @@ static uint8_t totalTelas() {
   return telasProntas ? nTelasSensores + NUM_TELAS_PENDENTES : 0;
 }
 
-// Redesenha a tela escolhida. Antes do primeiro periodo o LCD fica na tela de abertura.
+// Tela do portal do Wi-Fi: nome da rede do portal e endereco da pagina.
+static void mostraTelaPortal() {
+  char linha1[TAM_TEXTO_LCD];
+  char linha2[TAM_TEXTO_LCD];
+  snprintf(linha1, sizeof(linha1), "Wi-Fi %s", NOME_AP_PORTAL);
+  snprintf(linha2, sizeof(linha2), "%u.%u.%u.%u", IP_AP_PORTAL[0], IP_AP_PORTAL[1],
+           IP_AP_PORTAL[2], IP_AP_PORTAL[3]);
+  atualizaLcd(linha1, linha2);
+}
+
+// Redesenha a tela escolhida. Com o portal aberto, mostra a tela do portal. Antes do primeiro
+// periodo o LCD fica na tela de abertura.
 static void mostraTelaAtual() {
+  if (portalAberto()) {
+    mostraTelaPortal();
+    return;
+  }
   if (!telasProntas) return;
   if (telaAtual < nTelasSensores) {
     atualizaLcd(telas[telaAtual][0], telas[telaAtual][1]);
@@ -156,6 +177,10 @@ void guardaTelas(const Leitura* leituras) {
 void proximaTela() {
   if (!telasProntas) return;
   telaAtual = (telaAtual + 1) % totalTelas();
+  mostraTelaAtual();
+}
+
+void redesenhaLcd() {
   mostraTelaAtual();
 }
 
@@ -222,7 +247,8 @@ void atualizaLeds(uint32_t agora) {
     if (sdOk && gravacaoIncompleta) ativas[n++] = MASCARA_SD_INCOMPLETO;
     if (!lcdOk)                     ativas[n++] = MASCARA_LCD;
     if (modoDegradado())            ativas[n++] = MASCARA_DEGRADADO;
-    if (!wifiConectado())           ativas[n++] = MASCARA_SEM_WIFI;
+    if (portalAberto())             ativas[n++] = MASCARA_PORTAL;
+    else if (!wifiConectado())      ativas[n++] = MASCARA_SEM_WIFI;
     else if (!mqttConectado())      ativas[n++] = MASCARA_SEM_BROKER;
     if (alertaLigado())             ativas[n++] = MASCARA_ALERTA;
 
@@ -231,7 +257,9 @@ void atualizaLeds(uint32_t agora) {
     if ((mascara & LED_R) && ((agora / LED_FALHA_MS) & 1)) mascara &= ~LED_R;
     // Amarelo pisca so na combinacao do alerta (S02).
     if ((mascara & PISCA_A) && ((agora / LED_ALERTA_MS) & 1)) mascara &= ~LED_A;
-    mascara &= ~PISCA_A;
+    // Azul pisca so na combinacao do portal.
+    if ((mascara & PISCA_Z) && ((agora / LED_PORTAL_MS) & 1)) mascara &= ~LED_Z;
+    mascara &= ~(PISCA_A | PISCA_Z);
   }
   mascara |= mascaraBranco(agora);
   escreveLeds(mascara);

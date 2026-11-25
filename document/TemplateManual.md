@@ -23,6 +23,8 @@
 | 18/11/2026 | 0.3 | Grupo HydroVolt | Atualização do kit conforme BOM revisado: troca do BME280 pelo AHT10, especificação do SCT-013-030 (30 A / 1 V), inclusão do ZMPT101B (e cabo), sensor de vazamento, VL53L0X, botão, jack P2, passivos atualizados, pinagem I2C (`Wire` e `Wire1`) e seção de descarte |
 | 19/11/2026 | 0.4 | Grupo HydroVolt | Revisão final da Sprint 3: barramentos I2C, tópicos MQTT, ferramenta de gravação, itens planejados sinalizados, capacitor eletrolítico de 10 µF (item 24) e fotos do AHT10, do SCT-013-030 e dos capacitores |
 
+| 24/11/2026 | 0.5 | Laiza Guimarães | Preenchimento e consolidação da Seção 1.2 (Requisitos de Conectividade): tipo de Wi-Fi, necessidade de internet, endereço e portas do broker MQTT (EMQX Cloud), tabela de liberação de portas para TI e navegadores compatíveis com o dashboard (Card #159) |
+
 ---
 
 ## 1. Componentes e Recursos
@@ -54,7 +56,7 @@ O sistema conta ainda com um controlador local responsável por ler e processar 
 | **6** | Sensor Ambiental AHT10 | <img src="../assets/manual/sensor-ambiental.png" alt="Sensor AHT10" width="80"> | 1x | **Sensoriamento climático das salas técnicas:** Monitora a temperatura (-40 a +85 °C, precisão ±0,3 °C) e a umidade relativa (0 a 100%, precisão ±2%) do ambiente via barramento I2C (`Wire1`, endereço `0x38`), permitindo correlacionar a sobrecarga do ar-condicionado com o clima externo. |
 | **7** | Sensor de Distância Laser ToF VL53L0X | <img src="../assets/manual/vl53l0x.png" alt="Sensor VL53L0X" width="80"> | 1x | **Contagem de passagens no ambiente:** Sensor óptico *Time-of-Flight* via barramento I2C (`0x29`, alcance de até 2 m) utilizado para contar passagens de pessoas sem uso de câmera, apoiando indicadores por ocupante (RF12). |
 | **8** | Sensor de Temperatura com Sonda Inox DS18B20 *(Planejado)* | <img src="../assets/manual/sensor-temperatura-sonda.png" alt="Sensor DS18B20" width="80"> | 1x | **Monitoramento térmico industrial (planejado):** Sonda digital blindada em cápsula de aço inoxidável à prova d'água com cabo de 1 metro (faixa: -55 °C a +125 °C, protocolo 1-Wire). Fixada em dutos de climatização ou tubulações hidráulicas para avaliar o aquecimento de compressores de HVAC e trocadores de calor. |
-| **9** | Acelerômetro e Giroscópio MPU-6050 (GY-521) *(Planejado)* | <img src="../assets/manual/acelerometro.png" alt="MPU-6050" width="80"> | 1x | **Diagnóstico preditivo de vibração mecânica (planejado):** Sensor inercial de 6 eixos fixado na carcaça de bombas e compressores via I2C (`0x68`). Identifica oscilações anormais e desalinhamentos mecânicos antes que ocorram paradas emergenciais de equipamentos críticos. |
+| **9** | Acelerômetro e Giroscópio MPU-6050 (GY-521) | <img src="../assets/manual/acelerometro.png" alt="MPU-6050" width="80"> | 1x | **Medição de vibração mecânica em bancada:** Módulo instalado na protoboard e conectado via I2C (`0x68`). O firmware usa os três eixos do acelerômetro para calcular a aceleração RMS por eixo e a resultante, em g. |
 | **10** | Sensor Ultrassônico HC-SR04 *(Planejado)* | <img src="../assets/manual/hc-sr04.png" alt="Sensor HC-SR04" width="80"> | 1x | **Medição de nível de reservatório (planejado):** Sensor ultrassônico de distância (2 cm a 400 cm) previsto para monitoramento de nível de água em reservatórios. |
 | **11** | Módulo Adaptador I2C com Display LCD 16x2 | <img src="../assets/manual/modulo-adaptador.png" alt="Display LCD 16x2 I2C" width="80"> | 1x | **Painel local de diagnóstico rápido:** Display de duas linhas por 16 colunas (com módulo I2C no endereço `0x27`). Permite ao técnico checar no próprio local da máquina as medições instantâneas, o acumulado e o status de funcionamento, sem depender de celular ou rede externa. |
 | **12** | Módulo Leitor de Cartão MicroSD (SPI) | <img src="../assets/manual/leitor-cartao-sd.png" alt="Módulo MicroSD" width="80"> | 1x | **Gravação local de segurança (contingência):** Em caso de falha ou oscilação na rede Wi-Fi predial, registra as amostras em arquivo CSV local via barramento SPI, preservando os registros de consumo até o restabelecimento da conexão. |
@@ -74,7 +76,7 @@ O sistema conta ainda com um controlador local responsável por ler e processar 
 > **Componentes auxiliares e notas de montagem da bancada:**
 > * **Resistores e capacitores (itens 13, 14, 15, 22 e 24):** Na montagem física em bancada, não se utiliza resistor avulso de 20 kΩ; o valor equivalente é obtido com **2 × resistores de 10 kΩ em série** no divisor de tensão do `YF-S201`. O kit de passivos segue exatamente o BOM atualizado (`7 × 10 kΩ`, `1 × 6,8 kΩ`, `4 × 220 Ω`, `1 × 100 Ω`, `1 × capacitor cerâmico de 100 nF` e `1 × capacitor eletrolítico de 10 µF`). Como o `SCT-013-030` já possui resistor *burden* interno (saída 1 V), não é necessário resistor externo de 33 Ω.
 > * **Material de demonstração (circuito hidráulico de bancada):** Para demonstração do fluxo de água em circuito fechado, o conjunto de recirculação inclui **1 × Módulo Relé 1 Canal 5V (JQC-3FF)**, **1 × Minibomba DC 3-6V**, **1 × Diodo 1N4007** (proteção da bomba), **1 m de mangueira de silicone transparente (6-8 mm)**, **2 × conectores/espigões 1/2" BSP**, **1 × Fonte USB 5V 2A** e **1 × reservatório plástico reaproveitado (garrafa PET de 2 L)**.
-> * **Sensores planejados:** Os sensores `DS18B20` (temperatura por sonda), `MPU-6050` (vibração) e `HC-SR04` (nível ultrassônico) constam no BOM como **planejados** para expansão futura do protótipo.
+> * **Sensores planejados:** Os sensores `DS18B20` (temperatura por sonda) e `HC-SR04` (nível ultrassônico) constam no BOM como **planejados** para expansão futura do protótipo.
 > * **Simulação de carga (Wokwi/bancada):** O kit inclui ainda **1 × potenciômetro de 10 kΩ** para simulação de carga em bancada e **1 × cabo USB de dados** para alimentação e gravação do ESP32.
 
 <br>
@@ -101,35 +103,60 @@ O sistema conta ainda com um controlador local responsável por ler e processar 
 | **Arduino IDE 2.x / arduino-cli** | Ferramenta de Gravação e Manutenção | Programa utilizado pela equipe técnica responsável para atualizar e gravar o software embarcado (firmware C++) nos controladores ESP32, quando necessário. |
 
 ### 1.2. Requisitos de Conectividade
-*Abaixo estão listadas as redes, protocolos de comunicação, barramentos de hardware e especificações de backend necessários para a operação contínua e segura da plataforma EcoFluxo.*
+*Esta seção detalha o tipo de rede sem fio, a necessidade de internet, os endereços e portas de comunicação, os navegadores compatíveis e as conexões locais necessários para instalar e operar a plataforma EcoFluxo de forma contínua e segura.*
 
-* **Redes e Comunicação Sem Fio:**
-  * **Wi-Fi Predial 802.11 b/g/n (2.4 GHz):** O dispositivo conecta-se à rede sem fio local de automação predial da JLL, que precisa ser de 2.4 GHz com nome e senha (redes com login de usuário, como as corporativas, não são aceitas). A infraestrutura de TI do edifício deve garantir cobertura de sinal nas salas técnicas e liberar rede na frequência de 2.4 GHz (o microcontrolador não opera em redes puras de 5 GHz).
-  * **Memória de Contingência contra Quedas de Rede (Buffer Offline):** Caso o sinal Wi-Fi caia ou oscile, a operação da máquina não é interrompida. O ESP32 continua gravando as medições no cartão MicroSD local, com a ordem cronológica preservada. A retransmissão automática dessas medições quando a conexão retornar está prevista para as próximas versões.
+#### 1.2.1. Rede Wi-Fi Suportada pelo Dispositivo
+- **Padrão e frequência:** O controlador ESP32 conecta-se exclusivamente a redes Wi-Fi na frequência de **2,4 GHz** (padrão **IEEE 802.11 b/g/n**). Redes que operam apenas em **5 GHz não são compatíveis** com o dispositivo.
+- **Tipo de autenticação:** A rede deve utilizar nome da rede (SSID) e senha padrão (**WPA2/WPA3 Pessoal**). Redes corporativas que exigem login individual com usuário e senha ou certificado digital (autenticação *Enterprise* / 802.1X) **não são aceitas**.
+- **Cobertura no local de instalação:** Antes de fixar o equipamento, confirme que o sinal Wi-Fi de 2,4 GHz chega com estabilidade até a sala técnica, casa de máquinas ou quadro elétrico onde o módulo será instalado.
 
-* **Protocolos de Aplicação e Transporte:**
-  * **MQTT v3.1.1 (Message Queuing Telemetry Transport):** Protocolo leve e assíncrono para publicação contínua de medições (a cada 10 segundos na bancada; 30 segundos previstos na operação) e recebimento dos comandos de alerta. Utiliza nível de garantia de entrega **QoS 1** (o broker confirma o recebimento de cada mensagem).
-  * **HTTP / HTTPS (REST):** Protocolo web padrão para requisições seguras entre a interface do usuário (computador e celular) e o backend em nuvem (servidor Node.js com banco Supabase), com autenticação por tokens JWT em cookies seguros, prevista para o protótipo online.
-  * **NTP (Network Time Protocol):** Sincronização horária automática via internet (porta UDP 123 sincronizada com servidores oficiais `pool.ntp.br`), garantindo que todos os carimbos de data/hora (*timestamp*) estejam no fuso de Brasília (UTC-3), facilitando a auditoria de turnos pela equipe de manutenção.
+#### 1.2.2. Necessidade de Conexão com a Internet e Contingência Offline
+- **Conexão com a internet obrigatória para operação em nuvem:** **Sim**, a rede Wi-Fi utilizada pelo dispositivo precisa ter acesso ativo à internet para:
+1. Enviar em tempo real as medições coletadas para o servidor de mensagens (**broker MQTT**) na nuvem;
+2. Sincronizar automaticamente a data e a hora do dispositivo via internet (**NTP**), garantindo o registro correto dos horários de cada leitura no fuso de Brasília (UTC-3);
+3. Permitir que técnicos, coordenadores e consultores acessem o **painel web (dashboard)** e os dados armazenados na plataforma em nuvem.
+- **Funcionamento durante quedas de Wi-Fi ou internet (contingência local):** Se o Wi-Fi ou a internet falharem temporariamente, **a máquina monitorada continua operando normalmente** e o dispositivo não perde os registros: o ESP32 segue exibindo os valores no visor LCD local e gravando as medições em ordem cronológica no cartão **MicroSD (FAT32)** interno. *(A retransmissão automática desses dados gravados no cartão após o restabelecimento da conexão está prevista para versões futuras.)*
 
-* **Barramentos e Conexões Físicas Locais:**
-  * **Barramento I2C Principal (`Wire` - 100 kHz):** Comunicação entre o ESP32, o Display LCD 16×2 (endereço `0x27`) utilizando `GPIO 21` (SDA) e `GPIO 22` (SCL).
-  * **Barramento I2C Secundário (`Wire1` - 100 kHz):** Barramento dedicado para o sensor ambiental `AHT10` (endereço `0x38`) o sensor de distância `VL53L0X` (`0x29`) e o sensor de vibração planejado `MPU-6050` (`0x68`) nos pinos `GPIO 16` (SDA) e `GPIO 17` (SCL).
-  * **Barramento SPI (`VSPI`):** Linhas de leitura e escrita dedicadas (`CS = GPIO 5`, `SCK = GPIO 18`, `MISO = GPIO 19`, `MOSI = GPIO 23`) para comunicação direta com o módulo de cartão MicroSD.
-  * **Entradas Analógicas (ADC) e Digitais:** `YF-S201` (`GPIO 27` com divisor `2 × 10 kΩ`), botão de troca de tela (`GPIO 35` com filtro RC `2 × 10 kΩ + 100 nF`), `SCT-013-030` (`GPIO 39`), `ZMPT101B` (`GPIO 36`) e sensor de vazamento (`GPIO 34`).
-  * **Barramento 1-Wire (planejado):** Comunicação digital de fio único prevista para a sonda de temperatura blindada `DS18B20`.
+#### 1.2.3. Endereço e Porta do Broker MQTT (Comunicação em Tempo Real)
+- **Serviço utilizado:** **EMQX Cloud** (plano *Serverless*, instância `jll-ecofluxo`, hospedada na região AWS `us-east-1`), com comunicação criptografada (TLS/SSL) e usuário e senha individuais para cada dispositivo.
+- **Endereço e porta para o dispositivo (ESP32) e servidor da plataforma:** `mqtts://kf92b66e.ala.us-east-1.emqxsl.com`, **porta `8883`** (TCP sobre TLS/SSL, utilizando o certificado de autoridade `emqxsl-ca.crt` / DigiCert Global Root G2).
+- **Endereço e porta para acompanhamento técnico via navegador (MQTTX Web):** `wss://kf92b66e.ala.us-east-1.emqxsl.com` (caminho `/mqtt`), **porta `8084`** (WebSocket seguro / WSS).
+- **Comportamento de comunicação:** O dispositivo utiliza o protocolo **MQTT v3.1.1** com garantia de entrega **QoS 1** (o servidor confirma o recebimento de cada mensagem) e envia medições a cada **10 segundos** na configuração de bancada (com intervalo de 30 segundos previsto para operação contínua). O único comando recebido pelo equipamento destina-se ao alerta luminoso nos LEDs (`led_alerta`), sem atuação direta nem desligamento de máquinas prediais.
+- **Estrutura de tópicos MQTT:**
+- **Telemetria contínua:** `jll/{propriedade_id}/{ativo_id}/telemetria` (campos: `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade`, `status`).
+- **Estado de conexão:** `jll/{propriedade_id}/{ativo_id}/status` (`online` ou `offline`).
+- **Evento do botão físico:** `jll/{propriedade_id}/{ativo_id}/evento/botao`.
+- **Comando recebido pelo dispositivo:** `jll/{propriedade_id}/{ativo_id}/comando` (`led_alerta`).
 
-* **Requisitos de Infraestrutura / Liberações de Rede (TI do Edifício):**
-  * **Broker MQTT:** EMQX Cloud (plano Serverless, servidor em nuvem gerenciado), com conexão cifrada e usuário próprio para cada dispositivo.
-  * **Portas a liberar na rede predial:**
-    * **Porta 8883 (TCP com TLS/SSL):** Canal seguro e criptografado para transmissão de telemetria, usado pelo ESP32; o cliente de testes MQTTX Web usa a porta 8084 (WSS).
-    * **Porta 123 (UDP):** Sincronização do relógio por NTP.
-    * **Porta 443 (HTTPS):** Acesso à interface web e APIs em nuvem.
-  * **Estrutura de Tópicos MQTT:**
-    * Telemetria contínua: `jll/{propriedade_id}/{ativo_id}/telemetria` (contendo os campos padrão de leitura: `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade`, `status`).
-    * Estado de conexão: `jll/{propriedade_id}/{ativo_id}/status` (`online` ou `offline`).
-    * Evento do botão: `jll/{propriedade_id}/{ativo_id}/evento/botao`.
-    * Comando recebido pelo dispositivo: `jll/{propriedade_id}/{ativo_id}/comando` (`led_alerta`, que liga ou desliga o alerta nos LEDs).
+#### 1.2.4. Resumo de Endereços e Portas para Liberação pela TI do Edifício
+Caso a rede predial possua bloqueios ou *firewall*, a equipe de TI deve liberar o acesso de saída (*outbound*) aos seguintes destinos:
+
+| Serviço / Finalidade | Endereço / Servidor | Protocolo e Porta | Quem Utiliza |
+| :--- | :--- | :--- | :--- |
+| **Broker MQTT (Telemetria e Comandos)** | `kf92b66e.ala.us-east-1.emqxsl.com` | **TCP `8883`** (MQTT com TLS/SSL) | Dispositivo ESP32 e Backend |
+| **Broker MQTT (Diagnóstico Web - MQTTX)** | `kf92b66e.ala.us-east-1.emqxsl.com` (`/mqtt`) | **TCP `8084`** (WSS - WebSocket TLS) | Navegador da equipe técnica (testes) |
+| **Sincronização de Relógio (NTP)** | `pool.ntp.br` e `a.st1.ntp.br` | **UDP `123`** (NTP, fuso UTC-3) | Dispositivo ESP32 |
+| **Dashboard Web e APIs em Nuvem** | Plataforma Web (Vercel) e Banco (Supabase) | **TCP `443`** (HTTPS) | Navegador dos usuários e Servidor |
+
+#### 1.2.5. Navegadores e Requisitos para Acesso ao Dashboard Web
+- **Navegadores compatíveis (em uma das duas versões mais recentes de cada):**
+- **Computador (Windows, macOS ou Linux):** **Google Chrome** ou **Microsoft Edge**.
+- **Celular Android:** **Google Chrome**.
+- **iPhone (iOS):** **Safari**.
+- **Requisitos de acesso:** Conexão ativa com a internet (protocolo **HTTPS**, porta **443**), **cookies habilitados** no navegador (necessários para manter o login seguro da sessão) e tela com largura mínima de **360 px** (a interface adapta-se de celulares a monitores desktop sem rolagem horizontal).
+- **Endereço de acesso:** O painel web (hospedado na **Vercel**) deve ser acessado pelo link oficial do ambiente publicado fornecido pela equipe técnica ou coordenação responsável pela implantação.
+
+#### 1.2.6. Checklist Rápido de Conectividade Antes da Instalação
+1. Confirmar que há rede Wi-Fi **2,4 GHz** com nome (SSID) e senha no local de instalação do sensor.
+2. Verificar se a rede possui **acesso à internet** e se as portas **8883 (TCP)**, **123 (UDP)** e **443 (TCP)** estão liberadas pela TI do edifício.
+3. Garantir que o usuário possui um dos **navegadores compatíveis** (Chrome, Edge ou Safari atualizados) com cookies habilitados para acessar o dashboard.
+
+#### 1.2.7. Barramentos e Conexões Físicas Locais (Hardware do Dispositivo)
+- **Barramento I2C Principal (`Wire` - 100 kHz):** Comunicação entre o ESP32 e o Display LCD 16×2 (endereço `0x27`) utilizando `GPIO 21` (SDA) e `GPIO 22` (SCL).
+- **Barramento I2C Secundário (`Wire1` - 100 kHz):** Barramento dedicado para o sensor ambiental `AHT10` (endereço `0x38`), o sensor de distância `VL53L0X` (`0x29`) e o sensor de vibração `MPU-6050` (`0x68`) nos pinos `GPIO 16` (SDA) e `GPIO 17` (SCL).
+- **Barramento SPI (`VSPI`):** Linhas de leitura e escrita dedicadas (`CS = GPIO 5`, `SCK = GPIO 18`, `MISO = GPIO 19`, `MOSI = GPIO 23`) para comunicação direta com o módulo de cartão MicroSD.
+- **Entradas Analógicas (ADC) e Digitais:** `YF-S201` (`GPIO 27` com divisor `2 × 10 kΩ`), botão de troca de tela (`GPIO 35` com filtro RC `2 × 10 kΩ + 100 nF`), `SCT-013-030` (`GPIO 39`), `ZMPT101B` (`GPIO 36`) e sensor de vazamento (`GPIO 34`).
+- **Barramento 1-Wire (planejado):** Comunicação digital de fio único prevista para a sonda de temperatura blindada `DS18B20`.
 
 ---
 
@@ -243,7 +270,7 @@ A tabela a seguir detalha todos os materiais físicos utilizados no MVP, indican
 
 | Material | Vida útil estimada | Riscos do Descarte Incorreto | Método de Descarte |
 | :--- | :--- | :--- | :--- |
-| **Placas Eletrônicas e Semicondutores**<br>*(ESP32 DevKit, Display LCD 16x2 I2C, Leitor MicroSD, Módulo Relé 5V, sensores AHT10, VL53L0X, ZMPT101B, sensor de vazamento e planejados MPU-6050/HC-SR04 - Fibra de vidro FR-4, resina epóxi, cobre, estanho, silício e soldas)* | **5 a 10 anos** de operação contínua.<br>*Momento do descarte:* quando houver oxidação irreversível por umidade, queima de regulador de tensão, perda permanente de Wi-Fi ou falha definitiva de leitura nos barramentos (I2C/SPI). | Contém **metais pesados** (traços de chumbo, estanho e cobre) e **retardantes de chama bromados (BFRs)** que contaminam lençóis freáticos por lixiviação e emitem gases tóxicos se incinerados. | **Não jogar no lixo comum.** Acondicionar em caixa seca/antiestática para evitar quebra e entregar em **Ecopontos** ou empresas certificadas em manufatura reversa de E-Lixo (REEE - ABNT NBR 16156). |
+| **Placas Eletrônicas e Semicondutores**<br>*(ESP32 DevKit, Display LCD 16x2 I2C, Leitor MicroSD, Módulo Relé 5V, sensores AHT10, VL53L0X, ZMPT101B, sensor de vazamento, MPU-6050 e o sensor planejado HC-SR04 - Fibra de vidro FR-4, resina epóxi, cobre, estanho, silício e soldas)* | **5 a 10 anos** de operação contínua.<br>*Momento do descarte:* quando houver oxidação irreversível por umidade, queima de regulador de tensão, perda permanente de Wi-Fi ou falha definitiva de leitura nos barramentos (I2C/SPI). | Contém **metais pesados** (traços de chumbo, estanho e cobre) e **retardantes de chama bromados (BFRs)** que contaminam lençóis freáticos por lixiviação e emitem gases tóxicos se incinerados. | **Não jogar no lixo comum.** Acondicionar em caixa seca/antiestática para evitar quebra e entregar em **Ecopontos** ou empresas certificadas em manufatura reversa de E-Lixo (REEE - ABNT NBR 16156). |
 | **Sensor de Fluxo de Água (YF-S201)**<br>*(Corpo em poliamida/nylon PA66, hélice com ímã de neodímio, sensor de efeito Hall e placa resinada)* | **3 a 5 anos** (~30.000 a 50.000 horas de fluxo).<br>*Momento do descarte:* travamento irreversível da hélice por incrustação calcária, desgaste do eixo ou desvio de calibração superior a ±10% na medição de litros. | O corpo plástico demora séculos para se decompor gerando **microplásticos**, enquanto o conjunto magnético interno e o circuito Hall contêm metais pesados que contaminam o solo. | Escoar toda a água residual, embalar em saco plástico limpo e encaminhar para ponto de coleta de **E-Lixo (REEE)** para separação mecânica do polímero PA66, do ímã e da placa eletrônica. |
 | **Sensor de Corrente Não Invasivo (SCT-013-030)**<br>*(Núcleo magnético de ferrite/aço silício, enrolamento de cobre, resistor interno e carcaça em plástico ABS)* | **10 a 15 anos** (sensor passivo sem partes móveis).<br>*Momento do descarte:* quebra da trava mecânica bipartida (impedindo fechamento perfeito do núcleo) ou ressecamento/rompimento do isolamento do cabo. | Risco de contaminação do solo por metais do núcleo de ferrite e cobre, além de degradação lenta da carcaça em ABS em aterros comuns. | Enrolar o cabo sem dobrar o plugue P2 e encaminhar para coleta de **E-Lixo / Sucata Eletromecânica**, onde o núcleo de ferrite e o fio de cobre são recuperados integralmente. |
 | **Sonda de Temperatura Inox (DS18B20)** *(planejada)*<br>*(Cápsula em aço inoxidável AISI 304, resina epóxi vedante, chip térmico interno e cabo PVC)* | **5 a 8 anos** em operação térmica predial.<br>*Momento do descarte:* perda de vedação (infiltração de umidade na cápsula), rachadura do cabo ou falha contínua com aviso `SEM LEITURA` no visor LCD (registrado como `STATUS_SENSOR_FAULT` no sistema). | O cabo de PVC libera **dioxinas tóxicas** se queimado, e o chip semicondutor selado na ponta contém elementos nocivos ao solo se descartado em aterros sem triagem. | Secar a sonda e descartar como **Resíduo Eletroeletrônico (E-Lixo)** em ponto autorizado para separação do aço inox reciclável e da fração eletrônica. |

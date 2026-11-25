@@ -592,7 +592,7 @@
 &nbsp;&nbsp;&nbsp;&nbsp;O BOM refere-se ao **protótipo de bancada**, que reproduz fisicamente o circuito validado no simulador Wokwi (seção 3.4.1) e o complementa com os sensores reais previstos no requisito RF04. O desenvolvimento do projeto passa por três níveis de maturidade:
 
 1. **Protótipo simulado (Wokwi):** o ESP32 lê entradas simuladas (botões e potenciômetro), aciona LEDs de estado e exibe informações em um display LCD. Serve para validar a lógica do firmware, os estados de alerta e as mensagens, sem depender de sensores físicos.
-2. **Protótipo de bancada (escopo deste BOM):** o mesmo circuito montado em protoboard, com sensores para corrente elétrica (`SCT-013-030` de 30 A / 1 V), tensão elétrica (`ZMPT101B`), vazão de água (`YF-S201`), detecção de vazamento (sensor de nível de água/chuva), temperatura e umidade do ambiente (`AHT10`), que permite relacionar o consumo da climatização às condições do ambiente, e contagem de passagens (`VL53L0X`), que associa o consumo de energia à ocupação e alimenta os indicadores por colaborador (RF12). Os sensores `DS18B20` (temperatura por sonda), `MPU-6050` (vibração) e `HC-SR04` (nível de reservatório) constam como **planejados**. Um conjunto de recirculação (módulo relé, minibomba, mangueira, conectores, diodo, fonte USB e reservatório) atua como **material de demonstração** para gerar fluxo de água em bancada. Um módulo leitor de cartão microSD (SPI) realiza o armazenamento local contingencial de telemetrias sob interrupção de enlace de rede (RF03).
+2. **Protótipo de bancada (escopo deste BOM):** o mesmo circuito montado em protoboard, com sensores para corrente elétrica (`SCT-013-030` de 30 A / 1 V), tensão elétrica (`ZMPT101B`), vazão de água (`YF-S201`), detecção de vazamento (sensor de nível de água/chuva), temperatura e umidade do ambiente (`AHT10`), que permite relacionar o consumo da climatização às condições do ambiente, contagem de passagens (`VL53L0X`), que associa o consumo de energia à ocupação e alimenta os indicadores por colaborador (RF12), e vibração mecânica (`MPU-6050`), incluída na montagem física atual. Os sensores `DS18B20` (temperatura por sonda) e `HC-SR04` (nível de reservatório) constam como **planejados**. Um conjunto de recirculação (módulo relé, minibomba, mangueira, conectores, diodo, fonte USB e reservatório) atua como **material de demonstração** para gerar fluxo de água em bancada. Um módulo leitor de cartão microSD (SPI) realiza o armazenamento local contingencial de telemetrias sob interrupção de enlace de rede (RF03).
 3. **Instalação em campo:** aplicação em ativos reais dos edifícios gerenciados pela JLL (HVAC, bombas e quadros elétricos). Esse nível está fora do escopo do MVP, conforme o TAPI [<sup>1</sup>](#r1), que prevê o uso de dispositivos de referência na validação técnica do piloto.
 
 #### Critérios de escolha dos componentes
@@ -636,7 +636,7 @@
 | Sensor de temperatura e umidade do ambiente AHT10 | 1 | ENV1 | AHT10 (I2C 0x38) | CurtoCircuito | 18/11/2026 | [curtocircuito.com.br/aht10](https://curtocircuito.com.br) | 12,50 | 12,50 |
 | Sensor de distância a laser VL53L0X (ToF) para contagem de passagens | 1 | TOF1 | VL53L0X (I2C 0x29) | Robocore | 28/10/2026 | [robocore.net/vl53l0x](https://robocore.net) | 70,00 | 70,00 |
 | Sensor de temperatura DS18B20 com sonda à prova d'água *(Planejado)* | 1 | T1 | DS18B20 (sonda inox/cabo 1 m) | Eletrogate | 28/10/2026 | [eletrogate.com/ds18b20](https://eletrogate.com) | 12,90 | 12,90 |
-| Acelerômetro/giroscópio MPU-6050 (GY-521) *(Planejado)* | 1 | VIB1 | MPU-6050 / GY-521 (I2C 0x68) | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/mpu6050](https://baudaeletronica.com.br) | 18,00 | 18,00 |
+| Acelerômetro/giroscópio MPU-6050 (GY-521) | 1 | VIB1 | MPU-6050 / GY-521 (I2C 0x68) | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/mpu6050](https://baudaeletronica.com.br) | 18,00 | 18,00 |
 | Sensor ultrassônico de nível de reservatório HC-SR04 *(Planejado)* | 1 | US1 | HC-SR04 | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/hcsr04](https://curtocircuito.com.br) | 12,00 | 12,00 |
 | *Somatório* | — | — | — | — | — | — | **240,20** | — |
 | **Material de demonstração (conjunto de recirculação de bancada)** | | | | | | | | |
@@ -689,7 +689,7 @@
 
 #### Observações
 
-- **Sensores planejados e material de demonstração:** os sensores `DS18B20`, `MPU-6050` e `HC-SR04` estão marcados como **planejados** na lista. O conjunto hidráulico de recirculação (relé `K1`, minibomba `P1`, mangueira, adaptadores, diodo `1N4007`, fonte USB 5 V e reservatório) compõe o **material de demonstração** da bancada, sem atuação em ativos reais.
+- **Sensores planejados e material de demonstração:** os sensores `DS18B20` e `HC-SR04` estão marcados como **planejados** na lista. O conjunto hidráulico de recirculação (relé `K1`, minibomba `P1`, mangueira, adaptadores, diodo `1N4007`, fonte USB 5 V e reservatório) compõe o **material de demonstração** da bancada, sem atuação em ativos reais.
 - **Consumo de energia:** a corrente é medida pelo `SCT-013-030` (30 A / 1 V, com resistor *burden* interno, dispensando resistor externo de 33 Ω) e a tensão da rede pelo módulo `ZMPT101B` com cabo e plugue 2P, amostradas na mesma rotina do ESP32 para cálculo da tensão eficaz (RMS), potência ativa e energia ativa acumulada.
 - **Armazenamento em caso de queda de rede (RF03):** é feito em um cartão microSD, por meio de um módulo leitor SPI ligado ao ESP32.
 - **Segurança:** o `SCT-013-030` é não invasivo e deve abraçar um único condutor de uma carga controlada. O módulo `ZMPT101B` é ligado à rede elétrica de 127 V via cabo com plugue 2P: o transformador do módulo isola o circuito do ESP32, e o primário deve ser montado com a tomada desenergizada e permanecer isolado.
@@ -1862,26 +1862,26 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico: (inserir link
 
 **1. Camada de Percepção (Sensores e Condicionamento)**
 
-&nbsp;&nbsp;&nbsp;&nbsp;A aquisição de grandezas físicas combina medição elétrica não invasiva e sensoriamento hidrométrico e ambiental em bancada:
+&nbsp;&nbsp;&nbsp;&nbsp;A aquisição de grandezas físicas combina medição elétrica não invasiva, sensoriamento hidrométrico, vibração mecânica e monitoramento ambiental em bancada:
 
 - **Energia elétrica:** transformador de corrente *split-core* `SCT-013-030` (30 A / 1 V, com resistor *burden* interno e circuito de *bias* em ~1,34 V) e módulo de tensão AC isolado `ZMPT101B` (0 a 250 V AC com divisor resistivo `10 kΩ / 10 kΩ`), ambos amostrados no `ADC1` do ESP32 (`GPIO 39` e `GPIO 36`) para cálculo de corrente RMS, tensão RMS, potência ativa e energia acumulada ([**RF04**](#rf04)).
 - **Água e vazamento:** sensor de fluxo em linha `YF-S201` (efeito Hall, 1 a 30 L/min, interrupção `FALLING` no `GPIO 27` com divisor para ~3,33 V) e módulo condutivo de vazamento com comparador `LM393` (`GPIO 34`, alimentação direta em 3,3 V com histerese de 300 mV a 500 mV) ([**RF04**](#rf04), [**RF08**](#rf08)).
-- **Ambiente e ocupação:** sensor digital `AHT10` (temperatura e umidade, I2C `0x38`) e sensor óptico laser *Time-of-Flight* `VL53L0X` (contagem de passagens até 2 m sem câmera, I2C `0x29`), compartilhando o barramento I2C secundário `Wire1` (`GPIO 16` e `GPIO 17`, 3,3 V) ([**RF04**](#rf04), [**RF12**](#rf12)).
-- **Expansão planejada:** sonda térmica `DS18B20` (barramento digital 1-Wire), acelerômetro/giroscópio `MPU-6050` (I2C `0x68` em `Wire1`) e sensor ultrassônico `HC-SR04` (pulsos digitais `TRIG`/`ECHO`).
+- **Ambiente, ocupação e vibração:** sensor digital `AHT10` (temperatura e umidade, I2C `0x38`), sensor óptico laser *Time-of-Flight* `VL53L0X` (contagem de passagens até 2 m sem câmera, I2C `0x29`) e acelerômetro `MPU-6050 / GY-521` (I2C `0x68`, aceleração RMS nos três eixos e resultante em **g** a 500 Hz, com giroscópio desativado), compartilhando o barramento I2C secundário `Wire1` (`GPIO 16` e `GPIO 17`, 3,3 V) ([**RF04**](#rf04), [**RF12**](#rf12)).
+- **Expansão planejada:** sonda térmica `DS18B20` (barramento digital 1-Wire) e sensor ultrassônico `HC-SR04` (pulsos digitais `TRIG`/`ECHO`).
 
 **2. Camada de Processamento na Borda e Interface Local**
 
 &nbsp;&nbsp;&nbsp;&nbsp;O processamento embarcado utiliza o microcontrolador **ESP32 DevKitC (`ESP-WROOM-32`)**, programado em **C++** sobre o ecossistema **Arduino Core para ESP32** (`esp32:esp32:esp32`) e **FreeRTOS**:
 
 - **Execução concorrente e tolerância a falhas:** o laço de medição opera de forma não bloqueante (`10 s` em bancada; `30 s` parametrizáveis no MVP) sob supervisão de *Watchdog Timer* de 20 s, enquanto Wi-Fi, MQTT e leitura do botão executam em tarefas dedicadas. Leituras fora de faixa recebem o rótulo `STATUS_SENSOR_FAULT` sem descarte ([**RF06**](#rf06), [**RN08**](#rn08), [**RNF05**](#rnf05)).
-- **Interface local e contingência:** o display **LCD 16×2 (`HD44780`)** com adaptador I2C `PCF8574` (`Wire`, `0x27`, `GPIO 21`/`22`) exibe leituras e avisos alternados pelo botão tátil com filtro RC em hardware (`GPIO 35`, [**RNF04**](#rnf04)). Cinco **LEDs de 5 mm** sinalizam estado operacional e falhas locais. O módulo **microSD SPI (`VSPI`)** com cartão FAT32 de 16 GB grava arquivos CSV por sensor, restaura contadores no *boot* e sustenta a estratégia de *buffer offline* FIFO ([**RF03**](#rf03), [**RN07**](#rn07)).
+- **Interface local e contingência:** o display **LCD 16×2 (`HD44780`)** com adaptador I2C `PCF8574` (`Wire`, `0x27`, `GPIO 21`/`22`) exibe leituras e avisos alternados por toque curto no botão tátil com filtro RC em hardware (`GPIO 35`, [**RNF04**](#rnf04)); manter o botão pressionado abre ou fecha o portal de configuração Wi-Fi. Cinco **LEDs de 5 mm** sinalizam estado operacional e falhas locais. O módulo **microSD SPI (`VSPI`)** com cartão FAT32 de 16 GB grava arquivos CSV por sensor, restaura contadores no *boot* e sustenta a estratégia de *buffer offline* FIFO ([**RF03**](#rf03), [**RN07**](#rn07)).
 - **Ausência de atuadores em campo:** não há acionamento remoto de equipamentos prediais da JLL ([**RN02**](#rn02)); o conjunto hidráulico de recirculação (relé `K1` e minibomba `P1`) é restrito à simulação em bancada, e o único comando descendente recebido pelo dispositivo aciona o alerta visual nos LEDs locais (`led_alerta`).
 
 **3. Camada de Comunicação e Mensageria**
 
 &nbsp;&nbsp;&nbsp;&nbsp;A conectividade de rede apoia-se em protocolos abertos e cifrados:
 
-- **Rede sem fio e sincronismo:** enlace **Wi-Fi IEEE 802.11 b/g/n (2,4 GHz)** com autenticação WPA2 (SSID e senha) e sincronização de relógio via **NTP** (`UDP`, porta `123`, fuso `UTC-3`) para geração de `timestamp_coleta` em formato ISO 8601.
+- **Rede sem fio e sincronismo:** enlace **Wi-Fi IEEE 802.11 b/g/n (2,4 GHz)** com autenticação WPA2 (SSID e senha), configurável via portal cativo local no próprio ESP32 (modo AP com DNS cativo e servidor HTTP na porta 80, sem regravar o firmware), e sincronização de relógio via **NTP** (`UDP`, porta `123`, fuso `UTC-3`) para geração de `timestamp_coleta` em formato ISO 8601.
 - **Broker MQTT:** o ambiente conectado utiliza o **EMQX Cloud (plano Serverless)** operando com **MQTT v3.1.1+ sobre TLS (`TCP`, porta `8883`)**, nível de entrega **QoS 1** (`PUBACK`), cliente nativo do **ESP-IDF** no ESP32, credenciais individuais por dispositivo e **ACL** restrita à hierarquia `jll/{propriedade}/{ativo}/#` ([**RF05**](#rf05), [**RNF06**](#rnf06)). Para desenvolvimento e testes locais containerizados, a solução também suporta orquestração via **Docker Compose** com **Eclipse Mosquitto 2.0** (`TCP 1883` e WebSocket `9001`).
 
 **4. Camada de Aplicação, Persistência e Interface do Usuário**
@@ -1926,7 +1926,100 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico: (inserir link
 - **De intercâmbio:** arquivos CSV gravados no cartão microSD (FAT32) e exportação `.csv` UTF-8 da plataforma ([**RF13**](#rf13)).
 - **De interoperabilidade:** protocolo MQTT v3.1.1+ sobre TLS 8883 (`QoS 1`) com payload JSON padronizado ([**RF05**](#rf05)), sincronismo NTP (`UDP 123`) e comunicação HTTPS (`TCP 443`).
 
-_Diagrama de blocos da arquitetura com especificação das tecnologias utilizadas._
+#### Diagrama de Blocos com Tecnologias
+
+&nbsp;&nbsp;&nbsp;&nbsp;O diagrama a seguir evolui a arquitetura da solução (Figura 11) ao especificar, em cada bloco, as tecnologias de hardware e software, as funções desempenhadas, as especificações técnicas dos sensores, as informações exibidas localmente e as ligações cabeadas e sem fio entre as camadas. Não há atuadores conectados a equipamentos prediais; o único comando descendente (`led_alerta`) atua sobre os LEDs locais do protótipo.
+
+```mermaid
+flowchart TB
+    classDef implementado fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000000
+    classDef parcial fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#000000
+    classDef planejado fill:#fff3cd,stroke:#856404,stroke-width:2px,stroke-dasharray: 5 5,color:#000000
+
+    subgraph Camada_Percepcao["1. Camada de Percepcao (Sensores e Especificacoes)"]
+        direction LR
+        subgraph Sensores_Energia_Agua["Energia, Agua e Vazamento"]
+            direction TB
+            FS1["YF-S201 (FS1) - Vazao de Agua<br/>1 a 30 L/min | 450 pulsos/L | Digital"]:::implementado
+            SCT1["SCT-013-030 (SCT1) - Corrente AC<br/>0 a 30 A / 1 V | Split-core | Analogico"]:::implementado
+            V1["ZMPT101B (V1) - Tensao AC<br/>0 a 250 V AC | Isolado | Analogico"]:::implementado
+            LK1["Sensor Vazamento LM393 (LK1)<br/>Histerese 300 a 500 mV | Analogico"]:::implementado
+        end
+        subgraph Sensores_I2C["Ambiente, Ocupacao e Vibracao (I2C Wire1)"]
+            direction TB
+            ENV1["AHT10 (ENV1) - Temp. e Umidade<br/>-40 a +85 C (+/-0,3 C) | 0 a 100% UR (+/-2%)"]:::implementado
+            TOF1["VL53L0X (TOF1) - Passagens ToF<br/>Laser ate 2 m (+/-3%) | Digital I2C"]:::implementado
+            VIB1["MPU-6050 (VIB1) - Vibracao RMS<br/>3 eixos em g | 500 Hz | Digital I2C"]:::implementado
+        end
+        subgraph Sensores_Planejados["Expansao Planejada"]
+            direction TB
+            T1["DS18B20 (T1) - Temp. Carcaca<br/>-55 a +125 C | 9 a 12 bits | 1-Wire"]:::planejado
+            US1["HC-SR04 (US1) - Nivel Reservatorio<br/>2 a 400 cm | 5 V | TRIG/ECHO"]:::planejado
+        end
+    end
+
+    subgraph Camada_Borda["2. Camada de Borda (Microcontrolador e Perifericos Locais)"]
+        direction LR
+        MCU["ESP32 DevKitC / ESP-WROOM-32 (U1)<br/>C++ (Arduino Core + FreeRTOS) | MQTT ESP-IDF<br/>Le sensores (10 s), valida falhas, WDT 20 s, grava SD e publica JSON"]:::implementado
+        LCD["LCD 16x2 HD44780 + I2C PCF8574 (S07)<br/>Exibe agua, energia, vazamento, clima,<br/>presenca, vibracao, alertas e status SD"]:::implementado
+        LEDS["5 LEDs 5 mm (S01 a S04, S06)<br/>Sinaliza estado local e comando led_alerta<br/>(sem atuadores em equipamentos prediais)"]:::implementado
+        BTN["Botao Tatil 6x6 mm (BTN1)<br/>Filtro RC (2x10 kOhm + 100 nF)<br/>Alterna telas LCD e abre portal Wi-Fi"]:::implementado
+        SD1["Leitor microSD SPI + 16 GB FAT32 (SD1)<br/>Grava CSV local, restaura boot<br/>e buffer offline FIFO (ate 24 h)"]:::implementado
+    end
+
+    subgraph Camada_Comunicacao["3. Camada de Comunicacao e Mensageria"]
+        direction LR
+        WIFI["Rede Wi-Fi 2,4 GHz (WIFI)<br/>IEEE 802.11 b/g/n (WPA2)<br/>Enlace sem fio + NTP (UDP 123)"]:::implementado
+        BROKER["Broker MQTT: EMQX Cloud Serverless<br/>MQTT v3.1.1+ / TLS 8883 / QoS 1 / ACL<br/>(Local: Eclipse Mosquitto 2.0 via Docker)"]:::implementado
+    end
+
+    subgraph Camada_Aplicacao["4. Camada de Aplicacao, Persistencia e Interface"]
+        direction LR
+        BACKEND["Backend e Ingestao<br/>Node.js 20+ / Express 4 (mqtt 5)<br/>+ Python (paho-mqtt, Docker) | SSE"]:::parcial
+        SUPA["Supabase / PostgreSQL<br/>RLS + JWT | Telemetria,<br/>STATUS_SENSOR_FAULT e D-1"]:::parcial
+        DASH["Dashboard: Next.js 15 / React 19 (Vercel)<br/>TypeScript + Tailwind + Luna (Gemini)<br/>Ativos, fila de alertas, D-1, ESG e CSV"]:::parcial
+        USERS["Usuarios (HTTPS)<br/>Smartphones (Tecnicos)<br/>Desktops (Coordenador/Consultor)"]:::implementado
+    end
+
+    FS1 -->|"GPIO 27"| MCU
+    SCT1 -->|"GPIO 39 (ADC)"| MCU
+    V1 -->|"GPIO 36 (ADC)"| MCU
+    LK1 -->|"GPIO 34 (ADC)"| MCU
+    ENV1 -->|"I2C 0x38 (16/17)"| MCU
+    TOF1 -->|"I2C 0x29 (16/17)"| MCU
+    VIB1 -->|"I2C 0x68 (16/17)"| MCU
+    T1 -->|"1-Wire"| MCU
+    US1 -->|"TRIG/ECHO"| MCU
+
+    MCU -->|"I2C 0x27 (21/22)"| LCD
+    MCU -->|"GPIOs 33,25,26,32,4"| LEDS
+    BTN -->|"GPIO 35 (RC)"| MCU
+    MCU <-->|"SPI (5,18,19,23)"| SD1
+
+    MCU -.->|"Wi-Fi 2,4 GHz + NTP"| WIFI
+    WIFI -.->|"MQTT/TLS 8883 (QoS 1)"| BROKER
+    BROKER ==>|"Comando: led_alerta"| MCU
+
+    BROKER -.->|"MQTT/TLS 8883"| BACKEND
+    BACKEND <-->|"HTTPS / SQL"| SUPA
+    BACKEND -.->|"HTTPS / SSE"| DASH
+    DASH ==>|"HTTPS (acoes/CSV)"| BACKEND
+    DASH <-->|"HTTPS 443"| USERS
+
+    subgraph Legenda["Legenda"]
+        direction LR
+        L1["Implementado"]:::implementado
+        L2["Parcial"]:::parcial
+        L3["Planejado"]:::planejado
+        LA[" "] -->|"Cabeada"| LB[" "]
+        LC[" "] -.->|"Sem fio / IP"| LD[" "]
+        LE[" "] ==>|"Comandos"| LF[" "]
+    end
+```
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 #### Tabela de Componentes da Arquitetura do Protótipo
 
@@ -1946,11 +2039,11 @@ _Diagrama de blocos da arquitetura com especificação das tecnologias utilizada
 | **Sensor Ambiental `AHT10` (`ENV1`)** | Sensor (Clima) | 1 | Medir temperatura e umidade relativa do ambiente para correlacionar carga de climatização ([**RF04**](#rf04)). | Faixa de -40 °C a +85 °C (±0,3 °C) e 0% a 100% UR (±2%), 3,3 V; barramento I2C secundário (`Wire1`, endereço `0x38`, `SDA = GPIO 16`, `SCL = GPIO 17`). | **Implementado** |
 | **Sensor de Distância Laser ToF `VL53L0X` (`TOF1`)** | Sensor (Ocupação) | 1 | Contar passagens de pessoas sem uso de câmera para indicadores ESG por ocupante ([**RF04**](#rf04), [**RF12**](#rf12)). | Óptico *Time-of-Flight* (laser), alcance de até 2 m (±3%), 3,3 V; barramento I2C secundário (`Wire1`, endereço `0x29`, `SDA = GPIO 16`, `SCL = GPIO 17`). | **Implementado** |
 | **Sonda de Temperatura `DS18B20` (`T1`)** | Sensor (Térmico) | 1 | Medir por contato a temperatura de carcaça ou dutos de equipamentos HVAC ([**RF04**](#rf04)). | Sonda inox à prova d'água (cabo de 1 m), faixa de -55 °C a +125 °C, resolução de 9 a 12 bits; barramento digital **1-Wire** (GPIO a definir). | **Planejado** |
-| **Acelerômetro e Giroscópio `MPU-6050 / GY-521` (`VIB1`)** | Sensor (Vibração) | 1 | Medir vibração mecânica em motores, bombas e compressores ([**RF04**](#rf04)). | IMU de 6 eixos (acelerômetro ±2g a ±16g e giroscópio), saída em `g` ou `mm/s`; barramento I2C secundário (`Wire1`, endereço `0x68`, `SDA = GPIO 16`, `SCL = GPIO 17`). | **Planejado** |
+| **Acelerômetro e Giroscópio `MPU-6050 / GY-521` (`VIB1`)** | Sensor (Vibração) | 1 | Medir vibração mecânica RMS em **g** nos três eixos em motores, bombas e compressores ([**RF04**](#rf04)). | Acelerômetro de 3 eixos com amostragem a 500 Hz (giroscópio desativado), alimentação 3,3 V; barramento I2C secundário (`Wire1`, endereço `0x68`, `SDA = GPIO 16`, `SCL = GPIO 17`). | **Implementado** |
 | **Sensor Ultrassônico `HC-SR04` (`US1`)** | Sensor (Nível) | 1 | Medir nível de água em reservatórios prediais. | Faixa de 2 cm a 400 cm, alimentação 5 V; interface digital `TRIG` e `ECHO` (GPIOs a definir, com adequação para 3,3 V no `ECHO`). | **Planejado** |
-| **Display LCD 16×2 (`HD44780`) + Adaptador I2C `PCF8574` (`S07`)** | Display (Interface Local) | 1 conj. | Exibir localmente leituras de água, energia, vazamento, clima, presença, alertas (`SEM LEITURA`) e status do microSD. | 16 colunas × 2 linhas, luz de fundo azul, 5 V; barramento I2C principal (`Wire`, endereço `0x27`, `SDA = GPIO 21`, `SCL = GPIO 22`). | **Implementado** |
+| **Display LCD 16×2 (`HD44780`) + Adaptador I2C `PCF8574` (`S07`)** | Display (Interface Local) | 1 conj. | Exibir localmente leituras de água, energia, vazamento, clima, presença, vibração, alertas (`SEM LEITURA`) e status do microSD. | 16 colunas × 2 linhas, luz de fundo azul, 5 V; barramento I2C principal (`Wire`, endereço `0x27`, `SDA = GPIO 21`, `SCL = GPIO 22`). | **Implementado** |
 | **LEDs Difusos 5 mm (`S01`, `S02`, `S03`, `S04`, `S06`)** | Sinalizadores (Interface Local) | 5 *(1 por cor)* | Sinalizar estado local: Verde (normal), Amarelo (alerta/sem Wi-Fi/SD), Vermelho (falha de sensor), Azul (sem broker/erros) e Branco (perfil); suporta comando `led_alerta`. | LEDs difusos de 5 mm em rotinas não bloqueantes; saídas digitais: Verde `GPIO 33`, Amarelo `GPIO 25`, Vermelho `GPIO 26`, Azul `GPIO 32` e Branco `GPIO 4`. | **Implementado** |
-| **Botão Tátil (*Push Button*) 6×6 mm (`BTN1`)** | Entrada (Interface Local) | 1 | Alternar telas no LCD e publicar evento de acionamento via MQTT ([**RNF04**](#rnf04)). | Chave tátil 6×6×5 mm com filtro RC (`2 × 10 kΩ` e `100 nF`) e histerese (`< 1500 mV` / `> 2200 mV`); entrada ADC no `GPIO 35` (máx. 3,3 V). | **Implementado** |
+| **Botão Tátil (*Push Button*) 6×6 mm (`BTN1`)** | Entrada (Interface Local) | 1 | Alternar telas no LCD, abrir o portal de configuração Wi-Fi e publicar evento de acionamento via MQTT ([**RNF04**](#rnf04)). | Chave tátil 6×6×5 mm com filtro RC (`2 × 10 kΩ` e `100 nF`) e histerese (`< 1500 mV` / `> 2200 mV`); entrada ADC no `GPIO 35` (máx. 3,3 V). | **Implementado** |
 | **Potenciômetro Linear 10 kΩ (`B10K`, `E06`)** | Simulação de Carga | 1 | Simular variação de carga analógica em testes de bancada. | Trimpot/potenciômetro linear de 10 kΩ, alimentação 3,3 V; saída analógica. | **Implementado** *(bancada)* |
 | **Módulo Leitor microSD SPI (`SD1`) + Cartão 16 GB** | Armazenamento Local | 1 conj. | Gravar CSV por sensor, restaurar contadores no *boot* e operar como *buffer offline* FIFO de até 24 h ([**RF03**](#rf03), [**RN07**](#rn07), [**RNF05**](#rnf05)). | Leitor SPI alimentado em 5 V e cartão de 16 GB em FAT32; barramento **SPI (`VSPI`)**: `CS = GPIO 5`, `SCK = GPIO 18`, `MISO = GPIO 19`, `MOSI = GPIO 23`. | **Implementado** *(local)* / **Planejado** *(reenvio FIFO)* |
 | **Resistores de 10 kΩ (1/4 W, 5%) (`R1` a `R7`)** | Passivos (Condicionamento) | 7 | Compor divisores do `YF-S201` (`2×`) e `ZMPT101B` (`2×`), filtro RC do botão (`2×`) e *bias* do `SCT-013-030` (`1×`). | Filme de carbono, 10 kΩ, 1/4 W, tolerância ±5%. | **Implementado** |
@@ -1963,9 +2056,9 @@ _Diagrama de blocos da arquitetura com especificação das tecnologias utilizada
 | **Conjunto Hidráulico de Recirculação (`K1`, `P1`, `D1`)** | Demonstração (Bancada) | 1 conj. | Circular água em circuito fechado para testar o `YF-S201` sem atuar em ativos reais ([**RN02**](#rn02)). | Relé 5 V (`JQC-3FF`, `K1`), minibomba DC 3 a 6 V (`JT-180`, `P1`), diodo `1N4007` (`D1`), fonte USB 5 V / 2 A, 1 m de mangueira (6 a 8 mm), 2 espigões 1/2" BSP e reservatório de 2 L. | **Demonstração** |
 | **Rede Sem Fio / Ponto de Acesso Wi-Fi 2,4 GHz (`WIFI`)** | Comunicação | 1 enlace | Conectar o ESP32 ao servidor NTP (`UDP 123`) e ao broker MQTT (`TCP/TLS 8883`) ([**RF03**](#rf03)). | Padrão `IEEE 802.11 b/g/n` em 2,4 GHz com SSID e senha (WPA2; sem suporte a 5 GHz puro ou portal cativo). | **Implementado** |
 | **Broker MQTT (`EMQX Cloud Serverless`)** | Comunicação | 1 instância | Receber payloads JSON (`telemetria`, `status`, `evento/botao`), rotear dados e entregar o comando `led_alerta` ([**RF05**](#rf05)). | MQTT v3.1.1+ sobre **TLS (porta 8883)** e WSS (porta 8084), **QoS 1** (`PUBACK`), credencial individual e **ACL** por tópico (`jll/{propriedade}/{ativo}/#`). | **Implementado** |
-| **Backend (`Node.js / Express`) e Ingestão (`Python`)** | Aplicação (API) | 1 instância | Assinar tópicos MQTT, validar e persistir leituras, monitorar *heartbeat*, gerar alertas e expor API REST e **SSE** ([**RF05**](#rf05) a [**RF08**](#rf08)). | API REST em `src/backend`, serviço de ingestão em `src/ingestion` e eventos em tempo real (`/api/eventos`), containerizáveis via Docker. | **Parcial** |
-| **Banco de Dados (`Supabase / PostgreSQL`)** | Aplicação (Persistência) | 1 instância | Armazenar ativos, séries temporais, logs de falhas (`STATUS_SENSOR_FAULT`), consolidação **D-1** e controle de acesso (**RLS/JWT**) ([**RF01**](#rf01), [**RF02**](#rf02), [**RF10**](#rf10), [**RNF06**](#rnf06)). | PostgreSQL em nuvem com *Row Level Security* (`RLS` em `database/schema.sql`), autenticação JWT e auditoria. | **Parcial** |
-| **Dashboard Web e Mobile (`Next.js / React` na `Vercel`)** | Aplicação (Interface) | 1 instância | Exibir estado dos ativos, fila móvel de alertas, painéis D-1, indicadores ESG e exportação `.csv` ([**RF07**](#rf07), [**RF11**](#rf11) a [**RF13**](#rf13)). | Aplicação responsiva (≥ 360 px) em `src/frontend`, acesso via **HTTPS (porta 443)** e **SSE**; integra o assistente **Luna** (API Google Gemini). | **Parcial** |
+| **Backend (`Node.js / Express`) e Ingestão (`Python`)** | Aplicação (API) | 1 instância | Assinar tópicos MQTT, validar e persistir leituras, monitorar *heartbeat*, gerar alertas e expor API REST e **SSE** ([**RF05**](#rf05) a [**RF08**](#rf08)). | API REST em Node.js 20+ / Express 4 (`mqtt 5`), serviço auxiliar de ingestão em Python (`paho-mqtt`) e eventos em tempo real (`/api/eventos`), containerizáveis via Docker. | **Parcial** |
+| **Banco de Dados (`Supabase / PostgreSQL`)** | Aplicação (Persistência) | 1 instância | Armazenar ativos, séries temporais, logs de falhas (`STATUS_SENSOR_FAULT`), consolidação **D-1** e controle de acesso (**RLS/JWT**) ([**RF01**](#rf01), [**RF02**](#rf02), [**RF10**](#rf10), [**RNF06**](#rnf06)). | PostgreSQL gerenciado em nuvem com *Row Level Security* (`RLS`), autenticação JWT e auditoria de acessos. | **Parcial** |
+| **Dashboard Web e Mobile (`Next.js / React` na `Vercel`)** | Aplicação (Interface) | 1 instância | Exibir estado dos ativos, fila móvel de alertas, painéis D-1, indicadores ESG e exportação `.csv` ([**RF07**](#rf07), [**RF11**](#rf11) a [**RF13**](#rf13)). | Aplicação responsiva (≥ 360 px) em Next.js 15, React 19, TypeScript e Tailwind CSS, acesso via **HTTPS (porta 443)** e **SSE**; integra o assistente **Luna** (API Google Gemini). | **Parcial** |
 | **Dispositivos de Acesso (Smartphones e Desktops)** | Hardware do Usuário | Conforme operação | Permitir operação em campo por Técnicos e análise gerencial/ESG por Coordenadores e Consultores ([**RF01**](#rf01), [**RNF08**](#rnf08)). | Navegadores modernos (Android, iOS ou desktop) com acesso HTTPS (porta 443) via Wi-Fi ou dados móveis. | **Implementado** *(local/dev)* |
 
 <div align="center">
@@ -3894,6 +3987,178 @@ _Aqui você deve registrar diversas situações de uso de seu sistema como um to
 **Desta vez, utilize diagramas de sequência UML para descrever os fluxos de teste do sistema.** <br>
 Siga as nomenclaturas e convenções já utilizadas anteriormente, e não se esqueça dos alinhamentos de negócios e experiência do usuário para pensar em situações representativas. Inclua figuras do protótipo físico e dashboards, além de descrições dos testes realizados para ilustrar o funcionamento do protótipo._
 
+#### 3.4.4.1. Sensor de vibração MPU-6050
+
+O módulo GY-521 com MPU-6050 foi instalado na protoboard do EcoFluxo para medir vibração mecânica. O firmware usa o acelerômetro do módulo e calcula a aceleração RMS nos eixos X, Y e Z e a RMS resultante, em **g**. A amostragem ocorre a 500 Hz, e os resultados são consolidados a cada ciclo de telemetria de 10 segundos. O giroscópio permanece desativado para a aquisição de dados de vibração.
+
+<div align="center">
+<sub>Módulo GY-521 com MPU-6050 instalado na protoboard do EcoFluxo</sub><br>
+<img src="../assets/computacao/prototipo-fisico/sensor-vibracao-mpu6050.jpeg" alt="Módulo MPU-6050 montado na protoboard, com LED verde aceso" width="420"><br>
+<sup>Fonte: fotografia do grupo (2026).</sup>
+</div>
+
+**Roteiro de verificação em bancada**
+
+1. Grave o firmware com `PERFIL_DEV` para a bancada completa ou `PERFIL_VIBRACAO` para isolar o teste. Confirme no monitor serial que o módulo foi reconhecido no endereço `0x68`.
+2. Compare ciclos com o módulo em repouso e sob vibração. Confira os campos `vibracao_rms_x`, `vibracao_rms_y`, `vibracao_rms_z` e `vibracao_rms`, identificados por `sensor_id` igual a `MPU-6050`, e registre a variação observada.
+3. Em um teste de falha, inicie a bancada sem o módulo conectado e confira a indicação `STATUS_SENSOR_FAULT`. Registre separadamente a leitura local e, quando disponível, o recebimento da telemetria pela plataforma.
+
+O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mpu-6050-gy-521) detalha a ligação elétrica e a conferência inicial.
+
+#### 3.4.4.2. Cenários de teste do sistema completo
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os cenários a seguir descrevem situações de uso da plataforma EcoFluxo como um todo, do sensor na bancada até a tela do usuário: o ESP32 mede e publica no broker EMQX Cloud, o backend grava as leituras no Supabase e o painel web mostra os ativos e os alertas (seção 3.3.5). Cada cenário parte da rotina de uma persona (seção 3.2.1) e de uma necessidade da JLL registrada nos requisitos (seções 3.3.1 a 3.3.3) ou na matriz de riscos (seção 3.1.5), e serve de base para os testes do protótipo online. São seis cenários, identificados pelo prefixo **CS** (cenário do sistema): três de sucesso, que mostram a operação normal, o alerta de uma leitura fora do limite e o registro do consumo de energia, e três de falha, que reproduzem o sensor desconectado, a queda do Wi-Fi e o broker indisponível.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os cenários de falha seguem os pontos fracos já conhecidos da solução: dados de sensores incompletos ou inconsistentes (ameaça A2), alertas incorretos (ameaça A5), o sinal fraco das casas de máquinas e subsolos, apontado pela JLL na Sprint Review 1, e a dependência de um broker externo no plano gratuito (seção 3.4.3.24). Em todos eles, a regra é a mesma: uma leitura com falha nunca pode aparecer como uma medição real ([**RN08**](#rn08)), e uma queda de comunicação não pode interromper a coleta ([**RN07**](#rn07)).
+
+**Ambiente de teste**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Salvo indicação contrária no próprio cenário, todos partem do ambiente abaixo:
+
+- **Dispositivo:** o mesmo ambiente da seção 3.4.3.25, com o firmware da `develop` compilado com o `PERFIL_DEV`, todos os sensores ligados, incluindo o `MPU-6050`, que passou a fazer parte desse perfil, no barramento `Wire1` (endereço `0x68`), e o cartão microSD inserido, publicando em `jll/predio-01/bancada-01` (Tabela 25);
+- **Plataforma:** backend em execução e conectado ao broker, com o local da bancada, os quatro ativos (`Caixa d'água`, `Caixa de energia`, `Ar-condicionado` e `Presença de pessoas`) e o dispositivo `esp32-bancada-01` cadastrados no Supabase, com ciclo de 10 s (`sampling_interval_s = 10`), conforme o [README do backend](../src/backend/README.md). Com esse ciclo, um ativo fica `Desconectado` depois de 3 ciclos sem leitura, ou seja, 30 s ([**RF07**](#rf07));
+- **Interfaces:** painel web aberto em um computador, como a coordenadora, e em um celular, como o técnico;
+- **Instrumentos:** MQTTX Web inscrito em `{base}/#` (Quadro 7), Monitor Serial em 115200 baud, acesso ao console do EMQX Cloud, cronômetro e celular para filmar. O ESP32 e o computador de teste ficam sincronizados por NTP, para comparar o `timestamp_coleta` com o horário em que a informação aparece no painel.
+
+<div align="center">
+<sub>Quadro 9 – Cenários de teste do sistema completo</sub>
+</div>
+
+| ID | Cenário | Tipo | Persona | Necessidade da JLL | Requisitos | Status |
+|:---:|---|:---:|---|---|---|:---:|
+| [CS01](#cs01) | Operação normal, do sensor ao painel | Sucesso | Juliana Ribeiro | Ver o estado real dos equipamentos sem ir até eles | RF04, RF05, RF07, RNF03 | Planejado |
+| [CS02](#cs02) | Temperatura do ar-condicionado acima do limiar gera alerta | Sucesso | Marcos Oliveira | Saber na hora quando um ativo Tier 1 sai do normal | RF07, RF08, RN02, RN03, RNF02, RNF07 | Planejado |
+| [CS03](#cs03) | Consumo de energia de uma carga conhecida chega correto ao painel | Sucesso | Pedro Vaz | Usar números corretos nos relatórios ESG | RF04, RF05, RF11, RNF01 | Planejado |
+| [CS04](#cs04) | Sensor de temperatura desconectado durante a operação | Falha | Marcos Oliveira | Não confundir falha de sensor com anomalia do equipamento | RF06, RF07, RF08, RN08 | Planejado |
+| [CS05](#cs05) | Queda do Wi-Fi na casa de máquinas | Falha | Marcos Oliveira | Continuar coletando com sinal fraco e não confiar em dado parado | RF03, RF07, RN07, RNF05 | Planejado |
+| [CS06](#cs06) | Broker indisponível com a rede do prédio funcionando | Falha | Juliana Ribeiro | Saber quando os dados pararam de chegar | RF03, RF05, RF07, RN07 | Planejado |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os blocos abaixo seguem o formato da seção 3.4.3: situação de uso, configuração do ambiente, ação do usuário e resposta esperada do sistema, com o critério de aprovação. Os campos de resultado obtido, status e evidência serão preenchidos na execução dos testes.
+
+<a id="cs01"></a>
+
+<details>
+<summary><strong>CS01 - Operação normal, do sensor ao painel | Planejado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CS01 |
+| **Situação de uso** | No início do dia, ou antes de visitar um edifício, a coordenadora Juliana Ribeiro abre o painel para ver se os equipamentos estão funcionando. O que aparece na tela precisa ser o mesmo que está sendo medido no local. |
+| **Persona e necessidade de negócio** | Juliana Ribeiro (cenários "início do dia" e "visita a outro edifício", seção 3.2.1) e Marcos Oliveira. A JLL quer acompanhar os equipamentos sem depender de anotações manuais e planilhas separadas (seção 3.1.3.1). |
+| **Requisitos** | [**RF04**](#rf04), [**RF05**](#rf05), [**RF07**](#rf07), [**RNF03**](#rnf03). |
+| **Configuração do ambiente** | Ambiente padrão, com Wi-Fi e broker ativos, todos os sensores em `STATUS_NORMAL` e nenhum alerta aberto para os quatro ativos. |
+| **Ação do usuário** | 1. Ligar o ESP32 e aguardar a mensagem `online` em `{base}/status`.<br>2. Abrir a tela de ativos no computador e no celular.<br>3. Durante 2 minutos (12 ciclos), comparar a cada ciclo os valores do LCD com os do painel. |
+| **Resposta esperada do sistema** | - `online` em `{base}/status` e, a cada 10 s, uma mensagem por medição em `{base}/telemetria` com os sete campos do [**RF05**](#rf05).<br>- No painel, os quatro ativos em `Normal`, com a última leitura de cada sensor atualizada a cada ciclo, sem recarregar a página, e o horário da última comunicação ([**RF07**](#rf07)).<br>- Os valores do painel iguais aos do LCD no mesmo ciclo, considerando o arredondamento de cada tela.<br>- Nenhuma leitura com `STATUS_SENSOR_FAULT`.<br>**Critério de aprovação:** 12 ciclos seguidos exibidos no painel, sem ciclo faltando, com os valores iguais aos do LCD e os quatro ativos em `Normal` no computador e no celular. |
+| **Resultado obtido** | Não executado nesta etapa. |
+| **Status** | Planejado |
+| **Observações** | Tipo: Sucesso. Evidências sugeridas: vídeo com o LCD e o painel lado a lado e print do MQTTX Web com as mensagens do período. |
+
+</details>
+
+<a id="cs02"></a>
+
+<details>
+<summary><strong>CS02 - Temperatura do ar-condicionado acima do limiar gera alerta | Planejado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CS02 |
+| **Situação de uso** | Durante a ronda, a temperatura do ar-condicionado, um ativo Tier 1, passa do limite cadastrado. O técnico Marcos Oliveira precisa receber o alerta no celular na hora, com o ativo e o valor medido, e a coordenadora vê o mesmo alerta no painel. |
+| **Persona e necessidade de negócio** | Marcos Oliveira (cenário "alerta crítico", seção 3.2.1) e Juliana Ribeiro. Uma falha em um equipamento crítico pode parar a operação do cliente (seção 3.1.3.1), por isso a climatização tem prioridade ([**RN03**](#rn03)), e o alerta não abre chamados no sistema de ordens de serviço ([**RN02**](#rn02)). |
+| **Requisitos** | [**RF07**](#rf07), [**RF08**](#rf08), [**RN02**](#rn02), [**RN03**](#rn03), [**RNF02**](#rnf02), [**RNF07**](#rnf07). |
+| **Configuração do ambiente** | Ambiente padrão, com o ativo `Ar-condicionado` cadastrado como Tier 1 (`is_tier_1 = true`) e sem alerta aberto para ele. Antes do teste, anotar a temperatura medida pelo `AHT10` e cadastrar na plataforma, para esse ativo, um limiar de atenção 2 °C acima dela, sem regravar o firmware. O limiar precisa ficar abaixo de 35 °C, o limiar local do ESP32 (seção 3.4.3.23), para que o alerta venha da plataforma. |
+| **Ação do usuário** | 1. Segurar o `AHT10` entre os dedos até a temperatura passar do limiar.<br>2. Anotar o `timestamp_coleta` da primeira leitura acima do limiar no MQTTX Web e cronometrar até o alerta aparecer no celular.<br>3. Manter o sensor aquecido por mais 3 ciclos e observar a fila de alertas. |
+| **Resposta esperada do sistema** | - A leitura acima do limiar chega com `STATUS_NORMAL`, porque é uma medição real, e não uma falha de sensor.<br>- Um alerta aparece na tela de alertas, no celular e no computador, com a prioridade `Atenção`, o ativo `Ar-condicionado`, o valor medido e a situação `Pendente`, em até 10 s após o `timestamp_coleta` ([**RNF02**](#rnf02)).<br>- O ativo `Ar-condicionado` passa para `Atenção`.<br>- A plataforma publica `{"comando":"led_alerta","acao":"ligar"}` em `{base}/comando`, e o LED amarelo do dispositivo pisca com o verde aceso (seção 3.4.3.23).<br>- Nos ciclos seguintes, com a temperatura ainda acima do limiar, não surge outro alerta para a mesma anomalia ([**RF08**](#rf08)).<br>- Nenhuma requisição sai da plataforma para o sistema de chamados da JLL ([**RN02**](#rn02)).<br>**Critério de aprovação:** um único alerta, com os dados corretos, exibido em até 10 s, o ativo em `Atenção` e o LED de alerta ligado. |
+| **Resultado obtido** | Não executado nesta etapa. |
+| **Status** | Planejado |
+| **Observações** | Tipo: Sucesso. Evidências sugeridas: vídeo do celular com o alerta e do LED do dispositivo, e print do MQTTX Web com a leitura e o comando. A medição completa do [**RNF02**](#rnf02), com 30 disparos, repete este fluxo. |
+
+</details>
+
+<a id="cs03"></a>
+
+<details>
+<summary><strong>CS03 - Consumo de energia de uma carga conhecida chega correto ao painel | Planejado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CS03 |
+| **Situação de uso** | No fechamento do mês, o consultor Pedro Vaz usa o consumo de energia dos edifícios para calcular os indicadores ESG. Se o número do painel não for o mesmo medido no local, o relatório leva um dado distorcido ao cliente. |
+| **Persona e necessidade de negócio** | Pedro Vaz (cenários "fechamento da apuração mensal" e "apresentação de resultados", seção 3.2.1) e Juliana Ribeiro. Os indicadores vão para relatórios ESG de clientes e investidores ([**RNF01**](#rnf01)). |
+| **Requisitos** | [**RF04**](#rf04), [**RF05**](#rf05), [**RF11**](#rf11), [**RNF01**](#rnf01). |
+| **Configuração do ambiente** | Ambiente padrão, com a carga resistiva conhecida ligada pela extensão, o `SCT-013-030` no condutor de fase e o `ZMPT101B` na mesma tomada (seção 3.4.3.25). Seguir as regras de segurança da seção 3.4.3.25. |
+| **Ação do usuário** | 1. Com a carga desligada, anotar a `energia_acumulada` (Wh) da última mensagem no MQTTX Web e o indicador "Energia nas últimas 24 h" da visão geral do painel.<br>2. Ligar a carga por 10 minutos e, nesse período, comparar a corrente da tela de ativos com a do LCD em 3 ciclos.<br>3. Desligar a carga e, no ciclo seguinte, anotar de novo os dois valores. |
+| **Resposta esperada do sistema** | - Com a carga ligada, a corrente do ativo `Caixa de energia` no painel igual à do LCD no mesmo ciclo.<br>- O aumento do indicador "Energia nas últimas 24 h" igual ao aumento da `energia_acumulada` publicada no período, convertida para kWh quando o painel usar essa unidade.<br>- Nenhuma leitura de energia com `STATUS_SENSOR_FAULT` no período.<br>**Critério de aprovação:** a diferença entre o aumento mostrado no painel e o aumento publicado pelo dispositivo não passa do arredondamento do painel. |
+| **Resultado obtido** | Não executado nesta etapa. |
+| **Status** | Planejado |
+| **Observações** | Tipo: Sucesso. Evidências sugeridas: prints do painel e do MQTTX Web no início e no fim e a planilha com o cálculo. O alicate amperímetro só confirma a ordem de grandeza da corrente, por causa da resolução limitada na escala de 200 A ([CT41](#ct41)). |
+
+</details>
+
+<a id="cs04"></a>
+
+<details>
+<summary><strong>CS04 - Sensor de temperatura desconectado durante a operação | Planejado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CS04 |
+| **Situação de uso** | Um fio do sensor do ar-condicionado se solta. A falha não pode virar uma temperatura errada no painel, nem um alerta falso no celular do técnico, nem entrar nos totais usados nos relatórios. |
+| **Persona e necessidade de negócio** | Marcos Oliveira, que não costuma conferir se uma leitura digital é confiável, e Pedro Vaz, que precisa de dados válidos (seção 3.2.1). Corresponde às ameaças A2 e A5 da matriz de riscos (seção 3.1.5). |
+| **Requisitos** | [**RF06**](#rf06), [**RF07**](#rf07), [**RF08**](#rf08), [**RN08**](#rn08). |
+| **Configuração do ambiente** | Ambiente padrão, com o `AHT10` em `STATUS_NORMAL`, o limiar do CS02 cadastrado para o `Ar-condicionado` e nenhum alerta aberto para esse ativo. |
+| **Ação do usuário** | 1. Com o sistema em operação, retirar o jumper de SDA (`GPIO 16`) do `AHT10`, como no [CT51](#ct51).<br>2. Observar 6 ciclos (60 s) no LCD, no MQTTX Web e no painel.<br>3. Recolocar o jumper e observar mais 3 ciclos. |
+| **Resposta esperada do sistema** | - No dispositivo: `SEM LEITURA` na tela do ambiente, LEDs amarelo, vermelho (piscando) e azul, e mensagens de temperatura e umidade publicadas com `STATUS_SENSOR_FAULT`, enquanto energia e vazamento seguem em `STATUS_NORMAL`.<br>- No painel: a medição do `Ar-condicionado` sinalizada como falha de sensor, sem aparecer como uma temperatura válida.<br>- Nenhum alerta de temperatura criado, porque falha de sensor não é anomalia do equipamento ([**RF06**](#rf06)).<br>- O ativo não passa para `Desconectado`, porque o dispositivo continua se comunicando.<br>- As leituras com falha ficam gravadas na base e fora das médias e dos totais ([**RN08**](#rn08)).<br>- Após recolocar o jumper: `STATUS_NORMAL` em até 2 ciclos e a temperatura válida de volta ao painel, sem reiniciar o ESP32.<br>**Critério de aprovação:** todos os itens atendidos. |
+| **Resultado obtido** | Não executado nesta etapa. |
+| **Status** | Planejado |
+| **Observações** | Tipo: Falha. Evidências sugeridas: vídeo do dispositivo e do painel durante a retirada e a volta do jumper e print do MQTTX Web com as mensagens marcadas com `STATUS_SENSOR_FAULT`. |
+
+</details>
+
+<a id="cs05"></a>
+
+<details>
+<summary><strong>CS05 - Queda do Wi-Fi na casa de máquinas | Planejado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CS05 |
+| **Situação de uso** | O sinal some na casa de máquinas. O dispositivo precisa continuar medindo, e o painel precisa mostrar que os dados pararam de chegar, para a coordenadora não tomar uma leitura antiga como atual. Quando o sinal volta, tudo se recupera sozinho. |
+| **Persona e necessidade de negócio** | Marcos Oliveira (cenário "casa de máquinas ou subsolo", seção 3.2.1) e Juliana Ribeiro. A JLL apontou na Sprint Review 1 o sinal fraco e as redes bloqueadas nos prédios dos clientes ([**RF03**](#rf03)). |
+| **Requisitos** | [**RF03**](#rf03), [**RF07**](#rf07), [**RN07**](#rn07), [**RNF05**](#rnf05). |
+| **Configuração do ambiente** | Ambiente padrão, com o ponto de acesso que pode ser desligado, os quatro ativos em `Normal` e o painel aberto. |
+| **Ação do usuário** | 1. Anotar a última `amostra` publicada e desligar o ponto de acesso.<br>2. Manter desligado por 2 minutos (12 ciclos), observando o dispositivo e o painel.<br>3. Religar o ponto de acesso e cronometrar até a mensagem `online` e até os ativos voltarem a `Normal`. |
+| **Resposta esperada do sistema** | - No dispositivo: LED amarelo em até 10 s, medição e gravação no cartão contínuas e nenhum reinício, como no [CT54](#ct54).<br>- O broker publica `offline` em `{base}/status` cerca de 15 s após a queda.<br>- No painel: os quatro ativos em `Desconectado` em até 40 s após a queda (3 ciclos sem leitura mais o ciclo em andamento), sem continuar como `Normal` com a última leitura.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar, e os ativos de volta a `Normal` no primeiro ciclo recebido.<br>- As leituras do período sem rede, gravadas no cartão, chegam à base em ordem, com o `timestamp_coleta` original e sem duplicidade, conferidas pela `amostra` ([**RF03**](#rf03)).<br>**Critério de aprovação:** todos os itens atendidos. |
+| **Resultado obtido** | Não executado nesta etapa. |
+| **Status** | Planejado |
+| **Observações** | Tipo: Falha. Evidências sugeridas: vídeo do dispositivo e do painel durante a queda e a volta, e comparação entre o CSV do cartão e a base. Se o reenvio do cartão ainda não estiver implementado (seção 3.4.3.24), o último item deve ser registrado como não atendido, com a lacuna de leituras na base. |
+
+</details>
+
+<a id="cs06"></a>
+
+<details>
+<summary><strong>CS06 - Broker indisponível com a rede do prédio funcionando | Planejado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CS06 |
+| **Situação de uso** | O broker em nuvem sai do ar, por falha do serviço ou porque a cota do plano gratuito acabou, enquanto a rede do prédio continua funcionando. O dispositivo não pode parar de medir, a plataforma precisa mostrar que os dados pararam de chegar, e tudo deve voltar sozinho quando o broker voltar. |
+| **Persona e necessidade de negócio** | Juliana Ribeiro, que hoje precisa buscar outra fonte de dados quando a plataforma de um parceiro falha (seção 3.2.1). O broker é um serviço externo, e a JLL não pode perder a coleta por causa dele (seção 3.4.3.24). |
+| **Requisitos** | [**RF03**](#rf03), [**RF05**](#rf05), [**RF07**](#rf07), [**RN07**](#rn07). |
+| **Configuração do ambiente** | Ambiente padrão, com o Wi-Fi mantido, os quatro ativos em `Normal`, o painel aberto e acesso ao console do EMQX Cloud e à rota `GET /api/saude` do backend. |
+| **Ação do usuário** | 1. Parar o broker pelo botão *Stop* do console do EMQX Cloud, como no [CT49](#ct49).<br>2. Depois que o broker parar, manter parado por mais 60 s, observando o dispositivo, o painel e a `GET /api/saude`.<br>3. Religar pelo botão *Start* e cronometrar, a partir do broker em execução, até a mensagem `online` e até os ativos voltarem a `Normal`. |
+| **Resposta esperada do sistema** | - No dispositivo: LEDs amarelo e azul (Wi-Fi sem broker), novas tentativas de conexão no serial, medição, cartão, LCD e botão funcionando e nenhum reinício.<br>- No backend: a `GET /api/saude` mostra o MQTT desconectado.<br>- No painel: os quatro ativos em `Desconectado` após 3 ciclos sem leitura.<br>- Após religar: o ESP32 e o backend se reconectam sozinhos, `online` e telemetria de volta em até 30 s, a `GET /api/saude` mostra o MQTT conectado e os ativos voltam a `Normal`.<br>- As leituras do período sem broker chegam à base como no CS05 ([**RF03**](#rf03)).<br>**Critério de aprovação:** todos os itens atendidos, sem reiniciar o ESP32 nem o backend. |
+| **Resultado obtido** | Não executado nesta etapa. |
+| **Status** | Planejado |
+| **Observações** | Tipo: Falha. Evidências sugeridas: vídeo do dispositivo e do painel e prints do console do EMQX Cloud e da `GET /api/saude`. O broker demora alguns minutos para parar e voltar pelo console ([CT49](#ct49)). |
+
+</details>
+
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)	
 
 _Registre as situações de uso do sistema revisadas utilizando a modelagem UML para descrever os fluxos de teste. <br>
@@ -4031,38 +4296,30 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 
 &nbsp;&nbsp;&nbsp;&nbsp;Segundo Halliday, Resnick e Walker [<sup>46</sup>](#r46), para um circuito RC ideal com capacitor inicialmente descarregado e fonte de tensão constante, a tensão durante o carregamento é descrita pela expressão a seguir:
 
-$$
-V_C(t)=V_f\left(1-e^{-\frac{t}{RC}}\right)
-$$
+<p align="center">V<sub>C</sub>(t) = V<sub>f</sub>(1&minus;e<sup>&minus;t/RC</sup>)</p>
 
 &nbsp;&nbsp;&nbsp;&nbsp;Em que:
 
-- $V_C(t)$ representa a tensão no capacitor no instante $t$, em volts (V);
-- $V_f$ representa a tensão constante fornecida pela fonte, em volts (V);
-- $t$ representa o tempo decorrido desde o início do carregamento, em segundos (s);
-- $R$ representa a resistência equivalente do circuito, em ohms (Ω);
-- $C$ representa a capacitância, em farads (F);
-- $e$ representa o número de Euler.
+- V<sub>C</sub>(t) representa a tensão no capacitor no instante t, em volts (V);
+- V<sub>f</sub> representa a tensão constante fornecida pela fonte, em volts (V);
+- t representa o tempo decorrido desde o início do carregamento, em segundos (s);
+- R representa a resistência equivalente do circuito, em ohms (Ω);
+- C representa a capacitância, em farads (F);
+- e representa o número de Euler.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A velocidade de carregamento do capacitor é caracterizada pela **constante de tempo**, representada pela letra grega $\tau$ (tau). Essa grandeza corresponde ao produto entre a resistência equivalente e a capacitância [<sup>46</sup>](#r46), conforme a expressão a seguir:
+&nbsp;&nbsp;&nbsp;&nbsp;A velocidade de carregamento do capacitor é caracterizada pela **constante de tempo**, representada pela letra grega &tau; (tau). Essa grandeza corresponde ao produto entre a resistência equivalente e a capacitância [<sup>46</sup>](#r46), conforme a expressão a seguir:
 
-$$
-\tau=R_{eq}\cdot C
-$$
+<p align="center">&tau; = R<sub>eq</sub> &middot; C</p>
 
 &nbsp;&nbsp;&nbsp;&nbsp;A constante de tempo é expressa em segundos e indica a rapidez com que a tensão do capacitor se aproxima de seu valor final. Quanto maior a resistência equivalente ou a capacitância, maior será o tempo necessário para o carregamento. Por outro lado, valores menores desses componentes resultam em um processo mais rápido.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O significado físico de $\tau$ pode ser compreendido substituindo $t=\tau$ na equação de carregamento:
+&nbsp;&nbsp;&nbsp;&nbsp;O significado físico de &tau; pode ser compreendido substituindo t = &tau; na equação de carregamento:
 
-$$
-V_C(\tau)=V_f\left(1-e^{-1}\right)
-$$
+<p align="center">V<sub>C</sub>(&tau;) = V<sub>f</sub>(1&minus;e<sup>&minus;1</sup>)</p>
 
-$$
-V_C(\tau)\approx0{,}632\cdot V_f
-$$
+<p align="center">V<sub>C</sub>(&tau;) &asymp; 0,632 &middot; V<sub>f</sub></p>
 
-&nbsp;&nbsp;&nbsp;&nbsp;Portanto, após uma constante de tempo, a tensão do capacitor atinge aproximadamente **63,2% da tensão final**. Como $Q=CV_C$, a carga acumulada também corresponde a 63,2% da carga final. Após cinco constantes de tempo ($5\tau$), essa proporção chega a aproximadamente 99,3%, indicando que o capacitor está praticamente carregado.
+&nbsp;&nbsp;&nbsp;&nbsp;Portanto, após uma constante de tempo, a tensão do capacitor atinge aproximadamente **63,2% da tensão final**. Como Q = CV<sub>C</sub>, a carga acumulada também corresponde a 63,2% da carga final. Após cinco constantes de tempo (5&tau;), essa proporção chega a aproximadamente 99,3%, indicando que o capacitor está praticamente carregado.
 
 
 #### 6.1.3. Dimensionamento do circuito RC
@@ -4073,53 +4330,35 @@ $$
 
 &nbsp;&nbsp;&nbsp;&nbsp;Partindo da relação entre a constante de tempo, a resistência equivalente e a capacitância:
 
-$$
-\tau=R_{eq}\cdot C
-$$
+<p align="center">&tau; = R<sub>eq</sub> &middot; C</p>
 
 &nbsp;&nbsp;&nbsp;&nbsp;Isolando a resistência equivalente:
 
-$$
-R_{eq}=\frac{\tau}{C}
-$$
+<p align="center">R<sub>eq</sub> = &tau;/C</p>
 
 &nbsp;&nbsp;&nbsp;&nbsp;Considerando a constante de tempo desejada de 60 segundos e a capacitância de 2200 µF:
 
-$$
-C=2200\cdot10^{-6}=0{,}0022\ F
-$$
+<p align="center">C = 2200 &middot; 10<sup>&minus;6</sup> = 0,0022&nbsp;F</p>
 
-$$
-R_{eq}=\frac{60}{0{,}0022}
-$$
+<p align="center">R<sub>eq</sub> = 60/0,0022</p>
 
-$$
-\boxed{R_{eq}\approx27272{,}73\ \Omega}
-$$
+<p align="center"><strong>R<sub>eq</sub> &asymp; 27272,73&nbsp;&Omega;</strong></p>
 
 **Cálculo do resistor R2 ideal**
 
 &nbsp;&nbsp;&nbsp;&nbsp;Como o circuito utiliza dois resistores associados em paralelo, a resistência equivalente é determinada pela seguinte expressão:
 
-$$
-\frac{1}{R_{eq}}=\frac{1}{R_1}+\frac{1}{R_2}
-$$
+<p align="center">1/R<sub>eq</sub> = 1/R<sub>1</sub>+1/R<sub>2</sub></p>
 
 &nbsp;&nbsp;&nbsp;&nbsp;Isolando o valor de R2:
 
-$$
-R_2=\frac{R_{eq}\cdot R_1}{R_1-R_{eq}}
-$$
+<p align="center">R<sub>2</sub> = (R<sub>eq</sub> &middot; R<sub>1</sub>)/(R<sub>1</sub>&minus;R<sub>eq</sub>)</p>
 
 &nbsp;&nbsp;&nbsp;&nbsp;Substituindo a resistência equivalente ideal e o valor de R1:
 
-$$
-R_2=\frac{27272{,}73\cdot68000}{68000-27272{,}73}
-$$
+<p align="center">R<sub>2</sub> = (27272,73 &middot; 68000)/(68000&minus;27272,73)</p>
 
-$$
-\boxed{R_2\approx45{,}54\ \text{k}\Omega}
-$$
+<p align="center"><strong>R<sub>2</sub> &asymp; 45,54&nbsp;k&Omega;</strong></p>
 
 **Seleção dos componentes utilizados**
 
@@ -4146,51 +4385,33 @@ $$
 
 &nbsp;&nbsp;&nbsp;&nbsp;Após a definição dos resistores utilizados, foi calculada a resistência equivalente da associação em paralelo entre R1 e R2, utilizando seus valores nominais:
 
-$$
-R_{eq}=\frac{R_1\cdot R_2}{R_1+R_2}
-$$
+<p align="center">R<sub>eq</sub> = (R<sub>1</sub> &middot; R<sub>2</sub>)/(R<sub>1</sub>+R<sub>2</sub>)</p>
 
 &nbsp;&nbsp;&nbsp;&nbsp;Substituindo os valores em quilohms:
 
-$$
-R_{eq}=\frac{68\cdot47}{68+47}
-$$
+<p align="center">R<sub>eq</sub> = (68 &middot; 47)/(68+47)</p>
 
-$$
-R_{eq}=\frac{3196}{115}
-$$
+<p align="center">R<sub>eq</sub> = 3196/115</p>
 
-$$
-\boxed{R_{eq}\approx27{,}79\ \text{k}\Omega}
-$$
+<p align="center"><strong>R<sub>eq</sub> &asymp; 27,79&nbsp;k&Omega;</strong></p>
 
 **Cálculo da constante de tempo teórica**
 
 &nbsp;&nbsp;&nbsp;&nbsp;Com a resistência equivalente determinada, foi calculada a constante de tempo teórica do circuito, considerando a capacitância de 2200 µF:
 
-$$
-\tau_{teo}=R_{eq}\cdot C
-$$
+<p align="center">&tau;<sub>teo</sub> = R<sub>eq</sub> &middot; C</p>
 
 &nbsp;&nbsp;&nbsp;&nbsp;Convertendo os valores para as unidades do Sistema Internacional:
 
-$$
-R_{eq}\approx27791{,}30\ \Omega
-$$
+<p align="center">R<sub>eq</sub> &asymp; 27791,30&nbsp;&Omega;</p>
 
-$$
-C=0{,}0022\ F
-$$
+<p align="center">C = 0,0022&nbsp;F</p>
 
 &nbsp;&nbsp;&nbsp;&nbsp;Substituindo na equação:
 
-$$
-\tau_{teo}=27791{,}30\cdot0{,}0022
-$$
+<p align="center">&tau;<sub>teo</sub> = 27791,30 &middot; 0,0022</p>
 
-$$
-\boxed{\tau_{teo}\approx61{,}14\ s}
-$$
+<p align="center"><strong>&tau;<sub>teo</sub> &asymp; 61,14&nbsp;s</strong></p>
 
 &nbsp;&nbsp;&nbsp;&nbsp;O resultado está no intervalo permitido de 50 a 70 s.
 
@@ -4198,45 +4419,31 @@ $$
 
 &nbsp;&nbsp;&nbsp;&nbsp;A partir da constante de tempo calculada, foi definida a equação que representa o comportamento esperado da tensão no capacitor durante o carregamento. Considerando uma fonte ideal de tensão contínua de 5 V e um capacitor inicialmente descarregado, utiliza-se:
 
-$$
-V_C(t)=V_f\left(1-e^{-\frac{t}{\tau}}\right)
-$$
+<p align="center">V<sub>C</sub>(t) = V<sub>f</sub>(1&minus;e<sup>&minus;t/&tau;</sup>)</p>
 
 &nbsp;&nbsp;&nbsp;&nbsp;Substituindo a tensão nominal e a constante de tempo teórica:
 
-$$
-\boxed{V_C(t)=5\left(1-e^{-\frac{t}{61{,}14}}\right)}
-$$
+<p align="center"><strong>V<sub>C</sub>(t) = 5(1&minus;e<sup>&minus;t/61,14</sup>)</strong></p>
 
 &nbsp;&nbsp;&nbsp;&nbsp;Essa expressão permite calcular a tensão teórica no capacitor em diferentes instantes e construir a curva de carregamento que será utilizada posteriormente na comparação com os dados experimentais.
 
 **Previsão teórica do carregamento**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Para verificar o comportamento esperado do circuito, foram considerados dois instantes representativos: uma constante de tempo ($\tau$) e cinco constantes de tempo ($5\tau$).
+&nbsp;&nbsp;&nbsp;&nbsp;Para verificar o comportamento esperado do circuito, foram considerados dois instantes representativos: uma constante de tempo (&tau;) e cinco constantes de tempo (5&tau;).
 
 &nbsp;&nbsp;&nbsp;&nbsp;Após uma constante de tempo, correspondente a aproximadamente 61,14 segundos, a tensão no capacitor deve atingir cerca de 63,2% da tensão final:
 
-$$
-V_C(\tau)=5\left(1-e^{-1}\right)
-$$
+<p align="center">V<sub>C</sub>(&tau;) = 5(1&minus;e<sup>&minus;1</sup>)</p>
 
-$$
-V_C(\tau)\approx5\cdot0{,}632
-$$
+<p align="center">V<sub>C</sub>(&tau;) &asymp; 5 &middot; 0,632</p>
 
-$$
-\boxed{V_C(\tau)\approx3{,}16\ V}
-$$
+<p align="center"><strong>V<sub>C</sub>(&tau;) &asymp; 3,16&nbsp;V</strong></p>
 
 &nbsp;&nbsp;&nbsp;&nbsp;Após cinco constantes de tempo, correspondentes a aproximadamente 305,70 segundos, o capacitor deve atingir cerca de 99,3% da tensão final:
 
-$$
-V_C(5\tau)=5\left(1-e^{-5}\right)
-$$
+<p align="center">V<sub>C</sub>(5&tau;) = 5(1&minus;e<sup>&minus;5</sup>)</p>
 
-$$
-\boxed{V_C(5\tau)\approx4{,}97\ V}
-$$
+<p align="center"><strong>V<sub>C</sub>(5&tau;) &asymp; 4,97&nbsp;V</strong></p>
 
 #### 6.1.4. Materiais e montagem experimental
 
@@ -4396,7 +4603,7 @@ $$
 
 #### 6.1.7. Análise e comparação teórica
 
-&nbsp;&nbsp;&nbsp;&nbsp;A comparação utiliza a função teórica obtida na seção 6.1.3, com **τ = 61,14 s** e alimentação nominal de **5 V**, e uma segunda previsão com a alimentação medida de **4,64 V**. Nesta segunda curva, mantém-se a mesma constante de tempo e substitui-se apenas a tensão da fonte: $V_C(t)=4{,}64(1-e^{-t/61{,}14})$. Considera-se a alimentação constante em cada previsão.
+&nbsp;&nbsp;&nbsp;&nbsp;A comparação utiliza a função teórica obtida na seção 6.1.3, com **τ = 61,14 s** e alimentação nominal de **5 V**, e uma segunda previsão com a alimentação medida de **4,64 V**. Nesta segunda curva, mantém-se a mesma constante de tempo e substitui-se apenas a tensão da fonte: V<sub>C</sub>(t) = 4,64(1&minus;e<sup>&minus;t/61,14</sup>). Considera-se a alimentação constante em cada previsão.
 
 <div align="center">
 <sub>Tabela 30 – Comparação entre tensões teóricas e experimentais</sub>
@@ -4427,25 +4634,17 @@ $$
 
 &nbsp;&nbsp;&nbsp;&nbsp;Foi realizado um ajuste por mínimos quadrados não lineares dos 50 pares medidos, com igual peso para cada ponto, utilizando Python e a função curve_fit do SciPy. O modelo adotado foi:
 
-$$
-V_{ajuste}(t)=A\left(1-e^{-\frac{t}{\tau_{exp}}}\right)
-$$
+<p align="center">V<sub>ajuste</sub>(t) = A(1&minus;e<sup>&minus;t/&tau;<sub>exp</sub></sup>)</p>
 
 &nbsp;&nbsp;&nbsp;&nbsp;O ajuste forneceu **A ≈ 4,30 V** e **τ experimental ≈ 67,94 s**:
 
-$$
-V_{ajuste}(t)\approx 4{,}30\left(1-e^{-\frac{t}{67{,}94}}\right)
-$$
+<p align="center">V<sub>ajuste</sub>(t) &asymp; 4,30(1&minus;e<sup>&minus;t/67,94</sup>)</p>
 
 &nbsp;&nbsp;&nbsp;&nbsp;A representa a tensão assintótica estimada pelo modelo e não deve ser confundida com a tensão de alimentação, cuja leitura medida foi de **4,64 V**. O controle da condição inicial e da referência temporal, assim como suas limitações de registro, está descrito na seção 6.1.5.
 
 &nbsp;&nbsp;&nbsp;&nbsp;A diferença percentual em relação à constante de tempo teórica foi calculada com os valores sem arredondamento. Os resultados são apresentados com duas casas decimais:
 
-$$
-E_{\%}=\frac{|\tau_{exp}-\tau_{teo}|}{\tau_{teo}}\cdot100
-=\frac{|67{,}93617-61{,}14087|}{61{,}14087}\cdot100
-\approx 11{,}11\%
-$$
+<p align="center">E<sub>%</sub> = |&tau;<sub>exp</sub>&minus;&tau;<sub>teo</sub>|/&tau;<sub>teo</sub> &middot; 100<br> = |67,93617&minus;61,14087|/61,14087 &middot; 100<br> &asymp; 11,11%</p>
 
 <div align="center">
 <sub>Figura 30 – Ajuste exponencial dos dados experimentais</sub><br>
@@ -4456,19 +4655,13 @@ $$
 
 **Conferência pelo critério de 63,2%**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Usando a tensão assintótica ajustada sem arredondamento, $A=4{,}304771$ V, o nível correspondente a uma constante de tempo é:
+&nbsp;&nbsp;&nbsp;&nbsp;Usando a tensão assintótica ajustada sem arredondamento, A = 4,304771 V, o nível correspondente a uma constante de tempo é:
 
-$$
-V_C(\tau)=A(1-e^{-1})\approx2{,}7211\ \mathrm{V}
-$$
+<p align="center">V<sub>C</sub>(&tau;) = A(1&minus;e<sup>&minus;1</sup>) &asymp; 2,7211&nbsp;V</p>
 
 &nbsp;&nbsp;&nbsp;&nbsp;Esse nível está entre as leituras de 2,67 V em 66 s e 2,81 V em 72 s. Por interpolação linear:
 
-$$
-\tau_{63{,}2\%}\approx66+
-\frac{2{,}7211-2{,}67}{2{,}81-2{,}67}(72-66)
-\approx68{,}19\ \mathrm{s}
-$$
+<p align="center">&tau;<sub>63,2%</sub> &asymp; 66+<br>(2,7211&minus;2,67)/(2,81&minus;2,67)(72&minus;66)<br> &asymp; 68,19&nbsp;s</p>
 
 &nbsp;&nbsp;&nbsp;&nbsp;O resultado é próximo dos 67,94 s obtidos no ajuste global. Essa é uma conferência de coerência com a amplitude estimada pelo mesmo conjunto de dados, e não uma validação independente da tensão final. Usar 63,2% de 5 V avaliaria outro nível de tensão, incompatível com a assíntota estimada para estas medições.
 
@@ -4492,7 +4685,7 @@ $$
 
 &nbsp;&nbsp;&nbsp;&nbsp;A leitura de **4,28 V aos 300 s** corresponde à tensão no capacitor, enquanto a tensão medida na saída de alimentação do ESP32 foi de **4,64 V**. A alimentação ficou **0,36 V (7,2%) abaixo dos 5 V nominais**, contribuindo para reduzir a tensão em relação à previsão original. Esse desvio medido não constitui uma especificação de tolerância da placa, nem uma leitura isolada demonstra a estabilidade da fonte durante toda a coleta.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Substituindo apenas a alimentação na equação teórica, obtém-se $V_C(t)=4{,}64(1-e^{-t/61{,}14})$. Aos 300 s, essa previsão é de aproximadamente **4,61 V**, ainda acima dos **4,28 V** medidos em cerca de **0,33 V (7,1%)**. A diferença diminui em relação aos 0,68 V da previsão nominal, mas não desaparece. A amplitude ajustada de aproximadamente 4,30 V também permanece cerca de **0,34 V (7,2%) abaixo da alimentação medida**. Portanto, a alimentação menor explica parte do desvio, e outros efeitos ainda precisam ser investigados.
+&nbsp;&nbsp;&nbsp;&nbsp;Substituindo apenas a alimentação na equação teórica, obtém-se V<sub>C</sub>(t) = 4,64(1&minus;e<sup>&minus;t/61,14</sup>). Aos 300 s, essa previsão é de aproximadamente **4,61 V**, ainda acima dos **4,28 V** medidos em cerca de **0,33 V (7,1%)**. A diferença diminui em relação aos 0,68 V da previsão nominal, mas não desaparece. A amplitude ajustada de aproximadamente 4,30 V também permanece cerca de **0,34 V (7,2%) abaixo da alimentação medida**. Portanto, a alimentação menor explica parte do desvio, e outros efeitos ainda precisam ser investigados.
 
 &nbsp;&nbsp;&nbsp;&nbsp;O pequeno erro do ajuste exponencial indica que uma curva com amplitude e constante de tempo livres descreve bem os dados. Isso não equivale a confirmar a previsão original de 5 V e τ = 61,14 s: o ajuste utiliza parâmetros estimados a partir das próprias medições.
 
