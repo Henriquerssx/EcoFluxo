@@ -15,7 +15,18 @@
 --
 -- Nesta etapa não há limiares nem alertas automáticos (próxima sprint): asset_thresholds e
 -- alerts ficam vazios, e a telemetria vem do ESP32 pelo broker MQTT, não deste script.
+--
+-- BANCOS QUE JÁ RODARAM A v1.1 (Edifício JLL Torre Sul, ECO-ESP32-001): o código HVAC-01 já existe,
+-- como um chiller fictício, e este script não o substitui. Rode antes o passo 0, que apaga os dados
+-- fictícios da v1.1 (local, ativos, dispositivo e as leituras e alertas ligados a eles).
 -- ==============================================================================
+
+-- 0. Só para bancos com a v1.1: descomente, rode uma vez e comente de novo.
+--    Apagar é definitivo; os IDs abaixo são os fixos da v1.1.
+-- DELETE FROM public.devices   WHERE id = 'b0000000-0000-0000-0000-000000000001';  -- ECO-ESP32-001 (leva telemetria e alertas)
+-- DELETE FROM public.assets    WHERE id IN ('c0000000-0000-0000-0000-000000000001',  -- HVAC-01 fictício
+--                                           'c0000000-0000-0000-0000-000000000002'); -- AGUA-01 (leva limiares)
+-- DELETE FROM public.locations WHERE id = 'a0000000-0000-0000-0000-000000000001';  -- Edifício JLL Torre Sul
 
 -- 1. Local da bancada (é o "edifício" exibido na plataforma)
 INSERT INTO public.locations (id, name, building_name, block_sector, floor_sector, description)
@@ -37,12 +48,15 @@ ON CONFLICT DO NOTHING;
 --    device_code = device_id publicado pelo firmware (config.h). Sem este cadastro, o backend descarta as leituras.
 --    location_id = o mesmo dos ativos: é por ele que cada leitura vai para o ativo certo.
 --    asset_id    = ativo de referência do dispositivo (define o edifício); não muda o ativo das leituras.
+--                  É buscado pelo código HVAC-01, e não pelo UUID, para não falhar por chave estrangeira
+--                  se o ativo já existir com outro ID.
 --    sampling_interval_s = ciclo do firmware: o ativo fica Desconectado após 3 ciclos sem leitura (RF07).
 --    mac_address = troque pelo MAC real do ESP32 (linha "MAC:" no log de gravação da Arduino IDE).
 INSERT INTO public.devices (id, device_code, mac_address, asset_id, location_id, firmware_version, sampling_interval_s)
 VALUES
     ('bac00000-0000-4000-8000-000000000021', 'esp32-bancada-01', 'AA:BB:CC:DD:EE:FF',
-     'bac00000-0000-4000-8000-000000000013', 'bac00000-0000-4000-8000-000000000001', 'sprint-3', 10)
+     (SELECT id FROM public.assets WHERE asset_code = 'HVAC-01'),
+     'bac00000-0000-4000-8000-000000000001', 'sprint-3', 10)
 ON CONFLICT DO NOTHING;
 
 -- 4. Consulta de validação: o dispositivo e os quatro ativos no mesmo local

@@ -193,6 +193,8 @@ docker compose logs -f backend    # acompanhar a ingestão
 docker compose down               # parar
 ```
 
+&ensp; No Docker, a porta 3000 do backend não fica aberta na máquina: só o painel a acessa, pela rede interna. A API passa pelo painel, então o estado do fluxo fica em `http://127.0.0.1:3001/api/saude` (e não na porta 3000).
+
 &ensp; Use o Docker **ou** o `npm start`, nunca os dois ao mesmo tempo: os dois usariam o mesmo `MQTT_CLIENT_ID`, e o broker derruba uma das conexões.
 
 ### 6. Executar os testes
@@ -219,7 +221,7 @@ npm test
 
 | Onde | O que deve aparecer |
 |---|---|
-| `http://127.0.0.1:3000/api/saude` | `ingestao.gravadas` aumenta e `naoCadastrados` fica vazio |
+| `http://127.0.0.1:3000/api/saude` (com Docker, porta `3001`) | `ingestao.gravadas` aumenta e `naoCadastrados` fica vazio |
 | Painel, tela **Ativos** | Caixa d'água com a vazão de 4,5 L/min |
 | Supabase, tabela `telemetry` | Uma linha nova do sensor `YF-S201` |
 | Painel, botão da Luna | Resposta a "Qual a vazão agora?" |

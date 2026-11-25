@@ -9,7 +9,8 @@
 -- Como usar:
 --   1. Rode o passo 1 para ver o tamanho do banco e quantas linhas seriam apagadas.
 --   2. Ajuste o intervalo ('3 days') se quiser guardar mais ou menos dias, nos dois passos.
---   3. Rode o passo 2. Apagar é definitivo: exporte antes o que quiser guardar.
+--   3. Descomente o passo 2 e rode só ele. Apagar é definitivo: exporte antes o que quiser guardar.
+-- O DELETE fica comentado de propósito: rodar o arquivo inteiro só faz a conferência.
 -- Os alertas (tabela alerts) não são apagados.
 -- ==============================================================================
 
@@ -21,9 +22,9 @@ SELECT
     count(*) FILTER (WHERE recorded_at < now() - interval '3 days') AS leituras_que_serao_apagadas
 FROM public.telemetry;
 
--- 2. Apagar as leituras com mais de 3 dias
-DELETE FROM public.telemetry
-WHERE recorded_at < now() - interval '3 days';
+-- 2. Apagar as leituras com mais de 3 dias (descomente as duas linhas abaixo para rodar)
+-- DELETE FROM public.telemetry
+-- WHERE recorded_at < now() - interval '3 days';
 
 -- Opcional: devolve ao banco o espaço das linhas apagadas. Rode sozinho, depois do passo 2
 -- (o VACUUM não roda junto com outros comandos na mesma execução).

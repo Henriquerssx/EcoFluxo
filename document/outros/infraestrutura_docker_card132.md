@@ -92,7 +92,7 @@ Com os contêineres em execução, é possível simular o envio de um pacote JSO
 
 Com `hora_valida: false`, o backend usa a hora de chegada da mensagem.
 
-**Resultado esperado:** a leitura aparece no painel (`http://127.0.0.1:3001`), em **Ativos > Caixa d'água**, e o contador `ingestao.gravadas` de `GET /api/saude` aumenta.
+**Resultado esperado:** a leitura aparece no painel (`http://127.0.0.1:3001`), em **Ativos > Caixa d'água**, e o contador `ingestao.gravadas` de `http://127.0.0.1:3001/api/saude` aumenta (no Docker, a API é acessada pelo painel; a porta 3000 não fica aberta na máquina).
 
 ---
 
