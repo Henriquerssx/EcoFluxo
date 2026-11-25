@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="310" viewBox="0 0 760 310">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="30" y="30" width="170" height="226" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
+<text x="115.0" y="50" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">ESP32 DevKitC (U1)</text>
+<text x="115.0" y="66" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#6b6b6b" font-weight="normal">pinos usados neste passo</text>
+<polyline points="200,88 212,88" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="192" y="92" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" fill="#222222" font-weight="normal">VIN (5 V)</text>
+<polyline points="200,118 212,118" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="192" y="122" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" fill="#222222" font-weight="normal">GND</text>
+<polyline points="200,148 212,148" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="192" y="152" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" fill="#222222" font-weight="normal">GPIO 5</text>
+<polyline points="200,178 212,178" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="192" y="182" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" fill="#222222" font-weight="normal">GPIO 18</text>
+<polyline points="200,208 212,208" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="192" y="212" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" fill="#222222" font-weight="normal">GPIO 23</text>
+<polyline points="200,238 212,238" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="192" y="242" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" fill="#222222" font-weight="normal">GPIO 19</text>
+<rect x="470" y="30" width="250" height="226" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
+<text x="595.0" y="50" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">Leitor microSD (SD1)</text>
+<text x="595.0" y="66" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#6b6b6b" font-weight="normal">cartão de 16 GB em FAT32</text>
+<polyline points="458,88 470,88" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="478" y="92" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">VCC</text>
+<polyline points="458,118 470,118" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="478" y="122" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">GND</text>
+<polyline points="458,148 470,148" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="478" y="152" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">CS</text>
+<polyline points="458,178 470,178" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="478" y="182" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">SCK</text>
+<polyline points="458,208 470,208" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="478" y="212" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">MOSI</text>
+<polyline points="458,238 470,238" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="478" y="242" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">MISO</text>
+<polyline points="212,88 458,88" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="212,118 458,118" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="212,148 458,148" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="212,178 458,178" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="212,208 458,208" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="212,238 458,238" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="20" y="296" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6b6b6b" font-weight="normal" font-style="italic">Barramento SPI (VSPI). Coloque ou retire o cartão somente com o dispositivo desligado.</text>
+</svg>

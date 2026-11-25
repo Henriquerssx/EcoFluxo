@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="390" viewBox="0 0 760 390">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="30" y="30" width="170" height="156" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
+<text x="115.0" y="50" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">ESP32 DevKitC (U1)</text>
+<text x="115.0" y="66" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#6b6b6b" font-weight="normal">pinos usados neste passo</text>
+<polyline points="200,88 212,88" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="192" y="92" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" fill="#222222" font-weight="normal">VIN (5 V)</text>
+<polyline points="200,128 212,128" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="192" y="132" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" fill="#222222" font-weight="normal">GND</text>
+<polyline points="200,168 212,168" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="192" y="172" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" fill="#222222" font-weight="normal">GPIO 27</text>
+<rect x="500" y="30" width="230" height="156" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
+<text x="615.0" y="50" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">Sensor de vazão de água YF-S201 (FS1)</text>
+<text x="615.0" y="66" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#6b6b6b" font-weight="normal">pull-up interno de 10 kΩ</text>
+<polyline points="488,88 500,88" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="508" y="92" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">fio vermelho</text>
+<polyline points="488,128 500,128" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="508" y="132" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">fio preto</text>
+<polyline points="488,168 500,168" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="508" y="172" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">fio amarelo</text>
+<polyline points="212,88 488,88" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="212,128 488,128" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="212,168 488,168" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="340" cy="168" r="4" fill="#1f5fa8"/>
+<polyline points="340,168 340,181.0" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="332" y="181.0" width="16" height="44" rx="2" fill="#ffffff" stroke="#1f5fa8" stroke-width="2"/>
+<polyline points="340,225.0 340,238" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="356" y="208.0" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#1f5fa8" font-weight="normal">10 kΩ (R1)</text>
+<polyline points="340,238 340,251.0" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="332" y="251.0" width="16" height="44" rx="2" fill="#ffffff" stroke="#1f5fa8" stroke-width="2"/>
+<polyline points="340,295.0 340,308" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="356" y="278.0" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#1f5fa8" font-weight="normal">10 kΩ (R2)</text>
+<polyline points="340,308 340,316" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="328,316 352,316" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="333,321 347,321" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="338,326 342,326" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="460" y="228" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#6b6b6b" font-weight="normal">Divisor: os pulsos de 5 V</text>
+<text x="460" y="244" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#6b6b6b" font-weight="normal">chegam ao GPIO 27 com cerca de 3,3 V</text>
+<text x="20" y="376" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6b6b6b" font-weight="normal" font-style="italic">Seta do corpo do sensor no sentido do fluxo de água. Mantenha a protoboard longe da água.</text>
+</svg>
