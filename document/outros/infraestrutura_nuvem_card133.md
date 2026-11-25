@@ -4,7 +4,7 @@
 **Projeto:** EcoFluxo | **Grupo:** 1 — HydroVolt | **Cliente Parceiro:** JLL  
 **Sprint:** 03 | **Card de Referência:** `#133 — SP03: Implementação e configuração da infraestrutura em nuvem da solução IoT`  
 **Revisor(a) da Entrega:** Ana  
-**Data:** 17/11/2026 | **Versão:** 1.0 (Final)
+**Data:** 17/11/2026 | **Versão:** 1.1 (atualizada em 25/11/2026 pelo card `#180 — SP04: Corrigir falha no banco de dados da plataforma`)
 
 ---
 
@@ -15,7 +15,7 @@ Em alinhamento integral com a seção `3.3.5 (Arquitetura da Solução)` da docu
 ```mermaid
 flowchart LR
     ESP["ESP32 DevKitC<br/>(Campo JLL)"] -->|"Wi-Fi + MQTT/TLS :8883<br/>QoS 1 + ACL por tópico"| BROKER["Broker MQTT em Nuvem<br/>(EMQX Cloud Serverless)"]
-    BROKER -->|"MQTT/TLS :8883<br/>Assinatura jll/+/+/telemetria"| ING["Serviço de Ingestão<br/>(telemetry-ingestor)"]
+    BROKER -->|"MQTT/TLS :8883<br/>Assinatura jll/+/+/telemetria"| ING["Backend da Plataforma<br/>(Express, src/backend)"]
     ING -->|"HTTPS / PostgREST<br/>Service / Anon Key"| SUPA[("Supabase Cloud<br/>PostgreSQL 15 - sa-east-1")]
     SUPA -->|"HTTPS"| VERCEL["Plataforma Web / Mobile<br/>(Vercel Edge Network)"]
     VERCEL -->|"HTTPS"| USER["Operadores JLL<br/>(Técnico, Coordenador, Consultor)"]
@@ -42,14 +42,14 @@ flowchart LR
 * **Segurança:** *Row Level Security* (RLS) habilitado em todas as **9 tabelas públicas** (`profiles`, `locations`, `assets`, `asset_thresholds`, `devices`, `telemetry`, `alerts`, `daily_consolidations`, `audit_logs`).
 
 ### 3.2 Broker MQTT em Nuvem com TLS (EMQX Cloud)
-Para comunicação segura entre o ESP32 em campo e o serviço de ingestão na nuvem (atendendo ao **`RF05`** e **`RNF06`**):
+Para comunicação segura entre o ESP32 em campo e o backend da plataforma (atendendo ao **`RF05`** e **`RNF06`**):
 1. **Protocolo e Criptografia:** Tráfego exclusivamente cifrado via **MQTT over TLS na porta `8883`** (`MQTT_USE_TLS=true`).
 2. **Controle de Acesso (ACL):**
    * Credencial do ESP32 (`esp32-bancada-01`) com permissão de publicar e assinar em `jll/predio-01/bancada-01/#` e credencial do cliente de testes (`mqttx-web`) em `jll/#`, conforme a seção 3.4.3.22 da documentação.
-   * O serviço de ingestão precisa de uma credencial própria com permissão de assinatura.
-3. **Integração com o Contêiner de Ingestão:** O arquivo [`infra/cloud/docker-compose.cloud.yml`](../../infra/cloud/docker-compose.cloud.yml) permite conectar o microsserviço `telemetry-ingestor` diretamente ao cluster MQTT em nuvem (utilizando `--no-deps` para não iniciar o broker Mosquitto local):
+   * O backend precisa de uma credencial própria com permissão de assinatura em `jll/#`.
+3. **Integração com o Backend:** O backend (`src/backend`) é o único serviço que assina o broker e grava no Supabase (card `#180`). O endereço e a credencial do EMQX Cloud ficam em `src/backend/.env` (`MQTT_URL`, `MQTT_USUARIO`, `MQTT_SENHA`), lido pelo [`docker-compose.yml`](../../docker-compose.yml) da raiz, sem broker local:
    ```bash
-   docker compose -f docker-compose.yml -f infra/cloud/docker-compose.cloud.yml up -d --no-deps telemetry-ingestor
+   docker compose up -d --build
    ```
 
 ### 3.3 Hospedagem da Aplicação Web (Vercel)
@@ -66,7 +66,7 @@ Configuração de variáveis de ambiente obrigatórias no painel da Vercel (**Pr
 1. **Zero Credenciais no Repositório:** Todas as chaves reais ficam isoladas no arquivo local `.env` (ignorado pelo [`.gitignore`](../../.gitignore)) e nos cofres de variáveis de ambiente da Vercel/Supabase. O repositório versiona apenas o modelo [`.env.example`](../../.env.example).
 2. **Criptografia em Trânsito:**
    * Dispositivo $\leftrightarrow$ Broker MQTT: **TLS 1.2/1.3 (Porta 8883)**.
-   * Ingestor / Frontend $\leftrightarrow$ Supabase: **HTTPS (TLS)**.
+   * Backend $\leftrightarrow$ Supabase: **HTTPS (TLS)**.
 3. **Conformidade LGPD e Marco Civil (Art. 15):** Banco de dados em região brasileira (`sa-east-1`); a telemetria passa pelo broker EMQX nos Estados Unidos (`us-east-1`) com trilha de auditoria em `public.audit_logs`.
 
 ---

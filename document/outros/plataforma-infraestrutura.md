@@ -499,10 +499,10 @@ flowchart TD
 
 ### 4.1 Broker MQTT e Containerização (Docker)
 
-- **Broker em uso:** EMQX Cloud (plano Serverless), com TLS na porta `8883`, QoS 1 e ACL por usuário (seção 3.4.3.22 da documentação). O Mosquitto em container Docker (`infra/docker/mosquitto/config/mosquitto.conf`, porta `1883`, sem TLS) fica só para testes locais do serviço de ingestão.
+- **Broker em uso:** EMQX Cloud (plano Serverless), com TLS na porta `8883`, QoS 1 e ACL por usuário (seção 3.4.3.22 da documentação). Não há broker local: o Docker sobe só o backend e o painel (card #180).
 - **Documentação detalhada:** [infraestrutura Docker (#132)](infraestrutura_docker_card132.md).
 
 ### 4.2 Orquestração e Implantação em Nuvem
 
-- **Serviço:** Orquestração dos serviços em nuvem (`infra/cloud/docker-compose.cloud.yml`) integrando o Broker MQTT ao backend/banco no Supabase e à aplicação web na Vercel.
+- **Serviço:** Integração do Broker MQTT (EMQX Cloud) ao backend (`src/backend`), único serviço que grava no Supabase, e à aplicação web na Vercel.
 - **Documentação detalhada:** [infraestrutura em nuvem (#133)](infraestrutura_nuvem_card133.md).
