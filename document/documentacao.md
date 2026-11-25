@@ -1854,25 +1854,218 @@ flowchart LR
 
 ### 3.3.6. Arquitetura do Protótipo (sprint 4)
 
-O acelerômetro `MPU-6050` (`VIB1`) faz parte da montagem física atual. No ESP32, ele compartilha o barramento secundário `Wire1` com o AHT10 e o VL53L0X, usando o endereço `0x68`. O firmware coleta a aceleração nos três eixos e consolida a vibração em valores RMS em **g**, atendendo à grandeza de vibração prevista no [**RF04**](#rf04). A pinagem e o roteiro de conferência constam no [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mpu-6050-gy-521).
+_Vídeo de explicação sobre a arquitetura do protótipo físico: (inserir link do vídeo)._
 
-_Vídeo de explicação sobre a arquitetura do protótipo físico: (coloque aqui o link do vídeo)_
+#### Visão de Tecnologia (RM-ODP)
 
-_Descreva as tecnologias utilizadas de forma detalhada (visão de tecnologia).
+&nbsp;&nbsp;&nbsp;&nbsp;Em continuidade à metodologia RM-ODP apresentada na seção 2.2.5, esta subseção concretiza os objetos tecnológicos, os padrões implementáveis e os pontos de referência de conformidade adotados no protótipo IoT **EcoFluxo**. A escolha das tecnologias equilibra custo de bancada, compatibilidade elétrica de 3,3 V, confiabilidade na coleta e aderência aos requisitos funcionais, não funcionais e regras de negócio.
 
-Descreva a arquitetura usando um diagrama de blocos similar à visão anterior, porém especificando as tecnologias utilizadas. O diagrama de arquitetura deve:_
-- _Mostrar microcontroladores, incluindo descrições de sua função no sistema (por exemplo: "Irá processar o sinal dos sensores a cada X minutos")_
-- _Mostrar sensores, incluindo descrição de função e especificações técnicas do tipo de informação que será coletada_
-- _Mostrar apresentadores de informação (displays), incluindo descrição de que tipo de informação será apresentada (por exemplo, "Mostrar temperatura dos sensores")_
-- _Mostrar atuadores, caso existam na solução, incluindo descrições do que irão acionar (por exemplo, "Ligar motor de irrigação durante x minutos")_
-- _Mostrar o broker MQTT e o dashboard que é a interface do usuário_
-- _Mostrar ligações entre os elementos (com fio ou sem fio) – incluindo conexões com sensores e atuadores, conexão com WiFi, entre outros._
-_Faça uma tabela dos possíveis componentes utilizados. Todos os componentes devem estar presentes na arquitetura._
+**1. Camada de Percepção (Sensores e Condicionamento)**
 
-| **Componente** | **Descrição** | **Tipo** | 
-|----------|----------|----------|
-|E.g. ESP32 WROOM 32 Devkit|E.g. Trata-se de um microcontrolador amplamente usado na indústria e em projetos educacionais, que possui interfaces mais amigáveis para conexão de componentes diversos...|E.g. Microcontrolador|
-|E.g. sensor XPTO|E.g. Este sensor mede o sinal de XYZ em unidades q/s, e possui tolerância de abcd...|E.g. Sensor|
+&nbsp;&nbsp;&nbsp;&nbsp;A aquisição de grandezas físicas combina medição elétrica não invasiva, sensoriamento hidrométrico, vibração mecânica e monitoramento ambiental em bancada:
+
+- **Energia elétrica:** transformador de corrente *split-core* `SCT-013-030` (30 A / 1 V, com resistor *burden* interno e circuito de *bias* em ~1,34 V) e módulo de tensão AC isolado `ZMPT101B` (0 a 250 V AC com divisor resistivo `10 kΩ / 10 kΩ`), ambos amostrados no `ADC1` do ESP32 (`GPIO 39` e `GPIO 36`) para cálculo de corrente RMS, tensão RMS, potência ativa e energia acumulada ([**RF04**](#rf04)).
+- **Água e vazamento:** sensor de fluxo em linha `YF-S201` (efeito Hall, 1 a 30 L/min, interrupção `FALLING` no `GPIO 27` com divisor para ~3,33 V) e módulo condutivo de vazamento com comparador `LM393` (`GPIO 34`, alimentação direta em 3,3 V com histerese de 300 mV a 500 mV) ([**RF04**](#rf04), [**RF08**](#rf08)).
+- **Ambiente, ocupação e vibração:** sensor digital `AHT10` (temperatura e umidade, I2C `0x38`), sensor óptico laser *Time-of-Flight* `VL53L0X` (contagem de passagens até 2 m sem câmera, I2C `0x29`) e acelerômetro `MPU-6050 / GY-521` (I2C `0x68`, aceleração RMS nos três eixos e resultante em **g** a 500 Hz, com giroscópio desativado), compartilhando o barramento I2C secundário `Wire1` (`GPIO 16` e `GPIO 17`, 3,3 V) ([**RF04**](#rf04), [**RF12**](#rf12)).
+- **Expansão planejada:** sonda térmica `DS18B20` (barramento digital 1-Wire) e sensor ultrassônico `HC-SR04` (pulsos digitais `TRIG`/`ECHO`).
+
+**2. Camada de Processamento na Borda e Interface Local**
+
+&nbsp;&nbsp;&nbsp;&nbsp;O processamento embarcado utiliza o microcontrolador **ESP32 DevKitC (`ESP-WROOM-32`)**, programado em **C++** sobre o ecossistema **Arduino Core para ESP32** (`esp32:esp32:esp32`) e **FreeRTOS**:
+
+- **Execução concorrente e tolerância a falhas:** o laço de medição opera de forma não bloqueante (`10 s` em bancada; `30 s` parametrizáveis no MVP) sob supervisão de *Watchdog Timer* de 20 s, enquanto Wi-Fi, MQTT e leitura do botão executam em tarefas dedicadas. Leituras fora de faixa recebem o rótulo `STATUS_SENSOR_FAULT` sem descarte ([**RF06**](#rf06), [**RN08**](#rn08), [**RNF05**](#rnf05)).
+- **Interface local e contingência:** o display **LCD 16×2 (`HD44780`)** com adaptador I2C `PCF8574` (`Wire`, `0x27`, `GPIO 21`/`22`) exibe leituras e avisos alternados por toque curto no botão tátil com filtro RC em hardware (`GPIO 35`, [**RNF04**](#rnf04)); manter o botão pressionado abre ou fecha o portal de configuração Wi-Fi. Cinco **LEDs de 5 mm** sinalizam estado operacional e falhas locais. O módulo **microSD SPI (`VSPI`)** com cartão FAT32 de 16 GB grava arquivos CSV por sensor, restaura contadores no *boot* e sustenta a estratégia de *buffer offline* FIFO ([**RF03**](#rf03), [**RN07**](#rn07)).
+- **Ausência de atuadores em campo:** não há acionamento remoto de equipamentos prediais da JLL ([**RN02**](#rn02)); o conjunto hidráulico de recirculação (relé `K1` e minibomba `P1`) é restrito à simulação em bancada, e o único comando descendente recebido pelo dispositivo aciona o alerta visual nos LEDs locais (`led_alerta`).
+
+**3. Camada de Comunicação e Mensageria**
+
+&nbsp;&nbsp;&nbsp;&nbsp;A conectividade de rede apoia-se em protocolos abertos e cifrados:
+
+- **Rede sem fio e sincronismo:** enlace **Wi-Fi IEEE 802.11 b/g/n (2,4 GHz)** com autenticação WPA2 (SSID e senha), configurável via portal cativo local no próprio ESP32 (modo AP com DNS cativo e servidor HTTP na porta 80, sem regravar o firmware), e sincronização de relógio via **NTP** (`UDP`, porta `123`, fuso `UTC-3`) para geração de `timestamp_coleta` em formato ISO 8601.
+- **Broker MQTT:** o ambiente conectado utiliza o **EMQX Cloud (plano Serverless)** operando com **MQTT v3.1.1+ sobre TLS (`TCP`, porta `8883`)**, nível de entrega **QoS 1** (`PUBACK`), cliente nativo do **ESP-IDF** no ESP32, credenciais individuais por dispositivo e **ACL** restrita à hierarquia `jll/{propriedade}/{ativo}/#` ([**RF05**](#rf05), [**RNF06**](#rnf06)). Para desenvolvimento e testes locais containerizados, a solução também suporta orquestração via **Docker Compose** com **Eclipse Mosquitto 2.0** (`TCP 1883` e WebSocket `9001`).
+
+**4. Camada de Aplicação, Persistência e Interface do Usuário**
+
+&nbsp;&nbsp;&nbsp;&nbsp;A plataforma em nuvem adota arquitetura modular baseada em tecnologias web padronizadas:
+
+- **Backend e ingestão:** API em **Node.js 20+** com **Express 4**, cliente **mqtt 5** e `@supabase/supabase-js`, responsável por assinar tópicos MQTT, persistir leituras sem duplicidade, calcular *heartbeat* (`Desconectado`) e enviar atualizações em tempo real via **Server-Sent Events (`SSE`)** em `/api/eventos`. Um serviço auxiliar de ingestão em **Python** (`paho-mqtt`, `requests`) empacotado em **Docker** complementa o pipeline de coleta.
+- **Banco de dados e segurança:** **PostgreSQL** gerenciado no **Supabase**, com políticas de **Row Level Security (`RLS`)**, autenticação via **JWT** e separação entre dados operacionais em tempo real e consolidação histórica **D-1** ([**RF01**](#rf01), [**RF10**](#rf10), [**RN01**](#rn01), [**RNF06**](#rnf06)).
+- **Dashboard e assistente:** interface responsiva (≥ 360 px) construída em **Next.js 15**, **React 19**, **TypeScript** e **Tailwind CSS**, com deploy previsto na **Vercel** sobre **HTTPS (`TCP 443`)**, atendendo técnicos em smartphones e coordenadores/consultores em desktops ([**RF07**](#rf07), [**RF11**](#rf11) a [**RF13**](#rf13), [**RNF08**](#rnf08)). O painel integra ainda o assistente **Luna**, suportado pela API **Google Gemini**.
+
+**5. Fluxos e Padrões de Mensagens (Envio e Recebimento)**
+
+&nbsp;&nbsp;&nbsp;&nbsp;A troca de mensagens entre a borda e a plataforma ocorre sobre **MQTT v3.1.1+ com TLS (porta 8883) e QoS 1**, garantindo confirmação de entrega (`PUBACK`) em ambos os sentidos por meio de contratos JSON UTF-8:
+
+- **Fluxo de envio (ESP32 → Broker EMQX Cloud → Backend/Supabase → Dashboard):** ao final de cada janela de coleta (`10 s` em bancada; `30 s` previstos), o ESP32 publica no tópico `jll/predio-01/bancada-01/telemetria` um payload com os sete campos obrigatórios do [**RF05**](#rf05), identificando o dispositivo (`device_id`), o sensor (`sensor_id`), o instante sincronizado via NTP (`timestamp_coleta`), a grandeza medida (`tipo_medicao`, `valor` e `unidade`) e a validade da leitura (`status`: `OK` ou `STATUS_SENSOR_FAULT`). O backend consome a mensagem, grava no PostgreSQL e encaminha atualizações ao painel via SSE.
+
+```json
+{
+  "device_id": "esp32-bancada-01",
+  "sensor_id": "sct013-01",
+  "timestamp_coleta": "2026-11-19T14:30:00-03:00",
+  "tipo_medicao": "corrente_rms",
+  "valor": 1.24,
+  "unidade": "A",
+  "status": "OK"
+}
+```
+
+- **Fluxo de recebimento (Plataforma → Broker EMQX Cloud → ESP32):** o ESP32 mantém assinatura ativa no tópico `jll/predio-01/bancada-01/comando`. Quando a plataforma precisa sinalizar um alerta no dispositivo de bancada, publica o comando `led_alerta` com o campo booleano `ativo` (`true` para acionar e `false` para desligar a sinalização visual nos LEDs locais), sem acionar equipamentos prediais da JLL ([**RN02**](#rn02)).
+
+```json
+{
+  "comando": "led_alerta",
+  "ativo": true
+}
+```
+
+**6. Pontos de Referência de Conformidade (RM-ODP)**
+
+- **Programático:** contrato da API REST/SSE do backend (`Express`), interface modular de sensores no firmware (`sensor.h`) e esquema relacional com `RLS` no PostgreSQL.
+- **Perceptual:** telas do display LCD 16×2, códigos luminosos dos 5 LEDs, fila móvel de alertas e painéis gerenciais/ESG na interface web.
+- **De intercâmbio:** arquivos CSV gravados no cartão microSD (FAT32) e exportação `.csv` UTF-8 da plataforma ([**RF13**](#rf13)).
+- **De interoperabilidade:** protocolo MQTT v3.1.1+ sobre TLS 8883 (`QoS 1`) com payload JSON padronizado ([**RF05**](#rf05)), sincronismo NTP (`UDP 123`) e comunicação HTTPS (`TCP 443`).
+
+#### Diagrama de Blocos com Tecnologias
+
+&nbsp;&nbsp;&nbsp;&nbsp;O diagrama a seguir evolui a arquitetura da solução (Figura 11) ao especificar, em cada bloco, as tecnologias de hardware e software, as funções desempenhadas, as especificações técnicas dos sensores, as informações exibidas localmente e as ligações cabeadas e sem fio entre as camadas. Não há atuadores conectados a equipamentos prediais; o único comando descendente (`led_alerta`) atua sobre os LEDs locais do protótipo.
+
+```mermaid
+flowchart TB
+    classDef implementado fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000000
+    classDef parcial fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#000000
+    classDef planejado fill:#fff3cd,stroke:#856404,stroke-width:2px,stroke-dasharray: 5 5,color:#000000
+
+    subgraph Camada_Percepcao["1. Camada de Percepcao (Sensores e Especificacoes)"]
+        direction LR
+        subgraph Sensores_Energia_Agua["Energia, Agua e Vazamento"]
+            direction TB
+            FS1["YF-S201 (FS1) - Vazao de Agua<br/>1 a 30 L/min | 450 pulsos/L | Digital"]:::implementado
+            SCT1["SCT-013-030 (SCT1) - Corrente AC<br/>0 a 30 A / 1 V | Split-core | Analogico"]:::implementado
+            V1["ZMPT101B (V1) - Tensao AC<br/>0 a 250 V AC | Isolado | Analogico"]:::implementado
+            LK1["Sensor Vazamento LM393 (LK1)<br/>Histerese 300 a 500 mV | Analogico"]:::implementado
+        end
+        subgraph Sensores_I2C["Ambiente, Ocupacao e Vibracao (I2C Wire1)"]
+            direction TB
+            ENV1["AHT10 (ENV1) - Temp. e Umidade<br/>-40 a +85 C (+/-0,3 C) | 0 a 100% UR (+/-2%)"]:::implementado
+            TOF1["VL53L0X (TOF1) - Passagens ToF<br/>Laser ate 2 m (+/-3%) | Digital I2C"]:::implementado
+            VIB1["MPU-6050 (VIB1) - Vibracao RMS<br/>3 eixos em g | 500 Hz | Digital I2C"]:::implementado
+        end
+        subgraph Sensores_Planejados["Expansao Planejada"]
+            direction TB
+            T1["DS18B20 (T1) - Temp. Carcaca<br/>-55 a +125 C | 9 a 12 bits | 1-Wire"]:::planejado
+            US1["HC-SR04 (US1) - Nivel Reservatorio<br/>2 a 400 cm | 5 V | TRIG/ECHO"]:::planejado
+        end
+    end
+
+    subgraph Camada_Borda["2. Camada de Borda (Microcontrolador e Perifericos Locais)"]
+        direction LR
+        MCU["ESP32 DevKitC / ESP-WROOM-32 (U1)<br/>C++ (Arduino Core + FreeRTOS) | MQTT ESP-IDF<br/>Le sensores (10 s), valida falhas, WDT 20 s, grava SD e publica JSON"]:::implementado
+        LCD["LCD 16x2 HD44780 + I2C PCF8574 (S07)<br/>Exibe agua, energia, vazamento, clima,<br/>presenca, vibracao, alertas e status SD"]:::implementado
+        LEDS["5 LEDs 5 mm (S01 a S04, S06)<br/>Sinaliza estado local e comando led_alerta<br/>(sem atuadores em equipamentos prediais)"]:::implementado
+        BTN["Botao Tatil 6x6 mm (BTN1)<br/>Filtro RC (2x10 kOhm + 100 nF)<br/>Alterna telas LCD e abre portal Wi-Fi"]:::implementado
+        SD1["Leitor microSD SPI + 16 GB FAT32 (SD1)<br/>Grava CSV local, restaura boot<br/>e buffer offline FIFO (ate 24 h)"]:::implementado
+    end
+
+    subgraph Camada_Comunicacao["3. Camada de Comunicacao e Mensageria"]
+        direction LR
+        WIFI["Rede Wi-Fi 2,4 GHz (WIFI)<br/>IEEE 802.11 b/g/n (WPA2)<br/>Enlace sem fio + NTP (UDP 123)"]:::implementado
+        BROKER["Broker MQTT: EMQX Cloud Serverless<br/>MQTT v3.1.1+ / TLS 8883 / QoS 1 / ACL<br/>(Local: Eclipse Mosquitto 2.0 via Docker)"]:::implementado
+    end
+
+    subgraph Camada_Aplicacao["4. Camada de Aplicacao, Persistencia e Interface"]
+        direction LR
+        BACKEND["Backend e Ingestao<br/>Node.js 20+ / Express 4 (mqtt 5)<br/>+ Python (paho-mqtt, Docker) | SSE"]:::parcial
+        SUPA["Supabase / PostgreSQL<br/>RLS + JWT | Telemetria,<br/>STATUS_SENSOR_FAULT e D-1"]:::parcial
+        DASH["Dashboard: Next.js 15 / React 19 (Vercel)<br/>TypeScript + Tailwind + Luna (Gemini)<br/>Ativos, fila de alertas, D-1, ESG e CSV"]:::parcial
+        USERS["Usuarios (HTTPS)<br/>Smartphones (Tecnicos)<br/>Desktops (Coordenador/Consultor)"]:::implementado
+    end
+
+    FS1 -->|"GPIO 27"| MCU
+    SCT1 -->|"GPIO 39 (ADC)"| MCU
+    V1 -->|"GPIO 36 (ADC)"| MCU
+    LK1 -->|"GPIO 34 (ADC)"| MCU
+    ENV1 -->|"I2C 0x38 (16/17)"| MCU
+    TOF1 -->|"I2C 0x29 (16/17)"| MCU
+    VIB1 -->|"I2C 0x68 (16/17)"| MCU
+    T1 -->|"1-Wire"| MCU
+    US1 -->|"TRIG/ECHO"| MCU
+
+    MCU -->|"I2C 0x27 (21/22)"| LCD
+    MCU -->|"GPIOs 33,25,26,32,4"| LEDS
+    BTN -->|"GPIO 35 (RC)"| MCU
+    MCU <-->|"SPI (5,18,19,23)"| SD1
+
+    MCU -.->|"Wi-Fi 2,4 GHz + NTP"| WIFI
+    WIFI -.->|"MQTT/TLS 8883 (QoS 1)"| BROKER
+    BROKER ==>|"Comando: led_alerta"| MCU
+
+    BROKER -.->|"MQTT/TLS 8883"| BACKEND
+    BACKEND <-->|"HTTPS / SQL"| SUPA
+    BACKEND -.->|"HTTPS / SSE"| DASH
+    DASH ==>|"HTTPS (acoes/CSV)"| BACKEND
+    DASH <-->|"HTTPS 443"| USERS
+
+    subgraph Legenda["Legenda"]
+        direction LR
+        L1["Implementado"]:::implementado
+        L2["Parcial"]:::parcial
+        L3["Planejado"]:::planejado
+        LA[" "] -->|"Cabeada"| LB[" "]
+        LC[" "] -.->|"Sem fio / IP"| LD[" "]
+        LE[" "] ==>|"Comandos"| LF[" "]
+    end
+```
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+#### Tabela de Componentes da Arquitetura do Protótipo
+
+&nbsp;&nbsp;&nbsp;&nbsp;A tabela a seguir reúne os componentes de hardware, infraestrutura de bancada, comunicação e software que compõem a arquitetura do protótipo IoT **EcoFluxo**, especificando função, quantidade, interface e status de implementação.
+
+<div align="center">
+<sub>Tabela: Componentes da arquitetura do protótipo IoT EcoFluxo</sub>
+</div>
+
+| Componente (Nome e Modelo) | Tipo / Camada | Qtd. | Função no Sistema | Especificações Técnicas e Interface | Status |
+| :--- | :--- | :---: | :--- | :--- | :---: |
+| **ESP32 DevKitC / ESP-WROOM-32 (`U1`)** | Microcontrolador (Borda) | 1 | Ler sensores em ciclo não bloqueante (`10 s` em bancada; `30 s` previstos no [**RF04**](#rf04)), marcar falhas (`STATUS_SENSOR_FAULT`), atualizar LCD e LEDs, gravar CSV no microSD ([**RF03**](#rf03)) e publicar telemetria MQTT ([**RF05**](#rf05)). | Dual-Core 32-bit, 30/38 pinos, ADC 12 bits (0 a 4095; faixa confiável 150 a 2450 mV), Wi-Fi 802.11 b/g/n (2,4 GHz), 5 V via USB (lógica 3,3 V), *Watchdog* de 20 s; interfaces GPIO, ADC, I2C, SPI, 1-Wire e UART (`115.200 baud`). | **Implementado** |
+| **Sensor de Vazão de Água `YF-S201` (`FS1`)** | Sensor (Água) | 1 | Medir vazão instantânea e volume acumulado de água em linha ([**RF04**](#rf04)). | Efeito Hall, rosca 1/2" BSP (invasivo), faixa de 1 a 30 L/min (`> 30 L/min` gera `STATUS_SENSOR_FAULT`), 450 pulsos/L, 5 V; saída digital (`FALLING`) no `GPIO 27` com divisor resistivo (`≈ 3,33 V`). | **Implementado** |
+| **Transformador de Corrente `SCT-013-030` (`SCT1`)** | Sensor (Energia) | 1 | Medir de forma não invasiva (*split-core*) a corrente elétrica AC eficaz (RMS) ([**RF04**](#rf04), [**RNF08**](#rnf08)). | Modelo 30 A / 1 V com resistor *burden* interno, faixa de 0 a 30 A AC (até ~24 A RMS na faixa linear com *bias* em ~1,34 V); saída analógica via Jack P2 (`J1`) no `GPIO 39` (ADC1). | **Implementado** |
+| **Sensor de Tensão AC `ZMPT101B` (`V1`)** | Sensor (Energia) | 1 | Medir a tensão elétrica eficaz (RMS) da rede AC para cálculo de potência ativa (W) e energia (Wh) ([**RF04**](#rf04)). | Transformador isolado 2 mA : 2 mA e amplificador `LM358`, faixa de 0 a 250 V AC (rede 127 V / 60 Hz), 5 V; saída analógica com divisor `10 kΩ / 10 kΩ` no `GPIO 36` (ADC1). | **Implementado** |
+| **Sensor de Vazamento / Nível de Água (`LK1`)** | Sensor (Vazamento) | 1 | Detectar presença de água ou gotejamento em salas técnicas e bandejas de condensado ([**RF04**](#rf04), [**RF08**](#rf08)). | Placa condutiva com comparador `LM393`, histerese (`≥ 500 mV` molhado; `≤ 300 mV` seco), alimentação direta em 3,3 V; saída analógica no `GPIO 34` (ADC1). | **Implementado** |
+| **Sensor Ambiental `AHT10` (`ENV1`)** | Sensor (Clima) | 1 | Medir temperatura e umidade relativa do ambiente para correlacionar carga de climatização ([**RF04**](#rf04)). | Faixa de -40 °C a +85 °C (±0,3 °C) e 0% a 100% UR (±2%), 3,3 V; barramento I2C secundário (`Wire1`, endereço `0x38`, `SDA = GPIO 16`, `SCL = GPIO 17`). | **Implementado** |
+| **Sensor de Distância Laser ToF `VL53L0X` (`TOF1`)** | Sensor (Ocupação) | 1 | Contar passagens de pessoas sem uso de câmera para indicadores ESG por ocupante ([**RF04**](#rf04), [**RF12**](#rf12)). | Óptico *Time-of-Flight* (laser), alcance de até 2 m (±3%), 3,3 V; barramento I2C secundário (`Wire1`, endereço `0x29`, `SDA = GPIO 16`, `SCL = GPIO 17`). | **Implementado** |
+| **Sonda de Temperatura `DS18B20` (`T1`)** | Sensor (Térmico) | 1 | Medir por contato a temperatura de carcaça ou dutos de equipamentos HVAC ([**RF04**](#rf04)). | Sonda inox à prova d'água (cabo de 1 m), faixa de -55 °C a +125 °C, resolução de 9 a 12 bits; barramento digital **1-Wire** (GPIO a definir). | **Planejado** |
+| **Acelerômetro e Giroscópio `MPU-6050 / GY-521` (`VIB1`)** | Sensor (Vibração) | 1 | Medir vibração mecânica RMS em **g** nos três eixos em motores, bombas e compressores ([**RF04**](#rf04)). | Acelerômetro de 3 eixos com amostragem a 500 Hz (giroscópio desativado), alimentação 3,3 V; barramento I2C secundário (`Wire1`, endereço `0x68`, `SDA = GPIO 16`, `SCL = GPIO 17`). | **Implementado** |
+| **Sensor Ultrassônico `HC-SR04` (`US1`)** | Sensor (Nível) | 1 | Medir nível de água em reservatórios prediais. | Faixa de 2 cm a 400 cm, alimentação 5 V; interface digital `TRIG` e `ECHO` (GPIOs a definir, com adequação para 3,3 V no `ECHO`). | **Planejado** |
+| **Display LCD 16×2 (`HD44780`) + Adaptador I2C `PCF8574` (`S07`)** | Display (Interface Local) | 1 conj. | Exibir localmente leituras de água, energia, vazamento, clima, presença, vibração, alertas (`SEM LEITURA`) e status do microSD. | 16 colunas × 2 linhas, luz de fundo azul, 5 V; barramento I2C principal (`Wire`, endereço `0x27`, `SDA = GPIO 21`, `SCL = GPIO 22`). | **Implementado** |
+| **LEDs Difusos 5 mm (`S01`, `S02`, `S03`, `S04`, `S06`)** | Sinalizadores (Interface Local) | 5 *(1 por cor)* | Sinalizar estado local: Verde (normal), Amarelo (alerta/sem Wi-Fi/SD), Vermelho (falha de sensor), Azul (sem broker/erros) e Branco (perfil); suporta comando `led_alerta`. | LEDs difusos de 5 mm em rotinas não bloqueantes; saídas digitais: Verde `GPIO 33`, Amarelo `GPIO 25`, Vermelho `GPIO 26`, Azul `GPIO 32` e Branco `GPIO 4`. | **Implementado** |
+| **Botão Tátil (*Push Button*) 6×6 mm (`BTN1`)** | Entrada (Interface Local) | 1 | Alternar telas no LCD, abrir o portal de configuração Wi-Fi e publicar evento de acionamento via MQTT ([**RNF04**](#rnf04)). | Chave tátil 6×6×5 mm com filtro RC (`2 × 10 kΩ` e `100 nF`) e histerese (`< 1500 mV` / `> 2200 mV`); entrada ADC no `GPIO 35` (máx. 3,3 V). | **Implementado** |
+| **Potenciômetro Linear 10 kΩ (`B10K`, `E06`)** | Simulação de Carga | 1 | Simular variação de carga analógica em testes de bancada. | Trimpot/potenciômetro linear de 10 kΩ, alimentação 3,3 V; saída analógica. | **Implementado** *(bancada)* |
+| **Módulo Leitor microSD SPI (`SD1`) + Cartão 16 GB** | Armazenamento Local | 1 conj. | Gravar CSV por sensor, restaurar contadores no *boot* e operar como *buffer offline* FIFO de até 24 h ([**RF03**](#rf03), [**RN07**](#rn07), [**RNF05**](#rnf05)). | Leitor SPI alimentado em 5 V e cartão de 16 GB em FAT32; barramento **SPI (`VSPI`)**: `CS = GPIO 5`, `SCK = GPIO 18`, `MISO = GPIO 19`, `MOSI = GPIO 23`. | **Implementado** *(local)* / **Planejado** *(reenvio FIFO)* |
+| **Resistores de 10 kΩ (1/4 W, 5%) (`R1` a `R7`)** | Passivos (Condicionamento) | 7 | Compor divisores do `YF-S201` (`2×`) e `ZMPT101B` (`2×`), filtro RC do botão (`2×`) e *bias* do `SCT-013-030` (`1×`). | Filme de carbono, 10 kΩ, 1/4 W, tolerância ±5%. | **Implementado** |
+| **Resistor de 6,8 kΩ (1/4 W, 5%) (`R8`)** | Passivo (Condicionamento) | 1 | Formar o divisor de *bias* (~1,34 V) do `SCT-013-030` no `GPIO 39`. | Filme de carbono, 6,8 kΩ, 1/4 W, tolerância ±5%. | **Implementado** |
+| **Resistores de 220 Ω (`R9` a `R12`) e 100 Ω (`R13`)** | Passivos (Proteção) | 5 *(4 × 220 Ω; 1 × 100 Ω)* | Limitar a corrente nos 5 LEDs de sinalização (`100 Ω` no azul; `220 Ω` nos demais). | Filme de carbono, 1/4 W, tolerância ±5%. | **Implementado** |
+| **Capacitores 100 nF (`C1`) e 10 µF × 16 V (`C2`)** | Passivos (Filtragem) | 2 *(1 de cada)* | `C1` atua no filtro RC do botão (`GPIO 35`); `C2` estabiliza o *bias* do `SCT-013-030` (`GPIO 39`). | `C1`: cerâmico disco 100 nF / 50 V (104); `C2`: eletrolítico 10 µF / 16 V (negativo ao `GND`). | **Implementado** |
+| **Conector Jack P2 3,5 mm Fêmea (`J1`)** | Conector | 1 | Acoplar o plugue P2 do `SCT-013-030` à protoboard e ao circuito de *bias*. | Jack P2 estéreo fêmea de 3 pinos (*tip* no `GPIO 39`; *sleeve* no nó de *bias*). | **Implementado** |
+| **Cabo de Força 2P (1,5 m) e Cabo USB de Dados** | Cabos e Alimentação | 2 *(1 de cada)* | Ligar o primário do `ZMPT101B` à rede AC (127 V) e alimentar/gravar o ESP32 em 5 V. | Cabo isolado com plugue 2P (1,5 m) e cabo USB de dados (UART `115.200 baud`). | **Implementado** |
+| **Protoboard 830 pontos (`PB1`) e Jumpers** | Montagem | 1 conj. | Interligar os módulos da bancada com `GND` comum. | Protoboard de 830 furos, 40 jumpers M-M (20 cm) e 40 jumpers M-F (20 cm). | **Implementado** |
+| **Conjunto Hidráulico de Recirculação (`K1`, `P1`, `D1`)** | Demonstração (Bancada) | 1 conj. | Circular água em circuito fechado para testar o `YF-S201` sem atuar em ativos reais ([**RN02**](#rn02)). | Relé 5 V (`JQC-3FF`, `K1`), minibomba DC 3 a 6 V (`JT-180`, `P1`), diodo `1N4007` (`D1`), fonte USB 5 V / 2 A, 1 m de mangueira (6 a 8 mm), 2 espigões 1/2" BSP e reservatório de 2 L. | **Demonstração** |
+| **Rede Sem Fio / Ponto de Acesso Wi-Fi 2,4 GHz (`WIFI`)** | Comunicação | 1 enlace | Conectar o ESP32 ao servidor NTP (`UDP 123`) e ao broker MQTT (`TCP/TLS 8883`) ([**RF03**](#rf03)). | Padrão `IEEE 802.11 b/g/n` em 2,4 GHz com SSID e senha (WPA2; sem suporte a 5 GHz puro ou portal cativo). | **Implementado** |
+| **Broker MQTT (`EMQX Cloud Serverless`)** | Comunicação | 1 instância | Receber payloads JSON (`telemetria`, `status`, `evento/botao`), rotear dados e entregar o comando `led_alerta` ([**RF05**](#rf05)). | MQTT v3.1.1+ sobre **TLS (porta 8883)** e WSS (porta 8084), **QoS 1** (`PUBACK`), credencial individual e **ACL** por tópico (`jll/{propriedade}/{ativo}/#`). | **Implementado** |
+| **Backend (`Node.js / Express`) e Ingestão (`Python`)** | Aplicação (API) | 1 instância | Assinar tópicos MQTT, validar e persistir leituras, monitorar *heartbeat*, gerar alertas e expor API REST e **SSE** ([**RF05**](#rf05) a [**RF08**](#rf08)). | API REST em Node.js 20+ / Express 4 (`mqtt 5`), serviço auxiliar de ingestão em Python (`paho-mqtt`) e eventos em tempo real (`/api/eventos`), containerizáveis via Docker. | **Parcial** |
+| **Banco de Dados (`Supabase / PostgreSQL`)** | Aplicação (Persistência) | 1 instância | Armazenar ativos, séries temporais, logs de falhas (`STATUS_SENSOR_FAULT`), consolidação **D-1** e controle de acesso (**RLS/JWT**) ([**RF01**](#rf01), [**RF02**](#rf02), [**RF10**](#rf10), [**RNF06**](#rnf06)). | PostgreSQL gerenciado em nuvem com *Row Level Security* (`RLS`), autenticação JWT e auditoria de acessos. | **Parcial** |
+| **Dashboard Web e Mobile (`Next.js / React` na `Vercel`)** | Aplicação (Interface) | 1 instância | Exibir estado dos ativos, fila móvel de alertas, painéis D-1, indicadores ESG e exportação `.csv` ([**RF07**](#rf07), [**RF11**](#rf11) a [**RF13**](#rf13)). | Aplicação responsiva (≥ 360 px) em Next.js 15, React 19, TypeScript e Tailwind CSS, acesso via **HTTPS (porta 443)** e **SSE**; integra o assistente **Luna** (API Google Gemini). | **Parcial** |
+| **Dispositivos de Acesso (Smartphones e Desktops)** | Hardware do Usuário | Conforme operação | Permitir operação em campo por Técnicos e análise gerencial/ESG por Coordenadores e Consultores ([**RF01**](#rf01), [**RNF08**](#rnf08)). | Navegadores modernos (Android, iOS ou desktop) com acesso HTTPS (porta 443) via Wi-Fi ou dados móveis. | **Implementado** *(local/dev)* |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+> **Nota:** Os componentes ativos de hardware, comunicação e aplicação correspondem diretamente aos blocos do diagrama de arquitetura; os passivos (`R1` a `R13`, `C1`, `C2`), conectores, cabos, protoboard e o conjunto hidráulico de demonstração complementam o circuito físico de bancada.
 
 ### 3.3.7. Arquitetura Refinada da Solução (sprint 5)	
 
