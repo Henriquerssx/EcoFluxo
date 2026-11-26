@@ -78,9 +78,8 @@
 ├── database/             # Scripts SQL do banco (schema.sql e seeds.sql)
 ├── document/             # Documentação do projeto (documentacao.md e TemplateManual.md)
 │   └── outros/           # Guias de marca, plataforma/infraestrutura, código-fonte e montagem
-├── infra/                # Configuração do Docker (Mosquitto local) e da nuvem
 ├── src/                  # Código-fonte do projeto
-├── docker-compose.yml    # Ambiente local de testes da ingestão
+├── docker-compose.yml    # Sobe o backend e o painel com Docker
 └── README.md             # Guia introdutório do projeto
 ```
 
@@ -90,7 +89,6 @@
 src/
 ├── backend/              # Servidor Express: assinatura MQTT, gravação no Supabase, API e Luna
 ├── frontend/             # Painel web (Next.js)
-├── ingestion/            # Serviço de ingestão em Python (Docker)
 └── firmware/
     ├── prototipo-wokwi/     # Sprint 1: simulação no Wokwi (seção 3.4.1)
     │   ├── sketch.ino           # Firmware do ESP32
