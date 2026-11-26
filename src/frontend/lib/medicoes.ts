@@ -2,7 +2,7 @@
 import type { Leitura } from './tipos';
 import { fAuto } from './formato';
 
-type Grupo = 'energia' | 'agua' | 'ambiente' | 'presenca';
+type Grupo = 'energia' | 'agua' | 'ambiente' | 'presenca' | 'vibracao';
 
 export const MEDICOES: Record<string, { nome: string; grupo: Grupo }> = {
   corrente_rms: { nome: 'Corrente', grupo: 'energia' },
@@ -17,6 +17,10 @@ export const MEDICOES: Record<string, { nome: string; grupo: Grupo }> = {
   temperatura_ambiente: { nome: 'Temperatura', grupo: 'ambiente' },
   umidade_relativa: { nome: 'Umidade relativa', grupo: 'ambiente' },
   passagens: { nome: 'Passagens', grupo: 'presenca' },
+  vibracao_rms: { nome: 'Vibração RMS', grupo: 'vibracao' },
+  vibracao_rms_x: { nome: 'Vibração RMS · eixo X', grupo: 'vibracao' },
+  vibracao_rms_y: { nome: 'Vibração RMS · eixo Y', grupo: 'vibracao' },
+  vibracao_rms_z: { nome: 'Vibração RMS · eixo Z', grupo: 'vibracao' },
 };
 
 /** Nome legível da medição; as não mapeadas aparecem com o próprio código, sem sublinhado. */

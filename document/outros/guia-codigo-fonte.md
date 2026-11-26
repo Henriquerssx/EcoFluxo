@@ -115,4 +115,4 @@ Limitações desta versão: a telemetria é publicada por MQTT e a hora vem do N
 
 ## Próximas camadas
 
-O backend (`src/backend/`), o painel (`src/frontend/`) e o serviço de ingestão (`src/ingestion/`) já têm pastas próprias ao lado de `firmware/`; o backend tem um README com as instruções de execução.
+O backend (`src/backend/`), que recebe as mensagens do broker e é o único serviço que grava no banco, e o painel (`src/frontend/`) têm pastas próprias ao lado de `firmware/`; o backend tem um README com as instruções de execução.

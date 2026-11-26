@@ -5,7 +5,7 @@
 import type { Consumo, Leitura, VisaoGeral } from './tipos';
 import { fAuto, fDec, fInt, haQuanto, normalizar } from './formato';
 import { MEDICOES, nomeMedicao, valorLeitura } from './medicoes';
-import { USUARIO } from './usuario';
+import type { Perfil } from './acesso';
 
 export type TomLuna = 'normal' | 'atencao' | 'desconectado';
 
@@ -58,17 +58,17 @@ const itemLeitura = (l: Leitura) => ({ level: tom(l), title: nomeMedicao(l.medic
 
 export function localMind(q: string, d: VisaoGeral | null, edificio: string): RespostaLuna {
   const n = normalizar(q);
-  if (!d) return { text: 'Ainda não recebi dados do banco. Assim que o backend responder, eu leio as leituras gravadas.', speak: 'Ainda não recebi dados do banco.', cards: [], src: [] };
-  const semLeitura = { text: 'Ainda não há leituras no banco. Elas aparecem quando o ESP32 ou o MQTTX Web publicar no broker.', speak: 'Ainda não há leituras no banco.', cards: [], src: ['telemetria'] };
+  if (!d) return { text: 'Ainda não recebi os dados da plataforma. Tente de novo em instantes.', speak: 'Ainda não recebi os dados da plataforma.', cards: [], src: [] };
+  const semLeitura = { text: 'Ainda não há leituras. Elas aparecem quando a bancada enviar as primeiras medições.', speak: 'Ainda não há leituras.', cards: [], src: ['leituras'] };
 
   // Dispositivo pelo código (ex.: esp32-bancada-01).
   const disp = d.dispositivos.find((x) => n.includes(normalizar(x.codigo)));
   if (disp) {
     const meds = d.medicoes.filter((l) => l.dispositivo === disp.codigo);
     return {
-      text: disp.codigo + (disp.ativo ? ' (' + disp.ativo + ')' : '') + ' está ' + (disp.estado === 'conectado' ? 'conectado' : 'sem comunicação') + ', com último contato ' + haQuanto(disp.ultimoContato) + '. ' + (meds.length ? 'Tenho ' + meds.length + ' medições recentes dele.' : 'Não há leituras dele no banco.'),
+      text: disp.codigo + (disp.ativo ? ' (' + disp.ativo + ')' : '') + ' está ' + (disp.estado === 'conectado' ? 'conectado' : 'sem comunicação') + ', com último contato ' + haQuanto(disp.ultimoContato) + '. ' + (meds.length ? 'Tenho ' + meds.length + ' medições recentes dele.' : 'Ainda não há leituras dele.'),
       speak: disp.codigo + ' está ' + (disp.estado === 'conectado' ? 'conectado.' : 'sem comunicação.'),
-      cards: meds.length ? [{ type: 'list', items: meds.slice(0, 6).map(itemLeitura) }] : [], src: ['dispositivos', 'telemetria'],
+      cards: meds.length ? [{ type: 'list', items: meds.slice(0, 6).map(itemLeitura) }] : [], src: ['dispositivos', 'leituras'],
     };
   }
 
@@ -76,12 +76,12 @@ export function localMind(q: string, d: VisaoGeral | null, edificio: string): Re
   const tipos = Object.keys(MEDICOES).filter((m) => PALAVRAS[m]?.test(n));
   if (tipos.length && !/consumo|24 ?h|kwh|m3/.test(n)) {
     const achadas = d.medicoes.filter((l) => tipos.includes(l.medicao));
-    if (!achadas.length) return { text: 'Não há leitura de ' + nomeMedicao(tipos[0]).toLowerCase() + ' no banco ainda.', speak: 'Não há essa leitura ainda.', cards: [], src: ['telemetria'] };
+    if (!achadas.length) return { text: 'Não há leitura de ' + nomeMedicao(tipos[0]).toLowerCase() + ' ainda.', speak: 'Não há essa leitura ainda.', cards: [], src: ['leituras'] };
     const l = achadas[0];
     return {
-      text: 'A última leitura de ' + nomeMedicao(l.medicao).toLowerCase() + ' é ' + valorLeitura(l) + ', do ' + l.sensor + ' no ' + l.dispositivo + ', recebida ' + haQuanto(l.em) + '.' + (l.status === 'STATUS_SENSOR_FAULT' ? ' O firmware marcou essa leitura como falha de sensor.' : ''),
+      text: 'A última leitura de ' + nomeMedicao(l.medicao).toLowerCase() + ' é ' + valorLeitura(l) + ', do ' + l.sensor + ' no ' + l.dispositivo + ', recebida ' + haQuanto(l.em) + '.' + (l.status === 'STATUS_SENSOR_FAULT' ? ' Essa leitura veio com falha do sensor.' : ''),
       speak: nomeMedicao(l.medicao) + ': ' + valorLeitura(l) + '.',
-      cards: [{ type: 'list', items: achadas.map(itemLeitura) }], src: ['telemetria'],
+      cards: [{ type: 'list', items: achadas.map(itemLeitura) }], src: ['leituras'],
     };
   }
 
@@ -89,10 +89,10 @@ export function localMind(q: string, d: VisaoGeral | null, edificio: string): Re
     const off = d.dispositivos.filter((x) => x.estado === 'desconectado');
     if (!d.dispositivos.length) return { text: 'Não há dispositivos ativos na tabela devices.', speak: 'Não há dispositivos cadastrados.', cards: [], src: ['dispositivos'] };
     return {
-      text: d.totais.conectados + ' de ' + d.totais.dispositivos + ' dispositivo(s) estão se comunicando. ' + (off.length ? 'Sem comunicação: ' + off.map((x) => x.codigo + ' (' + haQuanto(x.ultimoContato) + ')').join('; ') + '. Verifique alimentação, Wi-Fi e a conexão com o broker.' : 'Nenhum está sem comunicação.'),
+      text: d.totais.conectados + ' de ' + d.totais.dispositivos + ' dispositivo(s) estão se comunicando. ' + (off.length ? 'Sem comunicação: ' + off.map((x) => x.codigo + ' (' + haQuanto(x.ultimoContato) + ')').join('; ') + '. Verifique a alimentação e o Wi-Fi da bancada.' : 'Nenhum está sem comunicação.'),
       speak: d.totais.conectados + ' de ' + d.totais.dispositivos + ' dispositivos conectados.',
       cards: [{ type: 'list', items: d.dispositivos.map((x) => ({ level: x.estado === 'conectado' ? 'normal' : 'desconectado', icon: 'cpu', title: x.codigo, sub: x.estado === 'conectado' ? 'conectado · ' + haQuanto(x.ultimoContato) : 'sem comunicação · ' + haQuanto(x.ultimoContato) })) }],
-      src: ['dispositivos', 'heartbeat de ' + d.ciclosSemLeitura + ' ciclos'],
+      src: ['dispositivos'],
     };
   }
 
@@ -101,7 +101,7 @@ export function localMind(q: string, d: VisaoGeral | null, edificio: string): Re
     const fora = d.ativosAtencao;
     if (!al.abertos)
       return {
-        text: 'Não há alertas abertos no banco. ' + (fora.length ? fora.length + ' ativo(s) fora do normal: ' + fora.map((a) => a.nome + ' (' + (a.estado === 'desconectado' ? 'sem comunicação' : a.estado) + ')').join('; ') + '.' : 'Todos os ativos estão normais.'),
+        text: 'Não há alertas abertos. ' + (fora.length ? fora.length + ' ativo(s) fora do normal: ' + fora.map((a) => a.nome + ' (' + (a.estado === 'desconectado' ? 'sem comunicação' : a.estado) + ')').join('; ') + '.' : 'Todos os ativos estão normais.'),
         speak: 'Não há alertas abertos.', cards: fora.length ? [{ type: 'list', items: fora.slice(0, 5).map((a) => ({ level: a.estado === 'desconectado' ? 'desconectado' : 'atencao', title: a.nome, sub: a.codigo + ' · ' + haQuanto(a.ultimaComunicacao) })) }] : [], src: ['alertas', 'ativos'],
       };
     return {
@@ -116,16 +116,16 @@ export function localMind(q: string, d: VisaoGeral | null, edificio: string): Re
     if (!l24.total) return semLeitura;
     const falhas = d.medicoes.filter((l) => l.status === 'STATUS_SENSOR_FAULT');
     return {
-      text: 'Nas últimas 24 h chegaram ' + fInt(l24.total) + ' leituras: ' + fInt(l24.validas) + ' válidas e ' + fInt(l24.falhas) + ' marcadas pelo firmware como falha de sensor.' + (falhas.length ? ' Na leitura mais recente, estão com falha: ' + falhas.map((l) => nomeMedicao(l.medicao)).join(', ') + '.' : ''),
+      text: 'Nas últimas 24 h chegaram ' + fInt(l24.total) + ' leituras: ' + fInt(l24.validas) + ' válidas e ' + fInt(l24.falhas) + ' com falha do sensor.' + (falhas.length ? ' Na leitura mais recente, estão com falha: ' + falhas.map((l) => nomeMedicao(l.medicao)).join(', ') + '.' : ''),
       speak: fInt(l24.falhas) + ' leituras com falha de sensor nas últimas 24 horas.',
-      cards: [{ type: 'kpis', items: [['Leituras', fInt(l24.total), '24 h'], ['Válidas', fInt(l24.validas), ''], ['Com falha', fInt(l24.falhas), '']] }], src: ['telemetria'],
+      cards: [{ type: 'kpis', items: [['Leituras', fInt(l24.total), '24 h'], ['Válidas', fInt(l24.validas), ''], ['Com falha', fInt(l24.falhas), '']] }], src: ['leituras'],
     };
   }
 
   if (/agua|hidro|m3/.test(n)) {
     const w = d.agua;
     return w
-      ? { text: 'Nas últimas 24 h, ' + edificio + ' consumiu ' + fAuto(w.total) + ' m³ de água. ' + statusConsumo(w, 'água')[2] + '.', speak: 'Foram ' + fAuto(w.total) + ' metros cúbicos de água nas últimas 24 horas.', cards: [{ type: 'spark', title: 'm³ por hora · 24 h', values: w.porHora.map((x) => x.valor), peak: w.porHora.findIndex((x) => x.valor === w.pico.valor) }], src: ['volume acumulado', 'série 24 h'] }
+      ? { text: 'Nas últimas 24 h, ' + edificio + ' consumiu ' + fAuto(w.total) + ' m³ de água. ' + statusConsumo(w, 'água')[2] + '.', speak: 'Foram ' + fAuto(w.total) + ' metros cúbicos de água nas últimas 24 horas.', cards: [{ type: 'spark', title: 'm³ por hora · 24 h', values: w.porHora.map((x) => x.valor), peak: w.porHora.findIndex((x) => x.valor === w.pico.valor) }], src: ['consumo de água', 'últimas 24 h'] }
       : { text: 'Não há leituras de volume de água nas últimas 24 h.', speak: 'Não há leituras de água.', cards: [], src: [] };
   }
   if (/energia|consumo|kwh|pico|carga/.test(n)) {
@@ -135,7 +135,7 @@ export function localMind(q: string, d: VisaoGeral | null, edificio: string): Re
           text: 'Nas últimas 24 h, ' + edificio + ' consumiu ' + energiaTexto(e.total) + ', ' + statusConsumo(e, 'energia')[2] + '. O pico foi às ' + e.pico.rotulo + ', com ' + energiaTexto(e.pico.valor) + '.',
           speak: 'Foram ' + fAuto(e.total) + ' quilowatts-hora nas últimas 24 horas. O pico foi às ' + e.pico.rotulo + '.',
           cards: [{ type: 'spark', title: 'kWh por hora · 24 h', values: e.porHora.map((x) => x.valor), peak: e.porHora.findIndex((x) => x.valor === e.pico.valor) }, { type: 'kpis', items: [['Total', fAuto(e.total), 'kWh'], ['24 h anteriores', fAuto(e.anterior), 'kWh']] }],
-          src: ['energia acumulada', 'série 24 h'],
+          src: ['consumo de energia', 'últimas 24 h'],
         }
       : { text: 'Não há leituras de energia nas últimas 24 h.', speak: 'Não há leituras de energia.', cards: [], src: [] };
   }
@@ -146,7 +146,7 @@ export function localMind(q: string, d: VisaoGeral | null, edificio: string): Re
     return {
       text: 'A leitura mais recente chegou ' + haQuanto(l.em) + ': ' + nomeMedicao(l.medicao).toLowerCase() + ' de ' + valorLeitura(l) + ', do ' + l.dispositivo + '. Nas últimas 24 h foram ' + fInt(d.leituras24h.total) + ' leituras gravadas.',
       speak: 'A última leitura chegou ' + haQuanto(l.em) + '.',
-      cards: [{ type: 'list', items: d.ultimasLeituras.slice(0, 5).map(itemLeitura) }], src: ['telemetria'],
+      cards: [{ type: 'list', items: d.ultimasLeituras.slice(0, 5).map(itemLeitura) }], src: ['leituras'],
     };
   }
 
@@ -157,11 +157,11 @@ export function localMind(q: string, d: VisaoGeral | null, edificio: string): Re
       text: edificio + ': ' + d.totais.conectados + ' de ' + d.totais.dispositivos + ' dispositivo(s) conectados e ' + fInt(d.leituras24h.total) + ' leituras gravadas nas últimas 24 h. ' + (e ? 'Energia: ' + fAuto(e.total) + ' kWh. ' : '') + (w ? 'Água: ' + fAuto(w.total) + ' m³.' : ''),
       speak: fInt(d.leituras24h.total) + ' leituras nas últimas 24 horas.',
       cards: [{ type: 'kpis', items: ([['Leituras', fInt(d.leituras24h.total), '24 h'], ['Conectados', d.totais.conectados + ' de ' + d.totais.dispositivos, '']] as [string, string | number, string][]).concat(e ? [['Energia 24 h', fAuto(e.total), 'kWh']] : []).concat(w ? [['Água 24 h', fAuto(w.total), 'm³']] : []) }],
-      src: ['telemetria', 'dispositivos'],
+      src: ['leituras', 'dispositivos'],
     };
   }
   if (/^(oi|ola|hi|hey|bom dia|boa tarde|boa noite|e ai)\b|luna|o que voce|ajuda|pode fazer/.test(n))
-    return { text: 'Oi! Eu sou a Luna, a agente de dados do EcoFluxo. Leio as leituras que os sensores da bancada enviam pelo broker e que ficam gravadas no banco. Pergunte por uma medição, pela energia ou pela água, pelos dispositivos ou peça um resumo.', speak: 'Oi! Eu sou a Luna. Como posso ajudar?', cards: [], src: [] };
+    return { text: 'Oi! Eu sou a Luna, a agente de dados do EcoFluxo. Acompanho as leituras que os sensores da bancada enviam para a plataforma. Pergunte por uma medição, pela energia ou pela água, pelos dispositivos ou peça um resumo.', speak: 'Oi! Eu sou a Luna. Como posso ajudar?', cards: [], src: [] };
   return { text: 'Ainda não tenho esse dado. Posso responder sobre as medições recebidas, energia e água e a comunicação dos dispositivos.', speak: 'Não tenho esse dado.', cards: [], src: [] };
 }
 
@@ -179,7 +179,7 @@ export async function perguntar(q: string, cfg: ConfigLuna, d: VisaoGeral | null
       const r = await fetch('/api/luna', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pergunta: q, historico: hist }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.erro || 'HTTP ' + r.status);
-      return { text: j.texto, speak: j.fala || j.texto, cards: j.cartoes || [], src: [...(j.fontes || []), 'IA · ' + (j.modelo || 'Gemini')] };
+      return { text: j.texto, speak: j.fala || j.texto, cards: j.cartoes || [], src: [...(j.fontes || []), 'Luna (IA)'] };
     } catch (err) {
       const loc = localMind(q, d, edificio);
       loc.text = 'A IA não respondeu agora (' + (err as Error).message + '). Respondi com as regras locais: ' + loc.text;
@@ -199,6 +199,15 @@ export const LUNA_SUG = [
   ['bolt', 'Como foi a energia nas últimas 24 h?'],
   ['drop', 'E o consumo de água?'],
 ] as const;
+
+type Sugestao = readonly [(typeof LUNA_SUG)[number][0], string];
+/** Sugestões da Luna de acordo com a visão de cada perfil (RF01). */
+export const sugestoesDo = (p: Perfil | undefined): readonly Sugestao[] =>
+  p === 'consultor'
+    ? [['bolt', 'Como foi a energia nas últimas 24 h?'], ['drop', 'E o consumo de água?'], ['wave', 'Qual foi o pico de consumo de energia?'], ['grid', 'Compare o consumo com as 24 h anteriores']]
+    : p === 'tecnico'
+      ? [['grid', 'Algum ativo precisa de atenção?'], ['cpu', 'Os dispositivos estão conectados?'], ['gauge', 'Qual a última temperatura?'], ['wave', 'Tem alerta aberto na minha fila?']]
+      : LUNA_SUG;
 
 /** "Oi, Luna, ..." chama a Luna: o chamado sai da pergunta e o resto é respondido. */
 export const semChamado = (s: string) => s.replace(/^\s*(oi|olá|ola|hi|hai|rai|hey|ei|e aí)?[\s,!.]*luna[\s,!.?:]*/i, '').trim();

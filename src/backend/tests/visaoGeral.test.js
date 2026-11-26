@@ -36,6 +36,7 @@ mock.module('../repositories/telemetriaRepository.js', {
     primeiroValorDesde: async () => null,
     ultimasLeituras: async ids => leituras.filter(l => ids.includes(l.device_id)),
     contarDesde: async ids => (ids.includes('d1') ? { total: 100, validas: 97 } : { total: 0, validas: 0 }),
+    diagnosticoMedicao: async (ids, tipo) => (ids.includes('d1') && tipo === 'energia_acumulada' ? { leituras: 34, falhas: 34, ultimaValida: null, ultimaLeitura: null } : { leituras: 0, falhas: 0, ultimaValida: null, ultimaLeitura: null }),
     contarDoAtivo: async () => ({ total: 0, validas: 0 }),
     ultimaLeituraDoAtivo: async () => null,
     inserirLote: async () => [],
@@ -57,6 +58,7 @@ test('Visão geral de todos os edifícios', async () => {
   assert.ok(Math.abs(d.agua.total - 0.05 * horas24) < 1e-4, 'água = 50 L por hora');
   assert.deepEqual(d.leituras24h, { total: 100, validas: 97, falhas: 3 });
   assert.equal(d.ultimasLeituras.length, 3);
+  assert.deepEqual([d.diagnostico.energia.leituras, d.diagnostico.energia.falhas], [34, 34], 'diagnóstico do consumo de energia');
   assert.equal(d.ultimasLeituras[0].dispositivo, 'esp32-bancada-01');
   assert.deepEqual(d.medicoes.map(m => [m.medicao, m.valor]), [['temperatura_ambiente', 24.6], ['umidade_relativa', 61]], 'só a leitura mais nova de cada medição');
   assert.deepEqual(d.dispositivos.map(x => [x.codigo, x.estado]), [['esp32-chiller-01', 'desconectado'], ['esp32-bancada-01', 'conectado']]);

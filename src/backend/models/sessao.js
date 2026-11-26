@@ -1,0 +1,99 @@
+// Regras do login e do controle de acesso por perfil (RF01 / RNF06), sem banco nem rede.
+// A sessão é um JWT (RFC 7519) assinado com HS256 pela biblioteca jose, guardado num cookie HttpOnly:
+// o JavaScript da página não o lê, e qualquer alteração (por exemplo, trocar o perfil) invalida a
+// assinatura. Os dados de entrada são validados com zod.
+import { SignJWT, jwtVerify } from 'jose';
+import { z } from 'zod';
+
+export const COOKIE_SESSAO = 'ecofluxo_sessao';
+const EMISSOR = 'ecofluxo-backend';
+const PUBLICO = 'ecofluxo-painel';
+const chave = segredo => new TextEncoder().encode(segredo);
+
+/** Perfis da plataforma, a partir do campo profiles.role do banco. */
+export const PERFIS = {
+  facilities_coordinator: 'gestor',
+  sustainability_consultant: 'consultor',
+  maintenance_technician: 'tecnico',
+};
+
+/** Nome de cada perfil, como aparece no cabeçalho. */
+export const NOME_PERFIL = {
+  gestor: 'Gestor(a) de facilities',
+  consultor: 'Consultor(a) de sustentabilidade ESG',
+  tecnico: 'Técnico(a) de manutenção',
+};
+
+export const perfilDoPapel = papel => PERFIS[papel] ?? null;
+
+/**
+ * Cria o JWT da sessão.
+ * @param {{ sid: string, id: string, nome: string, email: string, perfil: string }} s
+ * @param {number} duracaoS  validade em segundos
+ */
+export function assinarToken(s, segredo, duracaoS) {
+  return new SignJWT({ nome: s.nome, email: s.email, perfil: s.perfil })
+    .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+    .setSubject(s.id)
+    .setJti(s.sid)
+    .setIssuer(EMISSOR)
+    .setAudience(PUBLICO)
+    .setIssuedAt()
+    .setExpirationTime(Math.floor(Date.now() / 1000) + Math.floor(duracaoS))
+    .sign(chave(segredo));
+}
+
+/** Dados da sessão se o JWT for válido (assinatura, emissor, público, validade e perfil); senão, null. */
+export async function lerToken(token, segredo) {
+  if (typeof token !== 'string' || !token || token.length > 4096) return null;
+  try {
+    const { payload: p } = await jwtVerify(token, chave(segredo), { issuer: EMISSOR, audience: PUBLICO, algorithms: ['HS256'] });
+    if (!Object.values(PERFIS).includes(p.perfil) || !p.sub || !p.jti) return null;
+    return { sid: p.jti, id: p.sub, nome: String(p.nome ?? ''), email: String(p.email ?? ''), perfil: p.perfil, iat: (p.iat ?? 0) * 1000, exp: (p.exp ?? 0) * 1000 };
+  } catch {
+    return null;
+  }
+}
+
+/** Valor de um cookie no cabeçalho Cookie (sem dependências). */
+export function lerCookie(cabecalho, nome) {
+  if (typeof cabecalho !== 'string') return null;
+  for (const parte of cabecalho.split(';')) {
+    const i = parte.indexOf('=');
+    if (i > 0 && parte.slice(0, i).trim() === nome) {
+      try { return decodeURIComponent(parte.slice(i + 1).trim()); } catch { return null; }
+    }
+  }
+  return null;
+}
+
+/** Cabeçalho Set-Cookie da sessão. maxAgeS = 0 apaga o cookie. */
+export function cookieSessao(valor, maxAgeS, seguro) {
+  return COOKIE_SESSAO + '=' + encodeURIComponent(valor) + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + Math.max(0, Math.floor(maxAgeS)) + (seguro ? '; Secure' : '');
+}
+
+/* ===== Validação das entradas (zod) ===== */
+const email = z.string().trim().toLowerCase().max(254).pipe(z.email());
+
+/** Política de senha nova (recuperação): 10 a 128 caracteres, com letra e número. */
+export const senhaForte = z.string()
+  .min(10, 'A senha precisa ter pelo menos 10 caracteres.')
+  .max(128, 'A senha pode ter no máximo 128 caracteres.')
+  .regex(/[A-Za-zÀ-ÿ]/, 'A senha precisa ter pelo menos uma letra.')
+  .regex(/\d/, 'A senha precisa ter pelo menos um número.');
+
+export const esquemaLogin = z.object({ email, senha: z.string().min(1).max(200) });
+export const esquemaRecuperar = z.object({ email });
+export const esquemaRedefinir = z.object({ token: z.string().min(20).max(4096), senha: senhaForte });
+
+/** Iniciais para o avatar: primeira letra do primeiro e do último nome. */
+export function iniciais(nome) {
+  const p = String(nome ?? '').trim().split(/\s+/).filter(Boolean);
+  if (!p.length) return '?';
+  return ((p[0][0] ?? '') + (p.length > 1 ? p.at(-1)[0] : '')).toUpperCase();
+}
+
+/** Usuário como a API devolve ao painel (sem nada sensível). */
+export function usuarioPublico(s) {
+  return { id: s.id, nome: s.nome, email: s.email, perfil: s.perfil, nomePerfil: NOME_PERFIL[s.perfil], iniciais: iniciais(s.nome), expiraEm: new Date(s.exp).toISOString() };
+}
