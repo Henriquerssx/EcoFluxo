@@ -296,7 +296,7 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
                   <td>{l.dispositivo}</td>
                   <td className="r num">{valorLeitura(l)}</td>
                   <td>{haQuanto(l.em)}</td>
-                  <td title={'Última leitura: ' + LEITURA[l.status].t}><Estado a={semSinal(l.em, dispDe(l.dispositivo), d.ciclosSemLeitura) ? SEM_SINAL : LEITURA[l.status]} /></td>
+                  <td title={'Última leitura: ' + LEITURA[l.status].t}><Estado a={semSinal(l.em, dispDe(l.dispositivo), d.ciclosSemLeitura, d.atualizadoEm) ? SEM_SINAL : LEITURA[l.status]} /></td>
                 </tr>
               )) : (
                 <tr><td colSpan={5}><div className="empty">Aguardando a primeira leitura da bancada.</div></td></tr>

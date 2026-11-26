@@ -1,6 +1,7 @@
 'use client';
-// Comparar edifícios, visão do Consultor(a) de sustentabilidade ESG: consumo de energia e de água de
-// cada edifício no período, só com leituras válidas (mesma regra do painel).
+// Comparar edifícios (consultor(a) ESG e gestor(a) de facilities): consumo de energia e de água de
+// cada edifício no período, só com leituras válidas (mesma regra do painel). Recarrega com leitura
+// nova e com "Atualizar agora" (versao), sem apagar a tela enquanto busca.
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { Comparacao, EdificioComparado } from '@/lib/tipos';
 import { buscarComparacao } from '@/lib/api';
@@ -15,18 +16,24 @@ const valorDe = (e: EdificioComparado, i: Ind) => (i === 'energia' ? e.energiaKw
 /** Valores pequenos da bancada com 2 algarismos significativos; os demais como no painel. */
 const fmt = (v: number | null) => (v === null ? '—' : Math.abs(v) > 0 && Math.abs(v) < 0.01 ? v.toLocaleString('pt-BR', { maximumSignificantDigits: 2 }) : fAuto(v));
 
-export function TelaComparar() {
+export function TelaComparar({ versao = 0 }: { versao?: number }) {
   const [ind, setInd] = useState<Ind>('energia');
   const [periodo, setPeriodo] = useState<Periodo>('30');
   const [d, setD] = useState<Comparacao | null>(null);
   const [carregando, setCarregando] = useState(true);
+  const [falhou, setFalhou] = useState(false);
 
+  // Troca de período mostra "Calculando…"; recarga por leitura nova mantém os números na tela.
+  useEffect(() => { setCarregando(true); setD(null); }, [periodo]);
   useEffect(() => {
     let vivo = true;
-    setCarregando(true);
-    void buscarComparacao(periodo).then((r) => { if (vivo) { setD(r); setCarregando(false); } });
+    void buscarComparacao(periodo).then((r) => {
+      if (!vivo) return;
+      if (r) { setD(r); setFalhou(false); } else setFalhou(true);
+      setCarregando(false);
+    });
     return () => { vivo = false; };
-  }, [periodo]);
+  }, [periodo, versao]);
 
   const eds = d?.edificios ?? [];
   const comLeitura = eds.filter((e) => valorDe(e, ind) !== null);
@@ -57,7 +64,9 @@ export function TelaComparar() {
         }
       />
 
-      {!carregando && eds.length < 2 ? (
+      {!carregando && falhou && !d ? (
+        <div className="aviso-disp" role="alert"><Icone n="tri" />Não foi possível carregar a comparação agora. Tente "Atualizar agora".</div>
+      ) : !carregando && eds.length === 1 ? (
         <div className="aviso-disp" role="status"><Icone n="tri" />Apenas um edifício cadastrado para comparar</div>
       ) : null}
 

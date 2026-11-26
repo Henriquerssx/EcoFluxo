@@ -27,6 +27,19 @@ export const NOME_PERFIL = {
 export const perfilDoPapel = papel => PERFIS[papel] ?? null;
 
 /**
+ * Páginas do painel de cada perfil (Quadro 3 da documentação). Igual a src/frontend/lib/acesso.ts:
+ * o painel usa a lista para redirecionar, e o backend para conferir o aviso de acesso negado.
+ */
+export const PAGINAS_DO_PERFIL = {
+  gestor: ['/', '/ativos', '/alertas', '/indicadores', '/comparar', '/exportar'],
+  consultor: ['/indicadores', '/comparar', '/exportar'],
+  tecnico: ['/campo'],
+};
+const PAGINAS = new Set(Object.values(PAGINAS_DO_PERFIL).flat());
+/** A página existe no painel e não pertence ao perfil? */
+export const paginaNegada = (perfil, pagina) => PAGINAS.has(pagina) && !(PAGINAS_DO_PERFIL[perfil] ?? []).includes(pagina);
+
+/**
  * Cria o JWT da sessão.
  * @param {{ sid: string, id: string, nome: string, email: string, perfil: string }} s
  * @param {number} duracaoS  validade em segundos
@@ -85,6 +98,7 @@ export const senhaForte = z.string()
 export const esquemaLogin = z.object({ email, senha: z.string().min(1).max(200) });
 export const esquemaRecuperar = z.object({ email });
 export const esquemaRedefinir = z.object({ token: z.string().min(20).max(4096), senha: senhaForte });
+export const esquemaPaginaNegada = z.object({ pagina: z.string().max(200).transform(p => p.replace(/\/+$/, '') || '/') });
 
 /** Iniciais para o avatar: primeira letra do primeiro e do último nome. */
 export function iniciais(nome) {

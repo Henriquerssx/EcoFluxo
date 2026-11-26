@@ -105,14 +105,6 @@ export interface VisaoGeral {
   ciclosSemLeitura: number;
 }
 
-export interface Saude {
-  banco: { configurado: boolean; faltando: string[] };
-  mqtt: { configurado: boolean; conectado: boolean; ultimaMensagem: string | null; erro: string | null; mensagens: number };
-  ingestao: { recebidas: number; gravadas: number; rejeitadas: number; ultimaGravacao: string | null; ultimoErro: string | null; naoCadastrados: string[]; fila: number };
-  paineisAbertos: number;
-  em: string;
-}
-
 /* Tela de Ativos (/api/ativos) */
 export type GrupoAtivo = 'agua' | 'energia' | 'climatizacao' | 'presenca';
 
@@ -180,15 +172,15 @@ export interface Alertas {
 }
 
 /* Indicadores de consumo do consultor ESG (/api/indicadores) */
+/** Indicadores de consumo (/api/indicadores): sem dados operacionais; da conexão, só o resumo. */
 export interface Indicadores {
   atualizadoEm: string;
-  sites: VisaoGeral['sites'];
-  totais: VisaoGeral['totais'];
+  sites: { nome: string }[];
   energia: Consumo | null;
   agua: Consumo | null;
   diagnostico?: VisaoGeral['diagnostico'];
   leituras24h: VisaoGeral['leituras24h'];
-  dispositivos?: Dispositivo[];
+  conexao: { total: number; conectados: number; ultimoContato: string | null };
 }
 
 /* Fila de campo do técnico (/api/campo) */

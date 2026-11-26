@@ -1,10 +1,11 @@
 // Login, sessão, saída e recuperação de senha (rotas /api/auth/*). Cada evento vai para a auditoria.
 import { MENSAGEM_RECUPERACAO, encerrar, entrar, recuperarSenha, redefinirSenha, sessaoDoPedido } from '../services/authService.js';
 import { auditar } from '../services/auditoriaService.js';
-import { cookieSessao, usuarioPublico } from '../models/sessao.js';
+import { cookieSessao, esquemaPaginaNegada, paginaNegada, usuarioPublico } from '../models/sessao.js';
 
-// Atrás de HTTPS (proxy com x-forwarded-proto e trust proxy), o cookie só trafega cifrado.
-const seguro = req => req.secure || req.headers['x-forwarded-proto'] === 'https';
+// Atrás de HTTPS, o cookie só trafega cifrado. Com trust proxy, req.secure já lê x-forwarded-proto;
+// com vários proxies o cabeçalho chega como "https, http" e vale o primeiro (o do navegador).
+const seguro = req => req.secure || String(req.headers['x-forwarded-proto'] ?? '').split(',')[0].trim() === 'https';
 
 /** POST /api/auth/entrar */
 export async function entrarNaPlataforma(req, res, next) {
@@ -32,9 +33,22 @@ export async function obterSessao(req, res) {
 /** POST /api/auth/sair */
 export async function sair(req, res) {
   const s = await sessaoDoPedido(req);
-  encerrar(s);
-  if (s) auditar(req, { usuarioId: s.id, acao: 'LOGOUT', resultado: 'SUCCESS' });
-  res.setHeader('Set-Cookie', cookieSessao('', 0, seguro(req)));
+  const revogacao = encerrar(s);
+  // O id da sessão vai para a auditoria: no reinício do servidor, a revogação é remontada de lá.
+  if (s) auditar(req, { usuarioId: s.id, acao: 'LOGOUT', resultado: 'SUCCESS', detalhes: revogacao });
+  res.set('Cache-Control', 'no-store').setHeader('Set-Cookie', cookieSessao('', 0, seguro(req)));
+  res.status(204).end();
+}
+
+/**
+ * POST /api/auth/acesso-negado: o middleware do painel avisa que barrou uma página de outro perfil.
+ * O backend confere a sessão e só registra ACCESS_DENIED se a página existir e não for do perfil.
+ */
+export function registrarPaginaNegada(req, res) {
+  const r = esquemaPaginaNegada.safeParse(req.body ?? {});
+  if (r.success && paginaNegada(req.usuario.perfil, r.data.pagina)) {
+    auditar(req, { usuarioId: req.usuario.id, acao: 'ACCESS_DENIED', resultado: 'HTTP_403', detalhes: { perfil: req.usuario.perfil, pagina: r.data.pagina } });
+  }
   res.status(204).end();
 }
 

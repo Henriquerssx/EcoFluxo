@@ -20,7 +20,7 @@ mock.module('../repositories/telemetriaRepository.js', {
     primeiroValorDesde: async () => null,
   },
 });
-const { montarComparacao } = await import('../services/comparacaoService.js');
+const { limitar, montarComparacao } = await import('../services/comparacaoService.js');
 
 test('Comparação: consumo de energia e de água de cada edifício no período', async () => {
   const r = await montarComparacao(7);
@@ -33,4 +33,13 @@ test('Comparação: consumo de energia e de água de cada edifício no período'
   assert.ok(Math.abs(b.aguaM3 - 7) < 0.01, 'B: 1 m³/dia × 7 dias');
   const r30 = await montarComparacao(99);
   assert.equal(r30.dias, 30, 'período fora da lista vira 30 dias');
+});
+
+test('Comparação: no máximo N consultas ao mesmo tempo', async () => {
+  const fila = limitar(3);
+  let agora = 0, pico = 0;
+  const tarefa = () => fila(async () => { agora++; pico = Math.max(pico, agora); await new Promise(r => setTimeout(r, 5)); agora--; return 1; });
+  const r = await Promise.all(Array.from({ length: 20 }, tarefa));
+  assert.equal(r.length, 20);
+  assert.equal(pico, 3);
 });

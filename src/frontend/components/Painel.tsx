@@ -1,7 +1,9 @@
 'use client';
-// EcoFluxo · painel (identidade e interação do protótipo HydroVolt), com login e visão por perfil (RF01):
-// - Gestor(a) de facilities: Visão geral, Ativos e Central de alertas;
-// - Consultor(a) de sustentabilidade ESG: Indicadores de consumo e Exportar dados;
+// EcoFluxo · painel (identidade e interação do protótipo HydroVolt), com login e visão por perfil
+// (RF01, Quadro 3 da documentação):
+// - Gestor(a) de facilities: Visão geral, Ativos, Central de alertas, Indicadores, Comparar edifícios
+//   e Exportar dados;
+// - Consultor(a) de sustentabilidade ESG: Indicadores de consumo, Comparar edifícios e Exportar dados;
 // - Técnico(a) de manutenção: Fila de campo.
 // O ESP32 (ou o MQTTX Web) publica no broker EMQX Cloud, o backend grava no Supabase e o painel lê do
 // banco pela API, que confere a sessão e o perfil em toda chamada. O painel se atualiza pelos eventos
@@ -9,9 +11,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import type { Alertas, Ativos, Campo, Indicadores, VisaoGeral as Dados } from '@/lib/tipos';
 import { VAZIO, buscarAlertas, buscarAtivos, buscarCampo, buscarIndicadores, buscarVisaoGeral } from '@/lib/api';
-import { haQuanto, pad2 } from '@/lib/formato';
+import { dataArquivo, dataHoraBrt, haQuanto } from '@/lib/formato';
 import { nomeMedicao, valorLeitura } from '@/lib/medicoes';
-import { carregarSessao, primeiroNome, sair, useUsuario } from '@/lib/sessao';
+import { carregarSessao, primeiroNome, sair, sessaoCaiu, useUsuario } from '@/lib/sessao';
+import { baixarCsv, montarCsv } from '@/lib/csv';
 import { podeAcessar, type Perfil } from '@/lib/acesso';
 import { preferencias, usePreferencias } from '@/lib/preferencias';
 import { Icone, LEITURA, Pulso, useIndicador } from './ui';
@@ -34,21 +37,12 @@ const ROTA: Record<Tela, string> = { visao: '/', ativos: '/ativos', alertas: '/a
 const telaDaRota = (caminho: string): Tela => (Object.entries(ROTA).find(([, r]) => r !== '/' && caminho.startsWith(r))?.[0] as Tela | undefined) ?? 'visao';
 /** Abas de cada perfil, na ordem do cabeçalho. */
 const ABAS: Record<Perfil, [Tela, string][]> = {
-  gestor: [['visao', 'Visão geral'], ['ativos', 'Ativos'], ['alertas', 'Alertas']],
+  gestor: [['visao', 'Visão geral'], ['ativos', 'Ativos'], ['alertas', 'Alertas'], ['indicadores', 'Indicadores'], ['comparar', 'Comparar'], ['exportar', 'Exportar']],
   consultor: [['indicadores', 'Indicadores'], ['comparar', 'Comparar edifícios'], ['exportar', 'Exportar dados']],
   tecnico: [['campo', 'Fila de campo']],
 };
 
 const estilo = (i: number) => ({ '--i': i }) as CSSProperties;
-
-function baixarCsv(csv: string, nome: string) {
-  try {
-    const u = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
-    const l = document.createElement('a');
-    l.href = u; l.download = nome; document.body.appendChild(l); l.click(); l.remove();
-    setTimeout(() => URL.revokeObjectURL(u), 2000);
-  } catch { /* navegador sem download */ }
-}
 
 const rolarAte = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -86,6 +80,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
   const [gatilho, setGatilho] = useState(0);
   const [toast, setToast] = useState<{ msg: string; n: number } | null>(null);
   const [lunaAberta, setLunaAberta] = useState(false);
+  const [versao, setVersao] = useState(0); // muda a cada leitura nova ou "Atualizar agora" (Comparar recarrega)
   const [pedido, setPedido] = useState<PedidoLuna | null>(null);
 
   const ref = useRef({ carregando: false, primeira: true, ultima: 0, tela: inicial });
@@ -127,11 +122,12 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
     ref.current.carregando = false; setCarregando(false);
   }, [perfil, animar]);
 
-  // Dados da tela de Ativos ou da Central de alertas (gestor).
+  // Dados das outras telas do gestor: Ativos, Central de alertas e Indicadores/Exportar.
   const carregarTela = useCallback(async (t: Tela) => {
     if (perfil !== 'gestor') return;
     if (t === 'ativos') setAtivosD(await buscarAtivos());
     else if (t === 'alertas') setAlertasD(await buscarAlertas());
+    else if (t === 'indicadores' || t === 'exportar') setIndD(await buscarIndicadores());
   }, [perfil]);
   useEffect(() => { void carregarTela(tela); }, [tela, carregarTela]);
 
@@ -149,15 +145,27 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
     void carregar(true);
     const agendar = () => {
       clearTimeout(timers.current.recarga);
-      timers.current.recarga = setTimeout(() => { ref.current.ultima = Date.now(); void carregar(false); void carregarTela(ref.current.tela); }, Math.max(1500, 5000 - (Date.now() - ref.current.ultima)));
+      timers.current.recarga = setTimeout(() => { ref.current.ultima = Date.now(); setVersao((v) => v + 1); void carregar(false); void carregarTela(ref.current.tela); }, Math.max(1500, 5000 - (Date.now() - ref.current.ultima)));
     };
+    // Eventos ao vivo. Se a conexão cair, confere a sessão: 401 leva ao login (sem reconectar em
+    // loop); com sessão válida, reabre em 10 s se o navegador tiver desistido.
     let es: EventSource | null = null;
-    if (window.EventSource) {
+    let vivo = true;
+    let reabrir: ReturnType<typeof setTimeout> | undefined;
+    const abrir = () => {
+      if (!vivo || !window.EventSource) return;
       es = new EventSource('/api/eventos');
       ['telemetria', 'status'].forEach((t) => es?.addEventListener(t, agendar));
-    }
+      es.onerror = () => {
+        void fetch('/api/auth/sessao', { cache: 'no-store' }).then((r) => {
+          if (r.status === 401) { es?.close(); sessaoCaiu(); return; }
+          if (es?.readyState === EventSource.CLOSED) { clearTimeout(reabrir); reabrir = setTimeout(abrir, 10000); }
+        }, () => { /* sem rede: o navegador tenta de novo */ });
+      };
+    };
+    abrir();
     const c = setInterval(() => { void carregar(false); void carregarTela(ref.current.tela); }, 60000); // reserva, caso o fluxo de eventos caia
-    return () => { es?.close(); clearInterval(c); clearTimeout(timers.current.recarga); };
+    return () => { vivo = false; es?.close(); clearTimeout(reabrir); clearInterval(c); clearTimeout(timers.current.recarga); };
   }, [perfil, carregar, carregarTela]);
 
   // Tira a classe .boot 1,6 s depois da primeira resposta.
@@ -258,14 +266,13 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
     setVisao((v) => ({ ...v, ...(id === 'card-alertas' ? { todosAlertas: true } : id === 'card-ativos' ? { todosAtivos: true } : { todasMedicoes: true }) }));
     setTimeout(() => rolarAte(id), 0);
   };
-  const recarregar = () => { setMenu(false); void carregar(true); void carregarTela(tela); };
+  const recarregar = () => { setMenu(false); setVersao((v) => v + 1); void carregar(true); void carregarTela(tela); };
   const exportar = () => {
     if (!D.medicoes.length) { aviso('Ainda não há leituras para exportar.'); return; }
-    const linhas = [['Medição', 'Código', 'Sensor', 'Dispositivo', 'Valor', 'Unidade', 'Status', 'Recebida em']].concat(
-      D.medicoes.map((l) => [nomeMedicao(l.medicao), l.medicao, l.sensor, l.dispositivo, String(l.valor).replace('.', ','), l.unidade, LEITURA[l.status].t, new Date(l.em).toLocaleString('pt-BR')]),
+    const linhas = [['Medição', 'Código', 'Sensor', 'Dispositivo', 'Valor', 'Unidade', 'Status', 'Recebida em (BRT)']].concat(
+      D.medicoes.map((l) => [nomeMedicao(l.medicao), l.medicao, l.sensor, l.dispositivo, String(l.valor).replace('.', ','), l.unidade, LEITURA[l.status].t, dataHoraBrt(l.em)]),
     );
-    const hoje = new Date();
-    baixarCsv(linhas.map((r) => r.map((c) => String(c).replace(/;/g, ',')).join(';')).join('\n'), 'ecofluxo_leituras_' + hoje.getFullYear() + '-' + pad2(hoje.getMonth() + 1) + '-' + pad2(hoje.getDate()) + '.csv');
+    baixarCsv(montarCsv(linhas), 'ecofluxo_leituras_' + dataArquivo() + '.csv');
     aviso('Leituras exportadas: ' + (linhas.length - 1) + ' medições.');
   };
   const buscar = (e: FormEvent) => {
@@ -328,6 +335,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
               <>
                 <button className="sitem" style={estilo(i++)} onClick={() => irTela('alertas')}><Icone n="clock" />Aguardando ação<span className="meta">{D.alertas.pendentes}</span></button>
                 <button className="sitem" style={estilo(i++)} onClick={() => irTela('ativos')}><Icone n="off" />Sem comunicação<span className="meta">{D.disponibilidade.desconectados}</span></button>
+                <button className="sitem" style={estilo(i++)} onClick={() => irTela('indicadores')}><Icone n="leaf" />Indicadores de consumo</button>
               </>
             ) : perfil === 'consultor' ? (
               <>
@@ -345,8 +353,8 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
           <main className={'panel' + (anim ? ' anim' : '')} id="main" ref={mainRef}>
             {tela === 'ativos' ? <TelaAtivos d={ativosD} />
               : tela === 'alertas' ? <TelaAlertas d={alertasD} />
-              : tela === 'indicadores' ? <TelaIndicadores d={indD} edificio={edificio} gatilho={gatilho} irExportar={() => irTela('exportar')} perguntar={abrirLuna} />
-              : tela === 'comparar' ? <TelaComparar />
+              : tela === 'indicadores' ? <TelaIndicadores d={indD} edificio={edificio} gatilho={gatilho} irExportar={() => irTela('exportar')} />
+              : tela === 'comparar' ? <TelaComparar versao={versao} />
               : tela === 'exportar' ? <TelaExportar d={indD} edificio={edificio} voltar={() => irTela('indicadores')} aviso={aviso} />
               : tela === 'campo' ? <TelaCampo d={campoD} edificio={edificio} perguntar={abrirLuna} />
               : (

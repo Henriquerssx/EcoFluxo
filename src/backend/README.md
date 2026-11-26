@@ -37,31 +37,43 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 
 ## Login e perfis de acesso
 
-&ensp; A plataforma exige login (RF01 / RNF06). A senha é conferida pelo Supabase Auth, que a guarda com hash bcrypt, e o perfil vem da tabela `profiles`. Depois do login, o backend cria a sessão como um JWT (HS256) em um cookie `HttpOnly`, que expira em 8 horas (`SESSAO_HORAS`) ou quando a pessoa clica em **Sair**.
+&ensp; A plataforma exige login (RF01 / RNF06). A senha é conferida pelo Supabase Auth, que a guarda com hash bcrypt, e o perfil vem da tabela `profiles`. Depois do login, o backend cria a sessão como um JWT (HS256) em um cookie `HttpOnly`, que expira em 8 horas (`SESSAO_HORAS`, de 1 a 12) ou quando a pessoa clica em **Sair**.
+
+&ensp; As telas de cada perfil seguem o Quadro 3 da documentação (seção 3.3.3.2):
 
 | Perfil (`profiles.role`) | Telas | Rotas da API |
 |---|---|---|
-| Gestor(a) de facilities (`facilities_coordinator`) | Visão geral (`/`), Ativos (`/ativos`) e Alertas (`/alertas`) | `/api/visao-geral`, `/api/ativos`, `/api/alertas` |
-| Consultor(a) de sustentabilidade ESG (`sustainability_consultant`) | Indicadores (`/indicadores`) e Exportar dados (`/exportar`) | `/api/indicadores` |
+| Gestor(a) de facilities (`facilities_coordinator`) | Visão geral (`/`), Ativos (`/ativos`), Alertas (`/alertas`), Indicadores (`/indicadores`), Comparar edifícios (`/comparar`) e Exportar dados (`/exportar`) | `/api/visao-geral`, `/api/ativos`, `/api/alertas`, `/api/indicadores`, `/api/comparacao` |
+| Consultor(a) de sustentabilidade ESG (`sustainability_consultant`) | Indicadores (`/indicadores`), Comparar edifícios (`/comparar`) e Exportar dados (`/exportar`) | `/api/indicadores`, `/api/comparacao` |
 | Técnico(a) de manutenção (`maintenance_technician`) | Fila de campo (`/campo`) | `/api/campo` |
 
 - Sem sessão, qualquer página leva para `/login`, e a API responde 401.
-- A página de outro perfil mostra "Acesso negado" (HTTP 403), e a rota da API dele também responde 403.
+- A página de outro perfil mostra "Acesso negado" (HTTP 403), e a rota da API dele também responde 403. Os dois casos ficam em `audit_logs` como `ACCESS_DENIED`: na página, o middleware do painel avisa o backend, que confere a sessão antes de registrar.
 - E-mail ou senha errados mostram só "E-mail ou senha incorretos.", sem dizer se o e-mail existe. Depois de 5 erros seguidos, o e-mail fica bloqueado por 15 minutos.
-- A Luna atende os três perfis, mas só consulta os dados da visão de quem pergunta.
-- **Esqueceu a senha?** leva a `/recuperar-senha`. O Supabase envia um link que abre `/redefinir-senha`, onde a pessoa cria uma senha nova (10 a 128 caracteres, com letra e número). A resposta do pedido é sempre a mesma, exista o e-mail ou não. Depois da troca, as sessões abertas daquela conta deixam de valer.
+- A Luna atende os três perfis, mas cada um só recebe os dados da própria visão. As ferramentas da Luna filtram os dados pelo perfil antes de enviá-los ao Gemini: o consultor recebe só consumo (`resumo_indicadores`), sem alertas, dispositivos ou medições operacionais; o técnico não recebe os acumulados de consumo; e o histórico de medições aceita só as medições do perfil.
+- `/api/indicadores` não traz alertas nem a lista de dispositivos: da conexão, só o resumo que o aviso "Bancada sem conexão" usa. `/api/saude` mostra os detalhes do fluxo só para o(a) gestor(a); para os outros perfis e sem login, responde só que o servidor está no ar.
+- **Esqueceu a senha?** leva a `/recuperar-senha`. O Supabase envia um link que abre `/redefinir-senha`, onde a pessoa cria uma senha nova (10 a 128 caracteres, com letra e número). A resposta do pedido é sempre a mesma, exista o e-mail ou não. Cada link vale uma vez e por até 1 hora. Depois da troca, as sessões abertas daquela conta deixam de valer.
+
+<div align="center">
+<sub>Figura – Tela de login da plataforma</sub>
+
+<img src="../../assets/evidencias_plataforma/sp04-181-pagina-de-login.png" alt="Tela de login do EcoFluxo com e-mail, senha, link Esqueceu a senha e botão Entrar" width="80%">
+
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 ### Camadas de segurança
 
 | Camada | Como | Biblioteca |
 |---|---|---|
 | Senha | Hash bcrypt no Supabase Auth; o backend nunca guarda nem registra senhas | Supabase Auth |
-| Sessão | JWT HS256 com emissor, público, validade e `jti` conferidos em toda chamada; cookie `HttpOnly`, `SameSite=Lax` e `Secure` atrás de HTTPS | `jose` |
+| Sessão | JWT HS256 com emissor, público, validade e `jti` conferidos em toda chamada; cookie `HttpOnly`, `SameSite=Lax` e `Secure` atrás de HTTPS. Sessões encerradas (Sair ou troca de senha) continuam recusadas depois de reiniciar o backend: as revogações são remontadas de `audit_logs` na partida | `jose` |
 | Validação | Corpo de cada pedido de login e senha validado no navegador e no servidor, com as mesmas regras | `zod`, `react-hook-form` |
 | Força bruta | 20 tentativas de login por IP a cada 15 min e 5 erros seguidos por e-mail (pausa de 15 min); 5 pedidos de recuperação por IP por hora | `express-rate-limit` |
-| CSRF | Pedidos que alteram algo só são aceitos vindos do próprio painel (`Sec-Fetch-Site` e `Origin`), além do cookie `SameSite` | — |
+| CSRF | Pedidos que alteram algo só são aceitos vindos do painel: `Origin` precisa ser uma das origens do `PAINEL_URL` (`Origin: null` é recusado), `Sec-Fetch-Site` precisa ser `same-origin`, e um pedido com o cookie da sessão precisa trazer um dos dois. Recusas vão para a auditoria como `CSRF_BLOCKED` | — |
 | Cabeçalhos | API com `helmet`; painel com CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` e HSTS | `helmet`, `next.config.ts` |
-| Auditoria | Login (sucesso e falha), saída, acesso negado e recuperação de senha gravados em `audit_logs`, com IP e navegador | — |
+| Recuperação de senha | Token do link amarrado ao último pedido de recuperação da conta (menos de 1 h) e de uso único: depois da troca, a sessão do link é revogada no Supabase Auth | Supabase Auth |
+| Auditoria | Login (sucesso e falha), saída, acesso negado (API e páginas), pedidos recusados por origem e recuperação de senha gravados em `audit_logs`, com IP e navegador | — |
 | Enumeração | Mesma mensagem para e-mail inexistente e senha errada, no login e na recuperação | — |
 
 ## Estrutura de pastas
@@ -121,7 +133,7 @@ cd g01
 1. `database/schema.sql`: cria as tabelas, os tipos e as regras de acesso.
 2. `database/seeds.sql`: cadastra o local da bancada, os 4 ativos (caixa d'água, caixa de energia, ar-condicionado e presença de pessoas) e o dispositivo `esp32-bancada-01`. Antes de executar, troque o `mac_address` de exemplo (`AA:BB:CC:DD:EE:FF`) pelo MAC real do ESP32. O script pode ser executado de novo sem duplicar nada.
 
-&ensp; Sem o dispositivo cadastrado, o backend recebe as mensagens, mas não grava: o `device_id` aparece no log do backend e em `naoCadastrados`, na rota `/api/saude`.
+&ensp; Sem o dispositivo cadastrado, o backend recebe as mensagens, mas não grava: o `device_id` aparece no log do backend e em `naoCadastrados`, na rota `/api/saude` (com login de gestor(a)).
 
 &ensp; O passo 4 do `seeds.sql` liga os usuários de teste aos seus perfis. Ele só encontra as contas depois que elas existem no Supabase Auth, o que é feito no passo 5 abaixo; por isso, rode o `seeds.sql` de novo depois de criar as contas pelo painel do Supabase. Com o `npm run usuarios:teste`, o perfil já é gravado e não é preciso rodar de novo.
 
@@ -176,8 +188,8 @@ SENHA_TESTE_TECNICO=TROQUE_A_SENHA
 - `GEMINI_API_KEY`: chave do Google AI Studio (`Get API key`). Opcional.
 - `GEMINI_MODELO`, `GEMINI_MODELO_VOZ` e `GEMINI_VOZ`: modelo de texto, modelo de voz e voz feminina da Luna. Os valores do modelo já funcionam.
 - `SESSAO_SEGREDO`: segredo que assina o cookie da sessão, com no mínimo 32 caracteres. Gere um com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Sem ele, o backend usa um segredo temporário, e todos precisam entrar de novo quando o servidor reinicia.
-- `SESSAO_HORAS`: duração da sessão, em horas.
-- `PAINEL_URL`: endereço do painel, base do link do e-mail de recuperação de senha. Cadastre também `PAINEL_URL/redefinir-senha` em Supabase > `Authentication` > `URL Configuration` > `Redirect URLs`; sem isso, o link do e-mail leva para a URL padrão do projeto.
+- `SESSAO_HORAS`: duração da sessão, em horas (de 1 a 12).
+- `PAINEL_URL`: endereço do painel. É a origem aceita nos pedidos que alteram algo (proteção contra CSRF) e a base do link do e-mail de recuperação de senha. Para abrir o painel por mais de um endereço, separe-os por vírgula; o primeiro vai no e-mail (`localhost` e `127.0.0.1` valem como o mesmo endereço). Cadastre também `PAINEL_URL/redefinir-senha` em Supabase > `Authentication` > `URL Configuration` > `Redirect URLs`; sem isso, o link do e-mail leva para a URL padrão do projeto.
 - `SENHA_TESTE_GESTOR`, `SENHA_TESTE_CONSULTOR` e `SENHA_TESTE_TECNICO`: senhas dos usuários de teste, com no mínimo 8 caracteres. Escolha as suas; elas ficam só no `.env`.
 
 &ensp; O `.env` está no `.gitignore` e não vai para o repositório. Nunca coloque chaves reais no `.env.example`.
@@ -260,7 +272,7 @@ docker compose logs -f backend    # acompanhar a ingestão
 docker compose down               # parar
 ```
 
-&ensp; No Docker, a porta 3000 do backend não fica aberta na máquina: só o painel a acessa, pela rede interna. A API passa pelo painel, então o estado do fluxo fica em `http://127.0.0.1:3001/api/saude` (e não na porta 3000).
+&ensp; No Docker, a porta 3000 do backend não fica aberta na máquina: só o painel a acessa, pela rede interna. A API passa pelo painel, então o estado do fluxo fica em `http://127.0.0.1:3001/api/saude` (e não na porta 3000), com login de gestor(a).
 
 &ensp; Use o Docker **ou** o `npm start`, nunca os dois ao mesmo tempo: os dois usariam o mesmo `MQTT_CLIENT_ID`, e o broker derruba uma das conexões.
 
@@ -271,7 +283,7 @@ cd src/backend
 npm test
 ```
 
-&ensp; Os testes cobrem a validação da telemetria, o estado dos ativos, a consolidação por ativo, os cálculos do painel, a sessão (assinatura, expiração e cookie) e o controle de acesso das rotas. Eles não usam o banco nem o broker, então rodam sem o `.env`. Para conferir os tipos do painel, use `npm run typecheck` em `src/frontend`.
+&ensp; Os testes cobrem a validação da telemetria, o estado dos ativos, a consolidação por ativo, os cálculos do painel, a sessão (assinatura, expiração e cookie), o controle de acesso das rotas e da origem, o login (bloqueio por e-mail, revogação e troca de senha com link de uso único), a resposta de `/api/indicadores` e o isolamento das ferramentas da Luna por perfil. Eles não usam o banco nem o broker, então rodam sem o `.env`. Para conferir os tipos do painel, use `npm run typecheck` em `src/frontend`.
 
 ### 8. Validar o fluxo completo
 
@@ -288,7 +300,7 @@ npm test
 
 | Onde | O que deve aparecer |
 |---|---|
-| `http://localhost:3001/api/saude`, na mesma aba do login | `ingestao.gravadas` aumenta e `naoCadastrados` fica vazio |
+| `http://localhost:3001/api/saude`, na mesma aba do login de gestor(a) | `ingestao.gravadas` aumenta e `naoCadastrados` fica vazio |
 | Painel, tela **Ativos** | Caixa d'água com a vazão de 4,5 L/min |
 | Supabase, tabela `telemetry` | Uma linha nova do sensor `YF-S201` |
 | Painel, botão da Luna | Resposta a "Qual a vazão agora?" |
@@ -303,12 +315,14 @@ npm test
 | `GET /api/auth/sessao` | Público | Usuário da sessão atual, ou 401 |
 | `POST /api/auth/sair` | Público | Encerra a sessão e apaga o cookie |
 | `POST /api/auth/recuperar` | Público | Pede o e-mail de recuperação de senha para `{ email }` (resposta sempre igual) |
-| `POST /api/auth/redefinir` | Público | Troca a senha com `{ token, senha }`, usando o token do link do e-mail |
-| `GET /api/saude` | Público (detalhes só com login) | Estado do broker, da ingestão, do banco e da Luna |
+| `POST /api/auth/redefinir` | Público | Troca a senha com `{ token, senha }`, usando o token do link do e-mail (uso único) |
+| `POST /api/auth/acesso-negado` | Com login | Aviso do middleware do painel: registra `ACCESS_DENIED` se `{ pagina }` existir e não for do perfil |
+| `GET /api/saude` | Público (detalhes só para gestor(a)) | Estado do broker, da ingestão, do banco e da Luna |
 | `GET /api/visao-geral` | Gestor(a) | Consumo de energia e água em 24 h, alertas, mapa de ocorrências, disponibilidade, ativos e medições |
 | `GET /api/ativos` | Gestor(a) | Ativos com estado e a última leitura de cada sensor |
 | `GET /api/alertas` | Gestor(a) | Alertas dos últimos 30 dias |
-| `GET /api/indicadores` | Consultor(a) ESG | Consumo de energia e água hora a hora (24 h e 24 h anteriores) |
+| `GET /api/indicadores` | Consultor(a) ESG e gestor(a) | Consumo de energia e água hora a hora (24 h e 24 h anteriores) e o resumo da conexão |
+| `GET /api/comparacao?dias=7\|30` | Consultor(a) ESG e gestor(a) | Consumo de energia (kWh) e água (m³) de cada edifício no período, só com leituras válidas |
 | `GET /api/campo` | Técnico(a) | Alertas não resolvidos e estado de cada ativo |
 | `POST /api/luna` | Todos os perfis | Resposta da Luna para `{ pergunta, historico }`, com as ferramentas de dados do perfil |
 | `POST /api/luna/voz` | Todos os perfis | Fala da Luna em WAV (voz feminina do Gemini) |

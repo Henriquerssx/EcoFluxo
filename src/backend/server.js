@@ -9,6 +9,7 @@ import { bancoAusente } from './database/supabase.js';
 import { apiRoutes } from './routes/apiRoutes.js';
 import { conectarMqtt } from './services/mqttService.js';
 import { receberMensagem, iniciarIngestao } from './services/ingestaoService.js';
+import { carregarRevogacoes } from './services/authService.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -24,6 +25,9 @@ else {
   iniciarIngestao();
   conectarMqtt(receberMensagem);
 }
+
+// Antes de atender: sessões encerradas (Sair ou troca de senha) continuam recusadas depois de um reinício.
+await carregarRevogacoes().then(n => { if (n) console.log('[sessão] ' + n + ' revogação(ões) recarregada(s) da auditoria'); }, err => console.warn('[sessão] ' + err.message));
 
 app.listen(config.porta, config.host, () => {
   console.log('[http] API em http://' + (config.host === '0.0.0.0' ? 'localhost' : config.host) + ':' + config.porta + '/api');

@@ -1,7 +1,7 @@
 // Chamadas ao backend. As rotas /api/* são repassadas pelo Next (next.config.ts).
 // O tratamento de falhas fica para a próxima sprint: por enquanto, sem resposta válida o painel
 // mostra os dados vazios. Resposta 401 (sessão expirada) leva de volta ao login.
-import type { Alertas, Ativos, Campo, Comparacao, Indicadores, Saude, VisaoGeral } from './tipos';
+import type { Alertas, Ativos, Campo, Comparacao, Indicadores, VisaoGeral } from './tipos';
 import { sessaoCaiu } from './sessao';
 
 export const URL_VISAO_GERAL = '/api/visao-geral';
@@ -38,15 +38,6 @@ export async function buscarVisaoGeral(): Promise<VisaoGeral | null> {
   }
 }
 
-export async function buscarSaude(): Promise<Saude | null> {
-  try {
-    const r = await fetch('/api/saude', { cache: 'no-store' });
-    return r.ok ? ((await r.json()) as Saude) : null;
-  } catch {
-    return null;
-  }
-}
-
 async function buscarJson<T>(url: string): Promise<T | null> {
   try {
     const r = await fetch(url, { cache: 'no-store' });
@@ -61,9 +52,9 @@ async function buscarJson<T>(url: string): Promise<T | null> {
 export const buscarAtivos = () => buscarJson<Ativos>('/api/ativos');
 /** Alertas dos últimos 30 dias, ou null se o backend não respondeu com dados. */
 export const buscarAlertas = () => buscarJson<Alertas>('/api/alertas');
-/** Indicadores de consumo (consultor ESG). */
+/** Indicadores de consumo (consultor ESG e gestor). */
 export const buscarIndicadores = () => buscarJson<Indicadores>('/api/indicadores');
 /** Fila de campo (técnico de manutenção). */
 export const buscarCampo = () => buscarJson<Campo>('/api/campo');
-/** Comparação entre edifícios no período (consultor ESG). */
+/** Comparação entre edifícios no período (consultor ESG e gestor). */
 export const buscarComparacao = (dias: '7' | '30') => buscarJson<Comparacao>('/api/comparacao?dias=' + dias);

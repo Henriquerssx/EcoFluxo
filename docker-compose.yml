@@ -45,7 +45,7 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "127.0.0.1:3001:3001"   # painel visível só nesta máquina (ainda não há login)
+      - "127.0.0.1:3001:3001"   # painel visível só nesta máquina; o acesso exige login (RF01)
     networks:
       - ecofluxo-net
 

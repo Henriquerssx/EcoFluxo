@@ -16,6 +16,20 @@ const URL_API = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const MAX_PASSOS = 6;           // rodadas de ferramentas antes de exigir a resposta
 const TEMPO_LIMITE_MS = 15000;
 const MEDICOES = Object.values(GRUPOS).flatMap(g => g.medicoes);
+// Medições de consumo (indicadores ESG) e as que só servem de indicador (acumulados).
+const CONSUMO = ['energia_acumulada', 'potencia_ativa', 'volume_acumulado', 'volume_periodo', 'vazao_instantanea'];
+const SO_INDICADORES = ['energia_acumulada', 'volume_acumulado', 'volume_periodo'];
+
+/**
+ * Medições que cada perfil pode consultar (RF01, Quadro 3): o consultor só vê consumo; o técnico só
+ * as operacionais (sem os acumulados de consumo, que são indicadores); o gestor, todas.
+ */
+export const MEDICOES_DO_PERFIL = {
+  gestor: MEDICOES,
+  consultor: MEDICOES.filter(m => CONSUMO.includes(m)),
+  tecnico: MEDICOES.filter(m => !SO_INDICADORES.includes(m)),
+};
+const podeMedir = (usuario, tipo) => (MEDICOES_DO_PERFIL[usuario?.perfil] ?? []).includes(tipo);
 
 export const lunaConfigurada = () => faltando('gemini').length === 0;
 
@@ -44,37 +58,57 @@ Regras:
 - Você fala com o cliente final, não com a equipe técnica: não cite broker, MQTT, banco de dados, Supabase, backend, nomes de ferramentas, códigos de medição (como energia_acumulada) nem STATUS_SENSOR_FAULT. Diga "a bancada", "a plataforma", "o medidor de energia" e "falha de leitura do sensor".
 - Se a pergunta não tiver relação com a plataforma, responda em uma frase e ofereça ajuda com os dados.`;
 
-/* Ferramentas que o Gemini pode chamar. Cada uma devolve um JSON compacto. */
-const FERRAMENTAS = {
-  resumo_painel: {
-    descricao: 'Resumo da Visão geral: consumo de energia e água das últimas 24 h (total, variação e consumo por hora), leituras recebidas, disponibilidade dos ativos, alertas abertos, dispositivos e a última leitura de cada medição.',
-    async executar() {
+const consumo24h = (c, k, un) => (c ? { total: r2(c.total * k), unidade: un, total_24h_anteriores: r2(c.anterior * k), variacao_percentual: r2(c.variacao), pico: { hora: c.pico.rotulo, valor: r2(c.pico.valor * k) }, por_hora: c.porHora.filter(p => p.valor > 0).map(p => ({ hora: p.rotulo, valor: r2(p.valor * k) })) } : null);
+
+/*
+ * Ferramentas que o Gemini pode chamar. Cada uma devolve um JSON compacto e recebe o usuário da
+ * sessão: além da lista de ferramentas do perfil, cada uma filtra o que devolve pelo perfil. Assim,
+ * nenhum dado fora da visão do perfil chega ao contexto do modelo (o prompt não é a barreira).
+ */
+export const FERRAMENTAS = {
+  resumo_indicadores: {
+    descricao: 'Indicadores de consumo: energia e água das últimas 24 h (total, comparação com as 24 h anteriores, pico e consumo por hora), quantidade de leituras válidas e a última leitura de cada medição de consumo.',
+    async executar(_args, usuario) {
       const d = await montarVisaoGeral('all');
-      const consumo = (c, k, un) => (c ? { total: r2(c.total * k), unidade: un, total_24h_anteriores: r2(c.anterior * k), variacao_percentual: r2(c.variacao), pico: { hora: c.pico.rotulo, valor: r2(c.pico.valor * k) }, por_hora: c.porHora.filter(p => p.valor > 0).map(p => ({ hora: p.rotulo, valor: r2(p.valor * k) })) } : null);
       return {
         agora: brt(new Date().toISOString()),
         edificio: d.sites[0]?.nome ?? 'Bancada de testes',
-        energia_24h: consumo(d.energia, 1000, 'Wh'),
-        agua_24h: consumo(d.agua, 1000, 'L'),
+        energia_24h: consumo24h(d.energia, 1000, 'Wh'),
+        agua_24h: consumo24h(d.agua, 1000, 'L'),
+        leituras_24h: d.leituras24h,
+        ultimas_medicoes_de_consumo: d.medicoes.filter(m => podeMedir(usuario, m.medicao)).map(m => ({ medicao: m.medicao, valor: r2(m.valor), unidade: m.unidade, valida: m.status === 'STATUS_NORMAL', em: brt(m.em) })),
+      };
+    },
+  },
+  resumo_painel: {
+    descricao: 'Resumo da Visão geral: consumo de energia e água das últimas 24 h (total, variação e consumo por hora), leituras recebidas, disponibilidade dos ativos, alertas abertos, dispositivos e a última leitura de cada medição.',
+    async executar(_args, usuario) {
+      const d = await montarVisaoGeral('all');
+      return {
+        agora: brt(new Date().toISOString()),
+        edificio: d.sites[0]?.nome ?? 'Bancada de testes',
+        energia_24h: consumo24h(d.energia, 1000, 'Wh'),
+        agua_24h: consumo24h(d.agua, 1000, 'L'),
         leituras_24h: d.leituras24h,
         disponibilidade_percentual: r2(d.disponibilidade.percentual),
         ativos_fora_do_normal: d.disponibilidade.foraDoNormal,
         alertas: { abertos: d.alertas.abertos, criticos: d.alertas.criticos, pendentes: d.alertas.pendentes },
         dispositivos: d.dispositivos.map(x => ({ codigo: x.codigo, estado: x.estado, ultimo_contato: brt(x.ultimoContato), ciclo_s: x.cicloS })),
-        ultimas_medicoes: d.medicoes.map(m => ({ medicao: m.medicao, sensor: m.sensor, valor: r2(m.valor), unidade: m.unidade, status: m.status, em: brt(m.em) })),
+        ultimas_medicoes: d.medicoes.filter(m => podeMedir(usuario, m.medicao)).map(m => ({ medicao: m.medicao, sensor: m.sensor, valor: r2(m.valor), unidade: m.unidade, status: m.status, em: brt(m.em) })),
       };
     },
   },
   listar_ativos: {
     descricao: 'Lista os ativos (caixa d\'água, caixa de energia, ar-condicionado, presença de pessoas) com estado, última comunicação, a última leitura de cada sensor e as leituras relacionadas.',
-    async executar() {
+    async executar(_args, usuario) {
       const a = await montarAtivos();
       const leitura = m => ({ medicao: m.medicao, sensor: m.sensor, valor: r2(m.valor), unidade: m.unidade, status: m.status, em: brt(m.em) });
       return {
         ativos: a.ativos.map(x => ({
           codigo: x.codigo, nome: x.nome, grupo: x.grupo, estado: x.estado, tier_1: x.tier1, local: [x.site, x.local].filter(Boolean).join(' · '),
           ultima_comunicacao: brt(x.ultimaComunicacao), alertas_abertos: x.alertasAbertos,
-          leituras: x.medicoes.map(leitura), relacionadas: (x.relacionadas ?? []).map(m => ({ ...leitura(m), ativo: m.ativo })),
+          leituras: x.medicoes.filter(m => podeMedir(usuario, m.medicao)).map(leitura),
+          relacionadas: (x.relacionadas ?? []).filter(m => podeMedir(usuario, m.medicao)).map(m => ({ ...leitura(m), ativo: m.ativo })),
         })),
       };
     },
@@ -91,13 +125,15 @@ const FERRAMENTAS = {
     parametros: {
       type: 'object',
       properties: {
+        // O enum vai com a lista do perfil (declaracoes); aqui fica a lista completa.
         tipo_medicao: { type: 'string', enum: MEDICOES, description: 'Medição a consultar.' },
         minutos: { type: 'integer', description: 'Janela, em minutos, até agora (de 5 a 1440). Padrão: 60.' },
       },
       required: ['tipo_medicao'],
     },
-    async executar({ tipo_medicao, minutos }) {
+    async executar({ tipo_medicao, minutos }, usuario) {
       if (!MEDICOES.includes(tipo_medicao)) return { erro: 'medição desconhecida' };
+      if (!podeMedir(usuario, tipo_medicao)) return { erro: 'medição fora da visão deste perfil' };
       const janela = Math.min(1440, Math.max(5, Number(minutos) || 60));
       const linhas = await telemetriaRepo.leiturasDaMedicao(tipo_medicao, new Date(Date.now() - janela * 60000).toISOString(), 5000);
       const validas = linhas.filter(l => l.status === 'STATUS_NORMAL').map(l => ({ v: Number(l.valor), em: l.recorded_at }));
@@ -129,17 +165,28 @@ const FERRAMENTAS = {
 // A primeira ferramenta da lista vai junto com a pergunta (resposta mais rápida).
 export const FERRAMENTAS_DO_PERFIL = {
   gestor: ['resumo_painel', 'listar_ativos', 'listar_alertas', 'historico_medicao', 'saude_fluxo'],
-  consultor: ['resumo_painel', 'historico_medicao'],
+  consultor: ['resumo_indicadores', 'historico_medicao'],
   tecnico: ['listar_ativos', 'listar_alertas', 'historico_medicao', 'saude_fluxo'],
 };
 const FOCO = {
   gestor: 'Essa pessoa acompanha toda a operação: consumo, ativos, alertas e o fluxo de dados.',
-  consultor: 'Essa pessoa acompanha os indicadores de consumo de energia e de água. Ela não tem acesso ao estado dos ativos, aos alertas nem ao fluxo de dados: se perguntar sobre isso, diga que esses dados ficam com a gestão de facilities e com a manutenção.',
+  consultor: 'Essa pessoa acompanha os indicadores de consumo de energia e de água. Ela não tem acesso ao estado dos ativos, aos alertas, às medições operacionais (temperatura, umidade, vibração, vazamento, tensão, corrente, presença) nem ao fluxo de dados: se perguntar sobre isso, diga só que esses dados ficam com a gestão de facilities e com a manutenção. Não diga que a plataforma não mede esses dados.',
   tecnico: 'Essa pessoa atende a fila de campo: estado dos ativos, alertas e leituras dos sensores. Ela não tem acesso aos indicadores de consumo: se perguntar sobre isso, diga que esses dados ficam com a gestão de facilities e com a consultoria ESG.',
 };
-const declaracoes = nomes => nomes.map(name => ({ name, description: FERRAMENTAS[name].descricao, ...(FERRAMENTAS[name].parametros ? { parameters: FERRAMENTAS[name].parametros } : {}) }));
+/** Declarações para o Gemini; no histórico, o enum de medições é só o do perfil. */
+export function declaracoes(nomes, perfil) {
+  return nomes.map(name => {
+    const f = FERRAMENTAS[name];
+    let parameters = f.parametros;
+    if (name === 'historico_medicao') {
+      parameters = structuredClone(f.parametros);
+      parameters.properties.tipo_medicao.enum = MEDICOES_DO_PERFIL[perfil] ?? [];
+    }
+    return { name, description: f.descricao, ...(parameters ? { parameters } : {}) };
+  });
+}
 const sistemaDo = u => SISTEMA + '\n\nVocê está conversando com ' + (u?.nome ?? 'a equipe') + ' (' + (NOME_PERFIL[u?.perfil] ?? 'usuário da plataforma') + '). ' + (FOCO[u?.perfil] ?? '');
-const FONTE = { resumo_painel: 'painel', listar_ativos: 'ativos', listar_alertas: 'alertas', historico_medicao: 'histórico', saude_fluxo: 'fluxo de dados' };
+const FONTE = { resumo_painel: 'painel', resumo_indicadores: 'indicadores', listar_ativos: 'ativos', listar_alertas: 'alertas', historico_medicao: 'histórico', saude_fluxo: 'fluxo de dados' };
 
 // Se o modelo configurado estiver sobrecarregado ou fora do ar, a Luna tenta estes, nesta ordem
 // (os "lite" costumam responder mesmo quando os maiores estão lotados).
@@ -213,10 +260,10 @@ export async function perguntarLuna(pergunta, historico = [], usuario) {
   // sem a rodada extra de ferramenta (a fala começa mais cedo). As outras ferramentas continuam disponíveis.
   const liberadas = FERRAMENTAS_DO_PERFIL[usuario?.perfil] ?? [];
   if (!liberadas.length) throw Object.assign(new Error('Perfil sem acesso à Luna.'), { status: 403 });
-  const pedido = { sistema: sistemaDo(usuario), declaracoes: declaracoes(liberadas) };
+  const pedido = { sistema: sistemaDo(usuario), declaracoes: declaracoes(liberadas, usuario.perfil) };
   const inicial = liberadas[0];
   let resumo = null;
-  try { resumo = await FERRAMENTAS[inicial].executar({}); } catch { /* sem resumo: o modelo usa as ferramentas */ }
+  try { resumo = await FERRAMENTAS[inicial].executar({}, usuario); } catch { /* sem resumo: o modelo usa as ferramentas */ }
   const texto = resumo
     ? 'Dados atuais, já consultados agora com ' + inicial + ' (use-os sem chamar essa ferramenta de novo):\n' + JSON.stringify(resumo) + '\n\nPergunta: ' + pergunta
     : pergunta;
@@ -243,7 +290,7 @@ export async function perguntarLuna(pergunta, historico = [], usuario) {
     const respostas = await Promise.all(chamadas.map(async ({ functionCall: { name, args } }) => {
       let resultado;
       try {
-        resultado = liberadas.includes(name) ? await FERRAMENTAS[name].executar(args ?? {}) : { erro: 'ferramenta não liberada para este perfil' };
+        resultado = liberadas.includes(name) ? await FERRAMENTAS[name].executar(args ?? {}, usuario) : { erro: 'ferramenta não liberada para este perfil' };
       } catch (err) {
         resultado = { erro: err.message };
       }
