@@ -41,8 +41,9 @@ Firmware do protótipo de bancada com os sensores reais do BOM (seção 3.1.7). 
 | Microcontrolador | ESP32 (placa padrão `esp32:esp32:esp32`, core 3.3.12) |
 | Sensor | Fluxo de água YF-S201 no GPIO 27, com divisor de tensão (R1 interno de 10 kΩ e R2 externo de 20 kΩ) que reduz o sinal de 5 V para cerca de 3,3 V |
 | Sensor de energia | Corrente SCT-013 30A/1V, por jack P2: ponta no VN e manga no nó de polarização de cerca de 1,34 V, formado por divisor de 10 kΩ e 6,8 kΩ ligado ao 3,3 V, com capacitor de 10 µF. Não usa I2C |
-| Sensor de temperatura e umidade | Módulo AHT10, por I2C no segundo barramento (`Wire1`), separado do LCD e compartilhado com o sensor de presença: SDA no GPIO 16, SCL no GPIO 17 e VIN no 3,3 V, no endereço fixo `0x38` |
-| Sensor de presença | VL53L0X (distância a laser, endereço `0x29`), no segundo barramento I2C (`Wire1`), compartilhado com o AHT10: SDA no GPIO 16, SCL no GPIO 17 e VIN no 3,3 V. XSHUT e GPIO1 sem ligação |
+| Sensor de temperatura e umidade | Módulo AHT10, por I2C no segundo barramento (`Wire1`), separado do LCD e compartilhado com os sensores de presença e vibração: SDA no GPIO 16, SCL no GPIO 17 e VIN no 3,3 V, no endereço fixo `0x38` |
+| Sensor de presença | VL53L0X (distância a laser, endereço `0x29`), no segundo barramento I2C (`Wire1`), compartilhado com o AHT10 e o MPU-6050: SDA no GPIO 16, SCL no GPIO 17 e VIN no 3,3 V. XSHUT e GPIO1 sem ligação |
+| Sensor de vibração | MPU-6050 (GY-521) no `Wire1`, endereço `0x68`. Usa `PERFIL_DEV` ou `PERFIL_VIBRACAO` e calcula a aceleração RMS por eixo e a resultante em g. |
 | Sensor de tensão | Módulo ZMPT101B, com VCC no 5 V (VIN) e saída OUT no pino VP (GPIO 36, ADC1) por divisor de 10 kΩ e 10 kΩ, com nível de cerca de 1 V no pino. Borne do primário ligado à fase e ao neutro da rede (127 V) por cabo com plugue |
 | Saídas | LCD 16x2 I2C (GPIO 21 e 22, endereço `0x27`), LEDs verde (33), amarelo (25), vermelho (26), azul (32) e branco (4, indica o perfil compilado) |
 | Armazenamento | Cartão microSD via SPI (CS 5, SCK 18, MOSI 23, MISO 19), formatado em FAT32 |
@@ -62,6 +63,7 @@ Firmware do protótipo de bancada com os sensores reais do BOM (seção 3.1.7). 
 | `sensor_vazamento.h` / `.cpp` | Sensor de vazamento (nível de água): estado seco ou molhado, com histerese, e falha de sinal instável |
 | `sensor_ambiente.h` / `.cpp` | Sensor AHT10 no `Wire1`: temperatura e umidade relativa |
 | `sensor_presenca.h` / `.cpp` | Sensor VL53L0X no `Wire1`: contagem de passagens pelo feixe a cada período |
+| `sensor_vibracao.h` / `.cpp` | MPU-6050 no `Wire1`: leitura da FIFO em tarefa própria, amostragem a 500 Hz e cálculo da aceleração RMS por ciclo. |
 | `botao.h` / `.cpp` | Botão de troca de tela do LCD, com *debouncing* por hardware (filtro RC) e histerese na leitura por ADC |
 | `alerta.h` / `.cpp` | Alerta no dispositivo (verde aceso e amarelo piscando), ligado por comando MQTT ou pelo limiar local de temperatura |
 | `armazenamento.h` / `.cpp` | Cartão microSD: criação do CSV, gravação do ciclo e restauração da contagem |
@@ -71,7 +73,7 @@ Firmware do protótipo de bancada com os sensores reais do BOM (seção 3.1.7). 
 | `rede.h` / `.cpp` | Wi-Fi e MQTT: conexão, reconexão automática e publicação com QoS 1, em tarefas próprias, fora do `loop()` |
 | `telemetria.h` / `.cpp` | Publicações MQTT do dispositivo (telemetria e evento do botão), todas com QoS 1 e payload JSON |
 | `comandos.h` / `.cpp` | Validação e execução dos comandos recebidos em `{base}/comando` |
-| `barramento.h` / `.cpp` | Segundo barramento I2C (`Wire1`), só em 3,3 V, dividido entre os sensores ambiente e presença |
+| `barramento.h` / `.cpp` | Segundo barramento I2C (`Wire1`), só em 3,3 V, compartilhado entre os sensores de ambiente, presença e vibração |
 | `adc_compartilhado.h` / `.cpp` | Acesso ao ADC dividido entre tarefas (botão, energia e vazamento) |
 | `reinicio.h` / `.cpp` | Motivo do reinício, contador de reinícios seguidos por watchdog e verificação do heap |
 | `segredos.example.h` | Modelo dos dados de acesso do Wi-Fi e do broker, só com valores de exemplo; a cópia preenchida (`segredos.h`) fica fora do Git |
@@ -113,4 +115,4 @@ Limitações desta versão: a telemetria é publicada por MQTT e a hora vem do N
 
 ## Próximas camadas
 
-O backend (`src/backend/`), o painel (`src/frontend/`) e o serviço de ingestão (`src/ingestion/`) já têm pastas próprias ao lado de `firmware/`; o backend tem um README com as instruções de execução.
+O backend (`src/backend/`), que recebe as mensagens do broker e é o único serviço que grava no banco, e o painel (`src/frontend/`) têm pastas próprias ao lado de `firmware/`; o backend tem um README com as instruções de execução.

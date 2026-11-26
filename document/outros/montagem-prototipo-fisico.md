@@ -1,6 +1,6 @@
 # Protótipo físico — Montagem e execução
 
-Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corrente SCT-013, sensor de tensão ZMPT101B, sensor ambiental AHT10, sensor de distância VL53L0X, LCD 16×2 I2C, módulo microSD, cinco LEDs e botão de troca de tela e de configuração do Wi-Fi. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
+Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corrente SCT-013, sensor de tensão ZMPT101B, sensor ambiental AHT10, sensor de distância VL53L0X, sensor de vibração MPU-6050, LCD 16×2 I2C, módulo microSD, cinco LEDs e botão de troca de tela e de configuração do Wi-Fi. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
 
 ## Materiais e conexões
 
@@ -15,6 +15,7 @@ Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corren
 | Cabo com plugue de tomada para o primário do ZMPT101B | 1 |
 | Sensor ambiental AHT10 | 1 |
 | Sensor de distância a laser VL53L0X (I2C) | 1 |
+| Acelerômetro MPU-6050 (módulo GY-521) | 1 |
 | LCD 16×2 com adaptador I2C | 1 |
 | Módulo leitor microSD e cartão FAT32 | 1 conjunto |
 | LEDs verde, amarelo, vermelho, azul e branco | 1 de cada |
@@ -192,11 +193,24 @@ O VL53L0X é um sensor de distância a laser (tempo de voo) que responde no ende
 | SCL | GPIO 17 |
 | XSHUT e GPIO1 | Sem ligação |
 
-O sensor divide com o AHT10 o segundo barramento I2C (`Wire1`), apenas em 3,3 V; os dois módulos ligam-se em paralelo aos mesmos GPIO 16 e 17, e o acesso ao barramento é coordenado pelo firmware. Em módulos ESP32-WROVER, esses pinos são ocupados pela PSRAM.
+O sensor compartilha o segundo barramento I2C (`Wire1`) de 3,3 V com o AHT10 e o MPU-6050. Os módulos ligam-se em paralelo aos mesmos GPIO 16 e 17, e o firmware coordena o acesso ao barramento. Em módulos ESP32-WROVER, esses pinos são ocupados pela PSRAM.
 
 O firmware grava a cada 10 s, em `/telemetria_presenca.csv`, a medição `passagens` (unidade `un`). A contagem recomeça do zero a cada período, sem total acumulado. Uma passagem é contada quando algo fica a menos de 1000 mm do sensor por 2 leituras seguidas; a seguinte só é contada depois que o feixe fica livre (distância acima de 1100 mm ou nada no alcance) por 2 leituras seguidas. Uma pessoa parada no feixe conta uma vez, e pessoas muito juntas podem contar como uma. Os valores `LIMIAR_MM`, `HISTERESE_MM` e `AMOSTRAS_CONFIRMA` estão em `sensor_presenca.cpp`; ajustar `LIMIAR_MM` à distância até a parede ou o batente oposto da passagem.
 
 O LCD mostra uma tela: a linha 1 traz as passagens do período (`Passagens: 3`) e a linha 2, a última distância lida (`D:850mm`, ou `D:--` sem alvo ou em falha). A leitura é marcada como falha (`STATUS_SENSOR_FAULT`) quando o sensor não responde, quando há erro de leitura ou quando nenhuma leitura é concluída no período; nesse caso, o LCD exibe `SEM LEITURA`, os LEDs amarelo, vermelho e azul acendem em conjunto e o firmware tenta reconectar o sensor a cada segundo. Na inicialização, a serial informa `VL53L0X no endereco 0x29` ou a falha.
+
+### Sensor de vibração MPU-6050 (GY-521)
+
+| Pino do GY-521 | Ligação |
+|---|---|
+| VCC | 3,3 V |
+| GND | GND comum |
+| SDA | GPIO 16 (`Wire1`) |
+| SCL | GPIO 17 (`Wire1`) |
+| AD0 | GND (endereço I2C `0x68`) |
+| INT, XDA e XCL | Sem ligação |
+
+O módulo compartilha o barramento com o AHT10 (`0x38`) e o VL53L0X (`0x29`). Para a conferência inicial, abra o monitor serial e procure a mensagem `MPU-6050 (vibracao) no endereco 0x68`. Confira os valores RMS por eixo e a resultante em **g** no arquivo `/telemetria_vibracao.csv`, quando o microSD estiver disponível.
 
 ### Módulo microSD
 
@@ -267,9 +281,10 @@ O firmware lê a tensão do pino pelo conversor analógico-digital e aplica dois
    | `PERFIL_AGUA_VAZAMENTO` | YF-S201 e vazamento | Os dois arquivos | Aceso fixo |
    | `PERFIL_AMBIENTE` | AHT10 | `/telemetria_ambiente.csv` | Aceso fixo |
    | `PERFIL_PRESENCA` | VL53L0X | `/telemetria_presenca.csv` | Aceso fixo |
-   | `PERFIL_DEV` (padrão) | YF-S201, SCT-013, ZMPT101B, vazamento, AHT10 e VL53L0X | Os cinco arquivos | Piscando (1 s) |
+   | `PERFIL_VIBRACAO` | MPU-6050 | `/telemetria_vibracao.csv` | Aceso fixo |
+   | `PERFIL_DEV` (padrão) | YF-S201, SCT-013, ZMPT101B, vazamento, AHT10, VL53L0X e MPU-6050 | Os seis arquivos | Piscando (1 s) |
 
-   O `PERFIL_DEV` exige todos os sensores montados, inclusive o VL53L0X: sem ele, a presença aparece em falha. Para montar apenas parte dos sensores, usar o perfil correspondente.
+   O `PERFIL_DEV` exige todos os sensores montados, inclusive o VL53L0X e o MPU-6050. Um módulo ausente faz o sensor correspondente sinalizar falha. Para montar apenas parte dos sensores, usar o perfil correspondente.
 
    O LCD mostra as telas dos sensores do perfil (duas para o YF-S201, três para a energia (SCT-013 e ZMPT101B), uma para o vazamento, uma para o sensor ambiental e uma para a presença), seguidas das telas reservadas aos sensores ainda sem firmware. O botão de troca de tela alterna entre elas.
 6. Abrir o Monitor Serial em **115200 baud**. O ciclo está configurado para 10 s.
