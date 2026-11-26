@@ -77,6 +77,14 @@ export interface Contagem {
   reconhecidos: number;
 }
 
+/** Por que o consumo pode estar vazio: leituras da medição acumulada nas últimas 24 h. */
+export interface DiagnosticoMedicao {
+  leituras: number;
+  falhas: number;
+  ultimaValida: string | null;
+  ultimaLeitura: string | null;
+}
+
 export interface VisaoGeral {
   atualizadoEm: string;
   escopo: string;
@@ -84,6 +92,7 @@ export interface VisaoGeral {
   totais: { sites: number; ativos: number; dispositivos: number; conectados: number };
   energia: Consumo | null;
   agua: Consumo | null;
+  diagnostico?: { energia: DiagnosticoMedicao; agua: DiagnosticoMedicao };
   alertas: { abertos: number; criticos: number; pendentes: number; lista: AlertaPainel[] };
   reconhecimento: { todos: Contagem; criticos: Contagem };
   disponibilidade: { percentual: number | null; foraDoNormal: number; desconectados: number };
@@ -94,14 +103,6 @@ export interface VisaoGeral {
   medicoes: Leitura[];
   dispositivos: Dispositivo[];
   ciclosSemLeitura: number;
-}
-
-export interface Saude {
-  banco: { configurado: boolean; faltando: string[] };
-  mqtt: { configurado: boolean; conectado: boolean; ultimaMensagem: string | null; erro: string | null; mensagens: number };
-  ingestao: { recebidas: number; gravadas: number; rejeitadas: number; ultimaGravacao: string | null; ultimoErro: string | null; naoCadastrados: string[]; fila: number };
-  paineisAbertos: number;
-  em: string;
 }
 
 /* Tela de Ativos (/api/ativos) */
@@ -168,4 +169,53 @@ export interface Alertas {
   atualizadoEm: string;
   dias: number;
   alertas: AlertaTela[];
+}
+
+/* Indicadores de consumo do consultor ESG (/api/indicadores) */
+/** Indicadores de consumo (/api/indicadores): sem dados operacionais; da conexão, só o resumo. */
+export interface Indicadores {
+  atualizadoEm: string;
+  sites: { nome: string }[];
+  energia: Consumo | null;
+  agua: Consumo | null;
+  diagnostico?: VisaoGeral['diagnostico'];
+  leituras24h: VisaoGeral['leituras24h'];
+  conexao: { total: number; conectados: number; ultimoContato: string | null };
+}
+
+/* Fila de campo do técnico (/api/campo) */
+export interface AtivoCampo {
+  id: string;
+  codigo: string;
+  nome: string;
+  tipo: string;
+  grupo: GrupoAtivo | null;
+  site: string;
+  local: string;
+  andar: string;
+  estado: Nivel;
+  ultimaComunicacao: string | null;
+  principal: LeituraAtivo | null;
+  alertasAbertos: number;
+}
+
+export interface Campo {
+  atualizadoEm: string;
+  ciclosSemLeitura: number;
+  alertas: AlertaTela[];
+  ativos: AtivoCampo[];
+}
+
+/* Comparar edifícios do consultor ESG (/api/comparacao) */
+export interface EdificioComparado {
+  nome: string;
+  dispositivos: number;
+  energiaKwh: number | null;
+  aguaM3: number | null;
+}
+
+export interface Comparacao {
+  atualizadoEm: string;
+  dias: number;
+  edificios: EdificioComparado[];
 }

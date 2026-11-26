@@ -79,11 +79,14 @@ export async function montarVisaoGeral(site = 'all') {
   const porId = new Map(dispEsc.map(d => [d.id, d]));
   const ids = dispEsc.map(d => d.id);
 
-  const [energia, agua, recentes, contagem] = await Promise.all([
+  const desde24 = new Date(agoraMs - 86400000).toISOString();
+  const [energia, agua, recentes, contagem, diagEnergia, diagAgua] = await Promise.all([
     consumo48h(dispEsc, ACUMULADOS.energia, agora),
     consumo48h(dispEsc, ACUMULADOS.agua, agora),
     telemetriaRepo.ultimasLeituras(ids, LEITURAS_RECENTES),
-    telemetriaRepo.contarDesde(ids, new Date(agoraMs - 86400000).toISOString()),
+    telemetriaRepo.contarDesde(ids, desde24),
+    telemetriaRepo.diagnosticoMedicao(ids, ACUMULADOS.energia.tipo, desde24),
+    telemetriaRepo.diagnosticoMedicao(ids, ACUMULADOS.agua.tipo, desde24),
   ]);
 
   // RF07: Desconectado após 3 ciclos nominais do dispositivo sem leitura.
@@ -142,7 +145,6 @@ export async function montarVisaoGeral(site = 'all') {
   // (leituras válidas / recebidas nas últimas 24 h).
   const ordem = e => ESTADOS.indexOf(e);
   const atencao = ativosEsc.filter(a => estados.get(a.id) !== 'normal').sort((a, b) => ordem(estados.get(a.id)) - ordem(estados.get(b.id))).slice(0, MAX_ATIVOS_ATENCAO);
-  const desde24 = new Date(agoraMs - 86400000).toISOString();
   const [ultimasDoAtivo, contagensDoAtivo] = await Promise.all([
     Promise.all(atencao.map(a => telemetriaRepo.ultimaLeituraDoAtivo(a.id))),
     Promise.all(atencao.map(a => telemetriaRepo.contarDoAtivo(a.id, desde24))),
@@ -156,6 +158,8 @@ export async function montarVisaoGeral(site = 'all') {
     sites: sites.map(s => ({ nome: s, dispositivos: dispositivos.filter(d => siteDe(d) === s).length, alertas: abertos.filter(a => ativoPorId.has(a.asset_id) && siteDoAtivo(ativoPorId.get(a.asset_id)) === s).length })),
     totais: { sites: site === 'all' ? sites.length : 1, ativos: ativosEsc.length, dispositivos: dispEsc.length, conectados: listaDisp.filter(d => d.estado === 'conectado').length },
     energia, agua,
+    // Por que o consumo pode estar vazio: leituras nas últimas 24 h, falhas de sensor e última válida.
+    diagnostico: { energia: diagEnergia, agua: diagAgua },
     alertas: {
       abertos: alertasEsc.length,
       criticos: criticos.length,

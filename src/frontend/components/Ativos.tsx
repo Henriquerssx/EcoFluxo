@@ -54,7 +54,7 @@ function DetalheAtivo({ a, aoFechar }: { a: AtivoTela; aoFechar: () => void }) {
               ))}
             </ul>
           ) : (
-            <div className="empty" style={{ padding: '18px 8px' }}>Nenhuma leitura deste ativo no banco ainda.</div>
+            <div className="empty" style={{ padding: '18px 8px' }}>Nenhuma leitura deste ativo ainda.</div>
           )}
         </div>
         {a.relacionadas.length ? (
@@ -163,7 +163,7 @@ export function TelaAtivos({ d }: { d: Dados | null }) {
                   <td className="cap">{haQuanto(a.ultimaComunicacao)}</td>
                 </tr>
               )) : (
-                <tr><td colSpan={5}><div className="empty">{todos.length ? 'Nenhum ativo corresponde aos filtros. Use “Limpar filtros” para ver todos.' : 'Nenhum ativo cadastrado no banco.'}</div></td></tr>
+                <tr><td colSpan={5}><div className="empty">{todos.length ? 'Nenhum ativo corresponde aos filtros. Use “Limpar filtros” para ver todos.' : 'Nenhum ativo cadastrado.'}</div></td></tr>
               )}
             </tbody>
           </table>

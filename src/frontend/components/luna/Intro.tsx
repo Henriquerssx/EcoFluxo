@@ -3,11 +3,12 @@
 // suave pela tela deixando um rastro de luz e pousa no canto, onde vira o botão flutuante.
 // Quem prefere menos movimento não vê a animação.
 import { useEffect } from 'react';
-import { USUARIO } from '@/lib/usuario';
+import { primeiroNome, usuarioAtual } from '@/lib/sessao';
 import { lunaMarkup } from './Avatar';
 import { preferencias } from '@/lib/preferencias';
 
 let jaRodou = false;
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 
 // Enquanto a Luna entra, a plataforma fica travada: sem clique, foco, teclado nem rolagem.
 // O atributo inert cobre clique, foco e leitores de tela; a rolagem é bloqueada pelos eventos, sem
@@ -41,7 +42,7 @@ async function introLuna() {
   el.innerHTML =
     '<span class="luna-rastro"></span><span class="luna-rastro"></span><span class="luna-rastro"></span>' +
     '<div class="luna-voo" style="width:' + T + 'px;height:' + T + 'px">' + lunaMarkup('fab', 'happy') + '</div>' +
-    '<div class="luna-fala">Oi, ' + USUARIO.name + '! Eu sou a <b>Luna</b>.<small>Estou de olho nas leituras da bancada.</small></div>';
+    '<div class="luna-fala">Oi, ' + esc(primeiroNome(usuarioAtual())) + '! Eu sou a <b>Luna</b>.<small>Estou de olho nas leituras da bancada.</small></div>';
   document.body.appendChild(el);
   document.body.classList.add('luna-intro-on');
   const voo = el.querySelector('.luna-voo') as HTMLElement, luna = el.querySelector('.luna') as HTMLElement;

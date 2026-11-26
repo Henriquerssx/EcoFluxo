@@ -7,8 +7,21 @@ import type { VisaoGeral as Dados } from '@/lib/tipos';
 import { casas, dur, fAuto, fDec, haQuanto } from '@/lib/formato';
 import { nomeMedicao, valorLeitura } from '@/lib/medicoes';
 import { statusConsumo } from '@/lib/luna';
+import { motivoSemConsumo, quando, semSinal, situacaoDispositivos } from '@/lib/comunicacao';
 import { Contador, GraficoEnergia, Medidor, unidadeEnergia } from './Graficos';
-import { EstadoIcone, Estado, Icone, LEITURA, LVL, Palavras, Rb, SIT, Segmentado, iconeDaMedicao, iconeDoTipo, type NomeIcone } from './ui';
+import { EstadoIcone, Estado, Icone, LEITURA, LVL, Palavras, Rb, SIT, Segmentado, iconeDaMedicao, iconeDoTipo, type Aparencia, type NomeIcone } from './ui';
+
+/** Leitura antiga com o dispositivo sem comunicação: mostra o último valor, sem chamá-lo de válido. */
+const SEM_SINAL: Aparencia = { t: 'Sem sinal', i: 'off', cls: 'desconectado' };
+
+/** Aviso no topo quando nenhum dispositivo está publicando (mesmo símbolo da falha de sensor). */
+export function AvisoDispositivo({ ultimoContato }: { ultimoContato: string | null }) {
+  return (
+    <div className="aviso-disp" role="status" title={ultimoContato ? 'Última leitura em ' + quando(ultimoContato) : undefined}>
+      <Icone n="tri" />Bancada sem conexão
+    </div>
+  );
+}
 
 const SL = () => <> <span className="sl">/</span> </>;
 
@@ -62,7 +75,12 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
   const scope = edificio;
   const en = d.energia, wa = d.agua, al = d.alertas, di = d.disponibilidade;
   const aguaL = !!wa && wa.total < 1;
-  const se = statusConsumo(en, 'energia'), sa = statusConsumo(wa, 'água');
+  const me = motivoSemConsumo(d.diagnostico?.energia, 'energia'), ma = motivoSemConsumo(d.diagnostico?.agua, 'água');
+  const falhaE = !en && !!d.diagnostico?.energia.falhas, falhaA = !wa && !!d.diagnostico?.agua.falhas;
+  const se = en ? statusConsumo(en, 'energia') : (['warn', falhaE ? 'tri' : 'info', me.curto] as const);
+  const sa = wa ? statusConsumo(wa, 'água') : (['warn', falhaA ? 'tri' : 'info', ma.curto] as const);
+  const sit = situacaoDispositivos(d.dispositivos);
+  const dispDe = (codigo: string) => d.dispositivos.find((x) => x.codigo === codigo);
   const valorAgua = wa ? (aguaL ? wa.total * 1000 : wa.total) : 0;
   // Bancada: consumo pequeno, mostrado em Wh enquanto o total for menor que 1 kWh.
   const energiaWh = !!en && en.total < 1;
@@ -93,9 +111,11 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
         </div>
       </div>
 
+      {sit.todosDesligados ? <AvisoDispositivo ultimoContato={sit.ultimoContato} /> : null}
+
       <div className="grid g4">
-        <Kpi dark icone="bolt" lb={<>Energia nas<br />últimas 24 h</>} val={en ? <Contador valor={valorEnergia} dec={casas(valorEnergia)} texto={fAuto(valorEnergia)} gatilho={gatilho} /> : '—'} unit={energiaWh ? 'Wh' : 'kWh'} cls={se[0]} sic={se[1]} stx={se[2]} />
-        <Kpi dark={false} icone="drop" lb={<>Água nas<br />últimas 24 h</>} val={wa ? <Contador valor={valorAgua} dec={casas(valorAgua)} texto={fAuto(valorAgua)} gatilho={gatilho} /> : '—'} unit={aguaL ? 'L' : 'm³'} cls={sa[0]} sic={sa[1]} stx={sa[2]} />
+        <Kpi dark icone="bolt" lb={<>Energia nas<br />últimas 24 h</>} val={en ? <Contador valor={valorEnergia} dec={casas(valorEnergia)} texto={fAuto(valorEnergia)} gatilho={gatilho} /> : '—'} unit={en ? (energiaWh ? 'Wh' : 'kWh') : ''} cls={se[0]} sic={se[1]} stx={se[2]} />
+        <Kpi dark={false} icone="drop" lb={<>Água nas<br />últimas 24 h</>} val={wa ? <Contador valor={valorAgua} dec={casas(valorAgua)} texto={fAuto(valorAgua)} gatilho={gatilho} /> : '—'} unit={wa ? (aguaL ? 'L' : 'm³') : ''} cls={sa[0]} sic={sa[1]} stx={sa[2]} />
         <Kpi
           dark={false} icone="bell" lb={<>Alertas<br />abertos</>}
           val={al.abertos ? <Contador valor={al.abertos} texto={String(al.abertos)} gatilho={gatilho} /> : '—'}
@@ -130,7 +150,7 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
               <GraficoEnergia e={en} tabela={est.tabela} />
             </>
           ) : (
-            <div className="empty">Sem leituras de energia nas últimas 24 h. O gráfico aparece quando o ESP32 publicar a energia acumulada.</div>
+            <div className={'empty' + (falhaE ? ' empty--falha' : '')}>{falhaE ? <Icone n="tri" cls="sm" /> : null}{me.longo}</div>
           )}
         </section>
         <section className="card" id="card-alertas" aria-label="Alertas recentes" style={{ display: 'flex', flexDirection: 'column' }}>
@@ -218,7 +238,7 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
               {est.todosAtivos ? 'Mostrar os 5 primeiros' : <>Ver todos os ativos <Icone n="arrowR" cls="sm" /></>}
             </button>
           ) : (
-            <span className="cap">{'Desconectado após ' + d.ciclosSemLeitura + ' ciclos sem leitura'}</span>
+            <span className="cap">{'Atualizado a cada leitura da bancada'}</span>
           )}
         </div>
         <div className="tw">
@@ -245,7 +265,7 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
                   <td><EstadoIcone nivel={a.estado} /></td>
                 </tr>
               )) : (
-                <tr><td colSpan={5}><div className="empty">{d.totais.ativos ? 'Todos os ativos estão normais.' : 'Nenhum ativo cadastrado no banco.'}</div></td></tr>
+                <tr><td colSpan={5}><div className="empty">{d.totais.ativos ? 'Todos os ativos estão normais.' : 'Nenhum ativo cadastrado.'}</div></td></tr>
               )}
             </tbody>
           </table>
@@ -254,7 +274,7 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
 
       <section className="card" id="card-medicoes" aria-label="Medições recebidas">
         <div className="chead">
-          <div><h3>Medições recebidas</h3><div className="cap">Última leitura de cada medição gravada no banco</div></div>
+          <div><h3>Medições recebidas</h3><div className="cap">Última leitura de cada medição</div></div>
           {d.medicoes.length > MAX_MEDICOES ? (
             <button className="btn btn--line btn--sm" onClick={() => acoes.mudar({ todasMedicoes: !est.todasMedicoes })}>
               {est.todasMedicoes ? 'Mostrar menos' : <>Ver todas <Icone n="arrowR" cls="sm" /></>}
@@ -270,16 +290,16 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
                   <td>
                     <div className="who">
                       <span className="av"><Icone n={iconeDaMedicao(l.medicao)} /></span>
-                      <div><b>{nomeMedicao(l.medicao)}</b><small>{l.sensor + ' · ' + l.medicao}</small></div>
+                      <div><b>{nomeMedicao(l.medicao)}</b><small>{l.sensor}</small></div>
                     </div>
                   </td>
                   <td>{l.dispositivo}</td>
                   <td className="r num">{valorLeitura(l)}</td>
                   <td>{haQuanto(l.em)}</td>
-                  <td><Estado a={LEITURA[l.status]} /></td>
+                  <td title={'Última leitura: ' + LEITURA[l.status].t}><Estado a={semSinal(l.em, dispDe(l.dispositivo), d.ciclosSemLeitura, d.atualizadoEm) ? SEM_SINAL : LEITURA[l.status]} /></td>
                 </tr>
               )) : (
-                <tr><td colSpan={5}><div className="empty">Aguardando a primeira leitura do broker.</div></td></tr>
+                <tr><td colSpan={5}><div className="empty">Aguardando a primeira leitura da bancada.</div></td></tr>
               )}
             </tbody>
           </table>
