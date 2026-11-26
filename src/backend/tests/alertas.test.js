@@ -67,7 +67,9 @@ test('Supressão de repetidos e escalonamento após 30 min', () => {
   const agora = Date.now();
   assert.equal(deveSuprimir(null, agora), false);
   assert.equal(deveSuprimir({ status: 'PENDENTE', created_at: new Date(agora - 5 * 3600000).toISOString() }, agora), true, 'aberto: não repete');
-  assert.equal(deveSuprimir({ status: 'RESOLVIDO', created_at: new Date(agora - 3600000).toISOString(), resolved_at: new Date(agora - 10 * 60000).toISOString() }, agora), true, 'resolvido há 10 min');
+  assert.equal(deveSuprimir({ status: 'RESOLVIDO', created_at: new Date(agora - 3600000).toISOString(), resolved_at: new Date(agora - 60000).toISOString() }, agora), true, 'resolvido há 1 min: ainda no rearme de 2 min');
+  assert.equal(deveSuprimir({ status: 'RESOLVIDO', created_at: new Date(agora - 3600000).toISOString(), resolved_at: new Date(agora - 3 * 60000).toISOString() }, agora), false, 'resolvido há 3 min: nova leitura alta vira alerta de novo');
+  assert.equal(deveSuprimir({ status: 'RESOLVIDO', created_at: new Date(agora - 3600000).toISOString(), resolved_at: new Date(agora - 10 * 60000).toISOString() }, agora, 30), true, 'gestor pode aumentar a janela');
   assert.equal(deveSuprimir({ status: 'RESOLVIDO', created_at: new Date(agora - 3 * 3600000).toISOString(), resolved_at: new Date(agora - 2 * 3600000).toISOString() }, agora), false);
   assert.equal(precisaEscalonar({ status: 'PENDENTE', escalated_to_critical: false, created_at: new Date(agora - 31 * 60000).toISOString() }, agora), true);
   assert.equal(precisaEscalonar({ status: 'CONFIRMADO', escalated_to_critical: false, created_at: new Date(agora - 31 * 60000).toISOString() }, agora), false, 'em atendimento não escalona');

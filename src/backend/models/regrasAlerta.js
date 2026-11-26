@@ -57,6 +57,8 @@ export const LIMIARES_PADRAO = [
 ];
 
 const num = v => (v === null || v === undefined || v === '' ? null : Number(v));
+/** Minutos depois da resolução para a mesma medição voltar a gerar alerta (padrão). */
+export const REARME_MIN = 2;
 
 /**
  * Medições que a gestão pode configurar em cada grupo de ativo (tela Limites de alerta) e a unidade de
@@ -132,12 +134,12 @@ export function limiaresPara(ativo, tipo, cadastrados = []) {
   if (escolhido) {
     const cad = {
       sentido: sentidoDoCadastro(escolhido), atencao: num(escolhido.attention_threshold), critico: num(escolhido.critical_threshold),
-      ackMin: escolhido.ack_timeout_minutes ?? 30, supressaoMin: escolhido.hysteresis_minutes ?? 60, fonte: 'Cadastro da gestão de facilities', origem: 'cadastro',
+      ackMin: escolhido.ack_timeout_minutes ?? 30, supressaoMin: escolhido.hysteresis_minutes ?? REARME_MIN, fonte: 'Cadastro da gestão de facilities', origem: 'cadastro',
     };
     const outroLado = padroes.filter(l => l.sentido !== cad.sentido).map(l => ({ ...l, ackMin: cad.ackMin, supressaoMin: cad.supressaoMin, origem: 'padrao' }));
     return [cad, ...outroLado];
   }
-  return padroes.map(l => ({ ...l, ackMin: 30, supressaoMin: 60, origem: 'padrao' }));
+  return padroes.map(l => ({ ...l, ackMin: 30, supressaoMin: REARME_MIN, origem: 'padrao' }));
 }
 
 /**
@@ -202,9 +204,10 @@ export function textoDoAlerta(tipo, valor, unidade, resultado, ativo) {
 
 /**
  * Supressão (RF08): não cria outro alerta da mesma anomalia enquanto houver um aberto para o mesmo
- * ativo e grandeza, nem antes de passar a janela desde o último.
+ * ativo e grandeza. Depois de resolvido, espera só a janela de rearme (padrão: 2 min) antes de abrir
+ * um novo: a correção foi feita, e uma nova leitura fora do limite é uma nova ocorrência.
  */
-export function deveSuprimir(ultimo, agoraMs, supressaoMin = 60) {
+export function deveSuprimir(ultimo, agoraMs, supressaoMin = REARME_MIN) {
   if (!ultimo) return false;
   if (ultimo.status !== 'RESOLVIDO') return true;
   const ref = new Date(ultimo.resolved_at ?? ultimo.created_at).getTime();

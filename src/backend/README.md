@@ -97,7 +97,7 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 - **Alertas e avisos:** alertas são falhas ou anomalias que pedem ação (leitura fora do limite); avisos são informativos (dispositivo sem comunicação e avisos da gestão) e não escalam para Crítico.
 - **Prioridade (RN03 e RNF02):** na fila do técnico e na Central, os Críticos vêm primeiro; na mesma severidade, HVAC/climatização primeiro, depois os demais ativos Tier 1.
 - **Tempo real e perfis:** o alerta novo chega pelo `/api/eventos` sem recarregar a página e aparece como notificação na tela. O evento vai só para o gestor e para o técnico do prédio do alerta; o consultor ESG não recebe alertas operacionais.
-- **Sem repetição:** enquanto houver um alerta aberto para o mesmo ativo e medição, não surge outro. Depois de resolvido, há uma janela de 60 minutos antes de abrir um novo.
+- **Sem repetição:** enquanto houver um alerta aberto para o mesmo ativo e medição, não surge outro. Depois de resolvido, a mesma medição volta a gerar alerta em 2 minutos (ajustável em Limites, campo "Após resolver, alertar de novo em").
 - **Escalonamento:** alerta aberto há 30 minutos sem atendimento passa para Crítico.
 - **LED de alerta:** ao abrir um alerta, a plataforma publica `{"comando":"led_alerta","acao":"ligar"}` em `{base}/comando`, e desliga o LED quando o último alerta do dispositivo é resolvido. Para isso, o usuário do backend no EMQX precisa poder publicar em `jll/#`.
 
@@ -111,7 +111,7 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 
 - **Quando avisar:** acima ou abaixo do normal. Na tabela, um crítico menor que o de atenção quer dizer "abaixo do normal", e o lado não cadastrado continua pelo padrão: com a tensão baixa cadastrada, a tensão alta segue a ANEEL;
 - **Atenção a partir de** e **Crítico a partir de**, com a prévia da barra enquanto digita. A atenção precisa vir antes do crítico no sentido escolhido; o vazamento é sempre Crítico;
-- **Escalonar para Crítico após** (5 min a 24 h) e **Não repetir o alerta por** (até 24 h).
+- **Escalonar para Crítico após** (5 min a 24 h) e **Após resolver, alertar de novo em** (padrão 2 min, até 24 h).
 
 &ensp; O valor é gravado em `asset_thresholds` no local do ativo e vale a partir da próxima leitura. **Voltar ao padrão** apaga o cadastro. Cada mudança vai para `audit_logs` (`THRESHOLD_UPDATED` com os valores de antes e depois, ou `THRESHOLD_RESET`).
 

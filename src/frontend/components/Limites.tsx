@@ -208,7 +208,7 @@ function Editor({ ativo, m, aoFechar, aoSalvar }: { ativo: AtivoLimites; m: Limi
               <input className="inp" inputMode="numeric" value={ackMin} onChange={(e) => setAckMin(e.target.value)} disabled={salvando} />
             </label>
             <label className="fld">
-              <span>Não repetir o alerta por (min)</span>
+              <span>Após resolver, alertar de novo em (min)</span>
               <input className="inp" inputMode="numeric" value={supressaoMin} onChange={(e) => setSupressaoMin(e.target.value)} disabled={salvando} />
             </label>
           </div>

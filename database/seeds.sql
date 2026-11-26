@@ -89,14 +89,14 @@ ON CONFLICT (id) DO UPDATE SET full_name = EXCLUDED.full_name, email = EXCLUDED.
 --    ANEEL PRODIST Módulo 8 (tensão de 127 V) e ABNT NBR 5626 (vazão de torneiras).
 INSERT INTO public.asset_thresholds (location_id, asset_type, tipo_medicao, unidade, attention_threshold, critical_threshold, ack_timeout_minutes, hysteresis_minutes)
 VALUES
-    ('bac00000-0000-4000-8000-000000000001', 'HVAC',            'temperatura_ambiente', 'C',     27,   30,   30, 60),
-    ('bac00000-0000-4000-8000-000000000001', 'HVAC',            'umidade_relativa',     '%',     65,   75,   30, 60),
-    ('bac00000-0000-4000-8000-000000000001', 'HVAC',            'vibracao_rms',         'g',     0.5,  1,    30, 60),
-    ('bac00000-0000-4000-8000-000000000001', 'QUADRO_ELETRICO', 'corrente_rms',         'A',     16,   20,   30, 60),
-    ('bac00000-0000-4000-8000-000000000001', 'QUADRO_ELETRICO', 'potencia_ativa',       'W',     2000, 2400, 30, 60),
-    ('bac00000-0000-4000-8000-000000000001', 'QUADRO_ELETRICO', 'tensao_rms',           'V',     133,  135,  30, 60),
-    ('bac00000-0000-4000-8000-000000000001', 'CAIXA_DAGUA',     'vazao_instantanea',    'L/min', 12,   20,   30, 60),
-    ('bac00000-0000-4000-8000-000000000001', 'CAIXA_DAGUA',     'vazamento_detectado',  'bool',  NULL, 1,    30, 60)
+    ('bac00000-0000-4000-8000-000000000001', 'HVAC',            'temperatura_ambiente', 'C',     27,   30,   30, 2),
+    ('bac00000-0000-4000-8000-000000000001', 'HVAC',            'umidade_relativa',     '%',     65,   75,   30, 2),
+    ('bac00000-0000-4000-8000-000000000001', 'HVAC',            'vibracao_rms',         'g',     0.5,  1,    30, 2),
+    ('bac00000-0000-4000-8000-000000000001', 'QUADRO_ELETRICO', 'corrente_rms',         'A',     16,   20,   30, 2),
+    ('bac00000-0000-4000-8000-000000000001', 'QUADRO_ELETRICO', 'potencia_ativa',       'W',     2000, 2400, 30, 2),
+    ('bac00000-0000-4000-8000-000000000001', 'QUADRO_ELETRICO', 'tensao_rms',           'V',     133,  135,  30, 2),
+    ('bac00000-0000-4000-8000-000000000001', 'CAIXA_DAGUA',     'vazao_instantanea',    'L/min', 12,   20,   30, 2),
+    ('bac00000-0000-4000-8000-000000000001', 'CAIXA_DAGUA',     'vazamento_detectado',  'bool',  NULL, 1,    30, 2)
 ON CONFLICT DO NOTHING;
 
 -- 5. Consulta de validação: o dispositivo e os quatro ativos no mesmo local

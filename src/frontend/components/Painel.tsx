@@ -164,7 +164,9 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
     const abrir = () => {
       if (!vivo || !window.EventSource) return;
       es = new EventSource('/api/eventos');
-      ['telemetria', 'status', 'alerta'].forEach((t) => es?.addEventListener(t, agendar));
+      ['telemetria', 'status'].forEach((t) => es?.addEventListener(t, agendar));
+      // Alerta novo ou mudança de situação: recarrega na hora, sem a espera das leituras (RNF02).
+      es.addEventListener('alerta', () => { clearTimeout(timers.current.recarga); ref.current.ultima = Date.now(); void carregar(false); void carregarTela(ref.current.tela); });
       // Notificação na tela: alerta novo, escalonado ou aviso da gestão (o backend só manda ao gestor e
       // ao técnico do prédio).
       es.addEventListener('alerta', (e) => {

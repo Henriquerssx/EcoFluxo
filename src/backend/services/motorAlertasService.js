@@ -6,7 +6,7 @@ import { config } from '../config/index.js';
 import * as alertasRepo from '../repositories/alertaRepository.js';
 import * as dispositivosRepo from '../repositories/dispositivoRepository.js';
 import * as ativosRepo from '../repositories/ativoRepository.js';
-import { avaliar, deveSuprimir, limiaresPara, precisaEscalonar, textoDoAlerta } from '../models/regrasAlerta.js';
+import { REARME_MIN, avaliar, deveSuprimir, limiaresPara, precisaEscalonar, textoDoAlerta } from '../models/regrasAlerta.js';
 import { heartbeatDe, siteDoAtivo } from '../models/ativo.js';
 import { TIPOS_AVISO } from '../models/alerta.js';
 import { emitir } from './eventosService.js';
@@ -104,7 +104,7 @@ async function verificarComunicacao() {
     const semLeituraMin = Math.floor((agora - new Date(d.last_ping).getTime()) / 60000);
     if (agora - new Date(d.last_ping).getTime() <= heartbeatDe(d, config.ciclosHeartbeat, config.heartbeatPadraoS) * 1000) continue;
     const { titulo, mensagem } = textoDoAlerta('comunicacao', semLeituraMin, 'min', null, ativo);
-    await criarAlerta({ ativo, dispositivo: d, tipo: 'comunicacao', valor: semLeituraMin, unidade: 'min', severidade: 'Atenção', titulo, mensagem, supressaoMin: 60 });
+    await criarAlerta({ ativo, dispositivo: d, tipo: 'comunicacao', valor: semLeituraMin, unidade: 'min', severidade: 'Atenção', titulo, mensagem, supressaoMin: REARME_MIN });
   }
 }
 
@@ -136,7 +136,9 @@ export async function talvezDesligarLed(dispositivoId) {
 const seguro = (nome, f) => () => f().catch(err => console.error('[alertas] ' + nome + ': ' + err.message));
 
 export function iniciarMotor() {
-  setInterval(seguro('comunicação', verificarComunicacao), 30000).unref();
+  // Comunicação conferida a cada 10 s: com o ciclo de 10 s da bancada, o aviso sai até ~10 s depois
+  // de vencerem os 3 ciclos sem leitura (RF07).
+  setInterval(seguro('comunicação', verificarComunicacao), 10000).unref();
   setInterval(seguro('escalonamento', escalonar), 60000).unref();
   setTimeout(seguro('comunicação', verificarComunicacao), 5000).unref();
 }
