@@ -1,5 +1,5 @@
-// Alertas operacionais (tabela alerts, RF08). Nesta etapa o backend só LÊ a tabela para o painel:
-// a geração por limiar, o escalonamento e o reconhecimento entram na próxima sprint.
+// Alertas operacionais (tabela alerts, RF08). PENDENTE = aberto; CONFIRMADO = em atendimento pelo
+// técnico; RESOLVIDO = correção registrada (com a OS da JLL em technical_notes).
 
 export const SEVERIDADE = { ATENCAO: 'Atenção', CRITICO: 'Crítico' };
 export const STATUS_ALERTA = { PENDENTE: 'PENDENTE', CONFIRMADO: 'CONFIRMADO', RESOLVIDO: 'RESOLVIDO' };

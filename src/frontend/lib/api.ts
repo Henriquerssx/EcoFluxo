@@ -1,7 +1,7 @@
 // Chamadas ao backend. As rotas /api/* são repassadas pelo Next (next.config.ts).
 // O tratamento de falhas fica para a próxima sprint: por enquanto, sem resposta válida o painel
 // mostra os dados vazios. Resposta 401 (sessão expirada) leva de volta ao login.
-import type { Alertas, Ativos, Campo, Comparacao, Indicadores, Saude, VisaoGeral } from './tipos';
+import type { Alertas, Ativos, Campo, Comparacao, FichaAlerta, Indicadores, Saude, VisaoGeral } from './tipos';
 import { sessaoCaiu } from './sessao';
 
 export const URL_VISAO_GERAL = '/api/visao-geral';
@@ -67,3 +67,24 @@ export const buscarIndicadores = () => buscarJson<Indicadores>('/api/indicadores
 export const buscarCampo = () => buscarJson<Campo>('/api/campo');
 /** Comparação entre edifícios no período (consultor ESG). */
 export const buscarComparacao = (dias: '7' | '30') => buscarJson<Comparacao>('/api/comparacao?dias=' + dias);
+/** Ficha técnica de um alerta (técnico). */
+export const buscarFicha = (id: string) => buscarJson<FichaAlerta>('/api/campo/alertas/' + encodeURIComponent(id));
+
+/** Ação do técnico sobre um alerta; lança erro com a mensagem do servidor. */
+async function acaoAlerta(id: string, acao: 'atendimento' | 'resolver', corpo?: object): Promise<void> {
+  let r: Response;
+  try {
+    r = await fetch('/api/campo/alertas/' + encodeURIComponent(id) + '/' + acao, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo ?? {}),
+    });
+  } catch {
+    throw new Error('Sem conexão com a plataforma. Tente de novo.');
+  }
+  if (r.status === 401) { sessaoCaiu(); throw new Error('Sua sessão terminou. Entre de novo.'); }
+  if (!r.ok) {
+    const j = (await r.json().catch(() => ({}))) as { erro?: string };
+    throw new Error(r.status >= 500 && r.status !== 502 ? 'A plataforma não respondeu. Tente de novo.' : j.erro || 'Não foi possível salvar agora.');
+  }
+}
+export const iniciarAtendimento = (id: string) => acaoAlerta(id, 'atendimento');
+export const resolverAlerta = (id: string, dados: { descricao: string; os: string }) => acaoAlerta(id, 'resolver', dados);

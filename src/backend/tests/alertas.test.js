@@ -1,0 +1,84 @@
+// Motor de alertas e atendimento do técnico (RF08 / RF09), sem banco.
+import { test, mock } from 'node:test';
+import assert from 'node:assert/strict';
+import { avaliar, deveSuprimir, lerNotaTecnica, limiaresPara, notaTecnica, precisaEscalonar, textoDoAlerta } from '../models/regrasAlerta.js';
+
+const hvac = { id: 'ar', asset_code: 'HVAC-01', name: 'Ar-condicionado', asset_type: 'HVAC', specialty: 'climatizacao', location_id: 'l1' };
+const quadro = { id: 'q', asset_code: 'QUADRO-01', name: 'Caixa de energia', asset_type: 'QUADRO_ELETRICO', specialty: 'eletrica', location_id: 'l1' };
+const caixa = { id: 'c', asset_code: 'CAIXA-AGUA-01', name: "Caixa d'água", asset_type: 'CAIXA_DAGUA', specialty: 'hidraulica', location_id: 'l1' };
+
+test('Limiares padrão (normas) e cadastro da gestão tem prioridade', () => {
+  const t = limiaresPara(hvac, 'temperatura_ambiente');
+  assert.equal(avaliar(26, t), null, '26 °C dentro do conforto');
+  assert.equal(avaliar(28, t).severidade, 'Atenção');
+  assert.equal(avaliar(31, t).severidade, 'Crítico');
+  const cadastro = [{ asset_type: 'HVAC', location_id: 'l1', tipo_medicao: 'temperatura_ambiente', attention_threshold: '25', critical_threshold: '33', ack_timeout_minutes: 15, hysteresis_minutes: 30 }];
+  const c = limiaresPara(hvac, 'temperatura_ambiente', cadastro);
+  assert.equal(avaliar(26, c).severidade, 'Atenção', 'limiar cadastrado (CS02) vale no lugar do padrão');
+  assert.equal(c[0].supressaoMin, 30);
+  assert.equal(avaliar(14, limiaresPara(caixa, 'vazao_instantanea')).severidade, 'Atenção', 'alto consumo de água');
+  assert.equal(avaliar(1, limiaresPara(caixa, 'vazamento_detectado')).severidade, 'Crítico', 'vazamento é sempre crítico');
+  assert.equal(avaliar(0, limiaresPara(caixa, 'vazamento_detectado')), null);
+  assert.equal(avaliar(105, limiaresPara(quadro, 'tensao_rms')).severidade, 'Crítico', 'subtensão abaixo de 110 V');
+  assert.equal(avaliar(127, limiaresPara(quadro, 'tensao_rms')), null);
+  assert.deepEqual(limiaresPara(hvac, 'passagens'), [], 'presença não gera alerta');
+});
+
+test('Texto do alerta em linguagem de cliente', () => {
+  const r = avaliar(14.2, limiaresPara(caixa, 'vazao_instantanea'));
+  const t = textoDoAlerta('vazao_instantanea', 14.2, 'L/min', r, caixa);
+  assert.equal(t.titulo, 'Alto consumo de água');
+  assert.match(t.mensagem, /14,2 L\/min, acima do limite de 12 L\/min/);
+  assert.equal(textoDoAlerta('comunicacao', 12, 'min', null, hvac).titulo, 'Bancada sem comunicação');
+});
+
+test('Supressão de repetidos e escalonamento após 30 min', () => {
+  const agora = Date.now();
+  assert.equal(deveSuprimir(null, agora), false);
+  assert.equal(deveSuprimir({ status: 'PENDENTE', created_at: new Date(agora - 5 * 3600000).toISOString() }, agora), true, 'aberto: não repete');
+  assert.equal(deveSuprimir({ status: 'RESOLVIDO', created_at: new Date(agora - 3600000).toISOString(), resolved_at: new Date(agora - 10 * 60000).toISOString() }, agora), true, 'resolvido há 10 min');
+  assert.equal(deveSuprimir({ status: 'RESOLVIDO', created_at: new Date(agora - 3 * 3600000).toISOString(), resolved_at: new Date(agora - 2 * 3600000).toISOString() }, agora), false);
+  assert.equal(precisaEscalonar({ status: 'PENDENTE', escalated_to_critical: false, created_at: new Date(agora - 31 * 60000).toISOString() }, agora), true);
+  assert.equal(precisaEscalonar({ status: 'CONFIRMADO', escalated_to_critical: false, created_at: new Date(agora - 31 * 60000).toISOString() }, agora), false, 'em atendimento não escalona');
+  assert.deepEqual(lerNotaTecnica(notaTecnica('OS-2026/123', 'Troca do filtro')), { os: 'OS-2026/123', descricao: 'Troca do filtro' });
+});
+
+test('Atendimento: só os prédios do técnico, na ordem aberto -> em atendimento -> resolvido', async () => {
+  const L1 = { id: 'l1', name: 'Bancada', building_name: 'Bancada de testes', floor_sector: 'Lab' };
+  const L2 = { id: 'l2', name: 'Torre', building_name: 'Outro prédio', floor_sector: '1' };
+  const ativos = [{ ...hvac, is_tier_1: true, locations: L1 }, { ...quadro, id: 'q2', locations: L2, location_id: 'l2' }];
+  const alerta = { id: '11111111-1111-4111-8111-111111111111', asset_id: 'ar', device_id: 'd1', tipo_medicao: 'temperatura_ambiente', measured_value: 31, unidade: 'C', severity: 'Crítico', status: 'PENDENTE', title: 'Temperatura alta', message: 'm', escalated_to_critical: false, created_at: new Date().toISOString() };
+  const outro = { ...alerta, id: '22222222-2222-4222-8222-222222222222', asset_id: 'q2' };
+  const auditados = [];
+  mock.module('../repositories/alertaRepository.js', { namedExports: {
+    listarAbertos: async () => [alerta, outro], buscar: async id => [alerta, outro].find(a => a.id === id) ?? null,
+    atualizarSe: async (id, esperado, campos) => { const a = [alerta, outro].find(x => x.id === id); if (a.status !== esperado) return null; Object.assign(a, campos); return { ...a }; },
+    eventosDoAlerta: async () => [], doAtivo: async () => [], listarLimiares: async () => [], nomesDosUsuarios: async () => new Map(),
+  } });
+  mock.module('../repositories/ativoRepository.js', { namedExports: { listarComLocal: async () => ativos } });
+  mock.module('../repositories/dispositivoRepository.js', { namedExports: { listarAtivos: async () => [] } });
+  mock.module('../repositories/telemetriaRepository.js', { namedExports: { ultimasDosAtivos: async () => [] } });
+  mock.module('../services/ativosService.js', { namedExports: { montarAtivos: async () => ({ ciclosSemLeitura: 3, ativos: [] }) } });
+  mock.module('../services/auditoriaService.js', { namedExports: { auditar: (req, e) => auditados.push(e) } });
+  mock.module('../services/eventosService.js', { namedExports: { emitir: () => {} } });
+  mock.module('../services/visaoGeralService.js', { namedExports: { invalidarCache: () => {} } });
+  mock.module('../services/motorAlertasService.js', { namedExports: { talvezDesligarLed: async () => {} } });
+  const campo = await import('../services/campoService.js');
+  const tecnico = { id: 'u-tec', perfil: 'tecnico', predios: ['Bancada de testes'] };
+
+  const fila = await campo.montarCampo(tecnico);
+  assert.deepEqual(fila.alertas.map(a => a.id), [alerta.id], 'só o alerta do prédio dele');
+  assert.equal(fila.alertas[0].categoria, 'temperatura');
+  await assert.rejects(campo.fichaDoAlerta(outro.id, tecnico), { status: 404 }, 'alerta de outro prédio não aparece');
+  await assert.rejects(campo.resolver(alerta.id, tecnico, { descricao: 'Limpeza do filtro e ajuste', os: 'OS-1' }), { status: 409 }, 'precisa iniciar antes');
+  assert.equal((await campo.iniciarAtendimento(alerta.id, tecnico)).situacao, 'CONFIRMADO');
+  assert.equal(alerta.acknowledged_by, 'u-tec');
+  await assert.rejects(campo.resolver(alerta.id, tecnico, { descricao: 'curta', os: 'OS-1' }), { status: 400 });
+  await assert.rejects(campo.resolver(alerta.id, tecnico, { descricao: 'Limpeza do filtro e ajuste', os: 'OS 1;drop' }), { status: 400 }, 'OS com caracteres inválidos');
+  assert.equal((await campo.resolver(alerta.id, tecnico, { descricao: 'Limpeza do filtro e ajuste do setpoint', os: 'OS-2026/0042' })).situacao, 'RESOLVIDO');
+  assert.match(alerta.technical_notes, /^OS JLL: OS-2026\/0042\n/);
+  assert.deepEqual(auditados.map(a => [a.acao, a.usuarioId]), [['ALERT_IN_PROGRESS', 'u-tec'], ['ALERT_RESOLVED', 'u-tec']], 'toda mudança auditada com o usuário');
+  const ficha = await campo.fichaDoAlerta(alerta.id, tecnico);
+  assert.equal(ficha.alerta.nota.os, 'OS-2026/0042');
+  assert.equal(ficha.ativo.edificio, 'Bancada de testes');
+});

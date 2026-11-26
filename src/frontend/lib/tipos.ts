@@ -155,10 +155,15 @@ export interface Ativos {
 }
 
 /* Central de alertas (/api/alertas) */
+export type CategoriaAlerta = 'temperatura' | 'umidade' | 'energia' | 'agua' | 'vazamento' | 'vibracao' | 'comunicacao';
+
 export interface AlertaTela {
   id: string;
   titulo: string;
   mensagem: string;
+  categoria?: CategoriaAlerta;
+  nomeCategoria?: string;
+  resolvidoEm?: string | null;
   ativo: string;
   codigo: string;
   tier1: boolean;
@@ -209,6 +214,7 @@ export interface AtivoCampo {
 
 export interface Campo {
   atualizadoEm: string;
+  predios?: string[];
   ciclosSemLeitura: number;
   alertas: AlertaTela[];
   ativos: AtivoCampo[];
@@ -226,4 +232,19 @@ export interface Comparacao {
   atualizadoEm: string;
   dias: number;
   edificios: EdificioComparado[];
+}
+
+/* Ficha técnica do alerta, visão do técnico (/api/campo/alertas/:id) */
+export interface NotaTecnica { os: string | null; descricao: string }
+
+export interface FichaAlerta {
+  alerta: AlertaTela & { nota: NotaTecnica | null };
+  ativo: {
+    codigo: string; nome: string; tipo: string; especialidade: string | null; tier1: boolean;
+    edificio: string; local: string; andar: string; dispositivo: string | null; ultimaComunicacao: string | null;
+  };
+  limiar: { atencao: number | null; critico: number | null; sentido: 'acima' | 'abaixo'; fonte: string } | null;
+  leituras: { medicao: string; sensor: string; valor: number; unidade: string; status: StatusLeitura; em: string }[];
+  historico: { em: string; texto: string; por: string; detalhe: string | null }[];
+  anteriores: { id: string; titulo: string; nivel: Nivel; situacao: Situacao; criadoEm: string; nota: NotaTecnica | null }[];
 }

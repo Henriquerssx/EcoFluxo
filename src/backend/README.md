@@ -32,7 +32,7 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 - O backend é o **único** serviço que grava no banco. Dois serviços gravando ao mesmo tempo duplicariam leituras.
 - Um ativo fica **Desconectado** após 3 ciclos sem leitura (30 s com o ciclo de 10 s da bancada).
 - Leituras com `STATUS_SENSOR_FAULT` são gravadas para auditoria, mas ficam fora dos totais e das médias.
-- Limiares e geração de alertas ficam para a próxima sprint. Por enquanto, a tabela `alerts` só é lida.
+- Leituras válidas fora dos limiares geram alertas (veja "Alertas e visão do técnico"). Falha de sensor não gera alerta: não é anomalia do equipamento.
 - O consumo por hora usa horas cheias do relógio (14:00 às 15:00, por exemplo), calculado a partir dos valores acumulados que o ESP32 envia.
 
 ## Login e perfis de acesso
@@ -43,7 +43,7 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 |---|---|---|
 | Gestor(a) de facilities (`facilities_coordinator`) | Visão geral (`/`), Ativos (`/ativos`) e Alertas (`/alertas`) | `/api/visao-geral`, `/api/ativos`, `/api/alertas` |
 | Consultor(a) de sustentabilidade ESG (`sustainability_consultant`) | Indicadores (`/indicadores`) e Exportar dados (`/exportar`) | `/api/indicadores` |
-| Técnico(a) de manutenção (`maintenance_technician`) | Fila de campo (`/campo`) | `/api/campo` |
+| Técnico(a) de manutenção (`maintenance_technician`) | Fila de campo e ficha técnica (`/campo`) | `/api/campo` e `/api/campo/alertas/*` |
 
 - Sem sessão, qualquer página leva para `/login`, e a API responde 401.
 - A página de outro perfil mostra "Acesso negado" (HTTP 403), e a rota da API dele também responde 403.
@@ -64,6 +64,47 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 | Auditoria | Login (sucesso e falha), saída, acesso negado e recuperação de senha gravados em `audit_logs`, com IP e navegador | — |
 | Enumeração | Mesma mensagem para e-mail inexistente e senha errada, no login e na recuperação | — |
 
+## Alertas e visão do técnico
+
+&ensp; O backend tem um motor de alertas (RF08) que avalia cada leitura **válida** logo depois de gravá-la. Ele compara o valor com os limiares do tipo de ativo: a partir do limiar de atenção, cria um alerta de **Atenção**; a partir do crítico, um alerta **Crítico**.
+
+| Categoria | Medição | Atenção | Crítico | Referência |
+|---|---|---|---|---|
+| Temperatura | `temperatura_ambiente` (Ar-condicionado) | ≥ 27 °C | ≥ 30 °C | ABNT NBR 16401-2 |
+| Umidade | `umidade_relativa` (Ar-condicionado) | ≥ 65% | ≥ 75% | ABNT NBR 16401-2 |
+| Vibração | `vibracao_rms` (Ar-condicionado) | ≥ 0,5 g | ≥ 1 g | Referência de mercado |
+| Energia elétrica | `corrente_rms` (Caixa de energia) | ≥ 16 A | ≥ 20 A | ABNT NBR 5410 (circuito de 20 A) |
+| Energia elétrica | `potencia_ativa` | ≥ 2.000 W | ≥ 2.400 W | Circuito de 20 A em 127 V |
+| Energia elétrica | `tensao_rms` | ≥ 133 V ou < 117 V | ≥ 135 V ou < 110 V | ANEEL PRODIST Módulo 8 |
+| Consumo de água | `vazao_instantanea` (Caixa d'água) | ≥ 12 L/min | ≥ 20 L/min | ABNT NBR 5626 |
+| Vazamento | `vazamento_detectado` | — | água detectada | Sensor de nível no piso |
+| Comunicação | dispositivo sem leitura por 3 ciclos | sempre Atenção | — | RF07 |
+
+- **Onde ficam os limiares:** na tabela `asset_thresholds`, cadastrados pela gestão por tipo de ativo, sem regravar o ESP32 (RNF07). O `database/seeds.sql` cadastra os da bancada. Sem cadastro para uma medição, valem os mesmos valores como padrão em `models/regrasAlerta.js`.
+- **Sem repetição:** enquanto houver um alerta aberto para o mesmo ativo e medição, não surge outro. Depois de resolvido, há uma janela de 60 minutos antes de abrir um novo.
+- **Escalonamento:** alerta aberto há 30 minutos sem atendimento passa para Crítico.
+- **LED de alerta:** ao abrir um alerta, a plataforma publica `{"comando":"led_alerta","acao":"ligar"}` em `{base}/comando`, e desliga o LED quando o último alerta do dispositivo é resolvido. Para isso, o usuário do backend no EMQX precisa poder publicar em `jll/#`.
+
+&ensp; Na **Fila de campo** (`/campo`), o técnico vê só os alertas abertos dos prédios sob a responsabilidade dele, do mais crítico para o menos crítico, com os Tier 1 primeiro. Os prédios ficam no `app_metadata.predios` da conta no Supabase Auth, que só o servidor altera. O `npm run usuarios:teste` já atribui a "Bancada de testes" ao técnico de teste.
+
+&ensp; Ao tocar num alerta, abre a ficha técnica: ativo, localização, leitura no disparo, limite configurado, últimas leituras e histórico de eventos. O atendimento segue três passos:
+
+1. **Aberto:** o alerta acabou de ser criado.
+2. **Em atendimento:** o técnico toca em "Iniciar atendimento". O alerta fica no nome dele (`acknowledged_by`).
+3. **Resolvido:** o técnico descreve a correção e informa o número da OS no sistema da JLL. A plataforma não abre nem fecha OS (RN02); guarda só a referência em `technical_notes`.
+
+&ensp; Cada mudança, inclusive a criação e o escalonamento pela plataforma, fica em `audit_logs`, com o usuário e o horário. A ficha também pode ser impressa pelo botão "Imprimir ficha" (RF09).
+
+### Simular um alerta pelo MQTTX
+
+&ensp; Com a bancada desligada, publique no tópico `jll/predio-01/bancada-01/telemetria` uma leitura fora da faixa. Por exemplo, alto consumo de água:
+
+```json
+{"device_id":"esp32-bancada-01","sensor_id":"YF-S201","timestamp_coleta":"","tipo_medicao":"vazao_instantanea","valor":14.5,"unidade":"L/min","status":"STATUS_NORMAL","amostra":1,"boot_id":999,"hora_valida":false}
+```
+
+&ensp; O alerta "Alto consumo de água" aparece em segundos na fila do técnico e na Central de alertas da gestora. Para outros casos, troque `tipo_medicao` e `valor`: `temperatura_ambiente` com `31` (sensor `AHT10`, unidade `C`) gera um alerta Crítico, e `vazamento_detectado` com `1` (sensor `NIVEL-AGUA`, unidade `bool`) gera "Vazamento detectado".
+
 ## Estrutura de pastas
 
 ```text
@@ -73,11 +114,11 @@ src/
 │   ├── controllers/            # Tratamento das requisições e respostas HTTP
 │   ├── database/               # Cliente do Supabase (chave service_role, só no servidor)
 │   ├── middlewares/            # Controle de acesso: exige sessão e o perfil de cada rota
-│   ├── models/                 # Regras puras: telemetria, estado e consolidação por ativo, sessão e perfis
+│   ├── models/                 # Regras puras: telemetria, consolidação por ativo, regras de alerta, sessão e perfis
 │   ├── repositories/           # Consultas às tabelas telemetry, devices, assets e alerts
 │   ├── routes/                 # Rotas da API (/api/*)
 │   ├── scripts/                # usuariosTeste.js: cria os usuários de teste (npm run usuarios:teste)
-│   ├── services/               # Login, ingestão MQTT, cálculos do painel, telas, Luna e voz
+│   ├── services/               # Login, ingestão MQTT, motor de alertas, telas, atendimento do técnico, Luna e voz
 │   ├── tests/                  # Testes automatizados (node --test, sem banco)
 │   ├── server.js               # Ponto de entrada
 │   ├── .env.example            # Modelo das variáveis de ambiente
@@ -309,7 +350,10 @@ npm test
 | `GET /api/ativos` | Gestor(a) | Ativos com estado e a última leitura de cada sensor |
 | `GET /api/alertas` | Gestor(a) | Alertas dos últimos 30 dias |
 | `GET /api/indicadores` | Consultor(a) ESG | Consumo de energia e água hora a hora (24 h e 24 h anteriores) |
-| `GET /api/campo` | Técnico(a) | Alertas não resolvidos e estado de cada ativo |
+| `GET /api/campo` | Técnico(a) | Alertas abertos dos prédios do técnico (mais crítico primeiro) e estado de cada ativo |
+| `GET /api/campo/alertas/:id` | Técnico(a) | Ficha técnica do ativo, leitura do disparo, limite e histórico de eventos |
+| `POST /api/campo/alertas/:id/atendimento` | Técnico(a) | Aberto → em atendimento |
+| `POST /api/campo/alertas/:id/resolver` | Técnico(a) | Em atendimento → resolvido, com `{ descricao, os }` |
 | `POST /api/luna` | Todos os perfis | Resposta da Luna para `{ pergunta, historico }`, com as ferramentas de dados do perfil |
 | `POST /api/luna/voz` | Todos os perfis | Fala da Luna em WAV (voz feminina do Gemini) |
 | `GET /api/eventos` | Todos os perfis | Eventos em tempo real (SSE) para o painel se atualizar |

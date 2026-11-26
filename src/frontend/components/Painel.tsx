@@ -154,7 +154,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
     let es: EventSource | null = null;
     if (window.EventSource) {
       es = new EventSource('/api/eventos');
-      ['telemetria', 'status'].forEach((t) => es?.addEventListener(t, agendar));
+      ['telemetria', 'status', 'alerta'].forEach((t) => es?.addEventListener(t, agendar));
     }
     const c = setInterval(() => { void carregar(false); void carregarTela(ref.current.tela); }, 60000); // reserva, caso o fluxo de eventos caia
     return () => { es?.close(); clearInterval(c); clearTimeout(timers.current.recarga); };
@@ -348,7 +348,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
               : tela === 'indicadores' ? <TelaIndicadores d={indD} edificio={edificio} gatilho={gatilho} irExportar={() => irTela('exportar')} perguntar={abrirLuna} />
               : tela === 'comparar' ? <TelaComparar />
               : tela === 'exportar' ? <TelaExportar d={indD} edificio={edificio} voltar={() => irTela('indicadores')} aviso={aviso} />
-              : tela === 'campo' ? <TelaCampo d={campoD} edificio={edificio} perguntar={abrirLuna} />
+              : tela === 'campo' ? <TelaCampo d={campoD} edificio={edificio} perguntar={abrirLuna} recarregar={() => void carregar(false)} aviso={aviso} />
               : (
                 <VisaoGeral
                   d={D} edificio={edificio} e={visao} gatilho={gatilho}

@@ -2,7 +2,7 @@
 import type { Leitura } from './tipos';
 import { fAuto } from './formato';
 
-type Grupo = 'energia' | 'agua' | 'ambiente' | 'presenca' | 'vibracao';
+type Grupo = 'energia' | 'agua' | 'ambiente' | 'presenca' | 'vibracao' | 'comunicacao';
 
 export const MEDICOES: Record<string, { nome: string; grupo: Grupo }> = {
   corrente_rms: { nome: 'Corrente', grupo: 'energia' },
@@ -21,6 +21,8 @@ export const MEDICOES: Record<string, { nome: string; grupo: Grupo }> = {
   vibracao_rms_x: { nome: 'Vibração RMS · eixo X', grupo: 'vibracao' },
   vibracao_rms_y: { nome: 'Vibração RMS · eixo Y', grupo: 'vibracao' },
   vibracao_rms_z: { nome: 'Vibração RMS · eixo Z', grupo: 'vibracao' },
+  // Alerta de comunicação (sem leitura do dispositivo): o valor é o tempo sem leitura.
+  comunicacao: { nome: 'Tempo sem leitura', grupo: 'comunicacao' },
 };
 
 /** Nome legível da medição; as não mapeadas aparecem com o próprio código, sem sublinhado. */

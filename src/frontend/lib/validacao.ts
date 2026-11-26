@@ -33,3 +33,11 @@ export function forcaSenha(s: string): { nivel: 0 | 1 | 2 | 3 | 4; rotulo: strin
   const nivel = (s ? Math.max(1, p) : 0) as 0 | 1 | 2 | 3 | 4;
   return { nivel, rotulo: ['', 'Fraca', 'Razoável', 'Boa', 'Forte'][nivel] };
 }
+
+/** Registro da correção pelo técnico (RF09): mesmas regras do backend. */
+export const esquemaResolucao = z.object({
+  descricao: z.string().trim().min(10, 'Descreva a correção com pelo menos 10 caracteres.').max(2000, 'A descrição pode ter no máximo 2.000 caracteres.'),
+  os: z.string().trim().min(1, 'Informe o número da OS da JLL.').max(40, 'O número da OS pode ter no máximo 40 caracteres.')
+    .regex(/^[A-Za-z0-9./-]+$/, 'Use só letras, números, ponto, barra ou hífen.'),
+});
+export type DadosResolucao = z.infer<typeof esquemaResolucao>;

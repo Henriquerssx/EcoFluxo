@@ -49,6 +49,10 @@ export const IC = {
   arrowL: '<path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
   compare: '<path d="M7 4v16M17 4v16"/><path d="M3 8l4-4 4 4M13 16l4 4 4-4"/>',
+  thermo: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/>',
+  leak: '<path d="M12 3s5 6 5 9.5a5 5 0 0 1-10 0C7 9 12 3 12 3z"/><path d="M3 21h18M6 18h12"/>',
+  wrench: '<path d="M14.7 6.3a4 4 0 0 0-5.3 5.3L3 18l3 3 6.4-6.4a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.8-.7-.7-2.8z"/>',
+  printer: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>',
   dl: '<path d="M17 7L7 17"/><path d="M16 17H7V8"/>',
 } as const;
 export type NomeIcone = keyof typeof IC;
@@ -63,7 +67,13 @@ export const LVL: Record<Nivel, { t: string; i: NomeIcone }> = {
   critico: { t: 'Crítico', i: 'oct' },
   desconectado: { t: 'Desconectado', i: 'off' },
 };
-export const SIT: Record<Situacao, string> = { PENDENTE: 'Pendente', CONFIRMADO: 'Reconhecido', RESOLVIDO: 'Resolvido' };
+export const SIT: Record<Situacao, string> = { PENDENTE: 'Aberto', CONFIRMADO: 'Em atendimento', RESOLVIDO: 'Resolvido' };
+
+/** Ícone de cada categoria de alerta (RF08). */
+export const ICONE_CATEGORIA: Record<string, NomeIcone> = {
+  temperatura: 'thermo', umidade: 'drop', energia: 'bolt', agua: 'drop', vazamento: 'leak', vibracao: 'wave', comunicacao: 'off',
+};
+export const iconeDaCategoria = (c?: string): NomeIcone => ICONE_CATEGORIA[c ?? ''] ?? 'bell';
 export const EstadoIcone = ({ nivel }: { nivel: Nivel }) => (
   <span className={'st ' + nivel}><Icone n={LVL[nivel].i} />{LVL[nivel].t}</span>
 );

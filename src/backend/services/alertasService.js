@@ -1,9 +1,10 @@
-// Central de alertas: lista os alertas gravados na tabela alerts (só leitura nesta etapa).
-// A geração por limiar, o escalonamento e o reconhecimento entram na próxima sprint.
+// Central de alertas: lista os alertas gravados na tabela alerts. A geração fica com o motor de
+// alertas (motorAlertasService.js); o atendimento, com o técnico (campoService.js).
 import * as ativosRepo from '../repositories/ativoRepository.js';
 import * as alertasRepo from '../repositories/alertaRepository.js';
 import { siteDoAtivo } from '../models/ativo.js';
 import { nivelDoAlerta } from '../models/alerta.js';
+import { CATEGORIAS, categoriaDa } from '../models/regrasAlerta.js';
 
 const DIAS = 30;
 
@@ -20,8 +21,10 @@ export async function montarAlertas() {
       ativo: at?.name ?? 'Ativo',
       codigo: at?.asset_code ?? '',
       tier1: !!at?.is_tier_1,
-      local: [at ? siteDoAtivo(at) : '', at?.locations?.name, at?.locations?.floor_sector].filter(Boolean).join(' · '),
+      local: [...new Set([at ? siteDoAtivo(at) : '', at?.locations?.name, at?.locations?.floor_sector].filter(Boolean))].join(' · '),
       medicao: a.tipo_medicao,
+      categoria: categoriaDa(a.tipo_medicao),
+      nomeCategoria: CATEGORIAS[categoriaDa(a.tipo_medicao)],
       leitura: a.measured_value === null || a.measured_value === undefined ? null : { valor: Number(a.measured_value), unidade: a.unidade },
       nivel: nivelDoAlerta(a),
       situacao: a.status,

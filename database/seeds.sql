@@ -5,7 +5,8 @@
 -- Cadastra o protótipo físico como ele é usado na plataforma: um local, os quatro ativos
 -- consolidados e o ESP32. Os IDs são fixos e linhas que já existem (mesmo ID, código ou MAC) são
 -- mantidas, então o script pode rodar de novo sem duplicar nada.
--- O passo 4 liga os usuários de teste (um por perfil) ao perfil de acesso de cada um.
+-- O passo 4 liga os usuários de teste (um por perfil) ao perfil de acesso de cada um, e o 4b
+-- cadastra os limiares de alerta da bancada.
 --
 -- O backend (src/backend) liga cada medição ao ativo do seu sensor, no mesmo local do ESP32:
 --   Caixa d'água ........ vazão, volume e vazamento (YF-S201 e sensor de nível no piso)
@@ -78,6 +79,25 @@ JOIN auth.users u ON lower(u.email) = t.email
 ON CONFLICT (id) DO UPDATE SET full_name = EXCLUDED.full_name, email = EXCLUDED.email, role = EXCLUDED.role;
 
 -- Para conferir os usuários: SELECT email, full_name, role FROM public.profiles ORDER BY role;
+
+-- 4b. Limiares de alerta da bancada (RF08 / RNF07), por tipo de ativo
+--    O motor de alertas do backend compara cada leitura válida com estes limiares: a partir do limiar
+--    de atenção, cria um alerta de Atenção; a partir do crítico, um alerta Crítico. A gestão pode
+--    mudar os valores aqui sem regravar o ESP32. Sem linha para uma medição, valem os mesmos valores
+--    como padrão no código (src/backend/models/regrasAlerta.js), que também cobre a tensão baixa.
+--    Fontes: ABNT NBR 16401-2 (conforto térmico e umidade), ABNT NBR 5410 (circuito de 20 A),
+--    ANEEL PRODIST Módulo 8 (tensão de 127 V) e ABNT NBR 5626 (vazão de torneiras).
+INSERT INTO public.asset_thresholds (location_id, asset_type, tipo_medicao, unidade, attention_threshold, critical_threshold, ack_timeout_minutes, hysteresis_minutes)
+VALUES
+    ('bac00000-0000-4000-8000-000000000001', 'HVAC',            'temperatura_ambiente', 'C',     27,   30,   30, 60),
+    ('bac00000-0000-4000-8000-000000000001', 'HVAC',            'umidade_relativa',     '%',     65,   75,   30, 60),
+    ('bac00000-0000-4000-8000-000000000001', 'HVAC',            'vibracao_rms',         'g',     0.5,  1,    30, 60),
+    ('bac00000-0000-4000-8000-000000000001', 'QUADRO_ELETRICO', 'corrente_rms',         'A',     16,   20,   30, 60),
+    ('bac00000-0000-4000-8000-000000000001', 'QUADRO_ELETRICO', 'potencia_ativa',       'W',     2000, 2400, 30, 60),
+    ('bac00000-0000-4000-8000-000000000001', 'QUADRO_ELETRICO', 'tensao_rms',           'V',     133,  135,  30, 60),
+    ('bac00000-0000-4000-8000-000000000001', 'CAIXA_DAGUA',     'vazao_instantanea',    'L/min', 12,   20,   30, 60),
+    ('bac00000-0000-4000-8000-000000000001', 'CAIXA_DAGUA',     'vazamento_detectado',  'bool',  NULL, 1,    30, 60)
+ON CONFLICT DO NOTHING;
 
 -- 5. Consulta de validação: o dispositivo e os quatro ativos no mesmo local
 SELECT

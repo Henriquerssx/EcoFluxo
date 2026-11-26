@@ -2,7 +2,7 @@
 // (devices.device_code), liga cada medição ao ativo dela (models/consolidacao.js: água -> bomba,
 // energia -> caixa de energia, temperatura -> ar-condicionado, presença -> contagem de pessoas), grava
 // no banco em lotes, atualiza o heartbeat do dispositivo e dos ativos e avisa o painel.
-// Nesta etapa não há limiares nem alertas: a leitura é gravada como chegou.
+// Depois de gravar, o motor de alertas avalia as leituras válidas (services/motorAlertasService.js).
 import { validarTelemetria, paraLinha } from '../models/telemetria.js';
 import * as dispositivos from '../repositories/dispositivoRepository.js';
 import * as ativos from '../repositories/ativoRepository.js';
@@ -10,6 +10,7 @@ import * as telemetria from '../repositories/telemetriaRepository.js';
 import { emitir } from './eventosService.js';
 import { ativoDaLeitura } from '../models/consolidacao.js';
 import { invalidarCache } from './visaoGeralService.js';
+import { avaliarLeituras } from './motorAlertasService.js';
 
 const LOTE_MAX = 200;           // linhas por gravação
 const FILA_MAX = 5000;          // teto da fila em memória se o banco ficar fora do ar
@@ -24,6 +25,10 @@ let listaAtivos = [];           // ativos cadastrados (para a consolidação)
 let ativosPorId = new Map();
 let cadastroEm = 0;
 const avisados = new Map();     // device_code -> último aviso (evita repetir o log)
+const topicos = new Map();      // device_code -> 'jll/predio/bancada' (para o comando de LED de alerta)
+
+/** Prefixo dos tópicos de um dispositivo, aprendido das mensagens recebidas (ex.: jll/predio-01/bancada-01). */
+export const prefixoDoDispositivo = codigo => topicos.get(codigo) ?? null;
 let gravando = false;
 
 async function atualizarCadastro(forcar = false) {
@@ -70,6 +75,7 @@ export function receberMensagem(topico, payload) {
     console.warn('[ingestão] telemetria ignorada em ' + topico + ': ' + v.erro);
     return;
   }
+  topicos.set(v.dados.device_id, topico.split('/').slice(0, 3).join('/'));
   if (fila.length >= FILA_MAX) fila.shift();   // descarta a mais antiga; a cópia fica no cartão do ESP32
   fila.push({ dados: v.dados, recebidoEm: new Date() });
 }
@@ -99,6 +105,9 @@ async function descarregar() {
     estadoIngestao.ultimoErro = null;
     invalidarCache();
     emitir('telemetria', { gravadas: gravadas.length, em: agora });
+    // Alertas: não seguram a gravação; uma falha aqui só vai para o log.
+    avaliarLeituras(gravadas, { ativosPorId, porId: new Map([...porCodigo.values()].map(d => [d.id, d])) })
+      .catch(err => console.error('[alertas] ' + err.message));
   } catch (err) {
     // Banco indisponível: o lote volta para o início da fila e é tentado no próximo ciclo.
     fila.unshift(...lote);

@@ -1048,3 +1048,48 @@ body.luna-travada #app{user-select:none}
 /* Barras da comparação: largura limitada e centralizadas (com poucos edifícios a barra não ocupa o card todo) */
 .evo .vbars{justify-content:center}
 .evo .vbars .vb{max-width:160px}
+/* ================= Técnico: fila e ficha técnica (RF08 / RF09) ================= */
+.acard--click{cursor:pointer}
+.acard--click:hover{background:var(--soft-2)}
+.acard--click:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.meta-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sit--aberto{background:var(--crit-bg);color:var(--crit)}
+.sit--andamento{background:var(--mist);color:var(--base)}
+.sit--resolvido{background:var(--ok-bg);color:var(--ok)}
+.fila-kpi{min-height:0}
+.ficha{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ficha-topo{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ficha-topo .back{border:1px solid var(--line)}
+.ficha-cab{display:flex;flex-direction:column;gap:10px}
+.ficha-cab h2{font-family:var(--display);font-weight:700;letter-spacing:-.03em;font-size:28px;margin:0;line-height:1.1}
+.ficha-alerta{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:18px;background:var(--warn-bg)}
+.ficha-alerta.nivel-critico{background:var(--crit-bg)}
+.ficha-alerta b{display:block;font-weight:600}
+.ficha-alerta span:not(.av){display:block;font-size:14px;color:var(--ink-2)}
+.ficha-alerta small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
+.ficha-tiles{margin:0}
+.ficha-tiles>div{background:var(--card)}
+.ficha-tiles dd{overflow-wrap:anywhere}
+.ficha-tiles .fonte{display:block;color:var(--muted);font-weight:400;font-size:12px;margin-top:2px}
+.ficha-acao{display:flex;flex-direction:column;gap:12px}
+.ficha-form{display:flex;flex-direction:column;gap:12px}
+.inp--area{height:auto;min-height:104px;border-radius:18px;padding:12px 16px;resize:vertical;font:inherit;line-height:1.45}
+.btn--bloco{width:100%;height:52px}
+.ficha-nota{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.ficha-nota p{margin:0;overflow-wrap:anywhere}
+.ficha-sub{margin:16px 0 10px;font-weight:600;font-size:15px}
+.ficha .plist li{gap:10px}
+.ficha .plist li b{white-space:normal;overflow:visible}
+.ficha .plist li .st{margin-left:auto;font-size:12.5px}
+@media (max-width:720px){
+  .ficha-cab h2{font-size:23px}
+  .ficha-grade{grid-template-columns:minmax(0,1fr)}
+  .ficha-tiles{grid-template-columns:minmax(0,1fr)}
+  .clist .acard .meta{flex-direction:column;align-items:flex-start}
+  .ficha-acao{position:sticky;bottom:0;z-index:5;box-shadow:0 -10px 24px -18px rgba(7,47,58,.5)}
+}
+@media print{
+  .shell>.logo,.top,.side,.luna-fab,.ficha-topo,.ficha-acao button,.toast{display:none!important}
+  .app{padding:0}.shell{display:block;padding:0}.panel{background:#fff;padding:0}
+  .card{break-inside:avoid;border:1px solid var(--line)}
+}

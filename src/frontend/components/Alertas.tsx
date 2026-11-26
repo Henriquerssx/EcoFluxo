@@ -5,7 +5,7 @@ import { useState, type CSSProperties } from 'react';
 import type { Alertas as Dados, Nivel, Situacao } from '@/lib/tipos';
 import { dur } from '@/lib/formato';
 import { nomeMedicao, valorLeitura } from '@/lib/medicoes';
-import { Cabecalho, ChipNivel, Icone, LVL, Paginador, SIT } from './ui';
+import { Cabecalho, ChipNivel, Icone, Paginador, SIT, iconeDaCategoria } from './ui';
 
 const POR_PAGINA = 6;
 
@@ -57,7 +57,7 @@ export function TelaAlertas({ d }: { d: Dados | null }) {
                 <tr key={a.id} style={{ '--r': i } as CSSProperties}>
                   <td>
                     <div className="who">
-                      <span className="av"><Icone n={LVL[a.nivel].i} /></span>
+                      <span className={'av lv-' + a.nivel} title={a.nomeCategoria}><Icone n={iconeDaCategoria(a.categoria)} /></span>
                       <div><b>{a.titulo}</b><small>{a.local + (a.leitura ? ' · ' + nomeMedicao(a.medicao) + ' ' + valorLeitura(a.leitura) : '')}</small></div>
                     </div>
                   </td>

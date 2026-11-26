@@ -8,7 +8,7 @@ import { abrirEventos } from '../controllers/eventosController.js';
 import { obterSaude } from '../controllers/saudeController.js';
 import { obterAtivos } from '../controllers/ativosController.js';
 import { obterAlertas } from '../controllers/alertasController.js';
-import { obterCampo, obterComparacao, obterIndicadores } from '../controllers/perfisController.js';
+import { iniciar, obterCampo, obterComparacao, obterFicha, obterIndicadores, resolverAlerta } from '../controllers/perfisController.js';
 import { falar, perguntar } from '../controllers/lunaController.js';
 import { entrarNaPlataforma, obterSessao, pedirRecuperacao, sair, trocarSenha } from '../controllers/authController.js';
 import { autenticar, exigirPerfil, protegerOrigem } from '../middlewares/acesso.js';
@@ -44,8 +44,11 @@ apiRoutes.get('/alertas', exigirPerfil('gestor'), obterAlertas);
 // Consultor(a) de sustentabilidade ESG: indicadores de consumo (e a exportação, feita no navegador).
 apiRoutes.get('/indicadores', exigirPerfil('consultor'), obterIndicadores);
 apiRoutes.get('/comparacao', exigirPerfil('consultor'), obterComparacao);
-// Técnico(a) de manutenção: fila de campo.
+// Técnico(a) de manutenção: fila de campo, ficha técnica e atendimento dos alertas (RF08 / RF09).
 apiRoutes.get('/campo', exigirPerfil('tecnico'), obterCampo);
+apiRoutes.get('/campo/alertas/:id', exigirPerfil('tecnico'), obterFicha);
+apiRoutes.post('/campo/alertas/:id/atendimento', exigirPerfil('tecnico'), iniciar);
+apiRoutes.post('/campo/alertas/:id/resolver', exigirPerfil('tecnico'), express.json({ limit: '8kb' }), resolverAlerta);
 // Todos os perfis: Luna (com as ferramentas do perfil) e eventos em tempo real.
 apiRoutes.post('/luna', express.json({ limit: '32kb' }), perguntar);
 apiRoutes.post('/luna/voz', express.json({ limit: '8kb' }), falar);

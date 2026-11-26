@@ -9,6 +9,7 @@ import { bancoAusente } from './database/supabase.js';
 import { apiRoutes } from './routes/apiRoutes.js';
 import { conectarMqtt } from './services/mqttService.js';
 import { receberMensagem, iniciarIngestao } from './services/ingestaoService.js';
+import { iniciarMotor } from './services/motorAlertasService.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -22,6 +23,7 @@ app.use('/api', apiRoutes);
 if (bancoAusente.length) console.warn('[banco] não configurado: preencha ' + bancoAusente.join(', ') + ' no .env. A API responde, mas sem dados.');
 else {
   iniciarIngestao();
+  iniciarMotor();
   conectarMqtt(receberMensagem);
 }
 
