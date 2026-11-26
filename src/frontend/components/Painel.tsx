@@ -1,10 +1,10 @@
 'use client';
 // EcoFluxo · painel (identidade e interação do protótipo HydroVolt), com login e visão por perfil
 // (RF01, Quadro 3 da documentação):
-// - Gestor(a) de facilities: Visão geral, Ativos, Central de alertas, Indicadores, Comparar edifícios
-//   e Exportar dados;
+// - Gestor(a) de facilities: Visão geral, Ativos (com avisos para os técnicos), Central de alertas e
+//   Limites de alerta;
 // - Consultor(a) de sustentabilidade ESG: Indicadores de consumo, Comparar edifícios e Exportar dados;
-// - Técnico(a) de manutenção: Fila de campo.
+// - Técnico(a) de manutenção: app de campo (Início, Alertas, Ficha do equipamento e Conta).
 // O ESP32 (ou o MQTTX Web) publica no broker EMQX Cloud, o backend grava no Supabase e o painel lê do
 // banco pela API, que confere a sessão e o perfil em toda chamada. O painel se atualiza pelos eventos
 // de /api/eventos. Nesta etapa há um único edifício, o da bancada, e nenhum limiar gera alertas.
@@ -22,7 +22,8 @@ import { VisaoGeral, type Destino, type EstadoVisao } from './VisaoGeral';
 import { TelaAtivos } from './Ativos';
 import { TelaAlertas } from './Alertas';
 import { TelaExportar, TelaIndicadores } from './Indicadores';
-import { TelaCampo } from './Campo';
+import { TelaCampo, type AbaCampo } from './Campo';
+import { TelaLimites } from './Limites';
 import { TelaComparar } from './Comparar';
 import { AcessoNegado } from './AcessoNegado';
 import { LunaAvatar } from './luna/Avatar';
@@ -32,26 +33,33 @@ import { IntroLuna } from './luna/Intro';
 /** Nome do edifício quando o banco ainda não respondeu. */
 const EDIFICIO_PADRAO = 'Bancada de testes';
 
-export type Tela = 'visao' | 'ativos' | 'alertas' | 'indicadores' | 'comparar' | 'exportar' | 'campo';
-const ROTA: Record<Tela, string> = { visao: '/', ativos: '/ativos', alertas: '/alertas', indicadores: '/indicadores', comparar: '/comparar', exportar: '/exportar', campo: '/campo' };
+export type Tela = 'visao' | 'ativos' | 'alertas' | 'limites' | 'indicadores' | 'comparar' | 'exportar' | 'campo';
+const ROTA: Record<Tela, string> = { visao: '/', ativos: '/ativos', alertas: '/alertas', limites: '/limites', indicadores: '/indicadores', comparar: '/comparar', exportar: '/exportar', campo: '/campo' };
 const telaDaRota = (caminho: string): Tela => (Object.entries(ROTA).find(([, r]) => r !== '/' && caminho.startsWith(r))?.[0] as Tela | undefined) ?? 'visao';
-/** Abas de cada perfil, na ordem do cabeçalho. */
-const ABAS: Record<Perfil, [Tela, string][]> = {
-  gestor: [['visao', 'Visão geral'], ['ativos', 'Ativos'], ['alertas', 'Alertas'], ['indicadores', 'Indicadores'], ['comparar', 'Comparar'], ['exportar', 'Exportar']],
+/** Abas de cada perfil, na ordem do cabeçalho. O técnico navega entre as telas do app de campo. */
+const ABAS: Record<Perfil, [string, string][]> = {
+  gestor: [['visao', 'Visão geral'], ['ativos', 'Ativos'], ['alertas', 'Alertas'], ['limites', 'Limites']],
   consultor: [['indicadores', 'Indicadores'], ['comparar', 'Comparar edifícios'], ['exportar', 'Exportar dados']],
-  tecnico: [['campo', 'Fila de campo']],
+  tecnico: [['inicio', 'Início'], ['alertas', 'Alertas'], ['conta', 'Conta']],
 };
+
+/** Tela do app de campo na URL: /campo, /campo?tela=alertas|conta ou /campo?alerta=<id>. */
+function lerCampo(): { aba: AbaCampo; alerta: string | null } {
+  if (typeof location === 'undefined') return { aba: 'inicio', alerta: null };
+  const q = new URLSearchParams(location.search), t = q.get('tela'), alerta = q.get('alerta');
+  return { aba: alerta ? 'alertas' : t === 'alertas' || t === 'conta' ? t : 'inicio', alerta };
+}
 
 const estilo = (i: number) => ({ '--i': i }) as CSSProperties;
 
 const rolarAte = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-function Abas({ perfil, tela, contagem, ir }: { perfil: Perfil; tela: Tela; contagem: Partial<Record<Tela, number>>; ir: (t: Tela) => void }) {
+function Abas({ perfil, atual, contagem, ir }: { perfil: Perfil; atual: string; contagem: Record<string, number | undefined>; ir: (id: string) => void }) {
   const ref = useIndicador<HTMLElement>('tabs');
   return (
     <nav className="tabs" data-key="tabs" aria-label="Principal" ref={ref}>
       {ABAS[perfil].map(([t, rotulo]) => (
-        <button key={t} className={tela === t ? 'on' : undefined} aria-current={tela === t ? 'page' : undefined} onClick={() => ir(t)}>
+        <button key={t} className={atual === t ? 'on' : undefined} aria-current={atual === t ? 'page' : undefined} onClick={() => ir(t)}>
           {rotulo}{contagem[t] ? <span className="cnt">{contagem[t]}</span> : null}
         </button>
       ))}
@@ -80,6 +88,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
   const [gatilho, setGatilho] = useState(0);
   const [toast, setToast] = useState<{ msg: string; n: number } | null>(null);
   const [lunaAberta, setLunaAberta] = useState(false);
+  const [campoNav, setCampoNav] = useState<{ aba: AbaCampo; alerta: string | null }>({ aba: 'inicio', alerta: null });
   const [versao, setVersao] = useState(0); // muda a cada leitura nova ou "Atualizar agora" (Comparar recarrega)
   const [pedido, setPedido] = useState<PedidoLuna | null>(null);
 
@@ -122,18 +131,18 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
     ref.current.carregando = false; setCarregando(false);
   }, [perfil, animar]);
 
-  // Dados das outras telas do gestor: Ativos, Central de alertas e Indicadores/Exportar.
+  // Dados das outras telas do gestor: Ativos e Central de alertas.
   const carregarTela = useCallback(async (t: Tela) => {
     if (perfil !== 'gestor') return;
     if (t === 'ativos') setAtivosD(await buscarAtivos());
     else if (t === 'alertas') setAlertasD(await buscarAlertas());
-    else if (t === 'indicadores' || t === 'exportar') setIndD(await buscarIndicadores());
   }, [perfil]);
   useEffect(() => { void carregarTela(tela); }, [tela, carregarTela]);
 
   // Voltar e avançar do navegador trocam a tela.
   useEffect(() => {
-    const f = () => setTela(telaDaRota(location.pathname));
+    const f = () => { setTela(telaDaRota(location.pathname)); setCampoNav(lerCampo()); };
+    setCampoNav(lerCampo());
     window.addEventListener('popstate', f);
     return () => window.removeEventListener('popstate', f);
   }, []);
@@ -156,6 +165,16 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
       if (!vivo || !window.EventSource) return;
       es = new EventSource('/api/eventos');
       ['telemetria', 'status', 'alerta'].forEach((t) => es?.addEventListener(t, agendar));
+      // Notificação na tela: alerta novo, escalonado ou aviso da gestão (o backend só manda ao gestor e
+      // ao técnico do prédio).
+      es.addEventListener('alerta', (e) => {
+        try {
+          const a = JSON.parse((e as MessageEvent).data) as { evento?: string; tipo?: string; severidade?: string; titulo?: string; ativo?: string };
+          if (!a.titulo || !a.evento) return;
+          const rotulo = a.evento === 'escalonado' ? 'Alerta escalonado para Crítico' : a.tipo === 'aviso' ? 'Novo aviso' : 'Novo alerta ' + (a.severidade ?? '');
+          aviso(rotulo.trim() + ': ' + a.titulo + (a.ativo ? ' · ' + a.ativo : ''));
+        } catch { /* evento sem dados */ }
+      });
       es.onerror = () => {
         void fetch('/api/auth/sessao', { cache: 'no-store' }).then((r) => {
           if (r.status === 401) { es?.close(); sessaoCaiu(); return; }
@@ -267,6 +286,14 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
     setTimeout(() => rolarAte(id), 0);
   };
   const recarregar = () => { setMenu(false); setVersao((v) => v + 1); void carregar(true); void carregarTela(tela); };
+  // App de campo do técnico: cada tela e a ficha aberta ficam na URL (o voltar do celular funciona).
+  const navCampo = (aba: AbaCampo, alerta: string | null = null) => {
+    setLateral(false); setMenu(false);
+    history.pushState(null, '', '/campo' + (alerta ? '?alerta=' + encodeURIComponent(alerta) : aba !== 'inicio' ? '?tela=' + aba : ''));
+    setCampoNav({ aba: alerta ? 'alertas' : aba, alerta });
+    window.scrollTo({ top: 0 });
+    if (!alerta) { void carregar(false); animar(); }
+  };
   const exportar = () => {
     if (!D.medicoes.length) { aviso('Ainda não há leituras para exportar.'); return; }
     const linhas = [['Medição', 'Código', 'Sensor', 'Dispositivo', 'Valor', 'Unidade', 'Status', 'Recebida em (BRT)']].concat(
@@ -290,17 +317,20 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
   let i = 0;
   const criticos = D.alertas.lista.filter((a) => a.nivel === 'critico' && a.situacao === 'PENDENTE').length;
   const pendentesCampo = campoD?.alertas.filter((a) => a.situacao === 'PENDENTE').length ?? 0;
-  const foraCampo = campoD?.ativos.filter((a) => a.estado !== 'normal').length ?? 0;
-  const contagem: Partial<Record<Tela, number>> = perfil === 'gestor' ? { alertas: criticos } : perfil === 'tecnico' ? { campo: pendentesCampo } : {};
+  const andamentoCampo = campoD?.alertas.filter((a) => a.situacao === 'CONFIRMADO').length ?? 0;
+  const contagem: Record<string, number | undefined> = perfil === 'gestor' ? { alertas: criticos } : perfil === 'tecnico' ? { alertas: pendentesCampo } : {};
+  const abaAtual = perfil === 'tecnico' ? campoNav.aba : tela;
+  const irAba = (id: string) => (perfil === 'tecnico' ? navCampo(id as AbaCampo) : irTela(id as Tela));
 
   return (
     <>
-      <div id="app" className={'app' + (boot ? ' boot' : '')} aria-busy={carregando}>
+      <div id="app" className={'app' + (boot ? ' boot' : '') + (perfil === 'tecnico' ? ' app--tecnico' : '')} aria-busy={carregando}>
         <div className="shell">
           <div className="logo"><Pulso />EcoFluxo</div>
           <header className="top">
             <button className="ib burger" aria-label="Abrir menu lateral" onClick={() => setLateral((s) => !s)}><Icone n="menu" /></button>
-            <Abas perfil={perfil} tela={tela} contagem={contagem} ir={irTela} />
+            {perfil === 'tecnico' ? <div className="logo m-logo"><Pulso />EcoFluxo</div> : null}
+            <Abas perfil={perfil} atual={abaAtual} contagem={contagem} ir={irAba} />
             <div className="acts">
               {perfil === 'gestor' ? (
                 <form className={'gsearch' + (busca ? ' open' : '')} id="gs" role="search" onSubmit={buscar}>
@@ -314,7 +344,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
                   <Icone n="bell" />{criticos ? <span className="badge">{criticos}</span> : null}
                 </button>
               ) : perfil === 'tecnico' ? (
-                <button className="ib" aria-label={'Alertas pendentes na sua fila: ' + pendentesCampo} onClick={() => irTela('campo')}>
+                <button className="ib" aria-label={'Alertas pendentes na sua fila: ' + pendentesCampo} onClick={() => navCampo('alertas')}>
                   <Icone n="bell" />{pendentesCampo ? <span className="badge">{pendentesCampo}</span> : null}
                 </button>
               ) : null}
@@ -335,7 +365,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
               <>
                 <button className="sitem" style={estilo(i++)} onClick={() => irTela('alertas')}><Icone n="clock" />Aguardando ação<span className="meta">{D.alertas.pendentes}</span></button>
                 <button className="sitem" style={estilo(i++)} onClick={() => irTela('ativos')}><Icone n="off" />Sem comunicação<span className="meta">{D.disponibilidade.desconectados}</span></button>
-                <button className="sitem" style={estilo(i++)} onClick={() => irTela('indicadores')}><Icone n="leaf" />Indicadores de consumo</button>
+                <button className="sitem" style={estilo(i++)} onClick={() => irTela('limites')}><Icone n="sliders" />Limites de alerta</button>
               </>
             ) : perfil === 'consultor' ? (
               <>
@@ -345,18 +375,24 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
               </>
             ) : (
               <>
-                <button className="sitem" style={estilo(i++)} onClick={() => irTela('campo')}><Icone n="clock" />Alertas pendentes<span className="meta">{pendentesCampo}</span></button>
-                <button className="sitem" style={estilo(i++)} onClick={() => irTela('campo')}><Icone n="tri" />Ativos fora do normal<span className="meta">{foraCampo}</span></button>
+                <button className="sitem" style={estilo(i++)} onClick={() => navCampo('alertas')}><Icone n="clock" />Aguardando atendimento<span className="meta">{pendentesCampo}</span></button>
+                <button className="sitem" style={estilo(i++)} onClick={() => navCampo('alertas')}><Icone n="wrench" />Em atendimento<span className="meta">{andamentoCampo}</span></button>
               </>
             )}
           </aside>
           <main className={'panel' + (anim ? ' anim' : '')} id="main" ref={mainRef}>
-            {tela === 'ativos' ? <TelaAtivos d={ativosD} />
+            {tela === 'ativos' ? <TelaAtivos d={ativosD} aviso={aviso} aoMudar={() => void carregarTela('ativos')} />
               : tela === 'alertas' ? <TelaAlertas d={alertasD} />
+              : tela === 'limites' ? <TelaLimites aviso={aviso} />
               : tela === 'indicadores' ? <TelaIndicadores d={indD} edificio={edificio} gatilho={gatilho} irExportar={() => irTela('exportar')} />
               : tela === 'comparar' ? <TelaComparar versao={versao} />
               : tela === 'exportar' ? <TelaExportar d={indD} edificio={edificio} voltar={() => irTela('indicadores')} aviso={aviso} />
-              : tela === 'campo' ? <TelaCampo d={campoD} edificio={edificio} perguntar={abrirLuna} recarregar={() => void carregar(false)} aviso={aviso} />
+              : tela === 'campo' ? (
+                <TelaCampo
+                  d={campoD} usuario={usuario} aba={campoNav.aba} alerta={campoNav.alerta}
+                  ir={navCampo} abrir={(id) => navCampo('alertas', id)} recarregar={() => void carregar(false)} aviso={aviso}
+                />
+              )
               : (
                 <VisaoGeral
                   d={D} edificio={edificio} e={visao} gatilho={gatilho}
@@ -382,6 +418,17 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
           </button>
         ) : null}
         {lateral ? <div className="scrim side-scrim" style={{ zIndex: 65 }} onClick={() => setLateral(false)} /> : null}
+        {perfil === 'tecnico' ? (
+          <nav className="mnav" aria-label="Navegação do app de campo">
+            {([['inicio', 'Início', 'home'], ['alertas', 'Alertas', 'bell'], ['luna', 'Luna', ''], ['conta', 'Conta', 'user']] as const).map(([id, rotulo, ic]) => id === 'luna' ? (
+              <button key={id} onClick={() => abrirLuna()} aria-label="Abrir a Luna, agente de IA"><LunaAvatar tam="xs" />{rotulo}</button>
+            ) : (
+              <button key={id} className={campoNav.aba === id ? 'on' : undefined} aria-current={campoNav.aba === id ? 'page' : undefined} onClick={() => navCampo(id)}>
+                <Icone n={ic} />{rotulo}{id === 'alertas' && pendentesCampo ? <span className="cnt">{pendentesCampo}</span> : null}
+              </button>
+            ))}
+          </nav>
+        ) : null}
       </div>
       <LunaConversa aberto={lunaAberta} pedido={pedido} dados={perfil === 'gestor' && recebido ? D : null} edificio={edificio} aoFechar={fecharLuna} aviso={aviso} />
       {toast ? (

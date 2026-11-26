@@ -1,7 +1,7 @@
 // Motor de alertas e atendimento do técnico (RF08 / RF09), sem banco.
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { avaliar, deveSuprimir, lerNotaTecnica, limiaresPara, notaTecnica, precisaEscalonar, textoDoAlerta } from '../models/regrasAlerta.js';
+import { avaliar, categoriaDa, deveSuprimir, erroDaFaixa, lerNotaTecnica, limiaresPara, notaTecnica, precisaEscalonar, sentidoDoCadastro, textoDoAlerta } from '../models/regrasAlerta.js';
 
 const hvac = { id: 'ar', asset_code: 'HVAC-01', name: 'Ar-condicionado', asset_type: 'HVAC', specialty: 'climatizacao', location_id: 'l1' };
 const quadro = { id: 'q', asset_code: 'QUADRO-01', name: 'Caixa de energia', asset_type: 'QUADRO_ELETRICO', specialty: 'eletrica', location_id: 'l1' };
@@ -22,6 +22,37 @@ test('Limiares padrão (normas) e cadastro da gestão tem prioridade', () => {
   assert.equal(avaliar(105, limiaresPara(quadro, 'tensao_rms')).severidade, 'Crítico', 'subtensão abaixo de 110 V');
   assert.equal(avaliar(127, limiaresPara(quadro, 'tensao_rms')), null);
   assert.deepEqual(limiaresPara(hvac, 'passagens'), [], 'presença não gera alerta');
+});
+
+test('Limites da gestão: o cadastro troca só o lado dele; o outro lado segue o padrão', () => {
+  // Tensão baixa cadastrada (crítico menor que atenção): 120/115 V. A alta continua 133/135 V (PRODIST).
+  const baixa = [{ asset_type: 'QUADRO_ELETRICO', location_id: 'l1', tipo_medicao: 'tensao_rms', attention_threshold: 120, critical_threshold: 115, ack_timeout_minutes: 20, hysteresis_minutes: 45 }];
+  assert.equal(sentidoDoCadastro(baixa[0]), 'abaixo');
+  const l = limiaresPara(quadro, 'tensao_rms', baixa);
+  assert.deepEqual(l.map(x => [x.sentido, x.origem]), [['abaixo', 'cadastro'], ['acima', 'padrao']]);
+  assert.equal(avaliar(118, l).severidade, 'Atenção', '118 V já é atenção com o cadastro novo');
+  assert.equal(avaliar(114, l).severidade, 'Crítico');
+  assert.equal(avaliar(136, l).severidade, 'Crítico', 'tensão alta continua pelo padrão');
+  assert.equal(avaliar(127, l), null);
+  assert.equal(l[1].ackMin, 20, 'prazos do cadastro valem para a medição inteira');
+  // Cadastro de outro local não vale para este ativo; o geral do tipo (sem local) vale.
+  assert.equal(limiaresPara(quadro, 'tensao_rms', [{ ...baixa[0], location_id: 'outro' }])[0].origem, 'padrao');
+  assert.equal(limiaresPara(quadro, 'tensao_rms', [{ ...baixa[0], location_id: null }])[0].origem, 'cadastro');
+  // Medição sem padrão passa a alertar quando a gestão cadastra.
+  const pres = { id: 'p', asset_type: 'PRESENCA', specialty: 'manutencao_geral', location_id: 'l1' };
+  assert.equal(avaliar(40, limiaresPara(pres, 'passagens', [{ asset_type: 'PRESENCA', location_id: 'l1', tipo_medicao: 'passagens', attention_threshold: 30, critical_threshold: 50 }])).severidade, 'Atenção');
+});
+
+test('Faixa cadastrada: atenção antes do crítico no sentido escolhido', () => {
+  assert.equal(erroDaFaixa({ sentido: 'acima', atencao: 27, critico: 30 }, 'temperatura_ambiente'), null);
+  assert.equal(erroDaFaixa({ sentido: 'acima', atencao: null, critico: 30 }, 'temperatura_ambiente'), null, 'atenção é opcional acima');
+  assert.match(erroDaFaixa({ sentido: 'acima', atencao: 31, critico: 30 }, 'temperatura_ambiente'), /menor que o crítico/);
+  assert.match(erroDaFaixa({ sentido: 'abaixo', atencao: null, critico: 110 }, 'tensao_rms'), /informe também/);
+  assert.match(erroDaFaixa({ sentido: 'abaixo', atencao: 100, critico: 110 }, 'tensao_rms'), /maior que o crítico/);
+  assert.equal(erroDaFaixa({ sentido: 'abaixo', atencao: 117, critico: 110 }, 'tensao_rms'), null);
+  assert.match(erroDaFaixa({ sentido: 'acima', atencao: 1, critico: null }, 'corrente_rms'), /crítico/);
+  assert.equal(erroDaFaixa({ sentido: 'acima', atencao: null, critico: 1 }, 'vazamento_detectado'), null);
+  assert.equal(categoriaDa('aviso'), 'aviso');
 });
 
 test('Texto do alerta em linguagem de cliente', () => {

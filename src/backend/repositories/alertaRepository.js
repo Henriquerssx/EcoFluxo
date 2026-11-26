@@ -56,7 +56,21 @@ export async function pendentesAntesDe(antesIso) {
 
 /** Limiares cadastrados pela gestão (asset_thresholds). */
 export async function listarLimiares() {
-  return verificar(await exigirBanco().from('asset_thresholds').select('asset_type, location_id, tipo_medicao, unidade, attention_threshold, critical_threshold, ack_timeout_minutes, hysteresis_minutes'), 'listar limiares') ?? [];
+  return verificar(await exigirBanco().from('asset_thresholds').select('id, asset_type, location_id, tipo_medicao, unidade, min_physical_limit, max_physical_limit, attention_threshold, critical_threshold, ack_timeout_minutes, hysteresis_minutes, updated_by, updated_at'), 'listar limiares') ?? [];
+}
+
+/** Grava (ou atualiza) o limiar de um tipo de ativo num local e uma medição. */
+export async function salvarLimiar(linha) {
+  const r = await exigirBanco().from('asset_thresholds')
+    .upsert(linha, { onConflict: 'location_id,asset_type,tipo_medicao' })
+    .select('id, asset_type, location_id, tipo_medicao, unidade, attention_threshold, critical_threshold, ack_timeout_minutes, hysteresis_minutes, updated_by, updated_at').single();
+  return verificar(r, 'salvar limiar');
+}
+
+/** Apaga o limiar do local (volta a valer o geral do tipo ou o padrão do código). */
+export async function removerLimiar(locationId, tipoAtivo, tipo) {
+  const r = await exigirBanco().from('asset_thresholds').delete().eq('location_id', locationId).eq('asset_type', tipoAtivo).eq('tipo_medicao', tipo).select('id');
+  return (verificar(r, 'remover limiar') ?? []).length;
 }
 
 /** Eventos de auditoria de um alerta (mudanças de situação), do mais antigo para o mais novo. */

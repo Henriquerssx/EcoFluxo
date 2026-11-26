@@ -9,6 +9,7 @@ import { abrirEventos } from '../controllers/eventosController.js';
 import { obterSaude } from '../controllers/saudeController.js';
 import { obterAtivos } from '../controllers/ativosController.js';
 import { obterAlertas } from '../controllers/alertasController.js';
+import { enviarAviso, gravarLimite, obterLimites, voltarAoPadrao } from '../controllers/limitesController.js';
 import { iniciar, obterCampo, obterComparacao, obterFicha, obterIndicadores, resolverAlerta } from '../controllers/perfisController.js';
 import { falar, perguntar } from '../controllers/lunaController.js';
 import { entrarNaPlataforma, obterSessao, pedirRecuperacao, registrarPaginaNegada, sair, trocarSenha } from '../controllers/authController.js';
@@ -45,10 +46,15 @@ apiRoutes.post('/auth/acesso-negado', express.json({ limit: '1kb' }), registrarP
 apiRoutes.get('/visao-geral', exigirPerfil('gestor'), obterVisaoGeral);
 apiRoutes.get('/ativos', exigirPerfil('gestor'), obterAtivos);
 apiRoutes.get('/alertas', exigirPerfil('gestor'), obterAlertas);
-// Indicadores de consumo, comparação entre edifícios e exportação (feita no navegador): consultor(a)
-// ESG e também gestor(a) de facilities (Quadro 3: RF10 a RF13).
-apiRoutes.get('/indicadores', exigirPerfil('consultor', 'gestor'), obterIndicadores);
-apiRoutes.get('/comparacao', exigirPerfil('consultor', 'gestor'), obterComparacao);
+// Limites de alerta por ativo e medição (cadastro de limiares, Quadro 3) e avisos para os técnicos.
+apiRoutes.get('/limites', exigirPerfil('gestor'), obterLimites);
+apiRoutes.put('/limites/:ativoId/:medicao', exigirPerfil('gestor'), express.json({ limit: '4kb' }), gravarLimite);
+apiRoutes.delete('/limites/:ativoId/:medicao', exigirPerfil('gestor'), voltarAoPadrao);
+apiRoutes.post('/avisos', exigirPerfil('gestor'), express.json({ limit: '8kb' }), enviarAviso);
+// Consultor(a) de sustentabilidade ESG: indicadores de consumo, comparação entre edifícios e a
+// exportação (feita no navegador). Decisão do grupo: essas telas ficam só com o consultor.
+apiRoutes.get('/indicadores', exigirPerfil('consultor'), obterIndicadores);
+apiRoutes.get('/comparacao', exigirPerfil('consultor'), obterComparacao);
 // Técnico(a) de manutenção: fila de campo, ficha técnica e atendimento dos alertas (RF08 / RF09).
 apiRoutes.get('/campo', exigirPerfil('tecnico'), obterCampo);
 apiRoutes.get('/campo/alertas/:id', exigirPerfil('tecnico'), obterFicha);

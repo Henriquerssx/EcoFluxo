@@ -1,20 +1,30 @@
-// Eventos em tempo real para o painel (Server-Sent Events): o navegador mantém uma conexão
-// aberta em /api/eventos e recarrega os indicadores quando chega uma leitura.
+// Eventos em tempo real para o painel (Server-Sent Events): o navegador mantém uma conexão aberta em
+// /api/eventos e se atualiza quando chega uma leitura ou um alerta. Cada conexão guarda o usuário da
+// sessão: eventos de alerta só vão para o gestor(a) e para o técnico(a) do prédio do alerta; o
+// consultor(a) ESG não recebe alertas operacionais (RF01, Quadro 3).
 
-const clientes = new Set();
+const clientes = new Map(); // res -> { perfil, predios }
 
-export function adicionarCliente(res) {
-  clientes.add(res);
+export function adicionarCliente(res, usuario) {
+  clientes.set(res, { perfil: usuario?.perfil ?? null, predios: usuario?.predios ?? [] });
   res.on('close', () => clientes.delete(res));
 }
 
-/** Envia um evento a todos os painéis abertos. */
+/** Quem pode receber o evento: alertas só para gestor e técnico (deste prédio, quando informado). */
+export function podeReceber(cliente, tipo, dados) {
+  if (tipo !== 'alerta') return true;
+  if (cliente.perfil === 'gestor') return true;
+  if (cliente.perfil !== 'tecnico') return false;
+  return !dados?.predio || cliente.predios.includes(dados.predio);
+}
+
+/** Envia um evento aos painéis abertos que podem recebê-lo. */
 export function emitir(tipo, dados) {
   const msg = 'event: ' + tipo + '\ndata: ' + JSON.stringify(dados) + '\n\n';
-  for (const res of clientes) res.write(msg);
+  for (const [res, cliente] of clientes) if (podeReceber(cliente, tipo, dados)) res.write(msg);
 }
 
 export const totalClientes = () => clientes.size;
 
 // Mantém a conexão viva atrás de proxies que encerram conexões ociosas.
-setInterval(() => { for (const res of clientes) res.write(': ping\n\n'); }, 25000).unref();
+setInterval(() => { for (const res of clientes.keys()) res.write(': ping\n\n'); }, 25000).unref();

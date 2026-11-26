@@ -41,3 +41,12 @@ export const esquemaResolucao = z.object({
     .regex(/^[A-Za-z0-9./-]+$/, 'Use só letras, números, ponto, barra ou hífen.'),
 });
 export type DadosResolucao = z.infer<typeof esquemaResolucao>;
+
+/** Aviso do gestor para os técnicos sobre um ativo: mesmas regras do backend. */
+export const esquemaAviso = z.object({
+  ativoId: z.string().min(1, 'Escolha o ativo.'),
+  nivel: z.enum(['atencao', 'critico']),
+  titulo: z.string().trim().min(5, 'Escreva um título com pelo menos 5 caracteres.').max(120, 'O título pode ter no máximo 120 caracteres.'),
+  mensagem: z.string().trim().min(10, 'Descreva o aviso com pelo menos 10 caracteres.').max(1000, 'O aviso pode ter no máximo 1.000 caracteres.'),
+});
+export type DadosAvisoForm = z.infer<typeof esquemaAviso>;

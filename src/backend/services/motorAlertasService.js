@@ -7,7 +7,8 @@ import * as alertasRepo from '../repositories/alertaRepository.js';
 import * as dispositivosRepo from '../repositories/dispositivoRepository.js';
 import * as ativosRepo from '../repositories/ativoRepository.js';
 import { avaliar, deveSuprimir, limiaresPara, precisaEscalonar, textoDoAlerta } from '../models/regrasAlerta.js';
-import { heartbeatDe } from '../models/ativo.js';
+import { heartbeatDe, siteDoAtivo } from '../models/ativo.js';
+import { TIPOS_AVISO } from '../models/alerta.js';
 import { emitir } from './eventosService.js';
 import { auditar } from './auditoriaService.js';
 import { invalidarCache } from './visaoGeralService.js';
@@ -17,6 +18,14 @@ const RECARGA_LIMIARES_MS = 60000;
 let limiares = [], limiaresEm = 0;
 // Ativo + grandeza com alerta em criação: evita dois lotes seguidos criarem o mesmo alerta.
 const emCriacao = new Set();
+
+/** A gestão mudou um limite: a próxima leitura já usa o valor novo. */
+export function recarregarLimiares() {
+  limiaresEm = 0;
+}
+
+/** Limiares em cache (a ingestão usa os limites físicos cadastrados, RN08). */
+export const limiaresAtuais = () => carregarLimiares();
 
 async function carregarLimiares() {
   if (Date.now() - limiaresEm < RECARGA_LIMIARES_MS) return limiares;
@@ -46,7 +55,7 @@ async function criarAlerta({ ativo, dispositivo, tipo, valor, unidade, severidad
     });
     auditar(null, { acao: 'ALERT_CREATED', resultado: 'SUCCESS', detalhes: { alerta: alerta.id, ativo: ativo.asset_code, tipo, severidade, valor } });
     invalidarCache();
-    emitir('alerta', { id: alerta.id, severidade, titulo });
+    emitir('alerta', { id: alerta.id, evento: 'novo', tipo: TIPOS_AVISO.includes(tipo) ? 'aviso' : 'alerta', severidade, titulo, ativo: ativo.name, predio: siteDoAtivo(ativo) });
     void comandoLed(dispositivo, 'ligar');
     console.log('[alertas] ' + severidade + ': ' + titulo);
     return alerta;
@@ -103,12 +112,15 @@ async function verificarComunicacao() {
 async function escalonar() {
   const agora = Date.now();
   const candidatos = await alertasRepo.pendentesAntesDe(new Date(agora - 30 * 60000).toISOString());
+  const ativoPorId = candidatos.length ? new Map((await ativosRepo.listarComLocal()).map(x => [x.id, x])) : new Map();
   for (const a of candidatos) {
-    if (!precisaEscalonar(a, agora, 30)) continue;
+    // Avisos (comunicação e aviso da gestão) são informativos: não escalam para Crítico.
+    if (TIPOS_AVISO.includes(a.tipo_medicao) || !precisaEscalonar(a, agora, 30)) continue;
     const atualizado = await alertasRepo.atualizarSe(a.id, 'PENDENTE', { escalated_to_critical: true, severity: 'Crítico' });
     if (!atualizado) continue;
     auditar(null, { acao: 'ALERT_ESCALATED', resultado: 'SUCCESS', detalhes: { alerta: a.id, de: a.severity, para: 'Crítico' } });
-    emitir('alerta', { id: a.id, severidade: 'Crítico', titulo: a.title });
+    const at = ativoPorId.get(a.asset_id);
+    emitir('alerta', { id: a.id, evento: 'escalonado', tipo: 'alerta', severidade: 'Crítico', titulo: a.title, ativo: at?.name ?? '', predio: at ? siteDoAtivo(at) : '' });
   }
   if (candidatos.length) invalidarCache();
 }

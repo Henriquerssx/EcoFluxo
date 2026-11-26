@@ -107,10 +107,11 @@ test('Rotas: sem sessão 401, perfil errado 403 (auditado), perfil certo passa; 
 });
 
 test('Páginas do painel por perfil (Quadro 3) e aviso de página negada', () => {
-  assert.ok(PAGINAS_DO_PERFIL.gestor.includes('/indicadores') && PAGINAS_DO_PERFIL.gestor.includes('/comparar') && PAGINAS_DO_PERFIL.gestor.includes('/exportar'));
+  assert.ok(!PAGINAS_DO_PERFIL.gestor.includes('/indicadores') && !PAGINAS_DO_PERFIL.gestor.includes('/comparar') && !PAGINAS_DO_PERFIL.gestor.includes('/exportar'), 'indicadores, comparação e exportação são só do consultor');
   assert.equal(paginaNegada('tecnico', '/ativos'), true);
   assert.equal(paginaNegada('consultor', '/'), true);
-  assert.equal(paginaNegada('gestor', '/comparar'), false);
+  assert.equal(paginaNegada('gestor', '/comparar'), true);
+  assert.equal(paginaNegada('gestor', '/limites'), false);
   assert.equal(paginaNegada('gestor', '/campo'), true);
   assert.equal(paginaNegada('tecnico', '/nao-existe'), false, 'só páginas reais vão para a auditoria');
   assert.deepEqual(esquemaPaginaNegada.parse({ pagina: '/ativos/' }), { pagina: '/ativos' });

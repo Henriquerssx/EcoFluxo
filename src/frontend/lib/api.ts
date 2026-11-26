@@ -1,7 +1,7 @@
 // Chamadas ao backend. As rotas /api/* são repassadas pelo Next (next.config.ts).
 // O tratamento de falhas fica para a próxima sprint: por enquanto, sem resposta válida o painel
 // mostra os dados vazios. Resposta 401 (sessão expirada) leva de volta ao login.
-import type { Alertas, Ativos, Campo, Comparacao, FichaAlerta, Indicadores, VisaoGeral } from './tipos';
+import type { Alertas, Ativos, Campo, Comparacao, DadosAviso, DadosLimite, FichaAlerta, Indicadores, Limites, VisaoGeral } from './tipos';
 import { sessaoCaiu } from './sessao';
 
 export const URL_VISAO_GERAL = '/api/visao-geral';
@@ -78,4 +78,26 @@ async function acaoAlerta(id: string, acao: 'atendimento' | 'resolver', corpo?: 
   }
 }
 export const iniciarAtendimento = (id: string) => acaoAlerta(id, 'atendimento');
+
+/** Pedido que altera algo (limites e avisos do gestor): devolve o JSON ou lança erro com a mensagem. */
+async function enviar(url: string, metodo: 'POST' | 'PUT' | 'DELETE', corpo?: object): Promise<void> {
+  let r: Response;
+  try {
+    r = await fetch(url, { method: metodo, headers: { 'Content-Type': 'application/json' }, body: corpo ? JSON.stringify(corpo) : undefined });
+  } catch {
+    throw new Error('Sem conexão com a plataforma. Tente de novo.');
+  }
+  if (r.status === 401) { sessaoCaiu(); throw new Error('Sua sessão terminou. Entre de novo.'); }
+  if (!r.ok) {
+    const j = (await r.json().catch(() => ({}))) as { erro?: string };
+    throw new Error(r.status >= 500 && r.status !== 502 ? 'A plataforma não respondeu. Tente de novo.' : j.erro || 'Não foi possível salvar agora.');
+  }
+}
+const rotaLimite = (ativoId: string, medicao: string) => '/api/limites/' + encodeURIComponent(ativoId) + '/' + encodeURIComponent(medicao);
+/** Limites de alerta de cada ativo (gestor). */
+export const buscarLimites = () => buscarJson<Limites>('/api/limites');
+export const salvarLimite = (ativoId: string, medicao: string, dados: DadosLimite) => enviar(rotaLimite(ativoId, medicao), 'PUT', dados);
+export const restaurarLimite = (ativoId: string, medicao: string) => enviar(rotaLimite(ativoId, medicao), 'DELETE');
+/** Aviso do gestor para os técnicos sobre um ativo. */
+export const enviarAviso = (dados: DadosAviso) => enviar('/api/avisos', 'POST', dados);
 export const resolverAlerta = (id: string, dados: { descricao: string; os: string }) => acaoAlerta(id, 'resolver', dados);

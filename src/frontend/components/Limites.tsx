@@ -1,0 +1,293 @@
+'use client';
+// Limites de alerta (RF08, Quadro 3: cadastro de limiares é do gestor(a) de facilities). Para cada
+// ativo e medição monitorada, a gestão define até onde a leitura é normal, a partir de quando vira
+// Atenção e Crítico, o prazo para escalonar e a janela sem repetir o alerta. Sem cadastro, valem os
+// padrões das normas. A próxima leitura já usa o valor salvo.
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import type { AtivoLimites, DadosLimite, FaixaLimite, LimiteMedicao, Limites, Sentido } from '@/lib/tipos';
+import { buscarLimites, restaurarLimite, salvarLimite } from '@/lib/api';
+import { quando } from '@/lib/comunicacao';
+import { nomeMedicao } from '@/lib/medicoes';
+import { Cabecalho, Icone, Rb, Segmentado, iconeDaCategoria, type NomeIcone } from './ui';
+
+const ICONE_GRUPO: Record<string, NomeIcone> = { agua: 'drop', energia: 'bolt', climatizacao: 'cpu', presenca: 'signal' };
+const un = (u: string) => (u === 'C' ? '°C' : u === 'bool' || u === 'un' ? '' : u);
+const n2 = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+const comUn = (v: number, u: string) => n2(v) + (un(u) ? ' ' + un(u) : u === 'un' ? ' passagens' : '');
+
+type Zona = 'normal' | 'atencao' | 'critico';
+/** Zona de um valor frente às faixas (mesma regra do motor de alertas). */
+function zonaDe(v: number, faixas: FaixaLimite[]): Zona {
+  let z: Zona = 'normal';
+  for (const f of faixas) {
+    const passou = (x: number | null) => x !== null && (f.sentido === 'abaixo' ? v < x : v >= x);
+    if (passou(f.critico)) return 'critico';
+    if (passou(f.atencao)) z = 'atencao';
+  }
+  return z;
+}
+
+/** Barra com as zonas normal, atenção e crítico, na escala dos próprios limites. */
+function BarraFaixas({ faixas, unidade }: { faixas: FaixaLimite[]; unidade: string }) {
+  if (unidade === 'bool') {
+    return (
+      <div className="lim-barra" role="img" aria-label="Seco: normal. Água no piso: crítico.">
+        <div className="lim-zonas"><i className="zona--normal" style={{ width: '50%' }} /><i className="zona--critico" style={{ width: '50%' }} /></div>
+        <div className="lim-marcas lim-marcas--texto"><span style={{ left: '25%' }}>Seco</span><span style={{ left: '75%' }}>Água no piso</span></div>
+      </div>
+    );
+  }
+  const pontos = [...new Set(faixas.flatMap((f) => [f.atencao, f.critico]).filter((x): x is number => x !== null))].sort((a, b) => a - b);
+  if (!pontos.length) return <div className="lim-barra lim-barra--vazia"><span>Sem limite: esta medição não gera alerta</span></div>;
+  const vao = pontos.at(-1)! - pontos[0] || Math.abs(pontos[0]) * 0.4 || 1;
+  const lo = pontos[0] - vao * 0.45, hi = pontos.at(-1)! + vao * 0.45;
+  const marcas = [lo, ...pontos, hi];
+  const pos = (x: number) => ((x - lo) / (hi - lo)) * 100;
+  // Rótulos muito próximos (ex.: 133 e 135 V) descem para uma segunda linha.
+  const baixos = new Set<number>();
+  pontos.forEach((x, i) => { if (i && pos(x) - pos(pontos[i - 1]) < 8 && !baixos.has(pontos[i - 1])) baixos.add(x); });
+  return (
+    <div className={'lim-barra' + (baixos.size ? ' lim-barra--2' : '')} role="img" aria-label={'Faixas: ' + textoFaixas(faixas, unidade)}>
+      <div className="lim-zonas">
+        {marcas.slice(0, -1).map((x, i) => {
+          const z = zonaDe((x + marcas[i + 1]) / 2, faixas);
+          return <i key={i} className={'zona--' + z} style={{ width: pos(marcas[i + 1]) - pos(x) + '%' }} />;
+        })}
+      </div>
+      <div className="lim-marcas">
+        {pontos.map((x) => <span key={x} className={baixos.has(x) ? 'baixo' : undefined} style={{ left: pos(x) + '%' } as CSSProperties}>{n2(x)}</span>)}
+      </div>
+    </div>
+  );
+}
+
+/** "Normal até 27 °C · Atenção de 27 a 30 °C · Crítico a partir de 30 °C" (e a versão com dois lados). */
+/** Faixas em três itens curtos: Normal "117 – 133 V", Atenção "< 117 · ≥ 133 V", Crítico "< 110 · ≥ 135 V". */
+function resumoFaixas(faixas: FaixaLimite[], u: string): { normal: string; atencao: string | null; critico: string | null } {
+  if (u === 'bool') return { normal: 'Seco', atencao: null, critico: 'Água no piso' };
+  const ac = faixas.find((f) => f.sentido === 'acima'), ab = faixas.find((f) => f.sentido === 'abaixo');
+  const fim = un(u) ? ' ' + un(u) : '';
+  if (!ac && !ab) return { normal: 'Sempre (sem limite)', atencao: null, critico: null };
+  const iniAc = ac ? ac.atencao ?? ac.critico : null, iniAb = ab ? ab.atencao ?? ab.critico : null;
+  const normal = iniAb !== null && iniAc !== null ? n2(iniAb!) + ' – ' + n2(iniAc!) + fim : iniAc !== null ? '< ' + n2(iniAc!) + fim : '≥ ' + n2(iniAb!) + fim;
+  const junta = (xs: (string | null)[]) => { const v = xs.filter(Boolean); return v.length ? v.join(' · ') + fim : null; };
+  return {
+    normal,
+    atencao: junta([ab?.atencao != null ? '< ' + n2(ab.atencao) : null, ac?.atencao != null ? '≥ ' + n2(ac.atencao) : null]),
+    critico: junta([ab?.critico != null ? '< ' + n2(ab.critico) : null, ac?.critico != null ? '≥ ' + n2(ac.critico) : null]),
+  };
+}
+
+/** As três faixas lado a lado, cada uma com a cor da zona. */
+function ResumoFaixas({ faixas, unidade, compacto }: { faixas: FaixaLimite[]; unidade: string; compacto?: boolean }) {
+  const r = resumoFaixas(faixas, unidade);
+  const itens: [string, string, string | null][] = [['normal', 'Normal', r.normal], ['atencao', 'Atenção', r.atencao], ['critico', 'Crítico', r.critico]];
+  return (
+    <ul className={'lim-resumo' + (compacto ? ' lim-resumo--compacto' : '')}>
+      {itens.filter(([, , v]) => v).map(([z, rotulo, v]) => (
+        <li key={z}>
+          <i className={'zona-ponto zona--' + z} /><span>{rotulo}</span>
+          <b className="num">{(v as string).split(' · ').map((parte, k) => <em key={k}>{parte}</em>)}</b>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function textoFaixas(faixas: FaixaLimite[], u: string): string {
+  const ac = faixas.find((f) => f.sentido === 'acima'), ab = faixas.find((f) => f.sentido === 'abaixo');
+  const v = (x: number | null | undefined) => (x === null || x === undefined ? null : comUn(x, u));
+  if (u === 'bool') return 'Crítico quando o sensor detecta água no piso';
+  if (!ac && !ab) return 'Sem limite cadastrado';
+  const normal = ab && ac ? 'Normal entre ' + v(ab.atencao ?? ab.critico) + ' e ' + v(ac.atencao ?? ac.critico)
+    : ac ? 'Normal abaixo de ' + v(ac.atencao ?? ac.critico) : 'Normal a partir de ' + v(ab!.atencao ?? ab!.critico);
+  const atencao = [ab?.atencao !== null && ab ? 'abaixo de ' + v(ab.atencao) : null, ac?.atencao !== null && ac ? 'a partir de ' + v(ac.atencao) : null].filter(Boolean).join(' ou ');
+  const critico = [ab ? 'abaixo de ' + v(ab.critico) : null, ac ? 'a partir de ' + v(ac.critico) : null].filter(Boolean).join(' ou ');
+  return [normal, atencao ? 'Atenção ' + atencao : null, critico ? 'Crítico ' + critico : null].filter(Boolean).join(' · ');
+}
+
+/** "1.234,5" ou "0,5" (pt-BR) e "0.5" viram número; vazio vira null. */
+const numero = (s: string) => {
+  const t = s.trim();
+  if (!t) return null;
+  return Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t);
+};
+const campo = (v: number | null) => (v === null ? '' : String(v).replace('.', ','));
+
+/** Editor lateral: sentido, limites, escalonamento e janela sem repetição, com a prévia da barra. */
+function Editor({ ativo, m, aoFechar, aoSalvar }: { ativo: AtivoLimites; m: LimiteMedicao; aoFechar: () => void; aoSalvar: (msg: string) => void }) {
+  const ref = useRef<HTMLElement>(null);
+  const bool = m.unidade === 'bool';
+  const editavel = m.faixas.find((f) => f.origem === 'cadastro') ?? m.faixas[0] ?? { sentido: 'acima' as Sentido, atencao: null, critico: null, fonte: '' };
+  const [sentido, setSentido] = useState<Sentido>(editavel.sentido);
+  const [atencao, setAtencao] = useState(campo(editavel.atencao));
+  const [critico, setCritico] = useState(campo(editavel.critico));
+  const [ackMin, setAckMin] = useState(String(m.ackMin));
+  const [supressaoMin, setSupressaoMin] = useState(String(m.supressaoMin));
+  const [erro, setErro] = useState('');
+  const [salvando, setSalvando] = useState(false);
+
+  useEffect(() => {
+    ref.current?.querySelector<HTMLElement>('input')?.focus();
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') aoFechar(); };
+    document.addEventListener('keydown', k);
+    return () => document.removeEventListener('keydown', k);
+  }, [aoFechar]);
+
+  // Ao trocar o sentido, sugere os valores daquele lado (cadastro ou padrão).
+  const trocarSentido = (s: Sentido) => {
+    setSentido(s);
+    const f = m.faixas.find((x) => x.sentido === s) ?? m.padrao.find((x) => x.sentido === s);
+    setAtencao(campo(f?.atencao ?? null)); setCritico(campo(f?.critico ?? null));
+  };
+
+  const a = numero(atencao), c = numero(critico);
+  const invalido = (x: number | null) => x !== null && !Number.isFinite(x);
+  const msgErro = bool ? '' : invalido(a) || invalido(c) ? 'Use só números (vírgula para decimais).'
+    : c === null ? 'Informe o limite crítico.'
+    : sentido === 'abaixo' && a === null ? 'Abaixo do normal, informe também o limite de atenção.'
+    : a !== null && sentido === 'acima' && !(a < c) ? 'O limite de atenção precisa ser menor que o crítico.'
+    : a !== null && sentido === 'abaixo' && !(a > c) ? 'Abaixo do normal, o limite de atenção precisa ser maior que o crítico.' : '';
+  const outroLado = m.faixas.filter((f) => f.sentido !== sentido && f.origem === 'padrao');
+  const previa: FaixaLimite[] = bool ? m.faixas : [{ sentido, atencao: a, critico: c, fonte: '' }, ...outroLado];
+
+  const salvar = async () => {
+    if (msgErro) { setErro(msgErro); return; }
+    const dados: DadosLimite = { sentido, atencao: bool ? null : a, critico: bool ? 1 : c, ackMin: Math.round(Number(ackMin)), supressaoMin: Math.round(Number(supressaoMin)) };
+    if (!Number.isFinite(dados.ackMin) || !Number.isFinite(dados.supressaoMin)) { setErro('Informe os prazos em minutos.'); return; }
+    setSalvando(true); setErro('');
+    try { await salvarLimite(ativo.id, m.medicao, dados); aoSalvar('Limite salvo. A próxima leitura já usa o novo valor.'); }
+    catch (e) { setErro((e as Error).message); setSalvando(false); }
+  };
+  const restaurar = async () => {
+    setSalvando(true); setErro('');
+    try { await restaurarLimite(ativo.id, m.medicao); aoSalvar('Limite de volta ao padrão da norma.'); }
+    catch (e) { setErro((e as Error).message); setSalvando(false); }
+  };
+  const u = un(m.unidade);
+
+  return (
+    <>
+      <div className="scrim" onClick={aoFechar} />
+      <aside className="drawer" role="dialog" aria-modal="true" aria-labelledby="lim-t" ref={ref}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
+          <div><div className="eyebrow">{ativo.nome + ' · ' + ativo.codigo}</div><h3 id="lim-t">{nomeMedicao(m.medicao)}</h3></div>
+          <Rb icone="x" label="Fechar" cls="rb--line" onClick={aoFechar} />
+        </div>
+        <section className="lim-previa" aria-label="Prévia das faixas">
+          <BarraFaixas faixas={previa} unidade={m.unidade} />
+          {msgErro ? <p className="cap" style={{ margin: 0 }}>Ajuste os valores para ver as faixas.</p> : <ResumoFaixas faixas={previa} unidade={m.unidade} />}
+        </section>
+        <form noValidate className="form-col" onSubmit={(e) => { e.preventDefault(); void salvar(); }}>
+          {bool ? (
+            <p className="cap" style={{ margin: 0 }}>O sensor de nível informa só se há água no piso: qualquer detecção abre um alerta Crítico. Aqui você ajusta os prazos.</p>
+          ) : (
+            <>
+              <div className="fld">
+                <span>Quando avisar</span>
+                <Segmentado chave="lim-sentido" valor={sentido} label="Sentido do alerta" opcoes={[['acima', 'Acima do normal'], ['abaixo', 'Abaixo do normal']]} aoMudar={trocarSentido} />
+              </div>
+              <div className="lim-campos">
+                <label className="fld">
+                  <span><i className="zona-ponto zona--atencao" />{sentido === 'acima' ? 'Atenção a partir de' : 'Atenção abaixo de'}{u ? ' (' + u + ')' : ''}</span>
+                  <input className="inp" inputMode="decimal" value={atencao} onChange={(e) => setAtencao(e.target.value)} placeholder="Opcional" disabled={salvando} />
+                </label>
+                <label className="fld">
+                  <span><i className="zona-ponto zona--critico" />{sentido === 'acima' ? 'Crítico a partir de' : 'Crítico abaixo de'}{u ? ' (' + u + ')' : ''}</span>
+                  <input className="inp" inputMode="decimal" value={critico} onChange={(e) => setCritico(e.target.value)} disabled={salvando} />
+                </label>
+              </div>
+              {outroLado.length ? (
+                <p className="lim-nota"><Icone n="info" cls="xs" />{(sentido === 'acima' ? 'Abaixo do normal' : 'Acima do normal') + ' segue a norma'}</p>
+              ) : null}
+            </>
+          )}
+          <div className="lim-campos">
+            <label className="fld">
+              <span>Escalonar para Crítico após (min)</span>
+              <input className="inp" inputMode="numeric" value={ackMin} onChange={(e) => setAckMin(e.target.value)} disabled={salvando} />
+            </label>
+            <label className="fld">
+              <span>Não repetir o alerta por (min)</span>
+              <input className="inp" inputMode="numeric" value={supressaoMin} onChange={(e) => setSupressaoMin(e.target.value)} disabled={salvando} />
+            </label>
+          </div>
+          {erro ? <div className="err" role="alert"><Icone n="oct" cls="sm" />{erro}</div> : null}
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 4 }}>
+            <button className="btn btn--cta" style={{ flex: 1 }} type="submit" disabled={salvando}><Icone n="check" cls="sm" />{salvando ? 'Salvando…' : 'Salvar limite'}</button>
+            {m.cadastrado ? <button className="btn btn--outline" type="button" onClick={restaurar} disabled={salvando}><Icone n="refresh" cls="sm" />Voltar ao padrão</button> : null}
+          </div>
+          {m.padrao.length && m.cadastrado ? (
+            <div className="lim-padrao">
+              <span className="cap">Padrão · {[...new Set(m.padrao.map((f) => f.fonte.replace(/\s*\(.*\)$/, '')))].join(', ')}</span>
+              <ResumoFaixas faixas={m.padrao} unidade={m.unidade} compacto />
+            </div>
+          ) : null}
+        </form>
+      </aside>
+    </>
+  );
+}
+
+function LinhaLimite({ m, editar }: { m: LimiteMedicao; editar: () => void }) {
+  const origem = m.cadastrado
+    ? 'Cadastrado' + (m.atualizadoPor ? ' por ' + m.atualizadoPor.split(' ')[0] : '') + (m.atualizadoEm ? ' · ' + quando(m.atualizadoEm) : '')
+    : m.padrao.length ? 'Padrão · ' + m.padrao[0].fonte.replace(/\s*\(.*\)$/, '') : 'Sem limite';
+  return (
+    <li className="lim-linha">
+      <div className="lim-nome">
+        <span className="av"><Icone n={iconeDaCategoria(m.categoria)} /></span>
+        <div><b>{nomeMedicao(m.medicao)}</b><small>{'Normal: ' + resumoFaixas(m.faixas, m.unidade).normal}</small></div>
+      </div>
+      <BarraFaixas faixas={m.faixas} unidade={m.unidade} />
+      <div className="lim-acao">
+        <span className={'tag' + (m.cadastrado ? '' : ' tag--suave')} title={m.faixas.map((f) => f.fonte).join(' · ')}>{origem}</span>
+        <button className="btn btn--line btn--sm" onClick={editar} aria-label={'Editar limite de ' + nomeMedicao(m.medicao)}><Icone n="sliders" cls="sm" />Editar</button>
+      </div>
+    </li>
+  );
+}
+
+export function TelaLimites({ aviso }: { aviso: (m: string) => void }) {
+  const [d, setD] = useState<Limites | null>(null);
+  const [carregando, setCarregando] = useState(true);
+  const [edicao, setEdicao] = useState<{ ativo: string; medicao: string } | null>(null);
+
+  const carregar = useCallback(async () => { setD(await buscarLimites()); setCarregando(false); }, []);
+  useEffect(() => { void carregar(); }, [carregar]);
+
+  const ativoEd = edicao ? d?.ativos.find((a) => a.id === edicao.ativo) : null;
+  const medEd = ativoEd?.medicoes.find((m) => m.medicao === edicao?.medicao) ?? null;
+  const cadastrados = d?.ativos.reduce((s, a) => s + a.medicoes.filter((m) => m.cadastrado).length, 0) ?? 0;
+  const total = d?.ativos.reduce((s, a) => s + a.medicoes.length, 0) ?? 0;
+
+  return (
+    <>
+      <Cabecalho titulo="Limites de alerta" crumb="Limites de alerta" eyebrow={'Faixa normal e alertas · ' + cadastrados + ' de ' + total + ' cadastrados pela gestão'} />
+      <section className="card lim-legenda" aria-label="Como os limites funcionam">
+        <div className="lim-zonas-leg">
+          <span><i className="zona-ponto zona--normal" />Normal: sem alerta</span>
+          <span><i className="zona-ponto zona--atencao" />Atenção: alerta para o técnico</span>
+          <span><i className="zona-ponto zona--critico" />Crítico: alerta com prioridade</span>
+        </div>
+        <p className="cap">Sem cadastro, valem os padrões das normas (ABNT e ANEEL). O valor salvo vale a partir da próxima leitura, sem regravar o ESP32. Sem atendimento, o alerta escala para Crítico no prazo definido.</p>
+      </section>
+      {carregando ? <div className="empty">Carregando os limites…</div> : !d ? <div className="empty">Não foi possível carregar os limites agora.</div> : d.ativos.map((a, i) => (
+        <section className="card" key={a.id} aria-label={'Limites de ' + a.nome} style={{ '--i': i } as CSSProperties}>
+          <div className="chead">
+            <div className="lim-cab"><span className="av"><Icone n={ICONE_GRUPO[a.grupo] ?? 'gauge'} /></span><div><h3>{a.nome}</h3><div className="cap">{a.codigo + (a.local ? ' · ' + a.local : '')}</div></div></div>
+          </div>
+          <ul className="lim-lista">
+            {a.medicoes.map((m) => <LinhaLimite key={m.medicao} m={m} editar={() => setEdicao({ ativo: a.id, medicao: m.medicao })} />)}
+          </ul>
+        </section>
+      ))}
+      {ativoEd && medEd ? (
+        <Editor
+          key={ativoEd.id + medEd.medicao} ativo={ativoEd} m={medEd} aoFechar={() => setEdicao(null)}
+          aoSalvar={(msg) => { aviso(msg); setEdicao(null); void carregar(); }}
+        />
+      ) : null}
+    </>
+  );
+}

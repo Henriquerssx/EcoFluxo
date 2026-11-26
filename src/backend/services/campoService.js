@@ -12,12 +12,12 @@ import { emitir } from './eventosService.js';
 import { invalidarCache } from './visaoGeralService.js';
 import { talvezDesligarLed } from './motorAlertasService.js';
 import { siteDoAtivo } from '../models/ativo.js';
-import { STATUS_ABERTOS, nivelDoAlerta } from '../models/alerta.js';
-import { CATEGORIAS, categoriaDa, limiaresPara, lerNotaTecnica, notaTecnica } from '../models/regrasAlerta.js';
+import { STATUS_ABERTOS, leituraDoAlerta, nivelDoAlerta, prioridade, tipoDoAlerta } from '../models/alerta.js';
+import { grupoDoAtivo } from '../models/consolidacao.js';
+import { CATEGORIAS, avaliar, categoriaDa, limiaresPara, lerNotaTecnica, notaTecnica } from '../models/regrasAlerta.js';
 import { esquemaIdAlerta, esquemaResolucao } from '../models/sessao.js';
 
 const falha = (mensagem, status) => Object.assign(new Error(mensagem), { status });
-const ORDEM = { critico: 0, atencao: 1 };
 
 /** O técnico só atende os prédios dele (app_metadata.predios no Supabase Auth). */
 const doPredio = (usuario, ativo) => !!ativo && (usuario.predios ?? []).includes(siteDoAtivo(ativo));
@@ -32,9 +32,12 @@ function resumoAlerta(a, ativo, agoraMs) {
     ativo: ativo?.name ?? 'Ativo',
     codigo: ativo?.asset_code ?? '',
     tier1: !!ativo?.is_tier_1,
+    hvac: !!ativo && grupoDoAtivo(ativo) === 'climatizacao',
+    tipo: tipoDoAlerta(a.tipo_medicao),
+    predio: ativo ? siteDoAtivo(ativo) : '',
     local: [...new Set([ativo ? siteDoAtivo(ativo) : '', ativo?.locations?.name, ativo?.locations?.floor_sector].filter(Boolean))].join(' · '),
     medicao: a.tipo_medicao,
-    leitura: a.measured_value === null || a.measured_value === undefined ? null : { valor: Number(a.measured_value), unidade: a.unidade },
+    leitura: leituraDoAlerta(a),
     nivel: nivelDoAlerta(a),
     situacao: a.status,
     escalonado: !!a.escalated_to_critical,
@@ -53,7 +56,8 @@ export async function montarCampo(usuario) {
   const alertas = abertos
     .filter(a => doPredio(usuario, ativoPorId.get(a.asset_id)))
     .map(a => resumoAlerta(a, ativoPorId.get(a.asset_id), agoraMs))
-    .sort((x, y) => ORDEM[x.nivel] - ORDEM[y.nivel] || (y.tier1 ? 1 : 0) - (x.tier1 ? 1 : 0) || y.haMin - x.haMin);
+    // Crítico primeiro; na mesma severidade, HVAC (RN03) e Tier 1 (RNF02); depois o mais antigo.
+    .sort((x, y) => prioridade(x, y) || y.haMin - x.haMin);
   const predios = new Set(usuario.predios ?? []);
   return {
     atualizadoEm: new Date(agoraMs).toISOString(),
@@ -79,6 +83,7 @@ async function alertaDoTecnico(id, usuario) {
 
 const ACAO_TEXTO = {
   ALERT_CREATED: 'Alerta aberto pela plataforma',
+  NOTICE_CREATED: 'Aviso enviado pela gestão',
   ALERT_ESCALATED: 'Escalonado para Crítico (30 min sem atendimento)',
   ALERT_IN_PROGRESS: 'Atendimento iniciado',
   ALERT_RESOLVED: 'Alerta resolvido',
@@ -102,7 +107,10 @@ export async function fichaDoAlerta(id, usuario) {
     em: e.created_at, texto: ACAO_TEXTO[e.action], por: e.user_id ? nomes.get(e.user_id) ?? 'Usuário' : 'Plataforma',
     detalhe: e.details?.os ? 'OS JLL ' + e.details.os : null,
   }));
-  if (!historico.some(h => h.texto === ACAO_TEXTO.ALERT_CREATED)) historico.unshift({ em: alerta.created_at, texto: ACAO_TEXTO.ALERT_CREATED, por: 'Plataforma', detalhe: null });
+  const aviso = alerta.tipo_medicao === 'aviso';
+  if (!historico.some(h => h.texto === ACAO_TEXTO.ALERT_CREATED || h.texto === ACAO_TEXTO.NOTICE_CREATED)) {
+    historico.unshift({ em: alerta.created_at, texto: aviso ? ACAO_TEXTO.NOTICE_CREATED : ACAO_TEXTO.ALERT_CREATED, por: aviso ? 'Gestão de facilities' : 'Plataforma', detalhe: null });
+  }
   if (alerta.acknowledged_at && !historico.some(h => h.texto === ACAO_TEXTO.ALERT_IN_PROGRESS)) historico.push({ em: alerta.acknowledged_at, texto: ACAO_TEXTO.ALERT_IN_PROGRESS, por: nomes.get(alerta.acknowledged_by) ?? 'Técnico', detalhe: null });
   if (alerta.resolved_at && !historico.some(h => h.texto === ACAO_TEXTO.ALERT_RESOLVED)) historico.push({ em: alerta.resolved_at, texto: ACAO_TEXTO.ALERT_RESOLVED, por: 'Técnico', detalhe: null });
   historico.sort((a, b) => new Date(a.em) - new Date(b.em));
@@ -115,16 +123,22 @@ export async function fichaDoAlerta(id, usuario) {
     ultimas.push({ medicao: l.tipo_medicao, sensor: l.sensor_id, valor: Number(l.valor), unidade: l.unidade, status: l.status, em: l.recorded_at });
   }
   const dispositivo = dispositivos.find(d => d.id === alerta.device_id);
-  const lim = limiaresPara(ativo, alerta.tipo_medicao, limiares)[0] ?? null;
+  // Limite do lado que disparou (na tensão, alta ou baixa); sem disparo atual, o primeiro.
+  const lims = limiaresPara(ativo, alerta.tipo_medicao, limiares);
+  const lim = (alerta.measured_value !== null ? avaliar(alerta.measured_value, lims)?.limiar : null) ?? lims[0] ?? null;
 
   return {
-    alerta: { ...resumoAlerta(alerta, ativo, agoraMs), nota: lerNotaTecnica(alerta.technical_notes) },
+    alerta: {
+      ...resumoAlerta(alerta, ativo, agoraMs), nota: lerNotaTecnica(alerta.technical_notes),
+      responsavel: alerta.acknowledged_by ? nomes.get(alerta.acknowledged_by) ?? 'Técnico' : null,
+      enviadoPor: aviso ? historico.find(h => h.texto === ACAO_TEXTO.NOTICE_CREATED)?.por ?? 'Gestão de facilities' : null,
+    },
     ativo: {
       codigo: ativo.asset_code, nome: ativo.name, tipo: ativo.asset_type, especialidade: ativo.specialty, tier1: !!ativo.is_tier_1,
       edificio: siteDoAtivo(ativo), local: ativo.locations?.name && ativo.locations.name !== siteDoAtivo(ativo) ? ativo.locations.name : '', andar: ativo.locations?.floor_sector ?? '',
       dispositivo: dispositivo?.device_code ?? null, ultimaComunicacao: ativo.last_communication_at,
     },
-    limiar: lim ? { atencao: lim.atencao, critico: lim.critico, sentido: lim.sentido, fonte: lim.fonte } : null,
+    limiar: lim && !aviso ? { atencao: lim.atencao, critico: lim.critico, sentido: lim.sentido, fonte: lim.fonte } : null,
     leituras: ultimas,
     historico,
     anteriores: anteriores.filter(a => a.id !== alerta.id).slice(0, 6).map(a => ({

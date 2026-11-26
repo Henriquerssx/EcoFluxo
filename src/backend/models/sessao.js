@@ -31,7 +31,7 @@ export const perfilDoPapel = papel => PERFIS[papel] ?? null;
  * o painel usa a lista para redirecionar, e o backend para conferir o aviso de acesso negado.
  */
 export const PAGINAS_DO_PERFIL = {
-  gestor: ['/', '/ativos', '/alertas', '/indicadores', '/comparar', '/exportar'],
+  gestor: ['/', '/ativos', '/alertas', '/limites'],
   consultor: ['/indicadores', '/comparar', '/exportar'],
   tecnico: ['/campo'],
 };
@@ -115,6 +115,24 @@ export function usuarioPublico(s) {
 
 /* ===== Atendimento de alertas pelo técnico (RF08 / RF09) ===== */
 export const esquemaIdAlerta = z.uuid();
+
+/** Limite de alerta cadastrado pela gestão (tela Limites de alerta). */
+const valorLimite = z.number({ error: 'Informe um número.' }).finite().min(-100000).max(1000000).nullable();
+export const esquemaLimite = z.object({
+  sentido: z.enum(['acima', 'abaixo']),
+  atencao: valorLimite,
+  critico: valorLimite,
+  ackMin: z.number().int().min(5, 'O escalonamento precisa ser de 5 minutos ou mais.').max(1440, 'O escalonamento pode ser de no máximo 24 h.'),
+  supressaoMin: z.number().int().min(0).max(1440, 'A janela sem repetição pode ser de no máximo 24 h.'),
+});
+
+/** Aviso da gestão para os técnicos sobre um ativo. */
+export const esquemaAviso = z.object({
+  ativoId: z.uuid('Escolha o ativo.'),
+  nivel: z.enum(['atencao', 'critico']),
+  titulo: z.string().trim().min(5, 'Escreva um título com pelo menos 5 caracteres.').max(120, 'O título pode ter no máximo 120 caracteres.'),
+  mensagem: z.string().trim().min(10, 'Descreva o aviso com pelo menos 10 caracteres.').max(1000, 'O aviso pode ter no máximo 1.000 caracteres.'),
+});
 export const esquemaResolucao = z.object({
   descricao: z.string().trim().min(10, 'Descreva a correção com pelo menos 10 caracteres.').max(2000, 'A descrição pode ter no máximo 2.000 caracteres.'),
   os: z.string().trim().min(1, 'Informe o número da OS da JLL.').max(40, 'O número da OS pode ter no máximo 40 caracteres.')

@@ -14,6 +14,8 @@ export const CATEGORIAS = {
   vazamento: 'Vazamento',
   vibracao: 'Vibração',
   comunicacao: 'Comunicação',
+  aviso: 'Aviso da gestão',
+  presenca: 'Presença de pessoas',
 };
 
 const CATEGORIA_DA_MEDICAO = {
@@ -26,6 +28,8 @@ const CATEGORIA_DA_MEDICAO = {
   vazamento_detectado: 'vazamento',
   vibracao_rms: 'vibracao',
   comunicacao: 'comunicacao',
+  aviso: 'aviso',
+  passagens: 'presenca',
 };
 export const categoriaDa = tipo => CATEGORIA_DA_MEDICAO[tipo] ?? 'energia';
 
@@ -55,21 +59,100 @@ export const LIMIARES_PADRAO = [
 const num = v => (v === null || v === undefined || v === '' ? null : Number(v));
 
 /**
+ * Medições que a gestão pode configurar em cada grupo de ativo (tela Limites de alerta) e a unidade de
+ * cada uma, igual à que o firmware publica. Acumulados e eixos da vibração ficam de fora: o alerta usa
+ * a grandeza instantânea.
+ */
+export const CONFIGURAVEIS = {
+  climatizacao: ['temperatura_ambiente', 'umidade_relativa', 'vibracao_rms'],
+  energia: ['corrente_rms', 'tensao_rms', 'potencia_ativa'],
+  agua: ['vazao_instantanea', 'vazamento_detectado'],
+  presenca: ['passagens'],
+};
+export const UNIDADE_DA_MEDICAO = {
+  temperatura_ambiente: 'C', umidade_relativa: '%', vibracao_rms: 'g', corrente_rms: 'A', tensao_rms: 'V',
+  potencia_ativa: 'W', vazao_instantanea: 'L/min', vazamento_detectado: 'bool', passagens: 'un',
+};
+
+/**
+ * Limites físicos plausíveis de cada medição (RN08), pela faixa de operação dos sensores da bancada:
+ * AHT10 (-40 a 85 °C, 0 a 100 %), MPU-6050 (até 16 g), SCT-013-000 (até 100 A), ZMPT101B (rede de
+ * 127/220 V, até 300 V), YF-S201 (1 a 30 L/min; 60 de folga) e sensor de nível (0 ou 1). Leitura
+ * marcada como válida pelo firmware, mas fora dessa faixa, é espúria: vira STATUS_SENSOR_FAULT na
+ * ingestão, vai para o log e fica fora dos alertas e dos totais. O cadastro da gestão
+ * (asset_thresholds.min_physical_limit / max_physical_limit) vale no lugar do padrão.
+ */
+export const LIMITES_FISICOS = {
+  temperatura_ambiente: [-40, 85], umidade_relativa: [0, 100],
+  vibracao_rms: [0, 16], vibracao_rms_x: [0, 16], vibracao_rms_y: [0, 16], vibracao_rms_z: [0, 16],
+  corrente_rms: [0, 100], tensao_rms: [0, 300], potencia_ativa: [0, 30000], energia_acumulada: [0, null],
+  vazao_instantanea: [0, 60], volume_periodo: [0, null], volume_acumulado: [0, null], vazamento_detectado: [0, 1],
+  passagens: [0, 1000],
+};
+
+/** Faixa física de uma medição no ativo: o cadastro (se houver) ou o padrão. [min, max], null = sem limite. */
+export function limiteFisicoPara(ativo, tipo, cadastrados = []) {
+  const cad = cadastroDo(ativo, tipo, cadastrados);
+  const [min, max] = LIMITES_FISICOS[tipo] ?? [null, null];
+  return [num(cad?.min_physical_limit) ?? min, num(cad?.max_physical_limit) ?? max];
+}
+
+/** A leitura está fora da faixa física plausível? Valor não numérico também conta. */
+export function leituraEspuria(valor, [min, max] = [null, null]) {
+  const v = Number(valor);
+  return !Number.isFinite(v) || (min !== null && v < min) || (max !== null && v > max);
+}
+
+/**
+ * Sentido de uma linha de asset_thresholds. A tabela guarda um par atenção/crítico por medição; um
+ * crítico menor que o de atenção quer dizer "abaixo do normal" (por exemplo, tensão baixa).
+ */
+export const sentidoDoCadastro = l => {
+  const a = num(l?.attention_threshold), c = num(l?.critical_threshold);
+  return a !== null && c !== null && c < a ? 'abaixo' : 'acima';
+};
+
+/** Linha de asset_thresholds que vale para o ativo: a do mesmo local e, sem ela, a geral do tipo. */
+export function cadastroDo(ativo, tipo, cadastrados = []) {
+  const doTipo = cadastrados.filter(l => l.tipo_medicao === tipo && l.asset_type === ativo?.asset_type);
+  return doTipo.find(l => l.location_id === ativo?.location_id) ?? doTipo.find(l => !l.location_id) ?? null;
+}
+
+/**
  * Limiares que valem para uma medição de um ativo: o cadastro do coordenador (asset_thresholds),
- * primeiro do mesmo local e depois o geral do tipo de ativo; sem cadastro, os padrões.
- * @returns {{ sentido: 'acima'|'abaixo', atencao: number|null, critico: number|null, ackMin: number, supressaoMin: number, fonte: string }[]}
+ * primeiro do mesmo local e depois o geral do tipo de ativo; sem cadastro, os padrões. O cadastro
+ * substitui só o padrão do mesmo sentido: com a tensão alta cadastrada, a tensão baixa continua
+ * valendo pelo padrão (e vice-versa).
+ * @returns {{ sentido: 'acima'|'abaixo', atencao: number|null, critico: number|null, ackMin: number, supressaoMin: number, fonte: string, origem: 'cadastro'|'padrao' }[]}
  */
 export function limiaresPara(ativo, tipo, cadastrados = []) {
-  const doTipo = cadastrados.filter(l => l.tipo_medicao === tipo && l.asset_type === ativo?.asset_type);
-  const escolhido = doTipo.find(l => l.location_id === ativo?.location_id) ?? doTipo.find(l => !l.location_id);
-  if (escolhido) {
-    return [{
-      sentido: 'acima', atencao: num(escolhido.attention_threshold), critico: num(escolhido.critical_threshold),
-      ackMin: escolhido.ack_timeout_minutes ?? 30, supressaoMin: escolhido.hysteresis_minutes ?? 60, fonte: 'Cadastro da gestão de facilities',
-    }];
-  }
   const grupo = grupoDoAtivo(ativo);
-  return LIMIARES_PADRAO.filter(l => l.grupo === grupo && l.tipo === tipo).map(l => ({ ...l, ackMin: 30, supressaoMin: 60 }));
+  const padroes = LIMIARES_PADRAO.filter(l => l.grupo === grupo && l.tipo === tipo);
+  const escolhido = cadastroDo(ativo, tipo, cadastrados);
+  if (escolhido) {
+    const cad = {
+      sentido: sentidoDoCadastro(escolhido), atencao: num(escolhido.attention_threshold), critico: num(escolhido.critical_threshold),
+      ackMin: escolhido.ack_timeout_minutes ?? 30, supressaoMin: escolhido.hysteresis_minutes ?? 60, fonte: 'Cadastro da gestão de facilities', origem: 'cadastro',
+    };
+    const outroLado = padroes.filter(l => l.sentido !== cad.sentido).map(l => ({ ...l, ackMin: cad.ackMin, supressaoMin: cad.supressaoMin, origem: 'padrao' }));
+    return [cad, ...outroLado];
+  }
+  return padroes.map(l => ({ ...l, ackMin: 30, supressaoMin: 60, origem: 'padrao' }));
+}
+
+/**
+ * Confere uma faixa cadastrada pela gestão. Devolve a mensagem do erro, ou null se estiver certa.
+ * Acima: atenção < crítico. Abaixo: atenção > crítico (e as duas são obrigatórias, para o sentido
+ * ficar gravado na própria linha).
+ */
+export function erroDaFaixa({ sentido, atencao, critico }, tipo) {
+  if (tipo === 'vazamento_detectado') return null;
+  if (critico === null || critico === undefined) return 'Informe o limite crítico.';
+  if (sentido === 'abaixo' && (atencao === null || atencao === undefined)) return 'Abaixo do normal, informe também o limite de atenção.';
+  if (atencao === null || atencao === undefined) return null;
+  if (sentido === 'acima' && !(atencao < critico)) return 'O limite de atenção precisa ser menor que o crítico.';
+  if (sentido === 'abaixo' && !(atencao > critico)) return 'Abaixo do normal, o limite de atenção precisa ser maior que o crítico.';
+  return null;
 }
 
 /** Severidade de um valor frente aos limiares: 'Crítico', 'Atenção' ou null (dentro da faixa). */

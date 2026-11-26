@@ -39,11 +39,11 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 
 &ensp; A plataforma exige login (RF01 / RNF06). A senha é conferida pelo Supabase Auth, que a guarda com hash bcrypt, e o perfil vem da tabela `profiles`. Depois do login, o backend cria a sessão como um JWT (HS256) em um cookie `HttpOnly`, que expira em 8 horas (`SESSAO_HORAS`, de 1 a 12) ou quando a pessoa clica em **Sair**.
 
-&ensp; As telas de cada perfil seguem o Quadro 3 da documentação (seção 3.3.3.2):
+&ensp; As telas de cada perfil (Indicadores, Comparar e Exportar ficam só com o consultor, por decisão do grupo):
 
 | Perfil (`profiles.role`) | Telas | Rotas da API |
 |---|---|---|
-| Gestor(a) de facilities (`facilities_coordinator`) | Visão geral (`/`), Ativos (`/ativos`), Alertas (`/alertas`), Indicadores (`/indicadores`), Comparar edifícios (`/comparar`) e Exportar dados (`/exportar`) | `/api/visao-geral`, `/api/ativos`, `/api/alertas`, `/api/indicadores`, `/api/comparacao` |
+| Gestor(a) de facilities (`facilities_coordinator`) | Visão geral (`/`), Ativos (`/ativos`, com avisos para os técnicos), Alertas (`/alertas`) e Limites de alerta (`/limites`) | `/api/visao-geral`, `/api/ativos`, `/api/alertas`, `/api/limites`, `/api/avisos` |
 | Consultor(a) de sustentabilidade ESG (`sustainability_consultant`) | Indicadores (`/indicadores`), Comparar edifícios (`/comparar`) e Exportar dados (`/exportar`) | `/api/indicadores`, `/api/comparacao` |
 | Técnico(a) de manutenção (`maintenance_technician`) | Fila de campo e ficha técnica (`/campo`) | `/api/campo` e `/api/campo/alertas/*` |
 
@@ -92,20 +92,51 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 | Vazamento | `vazamento_detectado` | — | água detectada | Sensor de nível no piso |
 | Comunicação | dispositivo sem leitura por 3 ciclos | sempre Atenção | — | RF07 |
 
-- **Onde ficam os limiares:** na tabela `asset_thresholds`, cadastrados pela gestão por tipo de ativo, sem regravar o ESP32 (RNF07). O `database/seeds.sql` cadastra os da bancada. Sem cadastro para uma medição, valem os mesmos valores como padrão em `models/regrasAlerta.js`.
+- **Onde ficam os limiares:** na tabela `asset_thresholds`, cadastrados pela gestão na tela **Limites de alerta** (veja abaixo), sem regravar o ESP32 (RNF07). O `database/seeds.sql` também cadastra os da bancada. Sem cadastro para uma medição, valem os mesmos valores como padrão em `models/regrasAlerta.js`.
+- **Leitura espúria (RN08):** um valor fora da faixa física do sensor (por exemplo, 150 °C no AHT10, umidade acima de 100 % ou mais de 100 A no SCT-013) é gravado como `STATUS_SENSOR_FAULT`, mesmo que o firmware o tenha marcado como válido. Ele vai para o log do backend (`[instrumentação]`), soma em `espurias` na rota `/api/saude` e fica fora dos alertas e dos totais. As faixas ficam em `LIMITES_FISICOS` (`models/regrasAlerta.js`); `min_physical_limit` e `max_physical_limit` em `asset_thresholds` valem no lugar delas.
+- **Alertas e avisos:** alertas são falhas ou anomalias que pedem ação (leitura fora do limite); avisos são informativos (dispositivo sem comunicação e avisos da gestão) e não escalam para Crítico.
+- **Prioridade (RN03 e RNF02):** na fila do técnico e na Central, os Críticos vêm primeiro; na mesma severidade, HVAC/climatização primeiro, depois os demais ativos Tier 1.
+- **Tempo real e perfis:** o alerta novo chega pelo `/api/eventos` sem recarregar a página e aparece como notificação na tela. O evento vai só para o gestor e para o técnico do prédio do alerta; o consultor ESG não recebe alertas operacionais.
 - **Sem repetição:** enquanto houver um alerta aberto para o mesmo ativo e medição, não surge outro. Depois de resolvido, há uma janela de 60 minutos antes de abrir um novo.
 - **Escalonamento:** alerta aberto há 30 minutos sem atendimento passa para Crítico.
 - **LED de alerta:** ao abrir um alerta, a plataforma publica `{"comando":"led_alerta","acao":"ligar"}` em `{base}/comando`, e desliga o LED quando o último alerta do dispositivo é resolvido. Para isso, o usuário do backend no EMQX precisa poder publicar em `jll/#`.
 
-&ensp; Na **Fila de campo** (`/campo`), o técnico vê só os alertas abertos dos prédios sob a responsabilidade dele, do mais crítico para o menos crítico, com os Tier 1 primeiro. Os prédios ficam no `app_metadata.predios` da conta no Supabase Auth, que só o servidor altera. O `npm run usuarios:teste` já atribui a "Bancada de testes" ao técnico de teste.
+### Central de alertas e avisos (gestor)
 
-&ensp; Ao tocar num alerta, abre a ficha técnica: ativo, localização, leitura no disparo, limite configurado, últimas leituras e histórico de eventos. O atendimento segue três passos:
+&ensp; Em **Alertas** (`/alertas`), o gestor vê o resumo (críticos abertos, alertas abertos, avisos abertos e resolvidos em 30 dias) e a lista em duas abas, **Alertas** e **Avisos**, com filtros por severidade, prédio e situação (abertos ou resolvidos). Cada linha traz a severidade (com o selo HVAC quando é climatização), o ativo, o prédio, a situação e o horário.
+
+### Limites de alerta (gestor)
+
+&ensp; Em **Limites** (`/limites`), o gestor vê, para cada ativo, as medições monitoradas com uma barra das três faixas: **Normal** (sem alerta), **Atenção** e **Crítico**. Cada medição mostra a origem do valor: o padrão da norma ou o cadastro da gestão, com o nome de quem salvou e quando. Em **Editar**, o gestor define:
+
+- **Quando avisar:** acima ou abaixo do normal. Na tabela, um crítico menor que o de atenção quer dizer "abaixo do normal", e o lado não cadastrado continua pelo padrão: com a tensão baixa cadastrada, a tensão alta segue a ANEEL;
+- **Atenção a partir de** e **Crítico a partir de**, com a prévia da barra enquanto digita. A atenção precisa vir antes do crítico no sentido escolhido; o vazamento é sempre Crítico;
+- **Escalonar para Crítico após** (5 min a 24 h) e **Não repetir o alerta por** (até 24 h).
+
+&ensp; O valor é gravado em `asset_thresholds` no local do ativo e vale a partir da próxima leitura. **Voltar ao padrão** apaga o cadastro. Cada mudança vai para `audit_logs` (`THRESHOLD_UPDATED` com os valores de antes e depois, ou `THRESHOLD_RESET`).
+
+### Avisos para os técnicos (gestor)
+
+&ensp; Na tela **Ativos**, o botão **Avisar técnicos** (no topo ou no detalhe de um ativo) abre um formulário com o ativo, a prioridade (Atenção ou Crítico), o título e a mensagem. O aviso entra na fila de campo dos técnicos do prédio como "Aviso da gestão", com o mesmo atendimento dos alertas automáticos. Ele fica em `alerts` com `tipo_medicao = 'aviso'`, sem leitura, e não escalona sozinho. O envio vai para `audit_logs` como `NOTICE_CREATED`, e a ficha mostra quem enviou.
+
+### App de campo (técnico)
+
+&ensp; A visão do técnico (`/campo`) é um app simples, pensado para o celular, com uma barra inferior (Início, Alertas, Luna e Conta). No computador, as mesmas telas ficam nas abas do topo.
+
+- **Início:** quantos alertas esperam atendimento, o próximo atendimento sugerido e o atalho para a lista.
+- **Alertas:** a fila com filtros (Todos, Crítico, Atenção, Em atendimento).
+- **Ficha do equipamento:** localização, anomalia (ou o texto do aviso), leitura no disparo, responsável, limite configurado e histórico. O botão do rodapé conduz o atendimento.
+- **Conta:** dados do usuário, prédios sob a responsabilidade dele e Sair.
+
+&ensp; Na fila, o técnico vê só os alertas abertos dos prédios sob a responsabilidade dele, do mais crítico para o menos crítico, com os Tier 1 primeiro. Os prédios ficam no `app_metadata.predios` da conta no Supabase Auth, que só o servidor altera. O `npm run usuarios:teste` já atribui a "Bancada de testes" ao técnico de teste.
+
+&ensp; Ao tocar num alerta, abre a ficha do equipamento. O atendimento segue três passos:
 
 1. **Aberto:** o alerta acabou de ser criado.
 2. **Em atendimento:** o técnico toca em "Iniciar atendimento". O alerta fica no nome dele (`acknowledged_by`).
-3. **Resolvido:** o técnico descreve a correção e informa o número da OS no sistema da JLL. A plataforma não abre nem fecha OS (RN02); guarda só a referência em `technical_notes`.
+3. **Resolvido:** o técnico toca em "Registrar correção", descreve o que foi feito e informa o número da OS no sistema da JLL. A plataforma não abre nem fecha OS (RN02); guarda só a referência em `technical_notes`.
 
-&ensp; Cada mudança, inclusive a criação e o escalonamento pela plataforma, fica em `audit_logs`, com o usuário e o horário. A ficha também pode ser impressa pelo botão "Imprimir ficha" (RF09).
+&ensp; Cada mudança, inclusive a criação e o escalonamento pela plataforma, fica em `audit_logs`, com o usuário e o horário.
 
 ### Simular um alerta pelo MQTTX
 
@@ -362,12 +393,16 @@ npm test
 | `GET /api/visao-geral` | Gestor(a) | Consumo de energia e água em 24 h, alertas, mapa de ocorrências, disponibilidade, ativos e medições |
 | `GET /api/ativos` | Gestor(a) | Ativos com estado e a última leitura de cada sensor |
 | `GET /api/alertas` | Gestor(a) | Alertas dos últimos 30 dias |
-| `GET /api/indicadores` | Consultor(a) ESG e gestor(a) | Consumo de energia e água hora a hora (24 h e 24 h anteriores) e o resumo da conexão |
-| `GET /api/comparacao?dias=7\|30` | Consultor(a) ESG e gestor(a) | Consumo de energia (kWh) e água (m³) de cada edifício no período, só com leituras válidas |
+| `GET /api/indicadores` | Consultor(a) ESG | Consumo de energia e água hora a hora (24 h e 24 h anteriores) e o resumo da conexão |
+| `GET /api/comparacao?dias=7\|30` | Consultor(a) ESG | Consumo de energia (kWh) e água (m³) de cada edifício no período, só com leituras válidas |
 | `GET /api/campo` | Técnico(a) | Alertas abertos dos prédios do técnico (mais crítico primeiro) e estado de cada ativo |
 | `GET /api/campo/alertas/:id` | Técnico(a) | Ficha técnica do ativo, leitura do disparo, limite e histórico de eventos |
 | `POST /api/campo/alertas/:id/atendimento` | Técnico(a) | Aberto → em atendimento |
 | `POST /api/campo/alertas/:id/resolver` | Técnico(a) | Em atendimento → resolvido, com `{ descricao, os }` |
+| `GET /api/limites` | Gestor(a) | Limites de alerta de cada ativo e medição, com a origem (padrão ou cadastro) |
+| `PUT /api/limites/:ativoId/:medicao` | Gestor(a) | Grava o limite com `{ sentido, atencao, critico, ackMin, supressaoMin }` |
+| `DELETE /api/limites/:ativoId/:medicao` | Gestor(a) | Volta ao padrão da norma |
+| `POST /api/avisos` | Gestor(a) | Aviso para os técnicos com `{ ativoId, nivel, titulo, mensagem }` |
 | `POST /api/luna` | Todos os perfis | Resposta da Luna para `{ pergunta, historico }`, com as ferramentas de dados do perfil |
 | `POST /api/luna/voz` | Todos os perfis | Fala da Luna em WAV (voz feminina do Gemini) |
 | `GET /api/eventos` | Todos os perfis | Eventos em tempo real (SSE) para o painel se atualizar |

@@ -10,7 +10,8 @@ import * as telemetria from '../repositories/telemetriaRepository.js';
 import { emitir } from './eventosService.js';
 import { ativoDaLeitura } from '../models/consolidacao.js';
 import { invalidarCache } from './visaoGeralService.js';
-import { avaliarLeituras } from './motorAlertasService.js';
+import { avaliarLeituras, limiaresAtuais } from './motorAlertasService.js';
+import { leituraEspuria, limiteFisicoPara } from '../models/regrasAlerta.js';
 import { invalidarCache as invalidarComparacao } from './comparacaoService.js';
 
 const LOTE_MAX = 200;           // linhas por gravação
@@ -18,7 +19,7 @@ const FILA_MAX = 5000;          // teto da fila em memória se o banco ficar for
 const INTERVALO_MS = 1000;      // ciclo de gravação
 const RECARGA_CADASTRO_MS = 60000;
 
-export const estadoIngestao = { recebidas: 0, gravadas: 0, rejeitadas: 0, ultimaGravacao: null, ultimoErro: null, naoCadastrados: [] };
+export const estadoIngestao = { recebidas: 0, gravadas: 0, rejeitadas: 0, ultimaGravacao: null, ultimoErro: null, naoCadastrados: [], espurias: 0 };
 
 const fila = [];
 let porCodigo = new Map();      // device_code -> device
@@ -87,12 +88,22 @@ async function descarregar() {
   const lote = fila.splice(0, LOTE_MAX);
   try {
     await atualizarCadastro();
+    const cadastrados = await limiaresAtuais().catch(() => []);
     const linhas = [];
     for (const item of lote) {
       const d = porCodigo.get(item.dados.device_id);
       if (!d) { avisarNaoCadastrado(item.dados.device_id); continue; }
       const linha = paraLinha(item.dados, d, item.recebidoEm);
       linha.asset_id = ativoDaLeitura(linha.tipo_medicao, d, listaAtivos, ativosPorId);
+      // RN08: valor fora da faixa física plausível não é leitura válida, mesmo que o firmware diga que é.
+      if (linha.status === 'STATUS_NORMAL') {
+        const faixa = limiteFisicoPara(ativosPorId.get(linha.asset_id), linha.tipo_medicao, cadastrados);
+        if (leituraEspuria(linha.valor, faixa)) {
+          linha.status = 'STATUS_SENSOR_FAULT';
+          estadoIngestao.espurias++;
+          console.warn('[instrumentação] leitura espúria de ' + linha.tipo_medicao + ' (' + item.dados.sensor_id + '): ' + linha.valor + ' fora de [' + faixa.map(x => x ?? '∞').join(', ') + ']; gravada como STATUS_SENSOR_FAULT');
+        }
+      }
       linhas.push(linha);
     }
     if (!linhas.length) return;

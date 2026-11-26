@@ -147,7 +147,7 @@ export interface Ativos {
 }
 
 /* Central de alertas (/api/alertas) */
-export type CategoriaAlerta = 'temperatura' | 'umidade' | 'energia' | 'agua' | 'vazamento' | 'vibracao' | 'comunicacao';
+export type CategoriaAlerta = 'temperatura' | 'umidade' | 'energia' | 'agua' | 'vazamento' | 'vibracao' | 'comunicacao' | 'aviso' | 'presenca';
 
 export interface AlertaTela {
   id: string;
@@ -159,6 +159,11 @@ export interface AlertaTela {
   ativo: string;
   codigo: string;
   tier1: boolean;
+  /** Climatização (RN03: prioridade na lista). */
+  hvac?: boolean;
+  /** Alerta (falha ou anomalia) ou aviso (informativo). */
+  tipo?: 'alerta' | 'aviso';
+  predio?: string;
   local: string;
   medicao: string;
   leitura: { valor: number; unidade: string } | null;
@@ -230,7 +235,7 @@ export interface Comparacao {
 export interface NotaTecnica { os: string | null; descricao: string }
 
 export interface FichaAlerta {
-  alerta: AlertaTela & { nota: NotaTecnica | null };
+  alerta: AlertaTela & { nota: NotaTecnica | null; responsavel?: string | null; enviadoPor?: string | null };
   ativo: {
     codigo: string; nome: string; tipo: string; especialidade: string | null; tier1: boolean;
     edificio: string; local: string; andar: string; dispositivo: string | null; ultimaComunicacao: string | null;
@@ -240,3 +245,23 @@ export interface FichaAlerta {
   historico: { em: string; texto: string; por: string; detalhe: string | null }[];
   anteriores: { id: string; titulo: string; nivel: Nivel; situacao: Situacao; criadoEm: string; nota: NotaTecnica | null }[];
 }
+
+/* Limites de alerta do gestor (/api/limites) */
+export type Sentido = 'acima' | 'abaixo';
+export interface FaixaLimite { sentido: Sentido; atencao: number | null; critico: number | null; origem?: 'cadastro' | 'padrao'; fonte: string }
+export interface LimiteMedicao {
+  medicao: string;
+  categoria: CategoriaAlerta;
+  unidade: string;
+  faixas: FaixaLimite[];
+  ackMin: number;
+  supressaoMin: number;
+  cadastrado: boolean;
+  atualizadoEm: string | null;
+  atualizadoPor: string | null;
+  padrao: FaixaLimite[];
+}
+export interface AtivoLimites { id: string; codigo: string; nome: string; grupo: string; local: string; medicoes: LimiteMedicao[] }
+export interface Limites { atualizadoEm: string; ativos: AtivoLimites[] }
+export interface DadosLimite { sentido: Sentido; atencao: number | null; critico: number | null; ackMin: number; supressaoMin: number }
+export interface DadosAviso { ativoId: string; nivel: 'atencao' | 'critico'; titulo: string; mensagem: string }

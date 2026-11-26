@@ -7,6 +7,7 @@ import type { AtivoTela, Ativos as Dados, GrupoAtivo, Nivel } from '@/lib/tipos'
 import { haQuanto } from '@/lib/formato';
 import { nomeMedicao, valorLeitura } from '@/lib/medicoes';
 import { Cabecalho, ChipNivel, Icone, LEITURA, Paginador, Rb, Segmentado, iconeDaMedicao, type NomeIcone } from './ui';
+import { FormAviso } from './Avisos';
 
 const POR_PAGINA = 7;
 const ICONE_GRUPO: Record<GrupoAtivo, NomeIcone> = { agua: 'drop', energia: 'bolt', climatizacao: 'cpu', presenca: 'signal' };
@@ -16,7 +17,7 @@ const ESTADOS: [Nivel | 'all', string, NomeIcone][] = [['all', 'Todos', 'grid'],
 type Filtro = GrupoAtivo | 'all';
 
 /** Detalhe do ativo: estado, local, dispositivo e a última leitura de cada sensor consolidado nele. */
-function DetalheAtivo({ a, aoFechar }: { a: AtivoTela; aoFechar: () => void }) {
+function DetalheAtivo({ a, aoFechar, avisar }: { a: AtivoTela; aoFechar: () => void; avisar: () => void }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => { ref.current?.querySelector<HTMLElement>('.rb')?.focus(); }, [a.id]);
   return (
@@ -75,27 +76,30 @@ function DetalheAtivo({ a, aoFechar }: { a: AtivoTela; aoFechar: () => void }) {
           </div>
         ) : null}
         <div style={{ marginTop: 'auto', display: 'flex', gap: 10 }}>
-          <button className="btn btn--soft" style={{ flex: 1 }} onClick={aoFechar}>Fechar</button>
+          <button className="btn btn--cta" style={{ flex: 1 }} onClick={avisar}><Icone n="megafone" cls="sm" />Avisar técnicos</button>
+          <button className="btn btn--soft" onClick={aoFechar}>Fechar</button>
         </div>
       </aside>
     </>
   );
 }
 
-export function TelaAtivos({ d }: { d: Dados | null }) {
+export function TelaAtivos({ d, aviso, aoMudar }: { d: Dados | null; aviso: (m: string) => void; aoMudar: () => void }) {
   const [grupo, setGrupo] = useState<Filtro>('all');
   const [estado, setEstado] = useState<Nivel | 'all'>('all');
   const [busca, setBusca] = useState('');
   const [pagina, setPagina] = useState(1);
   const [aberto, setAberto] = useState<string | null>(null);
+  // Formulário de aviso para os técnicos: null fechado; '' sem ativo escolhido; id do ativo.
+  const [avisoDe, setAvisoDe] = useState<string | null>(null);
 
   // Esc fecha o detalhe.
   useEffect(() => {
-    if (!aberto) return;
+    if (!aberto || avisoDe !== null) return;
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setAberto(null); };
     document.addEventListener('keydown', k);
     return () => document.removeEventListener('keydown', k);
-  }, [aberto]);
+  }, [aberto, avisoDe]);
 
   const todos = d?.ativos ?? [];
   const q = busca.trim().toLowerCase();
@@ -120,6 +124,7 @@ export function TelaAtivos({ d }: { d: Dados | null }) {
               aoMudar={(v) => { setGrupo(v); setPagina(1); }}
             />
             {sujo ? <button className="btn btn--white" onClick={limpar}><Icone n="x" cls="sm" />Limpar filtros</button> : null}
+            <button className="btn btn--outline" onClick={() => setAvisoDe('')} disabled={!todos.length}><Icone n="megafone" cls="sm" />Avisar técnicos</button>
           </>
         }
       />
@@ -170,7 +175,10 @@ export function TelaAtivos({ d }: { d: Dados | null }) {
         </div>
         <Paginador pagina={pg} paginas={paginas} exibidos={pagLinhas.length} total={linhas.length} mudar={setPagina} />
       </section>
-      {ativo ? <DetalheAtivo a={ativo} aoFechar={() => setAberto(null)} /> : null}
+      {ativo && avisoDe === null ? <DetalheAtivo a={ativo} aoFechar={() => setAberto(null)} avisar={() => setAvisoDe(ativo.id)} /> : null}
+      {avisoDe !== null ? (
+        <FormAviso ativos={todos} ativoInicial={avisoDe || undefined} aoFechar={() => setAvisoDe(null)} aoEnviar={(m) => { aviso(m); setAberto(null); aoMudar(); }} />
+      ) : null}
     </>
   );
 }
