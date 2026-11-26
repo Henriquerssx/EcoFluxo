@@ -2,7 +2,7 @@
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { SignJWT } from 'jose';
-import { assinarToken, cookieSessao, esquemaLogin, esquemaRedefinir, iniciais, lerCookie, lerToken, perfilDoPapel, usuarioPublico } from '../models/sessao.js';
+import { PAGINAS_DO_PERFIL, assinarToken, cookieSessao, esquemaLogin, esquemaPaginaNegada, esquemaRedefinir, iniciais, lerCookie, lerToken, paginaNegada, perfilDoPapel, usuarioPublico } from '../models/sessao.js';
 
 const SEGREDO = 'a'.repeat(64);
 const base = { sid: 's1', id: 'u1', nome: 'Juliana Ribeiro', email: 'gestor.ecofluxo@example.com', perfil: 'gestor' };
@@ -93,4 +93,26 @@ test('Rotas: sem sessão 401, perfil errado 403 (auditado), perfil certo passa; 
   assert.equal((await rodar(protegerOrigem, post({ 'sec-fetch-site': 'same-origin', origin: 'http://localhost:3001', 'x-forwarded-host': 'localhost:3001', host: '127.0.0.1:3000' }))).passou, true, 'mesmo site, via proxy do Next');
   assert.deepEqual(await rodar(protegerOrigem, post({ 'sec-fetch-site': 'cross-site' })), { passou: false, codigo: 403 });
   assert.deepEqual(await rodar(protegerOrigem, post({ origin: 'https://site-malicioso.example', host: 'localhost:3001' })), { passou: false, codigo: 403 });
+  // Origin "null" (iframe com sandbox, arquivo local) é recusado.
+  assert.deepEqual(await rodar(protegerOrigem, post({ origin: 'null' })), { passou: false, codigo: 403 });
+  // x-forwarded-host forjado não abre a porta: vale a lista do PAINEL_URL.
+  assert.deepEqual(await rodar(protegerOrigem, post({ origin: 'https://site-malicioso.example', 'x-forwarded-host': 'site-malicioso.example' })), { passou: false, codigo: 403 });
+  // Com o cookie da sessão, um dos dois cabeçalhos precisa provar que o pedido saiu do painel.
+  const cookie = 'ecofluxo_sessao=abc.def.ghi';
+  assert.deepEqual(await rodar(protegerOrigem, post({ cookie })), { passou: false, codigo: 403 }, 'cookie sem Origin nem Sec-Fetch-Site');
+  assert.deepEqual(await rodar(protegerOrigem, post({ cookie, 'sec-fetch-site': 'none' })), { passou: false, codigo: 403 });
+  assert.equal((await rodar(protegerOrigem, post({ cookie, 'sec-fetch-site': 'same-origin' }))).passou, true);
+  assert.equal((await rodar(protegerOrigem, post({ cookie, origin: 'http://127.0.0.1:3001' }))).passou, true, 'localhost e 127.0.0.1 valem igual');
+  assert.equal(auditados.at(-3).acao, 'CSRF_BLOCKED');
+});
+
+test('Páginas do painel por perfil (Quadro 3) e aviso de página negada', () => {
+  assert.ok(PAGINAS_DO_PERFIL.gestor.includes('/indicadores') && PAGINAS_DO_PERFIL.gestor.includes('/comparar') && PAGINAS_DO_PERFIL.gestor.includes('/exportar'));
+  assert.equal(paginaNegada('tecnico', '/ativos'), true);
+  assert.equal(paginaNegada('consultor', '/'), true);
+  assert.equal(paginaNegada('gestor', '/comparar'), false);
+  assert.equal(paginaNegada('gestor', '/campo'), true);
+  assert.equal(paginaNegada('tecnico', '/nao-existe'), false, 'só páginas reais vão para a auditoria');
+  assert.deepEqual(esquemaPaginaNegada.parse({ pagina: '/ativos/' }), { pagina: '/ativos' });
+  assert.equal(esquemaPaginaNegada.safeParse({ pagina: 'x'.repeat(201) }).success, false);
 });

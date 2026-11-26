@@ -5,6 +5,8 @@
 //   próprio painel (defesa contra CSRF, junto com o cookie SameSite=Lax).
 import { sessaoDoPedido } from '../services/authService.js';
 import { auditar } from '../services/auditoriaService.js';
+import { config } from '../config/index.js';
+import { COOKIE_SESSAO, lerCookie } from '../models/sessao.js';
 
 /** Exige login: coloca o usuário da sessão em req.usuario. */
 export async function autenticar(req, res, next) {
@@ -32,20 +34,26 @@ export function exigirPerfil(...perfis) {
 const ALTERA = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 /**
- * Recusa pedidos que alteram algo vindos de outro site. O navegador informa a origem em
- * Sec-Fetch-Site e Origin; clientes sem navegador (curl, testes) não mandam esses cabeçalhos.
+ * Recusa pedidos que alteram algo vindos de fora do painel. O navegador informa a origem em
+ * Sec-Fetch-Site e Origin:
+ * - Origin presente precisa ser uma das origens do PAINEL_URL; "null" (iframe com sandbox, arquivo
+ *   local) é recusado. A comparação não usa Host nem x-forwarded-host, que o cliente pode forjar.
+ * - Sec-Fetch-Site presente precisa ser same-origin.
+ * - Com o cookie da sessão, um dos dois tem de provar que o pedido saiu do painel. Clientes sem
+ *   navegador e sem sessão (curl, testes do login) seguem sem esses cabeçalhos.
  */
 export function protegerOrigem(req, res, next) {
   if (!ALTERA.has(req.method)) return next();
   const site = req.headers['sec-fetch-site'];
-  if (site && site !== 'same-origin' && site !== 'none') return res.status(403).json({ erro: 'Pedido recusado: origem não permitida.' });
   const origem = req.headers.origin;
-  if (origem && origem !== 'null') {
-    let hostOrigem = '';
-    try { hostOrigem = new URL(origem).host; } catch { /* origem malformada */ }
-    // Atrás do proxy do Next, o host original chega em x-forwarded-host.
-    const host = String(req.headers['x-forwarded-host'] ?? req.headers.host ?? '').split(',')[0].trim();
-    if (!hostOrigem || hostOrigem !== host) return res.status(403).json({ erro: 'Pedido recusado: origem não permitida.' });
+  const origemValida = typeof origem === 'string' && config.origensPainel.has(origem);
+  const comSessao = !!lerCookie(req.headers.cookie, COOKIE_SESSAO);
+  const recusado = (origem !== undefined && !origemValida)
+    || (site !== undefined && site !== 'same-origin')
+    || (comSessao && site !== 'same-origin' && !origemValida);
+  if (recusado) {
+    auditar(req, { acao: 'CSRF_BLOCKED', resultado: 'HTTP_403', detalhes: { origem: String(origem ?? '').slice(0, 120) || null, site: site ?? null } });
+    return res.status(403).json({ erro: 'Pedido recusado: origem não permitida.' });
   }
   next();
 }

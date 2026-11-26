@@ -1,11 +1,13 @@
 'use client';
-// Visão do Consultor(a) de sustentabilidade ESG (RF01): indicadores de consumo de energia e água e a
-// exportação em CSV. Os dados vêm de /api/indicadores (consumo hora a hora das últimas 48 h).
+// Indicadores de consumo de energia e água e a exportação em CSV (RF10 a RF13), telas do consultor(a)
+// de sustentabilidade ESG e do gestor(a) de facilities. Os dados vêm de /api/indicadores (consumo hora a
+// hora das últimas 48 h, sem dados operacionais). Horários em BRT.
 import { useMemo, useState, type CSSProperties } from 'react';
 import type { Consumo, Indicadores } from '@/lib/tipos';
-import { casas, fAuto, fDec, pad2 } from '@/lib/formato';
+import { casas, dataArquivo, dataHoraBrt, fAuto, fDec } from '@/lib/formato';
+import { baixarCsv, montarCsv } from '@/lib/csv';
 import { statusConsumo } from '@/lib/luna';
-import { motivoSemConsumo, situacaoDispositivos } from '@/lib/comunicacao';
+import { motivoSemConsumo } from '@/lib/comunicacao';
 import { AvisoDispositivo } from './VisaoGeral';
 import { Contador, GraficoConsumo, unidadeAgua, unidadeEnergia } from './Graficos';
 import { Cabecalho, Icone, Rb, Segmentado, type NomeIcone } from './ui';
@@ -30,7 +32,7 @@ const emUnidade = (c: Consumo | null, tipo: 'energia' | 'agua') => {
   return { v: pequeno ? c.total * 1000 : c.total, un: tipo === 'energia' ? (pequeno ? 'Wh' : 'kWh') : (pequeno ? 'L' : 'm³') };
 };
 
-export function TelaIndicadores({ d, edificio, gatilho, irExportar, perguntar }: { d: Indicadores | null; edificio: string; gatilho: number; irExportar: () => void; perguntar: (q: string) => void }) {
+export function TelaIndicadores({ d, edificio, gatilho, irExportar }: { d: Indicadores | null; edificio: string; gatilho: number; irExportar: () => void }) {
   const [tabE, setTabE] = useState(false);
   const [tabA, setTabA] = useState(false);
   const en = d?.energia ?? null, wa = d?.agua ?? null;
@@ -39,7 +41,8 @@ export function TelaIndicadores({ d, edificio, gatilho, irExportar, perguntar }:
   const falhaE = !en && !!d?.diagnostico?.energia.falhas, falhaA = !wa && !!d?.diagnostico?.agua.falhas;
   const se = en ? statusConsumo(en, 'energia') : (['warn', falhaE ? 'tri' : 'info', me.curto] as const);
   const sa = wa ? statusConsumo(wa, 'água') : (['warn', falhaA ? 'tri' : 'info', ma.curto] as const);
-  const sit = situacaoDispositivos(d?.dispositivos);
+  const cx = d?.conexao;
+  const todosDesligados = !!cx && cx.total > 0 && cx.conectados === 0;
   const l = d?.leituras24h, pctValidas = l && l.total ? (l.validas / l.total) * 100 : null;
   const picoUn = en ? unidadeEnergia(en) : 'kWh';
 
@@ -49,7 +52,7 @@ export function TelaIndicadores({ d, edificio, gatilho, irExportar, perguntar }:
         titulo="Indicadores de consumo" crumb={'Indicadores · ' + edificio}
         acoes={<button className="btn btn--cta" onClick={irExportar}><Icone n="download" cls="sm" />Exportar CSV</button>}
       />
-      {sit.todosDesligados ? <AvisoDispositivo ultimoContato={sit.ultimoContato} /> : null}
+      {todosDesligados ? <AvisoDispositivo ultimoContato={cx?.ultimoContato ?? null} /> : null}
       <div className="grid g4">
         <Kpi dark icone="bolt" lb={<>Energia nas<br />últimas 24 h</>} val={en ? <Contador valor={e.v} dec={casas(e.v)} texto={fAuto(e.v)} gatilho={gatilho} /> : '—'} unit={en ? e.un : ''} cls={se[0]} sic={se[1]} stx={se[2]} />
         <Kpi icone="drop" lb={<>Água nas<br />últimas 24 h</>} val={wa ? <Contador valor={a.v} dec={casas(a.v)} texto={fAuto(a.v)} gatilho={gatilho} /> : '—'} unit={wa ? a.un : ''} cls={sa[0]} sic={sa[1]} stx={sa[2]} />
@@ -115,7 +118,8 @@ function linhas(d: Indicadores, periodo: Periodo): Linha[] {
   for (let i = 0; i < n; i++) r.push({ inicio: new Date(horaAtual - (n - 1 - i) * 3600000), energia: d.energia?.porHora[i]?.valor ?? null, agua: d.agua?.porHora[i]?.valor ?? null });
   return r;
 }
-const dataHora = (d: Date) => pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad2(d.getHours()) + ':00';
+/** Início do intervalo em BRT ("25/11/2026 15:00"). */
+const dataHora = (d: Date) => dataHoraBrt(d).slice(0, -2) + '00';
 const num = (v: number | null, dec: number) => (v === null ? '' : v.toFixed(dec).replace('.', ','));
 
 export function TelaExportar({ d, edificio, voltar, aviso }: { d: Indicadores | null; edificio: string; voltar: () => void; aviso: (m: string) => void }) {
@@ -126,21 +130,17 @@ export function TelaExportar({ d, edificio, voltar, aviso }: { d: Indicadores | 
 
   const rows = useMemo(() => (d ? linhas(d, periodo) : []), [d, periodo]);
   const erro = !energia && !agua ? 'Selecione ao menos um indicador para exportar.' : !rows.length ? 'Ainda não há leituras de consumo para exportar.' : '';
-  const cols: [string, (l: Linha) => string][] = [['Data e hora (início)', (l) => dataHora(l.inicio)], ['Edifício', () => edificio]];
+  const cols: [string, (l: Linha) => string][] = [['Data e hora (início, BRT)', (l) => dataHora(l.inicio)], ['Edifício', () => edificio]];
   if (energia) cols.push(['Energia (kWh)', (l) => num(l.energia, 4)]);
   if (agua) cols.push(['Água (m³)', (l) => num(l.agua, 4)]);
 
   const gerar = () => {
     if (erro) return;
-    const csv = [cols.map((c) => c[0]).join(';')].concat(rows.map((l) => cols.map((c) => c[1](l).replace(/;/g, ',')).join(';'))).join('\n');
-    const hoje = new Date();
-    const nome = 'ecofluxo_consumo_' + periodo + 'h_' + hoje.getFullYear() + '-' + pad2(hoje.getMonth() + 1) + '-' + pad2(hoje.getDate()) + '.csv';
+    // RFC 4180 (aspas quando preciso, CRLF) e proteção contra fórmulas na planilha (lib/csv.ts).
+    const csv = montarCsv([cols.map((c) => c[0]), ...rows.map((l) => cols.map((c) => c[1](l)))]);
+    const nome = 'ecofluxo_consumo_' + periodo + 'h_' + dataArquivo() + '.csv';
     setArquivo({ nome, csv, n: rows.length });
-    try {
-      const u = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
-      const a = document.createElement('a'); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(u), 2000);
-    } catch { /* sem download: o arquivo fica para copiar */ }
+    baixarCsv(csv, nome); // sem download, o arquivo fica para copiar
     aviso('Arquivo gerado: ' + rows.length + ' registros. Use “Copiar CSV” se o download não iniciar.');
   };
   const copiar = () => {
@@ -205,7 +205,7 @@ export function TelaExportar({ d, edificio, voltar, aviso }: { d: Indicadores | 
               </div>
               <span className="tag tag--dark" style={{ alignSelf: 'flex-start' }}>Arquivo gerado · {arquivo.n} registros</span>
               <div style={{ fontSize: 20, fontWeight: 500, letterSpacing: '-.02em', wordBreak: 'break-all' }}>{arquivo.nome}</div>
-              <pre className="csv" aria-label="Início do arquivo CSV">{arquivo.csv.split('\n').slice(0, 4).join('\n')}</pre>
+              <pre className="csv" aria-label="Início do arquivo CSV">{arquivo.csv.split(/\r?\n/).slice(0, 4).join('\n')}</pre>
             </section>
           ) : null}
         </div>

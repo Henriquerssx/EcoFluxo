@@ -22,7 +22,10 @@ function destino(perfil: Perfil) {
 export default function Login() {
   const [erroServidor, setErroServidor] = useState('');
   const [aviso, setAviso] = useState('');
-  const { register, handleSubmit, setFocus, resetField, formState: { errors, isSubmitting, isSubmitSuccessful } } = useForm<DadosLogin>({
+  // Login aceito: o formulário fica travado enquanto a página do perfil carrega. Estado explícito, porque
+  // o isSubmitSuccessful do react-hook-form também vira true quando o erro é tratado no catch.
+  const [redirecionando, setRedirecionando] = useState(false);
+  const { register, handleSubmit, setFocus, resetField, formState: { errors, isSubmitting } } = useForm<DadosLogin>({
     resolver: zodResolver(esquemaLogin),
     defaultValues: { email: '', senha: '' },
     reValidateMode: 'onChange',
@@ -39,6 +42,7 @@ export default function Login() {
     setErroServidor(''); setAviso('');
     try {
       const u = await entrar(email, senha);
+      setRedirecionando(true);
       location.replace(destino(u.perfil));
     } catch (err) {
       setErroServidor((err as Error).message);
@@ -46,7 +50,7 @@ export default function Login() {
       setFocus('senha');
     }
   };
-  const ocupado = isSubmitting || (isSubmitSuccessful && !erroServidor);
+  const ocupado = isSubmitting || redirecionando;
 
   return (
     <LayoutAcesso>
@@ -71,7 +75,9 @@ export default function Login() {
           <Link href="/recuperar-senha" className="red-link">Esqueceu a senha?</Link>
           <div style={{ display: 'flex', gap: 8 }}>
             <button className="btn btn--cta" type="submit" disabled={ocupado}>{ocupado ? <><span className="giro" aria-hidden="true" />Entrando…</> : 'Entrar'}</button>
-            <button className="rb rb--accent" type="submit" aria-label="Entrar" disabled={ocupado}><Icone n="ur" cls="sm" /></button>
+            {/* Atalho visual do mesmo envio: fora da ordem do teclado e oculto para leitores de tela, que
+                encontram um único botão "Entrar". */}
+            <button className="rb rb--accent" type="button" tabIndex={-1} aria-hidden="true" disabled={ocupado} onClick={() => void handleSubmit(enviar)()}><Icone n="ur" cls="sm" /></button>
           </div>
         </div>
       </form>

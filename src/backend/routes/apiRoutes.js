@@ -1,6 +1,7 @@
 // Rotas da API.
-// Públicas: login, sessão, recuperação de senha e saúde (o healthcheck do Docker não tem sessão). As demais exigem login, e
-// cada uma só atende o perfil dela (RF01): gestor(a) de facilities, consultor(a) ESG ou técnico(a).
+// Públicas: login, sessão, recuperação de senha e saúde (sem sessão, só confirma que o servidor está no
+// ar, para o healthcheck do Docker). As demais exigem login, e cada uma só atende os perfis do Quadro 3
+// da documentação (RF01): gestor(a) de facilities, consultor(a) ESG ou técnico(a).
 import express, { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { obterVisaoGeral } from '../controllers/visaoGeralController.js';
@@ -10,7 +11,7 @@ import { obterAtivos } from '../controllers/ativosController.js';
 import { obterAlertas } from '../controllers/alertasController.js';
 import { iniciar, obterCampo, obterComparacao, obterFicha, obterIndicadores, resolverAlerta } from '../controllers/perfisController.js';
 import { falar, perguntar } from '../controllers/lunaController.js';
-import { entrarNaPlataforma, obterSessao, pedirRecuperacao, sair, trocarSenha } from '../controllers/authController.js';
+import { entrarNaPlataforma, obterSessao, pedirRecuperacao, registrarPaginaNegada, sair, trocarSenha } from '../controllers/authController.js';
 import { autenticar, exigirPerfil, protegerOrigem } from '../middlewares/acesso.js';
 
 export const apiRoutes = Router();
@@ -37,13 +38,17 @@ apiRoutes.get('/saude', obterSaude);
 
 apiRoutes.use(autenticar);
 
+// Aviso do middleware do painel: página de outro perfil barrada (vai para a auditoria).
+apiRoutes.post('/auth/acesso-negado', express.json({ limit: '1kb' }), registrarPaginaNegada);
+
 // Gestor(a) de facilities: Visão geral, Ativos e Central de alertas.
 apiRoutes.get('/visao-geral', exigirPerfil('gestor'), obterVisaoGeral);
 apiRoutes.get('/ativos', exigirPerfil('gestor'), obterAtivos);
 apiRoutes.get('/alertas', exigirPerfil('gestor'), obterAlertas);
-// Consultor(a) de sustentabilidade ESG: indicadores de consumo (e a exportação, feita no navegador).
-apiRoutes.get('/indicadores', exigirPerfil('consultor'), obterIndicadores);
-apiRoutes.get('/comparacao', exigirPerfil('consultor'), obterComparacao);
+// Indicadores de consumo, comparação entre edifícios e exportação (feita no navegador): consultor(a)
+// ESG e também gestor(a) de facilities (Quadro 3: RF10 a RF13).
+apiRoutes.get('/indicadores', exigirPerfil('consultor', 'gestor'), obterIndicadores);
+apiRoutes.get('/comparacao', exigirPerfil('consultor', 'gestor'), obterComparacao);
 // Técnico(a) de manutenção: fila de campo, ficha técnica e atendimento dos alertas (RF08 / RF09).
 apiRoutes.get('/campo', exigirPerfil('tecnico'), obterCampo);
 apiRoutes.get('/campo/alertas/:id', exigirPerfil('tecnico'), obterFicha);

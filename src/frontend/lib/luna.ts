@@ -6,6 +6,7 @@ import type { Consumo, Leitura, VisaoGeral } from './tipos';
 import { fAuto, fDec, fInt, haQuanto, normalizar } from './formato';
 import { MEDICOES, nomeMedicao, valorLeitura } from './medicoes';
 import type { Perfil } from './acesso';
+import { sessaoCaiu } from './sessao';
 
 export type TomLuna = 'normal' | 'atencao' | 'desconectado';
 
@@ -177,6 +178,11 @@ export async function perguntar(q: string, cfg: ConfigLuna, d: VisaoGeral | null
     try {
       const hist = historico.filter((m) => m.text).slice(-8).map((m) => ({ role: m.role, text: m.text }));
       const r = await fetch('/api/luna', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pergunta: q, historico: hist }) });
+      if (r.status === 401) {
+        // Sessão expirada: volta para o login, sem cair nas regras locais.
+        sessaoCaiu();
+        return { text: 'Sua sessão terminou. Entre de novo para continuar.', speak: 'Sua sessão terminou.', cards: [], src: [] };
+      }
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.erro || 'HTTP ' + r.status);
       return { text: j.texto, speak: j.fala || j.texto, cards: j.cartoes || [], src: [...(j.fontes || []), 'Luna (IA)'] };

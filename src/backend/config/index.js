@@ -11,6 +11,24 @@ const numero = (nome, padrao) => {
   return Number.isFinite(v) && v > 0 ? v : padrao;
 };
 
+function painelUrls() {
+  const lista = texto('PAINEL_URL', 'http://localhost:3001').split(',').map(u => u.trim().replace(/\/+$/, '')).filter(Boolean);
+  return lista.length ? lista : ['http://localhost:3001'];
+}
+/** Origens (protocolo + host + porta) do painel; localhost e 127.0.0.1 valem como o mesmo endereço. */
+function origensPermitidas(urls) {
+  const origens = new Set();
+  for (const u of urls) {
+    try {
+      const url = new URL(u);
+      origens.add(url.origin);
+      if (url.hostname === 'localhost') origens.add(url.origin.replace('//localhost', '//127.0.0.1'));
+      if (url.hostname === '127.0.0.1') origens.add(url.origin.replace('//127.0.0.1', '//localhost'));
+    } catch { console.warn('[config] PAINEL_URL com endereço inválido: ' + u.slice(0, 80)); }
+  }
+  return origens;
+}
+
 export const config = {
   porta: numero('PORTA', 3000),
   host: texto('HOST', '127.0.0.1'),
@@ -28,11 +46,14 @@ export const config = {
   // segredo novo a cada início, e todos precisam entrar de novo depois de reiniciar o servidor.
   sessao: {
     segredo: texto('SESSAO_SEGREDO'),
-    horas: numero('SESSAO_HORAS', 8),
+    // Entre 1 h e 12 h (uma jornada de trabalho), mesmo que o .env peça mais.
+    horas: Math.min(12, Math.max(1, numero('SESSAO_HORAS', 8))),
   },
-  // Endereço público do painel: base do link de redefinição de senha enviado por e-mail.
-  // Fica no .env (e não vem do cabeçalho Host do pedido) para ninguém forjar o link.
-  painelUrl: texto('PAINEL_URL', 'http://localhost:3001').replace(/\/+$/, ''),
+  // Endereço público do painel: base do link de redefinição de senha enviado por e-mail e origem
+  // aceita nos pedidos que alteram algo (CSRF). Fica no .env (e não vem do cabeçalho Host do pedido)
+  // para ninguém forjar o link. Vários endereços: separados por vírgula; o primeiro vai no e-mail.
+  painelUrl: painelUrls()[0],
+  origensPainel: origensPermitidas(painelUrls()),
   // Luna (agente de IA): a chave do Google Gemini fica só no servidor; o navegador nunca a recebe.
   gemini: {
     chave: texto('GEMINI_API_KEY'),

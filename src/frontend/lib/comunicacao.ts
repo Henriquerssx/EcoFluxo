@@ -2,20 +2,25 @@
 // conectado. Com o ESP32 desligado, as medições mostram a última leitura recebida e o aviso "Sem sinal",
 // em vez de "Válida".
 import type { DiagnosticoMedicao, Dispositivo } from './tipos';
-import { pad2 } from './formato';
+import { partesBrt } from './formato';
 
 /** Data e hora curtas em BRT: "25/11 às 15:44". */
 export const quando = (iso: string | null | undefined) => {
   if (!iso) return '';
-  const d = new Date(iso);
-  return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + ' às ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  const p = partesBrt(iso);
+  return p.dia + '/' + p.mes + ' às ' + p.hora + ':' + p.minuto;
 };
 
-/** A leitura está mais velha que o limite do dispositivo (ciclos sem leitura × ciclo)? */
-export function semSinal(em: string, dispositivo: Pick<Dispositivo, 'cicloS' | 'estado'> | undefined, ciclos: number) {
+/**
+ * A leitura está mais velha que o limite do dispositivo (ciclos sem leitura × ciclo)? A referência é
+ * o horário do servidor na resposta (atualizadoEm), e não o relógio do computador, que pode estar
+ * adiantado ou atrasado.
+ */
+export function semSinal(em: string, dispositivo: Pick<Dispositivo, 'cicloS' | 'estado'> | undefined, ciclos: number, referencia?: string) {
   if (dispositivo?.estado === 'desconectado') return true;
   const limite = (dispositivo?.cicloS ?? 30) * Math.max(1, ciclos) * 1000;
-  return Date.now() - new Date(em).getTime() > limite;
+  const agora = referencia ? new Date(referencia).getTime() : NaN;
+  return (Number.isFinite(agora) ? agora : Date.now()) - new Date(em).getTime() > limite;
 }
 
 /** Situação geral: todos os dispositivos sem comunicação e a última vez que algum falou. */

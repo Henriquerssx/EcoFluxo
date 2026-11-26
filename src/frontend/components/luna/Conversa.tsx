@@ -7,7 +7,7 @@ import type { VisaoGeral } from '@/lib/tipos';
 import { sugestoesDo, perguntar, semChamado, type CartaoLuna, type ConfigLuna, type MensagemLuna, type TomLuna } from '@/lib/luna';
 import { mudarPreferencia, preferencias, usePreferencias, type Preferencias } from '@/lib/preferencias';
 import { sparkPath } from '@/lib/graficos';
-import { primeiroNome, usuarioAtual } from '@/lib/sessao';
+import { primeiroNome, sessaoCaiu, useUsuario } from '@/lib/sessao';
 import { Icone, Rb, type NomeIcone } from '../ui';
 import { LunaAvatar, type EstadoLuna } from './Avatar';
 
@@ -107,6 +107,7 @@ export function LunaConversa({
   aoFechar: () => void;
   aviso: (msg: string) => void;
 }) {
+  const usuario = useUsuario();
   const [msgs, setMsgs] = useState<MensagemLuna[]>([]);
   const [busy, setBusy] = useState(false);
   const [settings, setSettings] = useState(false);
@@ -175,6 +176,7 @@ export function LunaConversa({
       if (p.usarIA && p.vozLuna !== 'navegador') {
         try {
           const resp = await fetch('/api/luna/voz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto: frase, voz: p.vozLuna }) });
+          if (resp.status === 401) { sessaoCaiu(); return false; }
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
           const blob = await resp.blob();
           if (n !== pedidoFala.current) return false;
@@ -384,7 +386,7 @@ export function LunaConversa({
                     <select className="sel sel--line" id="luna-voz" value={prefs.vozLuna} onChange={(e) => mudarPreferencia('vozLuna', e.target.value)}>
                       {VOZES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
                     </select>
-                    <Rb icone="vol" label="Ouvir a voz" cls="rb--line rb--sm" onClick={() => { void falar('Oi, ' + primeiroNome(usuarioAtual()) + '! Eu sou a Luna. Como posso ajudar?'); }} />
+                    <Rb icone="vol" label="Ouvir a voz" cls="rb--line rb--sm" onClick={() => { void falar('Oi, ' + primeiroNome(usuario) + '! Eu sou a Luna. Como posso ajudar?'); }} />
                   </div>
                 </div>
               </div>
@@ -424,10 +426,10 @@ export function LunaConversa({
                 ) : (
                   <div className="luna-hello">
                     <LunaAvatar tam="lg" estado={estadoHello} />
-                    <h4>Oi, {primeiroNome(usuarioAtual())}! Eu sou a <span>Luna</span></h4>
+                    <h4>Oi, {primeiroNome(usuario)}! Eu sou a <span>Luna</span></h4>
                     <p>Pergunte sobre as medições, o consumo e os dispositivos da bancada. Escreva ou toque no microfone e fale.</p>
                     <div className="luna-sug">
-                      {sugestoesDo(usuarioAtual()?.perfil).map(([ic, q]) => (
+                      {sugestoesDo(usuario?.perfil).map(([ic, q]) => (
                         <button type="button" key={q} onClick={() => mindAsk(q)}><span className="ic"><Icone n={ic} cls="sm" /></span>{q}</button>
                       ))}
                     </div>
@@ -437,7 +439,7 @@ export function LunaConversa({
               <form className="mind-ft" id="mind-form" onSubmit={enviar}>
                 {msgs.length ? (
                   <div className="luna-chips">
-                    {sugestoesDo(usuarioAtual()?.perfil).map(([ic, q]) => (
+                    {sugestoesDo(usuario?.perfil).map(([ic, q]) => (
                       <button type="button" className="stchip" key={q} onClick={() => mindAsk(q)}><Icone n={ic} cls="xs" />{q}</button>
                     ))}
                   </div>

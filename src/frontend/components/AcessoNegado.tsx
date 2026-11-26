@@ -22,7 +22,12 @@ export function AcessoNegado() {
             Cada perfil vê apenas a própria visão da plataforma. Se precisar destes dados, fale com a gestão de facilities.
           </p>
           <div className="negado-a">
-            <a className="btn btn--cta" href={u ? inicioDo(u.perfil) : '/'}><Icone n="arrowL" cls="sm" />Ir para a minha tela</a>
+            {/* Até a sessão carregar, o destino não é conhecido: o botão fica desabilitado. */}
+            {u ? (
+              <a className="btn btn--cta" href={inicioDo(u.perfil)}><Icone n="arrowL" cls="sm" />Ir para a minha tela</a>
+            ) : (
+              <button className="btn btn--cta" disabled aria-busy="true"><Icone n="arrowL" cls="sm" />Ir para a minha tela</button>
+            )}
             <button className="btn btn--outline" onClick={() => void sair()}><Icone n="logout" cls="sm" />Sair</button>
           </div>
         </div>

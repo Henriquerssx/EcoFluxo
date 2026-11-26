@@ -6,6 +6,7 @@
 // em public.profiles. Rodar de novo só atualiza nome, perfil e senha.
 import { createClient } from '@supabase/supabase-js';
 import { config, faltando, preenchido } from '../config/index.js';
+import { senhaForte } from '../models/sessao.js';
 
 const USUARIOS_TESTE = [
   { email: 'gestor.ecofluxo@example.com', nome: 'Juliana Ribeiro', papel: 'facilities_coordinator', variavel: 'SENHA_TESTE_GESTOR' },
@@ -25,7 +26,9 @@ async function principal() {
   let ok = 0;
   for (const u of USUARIOS_TESTE) {
     const senha = (process.env[u.variavel] ?? '').trim();
-    if (!preenchido(senha) || senha.length < 8) { console.warn('- ' + u.email + ': defina ' + u.variavel + ' no .env (mínimo de 8 caracteres). Pulado.'); continue; }
+    // Mesma política da troca de senha (models/sessao.js): 10+ caracteres, com letra e número.
+    const politica = senhaForte.safeParse(senha);
+    if (!preenchido(senha) || !politica.success) { console.warn('- ' + u.email + ': ' + u.variavel + ' no .env não atende à política (' + (politica.error?.issues[0]?.message ?? 'senha ausente') + '). Pulado.'); continue; }
     const existente = lista.users.find(x => x.email?.toLowerCase() === u.email);
     const dados = { password: senha, email_confirm: true, user_metadata: { full_name: u.nome }, app_metadata: { predios: u.predios ?? [] } };
     const { data, error } = existente

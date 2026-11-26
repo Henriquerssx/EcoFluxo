@@ -11,6 +11,7 @@ import { emitir } from './eventosService.js';
 import { ativoDaLeitura } from '../models/consolidacao.js';
 import { invalidarCache } from './visaoGeralService.js';
 import { avaliarLeituras } from './motorAlertasService.js';
+import { invalidarCache as invalidarComparacao } from './comparacaoService.js';
 
 const LOTE_MAX = 200;           // linhas por gravação
 const FILA_MAX = 5000;          // teto da fila em memória se o banco ficar fora do ar
@@ -104,6 +105,7 @@ async function descarregar() {
     estadoIngestao.ultimaGravacao = agora;
     estadoIngestao.ultimoErro = null;
     invalidarCache();
+    invalidarComparacao();
     emitir('telemetria', { gravadas: gravadas.length, em: agora });
     // Alertas: não seguram a gravação; uma falha aqui só vai para o log.
     avaliarLeituras(gravadas, { ativosPorId, porId: new Map([...porCodigo.values()].map(d => [d.id, d])) })
