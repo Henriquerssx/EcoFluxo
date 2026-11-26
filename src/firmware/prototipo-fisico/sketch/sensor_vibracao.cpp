@@ -67,14 +67,14 @@ static const RegValor CONFIGURACAO[] = {
   {REG_PWR_MGMT_2,   0x07},   // giroscopio em espera (nao usado)
   {REG_CONFIG,       0x01},   // passa-baixas de 184 Hz no acelerometro, base de 1 kHz
   {REG_SMPLRT_DIV,   0x01},   // 1 kHz / (1 + 1) = 500 amostras/s
-  {REG_ACCEL_CONFIG, 0x08},   // escala de +/- 4 g
+  {REG_ACCEL_CONFIG, 0x18},   // escala de +/- 16 g
   {REG_INT_ENABLE,   BIT_FIFO_OFLOW},   // estouro da FIFO sinalizado em INT_STATUS (INT solto)
   {REG_FIFO_EN,      0x08},   // so o acelerometro entra na FIFO (6 bytes por amostra)
 };
 static const uint8_t NUM_CONFIGURACAO = sizeof(CONFIGURACAO) / sizeof(CONFIGURACAO[0]);
 
 static const uint32_t AMOSTRAS_POR_S = 500;
-static const float LSB_POR_G = 8192.0f;          // escala de +/- 4 g
+static const float LSB_POR_G = 2048.0f;          // escala de +/- 16 g
 static const uint8_t BYTES_AMOSTRA = 6;          // X, Y e Z, 16 bits cada
 static const uint16_t TAM_FIFO = 1024;
 // Bloco lido por transacao: multiplo de 6 que cabe no buffer de 128 bytes do Wire.
@@ -89,6 +89,9 @@ static const float FRACAO_MIN_AMOSTRAS = 0.8f;
 // Faixa de operacao do chip. Temperatura interna fora dela: leitura corrompida.
 static const float TEMP_MIN_C = -40.0f;
 static const float TEMP_MAX_C = 85.0f;
+// Amostras no limite da escala, na janela, a partir das quais a falha de saturacao e acusada.
+// Uma batida isolada no sensor (poucas amostras) nao gera alerta.
+static const uint32_t MIN_AMOSTRAS_SATURADAS = 5;
 // Limite da janela que mantem exatas as contas em inteiros de 64 bits (2 min a 500 amostras/s).
 static const uint32_t MAX_AMOSTRAS_JANELA = 60000;
 
@@ -116,7 +119,7 @@ static const uint16_t CAUSA_GRAVIDADE    = 1 << 7;   // vetor medio fora da faix
 static const uint16_t CAUSA_TEMPERATURA  = 1 << 8;   // temperatura interna fora da faixa
 static const char* const NOMES_CAUSA[] = {
   "sem resposta no I2C", "chip nao reconhecido", "configuracao perdida (chip reiniciou)",
-  "FIFO estourou", "poucas amostras", "saturado (acima de 4 g)", "valor congelado",
+  "FIFO estourou", "poucas amostras", "saturado (acima de 16 g)", "valor congelado",
   "gravidade fora da faixa", "temperatura interna fora da faixa",
 };
 static const uint8_t NUM_CAUSAS = sizeof(NOMES_CAUSA) / sizeof(NOMES_CAUSA[0]);
@@ -133,6 +136,7 @@ static uint32_t amostrasJanela = 0;
 static int64_t somaJanela[3] = {0, 0, 0};          // LSB
 static int64_t somaQuadJanela[3] = {0, 0, 0};      // LSB^2
 static uint16_t causasJanela = 0;                  // causas vistas pela tarefa na janela
+static uint32_t saturadasJanela = 0;               // amostras no limite da escala na janela
 static bool conectado = false;                     // sensor configurado e respondendo
 static uint16_t falhaConexao = CAUSA_SEM_RESPOSTA; // por que nao conectou (sem resposta ou chip)
 static float temperaturaChip = NAN;                // ultima leitura valida (diagnostico no LCD)
@@ -291,6 +295,7 @@ static void tarefaVibracao(void*) {
     // Le em blocos, travando o barramento so durante cada bloco. Sem o barramento no prazo,
     // o que falta fica na FIFO para a proxima volta (os blocos tem amostras inteiras).
     uint32_t n = 0;
+    uint32_t saturadas = 0;            // leituras de eixo no limite da escala
     int32_t soma[3] = {0, 0, 0};
     int64_t somaQuad[3] = {0, 0, 0};
     while (ok && restante > 0) {
@@ -302,7 +307,7 @@ static void tarefaVibracao(void*) {
       for (uint8_t i = 0; i < tam; i += BYTES_AMOSTRA) {
         for (uint8_t e = 0; e < 3; e++) {
           int16_t v = (int16_t)((bloco[i + 2 * e] << 8) | bloco[i + 2 * e + 1]);
-          if (v == INT16_MAX || v == INT16_MIN) causasVolta |= CAUSA_SATURACAO;
+          if (v == INT16_MAX || v == INT16_MIN) saturadas++;
           soma[e] += v;
           somaQuad[e] += (int32_t)v * v;
         }
@@ -321,6 +326,7 @@ static void tarefaVibracao(void*) {
 
     portENTER_CRITICAL(&trava);
     causasJanela |= causasVolta;
+    saturadasJanela += saturadas;
     if (n > 0 && amostrasJanela + n <= MAX_AMOSTRAS_JANELA) {
       amostrasJanela += n;
       for (uint8_t e = 0; e < 3; e++) {
@@ -376,10 +382,14 @@ static void captura(uint32_t decorridoMs, bool janelaAtrasada) {
   amostrasJanela = 0;
   uint16_t c = causasJanela;
   causasJanela = 0;
+  uint32_t saturadas = saturadasJanela;
+  saturadasJanela = 0;
   bool ok = conectado;
   uint16_t motivo = falhaConexao;
   temperatura = temperaturaChip;
   portEXIT_CRITICAL(&trava);
+
+  if (saturadas >= MIN_AMOSTRAS_SATURADAS) c |= CAUSA_SATURACAO;
 
   if (!ok) {
     c |= motivo;
@@ -444,23 +454,28 @@ static void fecha(Leitura& r) {
   r.med[3] = {"vibracao_rms", "g", rmsResultante, 3, 0};
 
   // Tela 1: RMS resultante. Tela 2: RMS por eixo. Tela 3: diagnostico (modulo da gravidade,
-  // temperatura interna do chip e estado).
+  // temperatura interna do chip e estado). Contador "n/3" no fim da linha 1; na tela 2,
+  // no fim da linha 2, porque a linha 1 ja tem X e Y.
   r.nTelas = 3;
+  char tmp[TAM_TEXTO_LCD];
   if (falhaPeriodo) {
-    snprintf(r.tela[0][0], TAM_TEXTO_LCD, "SEM LEITURA");
+    textoComContador(r.tela[0][0], "SEM LEITURA", LARGURA_CONTADOR_L1, 1, 3);
   } else {
-    snprintf(r.tela[0][0], TAM_TEXTO_LCD, "RMS:%.3fg", rmsResultante);
+    snprintf(tmp, sizeof(tmp), "RMS:%.3fg", rmsResultante);
+    textoComContador(r.tela[0][0], tmp, LARGURA_CONTADOR_L1, 1, 3);
   }
   snprintf(r.tela[0][1], TAM_TEXTO_LCD, "Vibracao");   // cabe com " SD!"
 
   snprintf(r.tela[1][0], TAM_TEXTO_LCD, "X:%.3f Y:%.3f", rmsEixo[0], rmsEixo[1]);
-  snprintf(r.tela[1][1], TAM_TEXTO_LCD, "Z:%.3f g", rmsEixo[2]);
+  snprintf(tmp, sizeof(tmp), "Z:%.3fg", rmsEixo[2]);
+  textoComContador(r.tela[1][1], tmp, LARGURA_CONTADOR_L2, 2, 3);   // cabe com " SD!"
 
   if (isnan(temperatura)) {
-    snprintf(r.tela[2][0], TAM_TEXTO_LCD, "G:%.2fg T:--", gravidadeG);
+    snprintf(tmp, sizeof(tmp), "G:%.2f T:--", gravidadeG);
   } else {
-    snprintf(r.tela[2][0], TAM_TEXTO_LCD, "G:%.2fg T:%.0fC", gravidadeG, temperatura);
+    snprintf(tmp, sizeof(tmp), "G:%.2f T:%.0fC", gravidadeG, temperatura);
   }
+  textoComContador(r.tela[2][0], tmp, LARGURA_CONTADOR_L1, 3, 3);
   const char* estado = (causas & GRUPO_COMUNICACAO) ? "FALHA I2C"
                      : (causas & GRUPO_SATURACAO)   ? "SATURADO"
                      : (causas & GRUPO_IMPLAUSIVEL) ? "IMPLAUSIVEL"
@@ -484,7 +499,7 @@ static bool falhaAtiva(uint8_t i) {
 // LCD dizem a qual sensor ela se refere.
 static const uint8_t MASCARA_FALHA_VIBRACAO[] = {
   LED_A | LED_R | LED_Z,   // 0: sem resposta, chip nao reconhecido, chip reiniciou, FIFO ou poucas amostras
-  LED_R | LED_Z,           // 1: aceleracao no limite da escala (+/- 4 g)
+  LED_R | LED_Z,           // 1: aceleracao no limite da escala (+/- 16 g)
   LED_R,                   // 2: valor congelado, gravidade ou temperatura interna fora da faixa
 };
 
