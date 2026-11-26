@@ -25,6 +25,7 @@
 | 24/11/2026 | 0.5 | Laiza Guimarães | Preenchimento e consolidação da Seção 1.2 (Requisitos de Conectividade): tipo de Wi-Fi, necessidade de internet, endereço e portas do broker MQTT (EMQX Cloud), tabela de liberação de portas para TI e navegadores compatíveis com o dashboard (Card #159) |
 | 24/11/2026 | 0.6 | Heitor Goulart | Preenchimento da Seção 3 (Guia de Instalação): local e fixação do módulo central, alimentação, posicionamento de cada sensor, conferência da instalação pelo display, LEDs e dashboard, e gravação do firmware (Card #177) |
 | 25/11/2026 | 0.7 | Heitor Goulart | Preenchimento da Seção 2 (Guia de Montagem): ferramentas, esquemático geral, tabela de pinos conferida com o firmware e passo a passo ilustrado com avisos de cuidado (Card #176) |
+| 26/11/2026 | 0.8 | Heitor Goulart | Correções da revisão do MR !95 nas Seções 2 e 3: figuras legíveis no celular, esquemático geral na vertical, fotos da bancada e conferência antes de energizar em cada passo da montagem; diferenças entre bancada e campo, conferência do microSD e da última comunicação no painel, leitura válida e quando chamar a equipe técnica (Cards #176 e #177) |
 
 ---
 
@@ -181,7 +182,7 @@ Este guia mostra como montar o dispositivo EcoFluxo na protoboard a partir dos c
 
 | Item | Ferramenta / Material | Quantidade | Uso na montagem |
 | :---: | :--- | :---: | :--- |
-| **1** | Componentes do kit (Tabela 1) | 1 conj. | Itens montados nos Passos 1 a 10. |
+| **1** | Componentes do kit (Tabela 1) | 1 conj. | Itens montados nos Passos 1 a 10 (Figuras 3 a 17). |
 | **2** | Computador com porta USB | 1x | Alimentar o `ESP32 DevKitC` na primeira energização e acompanhar as mensagens do dispositivo. |
 | **3** | Multímetro | 1x | Conferir se não há curto-circuito entre os trilhos antes de ligar (Passo 11). |
 | **4** | Chave de fenda pequena | 1x | Apertar o borne do primário do `ZMPT101B` e ajustar o contraste do display no trimpot do adaptador I2C. |
@@ -228,17 +229,21 @@ A Tabela 3 relaciona cada pino de componente à sua ligação. Os pinos são os 
 
 ### 2.4. Passo a passo
 
+Cada passo diz onde ligar, mostra a figura das ligações e termina com uma conferência visual, feita antes de seguir para o próximo passo e **sem energia**. Nos passos em que existe foto da bancada, ela aparece logo depois da figura.
+
 #### Passo 1: Encaixar o ESP32 e preparar os trilhos de alimentação
 
-1. Encaixe o `ESP32 DevKitC (U1)` no centro da protoboard, com uma fileira de pinos de cada lado do canal central.
+1. Encaixe o `ESP32 DevKitC (U1)` na protoboard, atravessando o canal central, com o conector USB virado para a borda.
 2. Ligue o pino **3V3** a um dos trilhos laterais e o pino **VIN** ao trilho do outro lado, como na Figura 3. Ligue o pino **GND** aos dois trilhos de GND.
-3. Etiquete os trilhos ("3,3 V" e "5 V"). Daqui em diante, todo componente é ligado ao trilho indicado na Tabela 3.
-
-> ⚠️ Nunca ligue o trilho de 3,3 V ao de 5 V. Algumas protoboards têm os trilhos cortados no meio: confira com o multímetro se o trilho conduz de ponta a ponta.
+3. Etiquete os trilhos ("3,3 V" e "5 V"). Daqui em diante, cada componente vai ao trilho indicado na Tabela 3 e na Figura 3.
 
 *Figura 3: Passo 1 - Ligação dos trilhos de alimentação.*
 ![Figura 3 - Trilhos de alimentação](../assets/manual/montagem/passo-01-alimentacao.svg)
 *Fonte: Elaborado pelos autores (2026).*
+
+**Confira antes de seguir:** com o multímetro em continuidade, o pino 3V3 apita com o trilho de 3,3 V e **não apita** com o trilho de 5 V nem com o GND. Algumas protoboards têm os trilhos cortados no meio: confira se cada trilho conduz de ponta a ponta.
+
+> ⚠️ **Alimentação:** nunca ligue o trilho de 3,3 V ao de 5 V.
 
 #### Passo 2: Montar os LEDs de estado
 
@@ -246,11 +251,13 @@ A Tabela 3 relaciona cada pino de componente à sua ligação. Os pinos são os 
 2. Ligue a perna curta (cátodo, −) de cada LED ao trilho de GND.
 3. O LED azul (`S04`) usa o resistor de **100 Ω** (`R13`); os outros quatro usam **220 Ω** (`R9` a `R12`).
 
-> ⚠️ **Polaridade:** o LED só acende com a perna longa no lado do resistor. Se um LED não acender no Passo 11, inverta as pernas dele.
-
 *Figura 4: Passo 2 - Ligação dos cinco LEDs de estado.*
 ![Figura 4 - LEDs de estado](../assets/manual/montagem/passo-02-leds.svg)
 *Fonte: Elaborado pelos autores (2026).*
+
+**Confira antes de seguir:** cada LED tem o seu resistor; a perna longa está do lado do resistor; o LED azul está no resistor de 100 Ω (faixas marrom, preto e marrom).
+
+> ⚠️ **Polaridade:** o LED só acende com a perna longa no lado do resistor.
 
 #### Passo 3: Montar o botão com o filtro contra trepidação
 
@@ -259,11 +266,13 @@ A Tabela 3 relaciona cada pino de componente à sua ligação. Os pinos são os 
 3. Ligue o resistor `R4` (10 kΩ) do nó até o `GPIO 35`.
 4. Ligue o capacitor `C1` (100 nF) do `GPIO 35` ao GND, como na Figura 5.
 
-> ⚠️ **Alimentação:** o `R3` vai ao 3,3 V, nunca ao 5 V. O `GPIO 35` não aceita mais de 3,3 V.
-
 *Figura 5: Passo 3 - Botão com filtro RC no GPIO 35.*
 ![Figura 5 - Botão com filtro RC](../assets/manual/montagem/passo-03-botao.svg)
 *Fonte: Elaborado pelos autores (2026).*
+
+**Confira antes de seguir:** o `R3` sai do trilho de 3,3 V, e não do de 5 V; o botão fica entre o nó e o GND; o `C1` fica entre o `GPIO 35` e o GND. O botão de 4 pernas tem pares ligados por dentro: com o multímetro, confirme que os dois terminais usados só se conectam quando o botão é apertado.
+
+> ⚠️ **Alimentação:** o `GPIO 35` não aceita mais de 3,3 V.
 
 #### Passo 4: Ligar o display LCD
 
@@ -274,87 +283,121 @@ A Tabela 3 relaciona cada pino de componente à sua ligação. Os pinos são os 
 ![Figura 6 - Display LCD](../assets/manual/montagem/passo-04-lcd.svg)
 *Fonte: Elaborado pelos autores (2026).*
 
+**Confira antes de seguir:** SDA no `GPIO 21` e SCL no `GPIO 22`, sem inverter; o display está no 5 V. Nenhum sensor vai nestes dois pinos.
+
 #### Passo 5: Ligar o leitor de cartão microSD
 
 1. Ligue os seis pinos do leitor (`SD1`) como na Figura 7: VCC no **5 V**, GND no GND, CS no `GPIO 5`, SCK no `GPIO 18`, MOSI no `GPIO 23` e MISO no `GPIO 19`.
-2. Encaixe o cartão de 16 GB formatado em FAT32 no leitor.
-
-> ⚠️ Coloque e retire o cartão somente com o dispositivo desligado.
+2. Encaixe o cartão de 16 GB formatado em FAT32 no leitor. A Figura 8 mostra a bancada com o leitor, o display e os LEDs já ligados.
 
 *Figura 7: Passo 5 - Ligação do leitor microSD no barramento SPI.*
 ![Figura 7 - Leitor microSD](../assets/manual/montagem/passo-05-microsd.svg)
 *Fonte: Elaborado pelos autores (2026).*
 
+*Figura 8: Bancada após os Passos 1 a 5, com o ESP32, os LEDs, o display e o leitor microSD.*
+![Figura 8 - Bancada com display e microSD](../assets/computacao/prototipo-fisico/caso_teste_29/prototipo-micro-sd.jpg)
+*Fonte: Elaborado pelos autores (2026).*
+
+**Confira antes de seguir:** os nomes impressos no leitor (CS, SCK, MOSI e MISO) batem com os GPIOs da Figura 7; MOSI e MISO não estão trocados.
+
+> ⚠️ Coloque e retire o cartão somente com o dispositivo desligado.
+
 #### Passo 6: Ligar o sensor de vazão YF-S201
 
 1. Ligue o fio **vermelho** do sensor (`FS1`) ao **5 V** e o fio **preto** ao GND.
 2. Ligue o fio **amarelo** ao `GPIO 27`.
-3. Na mesma fileira do fio amarelo, ligue os resistores `R1` e `R2` (10 kΩ cada) em série até o GND, como na Figura 8. Eles reduzem os pulsos de 5 V do sensor para cerca de 3,3 V, o limite do `ESP32`.
+3. Na mesma fileira do fio amarelo, ligue os resistores `R1` e `R2` (10 kΩ cada) em série até o GND, como na Figura 9. Eles reduzem os pulsos de 5 V do sensor para cerca de 3,3 V, o limite do `ESP32`.
+
+*Figura 9: Passo 6 - Ligação do sensor de vazão com o divisor de tensão.*
+![Figura 9 - Sensor de vazão YF-S201](../assets/manual/montagem/passo-06-yf-s201.svg)
+*Fonte: Elaborado pelos autores (2026).*
+
+**Confira antes de seguir:** o fio amarelo e os dois resistores estão na mesma fileira, e o último resistor termina no GND.
 
 > ⚠️ **Alimentação:** sem o `R1` e o `R2`, o sinal de 5 V chega direto ao `GPIO 27` e pode danificar o `ESP32`. Mantenha a protoboard longe da tubulação e da água.
 
-*Figura 8: Passo 6 - Ligação do sensor de vazão com o divisor de tensão.*
-![Figura 8 - Sensor de vazão YF-S201](../assets/manual/montagem/passo-06-yf-s201.svg)
-*Fonte: Elaborado pelos autores (2026).*
-
 #### Passo 7: Ligar o sensor de vazamento
 
-1. Ligue o módulo comparador do sensor (`LK1`) como na Figura 9: **+** no **3,3 V**, **−** no GND e **S** no `GPIO 34`.
-2. Ligue a placa sensora ao módulo pelos dois fios que acompanham o sensor.
+1. Ligue o módulo comparador do sensor (`LK1`) como na Figura 10: **+** no **3,3 V**, **−** no GND e **S** no `GPIO 34`.
+2. Ligue a placa sensora ao módulo pelos dois fios que acompanham o sensor. A Figura 11 mostra o sensor na bancada.
+
+*Figura 10: Passo 7 - Ligação do sensor de vazamento.*
+![Figura 10 - Sensor de vazamento](../assets/manual/montagem/passo-07-vazamento.svg)
+*Fonte: Elaborado pelos autores (2026).*
+
+*Figura 11: Sensor de vazamento (placa vermelha com trilhas) ligado à bancada.*
+![Figura 11 - Sensor de vazamento na bancada](../assets/computacao/prototipo-fisico/sensor-vazamento.png)
+*Fonte: Elaborado pelos autores (2026).*
+
+**Confira antes de seguir:** o **+** do sensor está no trilho de 3,3 V.
 
 > ⚠️ **Alimentação:** use o 3,3 V, e não o 5 V. Assim o sinal do sensor nunca passa do limite do `GPIO 34`.
-
-*Figura 9: Passo 7 - Ligação do sensor de vazamento.*
-![Figura 9 - Sensor de vazamento](../assets/manual/montagem/passo-07-vazamento.svg)
-*Fonte: Elaborado pelos autores (2026).*
 
 #### Passo 8: Montar o circuito do sensor de corrente SCT-013-030
 
 1. Encaixe o jack P2 (`J1`) na protoboard.
 2. Monte o nó de *bias*: ligue o resistor `R7` (10 kΩ) do trilho de **3,3 V** até uma fileira livre (o nó) e, desse nó, ligue o resistor `R8` (6,8 kΩ) ao GND.
 3. Ligue o capacitor `C2` (10 µF) do nó ao GND, com a **perna negativa no GND**.
-4. Ligue a manga (*sleeve*) do jack ao nó e a ponta (*tip*) ao `GPIO 39`, como na Figura 10.
-5. Encaixe o plugue P2 do `SCT-013-030 (SCT1)` no jack.
+4. Ligue a manga (*sleeve*) do jack ao nó e a ponta (*tip*) ao `GPIO 39`, como na Figura 12.
+5. Encaixe o plugue P2 do `SCT-013-030 (SCT1)` no jack (Figura 13).
 
-> ⚠️ **Polaridade:** o `C2` é eletrolítico. A perna negativa fica do lado da faixa clara pintada no corpo, e invertê-lo pode estufar o capacitor. **Alimentação:** o `R7` vai ao 3,3 V, nunca ao 5 V.
-
-*Figura 10: Passo 8 - Circuito de bias do sensor de corrente no GPIO 39.*
-![Figura 10 - Sensor de corrente SCT-013-030](../assets/manual/montagem/passo-08-sct-013.svg)
+*Figura 12: Passo 8 - Circuito de bias do sensor de corrente no GPIO 39.*
+![Figura 12 - Sensor de corrente SCT-013-030](../assets/manual/montagem/passo-08-sct-013.svg)
 *Fonte: Elaborado pelos autores (2026).*
+
+*Figura 13: Sensor de corrente SCT-013-030 com o plugue P2 encaixado no jack.*
+![Figura 13 - Sensor de corrente na bancada](../assets/computacao/prototipo-fisico/sensor-energia.png)
+*Fonte: Elaborado pelos autores (2026).*
+
+**Confira antes de seguir:** o `R7` sai do trilho de 3,3 V; a faixa clara do `C2` (negativo) está no GND; a ponta do jack vai ao `GPIO 39` e a manga ao nó, e não ao contrário.
+
+> ⚠️ **Polaridade:** o `C2` é eletrolítico e, invertido, pode estufar. **Alimentação:** o `R7` vai ao 3,3 V, nunca ao 5 V.
 
 #### Passo 9: Ligar o sensor de tensão ZMPT101B
 
 1. Com o cabo de força **fora da tomada**, prenda os dois fios do cabo de força 2P no borne do primário do `ZMPT101B (V1)` com a chave de fenda e isole o borne com fita isolante ou termorretrátil.
 2. Ligue VCC no **5 V** e GND no GND.
 3. Ligue o pino OUT ao resistor `R5` (10 kΩ) e o outro lado do `R5` ao `GPIO 36`.
-4. Ligue o resistor `R6` (10 kΩ) do `GPIO 36` ao GND, como na Figura 11.
+4. Ligue o resistor `R6` (10 kΩ) do `GPIO 36` ao GND, como na Figura 14. A Figura 15 mostra o módulo na bancada.
+
+*Figura 14: Passo 9 - Ligação do sensor de tensão com o divisor no GPIO 36.*
+![Figura 14 - Sensor de tensão ZMPT101B](../assets/manual/montagem/passo-09-zmpt101b.svg)
+*Fonte: Elaborado pelos autores (2026).*
+
+*Figura 15: Módulo ZMPT101B (transformador azul) com o borne do primário ligado ao cabo de força.*
+![Figura 15 - Sensor de tensão na bancada](../assets/computacao/prototipo-fisico/sensor-tensao.png)
+*Fonte: Elaborado pelos autores (2026).*
+
+**Confira antes de seguir:** o OUT não vai direto ao `GPIO 36`, e sim pelo `R5`; o borne do primário está apertado e isolado; nenhum fio do cabo de força encosta na protoboard.
 
 > ⚠️ **Rede elétrica:** o borne do primário fica na tensão da tomada (127 V). Não toque na placa com o cabo ligado, não ligue o GND do `ESP32` à rede e só coloque o cabo na tomada no fim do Passo 11.
 
-*Figura 11: Passo 9 - Ligação do sensor de tensão com o divisor no GPIO 36.*
-![Figura 11 - Sensor de tensão ZMPT101B](../assets/manual/montagem/passo-09-zmpt101b.svg)
-*Fonte: Elaborado pelos autores (2026).*
-
 #### Passo 10: Ligar os sensores do barramento I2C secundário
 
-Os três sensores deste passo dividem os mesmos quatro fios (Figura 12). Monte uma fileira para cada sinal (3,3 V, GND, SDA e SCL) e ligue os sensores em paralelo a elas.
+Os três sensores deste passo dividem os mesmos quatro fios (Figura 16). Monte uma fileira para cada sinal (3,3 V, GND, SDA e SCL) e ligue os sensores em paralelo a elas.
 
 1. Ligue o `GPIO 16` à fileira de SDA e o `GPIO 17` à fileira de SCL.
 2. **Sensor ambiental `AHT10 (ENV1)`:** VCC no **3,3 V**, GND, SDA e SCL nas fileiras.
 3. **Sensor de distância `VL53L0X (TOF1)`:** VIN no **3,3 V**, GND, SDA e SCL nas fileiras. Os pinos XSHUT e GPIO1 ficam sem ligação.
-4. **Acelerômetro `MPU-6050 (VIB1)`:** VCC no **3,3 V**, GND, SDA e SCL nas fileiras, e o pino **AD0 no GND**. Os pinos INT, XDA e XCL ficam sem ligação.
+4. **Acelerômetro `MPU-6050 (VIB1)`:** VCC no **3,3 V**, GND, SDA e SCL nas fileiras, e o pino **AD0 no GND**. Os pinos INT, XDA e XCL ficam sem ligação. A Figura 17 mostra o MPU-6050 e o VL53L0X na bancada.
 
-> ⚠️ **Alimentação:** estes três sensores usam somente 3,3 V. Não ligue nenhum deles ao 5 V nem ao barramento do display (`GPIO 21` e `GPIO 22`), que trabalha em 5 V.
-
-*Figura 12: Passo 10 - Sensores em paralelo no barramento I2C secundário (Wire1).*
-![Figura 12 - Barramento I2C secundário](../assets/manual/montagem/passo-10-barramento-wire1.svg)
+*Figura 16: Passo 10 - Sensores em paralelo no barramento I2C secundário (Wire1).*
+![Figura 16 - Barramento I2C secundário](../assets/manual/montagem/passo-10-barramento-wire1.svg)
 *Fonte: Elaborado pelos autores (2026).*
+
+*Figura 17: MPU-6050 (placa azul, ao centro) e VL53L0X (placa roxa, à direita) no barramento Wire1; à esquerda, a borda do AHT10.*
+![Figura 17 - Sensores I2C na bancada](../assets/computacao/prototipo-fisico/sensor-vibracao-mpu6050.jpeg)
+*Fonte: Elaborado pelos autores (2026).*
+
+**Confira antes de seguir:** os três sensores estão no trilho de 3,3 V; o SDA de todos está na fileira do `GPIO 16` e o SCL na do `GPIO 17`; o AD0 do MPU-6050 está no GND.
+
+> ⚠️ **Alimentação:** estes três sensores usam somente 3,3 V. Não ligue nenhum deles ao 5 V nem ao barramento do display (`GPIO 21` e `GPIO 22`).
 
 #### Passo 11: Conferir a montagem e ligar pela primeira vez
 
 1. Compare cada ligação com a Tabela 3 e com o esquemático geral (Figura 2).
 2. Com tudo desligado, coloque o multímetro em continuidade e confira que **não há** continuidade entre o trilho de 3,3 V e o GND, entre o de 5 V e o GND, nem entre o de 3,3 V e o de 5 V.
-3. Ligue o cabo USB do `ESP32 DevKitC` ao computador. Todos os LEDs devem acender juntos por cerca de 1 segundo, e o display deve mostrar `Todos sensores` e `SD: OK`.
+3. Ligue o cabo USB do `ESP32 DevKitC` ao computador. Todos os LEDs devem acender juntos por cerca de 1 segundo, e o display deve mostrar `Todos sensores` e `SD: OK`. Se algo não acontecer, desligue o cabo e volte ao passo daquele componente.
 4. Por último, coloque o cabo de força do `ZMPT101B` na tomada.
 5. Siga a conferência da Seção 3.6 para confirmar que cada sensor está lendo. A Figura 1 mostra o protótipo montado na Sprint 3, antes da inclusão do `MPU-6050`, que entra no Passo 10.
 
@@ -375,6 +418,21 @@ Este guia é para quem vai instalar o EcoFluxo no edifício, normalmente o técn
 > * Para instalar sensores acima de 2 m do piso, siga a **NR-35** (trabalho em altura).
 > * Antes de mexer na tubulação de água, feche o registro.
 
+**Protótipo de bancada ou instalação definitiva**
+
+Este guia descreve a instalação do **protótipo de bancada**, que é a versão entregue nesta etapa do projeto. A instalação definitiva em campo, nos edifícios da JLL, depende de uma versão adaptada do dispositivo, que ainda não foi construída. A Tabela 4 mostra o que muda entre as duas; a evolução completa está na [documentação do projeto](documentacao.md#evolução-para-instalação-em-campo).
+
+**Tabela 4: Diferenças entre o protótipo de bancada e a instalação definitiva em campo**
+
+| Aspecto | Protótipo de bancada (versão entregue) | Instalação definitiva em campo (prevista) |
+| :--- | :--- | :--- |
+| **Montagem** | Protoboard com cabos *jumper* curtos; o módulo central fica ao lado do equipamento. | Placa de circuito impresso com conectores presos. |
+| **Proteção** | Sem caixa e sem grau IP: só ambiente interno, seco e abrigado. | Caixa com proteção contra poeira e umidade (IP65). |
+| **Alimentação** | Cabo USB ligado a um carregador ou a um computador. | Fonte industrial. |
+| **Corrente** | `SCT-013-030`, confiável até cerca de 24 A. | Sensor dimensionado para a corrente do equipamento. |
+| **Vibração** | `MPU-6050`, sensor de bancada. | Acelerômetro industrial. |
+| **Rede** | Wi-Fi de 2,4 GHz. | Conectividade planejada para o local (Wi-Fi, 4G ou LoRaWAN). |
+
 ### 3.1. Antes de ir ao local
 
 Confira estes itens antes de levar o dispositivo ao ponto de instalação:
@@ -387,9 +445,9 @@ Confira estes itens antes de levar o dispositivo ao ponto de instalação:
 
 ### 3.2. Onde instalar o módulo central
 
-O módulo central é a protoboard (`PB1`) com o `ESP32 DevKitC (U1)`, o display LCD (`S07`), os LEDs, o botão e o leitor de cartão. Escolha o local seguindo a Tabela 4.
+O módulo central é a protoboard (`PB1`) com o `ESP32 DevKitC (U1)`, o display LCD (`S07`), os LEDs, o botão e o leitor de cartão. Escolha o local seguindo a Tabela 5.
 
-**Tabela 4: Critérios para escolher o local do módulo central**
+**Tabela 5: Critérios para escolher o local do módulo central**
 
 | Critério | O que observar |
 | :--- | :--- |
@@ -466,13 +524,13 @@ O módulo central é a protoboard (`PB1`) com o `ESP32 DevKitC (U1)`, o display 
 
 ### 3.6. Como saber se a instalação está correta
 
-Faça as quatro conferências abaixo, na ordem. Para todas elas basta olhar o dispositivo e o celular, sem nenhuma ferramenta.
+Faça as cinco conferências abaixo, na ordem. Para todas elas basta olhar o dispositivo e o celular, sem nenhuma ferramenta.
 
-**1. LEDs:** com tudo funcionando, o **LED verde fica aceso fixo** e o **LED branco pisca a cada 1 segundo**. O branco piscando é normal nesta versão: ele indica que o dispositivo está configurado para ler todos os sensores. Se outra combinação aparecer, consulte a Tabela 6.
+**1. LEDs:** com tudo funcionando, o **LED verde fica aceso fixo** e o **LED branco pisca a cada 1 segundo**. O branco piscando é normal nesta versão: ele indica que o dispositivo está configurado para ler todos os sensores. Se outra combinação aparecer, consulte a Tabela 7.
 
-**2. Telas do display:** cada toque curto no botão passa para a tela seguinte. Percorra todas as telas e faça o teste rápido de cada sensor (Tabela 5). Nenhuma tela deve mostrar `SEM LEITURA`.
+**2. Telas do display:** cada toque curto no botão passa para a tela seguinte. Percorra todas as telas e faça o teste rápido de cada sensor (Tabela 6). Nenhuma tela deve mostrar `SEM LEITURA`.
 
-**Tabela 5: Telas do display e teste rápido de cada sensor**
+**Tabela 6: Telas do display e teste rápido de cada sensor**
 
 | Tela | Sensor | O que deve aparecer | Teste rápido |
 | :---: | :--- | :--- | :--- |
@@ -492,11 +550,13 @@ Faça as quatro conferências abaixo, na ordem. Para todas elas basta olhar o di
 
 **3. Conexão com a internet:** confira os LEDs mais uma vez. **Amarelo aceso sozinho** significa que o dispositivo não conectou ao Wi-Fi: refaça a configuração da Seção 4 ou procure um ponto com sinal melhor. **Amarelo e azul acesos** significa que o Wi-Fi funciona, mas o dispositivo não chega ao servidor: peça à TI para liberar a porta **8883** (Seção 1.2.4). Se nenhum dos dois aparecer, o dispositivo está conectado.
 
-**4. Dashboard:** no celular, abra o dashboard da plataforma EcoFluxo e localize o equipamento monitorado. Ele não deve aparecer como `Desconectado`, e o horário da última comunicação deve ser de poucos segundos atrás (o dispositivo envia medições a cada 10 segundos).
+**4. Cartão de memória:** ao ligar, o display mostrou `SD: OK`, e nenhuma tela mostra o aviso `SD!` no fim da segunda linha. Os LEDs verde e amarelo também não acendem juntos (Tabela 7). Sem o cartão funcionando, as medições feitas enquanto a rede estiver fora do ar são perdidas.
 
-Se as quatro conferências derem certo, a instalação está concluída. Deixe o dispositivo funcionando por 2 minutos e confira se o LED verde continua aceso, sem nenhum LED vermelho piscando.
+**5. Painel:** no celular ou no computador, abra o painel da plataforma EcoFluxo, entre na aba **Ativos** e localize o equipamento monitorado. A coluna **Atualizado** (ou o campo **Última comunicação**, no detalhe do ativo) deve mostrar poucos segundos atrás, porque o dispositivo envia medições a cada 10 segundos. O estado não pode ser `Desconectado`: o painel marca o ativo assim depois de 3 ciclos seguidos sem leitura.
 
-**Tabela 6: Combinações de LEDs durante a instalação**
+Se as cinco conferências derem certo, a instalação está concluída. Deixe o dispositivo funcionando por 2 minutos e confira se o LED verde continua aceso, sem nenhum LED vermelho piscando.
+
+**Tabela 7: Combinações de LEDs durante a instalação**
 
 | LEDs acesos | O que significa | O que fazer |
 | :--- | :--- | :--- |
@@ -513,6 +573,22 @@ Se as quatro conferências derem certo, a instalação está concluída. Deixe o
 | Verde + azul piscando | Portal de configuração do Wi-Fi aberto | Terminar a configuração (Seção 4). |
 
 > Quando há mais de um problema ao mesmo tempo, as combinações se alternam a cada 2 segundos.
+
+#### Como reconhecer uma leitura válida
+
+Uma leitura é válida quando a tela do sensor mostra um número, e não `SEM LEITURA`, `--` ou `FALHA`, e o LED vermelho não está piscando. **Zero também pode ser uma leitura válida:** com a água parada, o sensor de vazão mostra `V:0.00L/min` com `NORMAL`, e com o equipamento desligado a corrente fica perto de zero. Uma falha sempre aparece como `SEM LEITURA`, `FALHA` ou LED vermelho piscando.
+
+A exceção é o sensor de vazão: se o fio amarelo se soltar, ele também mostra zero. Por isso, abra uma torneira do ramal (teste da Tabela 6). Se a vazão continuar em zero com a água passando, confira o Passo 6 da Seção 2.
+
+#### Quando chamar a equipe responsável
+
+Chame a equipe técnica responsável pelo dispositivo quando:
+
+* os LEDs verde e vermelho piscarem juntos, ou o display mostrar `SD: DESATIVADO` ao ligar, sinal de que o dispositivo reiniciou várias vezes seguidas;
+* um sensor continuar em `SEM LEITURA` depois de conferir os cabos dele (Seção 2);
+* os LEDs amarelo e vermelho voltarem a piscar depois de desligar e ligar o dispositivo;
+* os valores continuarem fora do esperado depois de conferir o posicionamento (Seção 3.4), por exemplo uma tensão longe de 127 V ou uma potência negativa mesmo depois de virar o `SCT-013-030`, o que pede nova calibração;
+* for preciso trocar os sensores lidos ou ajustar algum limite, o que exige gravar o software de novo (Seção 3.7).
 
 ### 3.7. Software do dispositivo (firmware)
 

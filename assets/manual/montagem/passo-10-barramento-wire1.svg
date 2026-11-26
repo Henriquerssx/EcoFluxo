@@ -1,31 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="560" viewBox="0 0 760 560">
 <rect width="100%" height="100%" fill="#ffffff"/>
-<rect x="30" y="30" width="170" height="166" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
-<text x="115.0" y="50" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">ESP32 DevKitC (U1)</text>
-<text x="115.0" y="66" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#6b6b6b" font-weight="normal">pinos usados neste passo</text>
-<polyline points="200,88 212,88" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="192" y="92" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" fill="#222222" font-weight="normal">3V3</text>
-<polyline points="200,118 212,118" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="192" y="122" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" fill="#222222" font-weight="normal">GND</text>
-<polyline points="200,148 212,148" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="192" y="152" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" fill="#222222" font-weight="normal">GPIO 16</text>
-<polyline points="200,178 212,178" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="192" y="182" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" fill="#222222" font-weight="normal">GPIO 17</text>
-<polyline points="212,88 290,88 290,478" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="212,118 315,118 315,478" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="212,148 340,148 340,478" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="212,178 365,178 365,478" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="450" y="40" width="290" height="126" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
-<text x="595.0" y="60" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">Sensor ambiental AHT10 (ENV1)</text>
-<text x="595.0" y="76" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#6b6b6b" font-weight="normal">endereço 0x38</text>
+<rect x="30" y="30" width="195" height="166" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
+<text x="127.5" y="50" font-family="Helvetica, Arial, sans-serif" font-size="16.2" text-anchor="middle" fill="#222222" font-weight="bold">ESP32 DevKitC (U1)</text>
+<text x="127.5" y="66" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="middle" fill="#6b6b6b" font-weight="normal">pinos usados neste passo</text>
+<polyline points="225,88 237,88" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="217" y="92" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="end" fill="#222222" font-weight="normal">3V3</text>
+<polyline points="225,118 237,118" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="217" y="122" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="end" fill="#222222" font-weight="normal">GND</text>
+<polyline points="225,148 237,148" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="217" y="152" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="end" fill="#222222" font-weight="normal">GPIO 16</text>
+<polyline points="225,178 237,178" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="217" y="182" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="end" fill="#222222" font-weight="normal">GPIO 17</text>
+<polyline points="237,88 290,88 290,478" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="237,118 315,118 315,478" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="237,148 340,148 340,478" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="237,178 365,178 365,478" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="450" y="40" width="300" height="126" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
+<text x="600.0" y="60" font-family="Helvetica, Arial, sans-serif" font-size="16.2" text-anchor="middle" fill="#222222" font-weight="bold">Sensor ambiental AHT10 (ENV1)</text>
+<text x="600.0" y="76" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="middle" fill="#6b6b6b" font-weight="normal">endereço 0x38</text>
 <polyline points="438,90 450,90" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="458" y="94" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">VCC</text>
+<text x="458" y="94" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">VCC</text>
 <polyline points="438,112 450,112" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="458" y="116" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">GND</text>
+<text x="458" y="116" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">GND</text>
 <polyline points="438,134 450,134" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="458" y="138" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">SDA</text>
+<text x="458" y="138" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">SDA</text>
 <polyline points="438,156 450,156" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="458" y="160" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">SCL</text>
+<text x="458" y="160" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">SCL</text>
 <polyline points="290,90 438,90" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="290" cy="90" r="4" fill="#1f5fa8"/>
 <polyline points="315,112 438,112" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
@@ -34,17 +34,17 @@
 <circle cx="340" cy="134" r="4" fill="#1f5fa8"/>
 <polyline points="365,156 438,156" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="365" cy="156" r="4" fill="#1f5fa8"/>
-<rect x="450" y="190" width="290" height="126" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
-<text x="595.0" y="210" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">Sensor de distância VL53L0X (TOF1)</text>
-<text x="595.0" y="226" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#6b6b6b" font-weight="normal">endereço 0x29 · XSHUT e GPIO1 sem ligação</text>
+<rect x="450" y="190" width="300" height="126" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
+<text x="600.0" y="210" font-family="Helvetica, Arial, sans-serif" font-size="16.2" text-anchor="middle" fill="#222222" font-weight="bold">Distância VL53L0X (TOF1)</text>
+<text x="600.0" y="226" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="middle" fill="#6b6b6b" font-weight="normal">0x29 · XSHUT e GPIO1 sem ligação</text>
 <polyline points="438,240 450,240" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="458" y="244" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">VIN</text>
+<text x="458" y="244" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">VIN</text>
 <polyline points="438,262 450,262" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="458" y="266" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">GND</text>
+<text x="458" y="266" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">GND</text>
 <polyline points="438,284 450,284" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="458" y="288" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">SDA</text>
+<text x="458" y="288" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">SDA</text>
 <polyline points="438,306 450,306" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="458" y="310" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">SCL</text>
+<text x="458" y="310" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">SCL</text>
 <polyline points="290,240 438,240" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="290" cy="240" r="4" fill="#1f5fa8"/>
 <polyline points="315,262 438,262" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
@@ -53,19 +53,19 @@
 <circle cx="340" cy="284" r="4" fill="#1f5fa8"/>
 <polyline points="365,306 438,306" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="365" cy="306" r="4" fill="#1f5fa8"/>
-<rect x="450" y="340" width="290" height="148" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
-<text x="595.0" y="360" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">Acelerômetro MPU-6050 / GY-521 (VIB1)</text>
-<text x="595.0" y="376" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#6b6b6b" font-weight="normal">endereço 0x68 · INT, XDA e XCL sem ligação</text>
+<rect x="450" y="340" width="300" height="148" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
+<text x="600.0" y="360" font-family="Helvetica, Arial, sans-serif" font-size="16.2" text-anchor="middle" fill="#222222" font-weight="bold">MPU-6050 / GY-521 (VIB1)</text>
+<text x="600.0" y="376" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="middle" fill="#6b6b6b" font-weight="normal">0x68 · INT, XDA e XCL sem ligação</text>
 <polyline points="438,390 450,390" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="458" y="394" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">VCC</text>
+<text x="458" y="394" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">VCC</text>
 <polyline points="438,412 450,412" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="458" y="416" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">GND</text>
+<text x="458" y="416" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">GND</text>
 <polyline points="438,434 450,434" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="458" y="438" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">SDA</text>
+<text x="458" y="438" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">SDA</text>
 <polyline points="438,456 450,456" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="458" y="460" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">SCL</text>
+<text x="458" y="460" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">SCL</text>
 <polyline points="438,478 450,478" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="458" y="482" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">AD0</text>
+<text x="458" y="482" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">AD0</text>
 <polyline points="290,390 438,390" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="290" cy="390" r="4" fill="#1f5fa8"/>
 <polyline points="315,412 438,412" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
@@ -76,5 +76,5 @@
 <circle cx="365" cy="456" r="4" fill="#1f5fa8"/>
 <polyline points="315,478 438,478" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="315" cy="478" r="4" fill="#1f5fa8"/>
-<text x="20" y="546" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6b6b6b" font-weight="normal" font-style="italic">Os três sensores ficam em paralelo no barramento I2C secundário (Wire1), somente em 3,3 V.</text>
+<text x="20" y="546" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="start" fill="#6b6b6b" font-weight="normal" font-style="italic">Os três sensores ficam em paralelo no barramento I2C secundário (Wire1), somente em 3,3 V.</text>
 </svg>

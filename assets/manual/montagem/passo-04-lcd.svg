@@ -1,30 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="250" viewBox="0 0 760 250">
 <rect width="100%" height="100%" fill="#ffffff"/>
-<rect x="30" y="30" width="170" height="166" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
-<text x="115.0" y="50" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">ESP32 DevKitC (U1)</text>
-<text x="115.0" y="66" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#6b6b6b" font-weight="normal">pinos usados neste passo</text>
-<polyline points="200,88 212,88" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="192" y="92" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" fill="#222222" font-weight="normal">VIN (5 V)</text>
-<polyline points="200,118 212,118" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="192" y="122" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" fill="#222222" font-weight="normal">GND</text>
-<polyline points="200,148 212,148" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="192" y="152" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" fill="#222222" font-weight="normal">GPIO 21</text>
-<polyline points="200,178 212,178" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="192" y="182" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" fill="#222222" font-weight="normal">GPIO 22</text>
-<rect x="470" y="30" width="250" height="166" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
-<text x="595.0" y="50" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">Display LCD 16x2 (S07)</text>
-<text x="595.0" y="66" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#6b6b6b" font-weight="normal">adaptador I2C PCF8574, endereço 0x27</text>
-<polyline points="458,88 470,88" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="478" y="92" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">VCC</text>
-<polyline points="458,118 470,118" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="478" y="122" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">GND</text>
-<polyline points="458,148 470,148" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="478" y="152" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">SDA</text>
-<polyline points="458,178 470,178" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="478" y="182" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222" font-weight="normal">SCL</text>
-<polyline points="212,88 458,88" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="212,118 458,118" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="212,148 458,148" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="212,178 458,178" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="20" y="236" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6b6b6b" font-weight="normal" font-style="italic">Barramento I2C principal (Wire). Se o fundo acender sem texto, ajuste o contraste no trimpot azul do adaptador.</text>
+<rect x="30" y="30" width="195" height="166" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
+<text x="127.5" y="50" font-family="Helvetica, Arial, sans-serif" font-size="16.2" text-anchor="middle" fill="#222222" font-weight="bold">ESP32 DevKitC (U1)</text>
+<text x="127.5" y="66" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="middle" fill="#6b6b6b" font-weight="normal">pinos usados neste passo</text>
+<polyline points="225,88 237,88" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="217" y="92" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="end" fill="#222222" font-weight="normal">VIN (5 V)</text>
+<polyline points="225,118 237,118" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="217" y="122" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="end" fill="#222222" font-weight="normal">GND</text>
+<polyline points="225,148 237,148" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="217" y="152" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="end" fill="#222222" font-weight="normal">GPIO 21</text>
+<polyline points="225,178 237,178" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="217" y="182" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="end" fill="#222222" font-weight="normal">GPIO 22</text>
+<rect x="450" y="30" width="290" height="166" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
+<text x="595.0" y="50" font-family="Helvetica, Arial, sans-serif" font-size="16.2" text-anchor="middle" fill="#222222" font-weight="bold">Display LCD 16x2 (S07)</text>
+<text x="595.0" y="66" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="middle" fill="#6b6b6b" font-weight="normal">adaptador I2C PCF8574 · 0x27</text>
+<polyline points="438,88 450,88" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="458" y="92" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">VCC</text>
+<polyline points="438,118 450,118" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="458" y="122" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">GND</text>
+<polyline points="438,148 450,148" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="458" y="152" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">SDA</text>
+<polyline points="438,178 450,178" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="458" y="182" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">SCL</text>
+<polyline points="237,88 438,88" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="237,118 438,118" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="237,148 438,148" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="237,178 438,178" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="20" y="236" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="start" fill="#6b6b6b" font-weight="normal" font-style="italic">Barramento I2C principal (Wire). Se o fundo acender sem texto, ajuste o contraste no trimpot azul do adaptador.</text>
 </svg>
