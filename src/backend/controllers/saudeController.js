@@ -5,8 +5,11 @@ import { bancoAusente } from '../database/supabase.js';
 import { totalClientes } from '../services/eventosService.js';
 import { lunaConfigurada } from '../services/lunaService.js';
 import { config } from '../config/index.js';
+import { sessaoDoPedido } from '../services/authService.js';
 
-export function obterSaude(req, res) {
+export async function obterSaude(req, res) {
+  // Sem login, só confirma que o servidor está no ar (healthcheck do Docker); os detalhes exigem sessão.
+  if (!(await sessaoDoPedido(req))) return res.json({ ok: true, em: new Date().toISOString() });
   res.json({
     banco: { configurado: bancoAusente.length === 0, faltando: bancoAusente },
     mqtt: { ...estadoMqtt },

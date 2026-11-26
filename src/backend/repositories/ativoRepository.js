@@ -3,6 +3,11 @@ import { exigirBanco, verificar } from '../database/supabase.js';
 
 const CAMPOS = 'id, asset_code, name, asset_type, specialty, is_tier_1, last_communication_at, location_id, locations(id, name, building_name, floor_sector)';
 
+/** Locais com o edifício (base da comparação entre edifícios). */
+export async function listarLocais() {
+  return verificar(await exigirBanco().from('locations').select('id, name, building_name').order('building_name'), 'listar locais');
+}
+
 export async function listarComLocal() {
   return verificar(await exigirBanco().from('assets').select(CAMPOS).order('asset_code'), 'listar ativos');
 }

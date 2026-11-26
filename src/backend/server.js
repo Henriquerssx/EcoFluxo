@@ -3,6 +3,7 @@
 // (src/frontend). O MQTTX Web continua sendo o cliente de inspeção manual das mensagens no broker.
 // Este servidor só expõe a API (/api/*); a página é servida pelo frontend em Next.js.
 import express from 'express';
+import helmet from 'helmet';
 import { config } from './config/index.js';
 import { bancoAusente } from './database/supabase.js';
 import { apiRoutes } from './routes/apiRoutes.js';
@@ -11,6 +12,11 @@ import { receberMensagem, iniciarIngestao } from './services/ingestaoService.js'
 
 const app = express();
 app.disable('x-powered-by');
+// O painel (Next.js) repassa /api/* para cá: confia no proxy da própria máquina ou da rede interna do
+// Docker para ler o IP real do navegador (limites por IP e auditoria).
+app.set('trust proxy', 'loopback, linklocal, uniquelocal');
+// Cabeçalhos de segurança padrão (helmet): sem MIME sniffing, sem iframe, HSTS e CSP restritiva.
+app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } } }));
 app.use('/api', apiRoutes);
 
 if (bancoAusente.length) console.warn('[banco] não configurado: preencha ' + bancoAusente.join(', ') + ' no .env. A API responde, mas sem dados.');

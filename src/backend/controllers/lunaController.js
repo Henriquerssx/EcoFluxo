@@ -25,7 +25,7 @@ export async function perguntar(req, res, next) {
       .filter(m => m && (m.role === 'u' || m.role === 'm') && typeof m.text === 'string' && m.text.trim())
       .slice(-MAX_HISTORICO)
       .map(m => ({ role: m.role, text: m.text.slice(0, 1500) }));
-    res.json(await perguntarLuna(pergunta, historico));
+    res.json(await perguntarLuna(pergunta, historico, req.usuario));
   } catch (err) {
     next(err);
   }

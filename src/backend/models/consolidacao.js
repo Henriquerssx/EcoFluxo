@@ -3,7 +3,7 @@
 // ativos separados, cada um com os seus sensores:
 //   - Caixa d'água: vazão e volume (YF-S201) e vazamento (sensor no piso, junto ao sistema de água);
 //   - Caixa de energia: corrente (SCT-013), tensão (ZMPT101B), potência e energia acumulada;
-//   - Ar-condicionado: temperatura e umidade do ambiente (AHT10);
+//   - Ar-condicionado: temperatura e umidade do ambiente (AHT10) e vibração da carcaça (MPU-6050);
 //   - Presença de pessoas: passagens (VL53L0X).
 // O ar-condicionado se relaciona com a presença de pessoas e com o consumo de energia: o detalhe dele
 // mostra essas leituras como referência (relacionadas), mas elas continuam gravadas no ativo de origem.
@@ -30,7 +30,8 @@ export const GRUPOS = {
   climatizacao: {
     nome: 'Climatização',
     ativo: 'Ar-condicionado',
-    medicoes: ['temperatura_ambiente', 'umidade_relativa'],
+    // Vibração (MPU-6050): na carcaça de motores e compressores de climatização (documentação, Tabela 10).
+    medicoes: ['temperatura_ambiente', 'umidade_relativa', 'vibracao_rms', 'vibracao_rms_x', 'vibracao_rms_y', 'vibracao_rms_z'],
     principal: 'temperatura_ambiente',
     // Referência: presença de pessoas no ambiente e consumo de energia (lidos nos ativos de origem).
     relacionadas: ['passagens', 'potencia_ativa', 'energia_acumulada'],

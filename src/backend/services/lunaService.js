@@ -10,6 +10,7 @@ import { estadoMqtt } from './mqttService.js';
 import { estadoIngestao, tamanhoFila } from './ingestaoService.js';
 import * as telemetriaRepo from '../repositories/telemetriaRepository.js';
 import { GRUPOS } from '../models/consolidacao.js';
+import { NOME_PERFIL } from '../models/sessao.js';
 
 const URL_API = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const MAX_PASSOS = 6;           // rodadas de ferramentas antes de exigir a resposta
@@ -27,7 +28,7 @@ function brt(iso) {
 }
 const r2 = v => (v === null || v === undefined ? null : Math.round(Number(v) * 100) / 100);
 
-const SISTEMA = `Você é a Luna, assistente de dados da plataforma EcoFluxo (HydroVolt, para a JLL), conversando com a gestora de facilities.
+const SISTEMA = `Você é a Luna, assistente de dados da plataforma EcoFluxo (HydroVolt, para a JLL).
 A plataforma monitora uma bancada de testes com um ESP32 que publica, a cada 10 segundos, pelo broker MQTT (EMQX Cloud), leituras gravadas no banco (Supabase). As leituras são consolidadas em quatro ativos:
 - Caixa d'água: vazão, volume no ciclo e volume acumulado (sensor YF-S201) e vazamento (sensor de nível no piso);
 - Caixa de energia: corrente (SCT-013), tensão (ZMPT101B), potência ativa e energia acumulada;
@@ -40,6 +41,7 @@ Regras:
 - Responda em português do Brasil, em texto corrido, sem markdown, sem listas, sem asteriscos e sem emojis, porque a resposta também é lida em voz alta.
 - Responda só o que foi perguntado, em 1 ou 2 frases curtas. Não acrescente recomendações, explicações sobre o significado do dado, sugestões de próxima verificação nem o estado da conexão do dispositivo, a menos que a pessoa peça (por exemplo: "por quê?", "o que fazer?", "explique", "está tudo bem?").
 - Escreva os números com algarismos, vírgula decimal e unidade (ex.: 11,1 Wh; 26,1 °C; "nas últimas 24 h"), nunca por extenso. Diga quando a leitura foi feita no formato "18/11 às 16:54", sem segundos.
+- Você fala com o cliente final, não com a equipe técnica: não cite broker, MQTT, banco de dados, Supabase, backend, nomes de ferramentas, códigos de medição (como energia_acumulada) nem STATUS_SENSOR_FAULT. Diga "a bancada", "a plataforma", "o medidor de energia" e "falha de leitura do sensor".
 - Se a pergunta não tiver relação com a plataforma, responda em uma frase e ofereça ajuda com os dados.`;
 
 /* Ferramentas que o Gemini pode chamar. Cada uma devolve um JSON compacto. */
@@ -123,7 +125,20 @@ const FERRAMENTAS = {
   },
 };
 
-const DECLARACOES = Object.entries(FERRAMENTAS).map(([name, f]) => ({ name, description: f.descricao, ...(f.parametros ? { parameters: f.parametros } : {}) }));
+// Controle de acesso por perfil (RF01): cada perfil só consulta os dados da própria visão.
+// A primeira ferramenta da lista vai junto com a pergunta (resposta mais rápida).
+export const FERRAMENTAS_DO_PERFIL = {
+  gestor: ['resumo_painel', 'listar_ativos', 'listar_alertas', 'historico_medicao', 'saude_fluxo'],
+  consultor: ['resumo_painel', 'historico_medicao'],
+  tecnico: ['listar_ativos', 'listar_alertas', 'historico_medicao', 'saude_fluxo'],
+};
+const FOCO = {
+  gestor: 'Essa pessoa acompanha toda a operação: consumo, ativos, alertas e o fluxo de dados.',
+  consultor: 'Essa pessoa acompanha os indicadores de consumo de energia e de água. Ela não tem acesso ao estado dos ativos, aos alertas nem ao fluxo de dados: se perguntar sobre isso, diga que esses dados ficam com a gestão de facilities e com a manutenção.',
+  tecnico: 'Essa pessoa atende a fila de campo: estado dos ativos, alertas e leituras dos sensores. Ela não tem acesso aos indicadores de consumo: se perguntar sobre isso, diga que esses dados ficam com a gestão de facilities e com a consultoria ESG.',
+};
+const declaracoes = nomes => nomes.map(name => ({ name, description: FERRAMENTAS[name].descricao, ...(FERRAMENTAS[name].parametros ? { parameters: FERRAMENTAS[name].parametros } : {}) }));
+const sistemaDo = u => SISTEMA + '\n\nVocê está conversando com ' + (u?.nome ?? 'a equipe') + ' (' + (NOME_PERFIL[u?.perfil] ?? 'usuário da plataforma') + '). ' + (FOCO[u?.perfil] ?? '');
 const FONTE = { resumo_painel: 'painel', listar_ativos: 'ativos', listar_alertas: 'alertas', historico_medicao: 'histórico', saude_fluxo: 'fluxo de dados' };
 
 // Se o modelo configurado estiver sobrecarregado ou fora do ar, a Luna tenta estes, nesta ordem
@@ -135,14 +150,14 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
 // Sobrecarga (429/503), erro interno (500) e falha de rede valem nova tentativa; chave ou pedido inválidos, não.
 const temporario = err => err.name === 'TimeoutError' || err.name === 'TypeError' || [429, 500, 503].includes(err.statusGemini);
 
-async function chamarModelo(modelo, contents) {
+async function chamarModelo(modelo, contents, pedido) {
   const r = await fetch(URL_API + encodeURIComponent(modelo) + ':generateContent', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': config.gemini.chave },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SISTEMA }] },
+      systemInstruction: { parts: [{ text: pedido.sistema }] },
       contents,
-      tools: [{ functionDeclarations: DECLARACOES }],
+      tools: [{ functionDeclarations: pedido.declaracoes }],
       generationConfig: { temperature: 0.2, maxOutputTokens: 400 },
     }),
     signal: AbortSignal.timeout(TEMPO_LIMITE_MS),
@@ -158,7 +173,7 @@ async function chamarModelo(modelo, contents) {
  * rodadas seguintes de uma mesma resposta continuam no modelo que já respondeu).
  * @returns {Promise<{ resp: object, modelo: string }>}
  */
-async function chamarGemini(contents, fixo) {
+async function chamarGemini(contents, fixo, pedido) {
   const todos = [...new Set([config.gemini.modelo, ...MODELOS_RESERVA])];
   const agora = Date.now();
   // Primeiro os modelos que não falharam há pouco; se todos falharam, tenta todos de novo.
@@ -167,7 +182,7 @@ async function chamarGemini(contents, fixo) {
   let ultimoErro;
   for (const modelo of modelos) {
     try {
-      const resp = await chamarModelo(modelo, contents);
+      const resp = await chamarModelo(modelo, contents, pedido);
       indisponivelAte.delete(modelo);
       return { resp, modelo };
     } catch (err) {
@@ -175,7 +190,7 @@ async function chamarGemini(contents, fixo) {
       if (!temporario(err)) throw err;
       indisponivelAte.set(modelo, Date.now() + PAUSA_MODELO_MS);
       console.warn('[luna] ' + modelo + ' indisponível (' + err.message.slice(0, 70) + '); tentando o próximo modelo');
-      if (fixo) { await espera(800); return chamarGemini(contents); }
+      if (fixo) { await espera(800); return chamarGemini(contents, undefined, pedido); }
     }
   }
   if (ultimoErro?.name === 'TypeError') throw Object.assign(new Error('Sem conexão com o Gemini.'), { status: 502 });
@@ -189,23 +204,28 @@ const limpar = t => t.replace(/\*\*?|__|`+|^#+\s*/gm, '').replace(/^\s*[-•]\s+
  * Responde uma pergunta usando o Gemini e as ferramentas de dados.
  * @param {string} pergunta
  * @param {{ role: 'u'|'m', text: string }[]} historico  conversa anterior (curta)
+ * @param {{ nome: string, perfil: string }} usuario  usuário da sessão: define as ferramentas liberadas
  */
-export async function perguntarLuna(pergunta, historico = []) {
+export async function perguntarLuna(pergunta, historico = [], usuario) {
   if (!lunaConfigurada()) throw Object.assign(new Error('Luna sem IA: preencha GEMINI_API_KEY no .env do backend.'), { status: 503 });
   const contents = historico.map(m => ({ role: m.role === 'u' ? 'user' : 'model', parts: [{ text: m.text }] }));
   // O resumo do painel já vai junto com a pergunta: a maioria das respostas sai na primeira chamada,
   // sem a rodada extra de ferramenta (a fala começa mais cedo). As outras ferramentas continuam disponíveis.
+  const liberadas = FERRAMENTAS_DO_PERFIL[usuario?.perfil] ?? [];
+  if (!liberadas.length) throw Object.assign(new Error('Perfil sem acesso à Luna.'), { status: 403 });
+  const pedido = { sistema: sistemaDo(usuario), declaracoes: declaracoes(liberadas) };
+  const inicial = liberadas[0];
   let resumo = null;
-  try { resumo = await FERRAMENTAS.resumo_painel.executar(); } catch { /* sem resumo: o modelo usa as ferramentas */ }
+  try { resumo = await FERRAMENTAS[inicial].executar({}); } catch { /* sem resumo: o modelo usa as ferramentas */ }
   const texto = resumo
-    ? 'Dados atuais do painel, já consultados agora (use-os sem chamar resumo_painel):\n' + JSON.stringify(resumo) + '\n\nPergunta: ' + pergunta
+    ? 'Dados atuais, já consultados agora com ' + inicial + ' (use-os sem chamar essa ferramenta de novo):\n' + JSON.stringify(resumo) + '\n\nPergunta: ' + pergunta
     : pergunta;
   contents.push({ role: 'user', parts: [{ text: texto }] });
 
-  const usadas = resumo ? ['resumo_painel'] : [];
+  const usadas = resumo ? [inicial] : [];
   let historicoUsado = null, modeloUsado = null;
   for (let passo = 0; passo < MAX_PASSOS; passo++) {
-    const { resp, modelo } = await chamarGemini(contents, modeloUsado);
+    const { resp, modelo } = await chamarGemini(contents, modeloUsado, pedido);
     modeloUsado = modelo;
     const conteudo = resp.candidates?.[0]?.content;
     const partes = conteudo?.parts ?? [];
@@ -223,7 +243,7 @@ export async function perguntarLuna(pergunta, historico = []) {
     const respostas = await Promise.all(chamadas.map(async ({ functionCall: { name, args } }) => {
       let resultado;
       try {
-        resultado = FERRAMENTAS[name] ? await FERRAMENTAS[name].executar(args ?? {}) : { erro: 'ferramenta desconhecida' };
+        resultado = liberadas.includes(name) ? await FERRAMENTAS[name].executar(args ?? {}) : { erro: 'ferramenta não liberada para este perfil' };
       } catch (err) {
         resultado = { erro: err.message };
       }

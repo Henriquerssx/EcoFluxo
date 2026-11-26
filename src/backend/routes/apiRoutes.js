@@ -1,25 +1,61 @@
 // Rotas da API.
+// Públicas: login, sessão, recuperação de senha e saúde (o healthcheck do Docker não tem sessão). As demais exigem login, e
+// cada uma só atende o perfil dela (RF01): gestor(a) de facilities, consultor(a) ESG ou técnico(a).
 import express, { Router } from 'express';
+import { rateLimit } from 'express-rate-limit';
 import { obterVisaoGeral } from '../controllers/visaoGeralController.js';
 import { abrirEventos } from '../controllers/eventosController.js';
 import { obterSaude } from '../controllers/saudeController.js';
 import { obterAtivos } from '../controllers/ativosController.js';
 import { obterAlertas } from '../controllers/alertasController.js';
+import { obterCampo, obterComparacao, obterIndicadores } from '../controllers/perfisController.js';
 import { falar, perguntar } from '../controllers/lunaController.js';
+import { entrarNaPlataforma, obterSessao, pedirRecuperacao, sair, trocarSenha } from '../controllers/authController.js';
+import { autenticar, exigirPerfil, protegerOrigem } from '../middlewares/acesso.js';
 
 export const apiRoutes = Router();
 
-apiRoutes.get('/visao-geral', obterVisaoGeral);
-apiRoutes.get('/ativos', obterAtivos);
-apiRoutes.get('/alertas', obterAlertas);
+// Limites por IP (express-rate-limit), com os cabeçalhos RateLimit padrão e resposta 429 em JSON.
+// No login, só as tentativas que falham contam: quem entra certo não gasta o limite.
+const limite = (max, minutos, erro, soFalhas = false) => rateLimit({
+  windowMs: minutos * 60000, limit: max, standardHeaders: 'draft-7', legacyHeaders: false,
+  message: { erro }, skipSuccessfulRequests: soFalhas,
+});
+const limiteGeral = limite(600, 1, 'Muitas requisições. Aguarde um instante.');
+const limiteLogin = limite(20, 15, 'Muitas tentativas de login deste endereço. Aguarde alguns minutos.', true);
+const limiteSenha = limite(5, 60, 'Muitos pedidos de recuperação de senha. Tente de novo mais tarde.');
+
+apiRoutes.use(limiteGeral);
+apiRoutes.use(protegerOrigem);
+
+apiRoutes.post('/auth/entrar', limiteLogin, express.json({ limit: '4kb' }), entrarNaPlataforma);
+apiRoutes.get('/auth/sessao', obterSessao);
+apiRoutes.post('/auth/sair', sair);
+apiRoutes.post('/auth/recuperar', limiteSenha, express.json({ limit: '2kb' }), pedirRecuperacao);
+apiRoutes.post('/auth/redefinir', limiteSenha, express.json({ limit: '8kb' }), trocarSenha);
+apiRoutes.get('/saude', obterSaude);
+
+apiRoutes.use(autenticar);
+
+// Gestor(a) de facilities: Visão geral, Ativos e Central de alertas.
+apiRoutes.get('/visao-geral', exigirPerfil('gestor'), obterVisaoGeral);
+apiRoutes.get('/ativos', exigirPerfil('gestor'), obterAtivos);
+apiRoutes.get('/alertas', exigirPerfil('gestor'), obterAlertas);
+// Consultor(a) de sustentabilidade ESG: indicadores de consumo (e a exportação, feita no navegador).
+apiRoutes.get('/indicadores', exigirPerfil('consultor'), obterIndicadores);
+apiRoutes.get('/comparacao', exigirPerfil('consultor'), obterComparacao);
+// Técnico(a) de manutenção: fila de campo.
+apiRoutes.get('/campo', exigirPerfil('tecnico'), obterCampo);
+// Todos os perfis: Luna (com as ferramentas do perfil) e eventos em tempo real.
 apiRoutes.post('/luna', express.json({ limit: '32kb' }), perguntar);
 apiRoutes.post('/luna/voz', express.json({ limit: '8kb' }), falar);
 apiRoutes.get('/eventos', abrirEventos);
-apiRoutes.get('/saude', obterSaude);
 
 // Erros da API em JSON, com a mensagem legível (sem detalhes internos do banco além da operação).
 apiRoutes.use((err, req, res, next) => {
   const status = err.status ?? 500;
   if (status >= 500 && status !== 503) console.error('[api] ' + err.message);
-  res.status(status).json({ erro: err.message });
+  // JSON malformado no corpo: mensagem curta, sem detalhes do parser.
+  const mensagem = err.type === 'entity.parse.failed' ? 'Corpo do pedido inválido.' : err.type === 'entity.too.large' ? 'Pedido grande demais.' : err.message;
+  res.status(status).json({ erro: status >= 500 && status !== 503 && status !== 502 ? 'Erro interno. Tente de novo em instantes.' : mensagem });
 });

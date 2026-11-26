@@ -4,10 +4,10 @@
 // pergunta foi feita por voz.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import type { VisaoGeral } from '@/lib/tipos';
-import { LUNA_SUG, perguntar, semChamado, type CartaoLuna, type ConfigLuna, type MensagemLuna, type TomLuna } from '@/lib/luna';
+import { sugestoesDo, perguntar, semChamado, type CartaoLuna, type ConfigLuna, type MensagemLuna, type TomLuna } from '@/lib/luna';
 import { mudarPreferencia, preferencias, usePreferencias, type Preferencias } from '@/lib/preferencias';
 import { sparkPath } from '@/lib/graficos';
-import { USUARIO } from '@/lib/usuario';
+import { primeiroNome, usuarioAtual } from '@/lib/sessao';
 import { Icone, Rb, type NomeIcone } from '../ui';
 import { LunaAvatar, type EstadoLuna } from './Avatar';
 
@@ -384,7 +384,7 @@ export function LunaConversa({
                     <select className="sel sel--line" id="luna-voz" value={prefs.vozLuna} onChange={(e) => mudarPreferencia('vozLuna', e.target.value)}>
                       {VOZES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
                     </select>
-                    <Rb icone="vol" label="Ouvir a voz" cls="rb--line rb--sm" onClick={() => { void falar('Oi, ' + USUARIO.name + '! Eu sou a Luna. Como posso ajudar?'); }} />
+                    <Rb icone="vol" label="Ouvir a voz" cls="rb--line rb--sm" onClick={() => { void falar('Oi, ' + primeiroNome(usuarioAtual()) + '! Eu sou a Luna. Como posso ajudar?'); }} />
                   </div>
                 </div>
               </div>
@@ -405,7 +405,7 @@ export function LunaConversa({
                         <LunaAvatar tam="xs" />
                         <div className="body">
                           {m.thinking ? (
-                            <><span className="typing"><i /><i /><i /></span><span className="thk">Lendo os dados do banco…</span></>
+                            <><span className="typing"><i /><i /><i /></span><span className="thk">Consultando os dados…</span></>
                           ) : (
                             <>
                               <p className="mtx" id={'mtx-' + i}>{m.shown != null ? m.shown : m.text}{m.streaming ? <span className="caret" /> : null}</p>
@@ -424,10 +424,10 @@ export function LunaConversa({
                 ) : (
                   <div className="luna-hello">
                     <LunaAvatar tam="lg" estado={estadoHello} />
-                    <h4>Oi, {USUARIO.name}! Eu sou a <span>Luna</span></h4>
+                    <h4>Oi, {primeiroNome(usuarioAtual())}! Eu sou a <span>Luna</span></h4>
                     <p>Pergunte sobre as medições, o consumo e os dispositivos da bancada. Escreva ou toque no microfone e fale.</p>
                     <div className="luna-sug">
-                      {LUNA_SUG.map(([ic, q]) => (
+                      {sugestoesDo(usuarioAtual()?.perfil).map(([ic, q]) => (
                         <button type="button" key={q} onClick={() => mindAsk(q)}><span className="ic"><Icone n={ic} cls="sm" /></span>{q}</button>
                       ))}
                     </div>
@@ -437,7 +437,7 @@ export function LunaConversa({
               <form className="mind-ft" id="mind-form" onSubmit={enviar}>
                 {msgs.length ? (
                   <div className="luna-chips">
-                    {LUNA_SUG.map(([ic, q]) => (
+                    {sugestoesDo(usuarioAtual()?.perfil).map(([ic, q]) => (
                       <button type="button" className="stchip" key={q} onClick={() => mindAsk(q)}><Icone n={ic} cls="xs" />{q}</button>
                     ))}
                   </div>

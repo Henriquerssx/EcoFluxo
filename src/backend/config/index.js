@@ -24,6 +24,15 @@ export const config = {
     url: texto('SUPABASE_URL'),
     chaveServico: texto('SUPABASE_CHAVE_SERVICO'),
   },
+  // Sessão do login (RF01 / RNF06): cookie assinado com este segredo. Sem ele, o backend gera um
+  // segredo novo a cada início, e todos precisam entrar de novo depois de reiniciar o servidor.
+  sessao: {
+    segredo: texto('SESSAO_SEGREDO'),
+    horas: numero('SESSAO_HORAS', 8),
+  },
+  // Endereço público do painel: base do link de redefinição de senha enviado por e-mail.
+  // Fica no .env (e não vem do cabeçalho Host do pedido) para ninguém forjar o link.
+  painelUrl: texto('PAINEL_URL', 'http://localhost:3001').replace(/\/+$/, ''),
   // Luna (agente de IA): a chave do Google Gemini fica só no servidor; o navegador nunca a recebe.
   gemini: {
     chave: texto('GEMINI_API_KEY'),
@@ -43,7 +52,7 @@ export const config = {
 };
 
 // Valores de exemplo do .env.example contam como ausentes.
-const preenchido = v => v && !/SEU_PROJETO|CHAVE_SERVICE_ROLE|ENDERECO_DO_BROKER|USUARIO_DO_BACKEND|SENHA_DO_BACKEND|CHAVE_DO_GEMINI/.test(v);
+export const preenchido = v => !!v && !/SEU_PROJETO|CHAVE_SERVICE_ROLE|ENDERECO_DO_BROKER|USUARIO_DO_BACKEND|SENHA_DO_BACKEND|CHAVE_DO_GEMINI|TROQUE_/.test(v);
 
 export function faltando(grupo) {
   const exigidas = {

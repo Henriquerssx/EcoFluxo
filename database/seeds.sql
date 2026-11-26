@@ -1,10 +1,11 @@
 -- ==============================================================================
 -- PROJETO: EcoFluxo - HydroVolt (Parceria JLL)
--- SCRIPT DE SEEDS DO BANCO DE DADOS (v1.2) · cadastro da bancada de testes
+-- SCRIPT DE SEEDS DO BANCO DE DADOS (v1.3) · cadastro da bancada de testes e usuários de teste
 -- ==============================================================================
 -- Cadastra o protótipo físico como ele é usado na plataforma: um local, os quatro ativos
 -- consolidados e o ESP32. Os IDs são fixos e linhas que já existem (mesmo ID, código ou MAC) são
 -- mantidas, então o script pode rodar de novo sem duplicar nada.
+-- O passo 4 liga os usuários de teste (um por perfil) ao perfil de acesso de cada um.
 --
 -- O backend (src/backend) liga cada medição ao ativo do seu sensor, no mesmo local do ESP32:
 --   Caixa d'água ........ vazão, volume e vazamento (YF-S201 e sensor de nível no piso)
@@ -59,7 +60,26 @@ VALUES
      'bac00000-0000-4000-8000-000000000001', 'sprint-3', 10)
 ON CONFLICT DO NOTHING;
 
--- 4. Consulta de validação: o dispositivo e os quatro ativos no mesmo local
+-- 4. Usuários de teste, um por perfil (RF01: login e controle de acesso)
+--    A conta de login fica no Supabase Auth (auth.users), com a senha guardada com hash pelo próprio
+--    Supabase; aqui fica só quem é cada usuário e o seu perfil. Nenhuma senha fica neste arquivo.
+--    Crie as contas antes, de um destes jeitos, e depois rode este passo:
+--      a) em src/backend: npm run usuarios:teste (lê as senhas do .env e já grava o perfil);
+--      b) no Supabase: Authentication > Users > Add user, com "Auto Confirm User" marcado.
+--    Conta que ainda não existe é ignorada; rodar de novo só atualiza nome e perfil.
+INSERT INTO public.profiles (id, full_name, email, role)
+SELECT u.id, t.full_name, t.email, t.role::user_role
+FROM (VALUES
+    ('gestor.ecofluxo@example.com',    'Juliana Ribeiro', 'facilities_coordinator'),     -- Gestor(a) de facilities
+    ('consultor.ecofluxo@example.com', 'Rafael Moreira',  'sustainability_consultant'),  -- Consultor(a) ESG
+    ('tecnico.ecofluxo@example.com',   'Carlos Lima',     'maintenance_technician')      -- Técnico(a) de manutenção
+) AS t (email, full_name, role)
+JOIN auth.users u ON lower(u.email) = t.email
+ON CONFLICT (id) DO UPDATE SET full_name = EXCLUDED.full_name, email = EXCLUDED.email, role = EXCLUDED.role;
+
+-- Para conferir os usuários: SELECT email, full_name, role FROM public.profiles ORDER BY role;
+
+-- 5. Consulta de validação: o dispositivo e os quatro ativos no mesmo local
 SELECT
     d.device_code,
     d.sampling_interval_s,
