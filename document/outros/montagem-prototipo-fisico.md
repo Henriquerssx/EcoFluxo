@@ -24,6 +24,7 @@ Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corren
 | Resistores de 10 kΩ | 7 |
 | Resistor de 6,8 kΩ | 1 |
 | Botão tátil (push button) | 1 |
+| Buzzer | 1 |
 | Capacitor de 100 nF | 1 |
 | Capacitor eletrolítico de 10 µF | 1 |
 | Protoboard e jumpers | 1 conjunto |
@@ -125,7 +126,7 @@ Borne do primário ── fase e neutro da rede (127 V)
 
 O GPIO 36 pertence ao ADC1, é somente entrada e não possui pull-up/pull-down interno. O nível DC no GPIO 36 aparece na tela 3 do LCD (`V:` na linha 1, em mV); o valor medido na bancada foi de cerca de 1 V.
 
-Ajuste do ganho: com a rede ligada, girar o trimpot até a linha 2 da tela 3 (`V:mínimo-máximomV`) mostrar uma excursão de cerca de 400 mV para cada lado do nível DC, sem que os valores parem de crescer ao girar o trimpot (sinal de saturação do LM358). Depois de mexer no trimpot, a calibração da tensão deve ser refeita.
+Ajuste do ganho: com a rede ligada, girar o trimpot até a linha 2 da tela 3 (`mV:mínimo-máximo`) mostrar uma excursão de cerca de 400 mV para cada lado do nível DC, sem que os valores parem de crescer ao girar o trimpot (sinal de saturação do LM358). Depois de mexer no trimpot, a calibração da tensão deve ser refeita.
 
 A tensão é marcada como falha quando alguma amostra sai de 150 mV a 2450 mV, quando o nível DC sai de 700 mV a 1600 mV ou quando a tensão passa de 250 V. Uma falha da tensão ou da corrente marca as quatro medições do período como `STATUS_SENSOR_FAULT`, e a energia desse período não entra no total.
 
@@ -146,9 +147,11 @@ Telas do LCD:
 
 | Tela | Linha 1 | Linha 2 |
 |---|---|---|
-| 1 | Tensão e corrente (`127.0V 1.23A`) | Potência ativa (`P:156.2W`) |
-| 2 | Energia acumulada (`E:12.3Wh`) | Estado: `NORMAL`, `FALHA I`, `FALHA V`, `FALHA I+V` ou `FALHA JANELA` |
-| 3 | Nível DC da corrente e da tensão (`DC I:1340 V:1000`) | Menor e maior amostra da tensão (`V:620-1380mV`) |
+| 1 | Tensão e corrente (`127.0V 1.23A`) e contador `1/3` | Potência ativa (`P:156.2W`) |
+| 2 | Energia acumulada (`E:12.3Wh`) e contador `2/3` | Estado: `NORMAL`, `FALHA I`, `FALHA V`, `FALHA I+V` ou `FALHA JANELA` |
+| 3 | Nível DC da corrente e da tensão (`DC I:1340 V:1000`) | Menor e maior amostra da tensão, em mV (`mV:620-1380`) |
+
+O contador ocupa as colunas 13 a 16 da linha 1 e indica a posição da tela entre as três telas da energia. A tela 3 não traz o contador, pois a linha 1 ocupa as 16 colunas do display. A partir de 10 A, a corrente da tela 1 é exibida com uma casa decimal (`30.0A`).
 
 Calibração, em `sensor_energia.cpp`:
 

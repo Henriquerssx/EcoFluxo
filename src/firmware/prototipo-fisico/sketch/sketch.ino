@@ -61,6 +61,7 @@
 //                       VCC -> 5V | GND -> GND
 // LEDs (cada um com resistor proprio, catodo no GND):
 //   verde GPIO 33 | amarelo GPIO 25 | vermelho GPIO 26 | azul GPIO 32 | branco GPIO 4
+// Buzzer: GPIO 13 (ainda sem comportamento programado; fica mudo)
 // Botao: GPIO 35, com pull-up de 10k no 3V3, botao do pull-up ao GND,
 //   10k do pull-up ao pino e capacitor de 100nF do pino ao GND; leitura por ADC com
 //   histerese, numa tarefa propria do FreeRTOS (detalhes em botao.cpp)
@@ -87,7 +88,7 @@
 //   V+R    modo degradado: 3 reinicios seguidos por watchdog ou panic; cartao desativado ate o
 //          EN ou desligar (o V+A do cartao aparece junto)
 //   R+Z    falha de medicao: vazao acima de 30 L/min (agua), corrente acima de 30 A ou tensao acima de 250 V (energia)
-//          ou aceleracao no limite da escala de 4 g (vibracao)
+//          ou aceleracao no limite da escala de 16 g (vibracao)
 //   R      falha de medicao de sinal analogico: energia (corrente ou tensao fora da faixa do ADC ou
 //          bias fora do esperado), vazamento (sinal instavel, sensor solto, ou acima do maximo) ou
 //          vibracao (valor congelado, gravidade ou temperatura interna do chip fora da faixa)
@@ -248,6 +249,8 @@ void setup() {
   iniciaHora();
 
   iniciaLeds();
+  pinMode(PINO_BUZZER, OUTPUT);   // buzzer mudo ate ser programado
+  digitalWrite(PINO_BUZZER, LOW);
   iniciaBotao();
   // Barramento I2C do LCD (Wire) e, nos perfis com sensores I2C, o barramento deles (Wire1).
   Wire.begin(PINO_SDA, PINO_SCL);
