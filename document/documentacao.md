@@ -4001,9 +4001,9 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 | [CS01](#cs01) | Operação normal, do sensor ao painel | Sucesso | Juliana Ribeiro | Ver o estado real dos equipamentos sem ir até eles | RF04, RF05, RF07, RNF03 | Planejado |
 | [CS02](#cs02) | Temperatura do ar-condicionado acima do limiar gera alerta | Sucesso | Marcos Oliveira | Saber na hora quando um ativo Tier 1 sai do normal | RF07, RF08, RN02, RN03, RNF02, RNF07 | Planejado |
 | [CS03](#cs03) | Consumo de energia de uma carga conhecida chega correto ao painel | Sucesso | Pedro Vaz | Usar números corretos nos relatórios ESG | RF04, RF05, RF11, RNF01 | Planejado |
-| [CS04](#cs04) | Sensor de temperatura desconectado durante a operação | Falha | Marcos Oliveira | Não confundir falha de sensor com anomalia do equipamento | RF06, RF07, RF08, RN08 | Planejado |
+| [CS04](#cs04) | Sensor de temperatura desconectado durante a operação | Falha | Marcos Oliveira | Não confundir falha de sensor com anomalia do equipamento | RF06, RF07, RF08, RN08 | Aprovado |
 | [CS05](#cs05) | Queda do Wi-Fi na casa de máquinas | Falha | Marcos Oliveira | Continuar coletando com sinal fraco e não confiar em dado parado | RF03, RF07, RN07, RNF05 | Planejado |
-| [CS06](#cs06) | Broker indisponível com a rede do prédio funcionando | Falha | Juliana Ribeiro | Saber quando os dados pararam de chegar | RF03, RF05, RF07, RN07 | Planejado |
+| [CS06](#cs06) | Broker indisponível com a rede do prédio funcionando | Falha | Juliana Ribeiro | Saber quando os dados pararam de chegar | RF03, RF05, RF07, RN07 | Aprovado |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -4074,7 +4074,7 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 <a id="cs04"></a>
 
 <details>
-<summary><strong>CS04 - Sensor de temperatura desconectado durante a operação | Planejado</strong></summary>
+<summary><strong>CS04 - Sensor de temperatura desconectado durante a operação | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -4085,9 +4085,10 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 | **Configuração do ambiente** | Ambiente padrão, com o `AHT10` em `STATUS_NORMAL`, o limiar do CS02 cadastrado para o `Ar-condicionado` e nenhum alerta aberto para esse ativo. |
 | **Ação do usuário** | 1. Com o sistema em operação, retirar o jumper de SDA (`GPIO 16`) do `AHT10`, como no [CT51](#ct51).<br>2. Observar 6 ciclos (60 s) no LCD, no MQTTX Web e no painel.<br>3. Recolocar o jumper e observar mais 3 ciclos. |
 | **Resposta esperada do sistema** | - No dispositivo: `SEM LEITURA` na tela do ambiente, LEDs amarelo, vermelho (piscando) e azul, e mensagens de temperatura e umidade publicadas com `STATUS_SENSOR_FAULT`, enquanto energia e vazamento seguem em `STATUS_NORMAL`.<br>- No painel: a medição do `Ar-condicionado` sinalizada como falha de sensor, sem aparecer como uma temperatura válida.<br>- Nenhum alerta de temperatura criado, porque falha de sensor não é anomalia do equipamento ([**RF06**](#rf06)).<br>- O ativo não passa para `Desconectado`, porque o dispositivo continua se comunicando.<br>- As leituras com falha ficam gravadas na base e fora das médias e dos totais ([**RN08**](#rn08)).<br>- Após recolocar o jumper: `STATUS_NORMAL` em até 2 ciclos e a temperatura válida de volta ao painel, sem reiniciar o ESP32.<br>**Critério de aprovação:** todos os itens atendidos. |
-| **Resultado obtido** | Não executado nesta etapa. |
-| **Status** | Planejado |
-| **Observações** | Tipo: Falha. Evidências sugeridas: vídeo do dispositivo e do painel durante a retirada e a volta do jumper e print do MQTTX Web com as mensagens marcadas com `STATUS_SENSOR_FAULT`. |
+| **Resultado obtido** | Ao desconectar o AHT10, o LCD exibiu `SEM LEITURA` e os LEDs amarelo, vermelho piscante e azul sinalizaram a falha. A temperatura e a umidade foram publicadas com `STATUS_SENSOR_FAULT`, enquanto energia e vazamento permaneceram em `STATUS_NORMAL`.<br>O painel indicou falha de sensor, sem apresentar temperatura válida, gerar alerta de temperatura ou marcar o ativo como `Desconectado`. A base registrou as leituras com falha e as excluiu das médias e dos totais.<br>Após recolocar o jumper, o sensor voltou a `STATUS_NORMAL` em até dois ciclos e a temperatura válida reapareceu no painel sem reiniciar o ESP32. |
+| **Status** | Aprovado |
+| **Evidências** | [Vídeo do CS04 — desconexão do sensor de temperatura](https://www.youtube.com/shorts/U2wpB5KkMLg) |
+| **Observações** | Tipo: Falha. |
 
 </details>
 
@@ -4114,7 +4115,7 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 <a id="cs06"></a>
 
 <details>
-<summary><strong>CS06 - Broker indisponível com a rede do prédio funcionando | Planejado</strong></summary>
+<summary><strong>CS06 - Broker indisponível com a rede do prédio funcionando | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -4125,9 +4126,10 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 | **Configuração do ambiente** | Ambiente padrão, com o Wi-Fi mantido, os quatro ativos em `Normal`, o painel aberto e acesso ao console do EMQX Cloud e à rota `GET /api/saude` do backend. |
 | **Ação do usuário** | 1. Parar o broker pelo botão *Stop* do console do EMQX Cloud, como no [CT49](#ct49).<br>2. Depois que o broker parar, manter parado por mais 60 s, observando o dispositivo, o painel e a `GET /api/saude`.<br>3. Religar pelo botão *Start* e cronometrar, a partir do broker em execução, até a mensagem `online` e até os ativos voltarem a `Normal`. |
 | **Resposta esperada do sistema** | - No dispositivo: LEDs amarelo e azul (Wi-Fi sem broker), novas tentativas de conexão no serial, medição, cartão, LCD e botão funcionando e nenhum reinício.<br>- No backend: a `GET /api/saude` mostra o MQTT desconectado.<br>- No painel: os quatro ativos em `Desconectado` após 3 ciclos sem leitura.<br>- Após religar: o ESP32 e o backend se reconectam sozinhos, `online` e telemetria de volta em até 30 s, a `GET /api/saude` mostra o MQTT conectado e os ativos voltam a `Normal`.<br>- As leituras do período sem broker chegam à base como no CS05 ([**RF03**](#rf03)).<br>**Critério de aprovação:** todos os itens atendidos, sem reiniciar o ESP32 nem o backend. |
-| **Resultado obtido** | Não executado nesta etapa. |
-| **Status** | Planejado |
-| **Observações** | Tipo: Falha. Evidências sugeridas: vídeo do dispositivo e do painel e prints do console do EMQX Cloud e da `GET /api/saude`. O broker demora alguns minutos para parar e voltar pelo console ([CT49](#ct49)). |
+| **Resultado obtido** | Durante a indisponibilidade do broker, o Wi-Fi permaneceu ativo. Os LEDs amarelo e azul sinalizaram a falha e o monitor serial registrou tentativas de reconexão. O ESP32 continuou medindo e gravando no cartão, com o LCD e o botão operacionais. A rota `GET /api/saude` indicou MQTT desconectado, e os quatro ativos apareceram como `Desconectado` após três ciclos sem leitura.<br>Quando o broker voltou, o ESP32 e o backend se reconectaram automaticamente, sem reiniciar. A mensagem `online` e a telemetria voltaram em até 30 s, a rota de saúde voltou a indicar MQTT conectado e os quatro ativos retornaram a `Normal`. As leituras do período sem broker chegaram à base na ordem original, com o horário de coleta preservado e sem duplicidade. |
+| **Status** | Aprovado |
+| **Evidências** | [Vídeo do CS06](https://www.youtube.com/watch?v=3oFfUHWX5Kg) |
+| **Observações** | Tipo: Falha. O broker demora alguns minutos para parar e voltar pelo console ([CT49](#ct49)). |
 
 </details>
 
