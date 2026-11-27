@@ -90,16 +90,17 @@ src/
 ├── backend/              # Servidor Express: assinatura MQTT, gravação no Supabase, API e Luna
 ├── frontend/             # Painel web (Next.js)
 └── firmware/
-    ├── prototipo-wokwi/     # Sprint 1: simulação no Wokwi (seção 3.4.1)
+    ├── README.md                # Compilação, gravação, bibliotecas e proteção de credenciais do firmware
+    ├── prototipo-wokwi/         # Sprint 1: simulação no Wokwi (seção 3.4.1)
     │   ├── sketch.ino           # Firmware do ESP32
     │   ├── diagram.json         # Circuito montado no Wokwi
     │   └── libraries.txt        # Bibliotecas usadas pelo Wokwi
-    └── prototipo-fisico/    # Sprint 2 em diante: ESP32 em bancada com sensores reais (seções 3.4.2 a 3.4.5)
+    └── prototipo-fisico/        # Sprint 2 em diante: ESP32 em bancada com sensores reais (seções 3.4.2 a 3.4.5)
 ```
 
 ## Configuração para desenvolvimento e execução do código
 
-&nbsp;&nbsp;&nbsp;&nbsp;O protótipo simulado não precisa de instalação local. A montagem do protótipo físico está no [guia de montagem](document/outros/montagem-prototipo-fisico.md), o [Manual de Instruções](document/TemplateManual.md) lista os componentes da solução, e o backend e o painel têm instruções próprias em [src/backend/README.md](src/backend/README.md).
+&nbsp;&nbsp;&nbsp;&nbsp;O protótipo simulado não precisa de instalação local. As instruções de compilação, gravação, bibliotecas e credenciais do firmware estão em [src/firmware/README.md](src/firmware/README.md), a montagem do protótipo físico está no [guia de montagem](document/outros/montagem-prototipo-fisico.md), o [Manual de Instruções](document/TemplateManual.md) lista os componentes da solução, e o backend e o painel têm instruções próprias em [src/backend/README.md](src/backend/README.md).
 
 ### Pré-requisitos
 
