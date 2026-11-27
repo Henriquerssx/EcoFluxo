@@ -7,24 +7,24 @@
 //   de aberto -> em atendimento -> resolvido, com a correção e o número da OS da JLL (a plataforma não
 //   abre nem fecha OS, RN02);
 // - Conta: dados do usuário e Sair.
-import { useCallback, useEffect, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { AlertaTela, Campo, FichaAlerta } from '@/lib/tipos';
+import type { AlertaTela, AtivoCampo, Campo, FichaAlerta, Nivel } from '@/lib/tipos';
 import { buscarFicha, iniciarAtendimento, resolverAlerta } from '@/lib/api';
 import { dur, haQuanto } from '@/lib/formato';
-import { valorLeitura } from '@/lib/medicoes';
+import { nomeMedicao, valorLeitura } from '@/lib/medicoes';
 import { quando } from '@/lib/comunicacao';
 import { primeiroNome, sair, type Usuario } from '@/lib/sessao';
 import { esquemaResolucao, type DadosResolucao } from '@/lib/validacao';
-import { ChipNivel, Icone, Rb, SIT, iconeDaCategoria } from './ui';
+import { ChipNivel, Estado, Icone, LEITURA, LVL, Rb, SIT, iconeDaCategoria, iconeDoTipo } from './ui';
 
 export type AbaCampo = 'inicio' | 'alertas' | 'conta';
 type Filtro = 'all' | 'critico' | 'atencao' | 'andamento';
 
-/** Leitura do alerta: no de comunicação, o valor é o tempo sem leitura; aviso da gestão não tem. */
 /** Tempo sem leitura (em minutos, com fração): "40 s", "12 min", "1 h 05". */
 const tempoSemLeitura = (min: number) => (min < 1 ? Math.max(1, Math.round(min * 60)) + ' s' : dur(Math.round(min)));
+/** Leitura do alerta: no de comunicação, o valor é o tempo sem leitura; aviso da gestão não tem. */
 const textoLeitura = (a: Pick<AlertaTela, 'categoria' | 'leitura'>) =>
   !a.leitura || a.categoria === 'aviso' ? null : a.categoria === 'comunicacao' ? 'sem leitura há ' + tempoSemLeitura(a.leitura.valor) : valorLeitura(a.leitura);
 
@@ -40,14 +40,15 @@ function ChipSituacao({ s }: { s: AlertaTela['situacao'] }) {
 /** Cartão do alerta: ícone da categoria, ativo, anomalia e a situação. Toque abre a ficha. */
 function CartaoAlerta({ a, i, abrir }: { a: AlertaTela; i: number; abrir: () => void }) {
   return (
-    <article className="acard m-card" style={{ '--i': i } as CSSProperties}>
+    <article className="acard m-card acard--click" style={{ '--i': i } as CSSProperties} role="button" tabIndex={0} aria-label={'Abrir a ficha: ' + a.ativo + ', ' + a.titulo}
+      onClick={abrir} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } }}>
       <div className="row">
         <span className={'ic ' + a.nivel}><Icone n={iconeDaCategoria(a.categoria)} /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <b>{a.ativo}</b>
           <small>{a.titulo}</small>
         </div>
-        <Rb icone="arrowR" label={'Ver a ficha de ' + a.ativo + ': ' + a.titulo} cls="rb--line rb--sm" onClick={abrir} />
+        <span className="rb rb--line rb--sm" aria-hidden="true"><Icone n="arrowR" cls="sm" /></span>
       </div>
       <div className="meta">
         <span className="meta-chips">
@@ -95,9 +96,32 @@ function Inicio({ d, usuario, ir, abrir }: { d: Campo | null; usuario: Usuario; 
             </>
           ) : null}
           <button className="btn btn--accent m-bloco" onClick={() => ir('alertas')}>Ver alertas <Icone n="arrowR" cls="sm" /></button>
+          <EstadoAtivos ativos={d?.ativos ?? []} carregado={!!d} />
         </>
       )}
     </>
+  );
+}
+
+/* ===== Estado dos ativos (RF07): última leitura de cada ativo dos prédios do técnico ===== */
+const ORDEM_ATIVO: Record<Nivel, number> = { critico: 0, atencao: 1, desconectado: 2, normal: 3 };
+function EstadoAtivos({ ativos, carregado }: { ativos: AtivoCampo[]; carregado: boolean }) {
+  const lista = ativos.slice().sort((a, b) => ORDEM_ATIVO[a.estado] - ORDEM_ATIVO[b.estado] || a.nome.localeCompare(b.nome));
+  return (
+    <section className="card m-ativos" aria-label="Estado dos ativos">
+      <h3>Estado dos ativos</h3>
+      {lista.length ? (
+        <ul className="plist">
+          {lista.map((a) => (
+            <li key={a.id}>
+              <span className={'av lv-' + a.estado}><Icone n={iconeDoTipo(a.tipo)} /></span>
+              <div className="t"><b>{a.nome}</b><small>{a.codigo + ' · ' + (a.principal ? nomeMedicao(a.principal.medicao) + ' ' + valorLeitura(a.principal) + ' · ' + haQuanto(a.principal.em) : 'sem leitura · ' + haQuanto(a.ultimaComunicacao))}</small></div>
+              <ChipNivel nivel={a.estado} />
+            </li>
+          ))}
+        </ul>
+      ) : <div className="empty">{carregado ? 'Nenhum ativo nos seus prédios.' : 'Carregando os ativos…'}</div>}
+    </section>
   );
 }
 
@@ -131,8 +155,12 @@ function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: num
   const [registrando, setRegistrando] = useState(false);
   const { register, handleSubmit, reset, setFocus, formState: { errors } } = useForm<DadosResolucao>({ resolver: zodResolver(esquemaResolucao), defaultValues: { descricao: '', os: '' } });
 
+  // Só a resposta do pedido mais recente vale (uma resposta lenta não sobrescreve a nova).
+  const pedidoAtual = useRef(0);
   const carregar = useCallback(async () => {
+    const n = ++pedidoAtual.current;
     const r = await buscarFicha(id);
+    if (n !== pedidoAtual.current) return;
     setCarregando(false);
     if (r.ficha) { setF(r.ficha); setErro(''); return; }
     // Sem conexão, a ficha que já estava na tela continua; só avisa.
@@ -161,7 +189,7 @@ function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: num
   if (!f) return (<><button className="back" onClick={voltar}><Icone n="chevL" cls="sm" />Voltar aos alertas</button><div className="empty">{erro}</div></>);
   const a = f.alerta, at = f.ativo, l = f.limiar, aviso_ = a.categoria === 'aviso';
   const un = (u: string) => (u === 'C' ? '°C' : u === 'bool' ? '' : u);
-  const limiteTxt = l ? [l.atencao !== null ? 'Atenção ' + (l.sentido === 'abaixo' ? 'abaixo de ' : 'a partir de ') + l.atencao.toLocaleString('pt-BR') : null, l.critico !== null ? 'Crítico ' + (l.sentido === 'abaixo' ? 'abaixo de ' : 'a partir de ') + l.critico.toLocaleString('pt-BR') : null].filter(Boolean).join(' · ') + (a.leitura ? ' ' + un(a.leitura.unidade) : '') : null;
+  const limiteTxt = l && a.medicao === 'vazamento_detectado' ? 'Crítico quando o sensor detecta água no piso' : l ? [l.atencao !== null ? 'Atenção ' + (l.sentido === 'abaixo' ? 'abaixo de ' : 'a partir de ') + l.atencao.toLocaleString('pt-BR') : null, l.critico !== null ? 'Crítico ' + (l.sentido === 'abaixo' ? 'abaixo de ' : 'a partir de ') + l.critico.toLocaleString('pt-BR') : null].filter(Boolean).join(' · ') + (a.leitura ? ' ' + un(a.leitura.unidade) : '') : null;
   const leitura = textoLeitura(a);
 
   return (
@@ -178,11 +206,11 @@ function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: num
           {aviso_ ? <span className="chip chip--plain"><Icone n="megafone" cls="sm" />Aviso da gestão</span> : null}
           {a.escalonado ? <span className="chip chip--esc"><Icone n="bell" cls="sm" />Escalonado</span> : null}
         </div>
-        <div className="cap">{(aviso_ ? 'Aviso enviado ' : 'Alerta aberto ') + haTempo(a.haMin)}</div>
+        <div className="cap">{(aviso_ ? 'Aviso enviado em ' : 'Alerta aberto em ') + quando(a.criadoEm) + ' (' + haTempo(a.haMin) + ')'}</div>
       </div>
 
       <dl className="tiles m-tiles">
-        <div className="wide"><dt>Localização</dt><dd>{[at.edificio, at.local, at.andar].filter(Boolean).join(' · ') || '—'}</dd></div>
+        <div className="wide"><dt>Localização</dt><dd>{[at.edificio, at.local, at.andar].filter(Boolean).join(' · ') || '—'}<small className="fonte">{'Código ' + at.codigo + (at.dispositivo ? ' · dispositivo ' + at.dispositivo : '') + (at.tier1 ? ' · Tier 1' : '')}</small></dd></div>
         <div className="wide"><dt>{aviso_ ? 'Aviso' : 'Anomalia detectada'}</dt><dd>{a.titulo}<small className="fonte">{a.mensagem}</small></dd></div>
         <div><dt>{aviso_ ? 'Enviado por' : a.categoria === 'comunicacao' ? 'Tempo sem leitura' : 'Leitura no disparo'}</dt><dd className={aviso_ ? '' : 'num'}>{aviso_ ? a.enviadoPor ?? 'Gestão' : a.categoria === 'comunicacao' && a.leitura ? tempoSemLeitura(a.leitura.valor) : leitura ?? '—'}</dd></div>
         <div><dt>Responsável</dt><dd>{a.responsavel ?? 'Sem confirmação'}</dd></div>
@@ -222,9 +250,31 @@ function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: num
       <section className="card m-hist" aria-label="Histórico">
         <h3>Histórico</h3>
         <ul className="tl">
-          {f.historico.map((h, i) => <li key={i}>{h.texto}<small>{haQuanto(h.em) + ' · ' + h.por + (h.detalhe ? ' · ' + h.detalhe : '')}</small></li>)}
+          {f.historico.map((h, i) => <li key={i}>{h.texto}<small>{quando(h.em) + ' · ' + h.por + (h.detalhe ? ' · ' + h.detalhe : '')}</small></li>)}
         </ul>
       </section>
+
+      {f.leituras.length ? (
+        <section className="card m-hist" aria-label="Últimas leituras do ativo">
+          <h3>Últimas leituras</h3>
+          <ul className="plist">
+            {f.leituras.map((x) => (
+              <li key={x.medicao}><div className="t"><b>{nomeMedicao(x.medicao) + ': ' + valorLeitura(x)}</b><small>{x.sensor + ' · ' + quando(x.em)}</small></div><Estado a={LEITURA[x.status]} /></li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {f.anteriores.length ? (
+        <section className="card m-hist" aria-label="Ocorrências anteriores">
+          <h3>Ocorrências anteriores</h3>
+          <ul className="plist">
+            {f.anteriores.map((o) => (
+              <li key={o.id}><span className={'av lv-' + o.nivel}><Icone n={LVL[o.nivel].i} /></span><div className="t"><b>{o.titulo}</b><small>{SIT[o.situacao] + ' · ' + quando(o.criadoEm) + (o.nota?.os ? ' · OS ' + o.nota.os : '')}</small></div></li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {erro ? <div className="err" role="alert"><Icone n="oct" cls="sm" />{erro}</div> : null}
       <div className="m-cta">

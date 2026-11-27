@@ -1,6 +1,6 @@
 // Chamadas ao backend. As rotas /api/* são repassadas pelo Next (next.config.ts).
-// O tratamento de falhas fica para a próxima sprint: por enquanto, sem resposta válida o painel
-// mostra os dados vazios. Resposta 401 (sessão expirada) leva de volta ao login.
+// Sem resposta válida, as telas mostram o estado vazio ou de erro; as ações (atendimento, limites,
+// avisos) devolvem a mensagem do servidor. Resposta 401 (sessão expirada) leva de volta ao login.
 import type { Alertas, Ativos, Campo, Comparacao, DadosAviso, DadosLimite, FichaAlerta, Indicadores, Limites, VisaoGeral } from './tipos';
 import { sessaoCaiu } from './sessao';
 
@@ -52,14 +52,13 @@ async function buscarJson<T>(url: string): Promise<T | null> {
 export const buscarAtivos = () => buscarJson<Ativos>('/api/ativos');
 /** Alertas dos últimos 30 dias, ou null se o backend não respondeu com dados. */
 export const buscarAlertas = () => buscarJson<Alertas>('/api/alertas');
-/** Indicadores de consumo (consultor ESG e gestor). */
+/** Indicadores de consumo (consultor ESG). */
 export const buscarIndicadores = () => buscarJson<Indicadores>('/api/indicadores');
 /** Fila de campo (técnico de manutenção). */
 export const buscarCampo = () => buscarJson<Campo>('/api/campo');
-/** Comparação entre edifícios no período (consultor ESG e gestor). */
+/** Comparação entre edifícios no período (consultor ESG). */
 export const buscarComparacao = (dias: '7' | '30') => buscarJson<Comparacao>('/api/comparacao?dias=' + dias);
-/** Ficha técnica de um alerta (técnico). */
-/** Ficha do alerta: distingue alerta inexistente (ou de outro prédio) de falha de conexão. */
+/** Ficha do alerta (técnico): distingue alerta inexistente (ou de outro prédio) de falha de conexão. */
 export async function buscarFicha(id: string): Promise<{ ficha: FichaAlerta | null; erro: 'nao-encontrado' | 'rede' | null }> {
   try {
     const r = await fetch('/api/campo/alertas/' + encodeURIComponent(id), { cache: 'no-store' });

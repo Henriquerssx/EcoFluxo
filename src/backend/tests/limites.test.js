@@ -54,6 +54,7 @@ test('Salvar limite: valida a faixa, grava no local do ativo, recarrega o motor 
   await assert.rejects(salvarLimite(gestor, 'nao-e-uuid', 'corrente_rms', {}), e => e.status === 400 || e.status === 404);
   await assert.rejects(salvarLimite(gestor, id, 'corrente_rms', { sentido: 'acima', atencao: 1, critico: 2, ackMin: 1, supressaoMin: 60 }), e => e.status === 400, 'escalonamento mínimo de 5 min');
 
+  await assert.rejects(salvarLimite(gestor, id, 'corrente_rms', { sentido: 'acima', atencao: 90, critico: 150, ackMin: 30, supressaoMin: 2 }), e => e.status === 400 && /nunca dispararia/.test(e.message), 'SCT-013 mede até 100 A');
   assert.deepEqual(await salvarLimite(gestor, id, 'tensao_rms', { sentido: 'abaixo', atencao: 120, critico: 115, ackMin: 20, supressaoMin: 45 }), { ok: true });
   const l = salvos.at(-1);
   assert.deepEqual([l.location_id, l.asset_type, l.tipo_medicao, l.unidade, l.attention_threshold, l.critical_threshold, l.updated_by], ['l1', 'QUADRO_ELETRICO', 'tensao_rms', 'V', 120, 115, 'u-gestor']);

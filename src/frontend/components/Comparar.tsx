@@ -1,5 +1,5 @@
 'use client';
-// Comparar edifícios (consultor(a) ESG e gestor(a) de facilities): consumo de energia e de água de
+// Comparar edifícios (consultor(a) de sustentabilidade ESG): consumo de energia e de água de
 // cada edifício no período, só com leituras válidas (mesma regra do painel). Recarrega com leitura
 // nova e com "Atualizar agora" (versao), sem apagar a tela enquanto busca.
 import { useEffect, useState, type CSSProperties } from 'react';

@@ -9,7 +9,7 @@ import { auditar } from './auditoriaService.js';
 import { recarregarLimiares } from './motorAlertasService.js';
 import { grupoDoAtivo } from '../models/consolidacao.js';
 import { siteDoAtivo } from '../models/ativo.js';
-import { CONFIGURAVEIS, LIMIARES_PADRAO, UNIDADE_DA_MEDICAO, cadastroDo, categoriaDa, erroDaFaixa, limiaresPara } from '../models/regrasAlerta.js';
+import { CONFIGURAVEIS, LIMIARES_PADRAO, REARME_MIN, limiteFisicoPara, UNIDADE_DA_MEDICAO, cadastroDo, categoriaDa, erroDaFaixa, limiaresPara } from '../models/regrasAlerta.js';
 import { esquemaIdAlerta, esquemaLimite } from '../models/sessao.js';
 
 const falha = (mensagem, status) => Object.assign(new Error(mensagem), { status });
@@ -34,7 +34,7 @@ export async function montarLimites() {
         return {
           medicao: tipo, categoria: categoriaDa(tipo), unidade: UNIDADE_DA_MEDICAO[tipo],
           faixas: faixas.map(f => ({ sentido: f.sentido, atencao: f.atencao, critico: f.critico, origem: f.origem, fonte: f.fonte })),
-          ackMin: faixas[0]?.ackMin ?? 30, supressaoMin: faixas[0]?.supressaoMin ?? 60,
+          ackMin: faixas[0]?.ackMin ?? 30, supressaoMin: faixas[0]?.supressaoMin ?? REARME_MIN,
           cadastrado: !!cad, atualizadoEm: cad?.updated_at ?? null, atualizadoPor: cad?.updated_by ? nomes.get(cad.updated_by) ?? 'Gestão' : null,
           padrao: LIMIARES_PADRAO.filter(l => l.grupo === grupo && l.tipo === tipo).map(l => ({ sentido: l.sentido, atencao: l.atencao, critico: l.critico, fonte: l.fonte })),
         };
@@ -62,6 +62,12 @@ export async function salvarLimite(usuario, ativoId, tipo, corpo, req) {
   const v = tipo === 'vazamento_detectado' ? { ...r.data, sentido: 'acima', atencao: null, critico: 1 } : r.data;
   const erro = erroDaFaixa(v, tipo);
   if (erro) throw falha(erro, 400);
+  // Um limite fora da faixa física do sensor nunca dispararia (a leitura vira falha de sensor, RN08).
+  const [min, max] = limiteFisicoPara(ativo, tipo, await alertasRepo.listarLimiares());
+  const fora = [v.atencao, v.critico].find(x => x !== null && x !== undefined && ((min !== null && x < min) || (max !== null && x > max)));
+  if (fora !== undefined && tipo !== 'vazamento_detectado') {
+    throw falha('O limite ' + fora + ' está fora da faixa que o sensor mede (' + (min ?? '−∞') + ' a ' + (max ?? '∞') + '): ele nunca dispararia.', 400);
+  }
   const antes = cadastroDo(ativo, tipo, (await alertasRepo.listarLimiares()).filter(l => l.location_id === ativo.location_id));
   const salvo = await alertasRepo.salvarLimiar({
     location_id: ativo.location_id, asset_type: ativo.asset_type, tipo_medicao: tipo, unidade: UNIDADE_DA_MEDICAO[tipo],
@@ -69,7 +75,7 @@ export async function salvarLimite(usuario, ativoId, tipo, corpo, req) {
     updated_by: usuario.id, updated_at: new Date().toISOString(),
   });
   recarregarLimiares();
-  auditar(req, { usuarioId: usuario.id, acao: 'THRESHOLD_UPDATED', resultado: 'SUCCESS', detalhes: { ativo: ativo.asset_code, tipo, sentido: v.sentido, antes: resumo(antes), depois: resumo(salvo) } });
+  await auditar(req, { usuarioId: usuario.id, acao: 'THRESHOLD_UPDATED', resultado: 'SUCCESS', detalhes: { ativo: ativo.asset_code, tipo, sentido: v.sentido, antes: resumo(antes), depois: resumo(salvo) } });
   return { ok: true };
 }
 
@@ -78,6 +84,6 @@ export async function restaurarPadrao(usuario, ativoId, tipo, req) {
   const ativo = await ativoEMedicao(ativoId, tipo);
   const removidos = await alertasRepo.removerLimiar(ativo.location_id, ativo.asset_type, tipo);
   recarregarLimiares();
-  if (removidos) auditar(req, { usuarioId: usuario.id, acao: 'THRESHOLD_RESET', resultado: 'SUCCESS', detalhes: { ativo: ativo.asset_code, tipo } });
+  if (removidos) await auditar(req, { usuarioId: usuario.id, acao: 'THRESHOLD_RESET', resultado: 'SUCCESS', detalhes: { ativo: ativo.asset_code, tipo } });
   return { ok: true };
 }

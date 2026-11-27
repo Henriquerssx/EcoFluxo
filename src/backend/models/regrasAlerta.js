@@ -47,7 +47,8 @@ export const LIMIARES_PADRAO = [
   // Circuito de tomada de 20 A (ABNT NBR 5410): atenção a 80% da capacidade.
   { grupo: 'energia', tipo: 'corrente_rms', unidade: 'A', sentido: 'acima', atencao: 16, critico: 20, fonte: 'ABNT NBR 5410 (circuito de 20 A, atenção a 80%)' },
   { grupo: 'energia', tipo: 'potencia_ativa', unidade: 'W', sentido: 'acima', atencao: 2000, critico: 2400, fonte: 'Circuito de 20 A em 127 V (cerca de 2.540 W)' },
-  // ANEEL PRODIST Módulo 8, rede de 127 V: adequada de 117 V a 133 V; crítica abaixo de 110 V ou acima de 135 V.
+  // ANEEL PRODIST Módulo 8, rede de 127 V: adequada de 117 V a 133 V. A plataforma avisa já no limite
+  // da faixa (Atenção a partir de 133 V ou abaixo de 117 V) e marca Crítico a partir de 135 V ou abaixo de 110 V.
   { grupo: 'energia', tipo: 'tensao_rms', unidade: 'V', sentido: 'acima', atencao: 133, critico: 135, fonte: 'ANEEL PRODIST Módulo 8 (127 V)' },
   { grupo: 'energia', tipo: 'tensao_rms', unidade: 'V', sentido: 'abaixo', atencao: 117, critico: 110, fonte: 'ANEEL PRODIST Módulo 8 (127 V)' },
   // ABNT NBR 5626: vazão de projeto de torneira de 9 L/min a 15 L/min; acima disso, consumo alto.
@@ -131,7 +132,8 @@ export function limiaresPara(ativo, tipo, cadastrados = []) {
   const grupo = grupoDoAtivo(ativo);
   const padroes = LIMIARES_PADRAO.filter(l => l.grupo === grupo && l.tipo === tipo);
   const escolhido = cadastroDo(ativo, tipo, cadastrados);
-  if (escolhido) {
+  // Linha só com os limites físicos (RN08), sem atenção nem crítico: os limites de alerta seguem o padrão.
+  if (escolhido && (num(escolhido.attention_threshold) !== null || num(escolhido.critical_threshold) !== null)) {
     const cad = {
       sentido: sentidoDoCadastro(escolhido), atencao: num(escolhido.attention_threshold), critico: num(escolhido.critical_threshold),
       ackMin: escolhido.ack_timeout_minutes ?? 30, supressaoMin: escolhido.hysteresis_minutes ?? REARME_MIN, fonte: 'Cadastro da gestão de facilities', origem: 'cadastro',
@@ -172,7 +174,7 @@ export function avaliar(valor, limiares) {
 
 const NOME = {
   temperatura_ambiente: 'Temperatura do ambiente', umidade_relativa: 'Umidade relativa', vibracao_rms: 'Vibração',
-  corrente_rms: 'Corrente', potencia_ativa: 'Potência', tensao_rms: 'Tensão', vazao_instantanea: 'Vazão de água',
+  corrente_rms: 'Corrente', potencia_ativa: 'Potência', tensao_rms: 'Tensão', vazao_instantanea: 'Vazão de água', passagens: 'Passagens de pessoas',
 };
 const UNIDADE = { C: '°C', bool: '' };
 const fmt = v => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
@@ -195,6 +197,7 @@ export function textoDoAlerta(tipo, valor, unidade, resultado, ativo) {
     potencia_ativa: 'Potência acima do esperado',
     tensao_rms: abaixo ? 'Tensão abaixo do normal' : 'Tensão acima do normal',
     vazao_instantanea: 'Alto consumo de água',
+    passagens: abaixo ? 'Pouco movimento de pessoas' : 'Movimento de pessoas acima do esperado',
   };
   return {
     titulo: (titulos[tipo] ?? (NOME[tipo] ?? tipo) + ' fora da faixa').slice(0, 150),
@@ -216,7 +219,7 @@ export function deveSuprimir(ultimo, agoraMs, supressaoMin = REARME_MIN) {
 
 /** Escalonamento (RF08): pendente há mais do prazo de confirmação passa a Crítico. */
 export const precisaEscalonar = (alerta, agoraMs, ackMin = 30) =>
-  alerta.status === 'PENDENTE' && !alerta.escalated_to_critical && agoraMs - new Date(alerta.created_at).getTime() >= ackMin * 60000;
+  alerta.status === 'PENDENTE' && !alerta.escalated_to_critical && alerta.severity !== 'Crítico' && agoraMs - new Date(alerta.created_at).getTime() >= ackMin * 60000;
 
 /** Nota técnica gravada em alerts.technical_notes: número da OS da JLL e a correção (RF09, RN02). */
 export const notaTecnica = (os, descricao) => 'OS JLL: ' + os.trim() + '\n' + descricao.trim();

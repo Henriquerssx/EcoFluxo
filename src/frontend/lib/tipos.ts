@@ -1,5 +1,5 @@
 // Tipos da API do backend (src/backend). Espelham o que /api/visao-geral e /api/saude devolvem.
-// Tudo vem do banco. Nesta etapa nenhum limiar gera alertas: a tabela alerts fica vazia e os blocos
+// Tudo vem do banco. Os alertas são gerados pelo motor do backend a partir da telemetria; os blocos
 // de alertas, mapa de ocorrências e reconhecimento aparecem vazios.
 
 export type Nivel = 'critico' | 'atencao' | 'desconectado' | 'normal';

@@ -122,3 +122,39 @@ test('LED: sem tópico aprendido (backend reiniciado), usa MQTT_PREFIXO_PADRAO',
   prefixoConhecido = 'jll/predio-01/bancada-01';
   assert.equal(await motor.comandoLed({ id: 'x' }, 'ligar'), false, 'dispositivo sem código');
 });
+
+test('Aviso de comunicação não acende o LED; aviso aberto não prende o LED aceso', async () => {
+  await new Promise(r => setTimeout(r, 20));
+  estado.publicados = [];
+  await motor.verificarComunicacao(AGORA);
+  await new Promise(r => setTimeout(r, 20));
+  assert.equal(estado.inseridos.length, 1);
+  assert.equal(estado.publicados.length, 0, 'sem "ligar" retido para quando a bancada reconectar');
+  estado.abertos = [{ id: 'av', device_id: 'd1', tipo_medicao: 'aviso', status: 'PENDENTE' }, { id: 'cm', device_id: 'd1', tipo_medicao: 'comunicacao', status: 'PENDENTE' }];
+  await motor.talvezDesligarLed('d1');
+  assert.deepEqual(estado.publicados.at(-1)?.msg, { comando: 'led_alerta', acao: 'desligar' }, 'só avisos abertos: apaga');
+  estado.publicados = [];
+  estado.abertos.push({ id: 'al', device_id: 'd1', tipo_medicao: 'temperatura_ambiente', status: 'CONFIRMADO' });
+  await motor.talvezDesligarLed('d1');
+  assert.equal(estado.publicados.length, 0, 'alerta de falha aberto: continua aceso');
+});
+
+test('Alerta que já nasceu Crítico não é escalonado de novo', async () => {
+  motor.recarregarLimiares();
+  estado.pendentes = [{ id: 'c1', asset_id: 'ar', tipo_medicao: 'temperatura_ambiente', severity: 'Crítico', status: 'PENDENTE', escalated_to_critical: false, title: 'Temperatura alta', created_at: iso(AGORA - 90 * 60000) }];
+  assert.equal(await motor.escalonar(AGORA), 0);
+  assert.equal(estado.auditados.length, 0);
+});
+
+test('Aviso de comunicação: resolvido sozinho quando a bancada volta', async () => {
+  estado.abertos = [{ id: 'cm', device_id: 'd1', tipo_medicao: 'comunicacao', status: 'PENDENTE' }];
+  disp.last_ping = iso(AGORA - 3000);
+  await motor.verificarComunicacao(AGORA);
+  assert.equal(estado.atualizados[0].id, 'cm');
+  assert.equal(estado.atualizados[0].campos.status, 'RESOLVIDO');
+  assert.match(estado.atualizados[0].campos.technical_notes, /restabelecida/);
+  assert.equal(estado.auditados[0].acao, 'ALERT_RESOLVED');
+  assert.equal(estado.eventos[0].d.evento, 'resolvido');
+  assert.equal(estado.inseridos.length, 0);
+  disp.last_ping = iso(AGORA - 40000);
+});

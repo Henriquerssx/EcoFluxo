@@ -2,13 +2,13 @@
 // Aviso do gestor(a) de facilities para os técnicos sobre um ativo (RF08 / RF09). O aviso entra na fila
 // de campo dos técnicos do prédio, com o mesmo atendimento dos alertas: aberto -> em atendimento ->
 // resolvido, com a correção e o número da OS da JLL.
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { AtivoTela } from '@/lib/tipos';
 import { enviarAviso } from '@/lib/api';
 import { esquemaAviso, type DadosAvisoForm } from '@/lib/validacao';
-import { Icone, Rb } from './ui';
+import { Icone, Rb, useDialogo } from './ui';
 
 export function FormAviso({ ativos, ativoInicial, aoFechar, aoEnviar }: { ativos: AtivoTela[]; ativoInicial?: string; aoFechar: () => void; aoEnviar: (msg: string) => void }) {
   const ref = useRef<HTMLElement>(null);
@@ -19,12 +19,7 @@ export function FormAviso({ ativos, ativoInicial, aoFechar, aoEnviar }: { ativos
   });
   const nivel = watch('nivel');
 
-  useEffect(() => {
-    ref.current?.querySelector<HTMLElement>('select, input')?.focus();
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') aoFechar(); };
-    document.addEventListener('keydown', k);
-    return () => document.removeEventListener('keydown', k);
-  }, [aoFechar]);
+  useDialogo(ref, aoFechar, 'select, input');
 
   const enviar = async (dados: DadosAvisoForm) => {
     setErro('');
@@ -58,7 +53,7 @@ export function FormAviso({ ativos, ativoInicial, aoFechar, aoEnviar }: { ativos
             <span id="aviso-nivel">Prioridade</span>
             <div className="toggles" role="radiogroup" aria-labelledby="aviso-nivel">
               {([['atencao', 'Atenção', 'tri'], ['critico', 'Crítico', 'oct']] as const).map(([v, t, ic]) => (
-                <button key={v} type="button" role="radio" aria-checked={nivel === v} className={'stchip' + (nivel === v ? ' stchip--' + v : '')} aria-pressed={nivel === v} onClick={() => setValue('nivel', v)}>
+                <button key={v} type="button" role="radio" aria-checked={nivel === v} className={'stchip' + (nivel === v ? ' stchip--' + v : '')} onClick={() => setValue('nivel', v)}>
                   <Icone n={ic} />{t}
                 </button>
               ))}

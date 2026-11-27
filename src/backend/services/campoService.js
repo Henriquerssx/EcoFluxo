@@ -12,7 +12,7 @@ import { emitir } from './eventosService.js';
 import { invalidarCache } from './visaoGeralService.js';
 import { talvezDesligarLed } from './motorAlertasService.js';
 import { siteDoAtivo } from '../models/ativo.js';
-import { STATUS_ABERTOS, leituraDoAlerta, nivelDoAlerta, prioridade, tipoDoAlerta } from '../models/alerta.js';
+import { leituraDoAlerta, nivelDoAlerta, prioridade, tipoDoAlerta } from '../models/alerta.js';
 import { grupoDoAtivo } from '../models/consolidacao.js';
 import { CATEGORIAS, avaliar, categoriaDa, limiaresPara, lerNotaTecnica, notaTecnica } from '../models/regrasAlerta.js';
 import { esquemaIdAlerta, esquemaResolucao } from '../models/sessao.js';
@@ -84,7 +84,7 @@ async function alertaDoTecnico(id, usuario) {
 const ACAO_TEXTO = {
   ALERT_CREATED: 'Alerta aberto pela plataforma',
   NOTICE_CREATED: 'Aviso enviado pela gestão',
-  ALERT_ESCALATED: 'Escalonado para Crítico (30 min sem atendimento)',
+  ALERT_ESCALATED: 'Escalonado para Crítico',
   ALERT_IN_PROGRESS: 'Atendimento iniciado',
   ALERT_RESOLVED: 'Alerta resolvido',
 };
@@ -104,7 +104,7 @@ export async function fichaDoAlerta(id, usuario) {
 
   // Histórico: eventos auditados; se a auditoria faltar, os horários gravados no próprio alerta.
   const historico = eventos.filter(e => ACAO_TEXTO[e.action]).map(e => ({
-    em: e.created_at, texto: ACAO_TEXTO[e.action], por: e.user_id ? nomes.get(e.user_id) ?? 'Usuário' : 'Plataforma',
+    em: e.created_at, texto: e.action === 'ALERT_ESCALATED' ? textoEscalonamento(e.details) : ACAO_TEXTO[e.action], por: e.user_id ? nomes.get(e.user_id) ?? 'Usuário' : 'Plataforma',
     detalhe: e.details?.os ? 'OS JLL ' + e.details.os : null,
   }));
   const aviso = alerta.tipo_medicao === 'aviso';
@@ -147,19 +147,25 @@ export async function fichaDoAlerta(id, usuario) {
   };
 }
 
-function aposMudanca(alerta) {
+function aposMudanca(alerta, ativo) {
   invalidarCache();
-  emitir('alerta', { id: alerta.id, situacao: alerta.status });
+  // Com o prédio: o evento só vai para o gestor e para os técnicos daquele prédio.
+  emitir('alerta', { id: alerta.id, situacao: alerta.status, predio: ativo ? siteDoAtivo(ativo) : null });
 }
+
+/** Texto do escalonamento pelo motivo gravado na auditoria (leitura crítica ou prazo sem atendimento). */
+const textoEscalonamento = d => (d?.motivo === 'leitura'
+  ? 'Agravado para Crítico (leitura acima do limite crítico)'
+  : 'Escalonado para Crítico (' + (d?.motivo ?? 'sem atendimento no prazo') + ')');
 
 /** Aberto -> em atendimento: o técnico confirma que recebeu e está cuidando (RF08, RNF04). */
 export async function iniciarAtendimento(id, usuario, req) {
-  const { alerta } = await alertaDoTecnico(id, usuario);
+  const { alerta, ativo } = await alertaDoTecnico(id, usuario);
   if (alerta.status !== 'PENDENTE') throw falha('Este alerta já está ' + (alerta.status === 'CONFIRMADO' ? 'em atendimento' : 'resolvido') + '.', 409);
   const atualizado = await alertasRepo.atualizarSe(alerta.id, 'PENDENTE', { status: 'CONFIRMADO', acknowledged_by: usuario.id, acknowledged_at: new Date().toISOString() });
   if (!atualizado) throw falha('Outra pessoa mudou este alerta agora. Atualize a tela.', 409);
   await auditar(req, { usuarioId: usuario.id, acao: 'ALERT_IN_PROGRESS', resultado: 'SUCCESS', detalhes: { alerta: alerta.id, de: 'PENDENTE', para: 'CONFIRMADO' } });
-  aposMudanca(atualizado);
+  aposMudanca(atualizado, ativo);
   return { situacao: atualizado.status };
 }
 
@@ -167,7 +173,7 @@ export async function iniciarAtendimento(id, usuario, req) {
 export async function resolver(id, usuario, corpo, req) {
   const r = esquemaResolucao.safeParse(corpo ?? {});
   if (!r.success) throw falha(r.error.issues[0]?.message ?? 'Dados inválidos.', 400);
-  const { alerta } = await alertaDoTecnico(id, usuario);
+  const { alerta, ativo } = await alertaDoTecnico(id, usuario);
   if (alerta.status === 'PENDENTE') throw falha('Inicie o atendimento antes de registrar a correção.', 409);
   if (alerta.status === 'RESOLVIDO') throw falha('Este alerta já foi resolvido.', 409);
   const atualizado = await alertasRepo.atualizarSe(alerta.id, 'CONFIRMADO', {
@@ -175,9 +181,8 @@ export async function resolver(id, usuario, corpo, req) {
   });
   if (!atualizado) throw falha('Outra pessoa mudou este alerta agora. Atualize a tela.', 409);
   await auditar(req, { usuarioId: usuario.id, acao: 'ALERT_RESOLVED', resultado: 'SUCCESS', detalhes: { alerta: alerta.id, de: 'CONFIRMADO', para: 'RESOLVIDO', os: r.data.os } });
-  aposMudanca(atualizado);
+  aposMudanca(atualizado, ativo);
   void talvezDesligarLed(alerta.device_id).catch(() => {});
   return { situacao: atualizado.status };
 }
 
-export { STATUS_ABERTOS };

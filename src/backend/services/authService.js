@@ -138,6 +138,31 @@ export async function sessaoDoPedido(req) {
   return dados;
 }
 
+const prediosCache = new Map(); // id -> { predios, em }
+const PREDIOS_CACHE_MS = 60000;
+
+/**
+ * Prédios atuais do técnico, relidos de app_metadata.predios (cache de 60 s). Se a gestão tirar um
+ * prédio, o acesso some em até 1 min, sem esperar a sessão de 8 h expirar. Sem banco, vale o do login.
+ */
+export async function prediosAtuais(sessao, agora = Date.now()) {
+  if (sessao?.perfil !== 'tecnico') return sessao?.predios ?? [];
+  const c = prediosCache.get(sessao.id);
+  if (c && agora - c.em < PREDIOS_CACHE_MS) return c.predios;
+  try {
+    const { data, error } = await exigirBanco().auth.admin.getUserById(sessao.id);
+    if (error || !data?.user) return c?.predios ?? sessao.predios ?? [];
+    const lista = data.user.app_metadata?.predios;
+    const predios = Array.isArray(lista) ? lista.filter(x => typeof x === 'string').slice(0, 50) : [];
+    guardar(prediosCache, sessao.id, { predios, em: agora });
+    return predios;
+  } catch {
+    return c?.predios ?? sessao.predios ?? [];
+  }
+}
+/** Última leitura em cache (síncrona, para o SSE). */
+export const prediosEmCache = sessao => prediosCache.get(sessao?.id)?.predios ?? sessao?.predios ?? [];
+
 /** A sessão já lida continua valendo (não expirou, não saiu, nem trocou a senha depois)? Usado pelo SSE. */
 export function sessaoAtiva(dados, agora = Date.now()) {
   if (!dados || !dados.exp || dados.exp <= agora || revogadas.has(dados.sid)) return false;

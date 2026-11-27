@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LIMITES_FISICOS, avaliar, leituraEspuria, limiaresPara, limiteFisicoPara } from '../models/regrasAlerta.js';
 import { prioridade, tipoDoAlerta } from '../models/alerta.js';
-import { podeReceber } from '../services/eventosService.js';
+import { adicionarCliente, emitir, podeReceber } from '../services/eventosService.js';
+import { estadoDoAtivo } from '../models/ativo.js';
 
 const hvac = { id: 'ar', asset_type: 'HVAC', specialty: 'climatizacao', location_id: 'l1' };
 const quadro = { id: 'q', asset_type: 'QUADRO_ELETRICO', specialty: 'eletrica', location_id: 'l1' };
@@ -50,4 +51,44 @@ test('Entrega em tempo real: gestor vê tudo, técnico só o prédio dele, consu
   assert.equal(podeReceber({ perfil: 'tecnico', predios: ['Outro prédio'] }, 'alerta', alerta), false);
   assert.equal(podeReceber({ perfil: 'consultor', predios: [] }, 'alerta', alerta), false);
   assert.equal(podeReceber({ perfil: 'consultor', predios: [] }, 'telemetria', { gravadas: 3 }), true, 'leitura nova atualiza os indicadores');
+});
+
+test('SSE fail-closed: evento sem prédio não vai para técnico; consultor não recebe status nem botão', () => {
+  const tec = { perfil: 'tecnico', predios: ['Bancada de testes'] };
+  assert.equal(podeReceber(tec, 'alerta', { id: 'a', situacao: 'CONFIRMADO' }), false, 'sem prédio: fail-closed');
+  assert.equal(podeReceber({ perfil: 'tecnico', predios: [] }, 'alerta', { id: 'a', predio: 'Bancada de testes' }), false, 'técnico sem prédios');
+  assert.equal(podeReceber({ perfil: 'consultor', predios: [] }, 'status', {}), false);
+  assert.equal(podeReceber({ perfil: 'consultor', predios: [] }, 'botao', {}), false);
+  assert.equal(podeReceber(tec, 'status', {}), false, 'status e botão: tópico sem prédio, só o gestor');
+  assert.equal(podeReceber({ perfil: 'gestor', predios: [] }, 'status', {}), true);
+  assert.equal(podeReceber({ perfil: 'gestor', predios: [] }, 'tipo-novo', {}), false, 'tipo desconhecido: negado');
+  assert.equal(podeReceber({ perfil: 'tecnico', predios: () => ['Bancada de testes'] }, 'alerta', { predio: 'Bancada de testes' }), true, 'prédios atuais (função)');
+});
+
+test('SSE: sessão que deixou de valer é desconectada no próprio envio', () => {
+  const escrito = [];
+  const res = (nome) => ({ on: () => {}, write: m => escrito.push([nome, m]), end: () => escrito.push([nome, 'FIM']) });
+  const valida = res('valida'), vencida = res('vencida');
+  adicionarCliente(valida, { perfil: 'gestor', predios: [] }, () => true);
+  adicionarCliente(vencida, { perfil: 'gestor', predios: [] }, () => false);
+  emitir('alerta', { id: 'x', predio: 'Bancada de testes' });
+  assert.deepEqual(escrito.map(e => e[0] + (e[1] === 'FIM' ? ':fim' : '')), ['valida', 'vencida:fim']);
+  const quebrada = { on: () => {}, write: () => { throw new Error('socket fechado'); }, end: () => {} };
+  adicionarCliente(quebrada, { perfil: 'gestor', predios: [] }, () => true);
+  assert.doesNotThrow(() => emitir('telemetria', { gravadas: 1 }), 'erro de escrita não derruba o envio');
+});
+
+test('Aviso aberto não muda o estado do ativo nem a disponibilidade', () => {
+  const ativo = { last_communication_at: new Date().toISOString() };
+  const aviso = { status: 'PENDENTE', tipo_medicao: 'aviso', severity: 'Crítico', escalated_to_critical: false };
+  const comunicacao = { status: 'PENDENTE', tipo_medicao: 'comunicacao', severity: 'Atenção', escalated_to_critical: false };
+  assert.equal(estadoDoAtivo(ativo, [aviso, comunicacao], Date.now(), 90), 'normal');
+  assert.equal(estadoDoAtivo(ativo, [aviso, { status: 'PENDENTE', tipo_medicao: 'temperatura_ambiente', severity: 'Atenção', escalated_to_critical: false }], Date.now(), 90), 'atencao');
+});
+
+test('Linha só com limites físicos não substitui os limites de alerta do padrão', () => {
+  const so = [{ asset_type: 'HVAC', location_id: 'l1', tipo_medicao: 'temperatura_ambiente', min_physical_limit: 0, max_physical_limit: 50, attention_threshold: null, critical_threshold: null }];
+  const l = limiaresPara(hvac, 'temperatura_ambiente', so);
+  assert.equal(l[0].origem, 'padrao');
+  assert.equal(avaliar(31, l).severidade, 'Crítico');
 });

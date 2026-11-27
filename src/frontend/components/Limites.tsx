@@ -8,7 +8,7 @@ import type { AtivoLimites, DadosLimite, FaixaLimite, LimiteMedicao, Limites, Se
 import { buscarLimites, restaurarLimite, salvarLimite } from '@/lib/api';
 import { quando } from '@/lib/comunicacao';
 import { nomeMedicao } from '@/lib/medicoes';
-import { Cabecalho, Icone, Rb, Segmentado, iconeDaCategoria, type NomeIcone } from './ui';
+import { Cabecalho, Icone, Rb, Segmentado, iconeDaCategoria, useDialogo, type NomeIcone } from './ui';
 
 const ICONE_GRUPO: Record<string, NomeIcone> = { agua: 'drop', energia: 'bolt', climatizacao: 'cpu', presenca: 'signal' };
 const un = (u: string) => (u === 'C' ? '°C' : u === 'bool' || u === 'un' ? '' : u);
@@ -37,7 +37,7 @@ function BarraFaixas({ faixas, unidade }: { faixas: FaixaLimite[]; unidade: stri
       </div>
     );
   }
-  const pontos = [...new Set(faixas.flatMap((f) => [f.atencao, f.critico]).filter((x): x is number => x !== null))].sort((a, b) => a - b);
+  const pontos = [...new Set(faixas.flatMap((f) => [f.atencao, f.critico]).filter((x): x is number => typeof x === 'number' && Number.isFinite(x)))].sort((a, b) => a - b);
   if (!pontos.length) return <div className="lim-barra lim-barra--vazia"><span>Sem limite: esta medição não gera alerta</span></div>;
   const vao = pontos.at(-1)! - pontos[0] || Math.abs(pontos[0]) * 0.4 || 1;
   const lo = pontos[0] - vao * 0.45, hi = pontos.at(-1)! + vao * 0.45;
@@ -61,7 +61,6 @@ function BarraFaixas({ faixas, unidade }: { faixas: FaixaLimite[]; unidade: stri
   );
 }
 
-/** "Normal até 27 °C · Atenção de 27 a 30 °C · Crítico a partir de 30 °C" (e a versão com dois lados). */
 /** Faixas em três itens curtos: Normal "117 – 133 V", Atenção "< 117 · ≥ 133 V", Crítico "< 110 · ≥ 135 V". */
 function resumoFaixas(faixas: FaixaLimite[], u: string): { normal: string; atencao: string | null; critico: string | null } {
   if (u === 'bool') return { normal: 'Seco', atencao: null, critico: 'Água no piso' };
@@ -110,7 +109,10 @@ function textoFaixas(faixas: FaixaLimite[], u: string): string {
 const numero = (s: string) => {
   const t = s.trim();
   if (!t) return null;
-  return Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t);
+  if (t.includes(',')) return Number(t.replace(/\./g, '').replace(',', '.'));
+  // "2.000" sem vírgula é milhar (pt-BR); "0.5" ou "2.5" é decimal.
+  if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) return Number(t.replace(/\./g, ''));
+  return Number(t);
 };
 const campo = (v: number | null) => (v === null ? '' : String(v).replace('.', ','));
 
@@ -127,12 +129,7 @@ function Editor({ ativo, m, aoFechar, aoSalvar }: { ativo: AtivoLimites; m: Limi
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
 
-  useEffect(() => {
-    ref.current?.querySelector<HTMLElement>('input')?.focus();
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') aoFechar(); };
-    document.addEventListener('keydown', k);
-    return () => document.removeEventListener('keydown', k);
-  }, [aoFechar]);
+  useDialogo(ref, aoFechar, 'input');
 
   // Ao trocar o sentido, sugere os valores daquele lado (cadastro ou padrão).
   const trocarSentido = (s: Sentido) => {
@@ -148,11 +145,13 @@ function Editor({ ativo, m, aoFechar, aoSalvar }: { ativo: AtivoLimites; m: Limi
     : sentido === 'abaixo' && a === null ? 'Abaixo do normal, informe também o limite de atenção.'
     : a !== null && sentido === 'acima' && !(a < c) ? 'O limite de atenção precisa ser menor que o crítico.'
     : a !== null && sentido === 'abaixo' && !(a > c) ? 'Abaixo do normal, o limite de atenção precisa ser maior que o crítico.' : '';
-  const outroLado = m.faixas.filter((f) => f.sentido !== sentido && f.origem === 'padrao');
+  // O outro lado segue o padrão da norma (o cadastro guarda um sentido por medição).
+  const outroLado = m.padrao.filter((f) => f.sentido !== sentido);
   const previa: FaixaLimite[] = bool ? m.faixas : [{ sentido, atencao: a, critico: c, fonte: '' }, ...outroLado];
 
   const salvar = async () => {
     if (msgErro) { setErro(msgErro); return; }
+    if (!ackMin.trim() || !supressaoMin.trim()) { setErro('Informe os dois prazos em minutos.'); return; }
     const dados: DadosLimite = { sentido, atencao: bool ? null : a, critico: bool ? 1 : c, ackMin: Math.round(Number(ackMin)), supressaoMin: Math.round(Number(supressaoMin)) };
     if (!Number.isFinite(dados.ackMin) || !Number.isFinite(dados.supressaoMin)) { setErro('Informe os prazos em minutos.'); return; }
     setSalvando(true); setErro('');
@@ -212,6 +211,7 @@ function Editor({ ativo, m, aoFechar, aoSalvar }: { ativo: AtivoLimites; m: Limi
               <input className="inp" inputMode="numeric" value={supressaoMin} onChange={(e) => setSupressaoMin(e.target.value)} disabled={salvando} />
             </label>
           </div>
+          <p className="lim-nota"><Icone n="info" cls="xs" />Vale para todos os ativos deste tipo neste local. Um sentido por medição: o outro lado segue a norma.</p>
           {erro ? <div className="err" role="alert"><Icone n="oct" cls="sm" />{erro}</div> : null}
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 4 }}>
             <button className="btn btn--cta" style={{ flex: 1 }} type="submit" disabled={salvando}><Icone n="check" cls="sm" />{salvando ? 'Salvando…' : 'Salvar limite'}</button>

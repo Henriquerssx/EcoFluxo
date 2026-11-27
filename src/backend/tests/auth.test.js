@@ -126,6 +126,15 @@ test('Redefinir senha: link de uso único, revogado no Supabase, e as sessões d
   await assert.rejects(auth.redefinirSenha({ token: comum, senha: 'curta' }), e => e.status === 400);
 });
 
+test('SSE: sessão ativa até expirar, sair ou trocar a senha', () => {
+  const lida = { sid: 'sse-1', id: 'u-sse', iat: Date.now(), exp: Date.now() + 60000 };
+  assert.equal(auth.sessaoAtiva(lida), true);
+  assert.equal(auth.sessaoAtiva({ ...lida, exp: Date.now() - 1 }), false, 'expirada');
+  auth.encerrar(lida);
+  assert.equal(auth.sessaoAtiva(lida), false, 'depois do Sair');
+  assert.equal(auth.sessaoAtiva(null), false);
+});
+
 test('Mapas em memória têm teto: o mais antigo sai quando enche', () => {
   const m = new Map();
   for (let i = 0; i < 10005; i++) auth.guardar(m, 'k' + i, Date.now() + 60000);

@@ -71,7 +71,7 @@ test('Perfis, iniciais e dados públicos do usuário', () => {
 test('Rotas: sem sessão 401, perfil errado 403 (auditado), perfil certo passa; origem protegida', async () => {
   let sessao = null;
   const auditados = [];
-  mock.module('../services/authService.js', { namedExports: { sessaoDoPedido: async () => sessao } });
+  mock.module('../services/authService.js', { namedExports: { sessaoDoPedido: async () => sessao, prediosAtuais: async s => s.predios ?? [] } });
   mock.module('../services/auditoriaService.js', { namedExports: { auditar: (req, e) => auditados.push(e) } });
   const { autenticar, exigirPerfil, protegerOrigem } = await import('../middlewares/acesso.js');
   const resposta = () => { const r = {}; r.status = c => { r.codigo = c; return r; }; r.json = j => { r.corpo = j; return r; }; return r; };

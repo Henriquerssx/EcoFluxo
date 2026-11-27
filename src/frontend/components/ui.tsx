@@ -222,3 +222,29 @@ export function Cabecalho({ titulo, crumb, acoes, eyebrow }: { titulo: string; c
     </div>
   );
 }
+
+/**
+ * Comportamento de diálogo modal (drawer): foca o primeiro campo ao abrir (uma vez só, mesmo que o
+ * painel se atualize por trás), fecha com Esc, mantém o Tab dentro do diálogo e devolve o foco a quem
+ * abriu. aoFechar fica num ref: uma função nova a cada render não reinicia nada.
+ */
+export function useDialogo(ref: { current: HTMLElement | null }, aoFechar: () => void, seletorInicial = 'input, select, textarea, button') {
+  const fechar = useRef(aoFechar);
+  fechar.current = aoFechar;
+  useEffect(() => {
+    const anterior = document.activeElement as HTMLElement | null;
+    ref.current?.querySelector<HTMLElement>(seletorInicial)?.focus();
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { fechar.current(); return; }
+      if (e.key !== 'Tab' || !ref.current) return;
+      const focaveis = [...ref.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+      if (!focaveis.length) return;
+      const primeiro = focaveis[0], ultimo = focaveis[focaveis.length - 1];
+      if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus(); }
+      else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
+    };
+    document.addEventListener('keydown', tecla);
+    return () => { document.removeEventListener('keydown', tecla); anterior?.focus?.(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+}

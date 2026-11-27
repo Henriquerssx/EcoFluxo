@@ -7,17 +7,16 @@
 // - Técnico(a) de manutenção: app de campo (Início, Alertas, Ficha do equipamento e Conta).
 // O ESP32 (ou o MQTTX Web) publica no broker EMQX Cloud, o backend grava no Supabase e o painel lê do
 // banco pela API, que confere a sessão e o perfil em toda chamada. O painel se atualiza pelos eventos
-// de /api/eventos. Nesta etapa há um único edifício, o da bancada, e nenhum limiar gera alertas.
+// de /api/eventos. Nesta etapa há um único edifício, o da bancada.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import type { Alertas, Ativos, Campo, Indicadores, VisaoGeral as Dados } from '@/lib/tipos';
 import { VAZIO, buscarAlertas, buscarAtivos, buscarCampo, buscarIndicadores, buscarVisaoGeral } from '@/lib/api';
-import { dataArquivo, dataHoraBrt, haQuanto } from '@/lib/formato';
+import { haQuanto } from '@/lib/formato';
 import { nomeMedicao, valorLeitura } from '@/lib/medicoes';
 import { carregarSessao, primeiroNome, sair, sessaoCaiu, useUsuario } from '@/lib/sessao';
-import { baixarCsv, montarCsv } from '@/lib/csv';
 import { podeAcessar, type Perfil } from '@/lib/acesso';
 import { preferencias, usePreferencias } from '@/lib/preferencias';
-import { Icone, LEITURA, Pulso, useIndicador } from './ui';
+import { Icone, Pulso, useIndicador } from './ui';
 import { VisaoGeral, type Destino, type EstadoVisao } from './VisaoGeral';
 import { TelaAtivos } from './Ativos';
 import { TelaAlertas } from './Alertas';
@@ -166,14 +165,15 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
       es = new EventSource('/api/eventos');
       ['telemetria', 'status'].forEach((t) => es?.addEventListener(t, agendar));
       // Alerta novo ou mudança de situação: recarrega na hora, sem a espera das leituras (RNF02).
-      es.addEventListener('alerta', () => { clearTimeout(timers.current.recarga); ref.current.ultima = Date.now(); void carregar(false); void carregarTela(ref.current.tela); });
+      es.addEventListener('alerta', () => { clearTimeout(timers.current.recarga); ref.current.ultima = Date.now(); setVersao((v) => v + 1); void carregar(false); void carregarTela(ref.current.tela); });
       // Notificação na tela: alerta novo, escalonado ou aviso da gestão (o backend só manda ao gestor e
       // ao técnico do prédio).
       es.addEventListener('alerta', (e) => {
         try {
           const a = JSON.parse((e as MessageEvent).data) as { evento?: string; tipo?: string; severidade?: string; titulo?: string; ativo?: string };
           if (!a.titulo || !a.evento) return;
-          const rotulo = a.evento === 'escalonado' ? 'Alerta escalonado para Crítico' : a.tipo === 'aviso' ? 'Novo aviso' : 'Novo alerta ' + (a.severidade ?? '');
+          if (a.evento === 'resolvido') return;
+          const rotulo = a.evento === 'escalonado' ? 'Alerta escalonado para Crítico' : a.evento === 'agravado' ? 'Alerta agravado para Crítico' : a.tipo === 'aviso' ? 'Novo aviso' : 'Novo alerta ' + (a.severidade ?? '');
           aviso(rotulo.trim() + ': ' + a.titulo + (a.ativo ? ' · ' + a.ativo : ''));
         } catch { /* evento sem dados */ }
       });
@@ -301,14 +301,6 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
     window.scrollTo({ top: 0 });
     if (!alerta) { void carregar(false); animar(); }
   };
-  const exportar = () => {
-    if (!D.medicoes.length) { aviso('Ainda não há leituras para exportar.'); return; }
-    const linhas = [['Medição', 'Código', 'Sensor', 'Dispositivo', 'Valor', 'Unidade', 'Status', 'Recebida em (BRT)']].concat(
-      D.medicoes.map((l) => [nomeMedicao(l.medicao), l.medicao, l.sensor, l.dispositivo, String(l.valor).replace('.', ','), l.unidade, LEITURA[l.status].t, dataHoraBrt(l.em)]),
-    );
-    baixarCsv(montarCsv(linhas), 'ecofluxo_leituras_' + dataArquivo() + '.csv');
-    aviso('Leituras exportadas: ' + (linhas.length - 1) + ' medições.');
-  };
   const buscar = (e: FormEvent) => {
     e.preventDefault();
     const q = (buscaRef.current?.value ?? '').trim();
@@ -404,7 +396,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
               : (
                 <VisaoGeral
                   d={D} edificio={edificio} e={visao} gatilho={gatilho}
-                  acoes={{ exportar, irPara, mudar: (p) => setVisao((v) => ({ ...v, ...p })) }}
+                  acoes={{ irPara, mudar: (p) => setVisao((v) => ({ ...v, ...p })) }}
                 />
               )}
           </main>

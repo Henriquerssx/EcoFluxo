@@ -86,7 +86,8 @@ async function criarAlerta({ ativo, dispositivo, tipo, valor, unidade, severidad
     await auditar(null, { acao: 'ALERT_CREATED', resultado: 'SUCCESS', detalhes: { alerta: alerta.id, ativo: ativo.asset_code, tipo, severidade, valor } });
     invalidarCache();
     emitir('alerta', { id: alerta.id, evento: 'novo', severidade, titulo, ...eventoDe(ativo, tipo) });
-    void led(dispositivo, 'ligar');
+    // Aviso (bancada sem comunicação) não acende o LED: ao reconectar, o ESP32 receberia "ligar" retido.
+    if (!TIPOS_AVISO.includes(tipo)) void led(dispositivo, 'ligar');
     console.log('[alertas] ' + severidade + ': ' + titulo);
     return alerta;
   } finally {
@@ -135,15 +136,28 @@ export async function avaliarLeituras(linhas, { ativosPorId, porId }, agoraMs = 
   }
 }
 
-/** Dispositivo sem leitura por mais de 3 ciclos: aviso de comunicação no ativo de referência dele (RF07). */
+/**
+ * Dispositivo sem leitura por mais de 3 ciclos: aviso de comunicação no ativo de referência dele (RF07).
+ * Quando o dispositivo volta a mandar leituras, o aviso aberto é resolvido sozinho (sem OS: não houve
+ * intervenção), e uma queda futura abre um aviso novo.
+ */
 export async function verificarComunicacao(agoraMs = Date.now()) {
-  const [dispositivos, ativos] = await Promise.all([dispositivosRepo.listarAtivos(), ativosRepo.listarComLocal()]);
+  const [dispositivos, ativos, abertos] = await Promise.all([dispositivosRepo.listarAtivos(), ativosRepo.listarComLocal(), alertasRepo.listarAbertos()]);
   const ativoPorId = new Map(ativos.map(a => [a.id, a]));
   for (const d of dispositivos) {
     const ativo = ativoPorId.get(d.asset_id);
     if (!ativo || !d.last_ping) continue;
     const semLeituraMs = agoraMs - new Date(d.last_ping).getTime();
-    if (semLeituraMs <= heartbeatDe(d, config.ciclosHeartbeat, config.heartbeatPadraoS) * 1000) continue;
+    if (semLeituraMs <= heartbeatDe(d, config.ciclosHeartbeat, config.heartbeatPadraoS) * 1000) {
+      for (const a of abertos.filter(x => x.tipo_medicao === 'comunicacao' && x.device_id === d.id)) {
+        const r = await alertasRepo.atualizarSe(a.id, a.status, { status: 'RESOLVIDO', resolved_at: new Date(agoraMs).toISOString(), technical_notes: 'Comunicação restabelecida: a bancada voltou a enviar leituras.' });
+        if (!r) continue;
+        await auditar(null, { acao: 'ALERT_RESOLVED', resultado: 'SUCCESS', detalhes: { alerta: a.id, de: a.status, para: 'RESOLVIDO', motivo: 'comunicação restabelecida' } });
+        invalidarCache();
+        emitir('alerta', { id: a.id, evento: 'resolvido', situacao: 'RESOLVIDO', tipo: 'aviso', predio: siteDoAtivo(ativo) });
+      }
+      continue;
+    }
     // Em minutos, com fração: abaixo de 1 min o texto sai em segundos ("há 40 s"), nunca "há 0 min".
     const semLeituraMin = Math.round((semLeituraMs / 60000) * 100) / 100;
     const { titulo, mensagem } = textoDoAlerta('comunicacao', semLeituraMin, 'min', null, ativo);
@@ -174,10 +188,10 @@ export async function escalonar(agoraMs = Date.now()) {
   return n;
 }
 
-/** Desliga o LED quando o dispositivo não tem mais alerta aberto. */
+/** Desliga o LED quando o dispositivo não tem mais alerta aberto (avisos não contam: não acendem o LED). */
 export async function talvezDesligarLed(dispositivoId) {
   const abertos = await alertasRepo.listarAbertos();
-  if (abertos.some(a => a.device_id === dispositivoId)) return;
+  if (abertos.some(a => a.device_id === dispositivoId && !TIPOS_AVISO.includes(a.tipo_medicao))) return;
   const d = (await dispositivosRepo.listarAtivos()).find(x => x.id === dispositivoId);
   await led(d, 'desligar');
 }
