@@ -22,16 +22,24 @@ const consultasHistorico = [];
 mock.module('../config/index.js', { namedExports: { config: { gemini: { chave: 'chave-de-teste', modelo: 'modelo-teste' }, fusoHorario: 'America/Sao_Paulo' }, faltando: () => [] } });
 mock.module('../services/visaoGeralService.js', { namedExports: { montarVisaoGeral: async () => visao } });
 mock.module('../services/ativosService.js', { namedExports: { montarAtivos: async () => ativos } });
-mock.module('../services/alertasService.js', { namedExports: { montarAlertas: async () => ({ alertas: [{ titulo: ALERTA_SECRETO, nivel: 'critico', situacao: 'PENDENTE', ativo: 'Ar', codigo: 'HVAC-01', haMin: 5, leitura: null }] }) } });
+mock.module('../services/alertasService.js', { namedExports: { montarAlertas: async () => ({ alertas: [
+  { titulo: ALERTA_SECRETO, tipo: 'alerta', nivel: 'critico', situacao: 'PENDENTE', ativo: 'Ar', codigo: 'HVAC-01', predio: 'Bancada', haMin: 5, leitura: null },
+  { titulo: 'Alerta de outro prédio', tipo: 'alerta', nivel: 'atencao', situacao: 'PENDENTE', ativo: 'Bomba', codigo: 'B-02', predio: 'Torre Sul', haMin: 9, leitura: null },
+] }) } });
+const historicoPorAtivos = [];
+mock.module('../repositories/ativoRepository.js', { namedExports: { listarComLocal: async () => [
+  { id: 'a-bancada', location_id: 'l1', locations: { building_name: 'Bancada' } },
+  { id: 'a-torre', location_id: 'l2', locations: { building_name: 'Torre Sul' } },
+] } });
 mock.module('../services/mqttService.js', { namedExports: { estadoMqtt: { conectado: true, mensagens: 1 } } });
 mock.module('../services/ingestaoService.js', { namedExports: { estadoIngestao: { recebidas: 1, gravadas: 1, rejeitadas: 0, naoCadastrados: [] }, tamanhoFila: () => 0 } });
 mock.module('../repositories/telemetriaRepository.js', {
-  namedExports: { leiturasDaMedicao: async tipo => { consultasHistorico.push(tipo); return [{ valor: '1', unidade: 'x', sensor_id: 'S', status: 'STATUS_NORMAL', recorded_at: AGORA }]; } },
+  namedExports: { leiturasDaMedicao: async (tipo, _desde, _lim, ativoIds) => { consultasHistorico.push(tipo); historicoPorAtivos.push(ativoIds); return [{ valor: '1', unidade: 'x', sensor_id: 'S', status: 'STATUS_NORMAL', recorded_at: AGORA }]; } },
 });
 
 const { FERRAMENTAS, FERRAMENTAS_DO_PERFIL, MEDICOES_DO_PERFIL, declaracoes, perguntarLuna } = await import('../services/lunaService.js');
 const consultor = { nome: 'Rafael', perfil: 'consultor' };
-const tecnico = { nome: 'Carlos', perfil: 'tecnico' };
+const tecnico = { nome: 'Carlos', perfil: 'tecnico', predios: ['Bancada'] };
 const gestor = { nome: 'Juliana', perfil: 'gestor' };
 
 test('Ferramentas por perfil: consultor sem painel operacional, alertas, ativos ou fluxo', () => {
@@ -90,4 +98,16 @@ test('Gemini: o consultor que pede alertas recebe recusa, e nenhum dado operacio
   assert.doesNotMatch(tudo, /disponibilidade_percentual|"dispositivos"|vazamento_detectado","sensor/);
   const declarado = JSON.parse(corpos[0]).tools[0].functionDeclarations.map(d => d.name);
   assert.deepEqual(declarado, ['resumo_indicadores', 'historico_medicao']);
+});
+
+test('Técnico: só os prédios dele (alertas, ativos e histórico) e sem o detalhe do fluxo', async () => {
+  const tec = { nome: 'Carlos', perfil: 'tecnico', predios: ['Bancada'] };
+  assert.ok(!FERRAMENTAS_DO_PERFIL.tecnico.includes('saude_fluxo'), 'detalhe do fluxo é do gestor');
+  const al = await FERRAMENTAS.listar_alertas.executar({}, tec);
+  assert.deepEqual(al.alertas.map(a => a.predio), ['Bancada']);
+  assert.equal((await FERRAMENTAS.listar_alertas.executar({}, gestor)).total, 2, 'gestor vê todos');
+  await FERRAMENTAS.historico_medicao.executar({ tipo_medicao: 'vibracao_rms' }, tec);
+  assert.deepEqual(historicoPorAtivos.at(-1), ['a-bancada'], 'histórico só dos ativos do prédio');
+  await FERRAMENTAS.historico_medicao.executar({ tipo_medicao: 'vibracao_rms' }, gestor);
+  assert.equal(historicoPorAtivos.at(-1), null, 'gestor sem filtro');
 });

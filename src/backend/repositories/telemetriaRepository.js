@@ -103,10 +103,12 @@ export async function primeiroValorDesde(deviceId, tipo, desdeIso) {
 }
 
 /** Leituras de uma medição desde um instante, da mais antiga para a mais nova (histórico da Luna). */
-export async function leiturasDaMedicao(tipo, desdeIso, limite) {
-  const r = await exigirBanco().from('telemetry')
+export async function leiturasDaMedicao(tipo, desdeIso, limite, ativoIds = null) {
+  let q = exigirBanco().from('telemetry')
     .select('valor, unidade, status, recorded_at, sensor_id')
-    .eq('tipo_medicao', tipo).gte('recorded_at', desdeIso)
-    .order('recorded_at', { ascending: true }).limit(limite);
+    .eq('tipo_medicao', tipo).gte('recorded_at', desdeIso);
+  // Técnico: só os ativos dos prédios dele.
+  if (ativoIds) q = q.in('asset_id', ativoIds.length ? ativoIds : ['00000000-0000-0000-0000-000000000000']);
+  const r = await q.order('recorded_at', { ascending: true }).limit(limite);
   return verificar(r, 'ler histórico de ' + tipo) ?? [];
 }

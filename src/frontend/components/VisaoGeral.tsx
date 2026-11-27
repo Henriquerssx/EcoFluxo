@@ -1,7 +1,7 @@
 'use client';
 // Visão geral: tudo lido do banco (ESP32 ou MQTTX Web -> EMQX -> backend -> Supabase).
-// Nesta etapa nenhum limiar gera alertas: os blocos de alertas, mapa de ocorrências e reconhecimento
-// ficam vazios até a próxima sprint. Sem leitura no banco, os cards mostram "—" e avisos de espera.
+// Os blocos de alertas, mapa de ocorrências e reconhecimento vêm do motor de alertas (avisos
+// informativos ficam de fora). Sem leitura no banco, os cards mostram "—" e avisos de espera.
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import type { VisaoGeral as Dados } from '@/lib/tipos';
 import { casas, dur, fAuto, fDec, haQuanto } from '@/lib/formato';
@@ -37,7 +37,6 @@ export interface EstadoVisao {
 export type Destino = 'card-alertas' | 'card-ativos' | 'card-medicoes';
 
 export interface AcoesVisao {
-  exportar: () => void;
   irPara: (id: Destino) => void;
   mudar: (p: Partial<EstadoVisao>) => void;
 }
@@ -106,7 +105,6 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
           <div className="crumb">Portfólio<SL />Sudeste<SL />{scope}</div>
         </div>
         <div className="actions">
-          <button className="btn btn--outline" onClick={acoes.exportar}><Icone n="doc" cls="sm" />Exportar relatório</button>
           <button className="btn btn--cta" onClick={() => acoes.irPara('card-alertas')}>Ver alertas</button>
         </div>
       </div>

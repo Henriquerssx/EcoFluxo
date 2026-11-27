@@ -5,6 +5,16 @@ import mqtt from 'mqtt';
 import { config, faltando } from '../config/index.js';
 
 export const estadoMqtt = { configurado: false, conectado: false, ultimaMensagem: null, erro: null, mensagens: 0 };
+let clienteAtual = null;
+
+/** Publica uma mensagem (QoS 1). Sem conexão, não faz nada e devolve false. */
+export function publicar(topico, mensagem, opcoes = {}) {
+  if (!clienteAtual || !estadoMqtt.conectado) return false;
+  clienteAtual.publish(topico, typeof mensagem === 'string' ? mensagem : JSON.stringify(mensagem), { qos: 1, ...opcoes }, err => {
+    if (err) console.warn('[mqtt] não publicou em ' + topico + ': ' + err.message);
+  });
+  return true;
+}
 
 /**
  * @param {(topico: string, payload: Buffer) => void} aoReceber
@@ -30,6 +40,7 @@ export function conectarMqtt(aoReceber) {
     connectTimeout: 15000,
   });
 
+  clienteAtual = cliente;
   cliente.on('connect', () => {
     estadoMqtt.conectado = true;
     estadoMqtt.erro = null;

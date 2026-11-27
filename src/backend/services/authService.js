@@ -90,7 +90,7 @@ function registrarErro(email, agora = Date.now()) {
   guardar(tentativas, email, atual);
 }
 
-/** Confere a senha no Supabase Auth e devolve o id do usuário, ou null se não conferir. */
+/** Confere a senha no Supabase Auth e devolve o usuário do Auth, ou null se não conferir. */
 async function conferirSenha(email, senha) {
   exigirBanco();
   // Cliente descartável: o login troca a credencial do cliente, e o cliente principal precisa
@@ -103,7 +103,7 @@ async function conferirSenha(email, senha) {
   }
   // A plataforma usa a própria sessão; a do Supabase Auth é encerrada logo em seguida.
   cliente.auth.signOut({ scope: 'local' }).catch(() => {});
-  return data.user.id;
+  return data.user;
 }
 
 /**
@@ -113,15 +113,18 @@ async function conferirSenha(email, senha) {
 export async function entrar(corpo) {
   const { email, senha } = validar(esquemaLogin, corpo);
   conferirTentativas(email);
-  const id = await conferirSenha(email, senha);
-  if (!id) { registrarErro(email); throw falha(MENSAGEM_FALHA, 401, 'INVALID_CREDENTIALS'); }
+  const usuarioAuth = await conferirSenha(email, senha);
+  if (!usuarioAuth) { registrarErro(email); throw falha(MENSAGEM_FALHA, 401, 'INVALID_CREDENTIALS'); }
+  const id = usuarioAuth.id;
 
   const perfil = verificar(await exigirBanco().from('profiles').select('id, full_name, email, role').eq('id', id).maybeSingle(), 'Buscar perfil');
   const p = perfil && perfilDoPapel(perfil.role);
   if (!p) throw Object.assign(falha('Sua conta não tem um perfil de acesso à plataforma. Fale com o administrador.', 403, 'NO_PROFILE'), { usuarioId: null });
   tentativas.delete(email);
 
-  const sessao = { sid: randomUUID(), id, nome: perfil.full_name, email: perfil.email ?? email, perfil: p };
+  // Prédios sob responsabilidade (técnico): app_metadata do Supabase Auth, que só o servidor altera.
+  const predios = Array.isArray(usuarioAuth.app_metadata?.predios) ? usuarioAuth.app_metadata.predios.filter(x => typeof x === 'string').slice(0, 50) : [];
+  const sessao = { sid: randomUUID(), id, nome: perfil.full_name, email: perfil.email ?? email, perfil: p, predios };
   const token = await assinarToken(sessao, segredo, duracaoS());
   return { token, maxAgeS: duracaoS(), sessao: { ...sessao, exp: Date.now() + duracaoS() * 1000 } };
 }
@@ -133,6 +136,38 @@ export async function sessaoDoPedido(req) {
   const corte = revogadasAntes.get(dados.id);
   if (corte && dados.iat < corte) return null;
   return dados;
+}
+
+const prediosCache = new Map(); // id -> { predios, em }
+const PREDIOS_CACHE_MS = 60000;
+
+/**
+ * Prédios atuais do técnico, relidos de app_metadata.predios (cache de 60 s). Se a gestão tirar um
+ * prédio, o acesso some em até 1 min, sem esperar a sessão de 8 h expirar. Sem banco, vale o do login.
+ */
+export async function prediosAtuais(sessao, agora = Date.now()) {
+  if (sessao?.perfil !== 'tecnico') return sessao?.predios ?? [];
+  const c = prediosCache.get(sessao.id);
+  if (c && agora - c.em < PREDIOS_CACHE_MS) return c.predios;
+  try {
+    const { data, error } = await exigirBanco().auth.admin.getUserById(sessao.id);
+    if (error || !data?.user) return c?.predios ?? sessao.predios ?? [];
+    const lista = data.user.app_metadata?.predios;
+    const predios = Array.isArray(lista) ? lista.filter(x => typeof x === 'string').slice(0, 50) : [];
+    guardar(prediosCache, sessao.id, { predios, em: agora });
+    return predios;
+  } catch {
+    return c?.predios ?? sessao.predios ?? [];
+  }
+}
+/** Última leitura em cache (síncrona, para o SSE). */
+export const prediosEmCache = sessao => prediosCache.get(sessao?.id)?.predios ?? sessao?.predios ?? [];
+
+/** A sessão já lida continua valendo (não expirou, não saiu, nem trocou a senha depois)? Usado pelo SSE. */
+export function sessaoAtiva(dados, agora = Date.now()) {
+  if (!dados || !dados.exp || dados.exp <= agora || revogadas.has(dados.sid)) return false;
+  const corte = revogadasAntes.get(dados.id);
+  return !(corte && dados.iat < corte);
 }
 
 /**

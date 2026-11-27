@@ -1,6 +1,6 @@
 'use client';
-// Indicadores de consumo de energia e água e a exportação em CSV (RF10 a RF13), telas do consultor(a)
-// de sustentabilidade ESG e do gestor(a) de facilities. Os dados vêm de /api/indicadores (consumo hora a
+// Indicadores de consumo de energia e água e a exportação em CSV (RF10 a RF13), tela do consultor(a)
+// de sustentabilidade ESG. Os dados vêm de /api/indicadores (consumo hora a
 // hora das últimas 48 h, sem dados operacionais). Horários em BRT.
 import { useMemo, useState, type CSSProperties } from 'react';
 import type { Consumo, Indicadores } from '@/lib/tipos';

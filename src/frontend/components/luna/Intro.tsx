@@ -135,7 +135,10 @@ export function IntroLuna() {
     if (jaRodou || location.hash === '#luna' || !podeAnimar() || !preferencias().entrada) return;
     travar(true);
     const t = setTimeout(() => {
-      if (jaRodou || document.querySelector('.mind')) { travar(false); return; }
+      // No celular do técnico, a Luna fica na barra inferior do app de campo: sem a entrada animada,
+      // que travaria a tela de quem está em atendimento.
+      const appDeCampo = !!document.querySelector('.app--tecnico') && matchMedia('(max-width:720px)').matches;
+      if (jaRodou || appDeCampo || document.querySelector('.mind')) { travar(false); return; }
       jaRodou = true;
       void introLuna();
     }, 700);

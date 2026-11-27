@@ -1,0 +1,207 @@
+// Motor de alertas (RF08): avalia as leituras válidas frente aos limiares, cria um alerta por
+// anomalia (com supressão de repetidos), agrava para Crítico o alerta de Atenção que piora, abre aviso
+// quando a bancada para de comunicar, escalona pendentes sem confirmação no prazo cadastrado e acende
+// o LED de alerta do ESP32 (CS02). Cada alerta criado, agravado ou escalonado vai para a auditoria e
+// avisa o painel em tempo real.
+import { config } from '../config/index.js';
+import * as alertasRepo from '../repositories/alertaRepository.js';
+import * as dispositivosRepo from '../repositories/dispositivoRepository.js';
+import * as ativosRepo from '../repositories/ativoRepository.js';
+import { REARME_MIN, avaliar, deveSuprimir, limiaresPara, precisaEscalonar, textoDoAlerta } from '../models/regrasAlerta.js';
+import { heartbeatDe, siteDoAtivo } from '../models/ativo.js';
+import { TIPOS_AVISO } from '../models/alerta.js';
+import { emitir } from './eventosService.js';
+import { auditar } from './auditoriaService.js';
+import { invalidarCache } from './visaoGeralService.js';
+import { publicar } from './mqttService.js';
+
+const RECARGA_LIMIARES_MS = 60000;
+/** Leitura mais antiga que isso (reenvio do cartão microSD, RF03) é gravada, mas não dispara alerta nem LED. */
+export const IDADE_MAX_ALERTA_MS = 5 * 60000;
+/** Menor prazo de escalonamento aceito no cadastro (esquemaLimite): base da busca de pendentes. */
+const ACK_MIN_MINIMO = 5;
+let limiares = [], limiaresEm = 0;
+// Ativo + grandeza com alerta em criação: evita dois lotes seguidos criarem o mesmo alerta.
+const emCriacao = new Set();
+
+/** A gestão mudou um limite: a próxima leitura já usa o valor novo. */
+export function recarregarLimiares() {
+  limiaresEm = 0;
+}
+
+/** Limiares em cache (a ingestão usa os limites físicos cadastrados, RN08). */
+export const limiaresAtuais = () => carregarLimiares();
+
+async function carregarLimiares() {
+  if (Date.now() - limiaresEm < RECARGA_LIMIARES_MS) return limiares;
+  limiares = await alertasRepo.listarLimiares();
+  limiaresEm = Date.now();
+  return limiares;
+}
+
+/**
+ * Liga ou desliga o LED de alerta do dispositivo (comando aceito pelo firmware, seção 3.4.3.23).
+ * O tópico vem da última mensagem do dispositivo; depois de um reinício do backend, antes da primeira
+ * mensagem, vale MQTT_PREFIXO_PADRAO. A mensagem fica retida no broker: o ESP32 recebe o último estado
+ * ao reconectar.
+ */
+export async function comandoLed(dispositivo, acao) {
+  if (!dispositivo?.device_code) return false;
+  const { prefixoDoDispositivo } = await import('./ingestaoService.js');
+  const prefixo = prefixoDoDispositivo(dispositivo.device_code) ?? config.mqtt.prefixoPadrao;
+  if (!prefixo) { console.warn('[alertas] LED: tópico do dispositivo ' + dispositivo.device_code + ' desconhecido'); return false; }
+  return publicar(prefixo + '/comando', { comando: 'led_alerta', acao }, { retain: true });
+}
+const led = (dispositivo, acao) => comandoLed(dispositivo, acao).catch(err => console.warn('[alertas] LED: ' + err.message));
+
+const eventoDe = (ativo, tipo) => ({ tipo: TIPOS_AVISO.includes(tipo) ? 'aviso' : 'alerta', ativo: ativo.name, predio: siteDoAtivo(ativo) });
+
+/**
+ * Cria o alerta se não houver um aberto (ou resolvido há menos do rearme) para o mesmo ativo e
+ * grandeza. Se houver um aberto em Atenção e a leitura nova for Crítica, agrava o existente.
+ */
+async function criarAlerta({ ativo, dispositivo, tipo, valor, unidade, severidade, titulo, mensagem, telemetriaId, supressaoMin }) {
+  const chave = ativo.id + '|' + tipo;
+  if (emCriacao.has(chave)) return null;
+  emCriacao.add(chave);
+  try {
+    const ultimo = await alertasRepo.ultimoDoPar(ativo.id, tipo);
+    if (ultimo && ultimo.status !== 'RESOLVIDO' && ultimo.severity === 'Atenção' && severidade === 'Crítico') {
+      const agravado = await alertasRepo.atualizarSe(ultimo.id, ultimo.status, {
+        severity: 'Crítico', measured_value: valor, telemetry_id: telemetriaId ?? null, title: titulo, message: mensagem,
+      });
+      if (!agravado) return null;
+      await auditar(null, { acao: 'ALERT_ESCALATED', resultado: 'SUCCESS', detalhes: { alerta: ultimo.id, de: 'Atenção', para: 'Crítico', motivo: 'leitura', valor } });
+      invalidarCache();
+      emitir('alerta', { id: ultimo.id, evento: 'agravado', severidade: 'Crítico', titulo, ...eventoDe(ativo, tipo) });
+      void led(dispositivo, 'ligar');
+      console.log('[alertas] agravado para Crítico: ' + titulo);
+      return agravado;
+    }
+    if (deveSuprimir(ultimo, Date.now(), supressaoMin)) return null;
+    const alerta = await alertasRepo.inserir({
+      asset_id: ativo.id, device_id: dispositivo.id, telemetry_id: telemetriaId ?? null, tipo_medicao: tipo,
+      measured_value: valor, unidade, severity: severidade, status: 'PENDENTE', title: titulo, message: mensagem,
+    });
+    await auditar(null, { acao: 'ALERT_CREATED', resultado: 'SUCCESS', detalhes: { alerta: alerta.id, ativo: ativo.asset_code, tipo, severidade, valor } });
+    invalidarCache();
+    emitir('alerta', { id: alerta.id, evento: 'novo', severidade, titulo, ...eventoDe(ativo, tipo) });
+    // Aviso (bancada sem comunicação) não acende o LED: ao reconectar, o ESP32 receberia "ligar" retido.
+    if (!TIPOS_AVISO.includes(tipo)) void led(dispositivo, 'ligar');
+    console.log('[alertas] ' + severidade + ': ' + titulo);
+    return alerta;
+  } finally {
+    emCriacao.delete(chave);
+  }
+}
+
+/**
+ * Peso de uma leitura para escolher a pior do lote: Crítico acima de Atenção e, na mesma severidade,
+ * a mais distante do normal (a maior no limite "acima", a menor no "abaixo").
+ */
+export function pesoDaLeitura(r, valor) {
+  const extremo = r.limiar.sentido === 'abaixo' ? -Number(valor) : Number(valor);
+  return [r.severidade === 'Crítico' ? 1 : 0, extremo];
+}
+const maisGrave = (a, b) => a[0] - b[0] || a[1] - b[1];
+
+/**
+ * Avalia as leituras recém-gravadas. Por ativo e grandeza, vale a leitura mais grave do lote. Leituras
+ * antigas (reenvio do buffer offline) ficam no histórico, mas não abrem alerta nem acendem o LED.
+ * @param {object[]} linhas  linhas gravadas em telemetry (com id)
+ * @param {{ ativosPorId: Map, porId: Map }} cadastro
+ */
+export async function avaliarLeituras(linhas, { ativosPorId, porId }, agoraMs = Date.now()) {
+  const validas = linhas.filter(l => l.status === 'STATUS_NORMAL' && l.asset_id
+    && !(l.recorded_at && agoraMs - new Date(l.recorded_at).getTime() > IDADE_MAX_ALERTA_MS));
+  if (!validas.length) return;
+  const cadastrados = await carregarLimiares();
+  const piores = new Map();
+  for (const l of validas) {
+    const ativo = ativosPorId.get(l.asset_id);
+    if (!ativo) continue;
+    const lims = limiaresPara(ativo, l.tipo_medicao, cadastrados);
+    if (!lims.length) continue;
+    const r = avaliar(l.valor, lims);
+    if (!r) continue;
+    const chave = l.asset_id + '|' + l.tipo_medicao, atual = piores.get(chave), peso = pesoDaLeitura(r, l.valor);
+    if (!atual || maisGrave(peso, atual.peso) > 0) piores.set(chave, { l, r, ativo, peso });
+  }
+  for (const { l, r, ativo } of piores.values()) {
+    const { titulo, mensagem } = textoDoAlerta(l.tipo_medicao, l.valor, l.unidade, r, ativo);
+    await criarAlerta({
+      ativo, dispositivo: porId.get(l.device_id) ?? { id: l.device_id }, tipo: l.tipo_medicao, valor: Number(l.valor), unidade: l.unidade,
+      severidade: r.severidade, titulo, mensagem, telemetriaId: l.id, supressaoMin: r.limiar.supressaoMin,
+    });
+  }
+}
+
+/**
+ * Dispositivo sem leitura por mais de 3 ciclos: aviso de comunicação no ativo de referência dele (RF07).
+ * Quando o dispositivo volta a mandar leituras, o aviso aberto é resolvido sozinho (sem OS: não houve
+ * intervenção), e uma queda futura abre um aviso novo.
+ */
+export async function verificarComunicacao(agoraMs = Date.now()) {
+  const [dispositivos, ativos, abertos] = await Promise.all([dispositivosRepo.listarAtivos(), ativosRepo.listarComLocal(), alertasRepo.listarAbertos()]);
+  const ativoPorId = new Map(ativos.map(a => [a.id, a]));
+  for (const d of dispositivos) {
+    const ativo = ativoPorId.get(d.asset_id);
+    if (!ativo || !d.last_ping) continue;
+    const semLeituraMs = agoraMs - new Date(d.last_ping).getTime();
+    if (semLeituraMs <= heartbeatDe(d, config.ciclosHeartbeat, config.heartbeatPadraoS) * 1000) {
+      for (const a of abertos.filter(x => x.tipo_medicao === 'comunicacao' && x.device_id === d.id)) {
+        const r = await alertasRepo.atualizarSe(a.id, a.status, { status: 'RESOLVIDO', resolved_at: new Date(agoraMs).toISOString(), technical_notes: 'Comunicação restabelecida: a bancada voltou a enviar leituras.' });
+        if (!r) continue;
+        await auditar(null, { acao: 'ALERT_RESOLVED', resultado: 'SUCCESS', detalhes: { alerta: a.id, de: a.status, para: 'RESOLVIDO', motivo: 'comunicação restabelecida' } });
+        invalidarCache();
+        emitir('alerta', { id: a.id, evento: 'resolvido', situacao: 'RESOLVIDO', tipo: 'aviso', predio: siteDoAtivo(ativo) });
+      }
+      continue;
+    }
+    // Em minutos, com fração: abaixo de 1 min o texto sai em segundos ("há 40 s"), nunca "há 0 min".
+    const semLeituraMin = Math.round((semLeituraMs / 60000) * 100) / 100;
+    const { titulo, mensagem } = textoDoAlerta('comunicacao', semLeituraMin, 'min', null, ativo);
+    await criarAlerta({ ativo, dispositivo: d, tipo: 'comunicacao', valor: semLeituraMin, unidade: 'min', severidade: 'Atenção', titulo, mensagem, supressaoMin: REARME_MIN });
+  }
+}
+
+/** Pendentes há mais do prazo de confirmação do limite (ack_timeout_minutes; 30 min sem cadastro) passam a Crítico (RF08). */
+export async function escalonar(agoraMs = Date.now()) {
+  const candidatos = await alertasRepo.pendentesAntesDe(new Date(agoraMs - ACK_MIN_MINIMO * 60000).toISOString());
+  if (!candidatos.length) return 0;
+  const [ativos, cadastrados] = await Promise.all([ativosRepo.listarComLocal(), carregarLimiares()]);
+  const ativoPorId = new Map(ativos.map(x => [x.id, x]));
+  let n = 0;
+  for (const a of candidatos) {
+    // Avisos (comunicação e aviso da gestão) são informativos: não escalam para Crítico.
+    if (TIPOS_AVISO.includes(a.tipo_medicao)) continue;
+    const at = ativoPorId.get(a.asset_id);
+    const ackMin = (at && limiaresPara(at, a.tipo_medicao, cadastrados)[0]?.ackMin) || 30;
+    if (!precisaEscalonar(a, agoraMs, ackMin)) continue;
+    const atualizado = await alertasRepo.atualizarSe(a.id, 'PENDENTE', { escalated_to_critical: true, severity: 'Crítico' });
+    if (!atualizado) continue;
+    n++;
+    await auditar(null, { acao: 'ALERT_ESCALATED', resultado: 'SUCCESS', detalhes: { alerta: a.id, de: a.severity, para: 'Crítico', motivo: 'sem atendimento em ' + ackMin + ' min' } });
+    emitir('alerta', { id: a.id, evento: 'escalonado', tipo: 'alerta', severidade: 'Crítico', titulo: a.title, ativo: at?.name ?? '', predio: at ? siteDoAtivo(at) : '' });
+  }
+  if (n) invalidarCache();
+  return n;
+}
+
+/** Desliga o LED quando o dispositivo não tem mais alerta aberto (avisos não contam: não acendem o LED). */
+export async function talvezDesligarLed(dispositivoId) {
+  const abertos = await alertasRepo.listarAbertos();
+  if (abertos.some(a => a.device_id === dispositivoId && !TIPOS_AVISO.includes(a.tipo_medicao))) return;
+  const d = (await dispositivosRepo.listarAtivos()).find(x => x.id === dispositivoId);
+  await led(d, 'desligar');
+}
+
+const seguro = (nome, f) => () => f().catch(err => console.error('[alertas] ' + nome + ': ' + err.message));
+
+export function iniciarMotor() {
+  // Comunicação conferida a cada 10 s: com o ciclo de 10 s da bancada, o aviso sai até ~10 s depois
+  // de vencerem os 3 ciclos sem leitura (RF07).
+  setInterval(seguro('comunicação', () => verificarComunicacao()), 10000).unref();
+  setInterval(seguro('escalonamento', () => escalonar()), 60000).unref();
+  setTimeout(seguro('comunicação', () => verificarComunicacao()), 5000).unref();
+}

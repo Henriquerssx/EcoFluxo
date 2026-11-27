@@ -23,6 +23,7 @@ mock.module('../services/visaoGeralService.js', { namedExports: { montarVisaoGer
 mock.module('../services/ativosService.js', { namedExports: { montarAtivos: async () => ({ ativos: [], ciclosSemLeitura: 3 }) } });
 mock.module('../services/alertasService.js', { namedExports: { montarAlertas: async () => ({ alertas: [] }) } });
 mock.module('../services/comparacaoService.js', { namedExports: { montarComparacao: async () => ({ edificios: [] }) } });
+mock.module('../services/campoService.js', { namedExports: { montarCampo: async () => ({}), fichaDoAlerta: async () => ({}), iniciarAtendimento: async () => ({}), resolver: async () => ({}) } });
 mock.module('../services/auditoriaService.js', { namedExports: { auditar: (req, e) => auditados.push(e) } });
 mock.module('../services/authService.js', {
   namedExports: { sessaoDoPedido: async () => sessao, MENSAGEM_RECUPERACAO: '', encerrar: () => null, entrar: async () => ({}), recuperarSenha: async () => ({}), redefinirSenha: async () => ({}) },
@@ -76,8 +77,8 @@ test('Página barrada pelo middleware: auditada só se existir e não for do per
   const chamar = (perfil, pagina) => { const res = resposta(); registrarPaginaNegada({ usuario: { id: 'u', perfil }, body: { pagina } }, res); return res.codigo; };
   assert.equal(chamar('tecnico', '/ativos'), 204);
   assert.equal(chamar('consultor', '/alertas/'), 204);
-  assert.equal(chamar('gestor', '/indicadores'), 204, 'gestor acessa indicadores (Quadro 3)');
+  assert.equal(chamar('gestor', '/indicadores'), 204, 'indicadores são só do consultor');
   assert.equal(chamar('tecnico', '/pagina-que-nao-existe'), 204);
   assert.equal(chamar('tecnico', '/campo'), 204);
-  assert.deepEqual(auditados.map(a => [a.acao, a.detalhes.pagina]), [['ACCESS_DENIED', '/ativos'], ['ACCESS_DENIED', '/alertas']]);
+  assert.deepEqual(auditados.map(a => [a.acao, a.detalhes.pagina]), [['ACCESS_DENIED', '/ativos'], ['ACCESS_DENIED', '/alertas'], ['ACCESS_DENIED', '/indicadores']]);
 });

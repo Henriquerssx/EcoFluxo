@@ -11,6 +11,8 @@ export interface Usuario {
   nomePerfil: string;
   iniciais: string;
   expiraEm: string;
+  /** Prédios sob a responsabilidade do técnico (app_metadata.predios). */
+  predios?: string[];
 }
 
 let atual: Usuario | null = null;

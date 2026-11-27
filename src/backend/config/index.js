@@ -69,6 +69,8 @@ export const config = {
     clientId: texto('MQTT_CLIENT_ID', 'ecofluxo-backend-01'),
     // Sem barras nas pontas: "jll/" viraria "jll//+/+/telemetria", que não recebe nada.
     topicoBase: texto('MQTT_TOPICO_BASE', 'jll').replace(/^\/+|\/+$/g, '') || 'jll',
+    // Tópico da bancada (sem /telemetria) para o comando do LED antes da primeira mensagem do ESP32.
+    prefixoPadrao: texto('MQTT_PREFIXO_PADRAO', 'jll/predio-01/bancada-01').replace(/\/+$/, ''),
   },
 };
 

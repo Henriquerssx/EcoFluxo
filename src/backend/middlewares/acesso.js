@@ -3,7 +3,7 @@
 // - exigirPerfil: cada rota só atende os perfis dela (403 para os outros, registrado na auditoria).
 // - protegerOrigem: pedidos que alteram algo (POST, PUT, PATCH, DELETE) só são aceitos vindos do
 //   próprio painel (defesa contra CSRF, junto com o cookie SameSite=Lax).
-import { sessaoDoPedido } from '../services/authService.js';
+import { prediosAtuais, sessaoDoPedido } from '../services/authService.js';
 import { auditar } from '../services/auditoriaService.js';
 import { config } from '../config/index.js';
 import { COOKIE_SESSAO, lerCookie } from '../models/sessao.js';
@@ -13,6 +13,8 @@ export async function autenticar(req, res, next) {
   try {
     const s = await sessaoDoPedido(req);
     if (!s) return res.status(401).json({ erro: 'Sessão expirada ou inexistente. Faça login para continuar.' });
+    // Técnico: os prédios atuais (a gestão pode ter mudado depois do login).
+    if (s.perfil === 'tecnico') s.predios = await prediosAtuais(s);
     req.usuario = s;
     next();
   } catch (err) {

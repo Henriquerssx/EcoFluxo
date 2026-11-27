@@ -11,7 +11,8 @@ import { senhaForte } from '../models/sessao.js';
 const USUARIOS_TESTE = [
   { email: 'gestor.ecofluxo@example.com', nome: 'Juliana Ribeiro', papel: 'facilities_coordinator', variavel: 'SENHA_TESTE_GESTOR' },
   { email: 'consultor.ecofluxo@example.com', nome: 'Rafael Moreira', papel: 'sustainability_consultant', variavel: 'SENHA_TESTE_CONSULTOR' },
-  { email: 'tecnico.ecofluxo@example.com', nome: 'Carlos Lima', papel: 'maintenance_technician', variavel: 'SENHA_TESTE_TECNICO' },
+  // O técnico só vê os alertas dos prédios sob a responsabilidade dele (app_metadata.predios).
+  { email: 'tecnico.ecofluxo@example.com', nome: 'Carlos Lima', papel: 'maintenance_technician', variavel: 'SENHA_TESTE_TECNICO', predios: ['Bancada de testes'] },
 ];
 
 async function principal() {
@@ -29,7 +30,7 @@ async function principal() {
     const politica = senhaForte.safeParse(senha);
     if (!preenchido(senha) || !politica.success) { console.warn('- ' + u.email + ': ' + u.variavel + ' no .env não atende à política (' + (politica.error?.issues[0]?.message ?? 'senha ausente') + '). Pulado.'); continue; }
     const existente = lista.users.find(x => x.email?.toLowerCase() === u.email);
-    const dados = { password: senha, email_confirm: true, user_metadata: { full_name: u.nome } };
+    const dados = { password: senha, email_confirm: true, user_metadata: { full_name: u.nome }, app_metadata: { predios: u.predios ?? [] } };
     const { data, error } = existente
       ? await sb.auth.admin.updateUserById(existente.id, dados)
       : await sb.auth.admin.createUser({ email: u.email, ...dados });

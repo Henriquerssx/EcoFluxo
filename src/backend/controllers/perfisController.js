@@ -1,8 +1,7 @@
 // Dados das telas de indicadores e comparação (consultor(a) ESG e gestor(a) de facilities) e da fila do
 // técnico(a) de manutenção (RF01, Quadro 3). Cada rota devolve só o que a tela dela mostra.
 import { montarVisaoGeral } from '../services/visaoGeralService.js';
-import { montarAtivos } from '../services/ativosService.js';
-import { montarAlertas } from '../services/alertasService.js';
+import { fichaDoAlerta, iniciarAtendimento, montarCampo, resolver } from '../services/campoService.js';
 import { montarComparacao } from '../services/comparacaoService.js';
 
 /**
@@ -37,19 +36,37 @@ export function indicadoresDe(d) {
   };
 }
 
-/** GET /api/campo (técnico): fila de alertas não resolvidos e estado de cada ativo. */
+/** GET /api/campo (técnico): fila de alertas abertos dos prédios dele e estado de cada ativo. */
 export async function obterCampo(req, res, next) {
   try {
-    const [al, at] = await Promise.all([montarAlertas(), montarAtivos()]);
-    res.json({
-      atualizadoEm: new Date().toISOString(),
-      ciclosSemLeitura: at.ciclosSemLeitura,
-      alertas: al.alertas.filter(a => a.situacao !== 'RESOLVIDO'),
-      ativos: at.ativos.map(a => ({
-        id: a.id, codigo: a.codigo, nome: a.nome, tipo: a.tipo, grupo: a.grupo, site: a.site, local: a.local, andar: a.andar,
-        estado: a.estado, ultimaComunicacao: a.ultimaComunicacao, principal: a.principal, alertasAbertos: a.alertasAbertos,
-      })),
-    });
+    res.json(await montarCampo(req.usuario));
+  } catch (err) {
+    next(err);
+  }
+}
+
+/** GET /api/campo/alertas/:id: ficha técnica do ativo e histórico do alerta. */
+export async function obterFicha(req, res, next) {
+  try {
+    res.json(await fichaDoAlerta(req.params.id, req.usuario));
+  } catch (err) {
+    next(err);
+  }
+}
+
+/** POST /api/campo/alertas/:id/atendimento: aberto -> em atendimento. */
+export async function iniciar(req, res, next) {
+  try {
+    res.json(await iniciarAtendimento(req.params.id, req.usuario, req));
+  } catch (err) {
+    next(err);
+  }
+}
+
+/** POST /api/campo/alertas/:id/resolver: em atendimento -> resolvido, com a correção e a OS. */
+export async function resolverAlerta(req, res, next) {
+  try {
+    res.json(await resolver(req.params.id, req.usuario, req.body, req));
   } catch (err) {
     next(err);
   }

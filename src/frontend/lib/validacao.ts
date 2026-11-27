@@ -33,3 +33,20 @@ export function forcaSenha(s: string): { nivel: 0 | 1 | 2 | 3 | 4; rotulo: strin
   const nivel = (s ? Math.max(1, p) : 0) as 0 | 1 | 2 | 3 | 4;
   return { nivel, rotulo: ['', 'Fraca', 'Razoável', 'Boa', 'Forte'][nivel] };
 }
+
+/** Registro da correção pelo técnico (RF09): mesmas regras do backend. */
+export const esquemaResolucao = z.object({
+  descricao: z.string().trim().min(10, 'Descreva a correção com pelo menos 10 caracteres.').max(2000, 'A descrição pode ter no máximo 2.000 caracteres.'),
+  os: z.string().trim().min(1, 'Informe o número da OS da JLL.').max(40, 'O número da OS pode ter no máximo 40 caracteres.')
+    .regex(/^[A-Za-z0-9./-]+$/, 'Use só letras, números, ponto, barra ou hífen.'),
+});
+export type DadosResolucao = z.infer<typeof esquemaResolucao>;
+
+/** Aviso do gestor para os técnicos sobre um ativo: mesmas regras do backend. */
+export const esquemaAviso = z.object({
+  ativoId: z.string().min(1, 'Escolha o ativo.'),
+  nivel: z.enum(['atencao', 'critico']),
+  titulo: z.string().trim().min(5, 'Escreva um título com pelo menos 5 caracteres.').max(120, 'O título pode ter no máximo 120 caracteres.'),
+  mensagem: z.string().trim().min(10, 'Descreva o aviso com pelo menos 10 caracteres.').max(1000, 'O aviso pode ter no máximo 1.000 caracteres.'),
+});
+export type DadosAvisoForm = z.infer<typeof esquemaAviso>;
