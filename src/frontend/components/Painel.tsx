@@ -271,7 +271,10 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
   if (!podeAcessar(perfil, ROTA[tela])) return <AcessoNegado />;
 
   /* ações */
-  const edificio = D.sites[0]?.nome ?? indD?.sites[0]?.nome ?? campoD?.ativos[0]?.site ?? EDIFICIO_PADRAO;
+  // Técnico: os prédios dele (sem nenhum atribuído, não inventa a bancada).
+  const edificio = perfil === 'tecnico'
+    ? (campoD?.predios?.length ? campoD.predios.join(', ') : campoD ? 'Nenhum prédio atribuído' : '…')
+    : D.sites[0]?.nome ?? indD?.sites[0]?.nome ?? EDIFICIO_PADRAO;
   const emBreve = (o: string) => aviso(o + ': próxima etapa da plataforma.');
   const irTela = (t: Tela) => {
     setLateral(false); setMenu(false);
@@ -291,7 +294,9 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
   // App de campo do técnico: cada tela e a ficha aberta ficam na URL (o voltar do celular funciona).
   const navCampo = (aba: AbaCampo, alerta: string | null = null) => {
     setLateral(false); setMenu(false);
-    history.pushState(null, '', '/campo' + (alerta ? '?alerta=' + encodeURIComponent(alerta) : aba !== 'inicio' ? '?tela=' + aba : ''));
+    // A ficha aberta a partir da lista guarda isso no histórico: "Voltar" faz history.back(), sem
+    // empilhar outra entrada (o voltar do celular não entra em loop).
+    history.pushState({ fichaDaLista: !!alerta }, '', '/campo' + (alerta ? '?alerta=' + encodeURIComponent(alerta) : aba !== 'inicio' ? '?tela=' + aba : ''));
     setCampoNav({ aba: alerta ? 'alertas' : aba, alerta });
     window.scrollTo({ top: 0 });
     if (!alerta) { void carregar(false); animar(); }
@@ -391,7 +396,8 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
               : tela === 'exportar' ? <TelaExportar d={indD} edificio={edificio} voltar={() => irTela('indicadores')} aviso={aviso} />
               : tela === 'campo' ? (
                 <TelaCampo
-                  d={campoD} usuario={usuario} aba={campoNav.aba} alerta={campoNav.alerta}
+                  d={campoD} usuario={usuario} aba={campoNav.aba} alerta={campoNav.alerta} versao={versao}
+                  voltar={() => (history.state?.fichaDaLista ? history.back() : navCampo('alertas'))}
                   ir={navCampo} abrir={(id) => navCampo('alertas', id)} recarregar={() => void carregar(false)} aviso={aviso}
                 />
               )

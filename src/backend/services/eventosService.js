@@ -5,8 +5,8 @@
 
 const clientes = new Map(); // res -> { perfil, predios }
 
-export function adicionarCliente(res, usuario) {
-  clientes.set(res, { perfil: usuario?.perfil ?? null, predios: usuario?.predios ?? [] });
+export function adicionarCliente(res, usuario, aindaValida = () => true) {
+  clientes.set(res, { perfil: usuario?.perfil ?? null, predios: usuario?.predios ?? [], aindaValida });
   res.on('close', () => clientes.delete(res));
 }
 
@@ -26,5 +26,12 @@ export function emitir(tipo, dados) {
 
 export const totalClientes = () => clientes.size;
 
-// Mantém a conexão viva atrás de proxies que encerram conexões ociosas.
-setInterval(() => { for (const res of clientes.keys()) res.write(': ping\n\n'); }, 25000).unref();
+/** Fecha as conexões de sessões que expiraram ou foram encerradas; nas outras, manda o ping. */
+export function revisarConexoes() {
+  for (const [res, cliente] of clientes) {
+    if (!cliente.aindaValida()) { clientes.delete(res); res.end(); continue; }
+    res.write(': ping\n\n');
+  }
+}
+// Ping mantém a conexão viva atrás de proxies que encerram conexões ociosas.
+setInterval(revisarConexoes, 25000).unref();

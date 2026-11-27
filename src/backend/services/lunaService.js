@@ -9,6 +9,8 @@ import { montarAlertas } from './alertasService.js';
 import { estadoMqtt } from './mqttService.js';
 import { estadoIngestao, tamanhoFila } from './ingestaoService.js';
 import * as telemetriaRepo from '../repositories/telemetriaRepository.js';
+import * as ativosRepo from '../repositories/ativoRepository.js';
+import { siteDoAtivo } from '../models/ativo.js';
 import { GRUPOS } from '../models/consolidacao.js';
 import { NOME_PERFIL } from '../models/sessao.js';
 
@@ -48,7 +50,8 @@ A plataforma monitora uma bancada de testes com um ESP32 que publica, a cada 10 
 - Caixa de energia: corrente (SCT-013), tensão (ZMPT101B), potência ativa e energia acumulada;
 - Ar-condicionado: temperatura e umidade do ambiente (AHT10); ele se relaciona com a presença de pessoas e com o consumo de energia;
 - Presença de pessoas: passagens contadas pelo sensor a laser VL53L0X.
-Um ativo fica Desconectado após 3 ciclos (30 s) sem leitura. Leituras marcadas pelo firmware como STATUS_SENSOR_FAULT são falhas de sensor e ficam fora dos totais. Limiares e alertas automáticos entram na próxima sprint; por enquanto a tabela de alertas só é lida.
+Um ativo fica Desconectado após 3 ciclos (30 s) sem leitura. Leituras com falha de sensor (marcadas pelo firmware ou fora da faixa física do sensor) ficam fora dos totais e não geram alerta.
+A plataforma gera alertas sozinha: cada leitura válida é comparada com os limites do ativo (cadastrados pela gestão ou, sem cadastro, os das normas ABNT e ANEEL); a partir do limite de atenção, abre um alerta de Atenção; a partir do crítico, Crítico. O técnico do prédio atende: aberto, em atendimento e resolvido (com o número da OS da JLL). Sem atendimento no prazo, o alerta passa a Crítico. Avisos são informativos (bancada sem comunicação e avisos da gestão).
 
 Regras:
 - Antes de citar qualquer número, use as ferramentas para buscar o dado. Nunca invente valores; se o dado não existir, diga isso.
@@ -59,6 +62,13 @@ Regras:
 - Se a pergunta não tiver relação com a plataforma, responda em uma frase e ofereça ajuda com os dados.`;
 
 const consumo24h = (c, k, un) => (c ? { total: r2(c.total * k), unidade: un, total_24h_anteriores: r2(c.anterior * k), variacao_percentual: r2(c.variacao), pico: { hora: c.pico.rotulo, valor: r2(c.pico.valor * k) }, por_hora: c.porHora.filter(p => p.valor > 0).map(p => ({ hora: p.rotulo, valor: r2(p.valor * k) })) } : null);
+
+/** O técnico só vê os prédios dele (app_metadata.predios); os outros perfis veem todos. */
+const doEscopo = (usuario, predio) => usuario?.perfil !== 'tecnico' || (usuario.predios ?? []).includes(predio);
+async function ativosDoEscopo(usuario) {
+  if (usuario?.perfil !== 'tecnico') return null;
+  return (await ativosRepo.listarComLocal()).filter(a => doEscopo(usuario, siteDoAtivo(a))).map(a => a.id);
+}
 
 /*
  * Ferramentas que o Gemini pode chamar. Cada uma devolve um JSON compacto e recebe o usuário da
@@ -104,7 +114,7 @@ export const FERRAMENTAS = {
       const a = await montarAtivos();
       const leitura = m => ({ medicao: m.medicao, sensor: m.sensor, valor: r2(m.valor), unidade: m.unidade, status: m.status, em: brt(m.em) });
       return {
-        ativos: a.ativos.map(x => ({
+        ativos: a.ativos.filter(x => doEscopo(usuario, x.site)).map(x => ({
           codigo: x.codigo, nome: x.nome, grupo: x.grupo, estado: x.estado, tier_1: x.tier1, local: [x.site, x.local].filter(Boolean).join(' · '),
           ultima_comunicacao: brt(x.ultimaComunicacao), alertas_abertos: x.alertasAbertos,
           leituras: x.medicoes.filter(m => podeMedir(usuario, m.medicao)).map(leitura),
@@ -114,10 +124,11 @@ export const FERRAMENTAS = {
     },
   },
   listar_alertas: {
-    descricao: 'Lista os alertas gravados nos últimos 30 dias, com nível, situação, ativo e há quanto tempo.',
-    async executar() {
+    descricao: 'Lista os alertas e avisos dos últimos 30 dias, com nível, tipo (alerta ou aviso), situação, ativo, prédio e há quanto tempo.',
+    async executar(_args, usuario) {
       const a = await montarAlertas();
-      return { total: a.alertas.length, alertas: a.alertas.slice(0, 20).map(x => ({ titulo: x.titulo, nivel: x.nivel, situacao: x.situacao, ativo: x.ativo, codigo: x.codigo, ha_minutos: x.haMin, leitura: x.leitura })) };
+      const lista = a.alertas.filter(x => doEscopo(usuario, x.predio));
+      return { total: lista.length, alertas: lista.slice(0, 20).map(x => ({ titulo: x.titulo, tipo: x.tipo, nivel: x.nivel, situacao: x.situacao, ativo: x.ativo, codigo: x.codigo, predio: x.predio, ha_minutos: x.haMin, leitura: x.leitura })) };
     },
   },
   historico_medicao: {
@@ -135,7 +146,7 @@ export const FERRAMENTAS = {
       if (!MEDICOES.includes(tipo_medicao)) return { erro: 'medição desconhecida' };
       if (!podeMedir(usuario, tipo_medicao)) return { erro: 'medição fora da visão deste perfil' };
       const janela = Math.min(1440, Math.max(5, Number(minutos) || 60));
-      const linhas = await telemetriaRepo.leiturasDaMedicao(tipo_medicao, new Date(Date.now() - janela * 60000).toISOString(), 5000);
+      const linhas = await telemetriaRepo.leiturasDaMedicao(tipo_medicao, new Date(Date.now() - janela * 60000).toISOString(), 5000, await ativosDoEscopo(usuario));
       const validas = linhas.filter(l => l.status === 'STATUS_NORMAL').map(l => ({ v: Number(l.valor), em: l.recorded_at }));
       if (!validas.length) return { tipo_medicao, janela_minutos: janela, leituras: linhas.length, falhas: linhas.length, mensagem: 'sem leituras válidas no período' };
       const vs = validas.map(x => x.v);
@@ -166,12 +177,13 @@ export const FERRAMENTAS = {
 export const FERRAMENTAS_DO_PERFIL = {
   gestor: ['resumo_painel', 'listar_ativos', 'listar_alertas', 'historico_medicao', 'saude_fluxo'],
   consultor: ['resumo_indicadores', 'historico_medicao'],
-  tecnico: ['listar_ativos', 'listar_alertas', 'historico_medicao', 'saude_fluxo'],
+  // O detalhe do fluxo (broker, ingestão) é do gestor, como /api/saude.
+  tecnico: ['listar_ativos', 'listar_alertas', 'historico_medicao'],
 };
 const FOCO = {
   gestor: 'Essa pessoa acompanha toda a operação: consumo, ativos, alertas e o fluxo de dados.',
   consultor: 'Essa pessoa acompanha os indicadores de consumo de energia e de água. Ela não tem acesso ao estado dos ativos, aos alertas, às medições operacionais (temperatura, umidade, vibração, vazamento, tensão, corrente, presença) nem ao fluxo de dados: se perguntar sobre isso, diga só que esses dados ficam com a gestão de facilities e com a manutenção. Não diga que a plataforma não mede esses dados.',
-  tecnico: 'Essa pessoa atende a fila de campo: estado dos ativos, alertas e leituras dos sensores. Ela não tem acesso aos indicadores de consumo: se perguntar sobre isso, diga que esses dados ficam com a gestão de facilities e com a consultoria ESG.',
+  tecnico: 'Essa pessoa atende a fila de campo dos prédios dela: estado dos ativos, alertas e leituras dos sensores. Ela não tem acesso aos indicadores de consumo: se perguntar sobre isso, diga que esses dados ficam com a gestão de facilities e com a consultoria ESG.',
 };
 /** Declarações para o Gemini; no histórico, o enum de medições é só o do perfil. */
 export function declaracoes(nomes, perfil) {

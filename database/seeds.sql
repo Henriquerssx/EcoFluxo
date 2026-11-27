@@ -15,8 +15,8 @@
 --   Presença de pessoas . passagens (VL53L0X)
 -- O casamento é pelo asset_type ou pela specialty; por isso esses campos devem ficar como estão.
 --
--- Nesta etapa não há limiares nem alertas automáticos (próxima sprint): asset_thresholds e
--- alerts ficam vazios, e a telemetria vem do ESP32 pelo broker MQTT, não deste script.
+-- O passo 4b cadastra os limites de alerta da bancada em asset_thresholds; os alertas são criados
+-- pelo motor do backend a partir da telemetria, que vem do ESP32 pelo broker MQTT, não deste script.
 --
 -- BANCOS QUE JÁ RODARAM A v1.1 (Edifício JLL Torre Sul, ECO-ESP32-001): o código HVAC-01 já existe,
 -- como um chiller fictício, e este script não o substitui. Rode antes o passo 0, que apaga os dados

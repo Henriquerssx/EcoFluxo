@@ -29,7 +29,7 @@ export async function criarAviso(usuario, corpo, req) {
     asset_id: ativo.id, device_id: dispositivo.id, tipo_medicao: 'aviso', measured_value: 0, unidade: '-',
     severity: nivel === 'critico' ? 'Crítico' : 'Atenção', status: 'PENDENTE', title: titulo, message: mensagem,
   });
-  auditar(req, { usuarioId: usuario.id, acao: 'NOTICE_CREATED', resultado: 'SUCCESS', detalhes: { alerta: alerta.id, ativo: ativo.asset_code, nivel } });
+  await auditar(req, { usuarioId: usuario.id, acao: 'NOTICE_CREATED', resultado: 'SUCCESS', detalhes: { alerta: alerta.id, ativo: ativo.asset_code, nivel } });
   invalidarCache();
   emitir('alerta', { id: alerta.id, evento: 'novo', tipo: 'aviso', severidade: alerta.severity, titulo, ativo: ativo.name, predio: siteDoAtivo(ativo) });
   return { id: alerta.id };

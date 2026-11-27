@@ -1214,3 +1214,7 @@ body.luna-travada #app{user-select:none}
   .lim-resumo li{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
   .lim-resumo li b{flex-direction:row;gap:10px;text-align:right}
 }
+@media print{
+  .m-form--edicao,.m-ficha-topo,.err{display:none!important}
+  .m-app{max-width:none}
+}

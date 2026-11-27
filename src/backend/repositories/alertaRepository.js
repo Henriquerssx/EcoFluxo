@@ -30,7 +30,7 @@ export async function doAtivo(assetId, limite = 10) {
 
 /** Último alerta de um ativo para uma grandeza (para a supressão de repetidos). */
 export async function ultimoDoPar(assetId, tipo) {
-  const r = await exigirBanco().from('alerts').select('id, status, created_at, resolved_at')
+  const r = await exigirBanco().from('alerts').select('id, status, severity, created_at, resolved_at')
     .eq('asset_id', assetId).eq('tipo_medicao', tipo).order('created_at', { ascending: false }).limit(1);
   return (verificar(r, 'último alerta') ?? [])[0] ?? null;
 }

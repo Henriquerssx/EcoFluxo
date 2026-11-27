@@ -158,7 +158,7 @@ export async function iniciarAtendimento(id, usuario, req) {
   if (alerta.status !== 'PENDENTE') throw falha('Este alerta já está ' + (alerta.status === 'CONFIRMADO' ? 'em atendimento' : 'resolvido') + '.', 409);
   const atualizado = await alertasRepo.atualizarSe(alerta.id, 'PENDENTE', { status: 'CONFIRMADO', acknowledged_by: usuario.id, acknowledged_at: new Date().toISOString() });
   if (!atualizado) throw falha('Outra pessoa mudou este alerta agora. Atualize a tela.', 409);
-  auditar(req, { usuarioId: usuario.id, acao: 'ALERT_IN_PROGRESS', resultado: 'SUCCESS', detalhes: { alerta: alerta.id, de: 'PENDENTE', para: 'CONFIRMADO' } });
+  await auditar(req, { usuarioId: usuario.id, acao: 'ALERT_IN_PROGRESS', resultado: 'SUCCESS', detalhes: { alerta: alerta.id, de: 'PENDENTE', para: 'CONFIRMADO' } });
   aposMudanca(atualizado);
   return { situacao: atualizado.status };
 }
@@ -174,7 +174,7 @@ export async function resolver(id, usuario, corpo, req) {
     status: 'RESOLVIDO', resolved_at: new Date().toISOString(), technical_notes: notaTecnica(r.data.os, r.data.descricao),
   });
   if (!atualizado) throw falha('Outra pessoa mudou este alerta agora. Atualize a tela.', 409);
-  auditar(req, { usuarioId: usuario.id, acao: 'ALERT_RESOLVED', resultado: 'SUCCESS', detalhes: { alerta: alerta.id, de: 'CONFIRMADO', para: 'RESOLVIDO', os: r.data.os } });
+  await auditar(req, { usuarioId: usuario.id, acao: 'ALERT_RESOLVED', resultado: 'SUCCESS', detalhes: { alerta: alerta.id, de: 'CONFIRMADO', para: 'RESOLVIDO', os: r.data.os } });
   aposMudanca(atualizado);
   void talvezDesligarLed(alerta.device_id).catch(() => {});
   return { situacao: atualizado.status };

@@ -176,7 +176,7 @@ const NOME = {
 };
 const UNIDADE = { C: '°C', bool: '' };
 const fmt = v => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
-const duracao = m => (m >= 60 ? Math.floor(m / 60) + ' h ' + String(Math.round(m % 60)).padStart(2, '0') + ' min' : Math.round(m) + ' min');
+const duracao = m => (m < 1 ? Math.max(1, Math.round(m * 60)) + ' s' : m >= 60 ? Math.floor(m / 60) + ' h ' + String(Math.round(m % 60)).padStart(2, '0') + ' min' : Math.round(m) + ' min');
 
 /** Título e mensagem do alerta, em linguagem de cliente. */
 export function textoDoAlerta(tipo, valor, unidade, resultado, ativo) {

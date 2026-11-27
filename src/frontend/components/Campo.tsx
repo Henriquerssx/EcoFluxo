@@ -23,8 +23,10 @@ export type AbaCampo = 'inicio' | 'alertas' | 'conta';
 type Filtro = 'all' | 'critico' | 'atencao' | 'andamento';
 
 /** Leitura do alerta: no de comunicação, o valor é o tempo sem leitura; aviso da gestão não tem. */
+/** Tempo sem leitura (em minutos, com fração): "40 s", "12 min", "1 h 05". */
+const tempoSemLeitura = (min: number) => (min < 1 ? Math.max(1, Math.round(min * 60)) + ' s' : dur(Math.round(min)));
 const textoLeitura = (a: Pick<AlertaTela, 'categoria' | 'leitura'>) =>
-  !a.leitura || a.categoria === 'aviso' ? null : a.categoria === 'comunicacao' ? 'sem leitura há ' + dur(Math.round(a.leitura.valor)) : valorLeitura(a.leitura);
+  !a.leitura || a.categoria === 'aviso' ? null : a.categoria === 'comunicacao' ? 'sem leitura há ' + tempoSemLeitura(a.leitura.valor) : valorLeitura(a.leitura);
 
 /** Linha curta da situação: "Sem confirmação · há 8 min" ou "Em atendimento · há 12 min". */
 const haTempo = (min: number) => (min < 1 ? 'agora' : 'há ' + dur(min));
@@ -121,7 +123,7 @@ function ListaAlertas({ d, abrir }: { d: Campo | null; abrir: (id: string) => vo
 }
 
 /* ===== Ficha do equipamento e atendimento ===== */
-function Ficha({ id, voltar, aviso, aoMudar }: { id: string; voltar: () => void; aviso: (m: string) => void; aoMudar: () => void }) {
+function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: number; voltar: () => void; aviso: (m: string) => void; aoMudar: () => void }) {
   const [f, setF] = useState<FichaAlerta | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
@@ -131,10 +133,15 @@ function Ficha({ id, voltar, aviso, aoMudar }: { id: string; voltar: () => void;
 
   const carregar = useCallback(async () => {
     const r = await buscarFicha(id);
-    setF(r); setCarregando(false);
-    if (!r) setErro('Alerta não encontrado ou fora dos seus prédios.');
+    setCarregando(false);
+    if (r.ficha) { setF(r.ficha); setErro(''); return; }
+    // Sem conexão, a ficha que já estava na tela continua; só avisa.
+    setErro(r.erro === 'rede' ? 'Sem conexão com a plataforma. Tente de novo em instantes.' : 'Alerta não encontrado ou fora dos seus prédios.');
+    if (r.erro === 'nao-encontrado') setF(null);
   }, [id]);
-  useEffect(() => { setCarregando(true); setErro(''); setRegistrando(false); void carregar(); }, [carregar]);
+  useEffect(() => { setCarregando(true); setF(null); setErro(''); setRegistrando(false); void carregar(); }, [carregar]);
+  // Mudança em tempo real (outro técnico, escalonamento, agravamento): recarrega sem piscar a tela.
+  useEffect(() => { if (versao) void carregar(); }, [versao, carregar]);
   useEffect(() => { if (registrando) setFocus('descricao'); }, [registrando, setFocus]);
 
   const iniciar = async () => {
@@ -177,7 +184,7 @@ function Ficha({ id, voltar, aviso, aoMudar }: { id: string; voltar: () => void;
       <dl className="tiles m-tiles">
         <div className="wide"><dt>Localização</dt><dd>{[at.edificio, at.local, at.andar].filter(Boolean).join(' · ') || '—'}</dd></div>
         <div className="wide"><dt>{aviso_ ? 'Aviso' : 'Anomalia detectada'}</dt><dd>{a.titulo}<small className="fonte">{a.mensagem}</small></dd></div>
-        <div><dt>{aviso_ ? 'Enviado por' : a.categoria === 'comunicacao' ? 'Tempo sem leitura' : 'Leitura no disparo'}</dt><dd className={aviso_ ? '' : 'num'}>{aviso_ ? a.enviadoPor ?? 'Gestão' : a.categoria === 'comunicacao' && a.leitura ? dur(Math.round(a.leitura.valor)) : leitura ?? '—'}</dd></div>
+        <div><dt>{aviso_ ? 'Enviado por' : a.categoria === 'comunicacao' ? 'Tempo sem leitura' : 'Leitura no disparo'}</dt><dd className={aviso_ ? '' : 'num'}>{aviso_ ? a.enviadoPor ?? 'Gestão' : a.categoria === 'comunicacao' && a.leitura ? tempoSemLeitura(a.leitura.valor) : leitura ?? '—'}</dd></div>
         <div><dt>Responsável</dt><dd>{a.responsavel ?? 'Sem confirmação'}</dd></div>
         {aviso_ ? null : (
           <div className="wide"><dt>Limite configurado</dt><dd>{a.categoria === 'comunicacao' ? '3 ciclos sem leitura' : limiteTxt ?? '—'}<small className="fonte">{a.categoria === 'comunicacao' ? 'Regra de comunicação (RF07)' : l?.fonte ?? ''}</small></dd></div>
@@ -185,7 +192,7 @@ function Ficha({ id, voltar, aviso, aoMudar }: { id: string; voltar: () => void;
       </dl>
 
       {a.situacao === 'CONFIRMADO' && registrando ? (
-        <section className="card m-form" aria-label="Registrar correção">
+        <section className="card m-form m-form--edicao" aria-label="Registrar correção">
           <h3>Registrar correção</h3>
           <form id="form-correcao" noValidate onSubmit={handleSubmit(concluir)} className="form-col">
             <label className="fld">
@@ -254,13 +261,13 @@ function Conta({ d, usuario }: { d: Campo | null; usuario: Usuario }) {
   );
 }
 
-export function TelaCampo({ d, usuario, aba, alerta, ir, abrir, recarregar, aviso }: {
-  d: Campo | null; usuario: Usuario; aba: AbaCampo; alerta: string | null;
+export function TelaCampo({ d, usuario, aba, alerta, versao, ir, voltar, abrir, recarregar, aviso }: {
+  d: Campo | null; usuario: Usuario; aba: AbaCampo; alerta: string | null; versao: number; voltar: () => void;
   ir: (a: AbaCampo) => void; abrir: (id: string) => void; recarregar: () => void; aviso: (m: string) => void;
 }) {
   return (
     <div className="m-app">
-      {alerta ? <Ficha id={alerta} voltar={() => ir('alertas')} aviso={aviso} aoMudar={recarregar} />
+      {alerta ? <Ficha id={alerta} versao={versao} voltar={voltar} aviso={aviso} aoMudar={recarregar} />
         : aba === 'alertas' ? <ListaAlertas d={d} abrir={abrir} />
         : aba === 'conta' ? <Conta d={d} usuario={usuario} />
         : <Inicio d={d} usuario={usuario} ir={ir} abrir={abrir} />}

@@ -1,6 +1,7 @@
 // Trilha de auditoria de acessos (RNF06): login, falhas, saída, acesso negado e recuperação de senha
 // vão para public.audit_logs (só o backend, com a chave de serviço, insere nessa tabela).
-// A gravação não bloqueia a resposta: se o banco falhar, o acesso continua e o erro vai para o log.
+// A gravação não falha a resposta: se o banco falhar, o acesso continua e o erro vai para o log. Devolve
+// a promessa da gravação, para quem precisa do evento já gravado (histórico da ficha) poder esperar.
 import { supabase } from '../database/supabase.js';
 
 /**
@@ -8,7 +9,7 @@ import { supabase } from '../database/supabase.js';
  * @param {{ usuarioId?: string|null, acao: string, resultado: string, detalhes?: object, rota?: string }} evento
  */
 export function auditar(req, { usuarioId = null, acao, resultado, detalhes, rota }) {
-  if (!supabase) return;
+  if (!supabase) return Promise.resolve();
   const linha = {
     user_id: usuarioId,
     ip_address: req ? String(req.ip ?? req.socket?.remoteAddress ?? 'desconhecido').slice(0, 45) : 'servidor',
@@ -18,7 +19,7 @@ export function auditar(req, { usuarioId = null, acao, resultado, detalhes, rota
     result: resultado,
     details: detalhes ?? null,
   };
-  supabase.from('audit_logs').insert(linha).then(({ error }) => {
+  return supabase.from('audit_logs').insert(linha).then(({ error }) => {
     if (error) console.warn('[auditoria] não gravou ' + acao + ': ' + error.message);
   }, err => console.warn('[auditoria] ' + err.message));
 }

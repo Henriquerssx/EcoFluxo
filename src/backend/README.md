@@ -98,8 +98,11 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 - **Prioridade (RN03 e RNF02):** na fila do técnico e na Central, os Críticos vêm primeiro; na mesma severidade, HVAC/climatização primeiro, depois os demais ativos Tier 1.
 - **Tempo real e perfis:** o alerta novo chega pelo `/api/eventos` sem recarregar a página e aparece como notificação na tela. O evento vai só para o gestor e para o técnico do prédio do alerta; o consultor ESG não recebe alertas operacionais.
 - **Sem repetição:** enquanto houver um alerta aberto para o mesmo ativo e medição, não surge outro. Depois de resolvido, a mesma medição volta a gerar alerta em 2 minutos (ajustável em Limites, campo "Após resolver, alertar de novo em").
-- **Escalonamento:** alerta aberto há 30 minutos sem atendimento passa para Crítico.
-- **LED de alerta:** ao abrir um alerta, a plataforma publica `{"comando":"led_alerta","acao":"ligar"}` em `{base}/comando`, e desliga o LED quando o último alerta do dispositivo é resolvido. Para isso, o usuário do backend no EMQX precisa poder publicar em `jll/#`.
+- **Escalonamento:** alerta aberto sem atendimento passa para Crítico no prazo do limite (`ack_timeout_minutes`, ajustável em Limites; 30 minutos sem cadastro).
+- **Agravamento:** se um alerta está aberto em Atenção e chega uma leitura acima do limite crítico, o mesmo alerta passa a Crítico (não abre outro).
+- **Leituras reenviadas do cartão (RF03):** leituras com mais de 5 minutos, que chegam do buffer offline depois de uma queda de rede, vão para o histórico, mas não abrem alerta nem acendem o LED.
+- **Leitura mais grave do lote:** entre várias leituras da mesma medição num lote, vale a mais extrema (a maior no limite de cima, a menor no de baixo).
+- **LED de alerta:** ao abrir um alerta, a plataforma publica `{"comando":"led_alerta","acao":"ligar"}` em `{base}/comando`, e desliga o LED quando o último alerta do dispositivo é resolvido. Para isso, o usuário do backend no EMQX precisa de permissão de **Publish** em `jll/#` (além do Subscribe). O comando fica retido no broker, então o ESP32 recebe o último estado do LED ao reconectar. Logo depois de reiniciar o backend, antes da primeira mensagem do ESP32, o tópico usado é o de `MQTT_PREFIXO_PADRAO`.
 
 ### Central de alertas e avisos (gestor)
 
@@ -230,6 +233,7 @@ MQTT_USUARIO=USUARIO_DO_BACKEND
 MQTT_SENHA=SENHA_DO_BACKEND
 MQTT_CLIENT_ID=ecofluxo-backend-01
 MQTT_TOPICO_BASE=jll
+MQTT_PREFIXO_PADRAO=jll/predio-01/bancada-01
 
 HEARTBEAT_S=90
 
@@ -253,16 +257,17 @@ SENHA_TESTE_TECNICO=TROQUE_A_SENHA
 - `SUPABASE_URL`: endereço do projeto, em Supabase > `Project Settings` > `API`.
 - `SUPABASE_CHAVE_SERVICO`: chave `service_role` (secreta), na mesma tela. Ela ignora as regras de acesso do banco, por isso fica só no servidor e nunca vai para o painel.
 - `MQTT_URL`: endereço do broker com TLS, no formato `mqtts://<endereço>:8883`, em EMQX Cloud > `Overview`.
-- `MQTT_USUARIO` e `MQTT_SENHA`: usuário próprio do backend no EMQX, com permissão para **assinar** `jll/#` (EMQX > `Access Control`).
+- `MQTT_USUARIO` e `MQTT_SENHA`: usuário próprio do backend no EMQX, com permissão para **assinar e publicar** em `jll/#` (EMQX > `Access Control` > `Authorization`: `Subscribe` e `Publish`). Sem o Publish, o LED de alerta não acende.
 - `MQTT_CLIENT_ID`: identificação do backend no broker. Com um valor fixo, o broker guarda as mensagens enquanto o backend está desligado por pouco tempo.
 - `MQTT_TOPICO_BASE`: primeiro nível dos tópicos, sem barra: `jll`.
+- `MQTT_PREFIXO_PADRAO`: tópico da bancada sem o último nível (`jll/predio-01/bancada-01`), usado no comando do LED antes da primeira mensagem do ESP32 depois de um reinício.
 - `HEARTBEAT_S`: segundos sem leitura até um ativo sem dispositivo cadastrado ficar Desconectado. Com dispositivo, vale 3 vezes o `sampling_interval_s` do cadastro.
 - `GEMINI_API_KEY`: chave do Google AI Studio (`Get API key`). Opcional.
 - `GEMINI_MODELO`, `GEMINI_MODELO_VOZ` e `GEMINI_VOZ`: modelo de texto, modelo de voz e voz feminina da Luna. Os valores do modelo já funcionam.
 - `SESSAO_SEGREDO`: segredo que assina o cookie da sessão, com no mínimo 32 caracteres. Gere um com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Sem ele, o backend usa um segredo temporário, e todos precisam entrar de novo quando o servidor reinicia.
 - `SESSAO_HORAS`: duração da sessão, em horas (de 1 a 12).
 - `PAINEL_URL`: endereço do painel. É a origem aceita nos pedidos que alteram algo (proteção contra CSRF) e a base do link do e-mail de recuperação de senha. Para abrir o painel por mais de um endereço, separe-os por vírgula; o primeiro vai no e-mail (`localhost` e `127.0.0.1` valem como o mesmo endereço). Cadastre também `PAINEL_URL/redefinir-senha` em Supabase > `Authentication` > `URL Configuration` > `Redirect URLs`; sem isso, o link do e-mail leva para a URL padrão do projeto.
-- `SENHA_TESTE_GESTOR`, `SENHA_TESTE_CONSULTOR` e `SENHA_TESTE_TECNICO`: senhas dos usuários de teste, com no mínimo 8 caracteres. Escolha as suas; elas ficam só no `.env`.
+- `SENHA_TESTE_GESTOR`, `SENHA_TESTE_CONSULTOR` e `SENHA_TESTE_TECNICO`: senhas dos usuários de teste, com 10 a 128 caracteres, pelo menos uma letra e um número (a mesma política da troca de senha; o `npm run usuarios:teste` recusa as fracas). Escolha as suas; elas ficam só no `.env`.
 
 &ensp; O `.env` está no `.gitignore` e não vai para o repositório. Nunca coloque chaves reais no `.env.example`.
 
@@ -419,7 +424,7 @@ npm test
 
 | Sintoma | Causa e solução |
 |---|---|
-| `[mqtt] o broker recusou a assinatura de: ...` | O usuário do backend não tem permissão de assinatura. No EMQX, em `Access Control` > `Authorization`, permita `Subscribe` em `jll/#` para ele e reinicie o backend. |
+| `[mqtt] o broker recusou a assinatura de: ...` | O usuário do backend não tem permissão de assinatura. No EMQX, em `Access Control` > `Authorization`, permita `Subscribe` e `Publish` em `jll/#` para ele e reinicie o backend. |
 | `[banco] não configurado` | `SUPABASE_URL` ou `SUPABASE_CHAVE_SERVICO` vazios ou com o valor de exemplo no `.env`. |
 | `[ingestão] dispositivo "..." não está na tabela devices` | O `device_id` não está cadastrado. Execute o `database/seeds.sql` (passo 2). |
 | `[ingestão] telemetria ignorada em ...` | O JSON publicado não tem algum campo obrigatório; a mensagem diz qual. |

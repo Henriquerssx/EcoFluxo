@@ -8,9 +8,9 @@ export const estadoMqtt = { configurado: false, conectado: false, ultimaMensagem
 let clienteAtual = null;
 
 /** Publica uma mensagem (QoS 1). Sem conexão, não faz nada e devolve false. */
-export function publicar(topico, mensagem) {
+export function publicar(topico, mensagem, opcoes = {}) {
   if (!clienteAtual || !estadoMqtt.conectado) return false;
-  clienteAtual.publish(topico, typeof mensagem === 'string' ? mensagem : JSON.stringify(mensagem), { qos: 1 }, err => {
+  clienteAtual.publish(topico, typeof mensagem === 'string' ? mensagem : JSON.stringify(mensagem), { qos: 1, ...opcoes }, err => {
     if (err) console.warn('[mqtt] não publicou em ' + topico + ': ' + err.message);
   });
   return true;

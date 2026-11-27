@@ -59,7 +59,18 @@ export const buscarCampo = () => buscarJson<Campo>('/api/campo');
 /** Comparação entre edifícios no período (consultor ESG e gestor). */
 export const buscarComparacao = (dias: '7' | '30') => buscarJson<Comparacao>('/api/comparacao?dias=' + dias);
 /** Ficha técnica de um alerta (técnico). */
-export const buscarFicha = (id: string) => buscarJson<FichaAlerta>('/api/campo/alertas/' + encodeURIComponent(id));
+/** Ficha do alerta: distingue alerta inexistente (ou de outro prédio) de falha de conexão. */
+export async function buscarFicha(id: string): Promise<{ ficha: FichaAlerta | null; erro: 'nao-encontrado' | 'rede' | null }> {
+  try {
+    const r = await fetch('/api/campo/alertas/' + encodeURIComponent(id), { cache: 'no-store' });
+    if (r.status === 401) { sessaoCaiu(); return { ficha: null, erro: 'rede' }; }
+    if (r.status === 404) return { ficha: null, erro: 'nao-encontrado' };
+    if (!r.ok) return { ficha: null, erro: 'rede' };
+    return { ficha: (await r.json()) as FichaAlerta, erro: null };
+  } catch {
+    return { ficha: null, erro: 'rede' };
+  }
+}
 
 /** Ação do técnico sobre um alerta; lança erro com a mensagem do servidor. */
 async function acaoAlerta(id: string, acao: 'atendimento' | 'resolver', corpo?: object): Promise<void> {

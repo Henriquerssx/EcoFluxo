@@ -138,6 +138,13 @@ export async function sessaoDoPedido(req) {
   return dados;
 }
 
+/** A sessão já lida continua valendo (não expirou, não saiu, nem trocou a senha depois)? Usado pelo SSE. */
+export function sessaoAtiva(dados, agora = Date.now()) {
+  if (!dados || !dados.exp || dados.exp <= agora || revogadas.has(dados.sid)) return false;
+  const corte = revogadasAntes.get(dados.id);
+  return !(corte && dados.iat < corte);
+}
+
 /**
  * Encerra a sessão: o mesmo cookie deixa de valer, mesmo que alguém o tenha copiado.
  * @returns {{ sessao: string, expira: number } | null}  detalhes para a auditoria (remontam a revogação no reinício)
