@@ -1,30 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="250" viewBox="0 0 760 250">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="360" viewBox="0 0 760 360">
 <rect width="100%" height="100%" fill="#ffffff"/>
-<rect x="30" y="30" width="195" height="166" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
-<text x="127.5" y="50" font-family="Helvetica, Arial, sans-serif" font-size="16.2" text-anchor="middle" fill="#222222" font-weight="bold">ESP32 DevKitC (U1)</text>
-<text x="127.5" y="66" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="middle" fill="#6b6b6b" font-weight="normal">pinos usados neste passo</text>
-<polyline points="225,88 237,88" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="217" y="92" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="end" fill="#222222" font-weight="normal">VIN (5 V)</text>
-<polyline points="225,118 237,118" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="217" y="122" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="end" fill="#222222" font-weight="normal">GND</text>
-<polyline points="225,148 237,148" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="217" y="152" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="end" fill="#222222" font-weight="normal">GPIO 21</text>
-<polyline points="225,178 237,178" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="217" y="182" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="end" fill="#222222" font-weight="normal">GPIO 22</text>
-<rect x="450" y="30" width="290" height="166" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
-<text x="595.0" y="50" font-family="Helvetica, Arial, sans-serif" font-size="16.2" text-anchor="middle" fill="#222222" font-weight="bold">Display LCD 16x2 (S07)</text>
-<text x="595.0" y="66" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="middle" fill="#6b6b6b" font-weight="normal">adaptador I2C PCF8574 · 0x27</text>
-<polyline points="438,88 450,88" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="458" y="92" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">VCC</text>
-<polyline points="438,118 450,118" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="458" y="122" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">GND</text>
-<polyline points="438,148 450,148" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="458" y="152" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">SDA</text>
-<polyline points="438,178 450,178" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="458" y="182" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">SCL</text>
-<polyline points="237,88 438,88" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="237,118 438,118" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="237,148 438,148" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="237,178 438,178" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="20" y="236" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="start" fill="#6b6b6b" font-weight="normal" font-style="italic">Barramento I2C principal (Wire). Se o fundo acender sem texto, ajuste o contraste no trimpot azul do adaptador.</text>
+<rect x="20" y="80" width="195" height="166" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
+<text x="117.5" y="100" font-family="Helvetica, Arial, sans-serif" font-size="16.2" text-anchor="middle" fill="#222222" font-weight="bold">ESP32 DevKitC (U1)</text>
+<text x="117.5" y="116" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="middle" fill="#6b6b6b" font-weight="normal">pinos usados neste passo</text>
+<polyline points="215,138 227,138" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="207" y="142" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="end" fill="#222222" font-weight="normal">3V3</text>
+<polyline points="215,168 227,168" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="207" y="172" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="end" fill="#222222" font-weight="normal">GND</text>
+<polyline points="215,198 227,198" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="207" y="202" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="end" fill="#222222" font-weight="normal">GPIO 21</text>
+<polyline points="215,228 227,228" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="207" y="232" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="end" fill="#222222" font-weight="normal">GPIO 22</text>
+<rect x="300" y="80" width="190" height="166" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
+<text x="395.0" y="100" font-family="Helvetica, Arial, sans-serif" font-size="16.2" text-anchor="middle" fill="#222222" font-weight="bold">Conversor de nível</text>
+<text x="395.0" y="116" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="middle" fill="#6b6b6b" font-weight="normal">3,3 V ↔ 5 V</text>
+<polyline points="288,138 300,138" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="308" y="142" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">LV</text>
+<polyline points="288,168 300,168" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="308" y="172" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">GND</text>
+<polyline points="288,198 300,198" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="308" y="202" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">LV1</text>
+<polyline points="288,228 300,228" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="308" y="232" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">LV2</text>
+<polyline points="227,138 288,138" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="227,168 288,168" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="227,198 288,198" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="227,228 288,228" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="490,138 502,138" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="482" y="142" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="end" fill="#222222" font-weight="normal">HV</text>
+<polyline points="490,168 502,168" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="482" y="172" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="end" fill="#222222" font-weight="normal">GND</text>
+<polyline points="490,198 502,198" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="482" y="202" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="end" fill="#222222" font-weight="normal">HV1</text>
+<polyline points="490,228 502,228" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="482" y="232" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="end" fill="#222222" font-weight="normal">HV2</text>
+<rect x="565" y="80" width="180" height="166" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="2"/>
+<text x="655.0" y="100" font-family="Helvetica, Arial, sans-serif" font-size="16.2" text-anchor="middle" fill="#222222" font-weight="bold">LCD 16x2 (S07)</text>
+<text x="655.0" y="116" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="middle" fill="#6b6b6b" font-weight="normal">PCF8574 · 0x27</text>
+<polyline points="553,138 565,138" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="573" y="142" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">VCC</text>
+<polyline points="553,168 565,168" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="573" y="172" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">GND</text>
+<polyline points="553,198 565,198" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="573" y="202" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">SDA</text>
+<polyline points="553,228 565,228" fill="none" stroke="#222222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="573" y="232" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">SCL</text>
+<polyline points="502,138 553,138" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="527.5" cy="138" r="4" fill="#1f5fa8"/>
+<polyline points="527.5,138 527.5,86" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="527.5,86 527.5,76" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="517.5,76 537.5,76" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="527.5" y="70" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="middle" fill="#1f5fa8" font-weight="bold">trilho de 5 V</text>
+<polyline points="502,168 553,168" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="502,198 553,198" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="502,228 553,228" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="20" y="300" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="start" fill="#6b6b6b" font-weight="normal">Lado de 3,3 V (LV) ligado ao ESP32; lado de 5 V (HV) ligado ao display.</text>
+<text x="20" y="346" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="start" fill="#6b6b6b" font-weight="normal" font-style="italic">O adaptador do display puxa SDA e SCL para 5 V: sem o conversor, esses 5 V chegariam aos GPIO 21 e 22.</text>
 </svg>

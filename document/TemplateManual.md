@@ -25,7 +25,7 @@
 | 24/11/2026 | 0.5 | Laiza Guimarães | Preenchimento e consolidação da Seção 1.2 (Requisitos de Conectividade): tipo de Wi-Fi, necessidade de internet, endereço e portas do broker MQTT (EMQX Cloud), tabela de liberação de portas para TI e navegadores compatíveis com o dashboard (Card #159) |
 | 24/11/2026 | 0.6 | Heitor Goulart | Preenchimento da Seção 3 (Guia de Instalação): local e fixação do módulo central, alimentação, posicionamento de cada sensor, conferência da instalação pelo display, LEDs e dashboard, e gravação do firmware (Card #177) |
 | 25/11/2026 | 0.7 | Heitor Goulart | Preenchimento da Seção 2 (Guia de Montagem): ferramentas, esquemático geral, tabela de pinos conferida com o firmware e passo a passo ilustrado com avisos de cuidado (Card #176) |
-| 26/11/2026 | 0.8 | Heitor Goulart | Correções da revisão do MR !95 nas Seções 2 e 3: figuras legíveis no celular, esquemático geral na vertical, fotos da bancada e conferência antes de energizar em cada passo da montagem; diferenças entre bancada e campo, conferência do microSD e da última comunicação no painel, leitura válida e quando chamar a equipe técnica (Cards #176 e #177) |
+| 26/11/2026 | 0.8 | Heitor Goulart | Correções da revisão do MR !95 nas Seções 2 e 3: figuras legíveis no celular, esquemático geral na vertical, fotos da bancada e conferência antes de energizar em cada passo da montagem; diferenças entre bancada e campo, conferência do microSD e da última comunicação no painel, leitura válida e quando chamar a equipe técnica; display ligado por conversor de nível, conferência do YF-S201 de reposição e instruções com referências localizáveis na bancada e no formato "onde olhar, o que esperar e o que fazer" (Cards #176 e #177) |
 
 ---
 
@@ -214,12 +214,13 @@ A Tabela 3 relaciona cada pino de componente à sua ligação. Os pinos são os 
 | **LED Difuso 5 mm vermelho (`S03`)** | Ânodo (+) / cátodo (−) | `GPIO 26` pelo resistor `R11` (220 Ω) / GND | — |
 | **LED Difuso 5 mm azul (`S04`)** | Ânodo (+) / cátodo (−) | `GPIO 32` pelo resistor `R13` (100 Ω) / GND | Único LED com resistor de 100 Ω. |
 | **LED Difuso 5 mm branco (`S06`)** | Ânodo (+) / cátodo (−) | `GPIO 4` pelo resistor `R12` (220 Ω) / GND | — |
-| **Botão Tátil 6×6 mm (`BTN1`)** | Terminal 1 / terminal 2 | Nó entre `R3` e `R4` / GND | `R3` (10 kΩ) do 3,3 V ao nó; `R4` (10 kΩ) do nó ao `GPIO 35`; `C1` (100 nF) do `GPIO 35` ao GND. |
-| **Display LCD 16×2 (`HD44780`) + Adaptador I2C `PCF8574` (`S07`)** | VCC / GND / SDA / SCL | 5 V / GND / `GPIO 21` / `GPIO 22` | I2C principal (`Wire`), endereço `0x27`. |
+| **Botão Tátil 6×6 mm (`BTN1`)** | Terminal 1 / terminal 2 | Fileira onde `R3` e `R4` se encontram / GND | `R3` (10 kΩ) vai do 3,3 V até essa fileira; `R4` (10 kΩ) vai dessa fileira ao `GPIO 35`; `C1` (100 nF) vai do `GPIO 35` ao GND. |
+| **Display LCD 16×2 (`HD44780`) + Adaptador I2C `PCF8574` (`S07`)** | VCC / GND / SDA / SCL | 5 V / GND / HV1 do conversor / HV2 do conversor | I2C principal (`Wire`), endereço `0x27`. SDA e SCL nunca vão direto ao ESP32: passam pelo conversor de nível. |
+| **Conversor de Nível Lógico 3,3 V ↔ 5 V (bidirecional)** | LV / HV / GND / LV1 / LV2 / HV1 / HV2 | 3,3 V / 5 V / GND / `GPIO 21` / `GPIO 22` / SDA do display / SCL do display | Mantém o lado do ESP32 em 3,3 V e o lado do display em 5 V. Ainda não consta na lista do kit (Tabela 1) e precisa ser providenciado. |
 | **Módulo Leitor microSD SPI (`SD1`) + Cartão 16 GB** | VCC / GND / CS / SCK / MOSI / MISO | 5 V / GND / `GPIO 5` / `GPIO 18` / `GPIO 23` / `GPIO 19` | SPI (`VSPI`), cartão em FAT32. |
-| **Sensor de Vazão de Água `YF-S201` (`FS1`)** | Fio vermelho / preto / amarelo | 5 V / GND / `GPIO 27` | `R1` e `R2` (10 kΩ cada, em série) do `GPIO 27` ao GND reduzem o sinal para cerca de 3,3 V. |
+| **Sensor de Vazão de Água `YF-S201` (`FS1`)** | Fio vermelho / preto / amarelo | 5 V / GND / `GPIO 27` | `R1` e `R2` (10 kΩ cada, um em seguida do outro) vão do `GPIO 27` ao GND e reduzem o sinal para cerca de 3,3 V. O valor depende do resistor interno de 10 kΩ do sensor testado: numa peça de reposição, confira a saída antes de ligar (Passo 6). |
 | **Sensor de Vazamento / Nível de Água (`LK1`)** | + / − / S | 3,3 V / GND / `GPIO 34` | Sempre no 3,3 V. A placa sensora liga ao módulo pelos dois fios dela. |
-| **Transformador de Corrente `SCT-013-030` (`SCT1`) e Conector Jack P2 (`J1`)** | Ponta (*tip*) / manga (*sleeve*) do jack | `GPIO 39` / nó de *bias* | Nó de *bias*: `R7` (10 kΩ) do 3,3 V ao nó, `R8` (6,8 kΩ) e `C2` (10 µF, negativo no GND) do nó ao GND. |
+| **Transformador de Corrente `SCT-013-030` (`SCT1`) e Conector Jack P2 (`J1`)** | Ponta (*tip*) / manga (*sleeve*) do jack | `GPIO 39` / fileira onde `R7`, `R8` e `C2` se encontram | Nessa fileira, `R7` (10 kΩ) chega do 3,3 V, e `R8` (6,8 kΩ) e `C2` (10 µF, negativo no GND) saem para o GND. Ela fica em cerca de 1,34 V (polarização, ou *bias*). |
 | **Sensor de Tensão AC `ZMPT101B` (`V1`)** | VCC / GND / OUT | 5 V / GND / `GPIO 36` pelo resistor `R5` (10 kΩ) | `R6` (10 kΩ) do `GPIO 36` ao GND. O borne do primário liga ao cabo de força 2P (tomada de 127 V). |
 | **Sensor Ambiental `AHT10` (`ENV1`)** | VCC / GND / SDA / SCL | 3,3 V / GND / `GPIO 16` / `GPIO 17` | I2C secundário (`Wire1`), endereço `0x38`. Nunca no 5 V. |
 | **Sensor de Distância Laser ToF `VL53L0X` (`TOF1`)** | VIN / GND / SDA / SCL | 3,3 V / GND / `GPIO 16` / `GPIO 17` | I2C secundário (`Wire1`), endereço `0x29`. XSHUT e GPIO1 ficam sem ligação. |
@@ -261,29 +262,37 @@ Cada passo diz onde ligar, mostra a figura das ligações e termina com uma conf
 
 #### Passo 3: Montar o botão com o filtro contra trepidação
 
-1. Ligue o resistor `R3` (10 kΩ) do trilho de **3,3 V** até uma fileira livre da protoboard. Essa fileira é o nó do botão.
-2. Ligue um terminal do botão (`BTN1`) ao nó e o outro ao GND.
-3. Ligue o resistor `R4` (10 kΩ) do nó até o `GPIO 35`.
+1. Escolha uma fileira livre da protoboard para o botão. Ligue o resistor `R3` (10 kΩ) do trilho de **3,3 V** até essa fileira.
+2. Encaixe o botão (`BTN1`) com um terminal nessa mesma fileira e ligue o outro terminal ao GND.
+3. Ligue o resistor `R4` (10 kΩ) dessa fileira (onde `R3` e `R4` se encontram) até o `GPIO 35`.
 4. Ligue o capacitor `C1` (100 nF) do `GPIO 35` ao GND, como na Figura 5.
 
 *Figura 5: Passo 3 - Botão com filtro RC no GPIO 35.*
 ![Figura 5 - Botão com filtro RC](../assets/manual/montagem/passo-03-botao.svg)
 *Fonte: Elaborado pelos autores (2026).*
 
-**Confira antes de seguir:** o `R3` sai do trilho de 3,3 V, e não do de 5 V; o botão fica entre o nó e o GND; o `C1` fica entre o `GPIO 35` e o GND. O botão de 4 pernas tem pares ligados por dentro: com o multímetro, confirme que os dois terminais usados só se conectam quando o botão é apertado.
+**Confira antes de seguir:** o `R3` sai do trilho de 3,3 V, e não do de 5 V; o botão fica entre a fileira de `R3` e `R4` e o GND; o `C1` fica entre o `GPIO 35` e o GND. O botão de 4 pernas tem pares ligados por dentro: com o multímetro, confirme que os dois terminais usados só se conectam quando o botão é apertado.
 
 > ⚠️ **Alimentação:** o `GPIO 35` não aceita mais de 3,3 V.
 
-#### Passo 4: Ligar o display LCD
+#### Passo 4: Ligar o display LCD pelo conversor de nível
 
-1. Ligue os quatro pinos do adaptador I2C do display (`S07`) como na Figura 6: VCC no **5 V**, GND no GND, SDA no `GPIO 21` e SCL no `GPIO 22`.
-2. Se no Passo 11 o fundo do display acender sem texto, gire devagar o trimpot azul do adaptador com a chave de fenda até as letras aparecerem.
+O adaptador I2C do display (`S07`) é alimentado em 5 V e tem resistores que puxam as linhas SDA e SCL para essa mesma tensão. Ligado direto, ele colocaria 5 V nos `GPIO 21` e `GPIO 22`, acima do limite de 3,3 V do ESP32. Por isso, o display passa por um conversor de nível lógico 3,3 V ↔ 5 V, que mantém cada lado na sua tensão.
 
-*Figura 6: Passo 4 - Ligação do display LCD 16x2 no barramento I2C principal.*
+1. Encaixe o conversor de nível na protoboard. Do lado marcado **LV** (baixa tensão), ligue LV no **3,3 V**, GND no GND, LV1 no `GPIO 21` e LV2 no `GPIO 22`.
+2. Do lado marcado **HV** (alta tensão), ligue HV no **5 V**, GND no GND, HV1 no SDA do display e HV2 no SCL do display.
+3. Ligue o VCC do display no **5 V** e o GND no GND, como na Figura 6.
+4. Se no Passo 11 o fundo do display acender sem texto, gire devagar o trimpot azul do adaptador com a chave de fenda até as letras aparecerem.
+
+> O conversor de nível ainda não consta na lista do kit (Tabela 1) e precisa ser providenciado junto com os demais componentes.
+
+*Figura 6: Passo 4 - Ligação do display LCD 16x2 pelo conversor de nível no barramento I2C principal.*
 ![Figura 6 - Display LCD](../assets/manual/montagem/passo-04-lcd.svg)
 *Fonte: Elaborado pelos autores (2026).*
 
-**Confira antes de seguir:** SDA no `GPIO 21` e SCL no `GPIO 22`, sem inverter; o display está no 5 V. Nenhum sensor vai nestes dois pinos.
+**Confira antes de seguir:** o LV do conversor está no 3,3 V e o HV no 5 V, sem inverter; o SDA usa o mesmo canal dos dois lados (LV1 e HV1), e o SCL também (LV2 e HV2); nenhum fio do display vai direto ao ESP32. Nenhum sensor vai nos `GPIO 21` e `GPIO 22`.
+
+> ⚠️ **Alimentação:** não ligue o SDA e o SCL do display direto aos `GPIO 21` e `GPIO 22`.
 
 #### Passo 5: Ligar o leitor de cartão microSD
 
@@ -306,13 +315,15 @@ Cada passo diz onde ligar, mostra a figura das ligações e termina com uma conf
 
 1. Ligue o fio **vermelho** do sensor (`FS1`) ao **5 V** e o fio **preto** ao GND.
 2. Ligue o fio **amarelo** ao `GPIO 27`.
-3. Na mesma fileira do fio amarelo, ligue os resistores `R1` e `R2` (10 kΩ cada) em série até o GND, como na Figura 9. Eles reduzem os pulsos de 5 V do sensor para cerca de 3,3 V, o limite do `ESP32`.
+3. Na mesma fileira do fio amarelo, ligue o `R1` (10 kΩ) até uma fileira livre e, dessa fileira, o `R2` (10 kΩ) até o GND, como na Figura 9. Os dois resistores, um em seguida do outro, reduzem os pulsos de 5 V do sensor para cerca de 3,3 V, o limite do `ESP32`.
+
+Essa redução só dá certo porque o sensor usado nos testes tem, por dentro, um resistor de 10 kΩ entre o fio amarelo e os 5 V. Outros lotes do `YF-S201` podem ter um resistor interno diferente ou nenhum. **Se for usar uma peça de reposição**, confira a saída antes de ligá-la ao ESP32: com o sensor alimentado, o `R1` e o `R2` ligados e o fio amarelo ainda fora do `GPIO 27`, meça com o multímetro a tensão entre o fio amarelo e o GND enquanto a água passa pelo sensor (ou girando a hélice com um sopro). O valor mais alto deve ficar perto de 3,3 V e nunca acima disso. Se passar de 3,3 V ou ficar sempre em 0 V, não ligue o sensor e chame a equipe técnica para ajustar os resistores.
 
 *Figura 9: Passo 6 - Ligação do sensor de vazão com o divisor de tensão.*
 ![Figura 9 - Sensor de vazão YF-S201](../assets/manual/montagem/passo-06-yf-s201.svg)
 *Fonte: Elaborado pelos autores (2026).*
 
-**Confira antes de seguir:** o fio amarelo e os dois resistores estão na mesma fileira, e o último resistor termina no GND.
+**Confira antes de seguir:** o fio amarelo e o `R1` estão na mesma fileira; o `R1` e o `R2` se encontram em outra fileira; o `R2` termina no GND.
 
 > ⚠️ **Alimentação:** sem o `R1` e o `R2`, o sinal de 5 V chega direto ao `GPIO 27` e pode danificar o `ESP32`. Mantenha a protoboard longe da tubulação e da água.
 
@@ -336,9 +347,9 @@ Cada passo diz onde ligar, mostra a figura das ligações e termina com uma conf
 #### Passo 8: Montar o circuito do sensor de corrente SCT-013-030
 
 1. Encaixe o jack P2 (`J1`) na protoboard.
-2. Monte o nó de *bias*: ligue o resistor `R7` (10 kΩ) do trilho de **3,3 V** até uma fileira livre (o nó) e, desse nó, ligue o resistor `R8` (6,8 kΩ) ao GND.
-3. Ligue o capacitor `C2` (10 µF) do nó ao GND, com a **perna negativa no GND**.
-4. Ligue a manga (*sleeve*) do jack ao nó e a ponta (*tip*) ao `GPIO 39`, como na Figura 12.
+2. Escolha uma fileira livre para a polarização (*bias*) do sensor. Ligue o resistor `R7` (10 kΩ) do trilho de **3,3 V** até essa fileira e, dela, o resistor `R8` (6,8 kΩ) até o GND.
+3. Ligue o capacitor `C2` (10 µF) dessa mesma fileira ao GND, com a **perna negativa no GND**.
+4. Ligue a manga (*sleeve*) do jack à fileira onde `R7`, `R8` e `C2` se encontram, e a ponta (*tip*) ao `GPIO 39`, como na Figura 12.
 5. Encaixe o plugue P2 do `SCT-013-030 (SCT1)` no jack (Figura 13).
 
 *Figura 12: Passo 8 - Circuito de bias do sensor de corrente no GPIO 39.*
@@ -349,7 +360,7 @@ Cada passo diz onde ligar, mostra a figura das ligações e termina com uma conf
 ![Figura 13 - Sensor de corrente na bancada](../assets/computacao/prototipo-fisico/sensor-energia.png)
 *Fonte: Elaborado pelos autores (2026).*
 
-**Confira antes de seguir:** o `R7` sai do trilho de 3,3 V; a faixa clara do `C2` (negativo) está no GND; a ponta do jack vai ao `GPIO 39` e a manga ao nó, e não ao contrário.
+**Confira antes de seguir:** o `R7` sai do trilho de 3,3 V; a faixa clara do `C2` (negativo) está no GND; a ponta do jack vai ao `GPIO 39` e a manga à fileira de `R7`, `R8` e `C2`, e não ao contrário.
 
 > ⚠️ **Polaridade:** o `C2` é eletrolítico e, invertido, pode estufar. **Alimentação:** o `R7` vai ao 3,3 V, nunca ao 5 V.
 
@@ -524,11 +535,17 @@ O módulo central é a protoboard (`PB1`) com o `ESP32 DevKitC (U1)`, o display 
 
 ### 3.6. Como saber se a instalação está correta
 
-Faça as cinco conferências abaixo, na ordem. Para todas elas basta olhar o dispositivo e o celular, sem nenhuma ferramenta.
+Faça as cinco conferências abaixo, na ordem. Cada uma diz onde olhar, o que esperar e o que fazer se algo sair do esperado. Basta olhar o dispositivo e o celular, sem nenhuma ferramenta.
 
-**1. LEDs:** com tudo funcionando, o **LED verde fica aceso fixo** e o **LED branco pisca a cada 1 segundo**. O branco piscando é normal nesta versão: ele indica que o dispositivo está configurado para ler todos os sensores. Se outra combinação aparecer, consulte a Tabela 7.
+**1. LEDs**
+* **Onde olhar:** nos cinco LEDs do dispositivo.
+* **O que esperar:** o **LED verde aceso fixo** e o **LED branco piscando a cada 1 segundo**. O branco piscando é normal nesta versão: ele indica que o dispositivo está configurado para ler todos os sensores.
+* **Se estiver diferente:** procure a combinação na Tabela 7 e siga a coluna "O que fazer".
 
-**2. Telas do display:** cada toque curto no botão passa para a tela seguinte. Percorra todas as telas e faça o teste rápido de cada sensor (Tabela 6). Nenhuma tela deve mostrar `SEM LEITURA`.
+**2. Telas do display**
+* **Onde olhar:** no display. Cada toque curto no botão passa para a tela seguinte.
+* **O que esperar:** cada tela mostra os valores da Tabela 6, e o teste rápido de cada sensor dá o resultado indicado.
+* **Se estiver diferente:** se uma tela mostrar `SEM LEITURA`, confira os cabos daquele sensor (Seção 2). Se continuar, chame a equipe técnica.
 
 **Tabela 6: Telas do display e teste rápido de cada sensor**
 
@@ -548,11 +565,20 @@ Faça as cinco conferências abaixo, na ordem. Para todas elas basta olhar o dis
 
 > Se o aviso `SD!` aparecer no fim da segunda linha de qualquer tela, o cartão de memória não está gravando. Desligue o dispositivo e reencaixe o cartão.
 
-**3. Conexão com a internet:** confira os LEDs mais uma vez. **Amarelo aceso sozinho** significa que o dispositivo não conectou ao Wi-Fi: refaça a configuração da Seção 4 ou procure um ponto com sinal melhor. **Amarelo e azul acesos** significa que o Wi-Fi funciona, mas o dispositivo não chega ao servidor: peça à TI para liberar a porta **8883** (Seção 1.2.4). Se nenhum dos dois aparecer, o dispositivo está conectado.
+**3. Conexão com a internet**
+* **Onde olhar:** nos LEDs amarelo e azul.
+* **O que esperar:** nenhum dos dois aceso.
+* **Se estiver diferente:** **amarelo aceso sozinho** quer dizer que o dispositivo não entrou no Wi-Fi: refaça a configuração da Seção 4 ou procure um ponto com sinal melhor. **Amarelo e azul acesos** quer dizer que o Wi-Fi funciona, mas o dispositivo não chega ao servidor: peça à TI do edifício para liberar a porta **8883** (Seção 1.2.4).
 
-**4. Cartão de memória:** ao ligar, o display mostrou `SD: OK`, e nenhuma tela mostra o aviso `SD!` no fim da segunda linha. Os LEDs verde e amarelo também não acendem juntos (Tabela 7). Sem o cartão funcionando, as medições feitas enquanto a rede estiver fora do ar são perdidas.
+**4. Cartão de memória**
+* **Onde olhar:** no display, logo ao ligar, e no fim da segunda linha de qualquer tela.
+* **O que esperar:** `SD: OK` ao ligar e nenhum aviso `SD!` depois. Sem o cartão funcionando, as medições feitas enquanto a rede estiver fora do ar são perdidas.
+* **Se estiver diferente:** desligue o dispositivo, reencaixe o cartão e ligue de novo. Se o aviso voltar, chame a equipe técnica.
 
-**5. Painel:** no celular ou no computador, abra o painel da plataforma EcoFluxo, entre na aba **Ativos** e localize o equipamento monitorado. A coluna **Atualizado** (ou o campo **Última comunicação**, no detalhe do ativo) deve mostrar poucos segundos atrás, porque o dispositivo envia medições a cada 10 segundos. O estado não pode ser `Desconectado`: o painel marca o ativo assim depois de 3 ciclos seguidos sem leitura.
+**5. Painel**
+* **Onde olhar:** no painel da plataforma EcoFluxo, pelo celular ou pelo computador. Abra a aba **Ativos** e localize o equipamento monitorado.
+* **O que esperar:** a coluna **Atualizado** mostra poucos segundos atrás, e o estado não é `Desconectado`. Tocando no equipamento, o campo **Última comunicação** mostra o mesmo horário.
+* **Se estiver diferente:** se o equipamento continuar como `Desconectado`, confira o Wi-Fi do local (conferência 3). Se ele nem aparecer na lista, peça à coordenação de *facilities* para cadastrar o dispositivo.
 
 Se as cinco conferências derem certo, a instalação está concluída. Deixe o dispositivo funcionando por 2 minutos e confira se o LED verde continua aceso, sem nenhum LED vermelho piscando.
 
