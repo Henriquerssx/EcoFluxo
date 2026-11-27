@@ -4001,7 +4001,7 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 | [CS01](#cs01) | Operação normal, do sensor ao painel | Sucesso | Juliana Ribeiro | Ver o estado real dos equipamentos sem ir até eles | RF04, RF05, RF07, RNF03 | Planejado |
 | [CS02](#cs02) | Temperatura do ar-condicionado acima do limiar gera alerta | Sucesso | Marcos Oliveira | Saber na hora quando um ativo Tier 1 sai do normal | RF07, RF08, RN02, RN03, RNF02, RNF07 | Planejado |
 | [CS03](#cs03) | Consumo de energia de uma carga conhecida chega correto ao painel | Sucesso | Pedro Vaz | Usar números corretos nos relatórios ESG | RF04, RF05, RF11, RNF01 | Planejado |
-| [CS04](#cs04) | Sensor de temperatura desconectado durante a operação | Falha | Marcos Oliveira | Não confundir falha de sensor com anomalia do equipamento | RF06, RF07, RF08, RN08 | Planejado |
+| [CS04](#cs04) | Sensor de temperatura desconectado durante a operação | Falha | Marcos Oliveira | Não confundir falha de sensor com anomalia do equipamento | RF06, RF07, RF08, RN08 | Aprovado |
 | [CS05](#cs05) | Queda do Wi-Fi na casa de máquinas | Falha | Marcos Oliveira | Continuar coletando com sinal fraco e não confiar em dado parado | RF03, RF07, RN07, RNF05 | Planejado |
 | [CS06](#cs06) | Broker indisponível com a rede do prédio funcionando | Falha | Juliana Ribeiro | Saber quando os dados pararam de chegar | RF03, RF05, RF07, RN07 | Planejado |
 
@@ -4074,7 +4074,7 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 <a id="cs04"></a>
 
 <details>
-<summary><strong>CS04 - Sensor de temperatura desconectado durante a operação | Planejado</strong></summary>
+<summary><strong>CS04 - Sensor de temperatura desconectado durante a operação | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -4085,9 +4085,10 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 | **Configuração do ambiente** | Ambiente padrão, com o `AHT10` em `STATUS_NORMAL`, o limiar do CS02 cadastrado para o `Ar-condicionado` e nenhum alerta aberto para esse ativo. |
 | **Ação do usuário** | 1. Com o sistema em operação, retirar o jumper de SDA (`GPIO 16`) do `AHT10`, como no [CT51](#ct51).<br>2. Observar 6 ciclos (60 s) no LCD, no MQTTX Web e no painel.<br>3. Recolocar o jumper e observar mais 3 ciclos. |
 | **Resposta esperada do sistema** | - No dispositivo: `SEM LEITURA` na tela do ambiente, LEDs amarelo, vermelho (piscando) e azul, e mensagens de temperatura e umidade publicadas com `STATUS_SENSOR_FAULT`, enquanto energia e vazamento seguem em `STATUS_NORMAL`.<br>- No painel: a medição do `Ar-condicionado` sinalizada como falha de sensor, sem aparecer como uma temperatura válida.<br>- Nenhum alerta de temperatura criado, porque falha de sensor não é anomalia do equipamento ([**RF06**](#rf06)).<br>- O ativo não passa para `Desconectado`, porque o dispositivo continua se comunicando.<br>- As leituras com falha ficam gravadas na base e fora das médias e dos totais ([**RN08**](#rn08)).<br>- Após recolocar o jumper: `STATUS_NORMAL` em até 2 ciclos e a temperatura válida de volta ao painel, sem reiniciar o ESP32.<br>**Critério de aprovação:** todos os itens atendidos. |
-| **Resultado obtido** | Não executado nesta etapa. |
-| **Status** | Planejado |
-| **Observações** | Tipo: Falha. Evidências sugeridas: vídeo do dispositivo e do painel durante a retirada e a volta do jumper e print do MQTTX Web com as mensagens marcadas com `STATUS_SENSOR_FAULT`. |
+| **Resultado obtido** | Ao desconectar o AHT10, o LCD exibiu `SEM LEITURA` e os LEDs amarelo, vermelho piscante e azul sinalizaram a falha. A temperatura e a umidade foram publicadas com `STATUS_SENSOR_FAULT`, enquanto energia e vazamento permaneceram em `STATUS_NORMAL`.<br>O painel indicou falha de sensor, sem apresentar temperatura válida, gerar alerta de temperatura ou marcar o ativo como `Desconectado`. A base registrou as leituras com falha e as excluiu das médias e dos totais.<br>Após recolocar o jumper, o sensor voltou a `STATUS_NORMAL` em até dois ciclos e a temperatura válida reapareceu no painel sem reiniciar o ESP32. |
+| **Status** | Aprovado |
+| **Evidências** | [Vídeo do CS04 — desconexão do sensor de temperatura](https://www.youtube.com/shorts/U2wpB5KkMLg) |
+| **Observações** | Tipo: Falha. |
 
 </details>
 
