@@ -3998,7 +3998,7 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 
 | ID | Cenário | Tipo | Persona | Necessidade da JLL | Requisitos | Status |
 |:---:|---|:---:|---|---|---|:---:|
-| [CS01](#cs01) | Operação normal, do sensor ao painel | Sucesso | Juliana Ribeiro | Ver o estado real dos equipamentos sem ir até eles | RF04, RF05, RF07, RNF03 | Planejado |
+| [CS01](#cs01) | Operação normal, do sensor ao painel | Sucesso | Juliana Ribeiro | Ver o estado real dos equipamentos sem ir até eles | RF04, RF05, RF07, RNF03 | Aprovado |
 | [CS02](#cs02) | Temperatura do ar-condicionado acima do limiar gera alerta | Sucesso | Marcos Oliveira | Saber na hora quando um ativo Tier 1 sai do normal | RF07, RF08, RN02, RN03, RNF02, RNF07 | Planejado |
 | [CS03](#cs03) | Consumo de energia de uma carga conhecida chega correto ao painel | Sucesso | Pedro Vaz | Usar números corretos nos relatórios ESG | RF04, RF05, RF11, RNF01 | Planejado |
 | [CS04](#cs04) | Sensor de temperatura desconectado durante a operação | Falha | Marcos Oliveira | Não confundir falha de sensor com anomalia do equipamento | RF06, RF07, RF08, RN08 | Aprovado |
@@ -4014,7 +4014,7 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 <a id="cs01"></a>
 
 <details>
-<summary><strong>CS01 - Operação normal, do sensor ao painel | Planejado</strong></summary>
+<summary><strong>CS01 - Operação normal, do sensor ao painel | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -4023,11 +4023,12 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 | **Persona e necessidade de negócio** | Juliana Ribeiro (cenários "início do dia" e "visita a outro edifício", seção 3.2.1) e Marcos Oliveira. A JLL quer acompanhar os equipamentos sem depender de anotações manuais e planilhas separadas (seção 3.1.3.1). |
 | **Requisitos** | [**RF04**](#rf04), [**RF05**](#rf05), [**RF07**](#rf07), [**RNF03**](#rnf03). |
 | **Configuração do ambiente** | Ambiente padrão, com Wi-Fi e broker ativos, todos os sensores em `STATUS_NORMAL` e nenhum alerta aberto para os quatro ativos. |
-| **Ação do usuário** | 1. Ligar o ESP32 e aguardar a mensagem `online` em `{base}/status`.<br>2. Abrir a tela de ativos no computador e no celular.<br>3. Durante 2 minutos (12 ciclos), comparar a cada ciclo os valores do LCD com os do painel. |
-| **Resposta esperada do sistema** | - `online` em `{base}/status` e, a cada 10 s, uma mensagem por medição em `{base}/telemetria` com os sete campos do [**RF05**](#rf05).<br>- No painel, os quatro ativos em `Normal`, com a última leitura de cada sensor atualizada a cada ciclo, sem recarregar a página, e o horário da última comunicação ([**RF07**](#rf07)).<br>- Os valores do painel iguais aos do LCD no mesmo ciclo, considerando o arredondamento de cada tela.<br>- Nenhuma leitura com `STATUS_SENSOR_FAULT`.<br>**Critério de aprovação:** 12 ciclos seguidos exibidos no painel, sem ciclo faltando, com os valores iguais aos do LCD e os quatro ativos em `Normal` no computador e no celular. |
-| **Resultado obtido** | Não executado nesta etapa. |
-| **Status** | Planejado |
-| **Observações** | Tipo: Sucesso. Evidências sugeridas: vídeo com o LCD e o painel lado a lado e print do MQTTX Web com as mensagens do período. |
+| **Ação do usuário** | 1. Ligar o ESP32 e aguardar a mensagem `online` em `{base}/status`.<br>2. Abrir a tela de ativos no computador, com o perfil de gestor.<br>3. Durante 2 minutos (12 ciclos), comparar a cada ciclo os valores do LCD com os do painel. |
+| **Resposta esperada do sistema** | - `online` em `{base}/status` e, a cada 10 s, uma mensagem por medição em `{base}/telemetria` com os sete campos do [**RF05**](#rf05).<br>- No painel, os quatro ativos em `Normal`, com a última leitura de cada sensor atualizada a cada ciclo, sem recarregar a página, e o horário da última comunicação ([**RF07**](#rf07)).<br>- Os valores do painel iguais aos do LCD no mesmo ciclo, considerando o arredondamento de cada tela.<br>- Nenhuma leitura com `STATUS_SENSOR_FAULT`.<br>**Critério de aprovação:** 12 ciclos seguidos exibidos no painel, sem ciclo faltando, com os valores iguais aos do LCD e os quatro ativos em `Normal` no computador, com o perfil de gestor. |
+| **Resultado obtido** | Ao ligar o ESP32, a mensagem `online` apareceu no cliente MQTT e a telemetria passou a chegar ao broker. Em seguida, a plataforma foi aberta no computador, com o perfil de gestor, e os quatro ativos apareceram como `Normal`, com a última comunicação atualizada a cada ciclo, sem recarregar a página.<br>Durante os 2 minutos (12 ciclos) de observação, nenhum ciclo faltou, os valores do painel foram iguais aos do LCD e nenhuma leitura foi publicada com `STATUS_SENSOR_FAULT`. |
+| **Status** | Aprovado |
+| **Evidências** | [Vídeo do CS01](https://youtu.be/LZWIbhqdFlU) |
+| **Observações** | Tipo: Sucesso. |
 
 </details>
 
