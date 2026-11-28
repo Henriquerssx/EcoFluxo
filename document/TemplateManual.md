@@ -26,6 +26,7 @@
 | 24/11/2026 | 0.6 | Heitor Goulart | Preenchimento da Seção 3 (Guia de Instalação): local e fixação do módulo central, alimentação, posicionamento de cada sensor, conferência da instalação pelo display, LEDs e dashboard, e gravação do firmware (Card #177) |
 | 25/11/2026 | 0.7 | Heitor Goulart | Preenchimento da Seção 2 (Guia de Montagem): ferramentas, esquemático geral, tabela de pinos conferida com o firmware e passo a passo ilustrado com avisos de cuidado (Card #176) |
 | 26/11/2026 | 0.8 | Heitor Goulart | Correções da revisão do MR !95 nas Seções 2 e 3: figuras legíveis no celular, esquemático geral na vertical, fotos da bancada e conferência antes de energizar em cada passo da montagem; diferenças entre bancada e campo, conferência do microSD e da última comunicação no painel, leitura válida e quando chamar a equipe técnica; display ligado por conversor de nível, conferência do YF-S201 de reposição e instruções com referências localizáveis na bancada e no formato "onde olhar, o que esperar e o que fazer" (Cards #176 e #177) |
+| 28/11/2026 | 0.10 | Heitor Goulart | Atualização das Seções 2 e 3 conforme o firmware novo (contador nas telas do display e nota sobre o buzzer reservado no GPIO 13) e linguagem mais simples nas instruções (Cards #176 e #177) |
 
 ---
 
@@ -202,7 +203,7 @@ O conjunto hidráulico de demonstração (relé `K1`, minibomba `P1`, diodo `D1`
 
 ### 2.3. Tabela de pinos
 
-A Tabela 3 relaciona cada pino de componente à sua ligação. Os pinos são os mesmos usados pelo firmware do protótipo físico ([`src/firmware/prototipo-fisico/sketch`](../src/firmware/prototipo-fisico/sketch/)).
+A Tabela 3 mostra onde ligar cada pino de cada componente. Os pinos do ESP32 são chamados pelo número impresso na placa: `GPIO 33`, por exemplo, é o pino marcado com **33**. Os trilhos são as fileiras compridas das bordas da protoboard, marcadas com **+** e **−**. Os pinos são os mesmos usados pelo software do protótipo físico ([`src/firmware/prototipo-fisico/sketch`](../src/firmware/prototipo-fisico/sketch/)).
 
 **Tabela 3: Ligações de cada componente ao ESP32 DevKitC (U1)**
 
@@ -226,6 +227,8 @@ A Tabela 3 relaciona cada pino de componente à sua ligação. Os pinos são os 
 | **Sensor de Distância Laser ToF `VL53L0X` (`TOF1`)** | VIN / GND / SDA / SCL | 3,3 V / GND / `GPIO 16` / `GPIO 17` | I2C secundário (`Wire1`), endereço `0x29`. XSHUT e GPIO1 ficam sem ligação. |
 | **Acelerômetro e Giroscópio `MPU-6050 / GY-521` (`VIB1`)** | VCC / GND / SDA / SCL / AD0 | 3,3 V / GND / `GPIO 16` / `GPIO 17` / GND | I2C secundário (`Wire1`), endereço `0x68` (definido pelo AD0 no GND). INT, XDA e XCL ficam sem ligação. |
 
+> **Buzzer:** o software reserva o `GPIO 13` para um buzzer, que ainda não tem função programada e fica mudo. Ele não faz parte desta montagem; a ligação entra no manual quando o buzzer passar a ser usado.
+
 > Distribuição dos sete resistores de 10 kΩ: `R1` e `R2` no `YF-S201`, `R3` e `R4` no botão, `R5` e `R6` no `ZMPT101B` e `R7` no *bias* do `SCT-013-030`.
 
 ### 2.4. Passo a passo
@@ -234,7 +237,7 @@ Cada passo diz onde ligar, mostra a figura das ligações e termina com uma conf
 
 #### Passo 1: Encaixar o ESP32 e preparar os trilhos de alimentação
 
-1. Encaixe o `ESP32 DevKitC (U1)` na protoboard, atravessando o canal central, com o conector USB virado para a borda.
+1. Encaixe o `ESP32 DevKitC (U1)` na protoboard, com uma fileira de pinos de cada lado do vão do meio e o conector USB virado para a borda.
 2. Ligue o pino **3V3** a um dos trilhos laterais e o pino **VIN** ao trilho do outro lado, como na Figura 3. Ligue o pino **GND** aos dois trilhos de GND.
 3. Etiquete os trilhos ("3,3 V" e "5 V"). Daqui em diante, cada componente vai ao trilho indicado na Tabela 3 e na Figura 3.
 
@@ -383,9 +386,9 @@ Essa redução só dá certo porque o sensor usado nos testes tem, por dentro, u
 
 > ⚠️ **Rede elétrica:** o borne do primário fica na tensão da tomada (127 V). Não toque na placa com o cabo ligado, não ligue o GND do `ESP32` à rede e só coloque o cabo na tomada no fim do Passo 11.
 
-#### Passo 10: Ligar os sensores do barramento I2C secundário
+#### Passo 10: Ligar os três sensores que dividem os mesmos fios
 
-Os três sensores deste passo dividem os mesmos quatro fios (Figura 16). Monte uma fileira para cada sinal (3,3 V, GND, SDA e SCL) e ligue os sensores em paralelo a elas.
+Os três sensores deste passo usam os mesmos quatro fios (Figura 16). Separe quatro fileiras livres da protoboard, uma para cada fio (3,3 V, GND, SDA e SCL), e ligue os pinos de mesmo nome dos três sensores na mesma fileira.
 
 1. Ligue o `GPIO 16` à fileira de SDA e o `GPIO 17` à fileira de SCL.
 2. **Sensor ambiental `AHT10 (ENV1)`:** VCC no **3,3 V**, GND, SDA e SCL nas fileiras.
@@ -448,10 +451,10 @@ Este guia descreve a instalação do **protótipo de bancada**, que é a versão
 
 Confira estes itens antes de levar o dispositivo ao ponto de instalação:
 
-1. **Equipamento definido:** confirme com a coordenação de *facilities* qual equipamento este dispositivo vai monitorar. O cadastro do dispositivo na plataforma é feito pela coordenação (RF02), e não pelo técnico.
+1. **Equipamento definido:** confirme com a coordenação de *facilities* qual equipamento este dispositivo vai monitorar. Quem cadastra o dispositivo na plataforma é a coordenação, e não o técnico.
 2. **Rede:** confirme que há Wi-Fi de **2,4 GHz** com senha no local e que a TI liberou as portas da Seção 1.2.4 (checklist da Seção 1.2.6).
 3. **Tomadas:** são necessárias duas tomadas perto do ponto de instalação, uma para o carregador USB do `ESP32 DevKitC` e outra para o plugue do `ZMPT101B`.
-4. **Cartão de memória:** confira se o cartão de 16 GB (FAT32) está encaixado no `Módulo Leitor microSD SPI (SD1)` no leitor. Ele guarda as medições quando a rede cai, e só deve ser colocado ou retirado com o dispositivo desligado.
+4. **Cartão de memória:** confira se o cartão de memória de 16 GB está encaixado no leitor de cartão (`SD1`). Ele guarda as medições quando a rede cai, e só deve ser colocado ou retirado com o dispositivo desligado.
 5. **Material de fixação:** abraçadeiras de nylon, fita dupla face de alta fixação, fita veda-rosca, chave de grifo ou inglesa, luvas isolantes e um celular com acesso ao dashboard.
 
 ### 3.2. Onde instalar o módulo central
@@ -462,8 +465,8 @@ O módulo central é a protoboard (`PB1`) com o `ESP32 DevKitC (U1)`, o display 
 
 | Critério | O que observar |
 | :--- | :--- |
-| **Perto do equipamento** | No protótipo, os sensores são ligados ao módulo central por cabos *jumper* curtos. Por isso, o módulo fica ao lado do equipamento monitorado, e não em outra sala. |
-| **Fora do equipamento** | Fixe o módulo na parede ou em uma estrutura ao lado, e nunca sobre o equipamento. A vibração de motores e bombas solta os *jumpers*, e furar o equipamento compromete a garantia do fabricante (RF04). |
+| **Perto do equipamento** | No protótipo, os sensores são ligados ao módulo central por fios curtos (*jumpers*). Por isso, o módulo fica ao lado do equipamento monitorado, e não em outra sala. |
+| **Fora do equipamento** | Fixe o módulo na parede ou em uma estrutura ao lado, e nunca sobre o equipamento. A vibração de motores e bombas solta os *jumpers*, e furar o equipamento faz perder a garantia do fabricante. |
 | **Local seco** | Mantenha o módulo longe de respingos, de bandejas de condensado e do piso que pode alagar. Se houver tubulação de água por perto, instale o módulo acima dela ou ao lado, nunca embaixo. |
 | **Sinal de Wi-Fi** | No ponto exato da instalação, conecte o celular à rede de 2,4 GHz e abra uma página qualquer. Se ela demorar ou não carregar, o sinal não serve: escolha outro ponto ou peça um repetidor à TI. |
 | **Visível e alcançável** | Deixe o display e os LEDs à altura dos olhos e o botão ao alcance da mão, porque é por eles que o técnico confere o estado do dispositivo no local. |
@@ -549,19 +552,21 @@ Faça as cinco conferências abaixo, na ordem. Cada uma diz onde olhar, o que es
 
 **Tabela 6: Telas do display e teste rápido de cada sensor**
 
-| Tela | Sensor | O que deve aparecer | Teste rápido |
+O número no fim da primeira linha de algumas telas (por exemplo, `1/3`) mostra em qual tela daquele sensor você está: `1/3` é a primeira de três.
+
+| Tela | Sensor | O que aparece | Teste rápido |
 | :---: | :--- | :--- | :--- |
-| **1** | `YF-S201` | Volume do período e total (`P:0.000L NORMAL` / `T:12.345 L`) | Abra uma torneira do ramal: o volume do período (`P:`) deve subir. |
-| **2** | `YF-S201` | Vazão (`Vazao NORMAL` / `V:0.00L/min`) | Com a torneira aberta, a vazão (`V:`) deve ficar acima de zero. |
-| **3** | `SCT-013-030` e `ZMPT101B` | Tensão e corrente (`127.0V 1.23A`) e potência (`P:156.2W`) | A tensão deve ficar perto de 127 V. Com o equipamento ligado, a corrente sobe e a potência deve ser **positiva**. |
-| **4** | `SCT-013-030` e `ZMPT101B` | Energia acumulada (`E:12.3Wh`) e estado (`NORMAL`) | O estado deve ser `NORMAL`, e não `FALHA I`, `FALHA V` ou `FALHA I+V`. |
-| **5** | `SCT-013-030` e `ZMPT101B` | Tela de diagnóstico (`DC I:1340 V:1000`) | Tela de uso da equipe técnica: o instalador não precisa conferir nada nela. |
-| **6** | Sensor de Vazamento | `SECO` e `Sem vazam.` | Pingue uma gota de água nas trilhas: a tela muda para `MOLHADO` e `VAZAMENTO!`. Seque a placa depois do teste, porque ela continua marcando vazamento enquanto estiver molhada. |
-| **7** | `AHT10` | Temperatura e umidade (`T:24.3C U:55%`) | Os valores devem ser parecidos com os de um termômetro da sala. |
-| **8** | `VL53L0X` | Passagens e distância (`Passagens: 0` / `D:1350mm`) | Com a passagem livre, a distância (`D:`) deve ser maior que 1100 mm, ou aparecer como `D:--` quando a parede oposta está fora do alcance. Passe pelo feixe: a contagem sobe (ela zera a cada 10 segundos). |
-| **9** | `MPU-6050` | Vibração total (`RMS:0.012g` / `Vibracao`) | Com o equipamento ligado, o valor deve ser maior do que com ele desligado. |
-| **10** | `MPU-6050` | Vibração por eixo (`X:0.010 Y:0.008` / `Z:0.005 g`) | Nenhum teste: tela de consulta. |
-| **11** | `MPU-6050` | Diagnóstico (`G:1.00g T:28C` / `NORMAL`) | Com o equipamento desligado, o valor `G:` deve ficar perto de **1,00 g**. Isso mostra que o sensor está lendo corretamente. |
+| **1** | Vazão de água (`YF-S201`) | Água desta leitura e total: `P:0.000L 1/2` / `T:12.345 L` | Abra uma torneira do ramal: o número depois de `P:` deve subir. |
+| **2** | Vazão de água (`YF-S201`) | Vazão agora: `Vazao NORMAL 2/2` / `V:0.00L/min` | Com a torneira aberta, o número depois de `V:` deve ficar acima de zero. |
+| **3** | Energia (`SCT-013-030` e `ZMPT101B`) | Tensão e corrente: `127.0V 1.23A 1/3` / potência: `P:156.2W` | A tensão deve ficar perto de 127 V. Com o equipamento ligado, a corrente sobe e a potência deve ser **positiva** (sem sinal de menos). |
+| **4** | Energia (`SCT-013-030` e `ZMPT101B`) | Energia somada: `E:12.3Wh 2/3` / situação: `NORMAL` | A segunda linha deve mostrar `NORMAL`, e não `FALHA I`, `FALHA V` ou `FALHA I+V`. |
+| **5** | Energia (`SCT-013-030` e `ZMPT101B`) | Tela de ajuste: `DC I:1340 V:1000` / `mV:620-1380` | Tela da equipe técnica: não precisa conferir nada nela. |
+| **6** | Vazamento (`LK1`) | `SECO` / `Sem vazam.` | Pingue uma gota de água nas trilhas da placa: a tela muda para `MOLHADO` e `VAZAMENTO!`. Seque a placa depois, porque ela continua marcando vazamento enquanto estiver molhada. |
+| **7** | Temperatura e umidade (`AHT10`) | `T:24.3C U:55%` / `Ambiente` | Os valores devem ser parecidos com os de um termômetro da sala. |
+| **8** | Passagem de pessoas (`VL53L0X`) | `Passagens: 0` / distância: `D:1350mm` | Com a passagem livre, a distância (`D:`) deve ser maior que 1100 mm, ou aparecer como `D:--` se a parede do outro lado estiver longe. Passe na frente do sensor: a contagem sobe (ela volta a zero a cada 10 segundos). |
+| **9** | Vibração (`MPU-6050`) | Vibração total: `RMS:0.012g 1/3` / `Vibracao` | Com o equipamento ligado, o número deve ser maior do que com ele desligado. |
+| **10** | Vibração (`MPU-6050`) | Vibração em cada direção: `X:0.010 Y:0.008` / `Z:0.005g 2/3` | Nenhum teste: tela só para consulta. |
+| **11** | Vibração (`MPU-6050`) | Tela de ajuste: `G:1.00 T:28C 3/3` / `NORMAL` | Com o equipamento desligado, o número depois de `G:` deve ficar perto de **1,00**. Isso mostra que o sensor está lendo certo. |
 
 > Se o aviso `SD!` aparecer no fim da segunda linha de qualquer tela, o cartão de memória não está gravando. Desligue o dispositivo e reencaixe o cartão.
 
@@ -616,7 +621,7 @@ Chame a equipe técnica responsável pelo dispositivo quando:
 * os valores continuarem fora do esperado depois de conferir o posicionamento (Seção 3.4), por exemplo uma tensão longe de 127 V ou uma potência negativa mesmo depois de virar o `SCT-013-030`, o que pede nova calibração;
 * for preciso trocar os sensores lidos ou ajustar algum limite, o que exige gravar o software de novo (Seção 3.7).
 
-### 3.7. Software do dispositivo (firmware)
+### 3.7. Software do dispositivo
 
 O dispositivo sai da bancada com o software gravado e configurado para ler todos os sensores, então **o instalador não precisa gravar nada**. A troca da rede Wi-Fi é feita pelo celular, sem regravar o software (Seção 4).
 
