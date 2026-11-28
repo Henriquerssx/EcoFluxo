@@ -5,7 +5,7 @@
 &ensp; A plataforma tem duas partes, que rodam juntas:
 
 - **Backend** (`src/backend`, esta pasta): servidor em Node.js com Express. Assina o broker, grava as leituras no banco e oferece a API usada pelo painel e pela Luna.
-- **Painel** (`src/frontend`): aplicação web em Next.js, com as telas Visão geral, Ativos e Alertas e a Luna.
+- **Painel** (`src/frontend`): aplicação web em Next.js, com login e uma visão para cada perfil, além da Luna.
 
 ## Como funciona
 
@@ -32,8 +32,128 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 - O backend é o **único** serviço que grava no banco. Dois serviços gravando ao mesmo tempo duplicariam leituras.
 - Um ativo fica **Desconectado** após 3 ciclos sem leitura (30 s com o ciclo de 10 s da bancada).
 - Leituras com `STATUS_SENSOR_FAULT` são gravadas para auditoria, mas ficam fora dos totais e das médias.
-- Limiares e geração de alertas ficam para a próxima sprint. Por enquanto, a tabela `alerts` só é lida.
+- Leituras válidas fora dos limiares geram alertas (veja "Alertas e visão do técnico"). Falha de sensor não gera alerta: não é anomalia do equipamento.
 - O consumo por hora usa horas cheias do relógio (14:00 às 15:00, por exemplo), calculado a partir dos valores acumulados que o ESP32 envia.
+
+## Login e perfis de acesso
+
+&ensp; A plataforma exige login (RF01 / RNF06). A senha é conferida pelo Supabase Auth, que a guarda com hash bcrypt, e o perfil vem da tabela `profiles`. Depois do login, o backend cria a sessão como um JWT (HS256) em um cookie `HttpOnly`, que expira em 8 horas (`SESSAO_HORAS`, de 1 a 12) ou quando a pessoa clica em **Sair**.
+
+&ensp; As telas de cada perfil (Indicadores, Comparar e Exportar ficam só com o consultor, por decisão do grupo):
+
+| Perfil (`profiles.role`) | Telas | Rotas da API |
+|---|---|---|
+| Gestor(a) de facilities (`facilities_coordinator`) | Visão geral (`/`), Ativos (`/ativos`, com avisos para os técnicos), Alertas (`/alertas`) e Limites de alerta (`/limites`) | `/api/visao-geral`, `/api/ativos`, `/api/alertas`, `/api/limites`, `/api/avisos` |
+| Consultor(a) de sustentabilidade ESG (`sustainability_consultant`) | Indicadores (`/indicadores`), Comparar edifícios (`/comparar`) e Exportar dados (`/exportar`) | `/api/indicadores`, `/api/comparacao` |
+| Técnico(a) de manutenção (`maintenance_technician`) | Fila de campo e ficha técnica (`/campo`) | `/api/campo` e `/api/campo/alertas/*` |
+
+- Sem sessão, qualquer página leva para `/login`, e a API responde 401.
+- A página de outro perfil mostra "Acesso negado" (HTTP 403), e a rota da API dele também responde 403. Os dois casos ficam em `audit_logs` como `ACCESS_DENIED`: na página, o middleware do painel avisa o backend, que confere a sessão antes de registrar.
+- E-mail ou senha errados mostram só "E-mail ou senha incorretos.", sem dizer se o e-mail existe. Depois de 5 erros seguidos, o e-mail fica bloqueado por 15 minutos.
+- A Luna atende os três perfis, mas cada um só recebe os dados da própria visão. As ferramentas da Luna filtram os dados pelo perfil antes de enviá-los ao Gemini: o consultor recebe só consumo (`resumo_indicadores`), sem alertas, dispositivos ou medições operacionais; o técnico não recebe os acumulados de consumo; e o histórico de medições aceita só as medições do perfil.
+- `/api/indicadores` não traz alertas nem a lista de dispositivos: da conexão, só o resumo que o aviso "Bancada sem conexão" usa. `/api/saude` mostra os detalhes do fluxo só para o(a) gestor(a); para os outros perfis e sem login, responde só que o servidor está no ar.
+- **Esqueceu a senha?** leva a `/recuperar-senha`. O Supabase envia um link que abre `/redefinir-senha`, onde a pessoa cria uma senha nova (10 a 128 caracteres, com letra e número). A resposta do pedido é sempre a mesma, exista o e-mail ou não. Cada link vale uma vez e por até 1 hora. Depois da troca, as sessões abertas daquela conta deixam de valer.
+
+<div align="center">
+<sub>Figura – Tela de login da plataforma</sub>
+
+<img src="../../assets/evidencias_plataforma/sp04-181-pagina-de-login.png" alt="Tela de login do EcoFluxo com e-mail, senha, link Esqueceu a senha e botão Entrar" width="80%">
+
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+### Camadas de segurança
+
+| Camada | Como | Biblioteca |
+|---|---|---|
+| Senha | Hash bcrypt no Supabase Auth; o backend nunca guarda nem registra senhas | Supabase Auth |
+| Sessão | JWT HS256 com emissor, público, validade e `jti` conferidos em toda chamada; cookie `HttpOnly`, `SameSite=Lax` e `Secure` atrás de HTTPS. Sessões encerradas (Sair ou troca de senha) continuam recusadas depois de reiniciar o backend: as revogações são remontadas de `audit_logs` na partida | `jose` |
+| Validação | Corpo de cada pedido de login e senha validado no navegador e no servidor, com as mesmas regras | `zod`, `react-hook-form` |
+| Força bruta | 20 tentativas de login por IP a cada 15 min e 5 erros seguidos por e-mail (pausa de 15 min); 5 pedidos de recuperação por IP por hora | `express-rate-limit` |
+| CSRF | Pedidos que alteram algo só são aceitos vindos do painel: `Origin` precisa ser uma das origens do `PAINEL_URL` (`Origin: null` é recusado), `Sec-Fetch-Site` precisa ser `same-origin`, e um pedido com o cookie da sessão precisa trazer um dos dois. Recusas vão para a auditoria como `CSRF_BLOCKED` | — |
+| Cabeçalhos | API com `helmet`; painel com CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` e HSTS | `helmet`, `next.config.ts` |
+| Recuperação de senha | Token do link amarrado ao último pedido de recuperação da conta (menos de 1 h) e de uso único: depois da troca, a sessão do link é revogada no Supabase Auth | Supabase Auth |
+| Auditoria | Login (sucesso e falha), saída, acesso negado (API e páginas), pedidos recusados por origem e recuperação de senha gravados em `audit_logs`, com IP e navegador | — |
+| Enumeração | Mesma mensagem para e-mail inexistente e senha errada, no login e na recuperação | — |
+
+## Alertas e visão do técnico
+
+&ensp; O backend tem um motor de alertas (RF08) que avalia cada leitura **válida** logo depois de gravá-la. Ele compara o valor com os limiares do tipo de ativo: a partir do limiar de atenção, cria um alerta de **Atenção**; a partir do crítico, um alerta **Crítico**.
+
+| Categoria | Medição | Atenção | Crítico | Referência |
+|---|---|---|---|---|
+| Temperatura | `temperatura_ambiente` (Ar-condicionado) | ≥ 27 °C | ≥ 30 °C | ABNT NBR 16401-2 |
+| Umidade | `umidade_relativa` (Ar-condicionado) | ≥ 65% | ≥ 75% | ABNT NBR 16401-2 |
+| Vibração | `vibracao_rms` (Ar-condicionado) | ≥ 0,5 g | ≥ 1 g | Referência de mercado |
+| Energia elétrica | `corrente_rms` (Caixa de energia) | ≥ 16 A | ≥ 20 A | ABNT NBR 5410 (circuito de 20 A) |
+| Energia elétrica | `potencia_ativa` | ≥ 2.000 W | ≥ 2.400 W | Circuito de 20 A em 127 V |
+| Energia elétrica | `tensao_rms` | ≥ 133 V ou < 117 V | ≥ 135 V ou < 110 V | ANEEL PRODIST Módulo 8 |
+| Consumo de água | `vazao_instantanea` (Caixa d'água) | ≥ 12 L/min | ≥ 20 L/min | ABNT NBR 5626 |
+| Vazamento | `vazamento_detectado` | — | água detectada | Sensor de nível no piso |
+| Comunicação | dispositivo sem leitura por 3 ciclos | sempre Atenção | — | RF07 |
+
+- **Onde ficam os limiares:** na tabela `asset_thresholds`, cadastrados pela gestão na tela **Limites de alerta** (veja abaixo), sem regravar o ESP32 (RNF07). O `database/seeds.sql` também cadastra os da bancada. Sem cadastro para uma medição, valem os mesmos valores como padrão em `models/regrasAlerta.js`.
+- **Leitura espúria (RN08):** um valor fora da faixa física do sensor (por exemplo, 150 °C no AHT10, umidade acima de 100 % ou mais de 100 A no SCT-013) é gravado como `STATUS_SENSOR_FAULT`, mesmo que o firmware o tenha marcado como válido. Ele vai para o log do backend (`[instrumentação]`), soma em `espurias` na rota `/api/saude` e fica fora dos alertas e dos totais. As faixas ficam em `LIMITES_FISICOS` (`models/regrasAlerta.js`); `min_physical_limit` e `max_physical_limit` em `asset_thresholds` valem no lugar delas.
+- **Alertas e avisos:** alertas são falhas ou anomalias que pedem ação (leitura fora do limite); avisos são informativos (dispositivo sem comunicação e avisos da gestão) e não escalam para Crítico.
+- **Prioridade (RN03 e RNF02):** na fila do técnico e na Central, os Críticos vêm primeiro; na mesma severidade, HVAC/climatização primeiro, depois os demais ativos Tier 1.
+- **Tempo real e perfis:** o alerta novo chega pelo `/api/eventos` sem recarregar a página e aparece como notificação na tela. O evento vai só para o gestor e para o técnico do prédio do alerta; o consultor ESG não recebe alertas operacionais.
+- **Sem repetição:** enquanto houver um alerta aberto para o mesmo ativo e medição, não surge outro. Depois de resolvido, a mesma medição volta a gerar alerta em 2 minutos (ajustável em Limites, campo "Após resolver, alertar de novo em").
+- **Escalonamento:** alerta aberto sem atendimento passa para Crítico no prazo do limite (`ack_timeout_minutes`, ajustável em Limites; 30 minutos sem cadastro).
+- **Agravamento:** se um alerta está aberto em Atenção e chega uma leitura acima do limite crítico, o mesmo alerta passa a Crítico (não abre outro).
+- **Aviso de comunicação:** abre depois de 3 ciclos sem leitura e é resolvido sozinho quando a bancada volta a enviar (sem OS, porque não houve intervenção). Não acende o LED e não muda o estado do ativo.
+- **Escopo do técnico:** os prédios vêm de `app_metadata.predios` e são relidos a cada minuto. Se a gestão tirar um prédio, o técnico deixa de vê-lo em até 1 minuto, sem precisar sair.
+- **Tempo real por perfil:** alertas vão para o gestor e para o técnico do prédio; `status` e `botao` da bancada, só para o gestor; o consultor recebe só a contagem de leituras novas.
+- **Escopo do limite:** o limite cadastrado vale para todos os ativos do mesmo tipo no mesmo local, e cada medição guarda um sentido (acima ou abaixo); o outro lado segue a norma.
+- **Leituras reenviadas do cartão (RF03):** leituras com mais de 5 minutos, que chegam do buffer offline depois de uma queda de rede, vão para o histórico, mas não abrem alerta nem acendem o LED.
+- **Leitura mais grave do lote:** entre várias leituras da mesma medição num lote, vale a mais extrema (a maior no limite de cima, a menor no de baixo).
+- **LED de alerta:** ao abrir um alerta, a plataforma publica `{"comando":"led_alerta","acao":"ligar"}` em `{base}/comando`, e desliga o LED quando o último alerta do dispositivo é resolvido. Para isso, o usuário do backend no EMQX precisa de permissão de **Publish** em `jll/#` (além do Subscribe). O comando fica retido no broker, então o ESP32 recebe o último estado do LED ao reconectar. Logo depois de reiniciar o backend, antes da primeira mensagem do ESP32, o tópico usado é o de `MQTT_PREFIXO_PADRAO`.
+
+### Central de alertas e avisos (gestor)
+
+&ensp; Em **Alertas** (`/alertas`), o gestor vê o resumo (críticos abertos, alertas abertos, avisos abertos e resolvidos em 30 dias) e a lista em duas abas, **Alertas** e **Avisos**, com filtros por severidade, prédio e situação (abertos ou resolvidos). Cada linha traz a severidade (com o selo HVAC quando é climatização), o ativo, o prédio, a situação e o horário.
+
+### Limites de alerta (gestor)
+
+&ensp; Em **Limites** (`/limites`), o gestor vê, para cada ativo, as medições monitoradas com uma barra das três faixas: **Normal** (sem alerta), **Atenção** e **Crítico**. Cada medição mostra a origem do valor: o padrão da norma ou o cadastro da gestão, com o nome de quem salvou e quando. Em **Editar**, o gestor define:
+
+- **Quando avisar:** acima ou abaixo do normal. Na tabela, um crítico menor que o de atenção quer dizer "abaixo do normal", e o lado não cadastrado continua pelo padrão: com a tensão baixa cadastrada, a tensão alta segue a ANEEL;
+- **Atenção a partir de** e **Crítico a partir de**, com a prévia da barra enquanto digita. A atenção precisa vir antes do crítico no sentido escolhido; o vazamento é sempre Crítico;
+- **Escalonar para Crítico após** (5 min a 24 h) e **Após resolver, alertar de novo em** (padrão 2 min, até 24 h).
+
+&ensp; O valor é gravado em `asset_thresholds` no local do ativo e vale a partir da próxima leitura. **Voltar ao padrão** apaga o cadastro. Cada mudança vai para `audit_logs` (`THRESHOLD_UPDATED` com os valores de antes e depois, ou `THRESHOLD_RESET`).
+
+### Avisos para os técnicos (gestor)
+
+&ensp; Na tela **Ativos**, o botão **Avisar técnicos** (no topo ou no detalhe de um ativo) abre um formulário com o ativo, a prioridade (Atenção ou Crítico), o título e a mensagem. O aviso entra na fila de campo dos técnicos do prédio como "Aviso da gestão", com o mesmo atendimento dos alertas automáticos. Ele fica em `alerts` com `tipo_medicao = 'aviso'`, sem leitura, e não escalona sozinho. O envio vai para `audit_logs` como `NOTICE_CREATED`, e a ficha mostra quem enviou.
+
+### App de campo (técnico)
+
+&ensp; A visão do técnico (`/campo`) é um app simples, pensado para o celular, com uma barra inferior (Início, Alertas, Luna e Conta). No computador, as mesmas telas ficam nas abas do topo.
+
+- **Início:** quantos alertas esperam atendimento, o próximo atendimento sugerido e o atalho para a lista.
+- **Alertas:** a fila com filtros (Todos, Crítico, Atenção, Em atendimento).
+- **Ficha do equipamento:** localização, anomalia (ou o texto do aviso), leitura no disparo, responsável, limite configurado e histórico. O botão do rodapé conduz o atendimento.
+- **Conta:** dados do usuário, prédios sob a responsabilidade dele e Sair.
+
+&ensp; Na fila, o técnico vê só os alertas abertos dos prédios sob a responsabilidade dele, do mais crítico para o menos crítico, com os Tier 1 primeiro. Os prédios ficam no `app_metadata.predios` da conta no Supabase Auth, que só o servidor altera. O `npm run usuarios:teste` já atribui a "Bancada de testes" ao técnico de teste.
+
+&ensp; Ao tocar num alerta, abre a ficha do equipamento. O atendimento segue três passos:
+
+1. **Aberto:** o alerta acabou de ser criado.
+2. **Em atendimento:** o técnico toca em "Iniciar atendimento". O alerta fica no nome dele (`acknowledged_by`).
+3. **Resolvido:** o técnico toca em "Registrar correção", descreve o que foi feito e informa o número da OS no sistema da JLL. A plataforma não abre nem fecha OS (RN02); guarda só a referência em `technical_notes`.
+
+&ensp; Cada mudança, inclusive a criação e o escalonamento pela plataforma, fica em `audit_logs`, com o usuário e o horário.
+
+### Simular um alerta pelo MQTTX
+
+&ensp; Com a bancada desligada, publique no tópico `jll/predio-01/bancada-01/telemetria` uma leitura fora da faixa. Por exemplo, alto consumo de água:
+
+```json
+{"device_id":"esp32-bancada-01","sensor_id":"YF-S201","timestamp_coleta":"","tipo_medicao":"vazao_instantanea","valor":14.5,"unidade":"L/min","status":"STATUS_NORMAL","amostra":1,"boot_id":999,"hora_valida":false}
+```
+
+&ensp; O alerta "Alto consumo de água" aparece em segundos na fila do técnico e na Central de alertas da gestora. Para outros casos, troque `tipo_medicao` e `valor`: `temperatura_ambiente` com `31` (sensor `AHT10`, unidade `C`) gera um alerta Crítico, e `vazamento_detectado` com `1` (sensor `NIVEL-AGUA`, unidade `bool`) gera "Vazamento detectado".
 
 ## Estrutura de pastas
 
@@ -43,18 +163,21 @@ src/
 │   ├── config/                 # Leitura do .env
 │   ├── controllers/            # Tratamento das requisições e respostas HTTP
 │   ├── database/               # Cliente do Supabase (chave service_role, só no servidor)
-│   ├── models/                 # Regras puras: validação da telemetria, estado e consolidação por ativo
+│   ├── middlewares/            # Controle de acesso: exige sessão e o perfil de cada rota
+│   ├── models/                 # Regras puras: telemetria, consolidação por ativo, regras de alerta, sessão e perfis
 │   ├── repositories/           # Consultas às tabelas telemetry, devices, assets e alerts
 │   ├── routes/                 # Rotas da API (/api/*)
-│   ├── services/               # Ingestão MQTT, cálculos do painel, telas, Luna e voz
+│   ├── scripts/                # usuariosTeste.js: cria os usuários de teste (npm run usuarios:teste)
+│   ├── services/               # Login, ingestão MQTT, motor de alertas, telas, atendimento do técnico, Luna e voz
 │   ├── tests/                  # Testes automatizados (node --test, sem banco)
 │   ├── server.js               # Ponto de entrada
 │   ├── .env.example            # Modelo das variáveis de ambiente
 │   └── Dockerfile              # Imagem do backend
 └── frontend/               # Painel web
-    ├── app/                    # Páginas: Visão geral (/), Ativos (/ativos) e Alertas (/alertas)
-    ├── components/             # Telas, gráficos e a Luna (components/luna)
-    ├── lib/                    # Chamadas à API, formatação, preferências e tipos
+    ├── app/                    # Páginas: login, telas de cada perfil e acesso negado
+    ├── components/             # Login, telas, gráficos e a Luna (components/luna)
+    ├── lib/                    # Sessão, rotas de cada perfil, chamadas à API, formatação e tipos
+    ├── middleware.ts           # Antes de cada página: login e rotas do perfil
     ├── next.config.ts          # Repasse de /api/* para o backend
     └── Dockerfile              # Imagem do painel
 ```
@@ -89,7 +212,9 @@ cd g01
 1. `database/schema.sql`: cria as tabelas, os tipos e as regras de acesso.
 2. `database/seeds.sql`: cadastra o local da bancada, os 4 ativos (caixa d'água, caixa de energia, ar-condicionado e presença de pessoas) e o dispositivo `esp32-bancada-01`. Antes de executar, troque o `mac_address` de exemplo (`AA:BB:CC:DD:EE:FF`) pelo MAC real do ESP32. O script pode ser executado de novo sem duplicar nada.
 
-&ensp; Sem o dispositivo cadastrado, o backend recebe as mensagens, mas não grava: o `device_id` aparece em `naoCadastrados`, na rota `/api/saude`.
+&ensp; Sem o dispositivo cadastrado, o backend recebe as mensagens, mas não grava: o `device_id` aparece no log do backend e em `naoCadastrados`, na rota `/api/saude` (com login de gestor(a)).
+
+&ensp; O passo 4 do `seeds.sql` liga os usuários de teste aos seus perfis. Ele só encontra as contas depois que elas existem no Supabase Auth, o que é feito no passo 5 abaixo; por isso, rode o `seeds.sql` de novo depois de criar as contas pelo painel do Supabase. Com o `npm run usuarios:teste`, o perfil já é gravado e não é preciso rodar de novo.
 
 ### 3. Configurar as variáveis de ambiente
 
@@ -112,6 +237,7 @@ MQTT_USUARIO=USUARIO_DO_BACKEND
 MQTT_SENHA=SENHA_DO_BACKEND
 MQTT_CLIENT_ID=ecofluxo-backend-01
 MQTT_TOPICO_BASE=jll
+MQTT_PREFIXO_PADRAO=jll/predio-01/bancada-01
 
 HEARTBEAT_S=90
 
@@ -119,6 +245,14 @@ GEMINI_API_KEY=CHAVE_DO_GEMINI
 GEMINI_MODELO=gemini-3.5-flash-lite
 GEMINI_MODELO_VOZ=gemini-3.8-flash-lite-tts
 GEMINI_VOZ=Kore
+
+SESSAO_SEGREDO=TROQUE_POR_UM_SEGREDO_ALEATORIO
+SESSAO_HORAS=8
+PAINEL_URL=http://localhost:3001
+
+SENHA_TESTE_GESTOR=TROQUE_A_SENHA
+SENHA_TESTE_CONSULTOR=TROQUE_A_SENHA
+SENHA_TESTE_TECNICO=TROQUE_A_SENHA
 ```
 
 &ensp; Descrição das variáveis:
@@ -127,12 +261,17 @@ GEMINI_VOZ=Kore
 - `SUPABASE_URL`: endereço do projeto, em Supabase > `Project Settings` > `API`.
 - `SUPABASE_CHAVE_SERVICO`: chave `service_role` (secreta), na mesma tela. Ela ignora as regras de acesso do banco, por isso fica só no servidor e nunca vai para o painel.
 - `MQTT_URL`: endereço do broker com TLS, no formato `mqtts://<endereço>:8883`, em EMQX Cloud > `Overview`.
-- `MQTT_USUARIO` e `MQTT_SENHA`: usuário próprio do backend no EMQX, com permissão para **assinar** `jll/#` (EMQX > `Access Control`).
+- `MQTT_USUARIO` e `MQTT_SENHA`: usuário próprio do backend no EMQX, com permissão para **assinar e publicar** em `jll/#` (EMQX > `Access Control` > `Authorization`: `Subscribe` e `Publish`). Sem o Publish, o LED de alerta não acende.
 - `MQTT_CLIENT_ID`: identificação do backend no broker. Com um valor fixo, o broker guarda as mensagens enquanto o backend está desligado por pouco tempo.
 - `MQTT_TOPICO_BASE`: primeiro nível dos tópicos, sem barra: `jll`.
+- `MQTT_PREFIXO_PADRAO`: tópico da bancada sem o último nível (`jll/predio-01/bancada-01`), usado no comando do LED antes da primeira mensagem do ESP32 depois de um reinício.
 - `HEARTBEAT_S`: segundos sem leitura até um ativo sem dispositivo cadastrado ficar Desconectado. Com dispositivo, vale 3 vezes o `sampling_interval_s` do cadastro.
 - `GEMINI_API_KEY`: chave do Google AI Studio (`Get API key`). Opcional.
 - `GEMINI_MODELO`, `GEMINI_MODELO_VOZ` e `GEMINI_VOZ`: modelo de texto, modelo de voz e voz feminina da Luna. Os valores do modelo já funcionam.
+- `SESSAO_SEGREDO`: segredo que assina o cookie da sessão, com no mínimo 32 caracteres. Gere um com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Sem ele, o backend usa um segredo temporário, e todos precisam entrar de novo quando o servidor reinicia.
+- `SESSAO_HORAS`: duração da sessão, em horas (de 1 a 12).
+- `PAINEL_URL`: endereço do painel. É a origem aceita nos pedidos que alteram algo (proteção contra CSRF) e a base do link do e-mail de recuperação de senha. Para abrir o painel por mais de um endereço, separe-os por vírgula; o primeiro vai no e-mail (`localhost` e `127.0.0.1` valem como o mesmo endereço). Cadastre também `PAINEL_URL/redefinir-senha` em Supabase > `Authentication` > `URL Configuration` > `Redirect URLs`; sem isso, o link do e-mail leva para a URL padrão do projeto.
+- `SENHA_TESTE_GESTOR`, `SENHA_TESTE_CONSULTOR` e `SENHA_TESTE_TECNICO`: senhas dos usuários de teste, com 10 a 128 caracteres, pelo menos uma letra e um número (a mesma política da troca de senha; o `npm run usuarios:teste` recusa as fracas). Escolha as suas; elas ficam só no `.env`.
 
 &ensp; O `.env` está no `.gitignore` e não vai para o repositório. Nunca coloque chaves reais no `.env.example`.
 
@@ -148,7 +287,26 @@ cd ../frontend
 npm install
 ```
 
-### 5. Executar a plataforma
+### 5. Criar os usuários de teste
+
+&ensp; Com o `.env` preenchido, crie um usuário para cada perfil:
+
+```sh
+cd src/backend
+npm run usuarios:teste
+```
+
+&ensp; O script cria as contas no Supabase Auth (com o e-mail já confirmado) e grava o perfil de cada uma. Rodar de novo só atualiza nome, perfil e senha. As senhas nunca aparecem na saída.
+
+| Perfil | E-mail | Senha |
+|---|---|---|
+| Gestor(a) de facilities | `gestor.ecofluxo@example.com` | `SENHA_TESTE_GESTOR` do `.env` |
+| Consultor(a) de sustentabilidade ESG | `consultor.ecofluxo@example.com` | `SENHA_TESTE_CONSULTOR` do `.env` |
+| Técnico(a) de manutenção | `tecnico.ecofluxo@example.com` | `SENHA_TESTE_TECNICO` do `.env` |
+
+&ensp; Outra opção é criar as contas em Supabase > `Authentication` > `Users` > `Add user`, com `Auto Confirm User` marcado, e depois rodar o `database/seeds.sql` de novo para gravar os perfis.
+
+### 6. Executar a plataforma
 
 &ensp; Use dois terminais, a partir da raiz do repositório.
 
@@ -170,9 +328,11 @@ npm start
 &ensp; Com os valores padrão, a plataforma fica disponível em:
 
 ```text
-http://localhost:3001            # painel
-http://127.0.0.1:3000/api/saude  # estado do broker, da ingestão, do banco e da Luna
+http://localhost:3001            # painel (abre no login)
+http://127.0.0.1:3000/api/saude  # responde { ok: true } quando o backend está no ar
 ```
+
+&ensp; Entre com um dos usuários de teste: cada perfil cai na própria tela inicial. O nome e o perfil aparecem no menu lateral e no avatar do cabeçalho, onde fica também o botão **Sair**.
 
 &ensp; No terminal do backend, a conexão certa aparece assim:
 
@@ -193,22 +353,22 @@ docker compose logs -f backend    # acompanhar a ingestão
 docker compose down               # parar
 ```
 
-&ensp; No Docker, a porta 3000 do backend não fica aberta na máquina: só o painel a acessa, pela rede interna. A API passa pelo painel, então o estado do fluxo fica em `http://127.0.0.1:3001/api/saude` (e não na porta 3000).
+&ensp; No Docker, a porta 3000 do backend não fica aberta na máquina: só o painel a acessa, pela rede interna. A API passa pelo painel, então o estado do fluxo fica em `http://127.0.0.1:3001/api/saude` (e não na porta 3000), com login de gestor(a).
 
 &ensp; Use o Docker **ou** o `npm start`, nunca os dois ao mesmo tempo: os dois usariam o mesmo `MQTT_CLIENT_ID`, e o broker derruba uma das conexões.
 
-### 6. Executar os testes
+### 7. Executar os testes
 
 ```sh
 cd src/backend
 npm test
 ```
 
-&ensp; Os testes cobrem a validação da telemetria, o estado dos ativos, a consolidação por ativo e os cálculos do painel. Eles não usam o banco nem o broker, então rodam sem o `.env`. Para conferir os tipos do painel, use `npm run typecheck` em `src/frontend`.
+&ensp; Os testes cobrem a validação da telemetria, o estado dos ativos, a consolidação por ativo, os cálculos do painel, a sessão (assinatura, expiração e cookie), o controle de acesso das rotas e da origem, o login (bloqueio por e-mail, revogação e troca de senha com link de uso único), a resposta de `/api/indicadores` e o isolamento das ferramentas da Luna por perfil. Eles não usam o banco nem o broker, então rodam sem o `.env`. Para conferir os tipos do painel, use `npm run typecheck` em `src/frontend`.
 
-### 7. Validar o fluxo completo
+### 8. Validar o fluxo completo
 
-&ensp; Com o backend e o painel rodando, ligue o ESP32 da bancada ou simule uma leitura pelo MQTTX Web:
+&ensp; Com o backend e o painel rodando e o login feito como gestor(a), ligue o ESP32 da bancada ou simule uma leitura pelo MQTTX Web:
 
 1. Conecte o MQTTX Web ao EMQX Cloud com a credencial de testes (seção 3.4.3.22 da documentação).
 2. Publique no tópico `jll/predio-01/bancada-01/telemetria`, com QoS 1:
@@ -221,7 +381,7 @@ npm test
 
 | Onde | O que deve aparecer |
 |---|---|
-| `http://127.0.0.1:3000/api/saude` (com Docker, porta `3001`) | `ingestao.gravadas` aumenta e `naoCadastrados` fica vazio |
+| `http://localhost:3001/api/saude`, na mesma aba do login de gestor(a) | `ingestao.gravadas` aumenta e `naoCadastrados` fica vazio |
 | Painel, tela **Ativos** | Caixa d'água com a vazão de 4,5 L/min |
 | Supabase, tabela `telemetry` | Uma linha nova do sensor `YF-S201` |
 | Painel, botão da Luna | Resposta a "Qual a vazão agora?" |
@@ -230,15 +390,33 @@ npm test
 
 ## API
 
-| Rota | O que devolve |
-|---|---|
-| `GET /api/visao-geral` | Consumo de energia e água em 24 h, alertas, mapa de ocorrências, disponibilidade, ativos e medições |
-| `GET /api/ativos` | Ativos com estado e a última leitura de cada sensor |
-| `GET /api/alertas` | Alertas dos últimos 30 dias |
-| `POST /api/luna` | Resposta da Luna para `{ pergunta, historico }`: o Gemini consulta os dados por ferramentas |
-| `POST /api/luna/voz` | Fala da Luna em WAV (voz feminina do Gemini) |
-| `GET /api/eventos` | Eventos em tempo real (SSE) para o painel se atualizar |
-| `GET /api/saude` | Estado do broker, da ingestão, do banco e da Luna |
+| Rota | Quem acessa | O que devolve |
+|---|---|---|
+| `POST /api/auth/entrar` | Público | Login com `{ email, senha }`: cria o cookie da sessão e devolve o usuário |
+| `GET /api/auth/sessao` | Público | Usuário da sessão atual, ou 401 |
+| `POST /api/auth/sair` | Público | Encerra a sessão e apaga o cookie |
+| `POST /api/auth/recuperar` | Público | Pede o e-mail de recuperação de senha para `{ email }` (resposta sempre igual) |
+| `POST /api/auth/redefinir` | Público | Troca a senha com `{ token, senha }`, usando o token do link do e-mail (uso único) |
+| `POST /api/auth/acesso-negado` | Com login | Aviso do middleware do painel: registra `ACCESS_DENIED` se `{ pagina }` existir e não for do perfil |
+| `GET /api/saude` | Público (detalhes só para gestor(a)) | Estado do broker, da ingestão, do banco e da Luna |
+| `GET /api/visao-geral` | Gestor(a) | Consumo de energia e água em 24 h, alertas, mapa de ocorrências, disponibilidade, ativos e medições |
+| `GET /api/ativos` | Gestor(a) | Ativos com estado e a última leitura de cada sensor |
+| `GET /api/alertas` | Gestor(a) | Alertas dos últimos 30 dias |
+| `GET /api/indicadores` | Consultor(a) ESG | Consumo de energia e água hora a hora (24 h e 24 h anteriores) e o resumo da conexão |
+| `GET /api/comparacao?dias=7\|30` | Consultor(a) ESG | Consumo de energia (kWh) e água (m³) de cada edifício no período, só com leituras válidas |
+| `GET /api/campo` | Técnico(a) | Alertas abertos dos prédios do técnico (mais crítico primeiro) e estado de cada ativo |
+| `GET /api/campo/alertas/:id` | Técnico(a) | Ficha técnica do ativo, leitura do disparo, limite e histórico de eventos |
+| `POST /api/campo/alertas/:id/atendimento` | Técnico(a) | Aberto → em atendimento |
+| `POST /api/campo/alertas/:id/resolver` | Técnico(a) | Em atendimento → resolvido, com `{ descricao, os }` |
+| `GET /api/limites` | Gestor(a) | Limites de alerta de cada ativo e medição, com a origem (padrão ou cadastro) |
+| `PUT /api/limites/:ativoId/:medicao` | Gestor(a) | Grava o limite com `{ sentido, atencao, critico, ackMin, supressaoMin }` |
+| `DELETE /api/limites/:ativoId/:medicao` | Gestor(a) | Volta ao padrão da norma |
+| `POST /api/avisos` | Gestor(a) | Aviso para os técnicos com `{ ativoId, nivel, titulo, mensagem }` |
+| `POST /api/luna` | Todos os perfis | Resposta da Luna para `{ pergunta, historico }`, com as ferramentas de dados do perfil |
+| `POST /api/luna/voz` | Todos os perfis | Fala da Luna em WAV (voz feminina do Gemini) |
+| `GET /api/eventos` | Todos os perfis | Eventos em tempo real (SSE) para o painel se atualizar |
+
+&ensp; Sem sessão, as rotas que não são públicas respondem 401; com o perfil errado, 403.
 
 ## Banco e volume de dados
 
@@ -250,10 +428,15 @@ npm test
 
 | Sintoma | Causa e solução |
 |---|---|
-| `[mqtt] o broker recusou a assinatura de: ...` | O usuário do backend não tem permissão de assinatura. No EMQX, em `Access Control` > `Authorization`, permita `Subscribe` em `jll/#` para ele e reinicie o backend. |
+| `[mqtt] o broker recusou a assinatura de: ...` | O usuário do backend não tem permissão de assinatura. No EMQX, em `Access Control` > `Authorization`, permita `Subscribe` e `Publish` em `jll/#` para ele e reinicie o backend. |
 | `[banco] não configurado` | `SUPABASE_URL` ou `SUPABASE_CHAVE_SERVICO` vazios ou com o valor de exemplo no `.env`. |
 | `[ingestão] dispositivo "..." não está na tabela devices` | O `device_id` não está cadastrado. Execute o `database/seeds.sql` (passo 2). |
 | `[ingestão] telemetria ignorada em ...` | O JSON publicado não tem algum campo obrigatório; a mensagem diz qual. |
 | Painel abre, mas sem dados | O backend não está rodando ou o painel foi compilado com outro `BACKEND_URL`. Inicie o backend e refaça o `npm run build`. |
 | O backend se desconecta e reconecta sem parar | Há outra cópia do backend (Docker ou outro terminal) com o mesmo `MQTT_CLIENT_ID`. Deixe só uma. |
+| "E-mail ou senha incorretos." com a senha certa | A conta não existe no Supabase Auth ou o e-mail não foi confirmado. Rode `npm run usuarios:teste` (passo 5). |
+| "Sua conta não tem um perfil de acesso à plataforma." | A conta existe, mas não tem linha em `profiles`. Rode o `database/seeds.sql` de novo ou o `npm run usuarios:teste`. |
+| O e-mail de recuperação não chega | O plano gratuito do Supabase envia poucos e-mails por hora, e os e-mails `@example.com` dos usuários de teste não existem. Use uma conta com e-mail real ou configure um SMTP próprio no Supabase. |
+| O link do e-mail abre a página errada | Falta cadastrar `PAINEL_URL/redefinir-senha` em `Redirect URLs` no Supabase. |
+| Volta para o login depois de reiniciar o backend | `SESSAO_SEGREDO` vazio no `.env`: o segredo temporário muda a cada início. Defina um segredo fixo. |
 | A Luna responde sem IA | `GEMINI_API_KEY` ausente ou cota gratuita do Gemini esgotada. As respostas locais continuam funcionando. |

@@ -1,5 +1,5 @@
 // Tipos da API do backend (src/backend). Espelham o que /api/visao-geral e /api/saude devolvem.
-// Tudo vem do banco. Nesta etapa nenhum limiar gera alertas: a tabela alerts fica vazia e os blocos
+// Tudo vem do banco. Os alertas são gerados pelo motor do backend a partir da telemetria; os blocos
 // de alertas, mapa de ocorrências e reconhecimento aparecem vazios.
 
 export type Nivel = 'critico' | 'atencao' | 'desconectado' | 'normal';
@@ -77,6 +77,14 @@ export interface Contagem {
   reconhecidos: number;
 }
 
+/** Por que o consumo pode estar vazio: leituras da medição acumulada nas últimas 24 h. */
+export interface DiagnosticoMedicao {
+  leituras: number;
+  falhas: number;
+  ultimaValida: string | null;
+  ultimaLeitura: string | null;
+}
+
 export interface VisaoGeral {
   atualizadoEm: string;
   escopo: string;
@@ -84,6 +92,7 @@ export interface VisaoGeral {
   totais: { sites: number; ativos: number; dispositivos: number; conectados: number };
   energia: Consumo | null;
   agua: Consumo | null;
+  diagnostico?: { energia: DiagnosticoMedicao; agua: DiagnosticoMedicao };
   alertas: { abertos: number; criticos: number; pendentes: number; lista: AlertaPainel[] };
   reconhecimento: { todos: Contagem; criticos: Contagem };
   disponibilidade: { percentual: number | null; foraDoNormal: number; desconectados: number };
@@ -94,14 +103,6 @@ export interface VisaoGeral {
   medicoes: Leitura[];
   dispositivos: Dispositivo[];
   ciclosSemLeitura: number;
-}
-
-export interface Saude {
-  banco: { configurado: boolean; faltando: string[] };
-  mqtt: { configurado: boolean; conectado: boolean; ultimaMensagem: string | null; erro: string | null; mensagens: number };
-  ingestao: { recebidas: number; gravadas: number; rejeitadas: number; ultimaGravacao: string | null; ultimoErro: string | null; naoCadastrados: string[]; fila: number };
-  paineisAbertos: number;
-  em: string;
 }
 
 /* Tela de Ativos (/api/ativos) */
@@ -146,13 +147,23 @@ export interface Ativos {
 }
 
 /* Central de alertas (/api/alertas) */
+export type CategoriaAlerta = 'temperatura' | 'umidade' | 'energia' | 'agua' | 'vazamento' | 'vibracao' | 'comunicacao' | 'aviso' | 'presenca';
+
 export interface AlertaTela {
   id: string;
   titulo: string;
   mensagem: string;
+  categoria?: CategoriaAlerta;
+  nomeCategoria?: string;
+  resolvidoEm?: string | null;
   ativo: string;
   codigo: string;
   tier1: boolean;
+  /** Climatização (RN03: prioridade na lista). */
+  hvac?: boolean;
+  /** Alerta (falha ou anomalia) ou aviso (informativo). */
+  tipo?: 'alerta' | 'aviso';
+  predio?: string;
   local: string;
   medicao: string;
   leitura: { valor: number; unidade: string } | null;
@@ -169,3 +180,88 @@ export interface Alertas {
   dias: number;
   alertas: AlertaTela[];
 }
+
+/* Indicadores de consumo do consultor ESG (/api/indicadores) */
+/** Indicadores de consumo (/api/indicadores): sem dados operacionais; da conexão, só o resumo. */
+export interface Indicadores {
+  atualizadoEm: string;
+  sites: { nome: string }[];
+  energia: Consumo | null;
+  agua: Consumo | null;
+  diagnostico?: VisaoGeral['diagnostico'];
+  leituras24h: VisaoGeral['leituras24h'];
+  conexao: { total: number; conectados: number; ultimoContato: string | null };
+}
+
+/* Fila de campo do técnico (/api/campo) */
+export interface AtivoCampo {
+  id: string;
+  codigo: string;
+  nome: string;
+  tipo: string;
+  grupo: GrupoAtivo | null;
+  site: string;
+  local: string;
+  andar: string;
+  estado: Nivel;
+  ultimaComunicacao: string | null;
+  principal: LeituraAtivo | null;
+  alertasAbertos: number;
+}
+
+export interface Campo {
+  atualizadoEm: string;
+  predios?: string[];
+  ciclosSemLeitura: number;
+  alertas: AlertaTela[];
+  ativos: AtivoCampo[];
+}
+
+/* Comparar edifícios do consultor ESG (/api/comparacao) */
+export interface EdificioComparado {
+  nome: string;
+  dispositivos: number;
+  energiaKwh: number | null;
+  aguaM3: number | null;
+}
+
+export interface Comparacao {
+  atualizadoEm: string;
+  dias: number;
+  edificios: EdificioComparado[];
+}
+
+/* Ficha técnica do alerta, visão do técnico (/api/campo/alertas/:id) */
+export interface NotaTecnica { os: string | null; descricao: string }
+
+export interface FichaAlerta {
+  alerta: AlertaTela & { nota: NotaTecnica | null; responsavel?: string | null; enviadoPor?: string | null };
+  ativo: {
+    codigo: string; nome: string; tipo: string; especialidade: string | null; tier1: boolean;
+    edificio: string; local: string; andar: string; dispositivo: string | null; ultimaComunicacao: string | null;
+  };
+  limiar: { atencao: number | null; critico: number | null; sentido: 'acima' | 'abaixo'; fonte: string } | null;
+  leituras: { medicao: string; sensor: string; valor: number; unidade: string; status: StatusLeitura; em: string }[];
+  historico: { em: string; texto: string; por: string; detalhe: string | null }[];
+  anteriores: { id: string; titulo: string; nivel: Nivel; situacao: Situacao; criadoEm: string; nota: NotaTecnica | null }[];
+}
+
+/* Limites de alerta do gestor (/api/limites) */
+export type Sentido = 'acima' | 'abaixo';
+export interface FaixaLimite { sentido: Sentido; atencao: number | null; critico: number | null; origem?: 'cadastro' | 'padrao'; fonte: string }
+export interface LimiteMedicao {
+  medicao: string;
+  categoria: CategoriaAlerta;
+  unidade: string;
+  faixas: FaixaLimite[];
+  ackMin: number;
+  supressaoMin: number;
+  cadastrado: boolean;
+  atualizadoEm: string | null;
+  atualizadoPor: string | null;
+  padrao: FaixaLimite[];
+}
+export interface AtivoLimites { id: string; codigo: string; nome: string; grupo: string; local: string; medicoes: LimiteMedicao[] }
+export interface Limites { atualizadoEm: string; ativos: AtivoLimites[] }
+export interface DadosLimite { sentido: Sentido; atencao: number | null; critico: number | null; ackMin: number; supressaoMin: number }
+export interface DadosAviso { ativoId: string; nivel: 'atencao' | 'critico'; titulo: string; mensagem: string }

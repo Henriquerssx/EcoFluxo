@@ -11,6 +11,24 @@ const numero = (nome, padrao) => {
   return Number.isFinite(v) && v > 0 ? v : padrao;
 };
 
+function painelUrls() {
+  const lista = texto('PAINEL_URL', 'http://localhost:3001').split(',').map(u => u.trim().replace(/\/+$/, '')).filter(Boolean);
+  return lista.length ? lista : ['http://localhost:3001'];
+}
+/** Origens (protocolo + host + porta) do painel; localhost e 127.0.0.1 valem como o mesmo endereço. */
+function origensPermitidas(urls) {
+  const origens = new Set();
+  for (const u of urls) {
+    try {
+      const url = new URL(u);
+      origens.add(url.origin);
+      if (url.hostname === 'localhost') origens.add(url.origin.replace('//localhost', '//127.0.0.1'));
+      if (url.hostname === '127.0.0.1') origens.add(url.origin.replace('//127.0.0.1', '//localhost'));
+    } catch { console.warn('[config] PAINEL_URL com endereço inválido: ' + u.slice(0, 80)); }
+  }
+  return origens;
+}
+
 export const config = {
   porta: numero('PORTA', 3000),
   host: texto('HOST', '127.0.0.1'),
@@ -24,6 +42,18 @@ export const config = {
     url: texto('SUPABASE_URL'),
     chaveServico: texto('SUPABASE_CHAVE_SERVICO'),
   },
+  // Sessão do login (RF01 / RNF06): cookie assinado com este segredo. Sem ele, o backend gera um
+  // segredo novo a cada início, e todos precisam entrar de novo depois de reiniciar o servidor.
+  sessao: {
+    segredo: texto('SESSAO_SEGREDO'),
+    // Entre 1 h e 12 h (uma jornada de trabalho), mesmo que o .env peça mais.
+    horas: Math.min(12, Math.max(1, numero('SESSAO_HORAS', 8))),
+  },
+  // Endereço público do painel: base do link de redefinição de senha enviado por e-mail e origem
+  // aceita nos pedidos que alteram algo (CSRF). Fica no .env (e não vem do cabeçalho Host do pedido)
+  // para ninguém forjar o link. Vários endereços: separados por vírgula; o primeiro vai no e-mail.
+  painelUrl: painelUrls()[0],
+  origensPainel: origensPermitidas(painelUrls()),
   // Luna (agente de IA): a chave do Google Gemini fica só no servidor; o navegador nunca a recebe.
   gemini: {
     chave: texto('GEMINI_API_KEY'),
@@ -39,11 +69,13 @@ export const config = {
     clientId: texto('MQTT_CLIENT_ID', 'ecofluxo-backend-01'),
     // Sem barras nas pontas: "jll/" viraria "jll//+/+/telemetria", que não recebe nada.
     topicoBase: texto('MQTT_TOPICO_BASE', 'jll').replace(/^\/+|\/+$/g, '') || 'jll',
+    // Tópico da bancada (sem /telemetria) para o comando do LED antes da primeira mensagem do ESP32.
+    prefixoPadrao: texto('MQTT_PREFIXO_PADRAO', 'jll/predio-01/bancada-01').replace(/\/+$/, ''),
   },
 };
 
 // Valores de exemplo do .env.example contam como ausentes.
-const preenchido = v => v && !/SEU_PROJETO|CHAVE_SERVICE_ROLE|ENDERECO_DO_BROKER|USUARIO_DO_BACKEND|SENHA_DO_BACKEND|CHAVE_DO_GEMINI/.test(v);
+export const preenchido = v => !!v && !/SEU_PROJETO|CHAVE_SERVICE_ROLE|ENDERECO_DO_BROKER|USUARIO_DO_BACKEND|SENHA_DO_BACKEND|CHAVE_DO_GEMINI|TROQUE_/.test(v);
 
 export function faltando(grupo) {
   const exigidas = {

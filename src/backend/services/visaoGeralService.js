@@ -1,8 +1,8 @@
 // Visão geral do portfólio: monta, a partir do banco, o que o painel central mostra.
 // Tudo é lido do Supabase, alimentado pelo fluxo ESP32 -> EMQX -> backend: consumo de energia e água,
 // alertas (tabela alerts), mapa de ocorrências, reconhecimento, ativos, leituras e dispositivos.
-// Nesta etapa nenhum limiar gera alertas: a tabela alerts fica vazia e os blocos de alerta, mapa e
-// reconhecimento aparecem vazios até a próxima sprint. Sem leitura no banco, os campos vêm vazios.
+// Os alertas vêm do motor de alertas (motorAlertasService.js); avisos informativos ficam fora dos
+// contadores. Sem leitura no banco, os campos vêm vazios.
 // Energia e água vêm dos acumulados publicados pelo ESP32 (energia_acumulada em Wh e
 // volume_acumulado em L): o consumo de cada hora é a diferença do acumulado entre as fronteiras.
 import { config } from '../config/index.js';
@@ -11,7 +11,7 @@ import * as dispositivosRepo from '../repositories/dispositivoRepository.js';
 import * as telemetriaRepo from '../repositories/telemetriaRepository.js';
 import * as alertasRepo from '../repositories/alertaRepository.js';
 import { ESTADOS, dispositivoDoAtivo, estadoDeComunicacao, estadoDoAtivo, heartbeatDe, siteDoAtivo } from '../models/ativo.js';
-import { STATUS_ALERTA, nivelDoAlerta } from '../models/alerta.js';
+import { STATUS_ALERTA, nivelDoAlerta, TIPOS_AVISO } from '../models/alerta.js';
 import { paraKwh, paraM3, consumoPorIntervalo, completarInicio, somarSeries, variacaoPercentual, rotuloHora, fronteirasHorarias, diaLocal, disponibilidade } from './calculos.js';
 
 const DIAS_MAPA = 14;
@@ -79,11 +79,14 @@ export async function montarVisaoGeral(site = 'all') {
   const porId = new Map(dispEsc.map(d => [d.id, d]));
   const ids = dispEsc.map(d => d.id);
 
-  const [energia, agua, recentes, contagem] = await Promise.all([
+  const desde24 = new Date(agoraMs - 86400000).toISOString();
+  const [energia, agua, recentes, contagem, diagEnergia, diagAgua] = await Promise.all([
     consumo48h(dispEsc, ACUMULADOS.energia, agora),
     consumo48h(dispEsc, ACUMULADOS.agua, agora),
     telemetriaRepo.ultimasLeituras(ids, LEITURAS_RECENTES),
-    telemetriaRepo.contarDesde(ids, new Date(agoraMs - 86400000).toISOString()),
+    telemetriaRepo.contarDesde(ids, desde24),
+    telemetriaRepo.diagnosticoMedicao(ids, ACUMULADOS.energia.tipo, desde24),
+    telemetriaRepo.diagnosticoMedicao(ids, ACUMULADOS.agua.tipo, desde24),
   ]);
 
   // RF07: Desconectado após 3 ciclos nominais do dispositivo sem leitura.
@@ -123,7 +126,8 @@ export async function montarVisaoGeral(site = 'all') {
   }
   const estados = new Map(ativosEsc.map(a => [a.id, estadoDoAtivo(a, alertasPorAtivo.get(a.id) ?? [], agoraMs, heartbeatDe(dispositivoDoAtivo(a, dispositivos), config.ciclosHeartbeat, config.heartbeatPadraoS))]));
   const idsAtivosEsc = new Set(ativosEsc.map(a => a.id));
-  const alertasEsc = abertos.filter(a => idsAtivosEsc.has(a.asset_id));
+  // Avisos (comunicação e avisos da gestão) são informativos: fora dos contadores de alertas.
+  const alertasEsc = abertos.filter(a => idsAtivosEsc.has(a.asset_id) && !TIPOS_AVISO.includes(a.tipo_medicao));
   const criticos = alertasEsc.filter(a => nivelDoAlerta(a) === 'critico');
   const reconhecidos = l => l.filter(a => a.status === STATUS_ALERTA.CONFIRMADO).length;
 
@@ -142,7 +146,6 @@ export async function montarVisaoGeral(site = 'all') {
   // (leituras válidas / recebidas nas últimas 24 h).
   const ordem = e => ESTADOS.indexOf(e);
   const atencao = ativosEsc.filter(a => estados.get(a.id) !== 'normal').sort((a, b) => ordem(estados.get(a.id)) - ordem(estados.get(b.id))).slice(0, MAX_ATIVOS_ATENCAO);
-  const desde24 = new Date(agoraMs - 86400000).toISOString();
   const [ultimasDoAtivo, contagensDoAtivo] = await Promise.all([
     Promise.all(atencao.map(a => telemetriaRepo.ultimaLeituraDoAtivo(a.id))),
     Promise.all(atencao.map(a => telemetriaRepo.contarDoAtivo(a.id, desde24))),
@@ -156,6 +159,8 @@ export async function montarVisaoGeral(site = 'all') {
     sites: sites.map(s => ({ nome: s, dispositivos: dispositivos.filter(d => siteDe(d) === s).length, alertas: abertos.filter(a => ativoPorId.has(a.asset_id) && siteDoAtivo(ativoPorId.get(a.asset_id)) === s).length })),
     totais: { sites: site === 'all' ? sites.length : 1, ativos: ativosEsc.length, dispositivos: dispEsc.length, conectados: listaDisp.filter(d => d.estado === 'conectado').length },
     energia, agua,
+    // Por que o consumo pode estar vazio: leituras nas últimas 24 h, falhas de sensor e última válida.
+    diagnostico: { energia: diagEnergia, agua: diagAgua },
     alertas: {
       abertos: alertasEsc.length,
       criticos: criticos.length,

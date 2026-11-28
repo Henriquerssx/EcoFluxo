@@ -47,6 +47,24 @@ export async function contarDesde(deviceIds, desdeIso) {
   return { total: total.count ?? 0, validas: validas.count ?? 0 };
 }
 
+/**
+ * Diagnóstico de uma medição desde um instante: quantas leituras chegaram, quantas vieram marcadas
+ * como falha de sensor e quando foi a última válida. Explica no painel por que o consumo está vazio.
+ */
+export async function diagnosticoMedicao(deviceIds, tipo, desdeIso) {
+  if (!deviceIds.length) return { leituras: 0, falhas: 0, ultimaValida: null, ultimaLeitura: null };
+  const base = () => exigirBanco().from('telemetry').select('id', { count: 'exact', head: true }).in('device_id', deviceIds).eq('tipo_medicao', tipo).gte('recorded_at', desdeIso);
+  const ultima = st => {
+    let q = exigirBanco().from('telemetry').select('recorded_at').in('device_id', deviceIds).eq('tipo_medicao', tipo);
+    if (st) q = q.eq('status', st);
+    return q.order('recorded_at', { ascending: false }).limit(1);
+  };
+  const [total, falhas, valida, qualquer] = await Promise.all([base(), base().eq('status', 'STATUS_SENSOR_FAULT'), ultima('STATUS_NORMAL'), ultima(null)]);
+  const erro = total.error || falhas.error || valida.error || qualquer.error;
+  if (erro) throw Object.assign(new Error('diagnóstico de ' + tipo + ': ' + erro.message), { status: 502 });
+  return { leituras: total.count ?? 0, falhas: falhas.count ?? 0, ultimaValida: valida.data?.[0]?.recorded_at ?? null, ultimaLeitura: qualquer.data?.[0]?.recorded_at ?? null };
+}
+
 /** Leituras recebidas e válidas de um ativo desde um instante (coluna "Saúde" do painel). */
 export async function contarDoAtivo(assetId, desdeIso) {
   const base = () => exigirBanco().from('telemetry').select('id', { count: 'exact', head: true }).eq('asset_id', assetId).gte('recorded_at', desdeIso);
@@ -85,10 +103,12 @@ export async function primeiroValorDesde(deviceId, tipo, desdeIso) {
 }
 
 /** Leituras de uma medição desde um instante, da mais antiga para a mais nova (histórico da Luna). */
-export async function leiturasDaMedicao(tipo, desdeIso, limite) {
-  const r = await exigirBanco().from('telemetry')
+export async function leiturasDaMedicao(tipo, desdeIso, limite, ativoIds = null) {
+  let q = exigirBanco().from('telemetry')
     .select('valor, unidade, status, recorded_at, sensor_id')
-    .eq('tipo_medicao', tipo).gte('recorded_at', desdeIso)
-    .order('recorded_at', { ascending: true }).limit(limite);
+    .eq('tipo_medicao', tipo).gte('recorded_at', desdeIso);
+  // Técnico: só os ativos dos prédios dele.
+  if (ativoIds) q = q.in('asset_id', ativoIds.length ? ativoIds : ['00000000-0000-0000-0000-000000000000']);
+  const r = await q.order('recorded_at', { ascending: true }).limit(limite);
   return verificar(r, 'ler histórico de ' + tipo) ?? [];
 }

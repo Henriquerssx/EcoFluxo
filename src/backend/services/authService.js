@@ -1,0 +1,237 @@
+// Login, sessão e recuperação de senha da plataforma (RF01 / RNF06).
+// - A senha é conferida pelo Supabase Auth (auth.users guarda só o hash bcrypt).
+// - O perfil vem de public.profiles.
+// - A sessão é um JWT HS256 (models/sessao.js) num cookie HttpOnly, conferido em toda chamada da API.
+// - Bloqueio por e-mail depois de erros seguidos; o limite por IP fica no express-rate-limit (rotas).
+// - Todo acesso relevante vai para public.audit_logs (services/auditoriaService.js). As saídas e as
+//   trocas de senha gravadas lá também servem para remontar as revogações quando o servidor reinicia.
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createClient } from '@supabase/supabase-js';
+import { config, preenchido } from '../config/index.js';
+import { exigirBanco, supabase, verificar } from '../database/supabase.js';
+import { COOKIE_SESSAO, assinarToken, esquemaLogin, esquemaRecuperar, esquemaRedefinir, lerCookie, lerToken, perfilDoPapel } from '../models/sessao.js';
+
+export const MENSAGEM_FALHA = 'E-mail ou senha incorretos.';
+export const MENSAGEM_RECUPERACAO = 'Se o e-mail estiver cadastrado, você vai receber um link para criar uma nova senha. Confira também a caixa de spam.';
+const MAX_TENTATIVAS = 5;              // erros seguidos por e-mail antes da pausa
+const PAUSA_TENTATIVAS_MS = 15 * 60000;
+const MAX_CHAVES = 10000;              // teto de cada mapa em memória (e-mails, sessões, links)
+const VALIDADE_LINK_MS = 3600000;      // link de recuperação: 1 h, como no Supabase Auth
+
+// Segredo da assinatura. Sem SESSAO_SEGREDO no .env, vale só até o servidor reiniciar.
+const segredo = preenchido(config.sessao.segredo) && config.sessao.segredo.length >= 32
+  ? config.sessao.segredo
+  : (console.warn('[sessão] SESSAO_SEGREDO ausente ou curto no .env: usando um segredo temporário (as sessões caem quando o servidor reiniciar).'), randomBytes(32).toString('hex'));
+
+export const duracaoS = () => config.sessao.horas * 3600;
+const revogadas = new Map();        // jti -> expiração: sessões encerradas pelo botão Sair
+const revogadasAntes = new Map();   // id do usuário -> instante: sessões anteriores à troca de senha
+const tentativas = new Map();       // e-mail -> { n, ate }
+const linksUsados = new Map();      // hash do token de recuperação -> expiração: cada link vale uma vez
+
+function limpar(agora = Date.now()) {
+  for (const [k, exp] of revogadas) if (exp <= agora) revogadas.delete(k);
+  for (const [k, t] of tentativas) if (t.ate <= agora) tentativas.delete(k);
+  for (const [k, ms] of revogadasAntes) if (ms + duracaoS() * 1000 <= agora) revogadasAntes.delete(k);
+  for (const [k, exp] of linksUsados) if (exp <= agora) linksUsados.delete(k);
+}
+setInterval(limpar, 10 * 60000).unref();
+
+/** Grava no mapa sem passar do teto: primeiro limpa os vencidos; se ainda estiver cheio, sai o mais antigo. */
+export function guardar(mapa, chave, valor) {
+  if (!mapa.has(chave) && mapa.size >= MAX_CHAVES) {
+    limpar();
+    if (mapa.size >= MAX_CHAVES) mapa.delete(mapa.keys().next().value);
+  }
+  mapa.set(chave, valor);
+}
+
+/**
+ * Remonta as revogações a partir de public.audit_logs: saídas (com o id da sessão) e trocas de senha
+ * dentro da validade máxima de uma sessão. Chamado na partida do servidor; sem isso, um reinício
+ * faria sessões encerradas voltarem a valer até expirar.
+ * @returns {Promise<number>} eventos lidos
+ */
+export async function carregarRevogacoes() {
+  if (!supabase) return 0;
+  const desde = new Date(Date.now() - duracaoS() * 1000).toISOString();
+  const { data, error } = await supabase.from('audit_logs')
+    .select('user_id, action, details, created_at')
+    .in('action', ['LOGOUT', 'PASSWORD_RESET']).eq('result', 'SUCCESS').gte('created_at', desde)
+    .order('created_at', { ascending: true }).limit(MAX_CHAVES);
+  if (error) { console.warn('[sessão] não carregou as revogações da auditoria: ' + error.message); return 0; }
+  for (const l of data ?? []) {
+    if (l.action === 'LOGOUT' && l.details?.sessao) guardar(revogadas, String(l.details.sessao), Number(l.details.expira) || Date.now() + duracaoS() * 1000);
+    if (l.action === 'PASSWORD_RESET' && l.user_id) guardar(revogadasAntes, l.user_id, new Date(l.created_at).getTime());
+  }
+  return data?.length ?? 0;
+}
+
+const falha = (mensagem, status, codigo) => Object.assign(new Error(mensagem), { status, codigo });
+// flowType 'implicit': o link do e-mail volta com o token no # da URL, que RedefinirSenha.tsx lê.
+const clienteDescartavel = () => createClient(config.supabase.url, config.supabase.chaveServico, { auth: { persistSession: false, autoRefreshToken: false, flowType: 'implicit' } });
+
+/** Valida o corpo com zod; erro 400 com a primeira mensagem. */
+function validar(esquema, corpo) {
+  const r = esquema.safeParse(corpo ?? {});
+  if (!r.success) throw falha(r.error.issues[0]?.message && !/^Invalid|expected/i.test(r.error.issues[0].message) ? r.error.issues[0].message : 'Dados inválidos. Confira os campos e tente de novo.', 400, 'INVALID_INPUT');
+  return r.data;
+}
+
+/** Bloqueio temporário depois de várias senhas erradas para o mesmo e-mail. */
+function conferirTentativas(email, agora = Date.now()) {
+  const t = tentativas.get(email);
+  if (t && t.n >= MAX_TENTATIVAS && t.ate > agora) throw falha('Muitas tentativas. Aguarde alguns minutos e tente de novo.', 429, 'LOCKED');
+}
+function registrarErro(email, agora = Date.now()) {
+  const t = tentativas.get(email);
+  const atual = t && t.ate > agora ? t : { n: 0, ate: agora + PAUSA_TENTATIVAS_MS };
+  atual.n++;
+  guardar(tentativas, email, atual);
+}
+
+/** Confere a senha no Supabase Auth e devolve o usuário do Auth, ou null se não conferir. */
+async function conferirSenha(email, senha) {
+  exigirBanco();
+  // Cliente descartável: o login troca a credencial do cliente, e o cliente principal precisa
+  // continuar com a chave de serviço.
+  const cliente = clienteDescartavel();
+  const { data, error } = await cliente.auth.signInWithPassword({ email, password: senha });
+  if (error || !data?.user) {
+    if (error && error.status && error.status >= 500) throw falha('O serviço de login não respondeu. Tente de novo em instantes.', 503, 'AUTH_UNAVAILABLE');
+    return null;
+  }
+  // A plataforma usa a própria sessão; a do Supabase Auth é encerrada logo em seguida.
+  cliente.auth.signOut({ scope: 'local' }).catch(() => {});
+  return data.user;
+}
+
+/**
+ * Login com e-mail e senha.
+ * @returns {Promise<{ token: string, maxAgeS: number, sessao: object }>}
+ */
+export async function entrar(corpo) {
+  const { email, senha } = validar(esquemaLogin, corpo);
+  conferirTentativas(email);
+  const usuarioAuth = await conferirSenha(email, senha);
+  if (!usuarioAuth) { registrarErro(email); throw falha(MENSAGEM_FALHA, 401, 'INVALID_CREDENTIALS'); }
+  const id = usuarioAuth.id;
+
+  const perfil = verificar(await exigirBanco().from('profiles').select('id, full_name, email, role').eq('id', id).maybeSingle(), 'Buscar perfil');
+  const p = perfil && perfilDoPapel(perfil.role);
+  if (!p) throw Object.assign(falha('Sua conta não tem um perfil de acesso à plataforma. Fale com o administrador.', 403, 'NO_PROFILE'), { usuarioId: null });
+  tentativas.delete(email);
+
+  // Prédios sob responsabilidade (técnico): app_metadata do Supabase Auth, que só o servidor altera.
+  const predios = Array.isArray(usuarioAuth.app_metadata?.predios) ? usuarioAuth.app_metadata.predios.filter(x => typeof x === 'string').slice(0, 50) : [];
+  const sessao = { sid: randomUUID(), id, nome: perfil.full_name, email: perfil.email ?? email, perfil: p, predios };
+  const token = await assinarToken(sessao, segredo, duracaoS());
+  return { token, maxAgeS: duracaoS(), sessao: { ...sessao, exp: Date.now() + duracaoS() * 1000 } };
+}
+
+/** Sessão válida do pedido (JWT conferido, não encerrado e posterior à última troca de senha), ou null. */
+export async function sessaoDoPedido(req) {
+  const dados = await lerToken(lerCookie(req.headers.cookie, COOKIE_SESSAO), segredo);
+  if (!dados || revogadas.has(dados.sid)) return null;
+  const corte = revogadasAntes.get(dados.id);
+  if (corte && dados.iat < corte) return null;
+  return dados;
+}
+
+const prediosCache = new Map(); // id -> { predios, em }
+const PREDIOS_CACHE_MS = 60000;
+
+/**
+ * Prédios atuais do técnico, relidos de app_metadata.predios (cache de 60 s). Se a gestão tirar um
+ * prédio, o acesso some em até 1 min, sem esperar a sessão de 8 h expirar. Sem banco, vale o do login.
+ */
+export async function prediosAtuais(sessao, agora = Date.now()) {
+  if (sessao?.perfil !== 'tecnico') return sessao?.predios ?? [];
+  const c = prediosCache.get(sessao.id);
+  if (c && agora - c.em < PREDIOS_CACHE_MS) return c.predios;
+  try {
+    const { data, error } = await exigirBanco().auth.admin.getUserById(sessao.id);
+    if (error || !data?.user) return c?.predios ?? sessao.predios ?? [];
+    const lista = data.user.app_metadata?.predios;
+    const predios = Array.isArray(lista) ? lista.filter(x => typeof x === 'string').slice(0, 50) : [];
+    guardar(prediosCache, sessao.id, { predios, em: agora });
+    return predios;
+  } catch {
+    return c?.predios ?? sessao.predios ?? [];
+  }
+}
+/** Última leitura em cache (síncrona, para o SSE). */
+export const prediosEmCache = sessao => prediosCache.get(sessao?.id)?.predios ?? sessao?.predios ?? [];
+
+/** A sessão já lida continua valendo (não expirou, não saiu, nem trocou a senha depois)? Usado pelo SSE. */
+export function sessaoAtiva(dados, agora = Date.now()) {
+  if (!dados || !dados.exp || dados.exp <= agora || revogadas.has(dados.sid)) return false;
+  const corte = revogadasAntes.get(dados.id);
+  return !(corte && dados.iat < corte);
+}
+
+/**
+ * Encerra a sessão: o mesmo cookie deixa de valer, mesmo que alguém o tenha copiado.
+ * @returns {{ sessao: string, expira: number } | null}  detalhes para a auditoria (remontam a revogação no reinício)
+ */
+export function encerrar(sessao) {
+  if (!sessao?.sid) return null;
+  guardar(revogadas, sessao.sid, sessao.exp);
+  return { sessao: sessao.sid, expira: sessao.exp };
+}
+
+/**
+ * Pedido de recuperação de senha. A resposta é sempre a mesma, exista o e-mail ou não, para não
+ * revelar quem tem conta. O Supabase envia o e-mail com o link para PAINEL_URL/redefinir-senha.
+ */
+export async function recuperarSenha(corpo) {
+  const { email } = validar(esquemaRecuperar, corpo);
+  exigirBanco();
+  const { error } = await clienteDescartavel().auth.resetPasswordForEmail(email, { redirectTo: config.painelUrl + '/redefinir-senha' });
+  if (error) console.warn('[senha] recuperação não enviada (' + (error.status ?? '?') + '): ' + error.message);
+  return { email };
+}
+
+const hashDoToken = token => createHash('sha256').update(token).digest('hex');
+function cargaDoToken(token) {
+  try { return JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8')); } catch { return null; }
+}
+
+/**
+ * O token do link serve para redefinir a senha? O Supabase Auth marca o token do link de recuperação
+ * com amr "otp" (conferido no projeto: o tipo "recovery" só aparece no # da URL, que o navegador
+ * controla). Por isso o token fica amarrado ao pedido de recuperação: precisa ter sido emitido depois
+ * do último e-mail de recuperação da conta (recovery_sent_at), e esse pedido precisa ter menos de 1 h.
+ */
+export function tokenDeRecuperacao(carga, usuario, agora = Date.now()) {
+  const metodoOk = Array.isArray(carga?.amr) && carga.amr.some(a => a?.method === 'recovery' || a?.method === 'otp');
+  const pedidoEm = Date.parse(usuario?.recovery_sent_at ?? '');
+  const emitidoEm = Number(carga?.iat) * 1000;
+  return metodoOk && Number.isFinite(pedidoEm) && Number.isFinite(emitidoEm)
+    && emitidoEm >= pedidoEm - 5000 && agora - pedidoEm <= VALIDADE_LINK_MS;
+}
+
+/**
+ * Nova senha a partir do link do e-mail. O token do link é conferido pelo Supabase Auth e precisa vir
+ * de um pedido de recuperação recente. Cada link vale uma vez: depois da troca, a sessão do token é
+ * revogada no Supabase Auth e o token fica marcado como usado aqui. Todas as sessões abertas do
+ * usuário na plataforma também deixam de valer.
+ */
+export async function redefinirSenha(corpo) {
+  const { token, senha } = validar(esquemaRedefinir, corpo);
+  const invalido = () => falha('Este link de redefinição é inválido ou expirou. Peça um novo link.', 400, 'INVALID_TOKEN');
+  const hash = hashDoToken(token);
+  if (linksUsados.has(hash)) throw invalido();
+  const sb = exigirBanco();
+  const { data, error } = await sb.auth.getUser(token);
+  if (error || !data?.user) throw invalido();
+  const carga = cargaDoToken(token);
+  if (!tokenDeRecuperacao(carga, data.user)) throw invalido();
+  const { error: e2 } = await sb.auth.admin.updateUserById(data.user.id, { password: senha });
+  if (e2) throw falha(/weak|pwned|leaked/i.test(e2.message) ? 'Essa senha é fraca ou já apareceu em vazamentos. Escolha outra.' : 'Não foi possível trocar a senha agora. Tente de novo.', /weak|pwned|leaked/i.test(e2.message) ? 400 : 502, 'RESET_FAILED');
+  guardar(linksUsados, hash, (Number(carga?.exp) || 0) * 1000 || Date.now() + VALIDADE_LINK_MS);
+  const { error: e3 } = await sb.auth.admin.signOut(token, 'global');
+  if (e3) console.warn('[senha] não revogou a sessão do link no Supabase Auth: ' + e3.message);
+  guardar(revogadasAntes, data.user.id, Date.now());
+  return { usuarioId: data.user.id };
+}
