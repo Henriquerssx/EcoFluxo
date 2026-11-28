@@ -24,7 +24,7 @@
 | 19/11/2026 | 0.4 | Grupo HydroVolt | Revisão final da Sprint 3: barramentos I2C, tópicos MQTT, ferramenta de gravação, itens planejados sinalizados, capacitor eletrolítico de 10 µF (item 24) e fotos do AHT10, do SCT-013-030 e dos capacitores |
 
 | 24/11/2026 | 0.5 | Laiza Guimarães | Preenchimento e consolidação da Seção 1.2 (Requisitos de Conectividade): tipo de Wi-Fi, necessidade de internet, endereço e portas do broker MQTT (EMQX Cloud), tabela de liberação de portas para TI e navegadores compatíveis com o dashboard (Card #159) |
-| 26/11/2026 | 0.9 | Heitor Goulart | Atualização da Seção 1.1 (nomes, códigos, quantidades e imagens alinhados à tabela de componentes, MPU-6050 montado em bancada com aceleração RMS, legenda da Figura 1 e mudanças desde a v1) e preenchimento da Seção 4 (portal de configuração do Wi-Fi, conexão com o broker e acesso ao painel) (Card #178) |
+| 26/11/2026 | 0.9 | Heitor Goulart | Atualização da Seção 1.1 (nomes, códigos, quantidades e imagens alinhados à tabela de componentes, MPU-6050 montado em bancada com aceleração RMS, legenda da Figura 1 e mudanças desde a v1) e preenchimento da Seção 4 em linguagem simples (configuração do Wi-Fi pelo celular, conferência da conexão pelos LEDs, login no painel por perfil, conferência do equipamento e limites de alerta, com prints do painel) (Card #178) |
 
 ---
 
@@ -92,8 +92,8 @@ O sistema conta ainda com um controlador local responsável por ler e processar 
 | **Rede Sem Fio / Ponto de Acesso Wi-Fi 2,4 GHz** | Rede do Edifício | Liga o dispositivo à internet. Os requisitos da rede estão na Seção 1.2.1. |
 | **Broker MQTT (EMQX Cloud Serverless)** | Servidor de Mensagens | Recebe e encaminha em tempo real as mensagens de medição enviadas pelos dispositivos e os comandos de alerta enviados pela plataforma. |
 | **Backend (Node.js / Express)** | Servidor da Plataforma | Recebe as medições do broker, grava no banco de dados e entrega os dados ao painel web e ao assistente Luna. |
-| **Banco de Dados (Supabase / PostgreSQL)** | Banco de Dados em Nuvem | Armazena o histórico de medições em PostgreSQL, com isolamento dos dados de cada cliente (*Row Level Security* - RLS). A autenticação dos usuários (JWT) está prevista. |
-| **Dashboard Web e Mobile (Next.js / React na Vercel)** | Painel da Plataforma | Aplicação web acessada pelo navegador do computador ou do celular, com a visão geral, os ativos e os alertas (Seção 4.4). A publicação na Vercel está em andamento. |
+| **Banco de Dados (Supabase / PostgreSQL)** | Banco de Dados em Nuvem | Armazena o histórico de medições em PostgreSQL, com isolamento dos dados de cada cliente (*Row Level Security* - RLS). Também guarda as contas de acesso ao painel, com o perfil de cada pessoa. |
+| **Dashboard Web e Mobile (Next.js / React na Vercel)** | Painel da Plataforma | Aplicação web acessada pelo navegador do computador ou do celular, com login por perfil, visão geral, ativos, alertas e limites de alerta (Seções 4.4 a 4.6). A publicação na Vercel está em andamento. |
 | **Google Gemini** | Assistente Luna | Responde às perguntas feitas ao assistente da plataforma, por texto ou por voz. |
 | **Arduino IDE 2.x / arduino-cli** | Ferramenta de Gravação e Manutenção | Programa usado pela equipe técnica para atualizar e gravar o software embarcado (firmware C++) nos ESP32, quando necessário. |
 
@@ -218,33 +218,33 @@ Descreva passo a passo como instalar os dispositivos IoT no espaço físico adeq
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5.
 
-Este guia leva o dispositivo de desligado até o painel mostrando os dados dele. São três etapas, todas feitas pelo celular e sem gravar software: conectar o dispositivo ao Wi-Fi do local pelo portal de configuração (Seção 4.2), confirmar a conexão com o servidor de mensagens (Seção 4.3) e localizar o equipamento no painel (Seção 4.4).
+Nesta parte você coloca o dispositivo na internet e confere se os dados estão chegando ao painel. Você só vai precisar de um celular. São quatro etapas: ligar o dispositivo ao Wi-Fi do prédio (4.2), conferir se ele chegou ao servidor (4.3), entrar no painel (4.4) e encontrar o equipamento (4.5). No fim, a Seção 4.6 mostra como o gestor ajusta os limites de alerta.
 
 ### 4.1. O que você precisa
 
-* O dispositivo montado e instalado (Seções 2 e 3).
+* O dispositivo já montado e instalado (Seções 2 e 3).
 * Um celular com Wi-Fi.
-* O nome e a senha da rede Wi-Fi do local, que precisa ser de **2,4 GHz**. Redes só de 5 GHz ou com login individual por usuário (redes corporativas 802.1X) não funcionam (Seção 1.2.1).
-* A senha da rede **EcoFluxo**, que é a rede própria do dispositivo durante a configuração. Ela é entregue pela equipe técnica junto com o dispositivo, porque é definida na gravação do software, e por segurança não aparece neste manual.
-* O link do painel EcoFluxo, fornecido pela equipe técnica ou pela coordenação (Seção 1.2.5).
+* O nome e a senha do Wi-Fi do prédio. A rede precisa ser de **2,4 GHz**. Redes só de 5 GHz e redes em que cada pessoa entra com o próprio usuário e senha não funcionam (Seção 1.2.1). Na dúvida, pergunte à TI do prédio.
+* A senha da rede **EcoFluxo**. É a rede que o próprio dispositivo cria durante a configuração. A equipe técnica entrega essa senha junto com o dispositivo; por segurança, ela não aparece neste manual.
+* O link do painel EcoFluxo e o seu login (e-mail e senha), que a equipe técnica ou a coordenação passam para você.
 
-### 4.2. Conectar o dispositivo ao Wi-Fi do local
+### 4.2. Ligar o dispositivo ao Wi-Fi do prédio
 
-1. Ligue o dispositivo (Seção 3.5) e espere as medições aparecerem no display, o que leva cerca de 10 segundos.
-2. Mantenha o botão pressionado por **10 segundos**, sem soltar. O display passa a mostrar `Wi-Fi EcoFluxo` e `4.3.2.1`, o LED verde fica aceso e o azul começa a piscar (Figura 18). Enquanto isso, o dispositivo continua medindo e gravando no cartão normalmente.
-3. No celular, abra as configurações de Wi-Fi e conecte à rede **EcoFluxo**, com a senha recebida da equipe técnica.
-4. A página de configuração abre sozinha (Figura 19). Se ela não abrir, abra o navegador do celular e digite `http://4.3.2.1`. Se aparecer "Procurando redes...", espere alguns segundos: a página se atualiza sozinha.
-5. Escolha a rede do local na lista **Rede encontrada**. Ao lado de cada nome aparece a força do sinal em dBm: quanto mais perto de zero, melhor (-58 dBm é um sinal melhor que -74 dBm). Se a rede for oculta, digite o nome dela em **Ou digite o nome da rede**. Se a rede não estiver na lista, toque em **Procurar redes de novo**.
-6. Digite a senha da rede em **Senha** e toque em **Salvar e conectar**. Deixe a senha vazia só se a rede for aberta.
-7. A página mostra **Rede salva** (Figura 20). Cerca de 2 segundos depois, a rede EcoFluxo sai do ar e o dispositivo entra na rede escolhida, sem reiniciar. O celular volta sozinho para a rede dele.
-8. Confira os LEDs: o azul para de piscar. Se o LED amarelo acender sozinho, o dispositivo não conseguiu entrar na rede (senha errada, rede de 5 GHz ou sinal fraco no local). Nesse caso, repita a partir do passo 2.
+1. Ligue o dispositivo (Seção 3.5) e espere uns 10 segundos, até aparecerem números no display.
+2. Aperte o botão e **segure por 10 segundos**, sem soltar. O display passa a mostrar `Wi-Fi EcoFluxo` e `4.3.2.1`, o LED verde fica aceso e o azul começa a piscar (Figura 18). O dispositivo continua medindo normalmente enquanto isso.
+3. No celular, abra o Wi-Fi e entre na rede **EcoFluxo**, com a senha que a equipe técnica passou.
+4. A página de configuração abre sozinha (Figura 19). Se não abrir, abra o navegador do celular e digite `http://4.3.2.1`. Se aparecer "Procurando redes...", espere alguns segundos.
+5. Em **Rede encontrada**, escolha o Wi-Fi do prédio. O número ao lado do nome mostra a força do sinal: quanto mais perto de zero, mais forte (por exemplo, -58 é mais forte que -74). Se a rede não aparecer, toque em **Procurar redes de novo**. Se for uma rede escondida, digite o nome dela em **Ou digite o nome da rede**.
+6. Digite a senha do Wi-Fi em **Senha** e toque em **Salvar e conectar**.
+7. A página mostra **Rede salva** (Figura 20). Em uns 2 segundos, a rede EcoFluxo some e o dispositivo entra no Wi-Fi do prédio, sem precisar reiniciar. O celular volta sozinho para a rede dele.
+8. Olhe os LEDs: o azul para de piscar. Se o LED amarelo acender, o dispositivo não conseguiu entrar no Wi-Fi. As causas mais comuns são senha errada, rede de 5 GHz ou sinal fraco no local. Repita a partir do passo 2.
 
-*Figura 18: Display e LEDs com o portal de configuração aberto.*
-![Figura 18 - Display com o portal aberto](../assets/manual/configuracao/lcd-portal-aberto.svg)
+*Figura 18: Display e LEDs com a configuração do Wi-Fi aberta.*
+![Figura 18 - Display com a configuração do Wi-Fi aberta](../assets/manual/configuracao/lcd-portal-aberto.svg)
 *Fonte: Elaborado pelos autores (2026).*
 
-*Figura 19: Página do portal de configuração no celular, reproduzida a partir do software do dispositivo, com redes de exemplo.*
-![Figura 19 - Página do portal de configuração](../assets/manual/configuracao/portal-pagina.png)
+*Figura 19: Página de configuração do Wi-Fi no celular (reprodução com nomes de rede de exemplo).*
+![Figura 19 - Página de configuração do Wi-Fi](../assets/manual/configuracao/portal-pagina.png)
 *Fonte: Elaborado pelos autores (2026).*
 
 *Figura 20: Confirmação de que a rede foi salva.*
@@ -252,34 +252,66 @@ Este guia leva o dispositivo de desligado até o painel mostrando os dados dele.
 *Fonte: Elaborado pelos autores (2026).*
 
 > **Bom saber:**
-> * A rede salva fica gravada no dispositivo e continua valendo depois de desligar ou de gravar o software de novo. Antes da primeira configuração, o dispositivo tenta usar uma rede reserva definida pela equipe técnica na gravação.
-> * Se você abrir o portal e não salvar nada, ele fecha sozinho depois de 5 minutos, e o dispositivo volta para a rede anterior. Para fechar antes, segure o botão por mais 10 segundos.
-> * Se a página mostrar **Senha inválida**, confira a senha: redes protegidas usam senhas de 8 a 63 caracteres. Toque em **Voltar** e digite de novo.
+> * O dispositivo guarda a rede salva. Ela continua valendo depois de desligar o dispositivo.
+> * Se você abrir a configuração e não salvar nada, ela fecha sozinha depois de 5 minutos e o dispositivo volta para a rede de antes. Para fechar antes, segure o botão por mais 10 segundos.
+> * Se a página mostrar **Senha inválida**, confira a senha (ela tem de 8 a 63 caracteres), toque em **Voltar** e digite de novo.
 
-### 4.3. Conexão com o servidor de mensagens (broker MQTT)
+### 4.3. Conferir se o dispositivo chegou ao servidor
 
-Não há nada a configurar nesta etapa. O endereço do servidor de mensagens (EMQX Cloud, `kf92b66e.ala.us-east-1.emqxsl.com`, porta `8883` com criptografia TLS, como na Seção 1.2.3) e a credencial própria do dispositivo já vêm gravados no software. Assim que entra no Wi-Fi, o dispositivo acerta o relógio pela internet, se conecta sozinho ao servidor e passa a enviar as medições a cada 10 segundos. Se o servidor ficar fora do ar, o dispositivo tenta se reconectar sozinho a cada 5 segundos.
+Aqui não há nada para configurar: o endereço do servidor que recebe as medições já vem gravado no dispositivo. Assim que entra no Wi-Fi, ele acerta o relógio pela internet, se conecta ao servidor e passa a mandar as medições a cada 10 segundos. Se o servidor cair, o dispositivo tenta de novo sozinho.
 
-Para saber em que ponto da conexão o dispositivo está, olhe os LEDs (Tabela 8). O LED branco pisca o tempo todo nesta versão, e isso é normal.
+Para saber se deu certo, olhe os LEDs e compare com a Tabela 8. O LED branco pisca o tempo todo nesta versão, e isso é normal.
 
 **Tabela 8: LEDs durante a configuração**
 
-| LEDs | O que significa | O que fazer |
+| O que você vê | O que quer dizer | O que fazer |
 | :--- | :--- | :--- |
-| Verde aceso, sem amarelo nem azul | Wi-Fi e servidor conectados | Seguir para a Seção 4.4. |
-| Amarelo aceso sozinho | Sem Wi-Fi | Repetir a Seção 4.2 e conferir se a rede é de 2,4 GHz, se a senha está certa e se o sinal chega ao local. |
-| Amarelo e azul acesos | O Wi-Fi funciona, mas o dispositivo não chega ao servidor | Conferir se a rede tem acesso à internet e pedir à TI do edifício para liberar a porta `8883` (TCP) e a porta `123` (UDP), como na Seção 1.2.4. |
-| Verde aceso e azul piscando | Portal de configuração aberto | Terminar a Seção 4.2 ou segurar o botão por 10 segundos para fechar o portal. |
+| Só o verde aceso (fora o branco) | Tudo conectado | Seguir para a Seção 4.4. |
+| Amarelo aceso | O dispositivo não entrou no Wi-Fi | Refazer a Seção 4.2. Conferir se a rede é de 2,4 GHz, se a senha está certa e se o sinal chega ao local. |
+| Amarelo e azul acesos | O Wi-Fi funciona, mas o dispositivo não chega ao servidor | Conferir se o Wi-Fi tem internet. Se tiver, pedir à TI do prédio para liberar o acesso do dispositivo (veja o quadro abaixo). |
+| Verde aceso e azul piscando | A configuração do Wi-Fi ainda está aberta | Terminar a Seção 4.2 ou segurar o botão por 10 segundos para fechar. |
 
-### 4.4. Acessar o painel e localizar o equipamento
+> **Para a TI do prédio:** o dispositivo precisa de saída liberada para o servidor `kf92b66e.ala.us-east-1.emqxsl.com` na porta `8883` (TCP) e para os servidores de horário na porta `123` (UDP). A lista completa está na Seção 1.2.4.
 
-1. No celular ou no computador, abra o link do painel EcoFluxo em um navegador compatível: Chrome ou Edge no computador, Chrome no Android e Safari no iPhone (Seção 1.2.5).
-2. Nesta versão do protótipo não há criação de conta nem login: o painel abre direto na aba **Visão geral**. O acesso com usuário e senha para cada perfil está previsto para as próximas versões.
-3. Toque na aba **Ativos**. A lista mostra cada equipamento com o local, a última leitura, o estado (`Normal`, `Atenção`, `Crítico` ou `Desconectado`) e a coluna **Atualizado**.
-4. Localize o equipamento monitorado pelo dispositivo. A coluna **Atualizado** deve mostrar poucos segundos atrás, e o estado não pode ser `Desconectado`.
-5. Toque no equipamento para abrir o **Detalhe do ativo**, com a **Última comunicação** e a última leitura de cada sensor. Confira se os valores batem com os do display do dispositivo.
+### 4.4. Entrar no painel
 
-Se o equipamento não aparecer na lista, ele ainda não foi cadastrado na plataforma: peça à coordenação de *facilities* para cadastrar o dispositivo e associá-lo ao equipamento (RF02). Se ele continuar como `Desconectado`, confira o Wi-Fi do local pelos LEDs (Tabela 8) e, se preciso, refaça a Seção 4.2.
+1. No celular ou no computador, abra o link do painel EcoFluxo. Use o Chrome ou o Edge no computador, o Chrome no Android ou o Safari no iPhone (Seção 1.2.5).
+2. Na tela de entrada (Figura 21), digite o seu **e-mail institucional** e a sua **senha** e toque em **Entrar**. O painel não tem cadastro: as contas são criadas pela equipe técnica, já com o perfil de cada pessoa.
+3. Se esqueceu a senha, toque em **Esqueceu a senha?** e siga o e-mail que você vai receber.
+4. Cada perfil entra direto na sua própria tela:
+   * **Gestor(a) de facilities:** a **Visão geral** (Figura 22), com o consumo, os alertas e o estado dos equipamentos do prédio.
+   * **Consultor(a) de sustentabilidade:** os **Indicadores de consumo**, com a comparação entre prédios e a exportação dos dados.
+   * **Técnico(a) de manutenção:** a tela de campo, com os alertas que esperam atendimento.
+
+*Figura 21: Tela de entrada do painel EcoFluxo.*
+![Figura 21 - Tela de entrada do painel](../assets/manual/configuracao/painel-login.jpeg)
+*Fonte: Elaborado pelos autores (2026).*
+
+*Figura 22: Visão geral do painel, no perfil de gestor(a) de facilities.*
+![Figura 22 - Visão geral do painel](../assets/manual/configuracao/painel-visao-geral.jpeg)
+*Fonte: Elaborado pelos autores (2026).*
+
+### 4.5. Encontrar o equipamento e conferir os dados
+
+1. No perfil de gestor(a), toque em **Ativos**, no menu de cima.
+2. Procure na lista o equipamento que o dispositivo está medindo.
+3. Na coluna **Atualizado**, o horário deve ser de poucos segundos atrás, e o estado não pode ser `Desconectado`.
+4. Toque no equipamento para ver os detalhes. Confira se os valores batem com os do display do dispositivo.
+
+Se aparecer o aviso **"Bancada sem conexão"** na Visão geral (como na Figura 22) ou se o equipamento continuar como `Desconectado`, olhe os LEDs do dispositivo (Tabela 8) e confira o Wi-Fi do prédio. Se o equipamento nem aparecer na lista, peça à coordenação de *facilities* para cadastrar o dispositivo.
+
+### 4.6. Ajustar os limites de alerta (gestor)
+
+Os limites dizem a partir de que valor uma medição vira alerta. Só o perfil de gestor(a) pode mudar.
+
+1. No menu da esquerda, toque em **Limites de alerta** (Figura 23).
+2. Cada medição mostra uma barra com três faixas: verde (**Normal**, sem alerta), amarela (**Atenção**, alerta para o técnico) e vermelha (**Crítico**, alerta com prioridade).
+3. Toque em **Editar** na medição que quer mudar, ajuste os valores e salve.
+4. O valor novo já vale a partir da próxima leitura, sem mexer no dispositivo. Enquanto ninguém mudar, valem os valores-padrão das normas, que aparecem ao lado de cada medição.
+
+*Figura 23: Tela de limites de alerta, com as faixas de cada medição.*
+![Figura 23 - Limites de alerta](../assets/manual/configuracao/painel-limites.jpeg)
+*Fonte: Elaborado pelos autores (2026).*
 
 ---
 
