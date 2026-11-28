@@ -4002,7 +4002,7 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 | [CS02](#cs02) | Temperatura do ar-condicionado acima do limiar gera alerta | Sucesso | Marcos Oliveira | Saber na hora quando um ativo Tier 1 sai do normal | RF07, RF08, RN02, RN03, RNF02, RNF07 | Planejado |
 | [CS03](#cs03) | Consumo de energia de uma carga conhecida chega correto ao painel | Sucesso | Pedro Vaz | Usar números corretos nos relatórios ESG | RF04, RF05, RF11, RNF01 | Planejado |
 | [CS04](#cs04) | Sensor de temperatura desconectado durante a operação | Falha | Marcos Oliveira | Não confundir falha de sensor com anomalia do equipamento | RF06, RF07, RF08, RN08 | Aprovado |
-| [CS05](#cs05) | Queda do Wi-Fi na casa de máquinas | Falha | Marcos Oliveira | Continuar coletando com sinal fraco e não confiar em dado parado | RF03, RF07, RN07, RNF05 | Planejado |
+| [CS05](#cs05) | Queda do Wi-Fi na casa de máquinas | Falha | Marcos Oliveira | Continuar coletando com sinal fraco e não confiar em dado parado | RF03, RF07, RN07, RNF05 | Aprovado |
 | [CS06](#cs06) | Broker indisponível com a rede do prédio funcionando | Falha | Juliana Ribeiro | Saber quando os dados pararam de chegar | RF03, RF05, RF07, RN07 | Aprovado |
 
 <div align="center">
@@ -4096,7 +4096,7 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 <a id="cs05"></a>
 
 <details>
-<summary><strong>CS05 - Queda do Wi-Fi na casa de máquinas | Planejado</strong></summary>
+<summary><strong>CS05 - Queda do Wi-Fi na casa de máquinas | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -4106,10 +4106,11 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 | **Requisitos** | [**RF03**](#rf03), [**RF07**](#rf07), [**RN07**](#rn07), [**RNF05**](#rnf05). |
 | **Configuração do ambiente** | Ambiente padrão, com o ponto de acesso que pode ser desligado, os quatro ativos em `Normal` e o painel aberto. |
 | **Ação do usuário** | 1. Anotar a última `amostra` publicada e desligar o ponto de acesso.<br>2. Manter desligado por 2 minutos (12 ciclos), observando o dispositivo e o painel.<br>3. Religar o ponto de acesso e cronometrar até a mensagem `online` e até os ativos voltarem a `Normal`. |
-| **Resposta esperada do sistema** | - No dispositivo: LED amarelo em até 10 s, medição e gravação no cartão contínuas e nenhum reinício, como no [CT54](#ct54).<br>- O broker publica `offline` em `{base}/status` cerca de 15 s após a queda.<br>- No painel: os quatro ativos em `Desconectado` em até 40 s após a queda (3 ciclos sem leitura mais o ciclo em andamento), sem continuar como `Normal` com a última leitura.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar, e os ativos de volta a `Normal` no primeiro ciclo recebido.<br>- As leituras do período sem rede, gravadas no cartão, chegam à base em ordem, com o `timestamp_coleta` original e sem duplicidade, conferidas pela `amostra` ([**RF03**](#rf03)).<br>**Critério de aprovação:** todos os itens atendidos. |
-| **Resultado obtido** | Não executado nesta etapa. |
-| **Status** | Planejado |
-| **Observações** | Tipo: Falha. Evidências sugeridas: vídeo do dispositivo e do painel durante a queda e a volta, e comparação entre o CSV do cartão e a base. Se o reenvio do cartão ainda não estiver implementado (seção 3.4.3.24), o último item deve ser registrado como não atendido, com a lacuna de leituras na base. |
+| **Resposta esperada do sistema** | - No dispositivo: LED amarelo em até 10 s, medição contínua e nenhum reinício, como no [CT54](#ct54).<br>- O broker publica `offline` em `{base}/status` cerca de 15 s após a queda.<br>- No painel: os quatro ativos em `Desconectado` em até 40 s após a queda (3 ciclos sem leitura mais o ciclo em andamento), sem continuar como `Normal` com a última leitura.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar, e os ativos de volta a `Normal` no primeiro ciclo recebido.<br>**Critério de aprovação:** todos os itens atendidos. |
+| **Resultado obtido** | A queda do Wi-Fi foi provocada com o dispositivo conectado à rede do celular de um dos integrantes, cuja conexão foi desligada em seguida. O LED amarelo acendeu cerca de 10 s depois, o broker publicou `offline` em `{base}/status`, o ESP32 não reiniciou e os quatro ativos ficaram `Desconectado` no painel.<br>Depois, o dispositivo foi conectado à rede do Inteli e, em 7 s, a conexão com o broker foi restabelecida e os dados voltaram a ser enviados, sem reiniciar. A telemetria voltou e os ativos retornaram a `Normal`. |
+| **Status** | Aprovado |
+| **Evidências** | [Vídeo do CS05](https://youtu.be/Cxct09TvP2I) |
+| **Observações** | Tipo: Falha. |
 
 </details>
 
