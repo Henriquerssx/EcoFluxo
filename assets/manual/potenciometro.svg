@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="115" viewBox="0 0 180 115">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polyline points="10,60 50,60" fill="none" stroke="#222" stroke-width="3"/>
+<rect x="50" y="48" width="80" height="24" rx="2" fill="#ffffff" stroke="#222" stroke-width="3"/>
+<polyline points="130,60 170,60" fill="none" stroke="#222" stroke-width="3"/>
+<polyline points="90,15 90,44" fill="none" stroke="#222" stroke-width="3"/>
+<polygon points="82,36 98,36 90,48" fill="#222"/>
+<text x="90" y="102" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#222">10 kΩ (E06)</text>
+</svg>
