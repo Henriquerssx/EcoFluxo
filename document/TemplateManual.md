@@ -28,6 +28,7 @@
 | 26/11/2026 | 0.8 | Heitor Goulart | Correções da revisão do MR !95 nas Seções 2 e 3: figuras legíveis no celular, esquemático geral na vertical, fotos da bancada e conferência antes de energizar em cada passo da montagem; diferenças entre bancada e campo, conferência do microSD e da última comunicação no painel, leitura válida e quando chamar a equipe técnica; display ligado por conversor de nível, conferência do YF-S201 de reposição e instruções com referências localizáveis na bancada e no formato "onde olhar, o que esperar e o que fazer" (Cards #176 e #177) |
 | 26/11/2026 | 0.9 | Heitor Goulart | Atualização da Seção 1.1 (nomes, códigos, quantidades e imagens alinhados à tabela de componentes, MPU-6050 montado em bancada com aceleração RMS, legenda da Figura 1 e mudanças desde a v1) e preenchimento da Seção 4 em linguagem simples (configuração do Wi-Fi pelo celular, conferência da conexão pelos LEDs, login no painel por perfil, conferência do equipamento e limites de alerta, com prints do painel) (Card #178) |
 | 28/11/2026 | 0.10 | Heitor Goulart | Atualização das Seções 2 e 3 conforme o firmware novo (contador nas telas do display e nota sobre o buzzer reservado no GPIO 13) e linguagem mais simples nas instruções (Cards #176 e #177) |
+| 28/11/2026 | 0.11 | Heitor Goulart | Preenchimento da Seção 5 (Guia de Operação) em linguagem simples: ligar e desligar, leitura do display e dos LEDs sem internet, painel por perfil, recebimento e atendimento de alertas pelo app de campo, diferença entre alerta, aviso e teste do LED, e tabela "o que aparece, o que quer dizer e o que fazer" (Card #179) |
 
 ---
 
@@ -746,12 +747,86 @@ Os limites dizem a partir de que valor uma medição vira alerta. Só o perfil d
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5.
 
-Descreva os fluxos de operação entre interface e dispositivos IoT. Utilize fotografias, prints de tela e/ou desenhos técnicos para ilustrar os processos.
+Esta parte é para o dia a dia, depois que o dispositivo já está instalado e configurado (Seções 3 e 4). Ela mostra como ligar e desligar o dispositivo, como ler o display e o painel, como receber e atender um alerta e o que fazer quando algo sai do normal.
 
-* **Leitura de Sensores:** Indique o funcionamento das telas e como fazer a leitura dos dados coletados pelos sensores em tempo real.
-* **Acionamento de Atuadores:** Descreva como disparar ações no ambiente através dos atuadores (ex.: botões no dashboard, regras automáticas).
-* **Reconhecimento de Estados do Sistema:** Explique os sinalizadores do sistema (ex.: LEDs de status indicando conexão Wi-Fi, erros ou transmissão de dados).
-* **Tratamento de Imprecisões e Erros:** Indique informações relacionadas à imprecisão de leituras/localizações e como o usuário deve contornar tais situações.
+### 5.1. Ligar e desligar
+
+* **Para ligar:** coloque o cabo USB do dispositivo no carregador e o carregador na tomada. Por último, coloque na tomada o cabo de força do sensor de tensão (`ZMPT101B`). Em uns 10 segundos, o display começa a mostrar as medições.
+* **Para desligar:** tire da tomada o cabo de força do sensor de tensão e depois o carregador do dispositivo.
+* **Depois de uma queda de energia:** não precisa fazer nada. O dispositivo volta sozinho quando a energia volta e continua somando a água e a energia de onde parou, porque os totais ficam guardados no cartão de memória.
+
+> ⚠️ Antes de mexer em qualquer fio ou sensor, desligue o dispositivo. O sensor de tensão fica ligado à tomada de 127 V.
+
+### 5.2. Ler o display e os LEDs no local
+
+O display e os LEDs funcionam **mesmo sem internet**. Por isso, em casas de máquinas e subsolos com sinal fraco, eles são a forma mais rápida de saber como está o equipamento.
+
+* **Display:** cada toque curto no botão passa para a próxima tela. Cada sensor tem a sua tela, e o número no fim da primeira linha (por exemplo, `1/3`) mostra em qual tela daquele sensor você está. A lista de telas está na Tabela 6 (Seção 3.6).
+* **LEDs:** com tudo funcionando, só o verde fica aceso (o branco pisca o tempo todo nesta versão, e isso é normal). As outras combinações estão na Tabela 7 (Seção 3.6).
+* **Sem internet:** se o LED amarelo estiver aceso, o dispositivo está sem Wi-Fi. Ele continua medindo, mostrando os valores no display e guardando tudo no cartão de memória. Essas medições, porém, **não chegam ao painel** nesta versão: elas ficam só no cartão.
+
+**Leitura certa ou falha?** Zero pode ser uma leitura certa: com a água parada, a vazão é zero; com o equipamento desligado, a corrente fica perto de zero. Uma falha sempre aparece como `SEM LEITURA`, `FALHA` no display ou LED vermelho piscando. A única exceção é o sensor de água: se o fio dele soltar, ele também mostra zero. Na dúvida, abra uma torneira do ramal: se a vazão continuar zero com a água passando, o sensor está com problema.
+
+### 5.3. Acompanhar pelo painel
+
+Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê uma tela diferente:
+
+* **Gestor(a) de facilities:** na **Visão geral** (Figura 22), o consumo de energia e de água das últimas 24 horas, os alertas abertos e quantos equipamentos estão fora do normal. Os **Alertas recentes** ficam à direita (Figura 24). Em **Ativos**, a lista de equipamentos com o estado de cada um; em **Alertas**, todos os alertas e avisos, com filtros. Um aviso como **"Bancada sem conexão"** no topo quer dizer que o painel parou de receber medições do dispositivo.
+* **Consultor(a) de sustentabilidade:** nos **Indicadores de consumo**, a energia e a água por hora e quantas leituras foram válidas (Figura 25). As leituras com falha de sensor ficam de fora dos totais. Em **Comparar edifícios** e **Exportar CSV**, a comparação entre prédios e o arquivo com os dados.
+* **Técnico(a) de manutenção:** o app de campo, explicado na Seção 5.4.
+
+*Figura 24: Visão geral do gestor, com o consumo de energia e os alertas recentes.*
+![Figura 24 - Visão geral com alertas recentes](../assets/manual/operacao/painel-alertas-recentes.jpeg)
+*Fonte: Elaborado pelos autores (2026).*
+
+*Figura 25: Indicadores de consumo do consultor, com a energia e a água por hora.*
+![Figura 25 - Indicadores de consumo](../assets/manual/operacao/painel-indicadores.jpeg)
+*Fonte: Elaborado pelos autores (2026).*
+
+### 5.4. Receber e atender um alerta (técnico)
+
+**Como o alerta chega.** Quando uma medição passa do limite (Seção 4.6), a plataforma abre um alerta. Três coisas acontecem juntas:
+
+1. O alerta aparece na hora no app de campo do técnico responsável pelo prédio e no painel do gestor. Para receber na hora, **deixe o painel aberto no celular**: o alerta aparece na tela sem precisar recarregar a página.
+2. No dispositivo, o **LED verde fica aceso e o amarelo começa a piscar**.
+3. O alerta entra na fila **Alertas** do app, com os críticos primeiro e o ar-condicionado na frente dos outros equipamentos.
+
+**Como atender.** No app de campo:
+
+1. Abra **Alertas** e toque no alerta. Abre a **ficha do equipamento**, com o local, o que foi detectado, a leitura que disparou o alerta e o limite configurado.
+2. Toque em **Iniciar atendimento**. O alerta passa a ficar no seu nome, e o gestor vê que alguém está cuidando dele.
+3. Vá até o equipamento e resolva o problema.
+4. Toque em **Registrar correção**, escreva o que foi feito e o número da OS no sistema da JLL, e toque em **Concluir**. A plataforma só guarda o número da OS; ela não abre nem fecha OS.
+5. Quando o último alerta daquele dispositivo é resolvido, o LED amarelo para de piscar.
+
+> **Atenção ao prazo:** um alerta de **Atenção** que ninguém assumir vira **Crítico** depois de um tempo (30 minutos, se o gestor não mudou o prazo em Limites de alerta). Se a medição piorar, o mesmo alerta também vira Crítico.
+
+**Alerta, aviso ou teste?**
+
+* **Alerta:** algo passou do limite e precisa de ação. Acende o LED amarelo piscando no dispositivo e precisa de atendimento no app.
+* **Aviso de comunicação:** o painel ficou um tempo sem receber medições do dispositivo. É só informativo: não acende o LED e se resolve sozinho quando as medições voltam. Confira o Wi-Fi do local (Tabela 7).
+* **Aviso da gestão:** um recado do gestor para os técnicos do prédio. Aparece na fila como **"Aviso da gestão"** e é atendido do mesmo jeito que um alerta.
+* **Teste do LED:** a equipe técnica pode acender o LED amarelo de propósito, para testar o dispositivo. Se o LED estiver piscando e **não houver nenhum alerta aberto** para aquele equipamento no app, é um teste ou o alerta local de temperatura alta da bancada (35 °C ou mais). Não é preciso registrar atendimento: confirme com a equipe técnica.
+
+### 5.5. Problemas comuns e o que fazer
+
+A Tabela 9 junta as situações mais comuns do dia a dia. Comece sempre pelo que aparece no dispositivo (display e LEDs), porque ele funciona mesmo sem internet.
+
+**Tabela 9: O que aparece, o que quer dizer e o que fazer**
+
+| O que aparece | O que quer dizer | O que fazer |
+| :--- | :--- | :--- |
+| LED verde aceso e amarelo piscando, com alerta no app | Alerta do equipamento: uma medição passou do limite | Atender pelo app (Seção 5.4). |
+| LED verde aceso e amarelo piscando, **sem** alerta no app | Teste do LED pela equipe técnica ou temperatura alta na bancada | Confirmar com a equipe técnica. Não precisa registrar atendimento. |
+| `SEM LEITURA` numa tela do display | O sensor daquela tela não está lendo | Desligar o dispositivo, conferir os fios daquele sensor (Seção 2) e ligar de novo. Se continuar, chamar a equipe técnica. |
+| `SD!` no fim da segunda linha do display | O cartão de memória não está gravando | Desligar, tirar e recolocar o cartão, e ligar de novo. Se voltar, chamar a equipe técnica. Enquanto isso, nada fica guardado se a internet cair. |
+| LED amarelo aceso (sem piscar) | Sem Wi-Fi | Conferir se o Wi-Fi do prédio está funcionando. Se a senha ou a rede mudou, refazer a Seção 4.2. |
+| LEDs amarelo e azul acesos | Com Wi-Fi, mas sem chegar ao servidor | Conferir se o Wi-Fi tem internet. Se tiver, pedir à TI do prédio para liberar o acesso (Seção 4.3). |
+| "Bancada sem conexão" ou equipamento `Desconectado` no painel | O painel parou de receber medições | Ir até o dispositivo e olhar os LEDs: amarelo ou amarelo e azul, ver as duas linhas de cima; display apagado, ver a linha de baixo. |
+| Vazão zero com a torneira aberta | O sensor de água não está mandando sinal | Conferir o fio amarelo do sensor e a seta do corpo (sentido da água). Se continuar, chamar a equipe técnica. |
+| LED vermelho piscando | Falha de sensor ou medição acima do que o sensor aguenta | Ver qual tela mostra `SEM LEITURA` ou `FALHA` e seguir a linha correspondente. Se não achar, chamar a equipe técnica. |
+| Display e LEDs apagados | O dispositivo está sem energia | Conferir a tomada, o carregador e o cabo USB. |
+| LEDs verde e vermelho piscando juntos | O dispositivo reiniciou várias vezes seguidas | Chamar a equipe técnica. |
 
 ---
 
