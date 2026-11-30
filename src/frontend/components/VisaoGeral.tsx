@@ -5,7 +5,7 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import type { VisaoGeral as Dados } from '@/lib/tipos';
 import { casas, dur, fAuto, fDec, haQuanto } from '@/lib/formato';
-import { nomeMedicao, valorLeitura } from '@/lib/medicoes';
+import { agruparEixos, nomeMedicao, valorLeitura } from '@/lib/medicoes';
 import { statusConsumo } from '@/lib/luna';
 import { motivoSemConsumo, quando, semSinal, situacaoDispositivos } from '@/lib/comunicacao';
 import { Contador, GraficoEnergia, Medidor, unidadeEnergia } from './Graficos';
@@ -99,7 +99,9 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
 
   const gl = est.gauge === 'crit' ? d.reconhecimento.criticos : d.reconhecimento.todos, pct = gl.total ? (gl.reconhecidos / gl.total) * 100 : 0;
   const att = est.todosAtivos ? d.ativosAtencao : d.ativosAtencao.slice(0, 5);
-  const medicoes = est.todasMedicoes ? d.medicoes : d.medicoes.slice(0, MAX_MEDICOES);
+  // Eixos X, Y e Z da vibração vão na linha da vibração RMS (uma linha em vez de quatro).
+  const agrupadas = agruparEixos(d.medicoes);
+  const medicoes = est.todasMedicoes ? agrupadas : agrupadas.slice(0, MAX_MEDICOES);
 
   return (
     <>
@@ -277,7 +279,7 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
       <section className="card" id="card-medicoes" aria-label="Medições recebidas">
         <div className="chead">
           <div><h3>Medições recebidas</h3><div className="cap">Última leitura de cada medição</div></div>
-          {d.medicoes.length > MAX_MEDICOES ? (
+          {agrupadas.length > MAX_MEDICOES ? (
             <button className="btn btn--line btn--sm" onClick={() => acoes.mudar({ todasMedicoes: !est.todasMedicoes })}>
               {est.todasMedicoes ? 'Mostrar menos' : <>Ver todas <Icone n="arrowR" cls="sm" /></>}
             </button>
@@ -292,7 +294,7 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
                   <td>
                     <div className="who">
                       <span className="av"><Icone n={iconeDaMedicao(l.medicao)} /></span>
-                      <div><b>{nomeMedicao(l.medicao)}</b><small>{l.sensor}</small></div>
+                      <div><b>{nomeMedicao(l.medicao)}</b><small>{l.sensor + (l.eixos ? ' · eixos ' + l.eixos + ' ' + l.unidade : '')}</small></div>
                     </div>
                   </td>
                   <td>{l.dispositivo}</td>

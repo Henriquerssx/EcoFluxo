@@ -72,7 +72,7 @@ export async function resolverAlerta(req, res, next) {
   }
 }
 
-/** GET /api/comparacao?dias=7|30 (consultor e gestor): consumo de energia e água de cada edifício no período. */
+/** GET /api/comparacao?dias=7|30|90 (consultor): indicadores ESG de cada edifício no período (RF12, RN05, RN08). */
 export async function obterComparacao(req, res, next) {
   try {
     res.json(await montarComparacao(Number(req.query.dias) || 30));

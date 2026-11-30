@@ -39,6 +39,11 @@ Numeracao numeracao() { return modoNumeracao; }
 bool numeracaoDefinida() { return modoNumeracao == NUM_CARTAO || modoNumeracao == NUM_PLATAFORMA; }
 
 // Arquivo provisorio do sensor (cartao vazio): /prov_{nome}.csv.
+// Marca de copia concluida: gravada antes de apagar os provisorios e apagada no fim. Se a energia
+// cair enquanto os provisorios sao apagados, o boot seguinte so termina de apaga-los, sem refazer
+// a copia (que recomecaria o CSV definitivo a partir de um provisorio ja apagado).
+static const char MARCA_COPIA[] = "/copia_ok";
+
 static void caminhoProvisorio(uint8_t sensor, char* destino, size_t tam) {
   snprintf(destino, tam, "/prov_%s.csv", SENSORES[sensor]->nome);
 }
@@ -324,6 +329,16 @@ bool iniciaSD() {
   }
   ultimaFalha = SD_ABRIR;   // vale para os retornos com erro abaixo (criar ou abrir arquivo)
 
+  if (SD.exists(MARCA_COPIA)) {   // copia concluida, interrompida ao apagar os provisorios
+    for (uint8_t i = 0; i < NUM_SENSORES; i++) {
+      char prov[32];
+      caminhoProvisorio(i, prov, sizeof(prov));
+      SD.remove(prov);
+    }
+    SD.remove(MARCA_COPIA);
+    Serial.println("Copia do provisorio: termino concluido apos reinicio");
+  }
+
   bool temProvisorio = false;
   for (uint8_t i = 0; i < NUM_SENSORES; i++) {
     if (!garanteArquivo(SENSORES[i]->arquivo, &tamanho[i])) return false;
@@ -486,11 +501,14 @@ void aplicaNumeracao(uint32_t base, uint32_t bootPlataforma) {
 
 // Termina a copia: apaga os provisorios e passa a gravar no definitivo com a numeracao nova.
 static void terminaCopia() {
+  File marca = SD.open(MARCA_COPIA, FILE_WRITE);   // os definitivos ja estao completos
+  if (marca) marca.close();
   for (uint8_t i = 0; i < NUM_SENSORES; i++) {
     char prov[32];
     caminhoProvisorio(i, prov, sizeof(prov));
     SD.remove(prov);
   }
+  SD.remove(MARCA_COPIA);
   amostraBase += copiaBase;
   bootId += copiaBoot;
   modoNumeracao = NUM_CARTAO;

@@ -28,6 +28,7 @@ export function verificar({ data, error, count }, operacao) {
   if (error) {
     const e = new Error(operacao + ': ' + error.message);
     e.status = 502;
+    e.codigo = error.code ?? null;   // SQLSTATE do PostgreSQL (ex.: 23505, 42P10), quando houver
     throw e;
   }
   return count !== undefined && count !== null && data === null ? count : data;

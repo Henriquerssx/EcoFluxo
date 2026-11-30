@@ -2,9 +2,10 @@
 -- PROJETO: EcoFluxo - HydroVolt (Parceria JLL)
 -- PLATAFORMA IOT PARA GESTÃO INTEGRADA DE FACILITIES E SUSTENTABILIDADE (ESG)
 -- Script de Criação do Banco de Dados - Supabase (PostgreSQL 15+)
--- Versão 1.1 - Idempotente em instâncias limpas ou reexecuções da v1.1
--- Nota de migração: instâncias que executaram a v1.0 (Card #130 inicial)
--- devem passar por reset ou migração prévia antes de aplicar esta versão.
+-- Versão 1.2 - Envio a partir do cartão microSD com sincronização (#203)
+-- Banco novo: rode este arquivo e depois o seeds.sql.
+-- Banco criado com a v1.1: NÃO rode este arquivo; rode database/migracao-envio-sd.sql, que leva os
+-- dados existentes à v1.2 (com o backend parado; ordem no topo da migração).
 -- ==============================================================================
 
 -- 1. Habilitar extensões necessárias
@@ -181,6 +182,9 @@ CREATE TABLE IF NOT EXISTS public.devices (
     sampling_interval_s INTEGER NOT NULL DEFAULT 30, -- Ciclo nominal parametrizável (RF04)
     ip_address VARCHAR(45),
     last_ping TIMESTAMPTZ,
+    -- Prefixo dos tópicos do dispositivo (jll/{propriedade}/{ativo}): o backend só aceita sync/pedido,
+    -- telemetria/lote e evento/sd de um device_id vindos desse tópico.
+    topico_mqtt VARCHAR(120),
     is_active BOOLEAN NOT NULL DEFAULT true,
     created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
@@ -209,8 +213,9 @@ CREATE TABLE IF NOT EXISTS public.telemetry (
     -- Origem de recorded_at: 'dispositivo' (NTP no ESP32), 'reconstruida' (mesmo boot ou reinício
     -- curto, erro menor que um ciclo), 'estimada' (encaixada após corte de energia) ou 'recepcao'
     -- (hora da chegada ao backend, à espera da reconstrução). Ver telemetria_reconstroi_horas.
+    -- 'legado': gravada antes da migração v1.2 (publicada ao vivo; fora da reconstrução e dos alertas).
     hora_origem VARCHAR(12) NOT NULL DEFAULT 'dispositivo'
-        CONSTRAINT ck_telemetry_hora_origem CHECK (hora_origem IN ('dispositivo', 'reconstruida', 'estimada', 'recepcao')),
+        CONSTRAINT ck_telemetry_hora_origem CHECK (hora_origem IN ('dispositivo', 'reconstruida', 'estimada', 'recepcao', 'legado')),
     recorded_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()), -- timestamp_coleta original (RF03 / RF05)
     ingested_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()), -- Timestamp de recepção no backend (RNF02)
     -- Cada leitura aparece uma única vez, mesmo reenviada do cartão sem hora sincronizada (RN07).
@@ -223,7 +228,8 @@ CREATE INDEX IF NOT EXISTS idx_telemetry_device_time ON public.telemetry (device
 CREATE INDEX IF NOT EXISTS idx_telemetry_asset_metric_time ON public.telemetry (asset_id, tipo_medicao, recorded_at DESC);
 CREATE INDEX IF NOT EXISTS idx_telemetry_status_time ON public.telemetry (status, recorded_at DESC);
 -- Reconstrução da hora por boot (telemetria_reconstroi_horas).
-CREATE INDEX IF NOT EXISTS idx_telemetry_device_boot ON public.telemetry (device_id, boot_id, uptime_s);
+CREATE INDEX IF NOT EXISTS idx_telemetry_device_boot ON public.telemetry (device_id, boot_id, uptime_s)
+    WHERE hora_origem <> 'legado';
 CREATE INDEX IF NOT EXISTS idx_telemetry_sem_hora ON public.telemetry (device_id, boot_id)
     WHERE hora_origem = 'recepcao' AND uptime_s IS NOT NULL;
 
@@ -238,11 +244,13 @@ CREATE TABLE IF NOT EXISTS public.device_boots (
     PRIMARY KEY (device_id, boot_id)
 );
 
--- Sincronização do envio a partir do cartão (tópicos {base}/sync/pedido e {base}/sync/resposta):
--- maior boot_id do dispositivo e, por sensor, a maior amostra gravada e até p_max_faltam
+-- Sincronização do envio a partir do cartão ({base}/sync/pedido e {base}/sync/resposta): maior
+-- boot_id já usado pelo dispositivo e, por sensor, a maior amostra gravada e até p_max_faltam
 -- intervalos ausentes nas últimas p_janela amostras (17.280 = 48 h a 10 s), do mais antigo para
 -- o mais novo. p_apos (opcional, por sensor_id) descarta os intervalos que terminam até essa
 -- amostra: são os que o dispositivo já tentou e não tem no cartão.
+-- Só contam as linhas com boot_id > 0 (as do cartão); os boot_id negativos da migração ficam fora.
+-- Os sensores são listados saltando pelo índice da chave única, sem varrer a tabela.
 CREATE OR REPLACE FUNCTION public.telemetria_sync(
     p_device UUID,
     p_janela BIGINT DEFAULT 17280,
@@ -252,13 +260,25 @@ CREATE OR REPLACE FUNCTION public.telemetria_sync(
 LANGUAGE sql STABLE
 SET search_path = public
 AS $$
-    WITH u AS (
-        SELECT sensor_id, MAX(amostra) AS ultima
-        FROM public.telemetry WHERE device_id = p_device GROUP BY sensor_id
+    WITH RECURSIVE s AS (
+        (SELECT sensor_id FROM public.telemetry WHERE device_id = p_device ORDER BY sensor_id LIMIT 1)
+        UNION ALL
+        SELECT (SELECT t.sensor_id FROM public.telemetry t
+                 WHERE t.device_id = p_device AND t.sensor_id > s.sensor_id
+                 ORDER BY t.sensor_id LIMIT 1)
+        FROM s WHERE s.sensor_id IS NOT NULL
+    ), u AS (
+        SELECT s.sensor_id, m.ultima
+        FROM s CROSS JOIN LATERAL (
+            SELECT t.amostra AS ultima FROM public.telemetry t
+             WHERE t.device_id = p_device AND t.sensor_id = s.sensor_id AND t.boot_id > 0
+             ORDER BY t.amostra DESC LIMIT 1) m
+        WHERE s.sensor_id IS NOT NULL
     ), a AS (
         SELECT DISTINCT t.sensor_id, t.amostra
-        FROM public.telemetry t JOIN u ON u.sensor_id = t.sensor_id
-        WHERE t.device_id = p_device AND t.amostra > u.ultima - p_janela
+        FROM u JOIN public.telemetry t
+          ON t.device_id = p_device AND t.sensor_id = u.sensor_id
+         AND t.amostra > u.ultima - p_janela AND t.boot_id > 0
     ), g AS (
         SELECT sensor_id, amostra,
                LAG(amostra) OVER (PARTITION BY sensor_id ORDER BY amostra) AS anterior
@@ -273,7 +293,11 @@ AS $$
         FROM b WHERE de <= ate
     )
     SELECT jsonb_build_object(
-        'boot_id', COALESCE((SELECT MAX(boot_id) FROM public.telemetry WHERE device_id = p_device), 0),
+        -- O maior boot_id já usado, na telemetria ou no registro de boots: um dispositivo que
+        -- perdeu o cartão continua a partir dele e não reaproveita um número.
+        'boot_id', GREATEST(
+            COALESCE((SELECT MAX(boot_id) FROM public.telemetry WHERE device_id = p_device), 0),
+            COALESCE((SELECT MAX(boot_id) FROM public.device_boots WHERE device_id = p_device), 0)),
         'sensores', COALESCE((
             SELECT jsonb_object_agg(u.sensor_id, jsonb_build_object(
                 'ultima', u.ultima,
@@ -294,8 +318,10 @@ GRANT EXECUTE ON FUNCTION public.telemetria_sync(UUID, BIGINT, INTEGER, JSONB) T
 --   começa logo depois do fim do anterior, e a hora é 'reconstruida' (erro menor que um ciclo);
 -- - corte de energia ou motivo desconhecido: o boot é encaixado logo depois do fim do boot
 --   anterior conhecido, sem passar do início do seguinte, e a hora é 'estimada'.
--- Boots sem hora só são encaixados quando um boot posterior já tem hora. Retorna
--- {"atualizadas": n, "restam": n}: restam são as linhas ainda à espera desse boot posterior.
+-- Boots sem hora só são encaixados quando um boot posterior já tem hora. Linhas atrasadas de um boot
+-- mudam o fim dele; por isso a gravação recalcula todos os boots da janela, e só reescreve as
+-- linhas cuja hora mudou. Linhas 'legado' (anteriores à migração) e boot_id negativo ficam fora.
+-- Retorna {"atualizadas": n, "restam": n}: restam são as linhas ainda à espera de um boot com hora.
 CREATE OR REPLACE FUNCTION public.telemetria_reconstroi_horas(p_device UUID)
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -317,20 +343,19 @@ DECLARE
     inicio TIMESTAMPTZ[] := '{}';
     qual TEXT[] := '{}';
     curto BOOLEAN[] := '{}';
-    pend BOOLEAN[] := '{}';
     n INTEGER := 0;
     i INTEGER;
     j INTEGER;
 BEGIN
     SELECT MIN(boot_id) INTO v_min FROM public.telemetry
-     WHERE device_id = p_device AND hora_origem = 'recepcao' AND uptime_s IS NOT NULL;
+     WHERE device_id = p_device AND hora_origem = 'recepcao' AND uptime_s IS NOT NULL AND boot_id >= 0;
     IF v_min IS NULL THEN
         RETURN jsonb_build_object('atualizadas', 0, 'restam', 0);
     END IF;
 
     -- Ponto de partida: o último boot com hora antes do primeiro boot pendente.
     SELECT MAX(boot_id) INTO v_id FROM public.telemetry
-     WHERE device_id = p_device AND boot_id < v_min AND hora_origem = 'dispositivo';
+     WHERE device_id = p_device AND boot_id < v_min AND boot_id >= 0 AND hora_origem = 'dispositivo';
     v_id := COALESCE(v_id, v_min);
 
     -- Resumo de cada boot daí em diante, saltando de boot em boot pelo índice.
@@ -339,6 +364,7 @@ BEGIN
         ids[n] := v_id;
         SELECT t.uptime_s INTO v_up FROM public.telemetry t
          WHERE t.device_id = p_device AND t.boot_id = v_id AND t.uptime_s IS NOT NULL
+           AND t.hora_origem <> 'legado'
          ORDER BY t.uptime_s DESC LIMIT 1;
         maxup[n] := COALESCE(v_up, 0);
         SELECT t.recorded_at - t.uptime_s * INTERVAL '1 second' INTO v_ini FROM public.telemetry t
@@ -347,14 +373,12 @@ BEGIN
          ORDER BY t.uptime_s DESC LIMIT 1;
         inicio[n] := v_ini;
         qual[n] := CASE WHEN v_ini IS NULL THEN NULL ELSE 'reconstruida' END;
+        v_mot := NULL;
         SELECT b.motivo INTO v_mot FROM public.device_boots b
          WHERE b.device_id = p_device AND b.boot_id = v_id;
         curto[n] := COALESCE(v_mot BETWEEN 3 AND 7, false);
-        pend[n] := EXISTS (SELECT 1 FROM public.telemetry t
-                            WHERE t.device_id = p_device AND t.boot_id = v_id
-                              AND t.hora_origem = 'recepcao' AND t.uptime_s IS NOT NULL);
         SELECT MIN(boot_id) INTO v_id FROM public.telemetry
-         WHERE device_id = p_device AND boot_id > ids[n];
+         WHERE device_id = p_device AND boot_id > ids[n] AND hora_origem <> 'legado';
     END LOOP;
 
     LOOP
@@ -403,22 +427,25 @@ BEGIN
         EXIT WHEN NOT v_mudou;
     END LOOP;
 
-    -- 3. Grava os boots com linhas pendentes (todas as linhas sem hora do dispositivo no boot,
-    --    para o boot ficar coerente quando chegam linhas atrasadas).
+    -- 3. Grava a hora das linhas sem hora do dispositivo em todos os boots com início conhecido
+    --    (um boot já reconstruído muda quando chegam linhas atrasadas do anterior). Só reescreve
+    --    as linhas cuja hora ou qualidade mudou.
     FOR i IN 1..n LOOP
-        CONTINUE WHEN NOT pend[i] OR inicio[i] IS NULL;
+        CONTINUE WHEN inicio[i] IS NULL;
         UPDATE public.telemetry t
            SET recorded_at = inicio[i] + t.uptime_s * INTERVAL '1 second',
                hora_origem = qual[i],
                hora_valida = (qual[i] = 'reconstruida')
          WHERE t.device_id = p_device AND t.boot_id = ids[i]
-           AND t.hora_origem <> 'dispositivo' AND t.uptime_s IS NOT NULL;
+           AND t.hora_origem IN ('recepcao', 'reconstruida', 'estimada') AND t.uptime_s IS NOT NULL
+           AND (t.recorded_at IS DISTINCT FROM inicio[i] + t.uptime_s * INTERVAL '1 second'
+                OR t.hora_origem IS DISTINCT FROM qual[i]);
         GET DIAGNOSTICS v_linhas = ROW_COUNT;
         v_atualizadas := v_atualizadas + v_linhas;
     END LOOP;
 
     SELECT COUNT(*) INTO v_restam FROM public.telemetry
-     WHERE device_id = p_device AND hora_origem = 'recepcao' AND uptime_s IS NOT NULL;
+     WHERE device_id = p_device AND hora_origem = 'recepcao' AND uptime_s IS NOT NULL AND boot_id >= 0;
     RETURN jsonb_build_object('atualizadas', v_atualizadas, 'restam', v_restam);
 END;
 $$;
@@ -432,7 +459,7 @@ LANGUAGE sql STABLE
 SET search_path = public
 AS $$
     SELECT DISTINCT device_id FROM public.telemetry
-     WHERE hora_origem = 'recepcao' AND uptime_s IS NOT NULL;
+     WHERE hora_origem = 'recepcao' AND uptime_s IS NOT NULL AND boot_id >= 0;
 $$;
 REVOKE ALL ON FUNCTION public.telemetria_dispositivos_sem_hora() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.telemetria_dispositivos_sem_hora() TO service_role;

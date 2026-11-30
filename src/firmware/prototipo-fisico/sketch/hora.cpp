@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <time.h>
+#include <esp_timer.h>
 #include "config.h"
 #include "hora.h"
 
@@ -7,6 +8,10 @@
 const time_t HORA_MINIMA_VALIDA = 1700000000;
 
 static bool avisouSincronia = false;
+
+uint32_t uptimeSegundos() {
+  return (uint32_t)(esp_timer_get_time() / 1000000ULL);
+}
 
 // Define o fuso BRT (UTC-3) usado nos timestamps.
 void iniciaHora() {
@@ -22,7 +27,7 @@ static void formata(time_t t, char* destino, size_t tamanho) {
 
 bool horaDoUptime(uint32_t uptimeS, char* destino, size_t tamanho) {
   time_t agora = time(nullptr);
-  uint32_t upAgora = millis() / 1000;
+  uint32_t upAgora = uptimeSegundos();
   if (agora < HORA_MINIMA_VALIDA || uptimeS > upAgora) return false;
   formata(agora - (time_t)(upAgora - uptimeS), destino, tamanho);
   return true;

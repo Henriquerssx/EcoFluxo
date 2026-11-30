@@ -25,6 +25,7 @@ import { TelaExportar, TelaIndicadores } from './Indicadores';
 import { TelaCampo, type AbaCampo } from './Campo';
 import { TelaLimites } from './Limites';
 import { TelaComparar } from './Comparar';
+import { SeletorIdioma } from './SeletorIdioma';
 import { AcessoNegado } from './AcessoNegado';
 import { LunaAvatar } from './luna/Avatar';
 import { LunaConversa, type PedidoLuna } from './luna/Conversa';
@@ -344,6 +345,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
             {perfil === 'tecnico' ? <div className="logo m-logo"><Pulso />EcoFluxo</div> : null}
             <Abas perfil={perfil} atual={abaAtual} contagem={contagem} ir={irAba} />
             <div className="acts">
+              <SeletorIdioma />
               {perfil === 'gestor' ? (
                 <form className={'gsearch' + (busca ? ' open' : '')} id="gs" role="search" onSubmit={buscar}>
                   <button type="button" aria-label="Buscar dispositivo ou medição" onClick={() => setBusca((s) => !s)}><Icone n="search" /></button>
@@ -383,7 +385,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
               <>
                 <button className="sitem" style={estilo(i++)} onClick={() => irTela('indicadores')}><Icone n="leaf" />Indicadores de consumo</button>
                 <button className="sitem" style={estilo(i++)} onClick={() => irTela('comparar')}><Icone n="compare" />Comparar edifícios</button>
-                <button className="sitem" style={estilo(i++)} onClick={() => irTela('exportar')}><Icone n="download" />Exportar CSV</button>
+                <button className="sitem" style={estilo(i++)} onClick={() => irTela('exportar')}><Icone n="download" />Exportar dados</button>
               </>
             ) : (
               <>
@@ -398,7 +400,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
               : tela === 'limites' ? <TelaLimites aviso={aviso} />
               : tela === 'indicadores' ? <TelaIndicadores d={indD} edificio={edificio} gatilho={gatilho} irExportar={() => irTela('exportar')} />
               : tela === 'comparar' ? <TelaComparar versao={versao} />
-              : tela === 'exportar' ? <TelaExportar d={indD} edificio={edificio} voltar={() => irTela('indicadores')} aviso={aviso} />
+              : tela === 'exportar' ? <TelaExportar d={indD} edificio={edificio} voltar={() => irTela('indicadores')} aviso={aviso} versao={versao} />
               : tela === 'campo' ? (
                 <TelaCampo
                   d={campoD} usuario={usuario} aba={campoNav.aba} alerta={campoNav.alerta} versao={versao}

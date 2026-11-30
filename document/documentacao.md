@@ -4002,14 +4002,14 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 | [CS02](#cs02) | Temperatura do ar-condicionado acima do limiar gera alerta | Sucesso | Marcos Oliveira | Saber na hora quando um ativo Tier 1 sai do normal | RF07, RF08, RN02, RN03, RNF02, RNF07 | Planejado |
 | [CS03](#cs03) | Consumo de energia de uma carga conhecida chega correto ao painel | Sucesso | Pedro Vaz | Usar números corretos nos relatórios ESG | RF04, RF05, RF11, RNF01 | Planejado |
 | [CS04](#cs04) | Sensor de temperatura desconectado durante a operação | Falha | Marcos Oliveira | Não confundir falha de sensor com anomalia do equipamento | RF06, RF07, RF08, RN08 | Aprovado |
-| [CS05](#cs05) | Queda do Wi-Fi na casa de máquinas | Falha | Marcos Oliveira | Continuar coletando com sinal fraco e não confiar em dado parado | RF03, RF07, RN07, RNF05 | Aprovado |
+| [CS05](#cs05) | Queda do Wi-Fi na casa de máquinas | Falha | Marcos Oliveira | Continuar coletando com sinal fraco e não confiar em dado parado | RF03, RF07, RN07, RNF05 | Parcial |
 | [CS06](#cs06) | Broker indisponível com a rede do prédio funcionando | Falha | Juliana Ribeiro | Saber quando os dados pararam de chegar | RF03, RF05, RF07, RN07 | Aprovado |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os blocos abaixo seguem o formato da seção 3.4.3: situação de uso, configuração do ambiente, ação do usuário e resposta esperada do sistema, com o critério de aprovação. Os campos de resultado obtido, status e evidência serão preenchidos na execução dos testes.
+&nbsp;&nbsp;&nbsp;&nbsp;Os blocos abaixo seguem o formato da seção 3.4.3: situação de uso, configuração do ambiente, ação do usuário e resposta esperada do sistema, com o critério de aprovação. Nos casos já executados, os campos de resultado obtido, status e evidências estão preenchidos; os demais seguem como planejados.
 
 <a id="cs01"></a>
 
@@ -4028,7 +4028,7 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 | **Resultado obtido** | Ao ligar o ESP32, a mensagem `online` apareceu no cliente MQTT e a telemetria passou a chegar ao broker. Em seguida, a plataforma foi aberta no computador, com o perfil de gestor, e os quatro ativos apareceram como `Normal`, com a última comunicação atualizada a cada ciclo, sem recarregar a página.<br>Durante os 2 minutos (12 ciclos) de observação, nenhum ciclo faltou, os valores do painel foram iguais aos do LCD e nenhuma leitura foi publicada com `STATUS_SENSOR_FAULT`. |
 | **Status** | Aprovado |
 | **Evidências** | [Vídeo do CS01](https://youtu.be/LZWIbhqdFlU) |
-| **Observações** | Tipo: Sucesso. |
+| **Observações** | Tipo: Sucesso. A conferência no celular saiu deste caso: a tela do técnico no celular é verificada no teste de usabilidade do [**RNF04**](#rnf04) (seção 3.3.3.1). |
 
 </details>
 
@@ -4096,7 +4096,7 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 <a id="cs05"></a>
 
 <details>
-<summary><strong>CS05 - Queda do Wi-Fi na casa de máquinas | Aprovado</strong></summary>
+<summary><strong>CS05 - Queda do Wi-Fi na casa de máquinas | Parcial</strong></summary>
 
 | Campo | Descrição |
 |---|---|
@@ -4105,12 +4105,12 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 | **Persona e necessidade de negócio** | Marcos Oliveira (cenário "casa de máquinas ou subsolo", seção 3.2.1) e Juliana Ribeiro. A JLL apontou na Sprint Review 1 o sinal fraco e as redes bloqueadas nos prédios dos clientes ([**RF03**](#rf03)). |
 | **Requisitos** | [**RF03**](#rf03), [**RF07**](#rf07), [**RN07**](#rn07), [**RNF05**](#rnf05). |
 | **Configuração do ambiente** | Ambiente padrão, com o ponto de acesso que pode ser desligado, os quatro ativos em `Normal` e o painel aberto. |
-| **Ação do usuário** | 1. Anotar a última `amostra` publicada e desligar o ponto de acesso.<br>2. Manter desligado por 2 minutos (12 ciclos), observando o dispositivo e o painel.<br>3. Religar o ponto de acesso e cronometrar até a mensagem `online` e até os ativos voltarem a `Normal`. |
-| **Resposta esperada do sistema** | - No dispositivo: LED amarelo em até 10 s, medição contínua e nenhum reinício, como no [CT54](#ct54).<br>- O broker publica `offline` em `{base}/status` cerca de 15 s após a queda.<br>- No painel: os quatro ativos em `Desconectado` em até 40 s após a queda (3 ciclos sem leitura mais o ciclo em andamento), sem continuar como `Normal` com a última leitura.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar, e os ativos de volta a `Normal` no primeiro ciclo recebido.<br>**Critério de aprovação:** todos os itens atendidos. |
-| **Resultado obtido** | A queda do Wi-Fi foi provocada com o dispositivo conectado à rede do celular de um dos integrantes, cuja conexão foi desligada em seguida. O LED amarelo acendeu cerca de 10 s depois, o broker publicou `offline` em `{base}/status`, o ESP32 não reiniciou e os quatro ativos ficaram `Desconectado` no painel.<br>Depois, o dispositivo foi conectado à rede do Inteli e, em 7 s, a conexão com o broker foi restabelecida e os dados voltaram a ser enviados, sem reiniciar. A telemetria voltou e os ativos retornaram a `Normal`. |
-| **Status** | Aprovado |
+| **Ação do usuário** | 1. Anotar a última `amostra` publicada e desligar o ponto de acesso.<br>2. Manter desligado por 2 minutos (12 ciclos), observando o dispositivo e o painel.<br>3. Religar o ponto de acesso e cronometrar até a mensagem `online` e até os ativos voltarem a `Normal`.<br>4. Depois de `online`, conferir na base as leituras do período sem rede pela `amostra` (a primeira depois da anotada no passo 1).<br>*Na execução registrada no vídeo, o ponto de acesso foi a rede do celular de um integrante, e a volta foi feita pela rede do Inteli.* |
+| **Resposta esperada do sistema** | - No dispositivo: LED amarelo em até 10 s, medição contínua e nenhum reinício, como no [CT54](#ct54).<br>- O broker publica `offline` em `{base}/status` cerca de 15 s após a queda.<br>- No painel: os quatro ativos em `Desconectado` em até 40 s após a queda (3 ciclos sem leitura mais o ciclo em andamento), sem continuar como `Normal` com a última leitura.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar, e os ativos de volta a `Normal` no primeiro ciclo recebido.<br>- As leituras do período sem rede, gravadas no cartão, chegam à base pela sincronização (seção 3.4.4.5), em ordem, sem duplicidade e sem lacuna na `amostra` ([**RF03**](#rf03), [**RN07**](#rn07)). Sem relógio sincronizado na coleta, a hora delas aparece como reconstruída ou estimada (`hora_origem`).<br>**Critério de aprovação:** todos os itens atendidos. |
+| **Resultado obtido** | A queda do Wi-Fi foi provocada com o dispositivo conectado à rede do celular de um dos integrantes, cuja conexão foi desligada em seguida. O LED amarelo acendeu cerca de 10 s depois, o broker publicou `offline` em `{base}/status`, o ESP32 não reiniciou e os quatro ativos ficaram `Desconectado` no painel.<br>Depois, o dispositivo foi conectado à rede do Inteli e, em 7 s, a conexão com o broker foi restabelecida e os dados voltaram a ser enviados, sem reiniciar. A telemetria voltou e os ativos retornaram a `Normal`.<br>Não verificado nesta execução: os tempos até `offline` (cerca de 15 s) e até `Desconectado` (até 40 s) não foram cronometrados, e a chegada das leituras do período sem rede à base (passo 4, [**RF03**](#rf03)) não foi conferida, porque o envio pelo cartão com sincronização entrou depois do teste e depende da migração do banco (seção 3.4.4.5). |
+| **Status** | Parcial |
 | **Evidências** | [Vídeo do CS05](https://youtu.be/Cxct09TvP2I) |
-| **Observações** | Tipo: Falha. |
+| **Observações** | Tipo: Falha. Refazer depois da migração do banco, cronometrando a queda e conferindo a `amostra` do período sem rede na base, para fechar o [**RF03**](#rf03). |
 
 </details>
 
@@ -4134,6 +4134,153 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 | **Observações** | Tipo: Falha. O broker demora alguns minutos para parar e voltar pelo console ([CT49](#ct49)). |
 
 </details>
+
+#### 3.4.4.3. Camada de sustentabilidade do consultor ESG
+
+&nbsp;&nbsp;&nbsp;&nbsp;A camada de sustentabilidade atende o consultor ESG (persona Pedro Vaz, seção 3.2.1) nas telas **Comparar edifícios** e **Exportar dados** ([**RF12**](#rf12), [**RF13**](#rf13)). O desenho partiu da rotina de lideranças de sustentabilidade do mercado imobiliário corporativo. Esses profissionais conduzem certificações como LEED, WELL e Fitwel, cobram KPIs mensuráveis para metas de descarbonização e precisam comprovar cada número apresentado a clientes e investidores. Por isso a tela mostra primeiro a intensidade de consumo, depois o que conta para o LEED e, por último, de onde vem cada número.
+
+##### Organização da tela Comparar edifícios
+
+&nbsp;&nbsp;&nbsp;&nbsp;A tela vai do resumo ao detalhe, para o consultor ler o essencial em poucos segundos e abrir a origem dos números só quando precisar comprovar algum deles (Tabela 27). Os valores muito pequenos da bancada mudam de unidade automaticamente: kWh vira Wh, m³ vira L e L vira mL. Assim, 0,000067 kWh/ocupante aparece como 0,067 Wh/ocupante, sem perder precisão.
+
+<div align="center">
+<sub>Tabela 27 – Blocos da tela Comparar edifícios</sub>
+</div>
+
+| Bloco | O que mostra | Por que está ali | Requisitos |
+|---|---|---|---|
+| Base do edifício | Nome, área, ocupação e a origem desses dados (referência Inteli); com dois ou mais edifícios, vira a seleção dos edifícios comparados | Deixa claro sobre qual base cada indicador foi calculado | [**RN05**](#rn05) |
+| Quatro indicadores | Energia por ocupante (com o total e kWh/m²·ano), água por ocupante por dia (com o total e m³/m²·ano), energia projetada para 12 meses (com água e CO₂e) e leituras válidas (com dias com dados e falhas excluídas) | Responde primeiro à pergunta do consultor: quanto o prédio consome por pessoa e por área, quanto vai consumir no ano e se o dado é confiável | [**RF12**](#rf12), [**RN05**](#rn05), [**RN08**](#rn08) |
+| Consumo no tempo | Gráfico de barras com o consumo de cada dia (períodos de 7 e 30 dias) ou de cada semana (90 dias), com média por dia e pico | Mostra quando o consumo aconteceu e se houve dias sem dado. Em 90 dias, o agrupamento por semana evita 90 barras finas: são 13 barras, e a última termina no dia atual | [**RF10**](#rf10), [**RF12**](#rf12) |
+| Comparação entre edifícios | Barras horizontais por edifício, por ocupante, por m² ou em total, com o melhor destacado; aparece só com dois ou mais edifícios | Comparação direta pela mesma régua, sem gráfico vazio quando há um só prédio | [**RF12**](#rf12), [**RN05**](#rn05) |
+| LEED O+M | Pontos das cinco categorias de desempenho e o que a plataforma comprova de cada uma, mais o índice ponderado | Mostra o que a plataforma já entrega para a certificação e o que precisa vir de outra fonte | [**RF12**](#rf12) |
+| Por edifício | Tabela ordenada pelo índice ponderado; aparece só com dois ou mais edifícios | Visão de *ranking* do portfólio | [**RF12**](#rf12) |
+| Rastreabilidade dos dados | Recolhida; ao abrir, mostra medição, ativo, dispositivo, sensor, última leitura, status e contribuição de cada fonte no período | Permite comprovar cada número sem poluir a leitura principal | [**RF12**](#rf12), [**RN08**](#rn08) |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;O consumo de cada dia é a diferença do acumulado de energia (Wh) e de água (L) entre o início e o fim de cada janela de 24 h, contando só leituras válidas. Se o acumulado cai, por exemplo depois de um reinício sem restauração, o intervalo conta como zero, nunca como consumo negativo. O mesmo cálculo alimenta a tela, a exportação e o índice, e os dados vêm de `GET /api/comparacao?dias=7|30|90`, em `src/backend/services/comparacaoService.js`.
+
+##### Base de área e ocupação (Inteli)
+
+&nbsp;&nbsp;&nbsp;&nbsp;A [**RN05**](#rn05) exige normalizar o consumo por ocupante e por área útil. A bancada de testes está montada no Inteli, então o edifício "Bancada de testes" usa os dados públicos do campus como referência de teste, fixos no backend (`CADASTRO_REFERENCIA` em `src/backend/models/sustentabilidade.js`), sem depender do banco (Tabela 28). Se `locations.area_m2` e `locations.occupants_count` forem preenchidos, o valor cadastrado tem prioridade.
+
+<div align="center">
+<sub>Tabela 28 – Área e ocupação usadas na normalização</sub>
+</div>
+
+| Campo | Valor | Fonte | Ressalva |
+|---|---|---|---|
+| Área útil | 10.000 m² | Área total do campus informada pelo Inteli [<sup>47</sup>](#r47) | Área total do campus, e não a área útil do laboratório onde a bancada fica |
+| Ocupação | 452 | Alunos matriculados após o processo seletivo de 2024 [<sup>48</sup>](#r48) | Alunos matriculados, e não a média de pessoas presentes; colaboradores do instituto não entram |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;A bancada mede só o próprio circuito de energia e água, então os indicadores do protótipo saem muito pequenos em relação à área e à ocupação do campus. O cadastro serve para demonstrar o cálculo e o fluxo completo. Em campo, cada edifício da JLL usa a sua área útil e a média de colaboradores alocados, e o indicador por colaborador vem primeiro na tela, como a JLL pediu no *kickoff* ([**RF12**](#rf12)).
+
+##### Critérios de comparação
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os critérios abaixo valem para todos os edifícios comparados. Eles ficavam num cartão da tela e passaram para esta documentação, para a tela mostrar só o resultado. Um edifício que não cumpre algum critério continua no gráfico e na exportação, mas fica fora do índice ponderado, com o motivo indicado (Tabela 29).
+
+<div align="center">
+<sub>Tabela 29 – Critérios de comparação entre edifícios</sub>
+</div>
+
+| Critério | Regra aplicada | Por quê |
+|---|---|---|
+| Mesmo período e unidade | Todos os edifícios no mesmo período (7, 30 ou 90 dias, em janelas de 24 h) e na mesma unidade (kWh, m³, kWh/m²·ano, kWh/ocupante, L/ocupante·dia) | Evita comparar períodos ou bases diferentes ([**RN05**](#rn05)) |
+| Só leituras válidas | Leituras com `STATUS_SENSOR_FAULT` ficam fora de todos os cálculos | Uma falha de sensor não pode virar consumo ([**RN08**](#rn08)) |
+| Área útil disponível | `locations.area_m2` preenchido ou, sem cadastro, a referência de teste do backend (Tabela 28) | Base do EUI e do WUI ([**RN05**](#rn05)) |
+| Ocupação disponível | `locations.occupants_count` preenchido ou, sem cadastro, a referência de teste do backend (Tabela 28) | Base do consumo por ocupante ([**RN05**](#rn05)) |
+| Energia e água medidas | Consumo de energia e de água maior que zero no período | Sem consumo medido, a nota relativa seria 100 para o prédio parado e 0 para os demais |
+| Leituras válidas ≥ 95% | Leituras válidas divididas pelo total de leituras de consumo no período | Qualidade mínima do dado (Tabela 1, [**RNF01**](#rnf01)) |
+| Dias com dados ≥ 95% | Dias com leitura de energia e de água recebida dentro da própria janela de 24 h | Um prédio que ficou offline não pode parecer econômico |
+| Ao menos dois edifícios elegíveis | O índice só é calculado com dois ou mais edifícios que cumprem os critérios acima | Sem par, não há comparação |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+##### Desempenho LEED O+M e índice ponderado
+
+&nbsp;&nbsp;&nbsp;&nbsp;No LEED v4.1 O+M, 90 dos 100 pontos vêm de cinco categorias de desempenho operacional [<sup>49</sup>](#r49) [<sup>50</sup>](#r50). O cartão **Desempenho LEED O+M** mostra quais delas a plataforma já mede (Tabela 30). Assim o consultor sabe o que ela comprova e o que ainda precisa vir de outra fonte para a certificação.
+
+<div align="center">
+<sub>Tabela 30 – Categorias de desempenho do LEED v4.1 O+M e cobertura da plataforma</sub>
+</div>
+
+| Categoria | Pontos | Cobertura na plataforma | Indicador exibido |
+|---|---|---|---|
+| Energia | 33 | Medida continuamente (energia acumulada) | kWh/ocupante e kWh/m²·ano; emissões de escopo 2 quando o fator do SIN está configurado |
+| Água | 15 | Medida continuamente (volume acumulado) | L/ocupante·dia |
+| Experiência humana | 20 | Parcial: temperatura e umidade medidas; faltam CO₂, TVOC e a pesquisa de satisfação dos ocupantes | — |
+| Transporte | 14 | Fora da plataforma (pesquisa de deslocamento dos ocupantes) | — |
+| Resíduos | 8 | Fora da plataforma (pesagem e destinação) | — |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026), com base em [<sup>49</sup>](#r49) e [<sup>50</sup>](#r50).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;O índice ponderado (0 a 100) usa só as duas categorias medidas, com pesos proporcionais aos pontos do LEED: energia 33/48 (68,8%) e água 15/48 (31,3%). A nota de energia combina, em partes iguais, kWh/m² e kWh/ocupante. A nota de água usa L/ocupante·dia. Em cada critério, a menor intensidade entre os edifícios elegíveis recebe 100, e os demais recebem a proporção entre essa intensidade e a própria. O índice não substitui a pontuação oficial do LEED: ele ordena os edifícios do portfólio pela mesma régua. A regra está em `src/backend/models/sustentabilidade.js`, com testes em `src/backend/tests/sustentabilidade.test.js`.
+
+##### Rastreabilidade e exportação
+
+&nbsp;&nbsp;&nbsp;&nbsp;Cada número da comparação pode ser seguido até a origem. A tabela **Rastreabilidade dos dados** mostra, para cada edifício, a medição, o ativo, o dispositivo, o sensor, a última leitura (com o status) e a contribuição de cada fonte para o total do período. A tela **Exportar dados** gera uma planilha do Excel (`.xlsx`) com uma aba por conjunto (indicadores ESG, consumo diário, rastreabilidade e consumo por hora), mais uma aba **Metodologia** com estes critérios. Também gera um CSV (UTF-8, separado por ponto e vírgula) com um conjunto por arquivo.
+
+
+#### 3.4.4.4. Leitura objetiva nas telas do gestor e do técnico
+
+&nbsp;&nbsp;&nbsp;&nbsp;Na mesma sprint, as telas de operação foram revisadas para mostrar menos texto sem perder dados. A regra foi juntar o que se repetia e recolher o que é consulta, não remover informação (Tabela 31).
+
+<div align="center">
+<sub>Tabela 31 – Ajustes de leitura nas telas de operação</sub>
+</div>
+
+| Tela | Antes | Depois |
+|---|---|---|
+| Ficha do alerta (gestor e técnico) | A mensagem repetia a leitura e o limite, e a norma vinha entre parênteses dentro da frase | Blocos **No disparo** (valor e limite) e **Agora** (última leitura da mesma medição, com "voltou ao normal" ou "ainda fora do limite"), e **Faixa configurada** com a norma de referência |
+| Ficha do alerta (gestor e técnico) | Um alerta escalonado aparecia como Crítico, mesmo com o valor abaixo do limite crítico | Nota "Crítico por tempo": o nível veio do escalonamento por falta de atendimento ([**RF08**](#rf08)), e não do valor |
+| Ficha do alerta (gestor e técnico) | Todas as leituras do ativo ficavam abertas | A leitura da medição do alerta fica em destaque; as demais ficam em **Outras leituras do ativo**, recolhidas |
+| Visão geral, Ativos e fichas | Os eixos X, Y e Z da vibração ocupavam três linhas além da vibração RMS | Uma linha só: "Vibração RMS: 0,04 g", com os eixos X, Y e Z no subtítulo |
+| Detalhe do ativo | Cinco blocos (local, código, dispositivo, comunicação e alertas) | Código no cabeçalho; dispositivo e última comunicação num bloco só |
+| Mensagem do alerta (backend) | "acima do limite de 65 % (ABNT NBR 16401-2 (umidade de 35% a 65%))" | "acima do limite de 65 %. Referência: ABNT NBR 16401-2 (umidade de 35% a 65%)." |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;O painel também ganhou a tag **en · pt** no topo, para os três perfis. Ela troca os textos fixos da interface (menus, títulos, rótulos, botões e estados) entre português e inglês e lembra a escolha no navegador. Os dados (nomes de ativos e edifícios, mensagens gravadas e respostas da Luna) ficam como vieram. A tradução usa um dicionário em `src/frontend/lib/idioma.ts`, aplicado no navegador; para cobrir um texto novo, basta acrescentar uma linha ao dicionário.
+
+#### 3.4.4.5. Envio da telemetria pelo cartão microSD: idempotência, sincronização e migração do banco
+
+&nbsp;&nbsp;&nbsp;&nbsp;Com o envio pelo cartão (#203), o ESP32 grava cada ciclo primeiro no microSD e publica as linhas a partir dele. Uma linha só conta como enviada depois da confirmação do broker (PUBACK). Assim, uma queda de rede, de broker ou de energia não perde dados: o que não foi confirmado volta no próximo envio ([**RF03**](#rf03), [**RN07**](#rn07)). O funcionamento no dispositivo está no [guia de montagem](outros/montagem-prototipo-fisico.md#envio-dos-dados-à-plataforma). Esta seção registra como a plataforma recebe esses dados sem duplicar nem perder leituras, e como o banco foi migrado.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Idempotência.** Cada leitura tem uma identidade fixa: dispositivo, sensor, medição, `boot_id` e `amostra`. Essa é a chave única da tabela `telemetry`. O mesmo dado reenviado do cartão, com hora ou sem hora, encontra a chave já gravada e é ignorado. Antes, a chave incluía a hora (`recorded_at`), e um reenvio sem relógio virava uma linha nova. Quando a chave se repete com outro valor, não se trata de reenvio, e sim de um `boot_id` e uma `amostra` reaproveitados. Nesse caso, a plataforma não grava a leitura nova e registra a colisão no log e na rota de saúde, para ela não passar despercebida.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Sincronização.** A cada conexão, e a cada 10 minutos quando está em dia, o ESP32 pergunta à plataforma (`{base}/sync/pedido`) qual a última `amostra` gravada de cada sensor e quais intervalos faltam nas últimas 48 h. Com a resposta (`{base}/sync/resposta`), ele reenvia do cartão só o que falta. A conferência periódica recupera também o que o backend perdeu depois da confirmação do broker, por exemplo ao reiniciar com leituras na fila. O backend só aceita telemetria, lote, pedido de sincronização e aviso do cartão de um `device_id` vindos do tópico do próprio dispositivo (`devices.topico_mqtt`), para um cliente do broker não se passar por outro.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Hora das leituras.** Uma leitura gravada sem relógio sincronizado (NTP) chega com a hora da recepção e é corrigida pela plataforma em até 30 s, a partir do `uptime_s` e do motivo do reinício de cada boot. A coluna `hora_origem` diz de onde veio a hora de cada linha e aparece na rastreabilidade do consultor e na exportação:
+- `dispositivo`: relógio do ESP32 (NTP);
+- `reconstruida`: calculada pelo boot, com erro menor que um ciclo (mesmo boot ou reinício curto);
+- `estimada`: encaixada depois de um corte de energia;
+- `recepcao`: provisória, à espera da reconstrução;
+- `legado`: gravada antes da migração, quando as leituras eram publicadas ao vivo.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Leituras do backlog sem hora não disparam alerta nem acendem o LED, porque são históricas. Também só entram nos totais de energia e água depois da reconstrução. O `uptime_s` vem do temporizador de 64 bits do ESP32, que não volta a zero em boots longos (o `millis()` volta depois de cerca de 49,7 dias).
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Robustez da gravação.** Um lote com uma linha que o banco recusa, por exemplo por um valor fora do tipo, é gravado linha a linha. Só a linha recusada é separada e registrada, e a fila não trava. Se o banco ainda não tiver a estrutura nova, o backend mantém as leituras na fila e avisa no log que falta rodar a migração. A fila tem um teto (5.000 leituras); o que passar dele sai da memória, mas a cópia fica no cartão do ESP32 e volta pela sincronização.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Migração do banco.** Um banco já em uso passa à versão nova pelo script `database/migracao-envio-sd.sql`, com o backend parado. Banco novo usa só o `schema.sql` e o `seeds.sql`. O passo que altera a estrutura e os dados roda numa transação: ou tudo entra, ou nada muda. A tabela fica travada durante o passo, que leva segundos para dezenas de milhares de linhas. As linhas existentes viram `legado`, e só são apagadas as cópias reais (mesma chave, mesmo `uptime_s` e mesmo valor, com os alertas passando para a linha que fica). Leituras antigas com `boot_id` 0 (sem cartão) ganham um `boot_id` negativo próprio. Quando o mesmo `boot_id` foi reaproveitado na troca do cartão, só as sequências mais antigas ganham `boot_id` negativo: a mais recente, que continua no cartão, mantém o original, para a sincronização não pedir de novo o que já está na base. Nenhuma leitura é perdida. Tudo o que é apagado ou renumerado fica registrado em `telemetry_migracao_sd`, e o passo 5 do script desfaz a migração. Os cenários foram testados em PostgreSQL com o PGlite (`database/testes`, `npm test`), em 35 conferências:
+- `boot_id` 0 em vários boots, cópia real, troca do cartão e amostra nula;
+- sincronização e reconstrução da hora com reinício curto, corte de energia e linhas atrasadas;
+- banco novo estruturalmente igual ao banco migrado;
+- desfazer a migração (inclusive os alertas reapontados);
+- volume: 60 mil linhas antigas migradas em poucos segundos;
+- limpeza da telemetria, que agora mantém a última amostra de cada sensor e o maior `boot_id`, para a sincronização não pedir o cartão inteiro de volta.
 
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)	
 
@@ -4237,6 +4384,14 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 <a id="r45"></a>[45] LININGTON, Peter F.; MILOSEVIC, Zoran; TANAKA, Akira; VALLECILLO, Antonio. **Building Enterprise Systems with ODP**: an introduction to Open Distributed Processing. Boca Raton: CRC Press, 2011.
 
 <a id="r46"></a>[46] HALLIDAY, David; RESNICK, Robert; WALKER, Jearl. **Fundamentos de física: eletromagnetismo**. 10. ed. Rio de Janeiro: LTC, 2016. v. 3.
+
+<a id="r47"></a>[47] INSTITUTO DE TECNOLOGIA E LIDERANÇA (INTELI). **Get to know our campus**. São Paulo: Inteli, [2026]. Disponível em: https://www.inteli.edu.br/en/campus/. Acesso em: 30 nov. 2026.
+
+<a id="r48"></a>[48] INSTITUTO DE TECNOLOGIA E LIDERANÇA (INTELI). **Relatório Institucional Inteli 2024**. São Paulo: Inteli, 2024. Disponível em: https://inteli.edu.br/wp-content/uploads/2024/06/09153936/RELATORIO-INSTITUCIONAL-INTELI-2024.docx.pdf. Acesso em: 30 nov. 2026.
+
+<a id="r49"></a>[49] BUILDINGGREEN. **LEED v4.1 fact sheet**. Brattleboro: BuildingGreen, [2019]. Disponível em: https://www.buildinggreen.com/sites/default/files/leed_v4.1_fact_sheet.pdf. Acesso em: 30 nov. 2026.
+
+<a id="r50"></a>[50] FACILITIESNET. **LEED v4.1 Performance Scores**: a primer on new prerequisites. [S. l.]: FacilitiesNet, [2019]. Disponível em: https://facilitiesnet.com/green/article.aspx?id=17873. Acesso em: 30 nov. 2026.
 
 ## <a name="c6"></a>6. Anexos
 
@@ -4343,7 +4498,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 &nbsp;&nbsp;&nbsp;&nbsp;Os componentes e os respectivos valores nominais utilizados no dimensionamento estão apresentados na tabela a seguir.
 
 <div align="center">
-<sub>Tabela 27 – Componentes considerados no dimensionamento do circuito RC</sub>
+<sub>Tabela 32 – Componentes considerados no dimensionamento do circuito RC</sub>
 </div>
 
 | Componente | Valor nominal | Tolerância | Função no circuito |
@@ -4436,7 +4591,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 &nbsp;&nbsp;&nbsp;&nbsp;O esquema representa as conexões elétricas; as fotografias a seguir mostram a disposição dos componentes na protoboard.
 
 <div align="center">
-<sub>Tabela 28 – Materiais e instrumentos utilizados</sub>
+<sub>Tabela 33 – Materiais e instrumentos utilizados</sub>
 </div>
 
 | Componente ou instrumento | Quantidade | Especificação | Tolerância ou exatidão |
@@ -4471,7 +4626,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 
 #### 6.1.5. Procedimento e coleta experimental
 
-&nbsp;&nbsp;&nbsp;&nbsp;A coleta acompanhou a tensão nos terminais do capacitor durante **300 s (cinco minutos)**, utilizando os instrumentos relacionados na Tabela 28.
+&nbsp;&nbsp;&nbsp;&nbsp;A coleta acompanhou a tensão nos terminais do capacitor durante **300 s (cinco minutos)**, utilizando os instrumentos relacionados na Tabela 33.
 
 **Configuração da medição**
 
@@ -4485,7 +4640,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 2. **De um a três minutos:** 20 leituras entre 66 e 180 s, em intervalos de 6 s.
 3. **De três a cinco minutos:** 10 leituras entre 192 e 300 s, em intervalos de 12 s.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Ao final, foram obtidos **50 pares de tempo e tensão**, apresentados na Tabela 29. Os tempos são expressos em segundos, e as tensões, em volts, com duas casas decimais, preservando a resolução de apresentação das leituras registradas. Essa quantidade de casas decimais não representa uma incerteza instrumental determinada.
+&nbsp;&nbsp;&nbsp;&nbsp;Ao final, foram obtidos **50 pares de tempo e tensão**, apresentados na Tabela 34. Os tempos são expressos em segundos, e as tensões, em volts, com duas casas decimais, preservando a resolução de apresentação das leituras registradas. Essa quantidade de casas decimais não representa uma incerteza instrumental determinada.
 
 **Condição inicial e referência temporal**
 
@@ -4504,7 +4659,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 #### 6.1.6. Resultados experimentais
 
 <div align="center">
-<sub>Tabela 29 – Dados experimentais do carregamento do capacitor</sub>
+<sub>Tabela 34 – Dados experimentais do carregamento do capacitor</sub>
 </div>
 
 &nbsp;&nbsp;&nbsp;&nbsp;As 50 medições estão divididas em três blocos expansíveis, abertos inicialmente. Em cada linha, leia o par da esquerda e depois o da direita.
@@ -4582,7 +4737,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 &nbsp;&nbsp;&nbsp;&nbsp;A comparação utiliza a função teórica obtida na seção 6.1.3, com **τ = 61,14 s** e alimentação nominal de **5 V**, e uma segunda previsão com a alimentação medida de **4,64 V**. Nesta segunda curva, mantém-se a mesma constante de tempo e substitui-se apenas a tensão da fonte: V<sub>C</sub>(t) = 4,64(1&minus;e<sup>&minus;t/61,14</sup>). Considera-se a alimentação constante em cada previsão.
 
 <div align="center">
-<sub>Tabela 30 – Comparação entre tensões teóricas e experimentais</sub>
+<sub>Tabela 35 – Comparação entre tensões teóricas e experimentais</sub>
 </div>
 
 | Tempo (s) | Previsão com fonte de 5 V (V) | Previsão com fonte de 4,64 V (V) | Tensão experimental (V) |

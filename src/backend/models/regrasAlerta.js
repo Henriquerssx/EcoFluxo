@@ -202,7 +202,7 @@ export function textoDoAlerta(tipo, valor, unidade, resultado, ativo) {
   };
   return {
     titulo: (titulos[tipo] ?? (NOME[tipo] ?? tipo) + ' fora da faixa').slice(0, 150),
-    mensagem: (NOME[tipo] ?? tipo) + ' em ' + lido + ', ' + (abaixo ? 'abaixo' : 'acima') + ' do limite de ' + limite + ' (' + resultado.limiar.fonte + ').',
+    mensagem: (NOME[tipo] ?? tipo) + ' em ' + lido + ', ' + (abaixo ? 'abaixo' : 'acima') + ' do limite de ' + limite + '. Referência: ' + resultado.limiar.fonte + '.',
   };
 }
 

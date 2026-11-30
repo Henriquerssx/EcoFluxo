@@ -10,7 +10,8 @@ import type { AlertaTela, Alertas as Dados, FichaAlerta } from '@/lib/tipos';
 import { buscarDetalheAlerta } from '@/lib/api';
 import { dur } from '@/lib/formato';
 import { quando } from '@/lib/comunicacao';
-import { nomeMedicao, valorLeitura } from '@/lib/medicoes';
+import { agruparEixos, nomeMedicao, valorLeitura } from '@/lib/medicoes';
+import { leituraDoAlerta } from '@/lib/leituraAlerta';
 import { Cabecalho, ChipNivel, Estado, Icone, LEITURA, Paginador, Rb, SIT, Segmentado, iconeDaCategoria, useDialogo, type NomeIcone } from './ui';
 
 const POR_PAGINA = 8;
@@ -46,9 +47,8 @@ function DetalheAlerta({ id, aoFechar }: { id: string; aoFechar: () => void }) {
     });
     return () => { vivo = false; };
   }, [id]);
-  const a = f?.alerta, at = f?.ativo, l = f?.limiar;
-  const limite = l && a ? (a.medicao === 'vazamento_detectado' ? 'Crítico quando o sensor detecta água no piso'
-    : [l.atencao !== null ? 'Atenção ' + (l.sentido === 'abaixo' ? '< ' : '≥ ') + l.atencao.toLocaleString('pt-BR') : null, l.critico !== null ? 'Crítico ' + (l.sentido === 'abaixo' ? '< ' : '≥ ') + l.critico.toLocaleString('pt-BR') : null].filter(Boolean).join(' · ')) : null;
+  const a = f?.alerta, at = f?.ativo;
+  const r = f ? leituraDoAlerta(f) : null;
   return (
     <>
       <div className="scrim" onClick={aoFechar} />
@@ -66,25 +66,30 @@ function DetalheAlerta({ id, aoFechar }: { id: string; aoFechar: () => void }) {
               {a.hvac ? <span className="chip chip--esc">HVAC</span> : null}
               {a.escalonado ? <span className="chip chip--esc"><Icone n="bell" cls="sm" />Escalonado</span> : null}
             </div>
+            {r?.criticoPorTempo ? <p className="det-nota"><Icone n="bell" cls="xs" />Crítico por tempo: ficou sem atendimento além do prazo. O valor está na faixa de atenção.</p> : null}
             <dl className="tiles" style={{ margin: 0 }}>
-              <div className="wide"><dt>Ativo</dt><dd>{at.nome + ' · ' + [at.edificio, at.local, at.andar].filter(Boolean).join(' · ')}</dd></div>
-              <div className="wide"><dt>{tipoDe(a) === 'aviso' ? 'Aviso' : 'Anomalia'}</dt><dd>{a.mensagem}</dd></div>
-              <div><dt>Aberto em</dt><dd>{quando(a.criadoEm)}</dd></div>
-              <div><dt>Responsável</dt><dd>{a.responsavel ?? (a.situacao === 'PENDENTE' ? 'Sem confirmação' : '—')}</dd></div>
-              {a.leitura && a.categoria !== 'aviso' && a.categoria !== 'comunicacao' ? <div><dt>Leitura no disparo</dt><dd className="num">{valorLeitura(a.leitura)}</dd></div> : null}
-              {limite ? <div><dt>Limite</dt><dd>{limite}</dd></div> : null}
-              {a.enviadoPor ? <div className="wide"><dt>Enviado por</dt><dd>{a.enviadoPor}</dd></div> : null}
-            </dl>
-            <section className="det-registro" aria-label="Registro do atendimento">
-              <h4>Registro do atendimento</h4>
-              {a.situacao === 'RESOLVIDO' ? (
+              {r?.disparo ? (
                 <>
-                  {a.nota?.os ? <p><b>OS JLL:</b> {a.nota.os}</p> : null}
-                  <p>{a.nota?.descricao ?? 'Sem descrição registrada.'}</p>
-                  {a.resolvidoEm ? <small className="cap">{'Resolvido em ' + quando(a.resolvidoEm) + (a.responsavel ? ' por ' + a.responsavel : '')}</small> : null}
+                  <div><dt>No disparo</dt><dd className="num">{r.disparo}{r.limite ? <small className="fonte">limite {r.limite}</small> : null}</dd></div>
+                  <div><dt>Agora</dt><dd className="num">{r.agora ? r.agora.texto : '—'}{r.agora ? <small className={'fonte' + (r.agora.dentro ? ' fonte--ok' : '')}>{r.agora.falha ? 'falha de sensor' : r.agora.dentro === null ? quando(r.agora.em) : r.agora.dentro ? 'voltou ao normal' : 'ainda fora do limite'}</small> : <small className="fonte">sem leitura recente</small>}</dd></div>
                 </>
               ) : (
-                <p className="cap" style={{ margin: 0 }}>{a.situacao === 'CONFIRMADO' ? 'Em atendimento' + (a.responsavel ? ' por ' + a.responsavel : '') + '. A correção aparece aqui quando o técnico concluir.' : 'Aguardando o técnico iniciar o atendimento.'}</p>
+                <div className="wide"><dt>{tipoDe(a) === 'aviso' ? 'Aviso' : 'O que houve'}</dt><dd>{a.mensagem}</dd></div>
+              )}
+              <div><dt>Aberto</dt><dd>{'há ' + dur(a.haMin)}<small className="fonte">{quando(a.criadoEm)}</small></dd></div>
+              <div><dt>Responsável</dt><dd>{a.responsavel ?? (a.situacao === 'PENDENTE' ? 'Ninguém ainda' : '—')}{a.enviadoPor ? <small className="fonte">{'Enviado por ' + a.enviadoPor}</small> : null}</dd></div>
+              <div className="wide"><dt>Ativo</dt><dd>{at.nome}<small className="fonte">{[at.edificio, at.local, at.andar].filter(Boolean).join(' · ')}</small></dd></div>
+              {r?.faixa ? <div className="wide"><dt>Faixa configurada</dt><dd>{r.faixa}{r.fonte ? <small className="fonte">{r.fonte}</small> : null}</dd></div> : null}
+            </dl>
+            <section className="det-registro" aria-label="Registro do atendimento">
+              <h4>Atendimento</h4>
+              {a.situacao === 'RESOLVIDO' ? (
+                <>
+                  <p>{a.nota?.descricao ?? 'Sem descrição registrada.'}</p>
+                  <small className="cap">{[a.nota?.os ? 'OS JLL ' + a.nota.os : null, a.resolvidoEm ? 'resolvido ' + quando(a.resolvidoEm) + (a.responsavel ? ' por ' + a.responsavel : '') : null].filter(Boolean).join(' · ')}</small>
+                </>
+              ) : (
+                <p className="cap" style={{ margin: 0 }}>{a.situacao === 'CONFIRMADO' ? 'Em andamento' + (a.responsavel ? ' com ' + a.responsavel : '') + '. A correção e a OS aparecem aqui ao concluir.' : 'Aguardando um técnico iniciar.'}</p>
               )}
             </section>
             <div>
@@ -93,13 +98,13 @@ function DetalheAlerta({ id, aoFechar }: { id: string; aoFechar: () => void }) {
                 {f.historico.map((h, i) => <li key={i}>{h.texto}<small>{quando(h.em) + ' · ' + h.por + (h.detalhe ? ' · ' + h.detalhe : '')}</small></li>)}
               </ul>
             </div>
-            {f.leituras.length ? (
-              <div>
-                <h4 style={{ margin: '0 0 12px', fontWeight: 500 }}>Últimas leituras do ativo</h4>
+            {r?.outras.length ? (
+              <details className="det-mais">
+                <summary>{'Outras leituras do ativo (' + r.outras.length + ')'}</summary>
                 <ul className="plist">
-                  {f.leituras.map((x) => <li key={x.medicao}><div className="t"><b>{nomeMedicao(x.medicao) + ': ' + valorLeitura(x)}</b><small>{x.sensor + ' · ' + quando(x.em)}</small></div><Estado a={LEITURA[x.status]} /></li>)}
+                  {agruparEixos(r.outras).map((x) => <li key={x.medicao}><div className="t"><b>{nomeMedicao(x.medicao) + ': ' + valorLeitura(x)}</b><small>{(x.eixos ? 'eixos ' + x.eixos + ' · ' : '') + x.sensor + ' · ' + quando(x.em)}</small></div><Estado a={LEITURA[x.status]} /></li>)}
                 </ul>
-              </div>
+              </details>
             ) : null}
           </>
         ) : !erro ? <div className="empty">Carregando a ficha…</div> : null}

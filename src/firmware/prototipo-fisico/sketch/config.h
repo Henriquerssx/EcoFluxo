@@ -12,7 +12,7 @@
 #define PERFIL_PRESENCA        7   // so o sensor de distancia VL53L0X (passagens)
 #define PERFIL_VIBRACAO        8   // so o sensor de vibracao MPU-6050
 
-#define PERFIL PERFIL_AGUA
+#define PERFIL PERFIL_DEV
 
 #if PERFIL == PERFIL_AGUA
   #define USA_AGUA       1
@@ -132,6 +132,9 @@ const uint8_t ENVIO_JANELA = 8;                 // mensagens aguardando PUBACK a
 const uint8_t ENVIO_LINHAS_POR_LOOP = 4;        // linhas lidas do cartao por chamada no loop()
 const uint32_t ENVIO_PRAZO_PUBACK_MS = 15000;   // sem PUBACK nesse prazo: reenvia a partir do cursor confirmado
 const uint32_t SYNC_REPETE_MS = 30000;          // sem resposta da sincronizacao: repete o pedido
+// Em dia com a plataforma: confere de novo a cada SYNC_PERIODICO_MS. Recupera o que o backend perdeu
+// depois do PUBACK (fila em memoria descartada ou backend reiniciado), sem esperar uma nova conexao.
+const uint32_t SYNC_PERIODICO_MS = 600000;      // 10 min
 // Envio em lote do backlog ({base}/telemetria/lote): com mais de ENVIO_LOTE_MIN linhas pendentes num
 // sensor, as linhas saem juntas num buffer estatico de ENVIO_LOTE_BYTES (cerca de 16 linhas).
 // Cada lote ocupa uma posicao da janela, com no maximo ENVIO_JANELA_LOTE lotes em voo (ate ~8 KB

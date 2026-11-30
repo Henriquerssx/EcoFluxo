@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { AtivoTela, Ativos as Dados, GrupoAtivo } from '@/lib/tipos';
 import { haQuanto } from '@/lib/formato';
-import { nomeMedicao, valorLeitura } from '@/lib/medicoes';
+import { agruparEixos, nomeMedicao, valorLeitura } from '@/lib/medicoes';
 import { Cabecalho, ChipNivel, Icone, LEITURA, Paginador, Rb, Segmentado, iconeDaMedicao, type NomeIcone } from './ui';
 import { FormAviso } from './Avisos';
 
@@ -24,7 +24,7 @@ function DetalheAtivo({ a, aoFechar, avisar }: { a: AtivoTela; aoFechar: () => v
       <div className="scrim" onClick={aoFechar} />
       <aside className="drawer" role="dialog" aria-modal="true" aria-label={'Detalhe do ativo ' + a.nome} ref={ref}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
-          <div><div className="eyebrow">Detalhe do ativo</div><h3>{a.nome}</h3></div>
+          <div><div className="eyebrow">{'Ativo · ' + a.codigo}</div><h3>{a.nome}</h3></div>
           <Rb icone="x" label="Fechar" cls="rb--line" onClick={aoFechar} />
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -34,21 +34,19 @@ function DetalheAtivo({ a, aoFechar, avisar }: { a: AtivoTela; aoFechar: () => v
         </div>
         <dl className="tiles" style={{ margin: 0 }}>
           <div className="wide"><dt>Local</dt><dd>{[a.site, a.local, a.andar].filter(Boolean).join(' · ') || '—'}</dd></div>
-          <div><dt>Código</dt><dd className="num">{a.codigo}</dd></div>
-          <div><dt>Dispositivo</dt><dd>{a.dispositivo ?? '—'}</dd></div>
-          <div><dt>Última comunicação</dt><dd>{haQuanto(a.ultimaComunicacao)}</dd></div>
-          <div><dt>Alertas abertos</dt><dd>{a.alertasAbertos}</dd></div>
+          <div><dt>Comunicação</dt><dd>{haQuanto(a.ultimaComunicacao)}<small className="fonte">{a.dispositivo ?? 'sem dispositivo'}</small></dd></div>
+          <div><dt>Alertas abertos</dt><dd className="num">{a.alertasAbertos}</dd></div>
         </dl>
         <div>
           <h4 style={{ margin: '0 0 12px', fontWeight: 500 }}>Leituras dos sensores</h4>
           {a.medicoes.length ? (
             <ul className="plist">
-              {a.medicoes.map((m) => (
+              {agruparEixos(a.medicoes).map((m) => (
                 <li key={m.medicao}>
                   <span className={'av' + (m.status === 'STATUS_SENSOR_FAULT' ? ' lv-atencao' : '')}><Icone n={iconeDaMedicao(m.medicao)} /></span>
                   <div className="t">
                     <b>{nomeMedicao(m.medicao) + ': ' + valorLeitura(m)}</b>
-                    <small>{m.sensor + ' · ' + haQuanto(m.em) + (m.status === 'STATUS_SENSOR_FAULT' ? ' · ' + LEITURA[m.status].t : '')}</small>
+                    <small>{(m.eixos ? 'eixos ' + m.eixos + ' · ' : '') + m.sensor + ' · ' + haQuanto(m.em) + (m.status === 'STATUS_SENSOR_FAULT' ? ' · ' + LEITURA[m.status].t : '')}</small>
                   </div>
                 </li>
               ))}
@@ -59,8 +57,7 @@ function DetalheAtivo({ a, aoFechar, avisar }: { a: AtivoTela; aoFechar: () => v
         </div>
         {a.relacionadas.length ? (
           <div>
-            <h4 style={{ margin: '0 0 4px', fontWeight: 500 }}>Relacionados</h4>
-            <p className="cap" style={{ margin: '0 0 12px' }}>Presença de pessoas e consumo de energia do mesmo ambiente, lidos nos ativos de origem.</p>
+            <h4 style={{ margin: '0 0 12px', fontWeight: 500 }}>Do mesmo ambiente <span className="cap" style={{ fontWeight: 400 }}>· lidos em outros ativos</span></h4>
             <ul className="plist">
               {a.relacionadas.map((m) => (
                 <li key={m.medicao}>

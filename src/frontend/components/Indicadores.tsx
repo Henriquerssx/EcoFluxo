@@ -1,11 +1,15 @@
 'use client';
-// Indicadores de consumo de energia e água e a exportação em CSV (RF10 a RF13), tela do consultor(a)
-// de sustentabilidade ESG. Os dados vêm de /api/indicadores (consumo hora a
+// Indicadores de consumo de energia e água e a exportação em Excel (.xlsx) ou CSV (RF10 a RF13), tela
+// do consultor(a) de sustentabilidade ESG. Os dados vêm de /api/indicadores (consumo hora a
 // hora das últimas 48 h, sem dados operacionais). Horários em BRT.
-import { useMemo, useState, type CSSProperties } from 'react';
-import type { Consumo, Indicadores } from '@/lib/tipos';
-import { casas, dataArquivo, dataHoraBrt, fAuto, fDec } from '@/lib/formato';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import type { Comparacao, Consumo, Indicadores } from '@/lib/tipos';
+import { casas, dataArquivo, fAuto, fDec } from '@/lib/formato';
 import { baixarCsv, montarCsv } from '@/lib/csv';
+import { buscarComparacao } from '@/lib/api';
+import { abaDiaria, abaHoraria, abaIndicadores, abaMetodologia, abaRastreabilidade, linhasCsv } from '@/lib/esg';
+import { baixarArquivo, montarXlsx, TIPO_XLSX, type Aba, type Valor } from '@/lib/xlsx';
+import type { PeriodoEsg } from './Comparar';
 import { statusConsumo } from '@/lib/luna';
 import { motivoSemConsumo } from '@/lib/comunicacao';
 import { AvisoDispositivo } from './VisaoGeral';
@@ -50,7 +54,7 @@ export function TelaIndicadores({ d, edificio, gatilho, irExportar }: { d: Indic
     <>
       <Cabecalho
         titulo="Indicadores de consumo" crumb={'Indicadores · ' + edificio}
-        acoes={<button className="btn btn--cta" onClick={irExportar}><Icone n="download" cls="sm" />Exportar CSV</button>}
+        acoes={<button className="btn btn--cta" onClick={irExportar}><Icone n="download" cls="sm" />Exportar dados</button>}
       />
       {todosDesligados ? <AvisoDispositivo ultimoContato={cx?.ultimoContato ?? null} /> : null}
       <div className="grid g4">
@@ -101,111 +105,164 @@ export function TelaIndicadores({ d, edificio, gatilho, irExportar }: { d: Indic
 }
 
 /* ===== Exportar dados ===== */
-type Periodo = '24' | '48';
+type Conjunto = 'indicadores' | 'diario' | 'rastreabilidade' | 'horario';
+type Formato = 'xlsx' | 'csv';
+const CONJUNTOS: [Conjunto, string, string][] = [
+  ['indicadores', 'Indicadores ESG por edifício', 'EUI, WUI, por ocupante, qualidade e índice ponderado'],
+  ['diario', 'Consumo diário', 'Energia e água de cada dia, por edifício'],
+  ['rastreabilidade', 'Rastreabilidade', 'Ativo, dispositivo, sensor e última leitura'],
+  ['horario', 'Consumo por hora', 'Últimas 24 h ou 48 h, hora a hora'],
+];
 
-interface Linha { inicio: Date; energia: number | null; agua: number | null }
+export function TelaExportar({ d, edificio, voltar, aviso, versao = 0 }: { d: Indicadores | null; edificio: string; voltar: () => void; aviso: (m: string) => void; versao?: number }) {
+  const [formato, setFormato] = useState<Formato>('xlsx');
+  const [sel, setSel] = useState<Set<Conjunto>>(new Set(['indicadores', 'diario', 'rastreabilidade']));
+  const [periodo, setPeriodo] = useState<PeriodoEsg>('30');
+  const [horas, setHoras] = useState<'24' | '48'>('48');
+  const [cmp, setCmp] = useState<Comparacao | null>(null);
+  const [carregando, setCarregando] = useState(false);
+  const [arquivo, setArquivo] = useState<{ nome: string; csv: string | null; n: number; abas: number } | null>(null);
+  const precisaCmp = sel.has('indicadores') || sel.has('diario') || sel.has('rastreabilidade');
 
-/** Linhas hora a hora. Intervalos alinhados ao relógio: o último começa na hora cheia atual. */
-function linhas(d: Indicadores, periodo: Periodo): Linha[] {
-  const n = (d.energia ?? d.agua)?.porHora.length ?? 0;
-  if (!n) return [];
-  const agora = new Date(d.atualizadoEm || Date.now()).getTime();
-  const horaAtual = Math.floor(agora / 3600000) * 3600000;
-  const r: Linha[] = [];
-  if (periodo === '48') {
-    for (let i = 0; i < n; i++) r.push({ inicio: new Date(horaAtual - (2 * n - 1 - i) * 3600000), energia: d.energia?.porHora[i]?.anterior ?? null, agua: d.agua?.porHora[i]?.anterior ?? null });
-  }
-  for (let i = 0; i < n; i++) r.push({ inicio: new Date(horaAtual - (n - 1 - i) * 3600000), energia: d.energia?.porHora[i]?.valor ?? null, agua: d.agua?.porHora[i]?.valor ?? null });
-  return r;
-}
-/** Início do intervalo em BRT ("25/11/2026 15:00"). */
-const dataHora = (d: Date) => dataHoraBrt(d).slice(0, -2) + '00';
-const num = (v: number | null, dec: number) => (v === null ? '' : v.toFixed(dec).replace('.', ','));
+  useEffect(() => {
+    if (!precisaCmp) return;
+    let vivo = true;
+    setCarregando(true);
+    setCmp(null);   // o arquivo só sai com os dados do período escolhido
+    void buscarComparacao(periodo).then((r) => { if (vivo) { setCmp(r && r.metodologia ? r : null); setCarregando(false); } });
+    return () => { vivo = false; };
+  }, [periodo, precisaCmp, versao]);
 
-export function TelaExportar({ d, edificio, voltar, aviso }: { d: Indicadores | null; edificio: string; voltar: () => void; aviso: (m: string) => void }) {
-  const [periodo, setPeriodo] = useState<Periodo>('24');
-  const [energia, setEnergia] = useState(true);
-  const [agua, setAgua] = useState(true);
-  const [arquivo, setArquivo] = useState<{ nome: string; csv: string; n: number } | null>(null);
-
-  const rows = useMemo(() => (d ? linhas(d, periodo) : []), [d, periodo]);
-  const erro = !energia && !agua ? 'Selecione ao menos um indicador para exportar.' : !rows.length ? 'Ainda não há leituras de consumo para exportar.' : '';
-  const cols: [string, (l: Linha) => string][] = [['Data e hora (início, BRT)', (l) => dataHora(l.inicio)], ['Edifício', () => edificio]];
-  if (energia) cols.push(['Energia (kWh)', (l) => num(l.energia, 4)]);
-  if (agua) cols.push(['Água (m³)', (l) => num(l.agua, 4)]);
+  const abas = useMemo(() => {
+    const r: Aba[] = [];
+    if (cmp && sel.has('indicadores')) r.push(abaIndicadores(cmp, cmp.edificios));
+    if (cmp && sel.has('diario')) r.push(abaDiaria(cmp, cmp.edificios));
+    if (cmp && sel.has('rastreabilidade')) r.push(abaRastreabilidade(cmp.edificios));
+    if (d && sel.has('horario')) r.push(abaHoraria(d, horas === '48' ? 48 : 24, edificio));
+    return r;
+  }, [cmp, d, sel, horas, edificio]);
+  const registros = abas.reduce((a, b) => a + b.linhas.length, 0);
+  const erro = !sel.size ? 'Selecione ao menos um conjunto de dados.'
+    : formato === 'csv' && sel.size > 1 ? 'O CSV traz um conjunto por arquivo. Deixe só um marcado ou use o Excel (uma aba por conjunto).'
+    : carregando && precisaCmp && !cmp ? 'Calculando os indicadores do período…'
+    : precisaCmp && !cmp ? 'Não foi possível carregar os indicadores agora. Tente “Atualizar agora”.'
+    : !registros ? 'Ainda não há leituras para exportar.' : '';
+  const mudar = (fn: () => void) => { fn(); setArquivo(null); };
+  const alternar = (c: Conjunto) => mudar(() => setSel((s) => { const n = new Set(s); if (n.has(c)) n.delete(c); else n.add(c); return n; }));
 
   const gerar = () => {
     if (erro) return;
-    // RFC 4180 (aspas quando preciso, CRLF) e proteção contra fórmulas na planilha (lib/csv.ts).
-    const csv = montarCsv([cols.map((c) => c[0]), ...rows.map((l) => cols.map((c) => c[1](l)))]);
-    const nome = 'ecofluxo_consumo_' + periodo + 'h_' + dataArquivo() + '.csv';
-    setArquivo({ nome, csv, n: rows.length });
+    const sufixo = (precisaCmp ? periodo + 'd' : horas + 'h') + '_' + dataArquivo();
+    if (formato === 'xlsx') {
+      const nome = 'ecofluxo_esg_' + sufixo + '.xlsx';
+      const ok = baixarArquivo(montarXlsx([...abas, abaMetodologia(precisaCmp ? cmp : null)]) as BlobPart, TIPO_XLSX, nome);
+      setArquivo({ nome, csv: null, n: registros, abas: abas.length + 1 });
+      aviso(ok ? 'Planilha gerada: ' + registros + ' registros em ' + (abas.length + 1) + ' abas (com a metodologia).' : 'O navegador bloqueou o download. Tente em outro navegador.');
+      return;
+    }
+    // RFC 4180 (aspas quando preciso, CRLF), UTF-8 com BOM e proteção contra fórmulas (lib/csv.ts).
+    const a = abas[0];
+    const csv = montarCsv(linhasCsv(a));
+    const nome = 'ecofluxo_' + a.nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\W+/g, '_') + '_' + sufixo + '.csv';
+    setArquivo({ nome, csv, n: a.linhas.length, abas: 1 });
     baixarCsv(csv, nome); // sem download, o arquivo fica para copiar
-    aviso('Arquivo gerado: ' + rows.length + ' registros. Use “Copiar CSV” se o download não iniciar.');
+    aviso('Arquivo gerado: ' + a.linhas.length + ' registros. Use “Copiar CSV” se o download não iniciar.');
   };
   const copiar = () => {
-    if (!arquivo) return;
+    if (!arquivo?.csv) return;
     navigator.clipboard?.writeText(arquivo.csv).then(() => aviso('CSV copiado para a área de transferência.'), () => aviso('O navegador bloqueou a cópia. Selecione o texto manualmente.'));
   };
 
-  const prev = rows.slice(-6).reverse();
+  const previa = abas[0];
+  const linhasPrevia = previa ? previa.linhas.slice(0, 6) : [];
+  const colsPrevia = previa ? previa.colunas.slice(0, 7) : [];
+  const celulaPrevia = (v: Valor) => (v === null || v === undefined || v === '' ? '—' : typeof v === 'number' ? v.toLocaleString('pt-BR', { maximumFractionDigits: 6 }) : v);
+  const eds = cmp?.edificios ?? [];
+  const meta = cmp?.metodologia.metaQualidade ?? 0.95;
   return (
     <>
       <Cabecalho titulo="Exportar dados" crumb={'Exportar dados · ' + edificio} acoes={<button className="btn btn--white" onClick={voltar}><Icone n="arrowL" cls="sm" />Voltar aos indicadores</button>} />
-      <div className="grid" id="exp-grid" style={{ gridTemplateColumns: 'minmax(0,400px) minmax(0,1fr)' }}>
-        <section className="card" aria-label="Filtros da exportação" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          <h3>Filtros do arquivo</h3>
+      <div className="grid" id="exp-grid" style={{ gridTemplateColumns: 'minmax(0,420px) minmax(0,1fr)' }}>
+        <section className="card" aria-label="Opções da exportação" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <h3>Montar o arquivo</h3>
           <ol className="steps">
-            <li><span className="no">01</span><div><h4>Edifício</h4>
-              <label className="sr" htmlFor="exp-ed">Edifício</label>
-              <select className="sel sel--soft" id="exp-ed" value={edificio} disabled><option>{edificio}</option></select>
+            <li><span className="no">01</span><div><h4>Formato</h4>
+              <Segmentado chave="exp-fmt" valor={formato} label="Formato do arquivo" opcoes={[['xlsx', 'Excel (.xlsx)'], ['csv', 'CSV']]} aoMudar={(v) => mudar(() => setFormato(v))} />
+              <div className="cap" style={{ marginTop: 6 }}>{formato === 'xlsx' ? 'Uma aba por conjunto, números como número e a aba Metodologia.' : 'Um conjunto por arquivo, UTF-8, separado por ponto e vírgula.'}</div>
             </div></li>
-            <li><span className="no">02</span><div><h4>Período</h4>
-              <Segmentado chave="exp-per" valor={periodo} label="Período" opcoes={[['24', 'Últimas 24 h'], ['48', 'Últimas 48 h']]} aoMudar={(v) => { setPeriodo(v); setArquivo(null); }} />
-            </div></li>
-            <li><span className="no">03</span><div><h4>Indicadores</h4>
-              <div className="toggles">
-                <label className="tog"><input type="checkbox" checked={energia} onChange={(e) => { setEnergia(e.target.checked); setArquivo(null); }} /><span className="k"><Icone n="check" /></span>Energia (kWh)</label>
-                <label className="tog"><input type="checkbox" checked={agua} onChange={(e) => { setAgua(e.target.checked); setArquivo(null); }} /><span className="k"><Icone n="check" /></span>Água (m³)</label>
+            <li><span className="no">02</span><div><h4>Conjuntos de dados</h4>
+              <div className="toggles" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+                {CONJUNTOS.map(([c, t, sub]) => (
+                  <label className="tog" key={c} style={{ height: 'auto', minHeight: 40, padding: '6px 14px 6px 8px' }}>
+                    <input type="checkbox" checked={sel.has(c)} onChange={() => alternar(c)} />
+                    <span className="k"><Icone n="check" /></span>
+                    <span>{t}<br /><small style={{ opacity: 0.75, fontWeight: 400 }}>{sub}</small></span>
+                  </label>
+                ))}
               </div>
             </div></li>
+            <li><span className="no">03</span><div><h4>Período</h4>
+              {precisaCmp ? (
+                <>
+                  <label className="sr" htmlFor="exp-per">Período dos indicadores</label>
+                  <select className="sel sel--soft" id="exp-per" value={periodo} onChange={(e) => mudar(() => setPeriodo(e.target.value as PeriodoEsg))}>
+                    <option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option>
+                  </select>
+                </>
+              ) : null}
+              {sel.has('horario') ? (
+                <div style={{ marginTop: precisaCmp ? 10 : 0 }}>
+                  <Segmentado chave="exp-per-h" valor={horas} label="Período do consumo por hora" opcoes={[['24', 'Últimas 24 h'], ['48', 'Últimas 48 h']]} aoMudar={(v) => mudar(() => setHoras(v))} />
+                </div>
+              ) : null}
+            </div></li>
           </ol>
-          {erro ? <div className="err" role="alert"><Icone n="oct" cls="sm" />{erro}</div> : null}
-          <button className="btn btn--cta" style={{ marginTop: 'auto', width: '100%' }} disabled={!!erro} onClick={gerar}><Icone n="download" cls="sm" />Exportar dados</button>
+          {erro ? <div className="err" role="alert"><Icone n={carregando ? 'clock' : 'oct'} cls="sm" />{erro}</div> : null}
+          <button className="btn btn--cta" style={{ marginTop: 'auto', width: '100%' }} disabled={!!erro} onClick={gerar}><Icone n="download" cls="sm" />{formato === 'xlsx' ? 'Exportar planilha' : 'Exportar CSV'}</button>
         </section>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
           <section className="card" aria-label="Pré-visualização">
             <div className="chead">
-              <div><h3>Pré-visualização</h3><div className="cap">{erro ? 'Ajuste os filtros para gerar' : rows.length + ' registros hora a hora · ' + cols.length + ' colunas · CSV separado por ponto e vírgula, em UTF-8'}</div></div>
+              <div><h3>Pré-visualização{previa ? ' · ' + previa.nome : ''}</h3><div className="cap">{erro ? 'Ajuste as opções para gerar' : registros + ' registros · ' + abas.length + ' conjunto' + (abas.length === 1 ? '' : 's') + (formato === 'xlsx' ? ' + Metodologia' : '')}</div></div>
               <span className="pill pill--soft">04</span>
             </div>
             <div className="tw">
               <table className="tbl">
-                <thead><tr>{cols.map(([t], i) => <th key={t} className={i > 1 ? 'r' : ''}>{t}</th>)}</tr></thead>
+                <thead><tr>{colsPrevia.map((t, i) => <th key={t} className={i > 1 ? 'r' : ''}>{t}</th>)}</tr></thead>
                 <tbody>
-                  {prev.length && !erro ? prev.map((l, i) => (
-                    <tr key={l.inicio.getTime()} style={{ '--r': i } as CSSProperties}>
-                      {cols.map(([t, f], j) => <td key={t} className={j > 1 ? 'r num' : ''}>{f(l) || '—'}</td>)}
+                  {linhasPrevia.length ? linhasPrevia.map((l, i) => (
+                    <tr key={i} style={{ '--r': i } as CSSProperties}>
+                      {colsPrevia.map((t, j) => <td key={t} className={j > 1 ? 'r num' : ''}>{celulaPrevia(l[j])}</td>)}
                     </tr>
-                  )) : <tr><td colSpan={cols.length}><div className="empty">Sem registros para exibir.</div></td></tr>}
+                  )) : <tr><td colSpan={Math.max(1, colsPrevia.length)}><div className="empty">Sem registros para exibir.</div></td></tr>}
                 </tbody>
               </table>
             </div>
-            {prev.length && !erro ? <div className="foot" style={{ marginTop: 8 }}>Mostrando as 6 horas mais recentes; o arquivo traz todas.</div> : null}
+            {linhasPrevia.length ? <div className="foot" style={{ marginTop: 8 }}>Mostrando {linhasPrevia.length} linhas e {colsPrevia.length} de {previa?.colunas.length} colunas; o arquivo traz tudo.</div> : null}
           </section>
+          {cmp && precisaCmp ? (
+            <section className="card" aria-label="Checagem para o relatório ESG">
+              <div className="chead"><h3>Pronto para o relatório ESG?</h3></div>
+              <div className="cap" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <span><Icone n={eds.every((e) => e.areaM2 && e.ocupantes) ? 'check' : 'tri'} cls="xs" /> Área e ocupação cadastradas em {eds.filter((e) => e.areaM2 && e.ocupantes).length} de {eds.length} edifícios (RN05)</span>
+                <span><Icone n={eds.every((e) => (e.qualidade.validas ?? 0) >= meta) ? 'check' : 'tri'} cls="xs" /> Leituras válidas ≥ {fDec(meta * 100, 0)}% em {eds.filter((e) => (e.qualidade.validas ?? 0) >= meta).length} de {eds.length}; {eds.reduce((a, e) => a + e.leituras.falhas, 0)} falhas de sensor fora dos totais (RN08)</span>
+                <span><Icone n={cmp.metodologia.fatorEmissaoKgKwh ? 'check' : 'info'} cls="xs" /> {cmp.metodologia.fatorEmissaoKgKwh ? 'Emissões de escopo 2 com ' + cmp.metodologia.fatorEmissaoKgKwh + ' kg CO2e/kWh' : 'Emissões de escopo 2 não calculadas: configure o fator do SIN no backend'}</span>
+              </div>
+            </section>
+          ) : null}
           {arquivo ? (
             <section className="card card--dark" aria-label="Arquivo gerado" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                 <span className="rb rb--dark" aria-hidden="true"><Icone n="doc" cls="sm" /></span>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <Rb icone="copy" label="Copiar CSV" cls="rb--light" onClick={copiar} />
+                  {arquivo.csv ? <Rb icone="copy" label="Copiar CSV" cls="rb--light" onClick={copiar} /> : null}
                   <Rb icone="download" label="Baixar novamente" cls="rb--light" onClick={gerar} />
                 </div>
               </div>
-              <span className="tag tag--dark" style={{ alignSelf: 'flex-start' }}>Arquivo gerado · {arquivo.n} registros</span>
+              <span className="tag tag--dark" style={{ alignSelf: 'flex-start' }}>Arquivo gerado · {arquivo.n} registros{arquivo.abas > 1 ? ' · ' + arquivo.abas + ' abas' : ''}</span>
               <div style={{ fontSize: 20, fontWeight: 500, letterSpacing: '-.02em', wordBreak: 'break-all' }}>{arquivo.nome}</div>
-              <pre className="csv" aria-label="Início do arquivo CSV">{arquivo.csv.split(/\r?\n/).slice(0, 4).join('\n')}</pre>
+              {arquivo.csv ? <pre className="csv" aria-label="Início do arquivo CSV">{arquivo.csv.split(/\r?\n/).slice(0, 4).join('\n')}</pre> : null}
             </section>
           ) : null}
         </div>

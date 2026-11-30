@@ -58,6 +58,7 @@ static bool precisaPedido = false;     // publicar o pedido de sincronizacao na 
 static bool aguardandoResposta = false;
 static bool conferindo = false;        // o pedido em curso e a conferencia do fim do backlog
 static uint32_t pedidoEm = 0;
+static uint32_t conferidoEm = 0;     // ultimo pedido de sincronizacao (conferencia periodica em EM_DIA)
 static uint32_t montagemVista = 0;
 static uint32_t sessaoVista = 0;
 static uint32_t esperaAte = 0;         // apos erro de leitura do cartao, nova tentativa so depois disso
@@ -425,6 +426,7 @@ static void publicaPedido(uint32_t agora) {
   precisaPedido = false;
   aguardandoResposta = true;
   pedidoEm = agora;
+  conferidoEm = agora;
 }
 
 void aoReceberSync(const RespostaSync& r) {
@@ -562,6 +564,14 @@ void atualizaEnvio(uint32_t agora) {
   // Fim do backlog: conferencia com a plataforma (tudo confirmado e nada mais a ler).
   if (estado == ENVIANDO && nadaAEnviar && nJanela == 0 && !aguardandoResposta &&
       (int32_t)(agora - esperaAte) >= 0) {
+    for (uint8_t i = 0; i < NUM_SENSORES; i++) seg[i].fotoPedido = seg[i].maiorConfirmada;
+    conferindo = true;
+    publicaPedido(agora);
+  }
+
+  // Em dia: confere de tempos em tempos. Se o backend perdeu linhas depois do PUBACK (fila cheia
+  // ou reinicio), a resposta traz o intervalo que falta e o envio volta a buscar no cartao.
+  if (estado == EM_DIA && nJanela == 0 && !aguardandoResposta && agora - conferidoEm >= SYNC_PERIODICO_MS) {
     for (uint8_t i = 0; i < NUM_SENSORES; i++) seg[i].fotoPedido = seg[i].maiorConfirmada;
     conferindo = true;
     publicaPedido(agora);

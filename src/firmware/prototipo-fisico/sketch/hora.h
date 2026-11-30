@@ -1,5 +1,6 @@
 #pragma once
 #include <stddef.h>
+#include <stdint.h>
 #include "ciclo.h"
 
 // A hora vem do NTP (rede.cpp), iniciado quando o Wi-Fi recebe o primeiro IP. Antes disso, ou
@@ -7,6 +8,10 @@
 
 // Fuso horario BRT (UTC-3), RF10.
 void iniciaHora();
+
+// Segundos desde o boot (uptime_s), pelo temporizador de 64 bits do ESP32. Nao volta a zero:
+// millis() volta depois de ~49,7 dias, o que quebraria a reconstrucao da hora pelo uptime_s.
+uint32_t uptimeSegundos();
 
 // Preenche timestamp e horaValida. Sem hora valida, timestamp fica vazio.
 void montaTimestamp(Ciclo& c);

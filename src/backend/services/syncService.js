@@ -40,6 +40,8 @@ export async function responderSync(prefixo, obj, ingestao, espera = { maxMs: ES
   if (!v.ok) { console.warn('[sync] pedido ignorado em ' + prefixo + ': ' + v.erro); return null; }
   const dispositivo = await ingestao.dispositivoPorCodigo(v.codigo);
   if (!dispositivo) { console.warn('[sync] dispositivo "' + v.codigo + '" não cadastrado: pedido ignorado'); return null; }
+  // Só responde no tópico do próprio dispositivo (ninguém lê o estado de outro).
+  if (ingestao.origemConfere && !ingestao.origemConfere(v.codigo, prefixo, dispositivo)) return null;
   // Leituras do dispositivo ainda na fila entram antes da consulta; passado o prazo, responde assim
   // mesmo (o que for reenviado a mais é descartado pela chave única).
   for (let t = 0; t < espera.maxMs && ingestao.filaTemDoDispositivo(v.codigo); t += espera.passoMs) await dormir(espera.passoMs);

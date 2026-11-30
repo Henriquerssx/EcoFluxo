@@ -29,18 +29,36 @@ export function validarEventoSd(obj) {
   return { ok: true, codigo: obj.device_id, estado: obj.estado, motivo: obj.estado === 'falha' ? obj.motivo : null };
 }
 
+// Eventos do mesmo dispositivo em ordem: "falha" seguida de "ok" não pode resolver antes de abrir.
+const filas = new Map();
+
+/**
+ * Trata {base}/evento/sd em ordem, um evento por vez por dispositivo.
+ * @param {{ propriedade: string, ativo: string, prefixo?: string }} origem  partes do tópico
+ */
+export function tratarEventoSd(origem, obj, ingestao) {
+  const chave = typeof obj?.device_id === 'string' ? obj.device_id : '';
+  const anterior = filas.get(chave) ?? Promise.resolve();
+  const atual = anterior.catch(() => {}).then(() => processarEventoSd(origem, obj, ingestao));
+  filas.set(chave, atual);
+  atual.finally(() => { if (filas.get(chave) === atual) filas.delete(chave); }).catch(() => {});
+  return atual;
+}
+
 /**
  * Trata {base}/evento/sd: avisa o painel e abre ou resolve o aviso do cartão.
  * @param {{ propriedade: string, ativo: string }} origem  partes do tópico
  * @param {unknown} obj  evento já convertido de JSON
  * @param {{ dispositivoPorCodigo: (c: string) => Promise<{ id: string, asset_id: string|null, location_id: string|null } | null> }} ingestao
  */
-export async function tratarEventoSd(origem, obj, ingestao) {
+async function processarEventoSd(origem, obj, ingestao) {
   const v = validarEventoSd(obj);
   if (!v.ok) { console.warn('[cartão] evento ignorado em ' + origem.propriedade + '/' + origem.ativo + ': ' + v.erro); return null; }
-  emitir('sd', { ...origem, device_id: v.codigo, estado: v.estado, motivo: v.motivo, em: new Date().toISOString() });
   const d = await ingestao.dispositivoPorCodigo(v.codigo);
   if (!d) { console.warn('[cartão] dispositivo "' + v.codigo + '" não cadastrado: evento sem aviso'); return null; }
+  // Só o próprio dispositivo abre ou resolve o aviso do cartão dele.
+  if (origem.prefixo && ingestao.origemConfere && !ingestao.origemConfere(v.codigo, origem.prefixo, d)) return null;
+  emitir('sd', { propriedade: origem.propriedade, ativo: origem.ativo, device_id: v.codigo, estado: v.estado, motivo: v.motivo, em: new Date().toISOString() });
   const abertos = (await alertasRepo.listarAbertos()).filter(a => a.tipo_medicao === TIPO_CARTAO && a.device_id === d.id);
   const ativos = await ativosRepo.listarComLocal();
   const predioDe = id => { const at = ativos.find(a => a.id === id); return at ? siteDoAtivo(at) : ''; };

@@ -331,9 +331,13 @@ A rede salva pelo portal fica gravada na memória não volátil do ESP32 (NVS) e
 | `{base}/sync/resposta` | Plataforma para ESP32 | Último `boot_id` e, por sensor, a última `amostra` gravada e até 5 intervalos ausentes |
 | `{base}/evento/sd` | ESP32 para plataforma | Estado do cartão microSD, publicado com retenção |
 
+&ensp;O backend só aceita `sync/pedido`, `telemetria`, `telemetria/lote` e `evento/sd` de um `device_id` vindos do tópico do próprio dispositivo, cadastrado em `devices.topico_mqtt` (bancada: `jll/predio-01/bancada-01`). Ao trocar `MQTT_PROPRIEDADE` ou `MQTT_ATIVO`, atualize também o cadastro.
+
 ### Sincronização com a plataforma
 
 &ensp;A cada conexão com o broker, o ESP32 publica um pedido em `{base}/sync/pedido` e o repete a cada 30 s (`SYNC_REPETE_MS`) até receber a resposta. A plataforma responde em `{base}/sync/resposta` com a última `amostra` gravada no banco para cada sensor e com até 5 intervalos ausentes nas últimas 17.280 amostras (48 h com ciclo de 10 s). O ESP32 localiza essas linhas no cartão, reenvia os intervalos ausentes e continua a partir da amostra seguinte à última gravada no banco. Ao alcançar o fim dos arquivos, um novo pedido confere se ainda falta alguma linha. Intervalos que não existem no cartão são ignorados até a próxima conexão. Sem nada a enviar, a serial exibe `Envio: em dia com a plataforma`.
+
+&ensp;Com o envio em dia, o ESP32 repete a conferência a cada 10 minutos (`SYNC_PERIODICO_MS`). Se o backend perdeu linhas já confirmadas pelo broker, por exemplo ao reiniciar com leituras na fila, a resposta traz o intervalo que falta e o envio volta a buscá-lo no cartão.
 
 &ensp;Após uma queda da conexão sem reinício do ESP32, ou após um reinício sem corte de energia, o envio retoma a partir da posição guardada na memória (`Envio: retomando do cursor guardado`) enquanto aguarda a resposta. Após um corte de energia, essa posição não é mantida, e o envio do backlog aguarda a resposta da plataforma (`Envio: sem cursor guardado, aguardando a sincronizacao`). Nesse intervalo, a serial exibe `pendente=?`.
 
@@ -348,11 +352,11 @@ A rede salva pelo portal fica gravada na memória não volátil do ESP32 (NVS) e
 | Software, falha do programa ou watchdog (códigos 3 a 7) | Boot encadeado ao vizinho, sem intervalo desligado | `reconstruida`, com erro inferior a um ciclo |
 | Energia ligada, queda de tensão, pino EN ou desconhecido | Boot posicionado logo após o fim do último boot com hora, sem ultrapassar o início do boot seguinte | `estimada` |
 
-&ensp;Cada leitura registra a origem da hora (`dispositivo`, `reconstruida`, `estimada` ou `recepcao`), o que permite distinguir a hora medida da hora estimada nas análises.
+&ensp;Cada leitura registra a origem da hora (`dispositivo`, `reconstruida`, `estimada` ou `recepcao`; as gravadas antes da migração do banco ficam como `legado`), o que permite distinguir a hora medida da hora estimada nas análises.
 
 ### Cartão vazio ou de outro dispositivo
 
-&ensp;Quando o cartão não contém linhas do dispositivo, a numeração de `amostra` e de `boot_id` é definida pela plataforma, para não repetir números já gravados no banco. Até a resposta da sincronização, os ciclos são gravados em arquivos provisórios (`/prov_{arquivo}.csv`) e não são enviados. Com a resposta, a serial exibe `Numeracao pela plataforma: boot_id=..., proxima amostra ...` e `Cartao vazio: copiando o provisorio para o CSV definitivo, renumerado`. As linhas são copiadas para o CSV definitivo com a numeração da plataforma, o provisório é apagado e a serial exibe `Copia do provisorio concluida`. Um corte de energia durante a cópia reinicia a cópia no boot seguinte, sem perda de linhas.
+&ensp;Quando o cartão não contém linhas do dispositivo, a numeração de `amostra` e de `boot_id` é definida pela plataforma, para não repetir números já gravados no banco. Até a resposta da sincronização, os ciclos são gravados em arquivos provisórios (`/prov_{arquivo}.csv`) e não são enviados. Com a resposta, a serial exibe `Numeracao pela plataforma: boot_id=..., proxima amostra ...` e `Cartao vazio: copiando o provisorio para o CSV definitivo, renumerado`. As linhas são copiadas para o CSV definitivo com a numeração da plataforma, o provisório é apagado e a serial exibe `Copia do provisorio concluida`. Um corte de energia durante a cópia reinicia a cópia no boot seguinte, sem perda de linhas. Antes de apagar os provisórios, o firmware grava a marca `/copia_ok`: se a energia cair enquanto eles são apagados, o boot seguinte só termina de apagá-los, sem refazer a cópia, e o CSV definitivo fica intacto.
 
 &ensp;Arquivos de outro dispositivo ou com conteúdo ilegível são preservados com o nome `/antigo_{arquivo}.csv`, e a serial exibe `Cartao com dados de outro dispositivo: preservados em ...`. Esses arquivos não são enviados nem apagados pelo firmware.
 

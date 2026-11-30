@@ -30,8 +30,11 @@ export const CAMPOS_OBRIGATORIOS = ['device_id', 'sensor_id', 'timestamp_coleta'
 export const STATUS_VALIDOS = ['STATUS_NORMAL', 'STATUS_SENSOR_FAULT'];
 
 const texto = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max;
-const inteiroOuNulo = v => (Number.isInteger(v) && v >= 0 ? v : null);
-const inteiroValido = v => Number.isInteger(v) && v >= 0;
+// Faixas das colunas: boot_id é INTEGER (até 2.147.483.647); amostra, uptime_s e pulsos são BIGINT
+// (limitados ao inteiro seguro do JavaScript). Valor fora da faixa faria o banco recusar o lote.
+const MAX_INTEGER = 2147483647;
+const inteiroOuNulo = v => (Number.isSafeInteger(v) && v >= 0 ? v : null);
+const inteiroValido = v => Number.isSafeInteger(v) && v >= 0;
 
 /**
  * Valida o payload recebido. Retorna { ok: true, dados } ou { ok: false, erro }.
@@ -48,7 +51,7 @@ export function validarTelemetria(obj) {
   if (!STATUS_VALIDOS.includes(obj.status)) return { ok: false, erro: 'status inválido' };
   if (typeof obj.valor !== 'number' || !Number.isFinite(obj.valor)) return { ok: false, erro: 'valor ausente ou não numérico' };
   if (!inteiroValido(obj.amostra)) return { ok: false, erro: 'amostra ausente ou inválida' };
-  if (!inteiroValido(obj.boot_id)) return { ok: false, erro: 'boot_id ausente ou inválido' };
+  if (!inteiroValido(obj.boot_id) || obj.boot_id > MAX_INTEGER) return { ok: false, erro: 'boot_id ausente ou inválido' };
   if (typeof obj.timestamp_coleta !== 'string') return { ok: false, erro: 'timestamp_coleta inválido' };
   return { ok: true, dados: /** @type {PayloadTelemetria} */ (obj) };
 }

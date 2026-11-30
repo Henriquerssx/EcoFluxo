@@ -152,11 +152,11 @@ bool publicarEventoSd(EstadoSd estado) {
   int n;
   if (estado == SD_ESTADO_OK) {
     n = snprintf(payload, sizeof(payload), "{\"device_id\":\"%s\",\"estado\":\"ok\",\"uptime_s\":%lu}",
-                 DEVICE_ID, (unsigned long)(millis() / 1000));
+                 DEVICE_ID, (unsigned long)uptimeSegundos());
   } else {
     n = snprintf(payload, sizeof(payload),
                  "{\"device_id\":\"%s\",\"estado\":\"falha\",\"motivo\":\"%s\",\"uptime_s\":%lu}",
-                 DEVICE_ID, MOTIVOS[estado], (unsigned long)(millis() / 1000));
+                 DEVICE_ID, MOTIVOS[estado], (unsigned long)uptimeSegundos());
   }
   if (n <= 0 || (size_t)n >= sizeof(payload)) return false;
   return publicaMqtt("evento/sd", payload, true) > 0;
@@ -165,7 +165,7 @@ bool publicarEventoSd(EstadoSd estado) {
 bool publicarEventoBotao(uint32_t acionamento, uint8_t tela, uint8_t totalTelas) {
   if (!mqttConectado()) return false;
   Ciclo c = {};
-  c.uptimeS = millis() / 1000;
+  c.uptimeS = uptimeSegundos();
   montaTimestamp(c);
   char payload[TAM_PAYLOAD];
   int n = snprintf(payload, sizeof(payload),

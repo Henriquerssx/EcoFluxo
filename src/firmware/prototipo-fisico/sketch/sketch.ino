@@ -165,7 +165,7 @@ void fechaPeriodo(uint32_t agora) {
 
   Ciclo c;
   c.amostra = amostraBase + amostraBoot;
-  c.uptimeS = agora / 1000;
+  c.uptimeS = uptimeSegundos();
   montaTimestamp(c);
 
   Leitura leituras[NUM_SENSORES] = {};

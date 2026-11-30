@@ -56,8 +56,8 @@ export const buscarAlertas = () => buscarJson<Alertas>('/api/alertas');
 export const buscarIndicadores = () => buscarJson<Indicadores>('/api/indicadores');
 /** Fila de campo (técnico de manutenção). */
 export const buscarCampo = () => buscarJson<Campo>('/api/campo');
-/** Comparação entre edifícios no período (consultor ESG). */
-export const buscarComparacao = (dias: '7' | '30') => buscarJson<Comparacao>('/api/comparacao?dias=' + dias);
+/** Indicadores ESG de cada edifício no período (consultor ESG): intensidades, índice e rastreabilidade. */
+export const buscarComparacao = (dias: '7' | '30' | '90') => buscarJson<Comparacao>('/api/comparacao?dias=' + dias);
 /** Ficha do alerta (técnico): distingue alerta inexistente (ou de outro prédio) de falha de conexão. */
 export async function buscarFicha(id: string): Promise<{ ficha: FichaAlerta | null; erro: 'nao-encontrado' | 'rede' | null }> {
   try {
