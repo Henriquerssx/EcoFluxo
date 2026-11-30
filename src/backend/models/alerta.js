@@ -17,7 +17,8 @@ export const leituraDoAlerta = a => (a.tipo_medicao === 'aviso' || a.measured_va
  * Alerta ou aviso. Alertas são falhas ou anomalias que pedem ação (leitura fora do limite); avisos são
  * informativos: dispositivo sem comunicação e avisos escritos pela gestão.
  */
-export const TIPOS_AVISO = ['comunicacao', 'aviso'];
+// cartao_sd: falha do cartão microSD do ESP32 ({base}/evento/sd, services/cartaoSdService.js).
+export const TIPOS_AVISO = ['comunicacao', 'aviso', 'cartao_sd'];
 export const tipoDoAlerta = tipoMedicao => (TIPOS_AVISO.includes(tipoMedicao) ? 'aviso' : 'alerta');
 
 /**

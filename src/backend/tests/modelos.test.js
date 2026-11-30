@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validarTelemetria, paraLinha } from '../models/telemetria.js';
+import { validarTelemetria, paraLinha, itensDoLote } from '../models/telemetria.js';
 import { estadoDeComunicacao, estadoDoAtivo, heartbeatDe, siteDoAtivo } from '../models/ativo.js';
 
 // Payload no formato publicado pelo firmware (telemetria.h).
@@ -22,20 +22,53 @@ test('recusa payload sem campo obrigatório, com status inválido ou valor nulo'
   assert.equal(validarTelemetria('abc').ok, false);
 });
 
+test('exige amostra e boot_id (chave única da tabela)', () => {
+  const sem = exemplo(); delete sem.amostra;
+  assert.match(validarTelemetria(sem).erro, /amostra/);
+  assert.match(validarTelemetria({ ...exemplo(), boot_id: null }).erro, /boot_id/);
+  assert.equal(validarTelemetria({ ...exemplo(), boot_id: 0 }).ok, true, 'boot_id 0: cartão não lido');
+});
+
+test('valor 0 com falha (NaN no firmware) é aceito', () => {
+  assert.equal(validarTelemetria({ ...exemplo(), valor: 0, status: 'STATUS_SENSOR_FAULT' }).ok, true);
+});
+
+test('lote do backlog vira payloads individuais válidos', () => {
+  const lote = {
+    device_id: 'esp32-bancada-01', sensor_id: 'AHT10',
+    colunas: ['amostra', 'boot_id', 'uptime_s', 'timestamp_coleta', 'hora_valida', 'tipo_medicao', 'valor', 'unidade', 'status', 'pulsos'],
+    linhas: [
+      [125, 3, 40, '2026-11-18T10:00:00-03:00', 1, 'temperatura_ambiente', 24.3, 'C', 'STATUS_NORMAL', 0],
+      [126, 3, 50, '', 0, 'temperatura_ambiente', 0, 'C', 'STATUS_SENSOR_FAULT', 0],
+      [127, 3, 60, '', 0, 'temperatura_ambiente', 'x', 'C', 'STATUS_NORMAL', 0],
+    ],
+  };
+  const r = itensDoLote(lote);
+  assert.equal(r.ok, true);
+  assert.equal(r.itens.length, 3);
+  assert.equal(r.itens[0].hora_valida, true);
+  assert.equal(r.itens[1].hora_valida, false);
+  assert.deepEqual(r.itens.map(i => validarTelemetria(i).ok), [true, true, false], 'linha inválida descarta só ela');
+  assert.equal(itensDoLote({ ...lote, colunas: ['amostra'] }).ok, false);
+  assert.equal(itensDoLote({ ...lote, linhas: 'x' }).ok, false);
+});
+
 test('converte em linha da tabela telemetry', () => {
   const l = paraLinha(exemplo(), { id: 'dev-uuid', asset_id: 'asset-uuid' }, new Date('2026-11-18T13:00:05Z'));
   assert.equal(l.device_id, 'dev-uuid');
   assert.equal(l.asset_id, 'asset-uuid');
   assert.equal(l.recorded_at, '2026-11-18T13:00:00.000Z');
   assert.equal(l.hora_valida, true);
+  assert.equal(l.hora_origem, 'dispositivo');
 });
 
-test('sem hora sincronizada, usa a hora da recepção', () => {
+test('sem hora sincronizada, usa a hora da recepção até a reconstrução', () => {
   const p = { ...exemplo(), timestamp_coleta: '', hora_valida: false };
   const recebido = new Date('2026-11-18T13:00:05Z');
   const l = paraLinha(p, { id: 'd', asset_id: null }, recebido);
   assert.equal(l.recorded_at, recebido.toISOString());
   assert.equal(l.hora_valida, false);
+  assert.equal(l.hora_origem, 'recepcao');
 });
 
 test('comunicação: Desconectado após 3 ciclos sem leitura (RF07)', () => {

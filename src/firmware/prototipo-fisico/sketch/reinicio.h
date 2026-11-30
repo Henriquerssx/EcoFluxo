@@ -15,6 +15,11 @@ void iniciaReinicio();
 // Texto do motivo do ultimo reinicio (literais na flash).
 const char* motivoReinicio();
 
+// Codigo do motivo (esp_reset_reason_t), gravado no cartao no inicio de cada boot (linha
+// motivo_reinicio, armazenamento.cpp). A plataforma usa o codigo para reconstruir a hora das
+// linhas sem hora: reinicio por software, panic ou watchdog nao desliga o ESP32 (intervalo curto).
+uint8_t codigoReinicio();
+
 // Reinicios seguidos por watchdog ou panic, contando este boot.
 uint8_t reiniciosSeguidos();
 

@@ -14,15 +14,27 @@ void iniciaHora() {
   tzset();
 }
 
+static void formata(time_t t, char* destino, size_t tamanho) {
+  struct tm info;
+  localtime_r(&t, &info);
+  strftime(destino, tamanho, "%Y-%m-%dT%H:%M:%S-03:00", &info);
+}
+
+bool horaDoUptime(uint32_t uptimeS, char* destino, size_t tamanho) {
+  time_t agora = time(nullptr);
+  uint32_t upAgora = millis() / 1000;
+  if (agora < HORA_MINIMA_VALIDA || uptimeS > upAgora) return false;
+  formata(agora - (time_t)(upAgora - uptimeS), destino, tamanho);
+  return true;
+}
+
 // Preenche o timestamp do ciclo, ou deixa vazio se o relogio nao for valido.
 void montaTimestamp(Ciclo& c) {
   time_t t = time(nullptr);
   c.horaValida = (t >= HORA_MINIMA_VALIDA);
   c.timestamp[0] = 0;
   if (c.horaValida) {
-    struct tm info;
-    localtime_r(&t, &info);
-    strftime(c.timestamp, sizeof(c.timestamp), "%Y-%m-%dT%H:%M:%S-03:00", &info);
+    formata(t, c.timestamp, sizeof(c.timestamp));
     if (!avisouSincronia) {
       avisouSincronia = true;
       Serial.print("Hora sincronizada (NTP): ");

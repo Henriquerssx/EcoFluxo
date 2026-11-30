@@ -1,8 +1,9 @@
 // Leituras (tabela telemetry).
 import { exigirBanco, verificar } from '../database/supabase.js';
 
-// Chave de desduplicação da tabela (uq_telemetry_dedup): retransmissões QoS 1 não duplicam.
-const CHAVE = 'device_id,sensor_id,tipo_medicao,recorded_at,boot_id,amostra';
+// Chave de desduplicação da tabela (uq_telemetry_dedup): retransmissões QoS 1 e reenvios do cartão
+// não duplicam, mesmo sem hora sincronizada (recorded_at = hora da recepção).
+const CHAVE = 'device_id,sensor_id,amostra,boot_id,tipo_medicao';
 const CAMPOS = 'id, device_id, asset_id, sensor_id, tipo_medicao, valor, unidade, status, recorded_at';
 
 /** Grava um lote; linhas repetidas são ignoradas. Retorna as linhas gravadas (com id). */
@@ -12,6 +13,40 @@ export async function inserirLote(linhas) {
     .upsert(linhas, { onConflict: CHAVE, ignoreDuplicates: true })
     .select(CAMPOS);
   return verificar(r, 'gravar telemetria') ?? [];
+}
+
+/** Motivo do reinício de cada boot ({ device_id, boot_id, motivo }); boot repetido é ignorado. */
+export async function registrarBoots(boots) {
+  if (!boots.length) return;
+  const r = await exigirBanco().from('device_boots')
+    .upsert(boots, { onConflict: 'device_id,boot_id', ignoreDuplicates: true });
+  verificar(r, 'gravar motivos de reinício');
+}
+
+/**
+ * Reconstrói a hora das leituras sem hora de um dispositivo (função telemetria_reconstroi_horas).
+ * @returns {Promise<{ atualizadas: number, restam: number }>}
+ */
+export async function reconstruirHoras(deviceId) {
+  const r = await exigirBanco().rpc('telemetria_reconstroi_horas', { p_device: deviceId });
+  return verificar(r, 'reconstruir horas') ?? { atualizadas: 0, restam: 0 };
+}
+
+/** Dispositivos com leituras à espera da reconstrução da hora. */
+export async function dispositivosSemHora() {
+  const r = await exigirBanco().rpc('telemetria_dispositivos_sem_hora');
+  return verificar(r, 'listar dispositivos sem hora') ?? [];
+}
+
+/**
+ * Estado da sincronização do envio a partir do cartão (função telemetria_sync do schema.sql):
+ * { boot_id, sensores: { [sensor_id]: { ultima, faltam: [[de, ate], ...] } } }.
+ * @param {string} deviceId  devices.id (UUID)
+ * @param {Record<string, number>} [apos]  por sensor_id, ignora os intervalos que terminam até essa amostra
+ */
+export async function estadoSincronizacao(deviceId, apos = {}) {
+  const r = await exigirBanco().rpc('telemetria_sync', { p_device: deviceId, p_apos: apos });
+  return verificar(r, 'consultar sincronização') ?? { boot_id: 0, sensores: {} };
 }
 
 /**
