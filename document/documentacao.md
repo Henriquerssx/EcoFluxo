@@ -4210,6 +4210,17 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
+**CS06 - Broker indisponível com a rede do prédio funcionando**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Com o broker parado, o ESP32 e o backend perdem a conexão MQTT e passam a tentar reconectar a cada 5 s (Figura 29). Como o broker está fora do ar, não há Last Will: é o motor de alertas que percebe a falta de leituras e abre o aviso, e a `GET /api/saude` mostra o MQTT desconectado. Quando o broker volta, os dois se reconectam sozinhos, e a plataforma volta ao normal como no CS05.
+
+<div align="center">
+<sub>Figura 29 – Diagrama de sequência do CS06</sub><br>
+<a href="../assets/computacao/prototipo-online/diagrama-sequencia-cs06.png"><img src="../assets/computacao/prototipo-online/diagrama-sequencia-cs06.png" alt="Diagrama de sequência do CS06: com o broker parado pelo console do EMQX Cloud, o ESP32 grava os ciclos só no cartão, o backend mostra o MQTT desconectado, o motor de alertas abre o aviso de comunicação e o painel mostra os ativos em Desconectado; com o broker de volta, os dois se reconectam e os ativos voltam a Normal" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)	
 
 _Registre as situações de uso do sistema revisadas utilizando a modelagem UML para descrever os fluxos de teste. <br>
