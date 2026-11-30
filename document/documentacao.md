@@ -4184,6 +4184,22 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
+#### 3.4.4.4. Diagramas de sequência dos cenários de falha
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os diagramas de sequência UML a seguir descrevem o fluxo de teste dos cenários de falha CS04 a CS06 (Quadro 9), com os mesmos participantes e convenções dos cenários de sucesso (seção 3.4.4.3). Cada diagrama mostra como a falha é detectada, como o dispositivo e a plataforma a sinalizam e como o sistema volta ao funcionamento normal depois que a causa é removida, sem reiniciar o ESP32 nem o backend.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Nos três casos, o ESP32 continua medindo e gravando no cartão microSD ([**RN07**](#rn07)). Quando a comunicação cai (CS05 e CS06), o motor de alertas, que confere a cada 10 s o último contato de cada dispositivo, abre o aviso "Bancada sem comunicação" depois de 3 ciclos sem leitura e o resolve sozinho quando as leituras voltam ([**RF07**](#rf07)). O reenvio das leituras guardadas no cartão durante a queda ([**RF03**](#rf03)) ainda não está implementado no firmware, que nesse período só grava no cartão, e por isso aparece nos diagramas como uma observação.
+
+**CS04 - Sensor de temperatura desconectado durante a operação**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Sem resposta do `AHT10`, o ESP32 continua publicando temperatura e umidade, mas com os últimos valores válidos e `STATUS_SENSOR_FAULT` (Figura 27). O backend grava essas leituras, o motor de alertas as ignora, e o painel mostra a medição como falha de sensor, sem tratar o ativo como `Desconectado`, porque o dispositivo continua se comunicando. Ao recolocar o jumper, a leitura volta a `STATUS_NORMAL` sem reiniciar o ESP32.
+
+<div align="center">
+<sub>Figura 27 – Diagrama de sequência do CS04</sub><br>
+<a href="../assets/computacao/prototipo-online/diagrama-sequencia-cs04.png"><img src="../assets/computacao/prototipo-online/diagrama-sequencia-cs04.png" alt="Diagrama de sequência do CS04: com o jumper de SDA do AHT10 retirado, o ESP32 publica temperatura e umidade com STATUS_SENSOR_FAULT, o backend grava as leituras, o motor de alertas não cria alerta e o painel mostra falha de sensor; com o jumper recolocado, a leitura volta a STATUS_NORMAL" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)	
 
 _Registre as situações de uso do sistema revisadas utilizando a modelagem UML para descrever os fluxos de teste. <br>
