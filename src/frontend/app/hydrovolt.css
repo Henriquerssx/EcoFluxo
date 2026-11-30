@@ -1195,3 +1195,21 @@ body.luna-travada #app{user-select:none}
 .m-ativos h3{margin:0 0 12px}
 .m-ativos .plist .chip{flex:none}
 .m-hist .plist li b{white-space:normal}
+/* Prioridade do aviso: a opção escolhida fica marcada */
+.stchip[role="radio"][aria-checked="true"]{background:var(--deep);color:#fff}
+.stchip--critico[aria-checked="true"]{background:var(--crit);color:#fff}
+.stchip--atencao[aria-checked="true"]{background:#B86E00;color:#fff}
+.chip--mini{height:20px;padding:0 7px;font-size:11px;margin-left:8px;vertical-align:2px}
+.plist li.click{cursor:pointer}
+/* Lista do sino */
+.sino-menu{width:340px;max-width:calc(100vw - 28px)}
+.sino-menu .h{flex-direction:column;align-items:flex-start;gap:2px}
+.sino-menu button{height:auto;min-height:48px;padding:8px 10px;align-items:center}
+.sino-menu .av{width:32px;height:32px;flex:none}
+.sino-t{display:flex;flex-direction:column;min-width:0}
+.sino-t b{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sino-t small{color:var(--muted);font-size:12px}
+/* Registro do atendimento na ficha do gestor */
+.det-registro{background:var(--soft);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.det-registro h4{margin:0;font-weight:500}
+.det-registro p{margin:0}

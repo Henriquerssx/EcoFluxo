@@ -70,6 +70,9 @@ export interface AtivoAtencao {
   leitura: { medicao: string; valor: number; unidade: string } | null;
   ultimaComunicacao: string | null;
   saude: number | null;
+  /** Climatização (RN03: prioridade). */
+  hvac?: boolean;
+  tier1?: boolean;
 }
 
 export interface Contagem {
@@ -93,7 +96,7 @@ export interface VisaoGeral {
   energia: Consumo | null;
   agua: Consumo | null;
   diagnostico?: { energia: DiagnosticoMedicao; agua: DiagnosticoMedicao };
-  alertas: { abertos: number; criticos: number; pendentes: number; lista: AlertaPainel[] };
+  alertas: { abertos: number; criticos: number; atencao?: number; pendentes: number; lista: AlertaPainel[] };
   reconhecimento: { todos: Contagem; criticos: Contagem };
   disponibilidade: { percentual: number | null; foraDoNormal: number; desconectados: number };
   mapa: { dias: string[]; linhas: { site: string; contagens: number[] }[] };

@@ -103,6 +103,19 @@ async function enviar(url: string, metodo: 'POST' | 'PUT' | 'DELETE', corpo?: ob
     throw new Error(r.status >= 500 && r.status !== 502 ? 'A plataforma não respondeu. Tente de novo.' : j.erro || 'Não foi possível salvar agora.');
   }
 }
+/** Ficha somente leitura de um alerta (gestor): histórico e registro do técnico. */
+export async function buscarDetalheAlerta(id: string): Promise<{ ficha: FichaAlerta | null; erro: 'nao-encontrado' | 'rede' | null }> {
+  try {
+    const r = await fetch('/api/alertas/' + encodeURIComponent(id), { cache: 'no-store' });
+    if (r.status === 401) { sessaoCaiu(); return { ficha: null, erro: 'rede' }; }
+    if (r.status === 404) return { ficha: null, erro: 'nao-encontrado' };
+    if (!r.ok) return { ficha: null, erro: 'rede' };
+    return { ficha: (await r.json()) as FichaAlerta, erro: null };
+  } catch {
+    return { ficha: null, erro: 'rede' };
+  }
+}
+
 const rotaLimite = (ativoId: string, medicao: string) => '/api/limites/' + encodeURIComponent(ativoId) + '/' + encodeURIComponent(medicao);
 /** Limites de alerta de cada ativo (gestor). */
 export const buscarLimites = () => buscarJson<Limites>('/api/limites');

@@ -108,9 +108,23 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 - **Leitura mais grave do lote:** entre várias leituras da mesma medição num lote, vale a mais extrema (a maior no limite de cima, a menor no de baixo).
 - **LED de alerta:** ao abrir um alerta, a plataforma publica `{"comando":"led_alerta","acao":"ligar"}` em `{base}/comando`, e desliga o LED quando o último alerta do dispositivo é resolvido. Para isso, o usuário do backend no EMQX precisa de permissão de **Publish** em `jll/#` (além do Subscribe). O comando fica retido no broker, então o ESP32 recebe o último estado do LED ao reconectar. Logo depois de reiniciar o backend, antes da primeira mensagem do ESP32, o tópico usado é o de `MQTT_PREFIXO_PADRAO`.
 
-### Central de alertas e avisos (gestor)
+### Visão geral e Central de alertas (gestor)
 
-&ensp; Em **Alertas** (`/alertas`), o gestor vê o resumo (críticos abertos, alertas abertos, avisos abertos e resolvidos em 30 dias) e a lista em duas abas, **Alertas** e **Avisos**, com filtros por severidade, prédio e situação (abertos ou resolvidos). Cada linha traz a severidade (com o selo HVAC quando é climatização), o ativo, o prédio, a situação e o horário.
+&ensp; Na **Visão geral** (`/`), o gestor vê:
+- os indicadores consolidados no topo: energia e água das últimas 24 h, alertas abertos e disponibilidade dos ativos, além do gráfico de consumo por hora;
+- os alertas abertos por severidade (críticos e em atenção), com link para a Central;
+- a taxa de reconhecimento;
+- os ativos fora do normal, com HVAC destacado e no topo (RN03).
+
+&ensp; O **sino** lista os alertas abertos; tocar num deles abre a ficha na Central.
+
+&ensp; Na **Central de alertas** (`/alertas`), o gestor vê o resumo e a lista em duas abas, **Alertas** e **Avisos**, com filtro de situação (abertos, resolvidos ou todos). Cada linha abre a **ficha somente leitura** (RF09, Quadro 3), que traz:
+- ativo, anomalia, horário, responsável e limite;
+- o **registro do atendimento**, com a correção descrita pelo técnico e o número da OS da JLL;
+- o histórico com data e hora;
+- as últimas leituras do ativo.
+
+&ensp; O gestor não altera o atendimento: isso é do técnico.
 
 ### Limites de alerta (gestor)
 
@@ -402,6 +416,7 @@ npm test
 | `GET /api/visao-geral` | Gestor(a) | Consumo de energia e água em 24 h, alertas, mapa de ocorrências, disponibilidade, ativos e medições |
 | `GET /api/ativos` | Gestor(a) | Ativos com estado e a última leitura de cada sensor |
 | `GET /api/alertas` | Gestor(a) | Alertas dos últimos 30 dias |
+| `GET /api/alertas/:id` | Gestor(a) | Ficha somente leitura do alerta: histórico, responsável e registro do técnico (correção e OS) |
 | `GET /api/indicadores` | Consultor(a) ESG | Consumo de energia e água hora a hora (24 h e 24 h anteriores) e o resumo da conexão |
 | `GET /api/comparacao?dias=7\|30` | Consultor(a) ESG | Consumo de energia (kWh) e água (m³) de cada edifício no período, só com leituras válidas |
 | `GET /api/campo` | Técnico(a) | Alertas abertos dos prédios do técnico (mais crítico primeiro) e estado de cada ativo |

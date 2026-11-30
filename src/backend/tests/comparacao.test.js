@@ -43,3 +43,4 @@ test('Comparação: no máximo N consultas ao mesmo tempo', async () => {
   assert.equal(r.length, 20);
   assert.equal(pico, 3);
 });
+

@@ -38,6 +38,10 @@ export type Destino = 'card-alertas' | 'card-ativos' | 'card-medicoes';
 
 export interface AcoesVisao {
   irPara: (id: Destino) => void;
+  /** Central de alertas; com id, já abre a ficha daquele alerta. */
+  irCentral: (id?: string) => void;
+  /** Abre o formulário de aviso para os técnicos. */
+  avisar: () => void;
   mudar: (p: Partial<EstadoVisao>) => void;
 }
 
@@ -105,7 +109,7 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
           <div className="crumb">Portfólio<SL />Sudeste<SL />{scope}</div>
         </div>
         <div className="actions">
-          <button className="btn btn--cta" onClick={() => acoes.irPara('card-alertas')}>Ver alertas</button>
+          <button className="btn btn--cta" onClick={acoes.avisar}>Avisar técnicos</button>
         </div>
       </div>
 
@@ -119,8 +123,8 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
           val={al.abertos ? <Contador valor={al.abertos} texto={String(al.abertos)} gatilho={gatilho} /> : '—'}
           unit=""
           cls={al.criticos ? 'crit' : 'ok'} sic={al.criticos ? 'oct' : al.abertos ? 'check' : 'info'}
-          stx={al.abertos ? al.criticos + ' crítico' + (al.criticos === 1 ? '' : 's') : 'Nenhum alerta aberto'}
-          abrir={() => acoes.irPara('card-alertas')}
+          stx={al.abertos ? al.criticos + ' crítico' + (al.criticos === 1 ? '' : 's') + ' · ' + (al.atencao ?? al.abertos - al.criticos) + ' em atenção' : 'Nenhum alerta aberto'}
+          abrir={() => acoes.irCentral()}
         />
         <Kpi
           dark={false} icone="gauge" lb={<>Disponibilidade<br />dos ativos</>}
@@ -152,10 +156,10 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
           )}
         </section>
         <section className="card" id="card-alertas" aria-label="Alertas recentes" style={{ display: 'flex', flexDirection: 'column' }}>
-          <div className="chead"><h3>Alertas recentes</h3><Rb icone="ur" label="Ver todos os alertas" cls="rb--line" onClick={() => acoes.mudar({ todosAlertas: true })} /></div>
+          <div className="chead"><h3>Alertas recentes</h3><Rb icone="ur" label="Abrir a Central de alertas" cls="rb--line" onClick={() => acoes.irCentral()} /></div>
           <ul className="plist" style={est.todosAlertas ? { maxHeight: 420, overflow: 'auto' } : undefined}>
             {mostra.length ? mostra.map((a) => (
-              <li key={a.id}>
+              <li key={a.id} className="click" role="button" tabIndex={0} aria-label={'Abrir a ficha: ' + a.titulo} onClick={() => acoes.irCentral(a.id)} onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); acoes.irCentral(a.id); } }}>
                 <span className={'av lv-' + a.nivel}><Icone n={LVL[a.nivel].i} /></span>
                 <div className="t">
                   <b>{a.titulo}</b>
@@ -248,7 +252,7 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
                   <td>
                     <div className="who">
                       <span className="av"><Icone n={iconeDoTipo(a.tipo)} /></span>
-                      <div><b>{a.nome}</b><small>{a.codigo + ' · ' + (a.local || a.tipo)}</small></div>
+                      <div><b>{a.nome}{a.hvac ? <span className="chip chip--esc chip--mini" title="RN03: climatização tem prioridade">HVAC</span> : null}</b><small>{a.codigo + ' · ' + (a.local || a.tipo)}</small></div>
                     </div>
                   </td>
                   <td>{a.site}</td>

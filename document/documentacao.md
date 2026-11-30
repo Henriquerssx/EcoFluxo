@@ -1542,7 +1542,7 @@
 |:---|:---:|:---:|:---:|
 | Fila de alertas e confirmação de recebimento ([**RF08**](#rf08)) | Sim | Só leitura | Não (403) |
 | Estado dos ativos em tempo real ([**RF07**](#rf07)) | Sim | Sim | Não (403) |
-| Ficha técnica e histórico de eventos ([**RF09**](#rf09)) | Sim | Não (403) | Não (403) |
+| Ficha técnica e histórico de eventos ([**RF09**](#rf09)) | Sim | Só leitura | Não (403) |
 | Painéis de consumo consolidados em D-1 ([**RF10**](#rf10), [**RF11**](#rf11)) | Não (403) | Sim | Sim |
 | Indicadores ESG e *benchmarking* ([**RF12**](#rf12)) | Não (403) | Não (403) | Sim |
 | Exportação em `.csv` ([**RF13**](#rf13)) | Não (403) | Não (403) | Sim |
