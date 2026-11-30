@@ -4200,6 +4200,16 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
+**CS05 - Queda do Wi-Fi na casa de máquinas**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Sem Wi-Fi, o ESP32 acende o LED amarelo e segue medindo e gravando no cartão, enquanto o broker publica o `offline` (Last Will) quando o *keepalive* vence (Figura 28). Depois de 3 ciclos sem leitura, o painel mostra os quatro ativos em `Desconectado` e recebe o aviso de comunicação. Quando o ponto de acesso volta, o ESP32 se reconecta e publica `online`, os ativos voltam a `Normal` e o aviso é resolvido sozinho.
+
+<div align="center">
+<sub>Figura 28 – Diagrama de sequência do CS05</sub><br>
+<a href="../assets/computacao/prototipo-online/diagrama-sequencia-cs05.png"><img src="../assets/computacao/prototipo-online/diagrama-sequencia-cs05.png" alt="Diagrama de sequência do CS05: sem Wi-Fi, o ESP32 grava os ciclos só no cartão, o broker entrega o offline ao backend, o motor de alertas abre o aviso de comunicação e o painel mostra os ativos em Desconectado; com o Wi-Fi de volta, o ESP32 publica online, os ativos voltam a Normal e o aviso é resolvido" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)	
 
 _Registre as situações de uso do sistema revisadas utilizando a modelagem UML para descrever os fluxos de teste. <br>
