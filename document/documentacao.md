@@ -4133,6 +4133,22 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 
 </details>
 
+#### 3.4.4.3. Diagramas de sequência dos cenários de sucesso
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os diagramas de sequência UML a seguir descrevem o fluxo de teste dos cenários de sucesso CS01 a CS03 (Quadro 9). Cada diagrama mostra, na ordem em que acontecem, as mensagens trocadas entre o usuário, o ESP32, o broker EMQX Cloud, o backend, o Supabase e o painel web, a partir da ação do usuário e da resposta esperada de cada cenário. Os tópicos, as rotas e os nomes das medições são os do firmware e do backend da `develop`: o ESP32 publica cada medição em `{base}/telemetria` com QoS 1, o backend assina `jll/+/+/telemetria`, grava as leituras no Supabase em lotes a cada 1 s e avisa o painel por *Server-Sent Events* (`/api/eventos`), e o painel, ao receber o aviso, busca de novo os dados da tela aberta.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Depois de gravar cada lote, o backend passa as leituras válidas pelo motor de alertas, que compara cada uma com os limiares cadastrados na tela Limites ([**RF08**](#rf08)). Quando uma leitura passa do limiar, o motor grava o alerta, avisa o painel com o evento SSE `alerta`, que faz a tela recarregar na hora, e publica o comando `led_alerta` em `{base}/comando`.
+
+**CS01 - Operação normal, do sensor ao painel**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Depois que o ESP32 se conecta ao broker e publica `online`, cada ciclo de 10 s percorre o caminho completo, do sensor ao painel, e o usuário compara o valor do painel com o do LCD no mesmo ciclo (Figura 24). O laço se repete 12 vezes, que é o critério de aprovação do cenário.
+
+<div align="center">
+<sub>Figura 24 – Diagrama de sequência do CS01</sub><br>
+<a href="../assets/computacao/prototipo-online/diagrama-sequencia-cs01.png"><img src="../assets/computacao/prototipo-online/diagrama-sequencia-cs01.png" alt="Diagrama de sequência do CS01 entre usuário, ESP32, broker EMQX Cloud, backend, Supabase e painel web: o ESP32 se conecta e publica online, e a cada ciclo de 10 s a telemetria é gravada e o painel é atualizado, por 12 ciclos" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)	
 
 _Registre as situações de uso do sistema revisadas utilizando a modelagem UML para descrever os fluxos de teste. <br>
