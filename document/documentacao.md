@@ -4135,6 +4135,21 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 
 #### 3.4.4.3. Diagramas de sequência dos cenários de sucesso
 
+&nbsp;&nbsp;&nbsp;&nbsp;O diagrama de sequência é um diagrama da UML (*Unified Modeling Language*) que mostra como os componentes de um sistema trocam mensagens ao longo do tempo para realizar uma tarefa. Os componentes, chamados de participantes, ficam lado a lado no topo, cada um com uma linha vertical tracejada que representa a sua presença durante o fluxo. As mensagens aparecem como setas entre essas linhas e são lidas de cima para baixo, na ordem em que acontecem. Por isso, esse tipo de diagrama foi usado para descrever os testes do sistema completo: ele mostra o que o usuário faz, por onde a informação passa e em que momento cada parte responde.
+
+**Como ler os diagramas**
+
+- **Participantes:** o **Usuário** é quem executa o teste; o **ESP32** é o dispositivo da bancada, com os sensores, o LCD, os LEDs e o cartão microSD; o **Broker EMQX Cloud** recebe e repassa as mensagens MQTT; o **Backend** grava as leituras, executa o motor de alertas e atende o painel; o **Supabase** é o banco de dados; e o **Painel web** é a tela aberta no computador ou no celular, com o perfil indicado entre parênteses.
+- **Seta contínua:** envio de uma mensagem ou de um pedido, como uma publicação MQTT ou uma requisição `GET`.
+- **Seta tracejada:** resposta ou aviso, como os dados devolvidos ao painel ou um evento SSE.
+- **Seta que volta ao mesmo participante:** processamento interno, como medir os sensores ou comparar uma leitura com o limiar.
+- **Seta terminada em X:** conexão perdida (CS06).
+- **Números:** a ordem das mensagens.
+- **Caixa `loop`:** trecho que se repete, com a quantidade indicada no título.
+- **Caixa `par`:** trechos que acontecem ao mesmo tempo, separados por uma linha tracejada (CS05 e CS06).
+- **Caixa `opt`:** trecho que acontece só em parte das vezes (CS03).
+- **Nota amarela:** condição de partida do teste ou observação.
+
 &nbsp;&nbsp;&nbsp;&nbsp;Os diagramas de sequência UML a seguir descrevem o fluxo de teste dos cenários de sucesso CS01 a CS03 (Quadro 9). Cada diagrama mostra, na ordem em que acontecem, as mensagens trocadas entre o usuário, o ESP32, o broker EMQX Cloud, o backend, o Supabase e o painel web, a partir da ação do usuário e da resposta esperada de cada cenário. Os tópicos, as rotas e os nomes das medições são os do firmware e do backend da `develop`: o ESP32 publica cada medição em `{base}/telemetria` com QoS 1, o backend assina `jll/+/+/telemetria`, grava as leituras no Supabase em lotes a cada 1 s e avisa o painel por *Server-Sent Events* (`/api/eventos`), e o painel, ao receber o aviso, busca de novo os dados da tela aberta.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Depois de gravar cada lote, o backend passa as leituras válidas pelo motor de alertas, que compara cada uma com os limiares cadastrados na tela Limites ([**RF08**](#rf08)). Quando uma leitura passa do limiar, o motor grava o alerta, avisa o painel com o evento SSE `alerta`, que faz a tela recarregar na hora, e publica o comando `led_alerta` em `{base}/comando`.
