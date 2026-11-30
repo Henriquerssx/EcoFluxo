@@ -4149,6 +4149,16 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
+**CS02 - Temperatura do ar-condicionado acima do limiar gera alerta**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Antes do teste, o limiar de atenção do `Ar-condicionado` é cadastrado na tela Limites, sem regravar o firmware ([**RNF07**](#rnf07)). A leitura acima do limiar chega ao backend como uma medição normal, com `STATUS_NORMAL`, e é a plataforma que decide abrir o alerta e ligar o LED de alerta do dispositivo (Figura 25). O usuário cronometra do `timestamp_coleta` até o alerta aparecer no celular e, nos 3 ciclos seguintes, confere que o mesmo alerta não se repete.
+
+<div align="center">
+<sub>Figura 25 – Diagrama de sequência do CS02</sub><br>
+<a href="../assets/computacao/prototipo-online/diagrama-sequencia-cs02.png"><img src="../assets/computacao/prototipo-online/diagrama-sequencia-cs02.png" alt="Diagrama de sequência do CS02: o limiar é cadastrado na tela Limites, a temperatura acima do limiar é gravada, o motor de alertas cria o alerta Atenção, avisa os painéis do técnico e do gestor e liga o LED de alerta do ESP32, sem repetir o alerta nos ciclos seguintes" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)	
 
 _Registre as situações de uso do sistema revisadas utilizando a modelagem UML para descrever os fluxos de teste. <br>
