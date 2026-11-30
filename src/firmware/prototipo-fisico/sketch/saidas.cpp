@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
+#include "config.h"
 #include "armazenamento.h"
 #include "sensores.h"
 #include "saidas.h"
@@ -263,4 +264,28 @@ void atualizaLeds(uint32_t agora) {
   }
   mascara |= mascaraBranco(agora);
   escreveLeds(mascara);
+}
+
+// ---------- Buzzer ----------
+
+static bool estadoBuzzer = false;
+
+// Configura o pino do buzzer ativo como saida e garante inicio desligado (OFF).
+void iniciaBuzzer() {
+  pinMode(PINO_BUZZER, OUTPUT);
+  digitalWrite(PINO_BUZZER, LOW);
+  estadoBuzzer = false;
+}
+
+// Liga (HIGH, continuo) ou desliga (LOW) o buzzer ativo sem bloquear o loop.
+// Verifica o estado atual antes de atuar: retorna false se ja estava no estado pedido.
+bool acionaBuzzer(bool ligar) {
+  if (ligar == estadoBuzzer) return false;
+  estadoBuzzer = ligar;
+  digitalWrite(PINO_BUZZER, estadoBuzzer ? HIGH : LOW);
+  return true;
+}
+
+bool buzzerLigado() {
+  return estadoBuzzer;
 }

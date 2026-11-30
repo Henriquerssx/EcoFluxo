@@ -21,6 +21,11 @@ extern bool falhaJanela;
 extern bool lcdOk;   // false quando o LCD nao responde no I2C
 
 void iniciaLeds();
+void iniciaBuzzer();
+// Liga (ON continuo) ou desliga (OFF) o buzzer ativo no GPIO 13, verificando se o estado mudou.
+// Retorna true quando altera a saida e false quando ja estava no estado pedido.
+bool acionaBuzzer(bool ligar);
+bool buzzerLigado();
 void iniciaLcd();
 void mostraInicio(bool sd);                    // tela de abertura do LCD
 void iniciaTesteLampadas(uint32_t agora);      // todos os LEDs acesos por um instante

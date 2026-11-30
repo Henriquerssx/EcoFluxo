@@ -62,12 +62,12 @@ src/firmware/
         ├── barramento.h / .cpp       # Barramento I2C secundário (Wire1), mutex e recuperação de trava
         ├── adc_compartilhado.h / .cpp# Trava de acesso compartilhado ao ADC
         ├── armazenamento.h / .cpp    # Cartão microSD (SPI/FAT32): CSV e restauração de contadores
-        ├── saidas.h / saidas.cpp     # Display LCD 16×2 (I2C Wire, 0x27) e 5 LEDs de estado
+        ├── saidas.h / saidas.cpp     # Display LCD 16×2 (I2C Wire, 0x27), 5 LEDs de estado e buzzer ativo (GPIO 13)
         ├── botao.h / botao.cpp       # Botão com filtro RC: troca de tela e abertura do portal Wi-Fi
         ├── rede.h / rede.cpp         # Wi-Fi 2,4 GHz, esp_mqtt (TLS/QoS 1), NTP, NVS e controle do portal
         ├── portal.h / portal.cpp     # Portal cativo Wi-Fi (AP EcoFluxo, DNS cativo e servidor web)
         ├── telemetria.h / .cpp       # Serialização JSON e publicação MQTT de medições e eventos
-        ├── comandos.h / comandos.cpp # Validação e execução de comandos recebidos via MQTT
+        ├── comandos.h / comandos.cpp # Validação e execução de comandos recebidos via MQTT (led_alerta e buzzer ON/OFF)
         └── alerta.h / alerta.cpp     # Controle de LEDs de alerta por comando MQTT e limiar local
 ```
 

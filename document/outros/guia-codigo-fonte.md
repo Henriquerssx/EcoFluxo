@@ -67,7 +67,7 @@ Firmware do protótipo de bancada com os sensores reais do BOM (seção 3.1.7). 
 | `botao.h` / `.cpp` | Botão de troca de tela do LCD, com *debouncing* por hardware (filtro RC) e histerese na leitura por ADC |
 | `alerta.h` / `.cpp` | Alerta no dispositivo (verde aceso e amarelo piscando), ligado por comando MQTT ou pelo limiar local de temperatura |
 | `armazenamento.h` / `.cpp` | Cartão microSD: criação do CSV, gravação do ciclo e restauração da contagem |
-| `saidas.h` / `.cpp` | LCD, LEDs de estado e lógica de combinação das falhas |
+| `saidas.h` / `.cpp` | LCD, LEDs de estado, buzzer ativo (ON/OFF no GPIO 13) e lógica de combinação das falhas |
 | `hora.h` / `.cpp` | Fuso horário (BRT) e montagem do `timestamp_coleta` |
 | `ciclo.h` | Identificação de um período fechado (amostra, uptime e hora) |
 | `rede.h` / `.cpp` | Wi-Fi e MQTT: conexão, reconexão automática e publicação com QoS 1, em tarefas próprias, fora do `loop()` |
@@ -92,7 +92,7 @@ O cliente MQTT do ESP-IDF foi escolhido no lugar do PubSubClient porque publica 
 | `status` | ESP32 → broker | 1 | Sim | `online` ao conectar; `offline`, publicado pelo broker (*Last Will*), quando a conexão cai |
 | `telemetria` | ESP32 → broker | 1 | Não | JSON com os campos do RF05: `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade` e `status` (task #116) |
 | `evento/botao` | ESP32 → broker | 1 | Não | JSON com o número do acionamento e a tela exibida no LCD (task #116) |
-| `comando` | broker → ESP32 | 1 | Não | JSON `{"comando":"led_alerta","acao":"ligar"}` ou `"desligar"` (task #116) |
+| `comando` | broker → ESP32 | 1 | Sim (`led_alerta`) / Não (`buzzer`) | JSON `{"comando":"led_alerta","acao":"ligar"\|"desligar"}` (task #116) ou `{"comando":"buzzer","acao":"on"\|"off"}` (também aceita `"ON"`/`"OFF"` e `"ligar"`/`"desligar"`, card #207) |
 
 Exemplo com os valores atuais: `jll/predio-01/bancada-01/status`. Para acompanhar tudo do dispositivo num cliente como o MQTTX Web, assine `jll/predio-01/bancada-01/#`.
 

@@ -83,6 +83,7 @@ test('Atendimento: só os prédios do técnico, na ordem aberto -> em atendiment
   const alerta = { id: '11111111-1111-4111-8111-111111111111', asset_id: 'ar', device_id: 'd1', tipo_medicao: 'temperatura_ambiente', measured_value: 31, unidade: 'C', severity: 'Crítico', status: 'PENDENTE', title: 'Temperatura alta', message: 'm', escalated_to_critical: false, created_at: new Date().toISOString() };
   const outro = { ...alerta, id: '22222222-2222-4222-8222-222222222222', asset_id: 'q2' };
   const auditados = [];
+  const desligados = { led: [], buzzer: [] };
   mock.module('../repositories/alertaRepository.js', { namedExports: {
     listarAbertos: async () => [alerta, outro], buscar: async id => [alerta, outro].find(a => a.id === id) ?? null,
     atualizarSe: async (id, esperado, campos) => { const a = [alerta, outro].find(x => x.id === id); if (a.status !== esperado) return null; Object.assign(a, campos); return { ...a }; },
@@ -95,7 +96,10 @@ test('Atendimento: só os prédios do técnico, na ordem aberto -> em atendiment
   mock.module('../services/auditoriaService.js', { namedExports: { auditar: (req, e) => auditados.push(e) } });
   mock.module('../services/eventosService.js', { namedExports: { emitir: () => {} } });
   mock.module('../services/visaoGeralService.js', { namedExports: { invalidarCache: () => {} } });
-  mock.module('../services/motorAlertasService.js', { namedExports: { talvezDesligarLed: async () => {} } });
+  mock.module('../services/motorAlertasService.js', { namedExports: {
+    talvezDesligarLed: async id => { desligados.led.push(id); },
+    talvezDesligarBuzzer: async id => { desligados.buzzer.push(id); },
+  } });
   const campo = await import('../services/campoService.js');
   const tecnico = { id: 'u-tec', perfil: 'tecnico', predios: ['Bancada de testes'] };
 
@@ -109,6 +113,7 @@ test('Atendimento: só os prédios do técnico, na ordem aberto -> em atendiment
   await assert.rejects(campo.resolver(alerta.id, tecnico, { descricao: 'curta', os: 'OS-1' }), { status: 400 });
   await assert.rejects(campo.resolver(alerta.id, tecnico, { descricao: 'Limpeza do filtro e ajuste', os: 'OS 1;drop' }), { status: 400 }, 'OS com caracteres inválidos');
   assert.equal((await campo.resolver(alerta.id, tecnico, { descricao: 'Limpeza do filtro e ajuste do setpoint', os: 'OS-2026/0042' })).situacao, 'RESOLVIDO');
+  assert.deepEqual(desligados, { led: ['d1'], buzzer: ['d1'] }, 'alerta Crítico resolvido aciona verificação de desligamento do LED e do buzzer');
   assert.match(alerta.technical_notes, /^OS JLL: OS-2026\/0042\n/);
   assert.deepEqual(auditados.map(a => [a.acao, a.usuarioId]), [['ALERT_IN_PROGRESS', 'u-tec'], ['ALERT_RESOLVED', 'u-tec']], 'toda mudança auditada com o usuário');
   const ficha = await campo.fichaDoAlerta(alerta.id, tecnico);

@@ -1,15 +1,15 @@
 // Motor de alertas (RF08): avalia as leituras válidas frente aos limiares, cria um alerta por
 // anomalia (com supressão de repetidos), agrava para Crítico o alerta de Atenção que piora, abre aviso
-// quando a bancada para de comunicar, escalona pendentes sem confirmação no prazo cadastrado e acende
-// o LED de alerta do ESP32 (CS02). Cada alerta criado, agravado ou escalonado vai para a auditoria e
-// avisa o painel em tempo real.
+// quando a bancada para de comunicar, escalona pendentes sem confirmação no prazo cadastrado, acende
+// o LED de alerta do ESP32 (CS02) e aciona o buzzer em alertas Críticos. Cada alerta criado, agravado
+// ou escalonado vai para a auditoria e avisa o painel em tempo real.
 import { config } from '../config/index.js';
 import * as alertasRepo from '../repositories/alertaRepository.js';
 import * as dispositivosRepo from '../repositories/dispositivoRepository.js';
 import * as ativosRepo from '../repositories/ativoRepository.js';
 import { REARME_MIN, avaliar, deveSuprimir, limiaresPara, precisaEscalonar, textoDoAlerta } from '../models/regrasAlerta.js';
 import { heartbeatDe, siteDoAtivo } from '../models/ativo.js';
-import { TIPOS_AVISO } from '../models/alerta.js';
+import { TIPOS_AVISO, nivelDoAlerta } from '../models/alerta.js';
 import { emitir } from './eventosService.js';
 import { auditar } from './auditoriaService.js';
 import { invalidarCache } from './visaoGeralService.js';
@@ -39,6 +39,12 @@ async function carregarLimiares() {
   return limiares;
 }
 
+async function prefixoMqtt(dispositivo) {
+  if (!dispositivo?.device_code) return null;
+  const { prefixoDoDispositivo } = await import('./ingestaoService.js');
+  return prefixoDoDispositivo(dispositivo.device_code) ?? config.mqtt.prefixoPadrao ?? null;
+}
+
 /**
  * Liga ou desliga o LED de alerta do dispositivo (comando aceito pelo firmware, seção 3.4.3.23).
  * O tópico vem da última mensagem do dispositivo; depois de um reinício do backend, antes da primeira
@@ -47,12 +53,24 @@ async function carregarLimiares() {
  */
 export async function comandoLed(dispositivo, acao) {
   if (!dispositivo?.device_code) return false;
-  const { prefixoDoDispositivo } = await import('./ingestaoService.js');
-  const prefixo = prefixoDoDispositivo(dispositivo.device_code) ?? config.mqtt.prefixoPadrao;
+  const prefixo = await prefixoMqtt(dispositivo);
   if (!prefixo) { console.warn('[alertas] LED: tópico do dispositivo ' + dispositivo.device_code + ' desconhecido'); return false; }
   return publicar(prefixo + '/comando', { comando: 'led_alerta', acao }, { retain: true });
 }
 const led = (dispositivo, acao) => comandoLed(dispositivo, acao).catch(err => console.warn('[alertas] LED: ' + err.message));
+
+/**
+ * Liga ('on') ou desliga ('off') o buzzer ativo do dispositivo em alertas Críticos (RF08).
+ * Publica sem retain para não sobrescrever a mensagem retida de led_alerta em {base}/comando.
+ */
+export async function comandoBuzzer(dispositivo, acao) {
+  if (!dispositivo?.device_code) return false;
+  if (acao !== 'on' && acao !== 'off') return false;
+  const prefixo = await prefixoMqtt(dispositivo);
+  if (!prefixo) { console.warn('[alertas] Buzzer: tópico do dispositivo ' + dispositivo.device_code + ' desconhecido'); return false; }
+  return publicar(prefixo + '/comando', { comando: 'buzzer', acao }, { retain: false });
+}
+const buzzer = (dispositivo, acao) => comandoBuzzer(dispositivo, acao).catch(err => console.warn('[alertas] Buzzer: ' + err.message));
 
 const eventoDe = (ativo, tipo) => ({ tipo: TIPOS_AVISO.includes(tipo) ? 'aviso' : 'alerta', ativo: ativo.name, predio: siteDoAtivo(ativo) });
 
@@ -75,6 +93,7 @@ async function criarAlerta({ ativo, dispositivo, tipo, valor, unidade, severidad
       invalidarCache();
       emitir('alerta', { id: ultimo.id, evento: 'agravado', severidade: 'Crítico', titulo, ...eventoDe(ativo, tipo) });
       void led(dispositivo, 'ligar');
+      if (!TIPOS_AVISO.includes(tipo)) void buzzer(dispositivo, 'on');
       console.log('[alertas] agravado para Crítico: ' + titulo);
       return agravado;
     }
@@ -86,8 +105,11 @@ async function criarAlerta({ ativo, dispositivo, tipo, valor, unidade, severidad
     await auditar(null, { acao: 'ALERT_CREATED', resultado: 'SUCCESS', detalhes: { alerta: alerta.id, ativo: ativo.asset_code, tipo, severidade, valor } });
     invalidarCache();
     emitir('alerta', { id: alerta.id, evento: 'novo', severidade, titulo, ...eventoDe(ativo, tipo) });
-    // Aviso (bancada sem comunicação) não acende o LED: ao reconectar, o ESP32 receberia "ligar" retido.
-    if (!TIPOS_AVISO.includes(tipo)) void led(dispositivo, 'ligar');
+    // Aviso (bancada sem comunicação) não acende o LED nem liga o buzzer.
+    if (!TIPOS_AVISO.includes(tipo)) {
+      void led(dispositivo, 'ligar');
+      if (severidade === 'Crítico') void buzzer(dispositivo, 'on');
+    }
     console.log('[alertas] ' + severidade + ': ' + titulo);
     return alerta;
   } finally {
@@ -169,8 +191,10 @@ export async function verificarComunicacao(agoraMs = Date.now()) {
 export async function escalonar(agoraMs = Date.now()) {
   const candidatos = await alertasRepo.pendentesAntesDe(new Date(agoraMs - ACK_MIN_MINIMO * 60000).toISOString());
   if (!candidatos.length) return 0;
-  const [ativos, cadastrados] = await Promise.all([ativosRepo.listarComLocal(), carregarLimiares()]);
+  const [ativos, cadastrados, dispositivos] = await Promise.all([ativosRepo.listarComLocal(), carregarLimiares(), dispositivosRepo.listarAtivos()]);
   const ativoPorId = new Map(ativos.map(x => [x.id, x]));
+  const dispPorId = new Map(dispositivos.map(d => [d.id, d]));
+  const dispPorAtivo = new Map(dispositivos.map(d => [d.asset_id, d]));
   let n = 0;
   for (const a of candidatos) {
     // Avisos (comunicação e aviso da gestão) são informativos: não escalam para Crítico.
@@ -183,6 +207,8 @@ export async function escalonar(agoraMs = Date.now()) {
     n++;
     await auditar(null, { acao: 'ALERT_ESCALATED', resultado: 'SUCCESS', detalhes: { alerta: a.id, de: a.severity, para: 'Crítico', motivo: 'sem atendimento em ' + ackMin + ' min' } });
     emitir('alerta', { id: a.id, evento: 'escalonado', tipo: 'alerta', severidade: 'Crítico', titulo: a.title, ativo: at?.name ?? '', predio: at ? siteDoAtivo(at) : '' });
+    const disp = (a.device_id && dispPorId.get(a.device_id)) || dispPorAtivo.get(a.asset_id);
+    if (disp) void buzzer(disp, 'on');
   }
   if (n) invalidarCache();
   return n;
@@ -194,6 +220,14 @@ export async function talvezDesligarLed(dispositivoId) {
   if (abertos.some(a => a.device_id === dispositivoId && !TIPOS_AVISO.includes(a.tipo_medicao))) return;
   const d = (await dispositivosRepo.listarAtivos()).find(x => x.id === dispositivoId);
   await led(d, 'desligar');
+}
+
+/** Desliga o buzzer quando o dispositivo não tem mais alerta Crítico aberto. */
+export async function talvezDesligarBuzzer(dispositivoId) {
+  const abertos = await alertasRepo.listarAbertos();
+  if (abertos.some(a => a.device_id === dispositivoId && nivelDoAlerta(a) === 'critico' && !TIPOS_AVISO.includes(a.tipo_medicao))) return;
+  const d = (await dispositivosRepo.listarAtivos()).find(x => x.id === dispositivoId);
+  await buzzer(d, 'off');
 }
 
 const seguro = (nome, f) => () => f().catch(err => console.error('[alertas] ' + nome + ': ' + err.message));

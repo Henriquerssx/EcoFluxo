@@ -107,6 +107,7 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 - **Leituras reenviadas do cartão (RF03):** leituras com mais de 5 minutos, que chegam do buffer offline depois de uma queda de rede, vão para o histórico, mas não abrem alerta nem acendem o LED.
 - **Leitura mais grave do lote:** entre várias leituras da mesma medição num lote, vale a mais extrema (a maior no limite de cima, a menor no de baixo).
 - **LED de alerta:** ao abrir um alerta, a plataforma publica `{"comando":"led_alerta","acao":"ligar"}` em `{base}/comando`, e desliga o LED quando o último alerta do dispositivo é resolvido. Para isso, o usuário do backend no EMQX precisa de permissão de **Publish** em `jll/#` (além do Subscribe). O comando fica retido no broker, então o ESP32 recebe o último estado do LED ao reconectar. Logo depois de reiniciar o backend, antes da primeira mensagem do ESP32, o tópico usado é o de `MQTT_PREFIXO_PADRAO`.
+- **Buzzer ativo (alertas Críticos):** quando um alerta operacional nasce, agrava ou escalona para **Crítico**, a plataforma publica `{"comando":"buzzer","acao":"on"}` em `{base}/comando` (sem `retain`, para não sobrescrever o estado retido de `led_alerta`), e envia `{"comando":"buzzer","acao":"off"}` quando o último alerta Crítico do dispositivo é resolvido. Alertas em **Atenção** e avisos de comunicação não acionam o buzzer.
 
 ### Central de alertas e avisos (gestor)
 
