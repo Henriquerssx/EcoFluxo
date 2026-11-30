@@ -4159,6 +4159,16 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
+**CS03 - Consumo de energia de uma carga conhecida chega correto ao painel**
+
+&nbsp;&nbsp;&nbsp;&nbsp;O usuário anota o indicador "Energia nas últimas 24 h" e a `energia_acumulada` publicada antes e depois de 10 minutos com a carga ligada e compara os dois aumentos (Figura 26). Durante o período, a corrente do ativo `Caixa de energia` é conferida com a do LCD em 3 ciclos.
+
+<div align="center">
+<sub>Figura 26 – Diagrama de sequência do CS03</sub><br>
+<a href="../assets/computacao/prototipo-online/diagrama-sequencia-cs03.png"><img src="../assets/computacao/prototipo-online/diagrama-sequencia-cs03.png" alt="Diagrama de sequência do CS03: o usuário anota o indicador de energia da visão geral, liga a carga por 10 minutos, confere a corrente na tela de ativos e compara o aumento do indicador com o aumento da energia acumulada publicada" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)	
 
 _Registre as situações de uso do sistema revisadas utilizando a modelagem UML para descrever os fluxos de teste. <br>
