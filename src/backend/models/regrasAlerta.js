@@ -28,6 +28,7 @@ const CATEGORIA_DA_MEDICAO = {
   vazamento_detectado: 'vazamento',
   vibracao_rms: 'vibracao',
   comunicacao: 'comunicacao',
+  cartao_sd: 'comunicacao',   // saúde do dispositivo, como a falta de comunicação
   aviso: 'aviso',
   passagens: 'presenca',
 };
