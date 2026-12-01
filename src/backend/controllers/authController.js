@@ -1,5 +1,5 @@
 // Login, sessão, saída e recuperação de senha (rotas /api/auth/*). Cada evento vai para a auditoria.
-import { MENSAGEM_RECUPERACAO, encerrar, entrar, recuperarSenha, redefinirSenha, sessaoDoPedido } from '../services/authService.js';
+import { MENSAGEM_RECUPERACAO, encerrar, entrar, hashDoEmail, hashDoToken, recuperarSenha, redefinirSenha, sessaoDoPedido } from '../services/authService.js';
 import { auditar } from '../services/auditoriaService.js';
 import { cookieSessao, esquemaPaginaNegada, paginaNegada, usuarioPublico } from '../models/sessao.js';
 
@@ -9,15 +9,17 @@ const seguro = req => req.secure || String(req.headers['x-forwarded-proto'] ?? '
 
 /** POST /api/auth/entrar */
 export async function entrarNaPlataforma(req, res, next) {
+  const emailHash = typeof req.body?.email === 'string' && req.body.email.trim() ? hashDoEmail(req.body.email) : undefined;
   try {
     const { token, maxAgeS, sessao } = await entrar(req.body);
     res.set('Cache-Control', 'no-store').setHeader('Set-Cookie', cookieSessao(token, maxAgeS, seguro(req)));
-    auditar(req, { usuarioId: sessao.id, acao: 'LOGIN', resultado: 'SUCCESS', detalhes: { perfil: sessao.perfil } });
+    auditar(req, { usuarioId: sessao.id, acao: 'LOGIN', resultado: 'SUCCESS', detalhes: { perfil: sessao.perfil, ...(emailHash ? { email_hash: emailHash } : {}) } });
     res.json({ usuario: usuarioPublico(sessao) });
   } catch (err) {
-    // Na auditoria vai só o domínio do e-mail tentado, nunca a senha.
+    // Na auditoria vai só o domínio e o hash SHA-256 do e-mail (para remontar bloqueio após reinício), nunca a senha nem o e-mail em texto plano.
     const dominio = typeof req.body?.email === 'string' ? req.body.email.split('@')[1]?.slice(0, 80) : undefined;
-    if (err.codigo) auditar(req, { acao: 'LOGIN', resultado: err.codigo, detalhes: dominio ? { dominio } : undefined });
+    const detalhes = { ...(dominio ? { dominio } : {}), ...(emailHash ? { email_hash: emailHash } : {}) };
+    if (err.codigo) auditar(req, { acao: 'LOGIN', resultado: err.codigo, detalhes: Object.keys(detalhes).length ? detalhes : undefined });
     next(err);
   }
 }
@@ -67,7 +69,9 @@ export async function pedirRecuperacao(req, res, next) {
 export async function trocarSenha(req, res, next) {
   try {
     const { usuarioId } = await redefinirSenha(req.body);
-    auditar(req, { usuarioId, acao: 'PASSWORD_RESET', resultado: 'SUCCESS' });
+    // O hash SHA-256 do token vai na auditoria para que o uso único do link sobreviva a reinícios.
+    const linkHash = typeof req.body?.token === 'string' && req.body.token ? hashDoToken(req.body.token) : undefined;
+    auditar(req, { usuarioId, acao: 'PASSWORD_RESET', resultado: 'SUCCESS', detalhes: linkHash ? { link_hash: linkHash } : undefined });
     res.json({ mensagem: 'Senha alterada. Entre com a nova senha.' });
   } catch (err) {
     if (err.codigo) auditar(req, { acao: 'PASSWORD_RESET', resultado: err.codigo });
