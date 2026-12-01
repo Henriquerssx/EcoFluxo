@@ -139,7 +139,7 @@ A v1 do manual é a versão 0.4, entregue na Sprint 3 (19/11/2026). Desde então
 - **Telemetria contínua:** `jll/{propriedade_id}/{ativo_id}/telemetria` (campos: `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade`, `status`).
 - **Estado de conexão:** `jll/{propriedade_id}/{ativo_id}/status` (`online` ou `offline`).
 - **Evento do botão físico:** `jll/{propriedade_id}/{ativo_id}/evento/botao`.
-- **Comandos recebidos pelo dispositivo:** `jll/{propriedade_id}/{ativo_id}/comando` (`led_alerta` e `buzzer`).
+- **Comandos recebidos pelo dispositivo:** `jll/{propriedade_id}/{ativo_id}/comando` (`led_alerta`, retido) e `jll/{propriedade_id}/{ativo_id}/comando/buzzer` (`buzzer`, retido).
 
 #### 1.2.4. Resumo de Endereços e Portas para Liberação pela TI do Edifício
 Caso a rede predial possua bloqueios ou *firewall*, a equipe de TI deve liberar o acesso de saída (*outbound*) aos seguintes destinos:
@@ -790,7 +790,7 @@ Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê um
 **Como o alerta chega.** Quando uma medição passa do limite (Seção 4.6), a plataforma abre um alerta. Três coisas acontecem juntas:
 
 1. O alerta aparece na hora no app de campo do técnico responsável pelo prédio e no painel do gestor. Para receber na hora, **deixe o painel aberto no celular**: o alerta aparece na tela sem precisar recarregar a página.
-2. No dispositivo, o **LED verde fica aceso e o amarelo começa a piscar**; quando o alerta for **Crítico**, o **buzzer também toca** de forma contínua.
+2. No dispositivo, o **LED verde fica aceso e o amarelo começa a piscar**; quando o alerta for **Crítico**, o **buzzer também toca** de forma contínua. Se precisar silenciar o som no local durante o atendimento, dê um **toque curto no botão físico**: o buzzer para de tocar, o LED continua piscando até a resolução do alerta e o som só volta se surgir um novo alerta Crítico.
 3. O alerta entra na fila **Alertas** do app, com os críticos primeiro e o ar-condicionado na frente dos outros equipamentos.
 
 **Como atender.** No app de campo:

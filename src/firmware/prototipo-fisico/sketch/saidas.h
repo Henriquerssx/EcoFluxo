@@ -23,9 +23,15 @@ extern bool lcdOk;   // false quando o LCD nao responde no I2C
 void iniciaLeds();
 void iniciaBuzzer();
 // Liga (ON continuo) ou desliga (OFF) o buzzer ativo no GPIO 13, verificando se o estado mudou.
-// Retorna true quando altera a saida e false quando ja estava no estado pedido.
-bool acionaBuzzer(bool ligar);
+// alertaId identifica o alerta Critico que acionou o buzzer (opcional): se o operador silenciou
+// localmente o mesmo alerta, uma reentrega retida no MQTT nao religa o buzzer, mas um novo
+// alerta Critico (outro alertaId) volta a tocar. Retorna true quando altera a saida.
+bool acionaBuzzer(bool ligar, const char* alertaId = nullptr);
+// Silencia localmente o buzzer quando estiver tocando (toque curto do botao fisico).
+// Mantem o LED de alerta intacto. Retorna true se estava tocando e foi silenciado.
+bool silenciaBuzzerLocal();
 bool buzzerLigado();
+bool buzzerSilenciadoLocal();
 void iniciaLcd();
 void mostraInicio(bool sd);                    // tela de abertura do LCD
 void iniciaTesteLampadas(uint32_t agora);      // todos os LEDs acesos por um instante

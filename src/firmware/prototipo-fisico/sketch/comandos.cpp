@@ -45,9 +45,11 @@ static void executa(const MensagemComando& m) {
   }
   const cJSON* comando = cJSON_GetObjectItemCaseSensitive(raiz, "comando");
   const cJSON* acao = cJSON_GetObjectItemCaseSensitive(raiz, "acao");
+  const cJSON* alertaIdJson = cJSON_GetObjectItemCaseSensitive(raiz, "alerta_id");
   const char* motivo = nullptr;
   TipoComando tipo = CMD_NENHUM;
   bool ligar = false;
+  char alertaId[48] = "";
 
   if (!cJSON_IsString(comando)) {
     motivo = "sem o campo comando";
@@ -61,6 +63,9 @@ static void executa(const MensagemComando& m) {
     if (!cJSON_IsString(acao)) motivo = "sem o campo acao";
     else if (igualSemCaixa(acao->valuestring, "on") || igualSemCaixa(acao->valuestring, "ligar")) ligar = true;
     else if (!igualSemCaixa(acao->valuestring, "off") && !igualSemCaixa(acao->valuestring, "desligar")) motivo = "acao desconhecida";
+    if (!motivo && cJSON_IsString(alertaIdJson) && alertaIdJson->valuestring) {
+      snprintf(alertaId, sizeof(alertaId), "%s", alertaIdJson->valuestring);
+    }
   } else {
     motivo = "comando desconhecido";
   }
@@ -72,10 +77,13 @@ static void executa(const MensagemComando& m) {
     Serial.print("Comando recebido: led_alerta ");
     Serial.println(ligar ? "ligar" : "desligar");
   } else if (tipo == CMD_BUZZER) {
-    bool mudou = acionaBuzzer(ligar);
+    bool mudou = acionaBuzzer(ligar, alertaId[0] ? alertaId : nullptr);
     Serial.print("Comando recebido: buzzer ");
     Serial.print(ligar ? "ON" : "OFF");
-    if (!mudou) Serial.print(ligar ? " (ja estava ligado)" : " (ja estava desligado)");
+    if (!mudou) {
+      if (ligar && buzzerSilenciadoLocal()) Serial.print(" (silenciado localmente)");
+      else Serial.print(ligar ? " (ja estava ligado)" : " (ja estava desligado)");
+    }
     Serial.println();
   }
 }

@@ -61,7 +61,8 @@
 //                       VCC -> 5V | GND -> GND
 // LEDs (cada um com resistor proprio, catodo no GND):
 //   verde GPIO 33 | amarelo GPIO 25 | vermelho GPIO 26 | azul GPIO 32 | branco GPIO 4
-// Buzzer ativo: GPIO 13 (ON/OFF continuo por comando MQTT em {base}/comando; inicia desligado)
+// Buzzer ativo: GPIO 13 (ON/OFF continuo por comando MQTT retido em {base}/comando/buzzer;
+//   inicia desligado e pode ser silenciado localmente no toque curto do botao fisico)
 // Botao: GPIO 35, com pull-up de 10k no 3V3, botao do pull-up ao GND,
 //   10k do pull-up ao pino e capacitor de 100nF do pino ao GND; leitura por ADC com
 //   histerese, numa tarefa propria do FreeRTOS (detalhes em botao.cpp)
@@ -282,21 +283,26 @@ void loop() {
   // Botao segurado por TEMPO_SEGURAR_PORTAL_MS: abre ou fecha o portal do Wi-Fi.
   if (lerPedidoPortal()) alternaPortal(agora);
 
-  // Cada acionamento passa para a proxima tela do LCD. A linha na serial numera os
-  // acionamentos, para conferir o teste dos 50 toques.
+  // Com o buzzer tocando, o primeiro toque curto silencia localmente (sem trocar de tela nem
+  // apagar o LED de alerta). Quando o buzzer esta mudo, cada acionamento passa para a proxima
+  // tela do LCD e numera os acionamentos na serial (teste dos 50 toques).
   if (lerBotao()) {
-    proximaTela();
-    Serial.print("botao=");
-    Serial.print(acionamentosBotao());
-    Serial.print(" tela=");
-    Serial.print(telaLcd());
-    Serial.print('/');
-    Serial.print(totalTelasLcd());
-    Serial.print(" pilha_livre=");
-    Serial.print(folgaPilhaBotao());
-    bool publicado = publicarEventoBotao(acionamentosBotao(), telaLcd(), totalTelasLcd());
-    Serial.print(" mqtt=");
-    Serial.println(publicado ? "OK" : "OFF");
+    if (silenciaBuzzerLocal()) {
+      Serial.println("Buzzer silenciado localmente pelo botao (alerta permanece ativo no LED)");
+    } else {
+      proximaTela();
+      Serial.print("botao=");
+      Serial.print(acionamentosBotao());
+      Serial.print(" tela=");
+      Serial.print(telaLcd());
+      Serial.print('/');
+      Serial.print(totalTelasLcd());
+      Serial.print(" pilha_livre=");
+      Serial.print(folgaPilhaBotao());
+      bool publicado = publicarEventoBotao(acionamentosBotao(), telaLcd(), totalTelasLcd());
+      Serial.print(" mqtt=");
+      Serial.println(publicado ? "OK" : "OFF");
+    }
   }
 
   atualizaRede(agora);

@@ -161,30 +161,30 @@ test('Aviso de comunicação: resolvido sozinho quando a bancada volta', async (
   disp.last_ping = iso(AGORA - 40000);
 });
 
-test('Buzzer: alerta Crítico envia ON sem retain; agravamento e escalonamento também ligam; resolução desliga', async () => {
+test('Buzzer: alerta Crítico envia ON retido em /comando/buzzer; agravamento e escalonamento também ligam; resolução desliga', async () => {
   await new Promise(r => setTimeout(r, 20));
   estado.publicados = [];
   motor.recarregarLimiares();
-  // Novo alerta Crítico (temperatura >= 30 C): acende LED (retain) e liga buzzer (sem retain).
+  // Novo alerta Crítico (temperatura >= 30 C): acende LED (retain) e liga buzzer em tópico próprio (retain + alerta_id).
   await motor.avaliarLeituras([leitura('temperatura_ambiente', 31)], cadastro, AGORA);
   await new Promise(r => setTimeout(r, 10));
   assert.deepEqual(estado.publicados, [
     { topico: 'jll/predio-01/bancada-01/comando', msg: { comando: 'led_alerta', acao: 'ligar' }, op: { retain: true } },
-    { topico: 'jll/predio-01/bancada-01/comando', msg: { comando: 'buzzer', acao: 'on' }, op: { retain: false } },
+    { topico: 'jll/predio-01/bancada-01/comando/buzzer', msg: { comando: 'buzzer', acao: 'on', alerta_id: 'novo-1' }, op: { retain: true } },
   ]);
 
-  // Agravamento de Atenção para Crítico também liga o buzzer.
+  // Agravamento de Atenção para Crítico também liga o buzzer com o alerta_id agravado.
   estado.publicados = [];
   estado.ultimo = { id: 'al-2', status: 'PENDENTE', severity: 'Atenção', created_at: iso(AGORA - 60000) };
   await motor.avaliarLeituras([leitura('temperatura_ambiente', 32)], cadastro, AGORA);
   await new Promise(r => setTimeout(r, 10));
   assert.deepEqual(estado.publicados.at(-1), {
-    topico: 'jll/predio-01/bancada-01/comando',
-    msg: { comando: 'buzzer', acao: 'on' },
-    op: { retain: false },
+    topico: 'jll/predio-01/bancada-01/comando/buzzer',
+    msg: { comando: 'buzzer', acao: 'on', alerta_id: 'al-2' },
+    op: { retain: true },
   });
 
-  // Escalonamento para Crítico liga o buzzer.
+  // Escalonamento para Crítico liga o buzzer com o alerta_id escalonado.
   estado.publicados = [];
   estado.limiares = [{ asset_type: 'HVAC', location_id: 'l1', tipo_medicao: 'temperatura_ambiente', attention_threshold: 27, critical_threshold: 30, ack_timeout_minutes: 10, hysteresis_minutes: 2 }];
   motor.recarregarLimiares();
@@ -192,7 +192,7 @@ test('Buzzer: alerta Crítico envia ON sem retain; agravamento e escalonamento t
   assert.equal(await motor.escalonar(AGORA), 1);
   await new Promise(r => setTimeout(r, 10));
   assert.deepEqual(estado.publicados, [
-    { topico: 'jll/predio-01/bancada-01/comando', msg: { comando: 'buzzer', acao: 'on' }, op: { retain: false } },
+    { topico: 'jll/predio-01/bancada-01/comando/buzzer', msg: { comando: 'buzzer', acao: 'on', alerta_id: 'p-esc' }, op: { retain: true } },
   ]);
 
   // Ainda há alerta Crítico aberto: não desliga o buzzer.
@@ -201,14 +201,19 @@ test('Buzzer: alerta Crítico envia ON sem retain; agravamento e escalonamento t
   await motor.talvezDesligarBuzzer('d1');
   assert.equal(estado.publicados.length, 0, 'com Crítico aberto, buzzer continua ligado');
 
-  // Só alerta de Atenção (ou aviso) aberto: desliga o buzzer.
+  // Só alerta de Atenção (ou aviso) aberto: desliga o buzzer com retain.
   estado.abertos = [{ id: 'at-ab', device_id: 'd1', tipo_medicao: 'temperatura_ambiente', severity: 'Atenção', status: 'PENDENTE' }];
   await motor.talvezDesligarBuzzer('d1');
   assert.deepEqual(estado.publicados, [
-    { topico: 'jll/predio-01/bancada-01/comando', msg: { comando: 'buzzer', acao: 'off' }, op: { retain: false } },
+    { topico: 'jll/predio-01/bancada-01/comando/buzzer', msg: { comando: 'buzzer', acao: 'off' }, op: { retain: true } },
   ]);
 
   // Validações diretas de comandoBuzzer.
+  estado.publicados = [];
+  assert.equal(await motor.comandoBuzzer(disp, 'on'), true, 'chamada direta sem alertaId ainda funciona');
+  assert.deepEqual(estado.publicados, [
+    { topico: 'jll/predio-01/bancada-01/comando/buzzer', msg: { comando: 'buzzer', acao: 'on' }, op: { retain: true } },
+  ]);
   assert.equal(await motor.comandoBuzzer(disp, 'piscar'), false, 'ação inválida recusada');
   assert.equal(await motor.comandoBuzzer({ id: 'x' }, 'on'), false, 'dispositivo sem código recusado');
 });

@@ -254,7 +254,7 @@ O buzzer ativo é ligado entre o `GPIO 13` e o `GND` (sinal contínuo em nível 
 | Positivo (`+` / sinal) | GPIO 13 |
 | Negativo (`−`) | GND comum |
 
-Na inicialização, o firmware mantém o `GPIO 13` em nível baixo (desligado). O acionamento ON/OFF contínuo ocorre via comando MQTT no tópico `{base}/comando` (`{"comando":"buzzer","acao":"on"}` para ligar e `{"comando":"buzzer","acao":"off"}` para desligar; também aceita `"ON"`/`"OFF"` e `"ligar"`/`"desligar"`), com verificação de estado para evitar reacionar se já estiver ligado ou desligar novamente se já estiver desligado. A plataforma dispara automaticamente o comando `on` em alertas de severidade **Crítico** e `off` quando não restam alertas Críticos abertos para o dispositivo.
+Na inicialização, o firmware mantém o `GPIO 13` em nível baixo (desligado). O acionamento ON/OFF contínuo ocorre via comando MQTT retido no tópico `{base}/comando/buzzer` (`{"comando":"buzzer","acao":"on","alerta_id":"<id>"}` para ligar e `{"comando":"buzzer","acao":"off"}` para desligar; `alerta_id` é opcional e o firmware também aceita `"ON"`/`"OFF"`, `"ligar"`/`"desligar"` e mensagens no tópico `{base}/comando`), com verificação de estado para evitar reacionar se já estiver ligado ou desligar novamente se já estiver desligado. A plataforma dispara automaticamente o comando `on` retido em alertas de severidade **Crítico** e `off` retido quando não restam alertas Críticos abertos para o dispositivo, garantindo sincronização mesmo após quedas de rede ou reinício do ESP32. No local, um toque curto no botão físico silencia o buzzer sem trocar de tela nem apagar o LED de alerta; o buzzer só volta a tocar quando um novo alerta Crítico é gerado.
 
 ### Botão de troca de tela
 

@@ -269,23 +269,71 @@ void atualizaLeds(uint32_t agora) {
 // ---------- Buzzer ----------
 
 static bool estadoBuzzer = false;
+static bool buzzerSilenciado = false;
+static char alertaBuzzerAtual[48] = "";
+static char alertaBuzzerSilenciado[48] = "";
+
+static void copiaIdAlerta(char* destino, size_t tamanho, const char* origem) {
+  if (!origem) {
+    destino[0] = '\0';
+    return;
+  }
+  snprintf(destino, tamanho, "%s", origem);
+}
 
 // Configura o pino do buzzer ativo como saida e garante inicio desligado (OFF).
 void iniciaBuzzer() {
   pinMode(PINO_BUZZER, OUTPUT);
   digitalWrite(PINO_BUZZER, LOW);
   estadoBuzzer = false;
+  buzzerSilenciado = false;
+  alertaBuzzerAtual[0] = '\0';
+  alertaBuzzerSilenciado[0] = '\0';
 }
 
 // Liga (HIGH, continuo) ou desliga (LOW) o buzzer ativo sem bloquear o loop.
-// Verifica o estado atual antes de atuar: retorna false se ja estava no estado pedido.
-bool acionaBuzzer(bool ligar) {
-  if (ligar == estadoBuzzer) return false;
-  estadoBuzzer = ligar;
-  digitalWrite(PINO_BUZZER, estadoBuzzer ? HIGH : LOW);
+// Verifica o estado atual antes de atuar: retorna false se ja estava no estado pedido ou se
+// o mesmo alerta ja foi silenciado localmente pelo botao fisico.
+bool acionaBuzzer(bool ligar, const char* alertaId) {
+  if (!ligar) {
+    buzzerSilenciado = false;
+    alertaBuzzerAtual[0] = '\0';
+    alertaBuzzerSilenciado[0] = '\0';
+    if (!estadoBuzzer) return false;
+    estadoBuzzer = false;
+    digitalWrite(PINO_BUZZER, LOW);
+    return true;
+  }
+
+  const char* id = alertaId ? alertaId : "";
+  if (buzzerSilenciado && strcmp(id, alertaBuzzerSilenciado) == 0) {
+    return false;
+  }
+
+  buzzerSilenciado = false;
+  alertaBuzzerSilenciado[0] = '\0';
+  copiaIdAlerta(alertaBuzzerAtual, sizeof(alertaBuzzerAtual), id);
+  if (estadoBuzzer) return false;
+  estadoBuzzer = true;
+  digitalWrite(PINO_BUZZER, HIGH);
+  return true;
+}
+
+// Silencia o buzzer localmente via botao fisico sem desligar o LED de alerta.
+// Memoriza o alerta atual para que uma reconexao MQTT com retain nao religue o mesmo alerta.
+bool silenciaBuzzerLocal() {
+  if (!estadoBuzzer) return false;
+  estadoBuzzer = false;
+  digitalWrite(PINO_BUZZER, LOW);
+  buzzerSilenciado = true;
+  copiaIdAlerta(alertaBuzzerSilenciado, sizeof(alertaBuzzerSilenciado), alertaBuzzerAtual);
   return true;
 }
 
 bool buzzerLigado() {
   return estadoBuzzer;
+}
+
+bool buzzerSilenciadoLocal() {
+  return buzzerSilenciado;
 }

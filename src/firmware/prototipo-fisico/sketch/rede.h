@@ -13,7 +13,8 @@
 // Maior payload aceito no topico de comando. Acima disso, a mensagem e ignorada sem ser lida.
 const uint16_t MAX_PAYLOAD_COMANDO = 128;
 
-// Mensagem recebida em {base}/comando, copiada pela tarefa do esp_mqtt para o loop().
+// Mensagem recebida em {base}/comando ou {base}/comando/buzzer, copiada pela tarefa do esp_mqtt
+// para o loop().
 struct MensagemComando {
   uint32_t tamanho;                     // tamanho total do payload, em bytes
   bool grande;                          // maior que MAX_PAYLOAD_COMANDO: texto nao copiado
