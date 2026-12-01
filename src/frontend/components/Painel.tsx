@@ -19,11 +19,13 @@ import { preferencias, usePreferencias } from '@/lib/preferencias';
 import { Icone, Pulso, useIndicador } from './ui';
 import { VisaoGeral, type Destino, type EstadoVisao } from './VisaoGeral';
 import { TelaAtivos } from './Ativos';
+import { FormAviso } from './Avisos';
 import { TelaAlertas } from './Alertas';
 import { TelaExportar, TelaIndicadores } from './Indicadores';
 import { TelaCampo, type AbaCampo } from './Campo';
 import { TelaLimites } from './Limites';
 import { TelaComparar } from './Comparar';
+import { SeletorIdioma } from './SeletorIdioma';
 import { AcessoNegado } from './AcessoNegado';
 import { LunaAvatar } from './luna/Avatar';
 import { LunaConversa, type PedidoLuna } from './luna/Conversa';
@@ -72,6 +74,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
   const perfil = usuario?.perfil ?? null;
   const [tela, setTela] = useState<Tela>(inicial);
   const [ativosD, setAtivosD] = useState<Ativos | null>(null);
+  const [avisoAberto, setAvisoAberto] = useState(false);
   const [alertasD, setAlertasD] = useState<Alertas | null>(null);
   const [indD, setIndD] = useState<Indicadores | null>(null);
   const [campoD, setCampoD] = useState<Campo | null>(null);
@@ -80,6 +83,8 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
   const [carregando, setCarregando] = useState(false);
   const [visao, setVisao] = useState<EstadoVisao>({ tabela: false, heat: '7', gauge: 'all', todosAlertas: false, todosAtivos: false, todasMedicoes: false });
   const [menu, setMenu] = useState(false);
+  const [sino, setSino] = useState(false);
+  const [alertaSel, setAlertaSel] = useState<string | null>(null);
   const [lateral, setLateral] = useState(false);
   const [busca, setBusca] = useState(false);
   const [boot, setBoot] = useState(true);
@@ -200,6 +205,15 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
   useLayoutEffect(() => {
     mainRef.current?.querySelectorAll<HTMLElement>('.card,.banner').forEach((c, i) => c.style.setProperty('--i', String(Math.min(i, 12))));
   });
+
+  // Fecha a lista do sino ao clicar fora dela ou com Esc.
+  useEffect(() => {
+    if (!sino) return;
+    const f = (e: MouseEvent) => { const t = e.target as Element; if (!t.closest('.sino-menu') && !t.closest('.ib-sino')) setSino(false); };
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setSino(false); };
+    document.addEventListener('click', f); document.addEventListener('keydown', k);
+    return () => { document.removeEventListener('click', f); document.removeEventListener('keydown', k); };
+  }, [sino]);
 
   // Fecha o menu do perfil ao clicar fora dele.
   useEffect(() => {
@@ -331,6 +345,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
             {perfil === 'tecnico' ? <div className="logo m-logo"><Pulso />EcoFluxo</div> : null}
             <Abas perfil={perfil} atual={abaAtual} contagem={contagem} ir={irAba} />
             <div className="acts">
+              <SeletorIdioma />
               {perfil === 'gestor' ? (
                 <form className={'gsearch' + (busca ? ' open' : '')} id="gs" role="search" onSubmit={buscar}>
                   <button type="button" aria-label="Buscar dispositivo ou medição" onClick={() => setBusca((s) => !s)}><Icone n="search" /></button>
@@ -339,7 +354,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
                 </form>
               ) : null}
               {perfil === 'gestor' ? (
-                <button className="ib" aria-label={'Alertas críticos sem confirmação: ' + criticos} onClick={() => irTela('alertas')}>
+                <button className="ib ib-sino" aria-label={'Alertas críticos sem confirmação: ' + criticos} aria-expanded={sino} aria-haspopup="dialog" onClick={() => { setMenu(false); setSino((s) => !s); }}>
                   <Icone n="bell" />{criticos ? <span className="badge">{criticos}</span> : null}
                 </button>
               ) : perfil === 'tecnico' ? (
@@ -370,7 +385,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
               <>
                 <button className="sitem" style={estilo(i++)} onClick={() => irTela('indicadores')}><Icone n="leaf" />Indicadores de consumo</button>
                 <button className="sitem" style={estilo(i++)} onClick={() => irTela('comparar')}><Icone n="compare" />Comparar edifícios</button>
-                <button className="sitem" style={estilo(i++)} onClick={() => irTela('exportar')}><Icone n="download" />Exportar CSV</button>
+                <button className="sitem" style={estilo(i++)} onClick={() => irTela('exportar')}><Icone n="download" />Exportar dados</button>
               </>
             ) : (
               <>
@@ -381,11 +396,11 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
           </aside>
           <main className={'panel' + (anim ? ' anim' : '')} id="main" ref={mainRef}>
             {tela === 'ativos' ? <TelaAtivos d={ativosD} aviso={aviso} aoMudar={() => void carregarTela('ativos')} />
-              : tela === 'alertas' ? <TelaAlertas d={alertasD} />
+              : tela === 'alertas' ? <TelaAlertas d={alertasD} abrirId={alertaSel} aoAbrir={setAlertaSel} />
               : tela === 'limites' ? <TelaLimites aviso={aviso} />
               : tela === 'indicadores' ? <TelaIndicadores d={indD} edificio={edificio} gatilho={gatilho} irExportar={() => irTela('exportar')} />
               : tela === 'comparar' ? <TelaComparar versao={versao} />
-              : tela === 'exportar' ? <TelaExportar d={indD} edificio={edificio} voltar={() => irTela('indicadores')} aviso={aviso} />
+              : tela === 'exportar' ? <TelaExportar d={indD} edificio={edificio} voltar={() => irTela('indicadores')} aviso={aviso} versao={versao} />
               : tela === 'campo' ? (
                 <TelaCampo
                   d={campoD} usuario={usuario} aba={campoNav.aba} alerta={campoNav.alerta} versao={versao}
@@ -396,10 +411,28 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
               : (
                 <VisaoGeral
                   d={D} edificio={edificio} e={visao} gatilho={gatilho}
-                  acoes={{ irPara, mudar: (p) => setVisao((v) => ({ ...v, ...p })) }}
+                  acoes={{ irPara, irCentral: (id) => { if (id) setAlertaSel(id); irTela('alertas'); }, avisar: () => { if (!ativosD) void buscarAtivos().then(setAtivosD); setAvisoAberto(true); }, mudar: (p) => setVisao((v) => ({ ...v, ...p })) }}
                 />
               )}
           </main>
+          {avisoAberto && perfil === 'gestor' ? (
+            ativosD?.ativos.length
+              ? <FormAviso ativos={ativosD.ativos} aoFechar={() => setAvisoAberto(false)} aoEnviar={(m) => { aviso(m); void carregar(false); }} />
+              : null
+          ) : null}
+          {sino && perfil === 'gestor' ? (
+            <div className="menu sino-menu" role="dialog" aria-label="Alertas abertos">
+              <div className="h"><b>Alertas abertos</b><small>{D.alertas.abertos ? D.alertas.criticos + ' crítico(s) · ' + (D.alertas.atencao ?? D.alertas.abertos - D.alertas.criticos) + ' em atenção' : 'Nenhum alerta aberto'}</small></div>
+              {D.alertas.lista.slice(0, 6).map((a) => (
+                <button key={a.id} onClick={() => { setSino(false); setAlertaSel(a.id); irTela('alertas'); }}>
+                  <span className={'av lv-' + a.nivel}><Icone n={a.nivel === 'critico' ? 'oct' : 'tri'} cls="sm" /></span>
+                  <span className="sino-t"><b>{a.titulo}</b><small>{a.ativo + ' · ' + (a.situacao === 'PENDENTE' ? 'aberto' : 'em atendimento')}</small></span>
+                </button>
+              ))}
+              <div className="sep" />
+              <button onClick={() => { setSino(false); irTela('alertas'); }}><Icone n="arrowR" cls="sm" />Abrir a Central de alertas</button>
+            </div>
+          ) : null}
           {menu ? (
             <div className="menu" role="menu">
               <div className="h">

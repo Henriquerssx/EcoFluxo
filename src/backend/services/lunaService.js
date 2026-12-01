@@ -154,6 +154,8 @@ export const FERRAMENTAS = {
       return {
         tipo_medicao, unidade: linhas[0].unidade, sensor: linhas[0].sensor_id, janela_minutos: janela,
         leituras: linhas.length, falhas_de_sensor: linhas.length - validas.length,
+        // Leituras reenviadas do cartão sem relógio: a hora é reconstruída ou estimada pelo boot.
+        leituras_com_hora_estimada: linhas.filter(l => l.hora_origem === 'estimada' || l.hora_origem === 'recepcao').length,
         minimo: r2(Math.min(...vs)), maximo: r2(Math.max(...vs)), media: r2(vs.reduce((a, b) => a + b, 0) / vs.length),
         primeira: { valor: r2(validas[0].v), em: brt(validas[0].em) },
         ultima: { valor: r2(validas.at(-1).v), em: brt(validas.at(-1).em) },

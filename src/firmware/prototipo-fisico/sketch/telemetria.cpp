@@ -1,5 +1,7 @@
 #include <Arduino.h>
 #include <math.h>
+#include <ctype.h>
+#include <string.h>
 #include "config.h"
 #include "armazenamento.h"
 #include "hora.h"
@@ -7,13 +9,36 @@
 #include "sensores.h"
 #include "telemetria.h"
 
-// Maior payload montado aqui (a telemetria tem cerca de 300 bytes).
-static const size_t TAM_PAYLOAD = 384;
+static const size_t TAM_PAYLOAD = TAM_PAYLOAD_TELEMETRIA;
 
-// Escreve o valor com as casas da medicao. NaN ou infinito nao existem em JSON: viram null.
-static void formataValor(char* destino, size_t tamanho, const Medicao& m) {
-  if (isfinite(m.valor)) snprintf(destino, tamanho, "%.*f", m.casas, m.valor);
-  else snprintf(destino, tamanho, "null");
+// Escreve o valor com as casas da medicao. NaN ou infinito nao existem em JSON: viram 0, e a
+// medicao vai com STATUS_SENSOR_FAULT (o CSV continua com "nan"). Retorna false nesse caso.
+static bool formataValor(char* destino, size_t tamanho, const Medicao& m) {
+  if (isfinite(m.valor)) {
+    snprintf(destino, tamanho, "%.*f", m.casas, m.valor);
+    return true;
+  }
+  snprintf(destino, tamanho, "0");
+  return false;
+}
+
+// true se o texto gravado no CSV ja e um numero JSON valido (ex.: "-12.30", "0").
+static bool numeroJson(const char* s) {
+  if (*s == '-') s++;
+  if (!isdigit((unsigned char)*s)) return false;
+  while (isdigit((unsigned char)*s)) s++;
+  if (*s == '.') {
+    s++;
+    if (!isdigit((unsigned char)*s)) return false;
+    while (isdigit((unsigned char)*s)) s++;
+  }
+  return *s == 0;
+}
+
+// true se o texto e NaN ou infinito como o printf grava ("nan", "-nan", "inf", "-inf").
+static bool naoFinito(const char* s) {
+  if (*s == '-' || *s == '+') s++;
+  return strcasecmp(s, "nan") == 0 || strcasecmp(s, "inf") == 0;
 }
 
 // Monta o JSON de uma medicao. Os textos (ids, tipos, unidades e timestamp) sao constantes do
@@ -21,7 +46,7 @@ static void formataValor(char* destino, size_t tamanho, const Medicao& m) {
 static bool montaTelemetria(char* destino, size_t tamanho, const Ciclo& c, const Sensor* s,
                             bool falha, const Medicao& m) {
   char valor[24];
-  formataValor(valor, sizeof(valor), m);
+  if (!formataValor(valor, sizeof(valor), m)) falha = true;
   int n = snprintf(destino, tamanho,
                    "{\"device_id\":\"%s\",\"sensor_id\":\"%s\",\"timestamp_coleta\":\"%s\","
                    "\"tipo_medicao\":\"%s\",\"valor\":%s,\"unidade\":\"%s\",\"status\":\"%s\","
@@ -34,6 +59,72 @@ static bool montaTelemetria(char* destino, size_t tamanho, const Ciclo& c, const
   return n > 0 && (size_t)n < tamanho;   // truncado seria JSON invalido: nao publica
 }
 
+// Campos de uma linha do CSV ja prontos para o JSON (decisoes 10 e 12 do plano de envio).
+struct CamposJson {
+  const char* valor;
+  const char* timestamp;
+  bool falha;
+  bool horaValida;
+  char ts[26];   // hora recalculada, quando houver
+};
+
+// NaN/infinito vira 0 com falha; linha deste boot sem hora recebe a hora recalculada pelo uptime.
+// false se o valor gravado nao for numero nem NaN/infinito (linha corrompida).
+static bool preparaCampos(const LinhaCsv& l, CamposJson& c) {
+  c.valor = l.valor;
+  c.falha = strcmp(l.status, STATUS_FALHA) == 0;
+  if (!numeroJson(c.valor)) {
+    if (!naoFinito(c.valor)) return false;
+    c.valor = "0";
+    c.falha = true;
+  }
+  c.timestamp = l.timestamp;
+  c.horaValida = l.horaValida;
+  if (!c.horaValida && l.boot == bootAtual() && horaDoUptime(l.uptimeS, c.ts, sizeof(c.ts))) {
+    c.timestamp = c.ts;
+    c.horaValida = true;
+  }
+  return true;
+}
+
+int montaLinhaLote(char* destino, size_t tamanho, const LinhaCsv& l) {
+  CamposJson c;
+  if (!preparaCampos(l, c)) return -1;
+  int n = snprintf(destino, tamanho, "[%lu,%lu,%lu,\"%s\",%d,\"%s\",%s,\"%s\",\"%s\",%lu]",
+                   (unsigned long)l.amostra, (unsigned long)l.boot, (unsigned long)l.uptimeS,
+                   c.timestamp, c.horaValida ? 1 : 0, l.tipo, c.valor, l.unidade,
+                   c.falha ? STATUS_FALHA : STATUS_NORMAL, (unsigned long)l.pulsos);
+  return n > 0 && (size_t)n < tamanho ? n : 0;
+}
+
+int montaCabecalhoLote(char* destino, size_t tamanho, const char* sensorId) {
+  int n = snprintf(destino, tamanho,
+                   "{\"device_id\":\"%s\",\"sensor_id\":\"%s\",\"colunas\":[\"amostra\",\"boot_id\","
+                   "\"uptime_s\",\"timestamp_coleta\",\"hora_valida\",\"tipo_medicao\",\"valor\","
+                   "\"unidade\",\"status\",\"pulsos\"],\"linhas\":[",
+                   DEVICE_ID, sensorId);
+  return n > 0 && (size_t)n < tamanho ? n : 0;
+}
+
+bool montaTelemetriaCsv(char* destino, size_t tamanho, const char* sensorId, const LinhaCsv& l) {
+  CamposJson c;
+  if (!preparaCampos(l, c)) return false;
+  const char* valor = c.valor;
+  const char* timestamp = c.timestamp;
+  bool falha = c.falha;
+  bool horaValida = c.horaValida;
+  int n = snprintf(destino, tamanho,
+                   "{\"device_id\":\"%s\",\"sensor_id\":\"%s\",\"timestamp_coleta\":\"%s\","
+                   "\"tipo_medicao\":\"%s\",\"valor\":%s,\"unidade\":\"%s\",\"status\":\"%s\","
+                   "\"pulsos\":%lu,\"amostra\":%lu,\"boot_id\":%lu,\"uptime_s\":%lu,"
+                   "\"hora_valida\":%s}",
+                   DEVICE_ID, sensorId, timestamp, l.tipo, valor, l.unidade,
+                   falha ? STATUS_FALHA : STATUS_NORMAL, (unsigned long)l.pulsos,
+                   (unsigned long)l.amostra, (unsigned long)l.boot, (unsigned long)l.uptimeS,
+                   horaValida ? "true" : "false");
+  return n > 0 && (size_t)n < tamanho;
+}
+
 uint8_t totalMedicoes(const Leitura* leituras) {
   uint8_t total = 0;
   for (uint8_t i = 0; i < NUM_SENSORES; i++) total += leituras[i].n;
@@ -41,23 +132,40 @@ uint8_t totalMedicoes(const Leitura* leituras) {
 }
 
 uint8_t publicarSensores(const Ciclo& c, const Leitura* leituras) {
-  if (!mqttConectado()) return 0;   // o ciclo fica so no cartao (reenvio da fila: RF03)
+  if (!mqttConectado()) return 0;   // sem cartao e sem broker, o ciclo se perde
   char payload[TAM_PAYLOAD];
   uint8_t enviadas = 0;
   for (uint8_t i = 0; i < NUM_SENSORES; i++) {
     for (uint8_t j = 0; j < leituras[i].n; j++) {
       if (!montaTelemetria(payload, sizeof(payload), c, SENSORES[i], leituras[i].falha,
                            leituras[i].med[j])) continue;
-      if (publicaMqtt("telemetria", payload)) enviadas++;
+      if (publicaMqtt("telemetria", payload) > 0) enviadas++;
     }
   }
   return enviadas;
 }
 
+bool publicarEventoSd(EstadoSd estado) {
+  if (!mqttConectado()) return false;
+  static const char* const MOTIVOS[] = {"", "ausente", "abrir", "incompleto", "degradado"};
+  char payload[128];
+  int n;
+  if (estado == SD_ESTADO_OK) {
+    n = snprintf(payload, sizeof(payload), "{\"device_id\":\"%s\",\"estado\":\"ok\",\"uptime_s\":%lu}",
+                 DEVICE_ID, (unsigned long)uptimeSegundos());
+  } else {
+    n = snprintf(payload, sizeof(payload),
+                 "{\"device_id\":\"%s\",\"estado\":\"falha\",\"motivo\":\"%s\",\"uptime_s\":%lu}",
+                 DEVICE_ID, MOTIVOS[estado], (unsigned long)uptimeSegundos());
+  }
+  if (n <= 0 || (size_t)n >= sizeof(payload)) return false;
+  return publicaMqtt("evento/sd", payload, true) > 0;
+}
+
 bool publicarEventoBotao(uint32_t acionamento, uint8_t tela, uint8_t totalTelas) {
   if (!mqttConectado()) return false;
   Ciclo c = {};
-  c.uptimeS = millis() / 1000;
+  c.uptimeS = uptimeSegundos();
   montaTimestamp(c);
   char payload[TAM_PAYLOAD];
   int n = snprintf(payload, sizeof(payload),
@@ -67,5 +175,5 @@ bool publicarEventoBotao(uint32_t acionamento, uint8_t tela, uint8_t totalTelas)
                    DEVICE_ID, (unsigned long)acionamento, tela, totalTelas, c.timestamp,
                    c.horaValida ? "true" : "false", (unsigned long)c.uptimeS);
   if (n <= 0 || (size_t)n >= sizeof(payload)) return false;
-  return publicaMqtt("evento/botao", payload);
+  return publicaMqtt("evento/botao", payload) > 0;
 }

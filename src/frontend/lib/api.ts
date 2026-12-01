@@ -56,8 +56,8 @@ export const buscarAlertas = () => buscarJson<Alertas>('/api/alertas');
 export const buscarIndicadores = () => buscarJson<Indicadores>('/api/indicadores');
 /** Fila de campo (técnico de manutenção). */
 export const buscarCampo = () => buscarJson<Campo>('/api/campo');
-/** Comparação entre edifícios no período (consultor ESG). */
-export const buscarComparacao = (dias: '7' | '30') => buscarJson<Comparacao>('/api/comparacao?dias=' + dias);
+/** Indicadores ESG de cada edifício no período (consultor ESG): intensidades, índice e rastreabilidade. */
+export const buscarComparacao = (dias: '7' | '30' | '90') => buscarJson<Comparacao>('/api/comparacao?dias=' + dias);
 /** Ficha do alerta (técnico): distingue alerta inexistente (ou de outro prédio) de falha de conexão. */
 export async function buscarFicha(id: string): Promise<{ ficha: FichaAlerta | null; erro: 'nao-encontrado' | 'rede' | null }> {
   try {
@@ -103,6 +103,19 @@ async function enviar(url: string, metodo: 'POST' | 'PUT' | 'DELETE', corpo?: ob
     throw new Error(r.status >= 500 && r.status !== 502 ? 'A plataforma não respondeu. Tente de novo.' : j.erro || 'Não foi possível salvar agora.');
   }
 }
+/** Ficha somente leitura de um alerta (gestor): histórico e registro do técnico. */
+export async function buscarDetalheAlerta(id: string): Promise<{ ficha: FichaAlerta | null; erro: 'nao-encontrado' | 'rede' | null }> {
+  try {
+    const r = await fetch('/api/alertas/' + encodeURIComponent(id), { cache: 'no-store' });
+    if (r.status === 401) { sessaoCaiu(); return { ficha: null, erro: 'rede' }; }
+    if (r.status === 404) return { ficha: null, erro: 'nao-encontrado' };
+    if (!r.ok) return { ficha: null, erro: 'rede' };
+    return { ficha: (await r.json()) as FichaAlerta, erro: null };
+  } catch {
+    return { ficha: null, erro: 'rede' };
+  }
+}
+
 const rotaLimite = (ativoId: string, medicao: string) => '/api/limites/' + encodeURIComponent(ativoId) + '/' + encodeURIComponent(medicao);
 /** Limites de alerta de cada ativo (gestor). */
 export const buscarLimites = () => buscarJson<Limites>('/api/limites');

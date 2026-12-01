@@ -5,7 +5,7 @@ const CAMPOS = 'id, asset_code, name, asset_type, specialty, is_tier_1, last_com
 
 /** Locais com o edifício (base da comparação entre edifícios). */
 export async function listarLocais() {
-  return verificar(await exigirBanco().from('locations').select('id, name, building_name').order('building_name'), 'listar locais');
+  return verificar(await exigirBanco().from('locations').select('id, name, building_name, area_m2, occupants_count').order('building_name'), 'listar locais');
 }
 
 export async function listarComLocal() {
