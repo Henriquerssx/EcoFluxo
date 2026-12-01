@@ -31,7 +31,7 @@ mock.module('../services/authService.js', {
 mock.module('../services/mqttService.js', { namedExports: { estadoMqtt: { conectado: true } } });
 mock.module('../services/ingestaoService.js', { namedExports: { estadoIngestao: { naoCadastrados: ['esp-x'] }, tamanhoFila: () => 0 } });
 mock.module('../services/eventosService.js', { namedExports: { totalClientes: () => 0 } });
-mock.module('../services/lunaService.js', { namedExports: { lunaConfigurada: () => false } });
+mock.module('../services/lunaService.js', { namedExports: { lunaConfigurada: () => false, estadoLuna: { chamadasHoje: 0, respostasDoCache: 0, semIAPorCota: 0 }, perguntarLuna: async () => ({}), resumoSemIA: async () => ({}) } });
 mock.module('../database/supabase.js', { namedExports: { bancoAusente: [] } });
 
 const { obterIndicadores } = await import('../controllers/perfisController.js');

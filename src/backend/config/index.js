@@ -64,6 +64,11 @@ export const config = {
     // Voz da Luna (geração de voz do Gemini) e a voz feminina padrão.
     modeloVoz: texto('GEMINI_MODELO_VOZ', 'gemini-3.8-flash-lite-tts'),
     voz: texto('GEMINI_VOZ', 'Kore'),
+    // Cota do plano gratuito: a Luna para de chamar o Gemini antes do limite do Google e responde sem
+    // IA, com os dados de agora. Ajuste conforme o limite do modelo usado (requisições por dia e por
+    // minuto) no Google AI Studio.
+    limiteDia: numero('GEMINI_LIMITE_DIA', 200),
+    limiteMinuto: numero('GEMINI_LIMITE_MINUTO', 10),
   },
   mqtt: {
     url: texto('MQTT_URL'),

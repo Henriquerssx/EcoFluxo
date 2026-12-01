@@ -11,7 +11,7 @@ import { obterAtivos } from '../controllers/ativosController.js';
 import { obterAlertas, obterDetalheAlerta } from '../controllers/alertasController.js';
 import { enviarAviso, gravarLimite, obterLimites, voltarAoPadrao } from '../controllers/limitesController.js';
 import { iniciar, obterCampo, obterComparacao, obterFicha, obterIndicadores, resolverAlerta } from '../controllers/perfisController.js';
-import { falar, perguntar } from '../controllers/lunaController.js';
+import { falar, perguntar, resumo as resumoLuna } from '../controllers/lunaController.js';
 import { entrarNaPlataforma, obterSessao, pedirRecuperacao, registrarPaginaNegada, sair, trocarSenha } from '../controllers/authController.js';
 import { autenticar, exigirPerfil, protegerOrigem } from '../middlewares/acesso.js';
 
@@ -64,6 +64,7 @@ apiRoutes.post('/campo/alertas/:id/resolver', exigirPerfil('tecnico'), express.j
 // Todos os perfis: Luna (com as ferramentas do perfil) e eventos em tempo real.
 apiRoutes.post('/luna', express.json({ limit: '32kb' }), perguntar);
 apiRoutes.post('/luna/voz', express.json({ limit: '8kb' }), falar);
+apiRoutes.get('/luna/resumo', resumoLuna);
 apiRoutes.get('/eventos', abrirEventos);
 
 // Erros da API em JSON, com a mensagem legível (sem detalhes internos do banco além da operação).

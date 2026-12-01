@@ -50,7 +50,7 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 - Sem sessão, qualquer página leva para `/login`, e a API responde 401.
 - A página de outro perfil mostra "Acesso negado" (HTTP 403), e a rota da API dele também responde 403. Os dois casos ficam em `audit_logs` como `ACCESS_DENIED`: na página, o middleware do painel avisa o backend, que confere a sessão antes de registrar.
 - E-mail ou senha errados mostram só "E-mail ou senha incorretos.", sem dizer se o e-mail existe. Depois de 5 erros seguidos, o e-mail fica bloqueado por 15 minutos.
-- A Luna atende os três perfis, mas cada um só recebe os dados da própria visão. As ferramentas da Luna filtram os dados pelo perfil antes de enviá-los ao Gemini: o consultor recebe só consumo (`resumo_indicadores`), sem alertas, dispositivos ou medições operacionais; o técnico não recebe os acumulados de consumo; e o histórico de medições aceita só as medições do perfil.
+- A Luna atende os três perfis, mas cada um só recebe os dados da própria visão. As ferramentas da Luna filtram os dados pelo perfil antes de enviá-los ao Gemini: o consultor recebe consumo e indicadores ESG, sem alertas, dispositivos ou medições operacionais; o técnico recebe só os prédios dele, sem os acumulados de consumo; e o histórico de medições aceita só as medições do perfil. Veja **Luna: perfis, contexto e personalização**, abaixo.
 - `/api/indicadores` não traz alertas nem a lista de dispositivos: da conexão, só o resumo que o aviso "Bancada sem conexão" usa. `/api/saude` mostra os detalhes do fluxo só para o(a) gestor(a); para os outros perfis e sem login, responde só que o servidor está no ar.
 - **Camada de sustentabilidade (consultor ESG).** Em **Comparar edifícios**, todos os prédios usam a mesma régua: período de 7, 30 ou 90 dias, só leituras válidas (RN08) e normalização por área útil (EUI e WUI, anualizados) e por ocupante (RN05), com `area_m2` e `occupants_count` da tabela `locations`. A tela mostra:
   - quatro indicadores do grupo selecionado: energia por ocupante, água por ocupante por dia, energia projetada para 12 meses e leituras válidas (com dias com dados e falhas excluídas);
@@ -87,6 +87,45 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 | Recuperação de senha | Token do link amarrado ao último pedido de recuperação da conta (menos de 1 h) e de uso único: depois da troca, a sessão do link é revogada no Supabase Auth | Supabase Auth |
 | Auditoria | Login (sucesso e falha), saída, acesso negado (API e páginas), pedidos recusados por origem e recuperação de senha gravados em `audit_logs`, com IP e navegador | — |
 | Enumeração | Mesma mensagem para e-mail inexistente e senha errada, no login e na recuperação | — |
+
+### Luna: perfis, contexto e personalização
+
+&ensp; A Luna (`services/lunaService.js`) recebe a pergunta, a conversa recente, a **tela aberta** e os **ajustes da pessoa**. Ela chama o Gemini com as ferramentas do perfil. Os dados da tela já vão junto com a pergunta, então a maioria das respostas sai numa chamada só.
+
+| Perfil | Instruções (objetivo) | Ferramentas | Contexto da tela |
+|---|---|---|---|
+| Gestor(a) | Priorizar o que pede decisão agora (alertas críticos, ativos sem comunicação, escalonamentos) e o resumo do dia | `resumo_painel`, `listar_ativos`, `listar_alertas`, `ficha_alerta`, `historico_medicao`, `saude_fluxo` | Ficha aberta na Central de alertas: `ficha_alerta` vai junto |
+| Consultor(a) ESG | Saúde e desempenho de sustentabilidade de cada prédio: intensidade por ocupante e por m² antes do total, confiabilidade do dado (leituras válidas, dias com dados) e motivo de ficar fora do índice LEED | `resumo_indicadores`, `indicadores_esg` (7, 30 ou 90 dias), `historico_medicao` (só consumo) | Comparar edifícios e Exportar dados: `indicadores_esg` de 30 dias vai junto |
+| Técnico(a) | Rotina de manutenção: o que é mais crítico, por onde começar (ordem: Crítico, climatização, Tier 1, mais antigo), o que aconteceu e o que verificar; lembrar que a OS fica no sistema da JLL | `fila_de_manutencao`, `ficha_alerta`, `listar_alertas`, `listar_ativos`, `historico_medicao` (sem acumulados), só dos prédios dele | Ficha do alerta aberta: `ficha_alerta` e a fila vão junto |
+
+- **Regras gerais das instruções (todos os perfis):**
+  - buscar o dado antes de citar números e nunca inventar;
+  - texto corrido sem markdown, porque a resposta também é falada;
+  - unidades legíveis (Wh e L para valores pequenos);
+  - não citar nomes internos (broker, banco, ferramentas, ids);
+  - responder no idioma escolhido.
+
+  O texto completo fica em `SISTEMA` e `FOCO`, em `services/lunaService.js`.
+- **Contexto da tela** (`contexto: { tela, alertaId }`): só valores conhecidos (`visao`, `ativos`, `alertas`, `limites`, `indicadores`, `comparar`, `exportar`, `inicio`, `campo-alertas`, `conta`, `ficha`) e id de alerta no formato UUID. O contexto informa a Luna, mas nunca amplia o que o perfil pode ver: um consultor que envie um id de alerta não recebe a ficha.
+- **Ajustes** (`ajustes: { estilo, recomendacoes, idioma, tratamento }`), escolhidos em Luna > ajustes:
+  - respostas curtas (1 ou 2 frases) ou detalhadas (até 4 frases);
+  - recomendação do próximo passo;
+  - idioma, que segue a tag en · pt;
+  - como a Luna chama a pessoa: até 30 caracteres, só letras, espaço, apóstrofo, ponto e hífen, para não virar instrução escondida.
+- **Conversa:** continua ao trocar de tela e ao recarregar a página. Fica no `sessionStorage` da aba, separada por conta.
+- **Sem conexão:** a Luna mostra "Sem conexão: indisponível" e responde na hora que está sem conexão, sem travar a tela.
+- **Login:** antes de entrar, há só uma ajuda fixa ("Precisa de ajuda para entrar?"), sem consultar dados.
+- **Agente, dentro do Gemini gratuito.** Cada rodada de ferramentas é uma requisição ao Gemini, e o plano gratuito limita requisições por minuto e por dia. Por isso:
+  - **Uma requisição por pergunta, na maioria dos casos.** Os dados da tela vão junto com a pergunta, e cada ferramenta traz numa consulta só o que levaria várias rodadas. Por exemplo, `diagnostico_ativo` traz a tendência de todas as medições de um ativo e as leituras relacionadas (presença e potência do ar-condicionado). São no máximo 4 rodadas por pergunta.
+  - **Cota própria abaixo do limite do Google:** `GEMINI_LIMITE_DIA` (padrão 200) e `GEMINI_LIMITE_MINUTO` (padrão 10), mais um limite de 6 perguntas por minuto por pessoa. Passou do limite, a Luna responde **sem IA**, com os dados de agora, e avisa. Também responde sem IA se o Gemini estiver fora do ar ou se a chave não estiver configurada, para todos os perfis.
+  - **Cache de 60 s:** a mesma pergunta, na mesma tela e com a mesma conversa recente, reaproveita a resposta.
+  - **Resumo sem IA** (`GET /api/luna/resumo`): ao abrir a conversa, o bloco "Agora" mostra o resumo do perfil sem gastar a cota:
+    - técnico: por onde começar;
+    - consultor: saúde dos dados e intensidades de 30 dias;
+    - gestor: alertas e disponibilidade.
+  - **Ações:** as respostas trazem botões que navegam sem nova chamada, como "Abrir: alerta X" para o técnico, "Abrir Comparar edifícios" ou "Exportar o relatório" para o consultor e "Abrir a Central de alertas" para o gestor. Cada perfil só recebe ações para as próprias telas.
+  - **Uso no `/api/saude`** (gestor): `luna.cota` mostra as chamadas de hoje, os limites, as respostas do cache e as respostas sem IA por cota.
+- **Testes:** perguntas de teste por perfil, com o Gemini simulado, em `tests/luna.test.js`. Incluem o diagnóstico fora do escopo, o resumo sem IA, as ações por perfil, o cache e a cota (nenhuma chamada ao Gemini depois do limite).
 
 ## Alertas e visão do técnico
 
@@ -304,6 +343,7 @@ SENHA_TESTE_TECNICO=TROQUE_A_SENHA
 - `HEARTBEAT_S`: segundos sem leitura até um ativo sem dispositivo cadastrado ficar Desconectado. Com dispositivo, vale 3 vezes o `sampling_interval_s` do cadastro.
 - `GEMINI_API_KEY`: chave do Google AI Studio (`Get API key`). Opcional.
 - `GEMINI_MODELO`, `GEMINI_MODELO_VOZ` e `GEMINI_VOZ`: modelo de texto, modelo de voz e voz feminina da Luna. Os valores do modelo já funcionam.
+- `GEMINI_LIMITE_DIA` e `GEMINI_LIMITE_MINUTO`: cota da Luna no plano gratuito do Gemini (padrões 200 e 10). Deixe abaixo do limite do modelo no Google AI Studio. Ao atingir o limite, a Luna responde sem IA, com os dados de agora.
 - `FATOR_EMISSAO_KG_KWH`: fator de emissão da rede (kg CO2e por kWh do Sistema Interligado Nacional, publicado pelo MCTI) para as emissões de escopo 2 na comparação e na exportação. Opcional: vazio, a plataforma não estima emissões.
 - `SESSAO_SEGREDO`: segredo que assina o cookie da sessão, com no mínimo 32 caracteres. Gere um com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Sem ele, o backend usa um segredo temporário, e todos precisam entrar de novo quando o servidor reinicia.
 - `SESSAO_HORAS`: duração da sessão, em horas (de 1 a 12).
@@ -401,7 +441,7 @@ cd src/backend
 npm test
 ```
 
-&ensp; Os testes cobrem a validação da telemetria, o estado dos ativos, a consolidação por ativo, os cálculos do painel, a sessão (assinatura, expiração e cookie), o controle de acesso das rotas e da origem, o login (bloqueio por e-mail, revogação e troca de senha com link de uso único), a resposta de `/api/indicadores` e o isolamento das ferramentas da Luna por perfil. Eles não usam o banco nem o broker, então rodam sem o `.env`. Para conferir os tipos do painel, use `npm run typecheck` em `src/frontend`.
+&ensp; Os testes cobrem a validação da telemetria, o estado dos ativos, a consolidação por ativo, os cálculos do painel, a sessão (assinatura, expiração e cookie), o controle de acesso das rotas e da origem, o login (bloqueio por e-mail, revogação e troca de senha com link de uso único), a resposta de `/api/indicadores` e a Luna: o isolamento das ferramentas por perfil, a fila do técnico, a ficha do alerta, os indicadores ESG do consultor e a validação do contexto da tela e dos ajustes. Eles não usam o banco nem o broker, então rodam sem o `.env`. Para conferir os tipos do painel, use `npm run typecheck` em `src/frontend`.
 
 ### 8. Validar o fluxo completo
 
@@ -450,8 +490,9 @@ npm test
 | `PUT /api/limites/:ativoId/:medicao` | Gestor(a) | Grava o limite com `{ sentido, atencao, critico, ackMin, supressaoMin }` |
 | `DELETE /api/limites/:ativoId/:medicao` | Gestor(a) | Volta ao padrão da norma |
 | `POST /api/avisos` | Gestor(a) | Aviso para os técnicos com `{ ativoId, nivel, titulo, mensagem }` |
-| `POST /api/luna` | Todos os perfis | Resposta da Luna para `{ pergunta, historico }`, com as ferramentas de dados do perfil |
+| `POST /api/luna` | Todos os perfis | Resposta da Luna para `{ pergunta, historico, contexto, ajustes }`, com as ferramentas de dados do perfil e os cartões da resposta (fila, ficha, indicadores) |
 | `POST /api/luna/voz` | Todos os perfis | Fala da Luna em WAV (voz feminina do Gemini) |
+| `GET /api/luna/resumo?tela=&alertaId=` | Todos os perfis | Resumo de agora para o perfil e a tela, sem IA (não gasta a cota do Gemini), com cartões e ações |
 | `GET /api/eventos` | Todos os perfis | Eventos em tempo real (SSE) para o painel se atualizar |
 
 &ensp; Sem sessão, as rotas que não são públicas respondem 401; com o perfil errado, 403.

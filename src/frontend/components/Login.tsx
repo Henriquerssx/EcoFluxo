@@ -11,6 +11,7 @@ import { inicioDo, podeAcessar, type Perfil } from '@/lib/acesso';
 import { esquemaLogin, type DadosLogin } from '@/lib/validacao';
 import { Icone, Palavras } from './ui';
 import { Aviso, CampoSenha, ErroCampo, LayoutAcesso } from './acesso/Layout';
+import { LunaAvatar } from './luna/Avatar';
 
 /** Volta para a página pedida antes do login, se ela for do perfil; senão, a tela inicial do perfil. */
 function destino(perfil: Perfil) {
@@ -57,6 +58,10 @@ export default function Login() {
       <form id="login" noValidate onSubmit={handleSubmit(enviar)} aria-busy={ocupado} aria-describedby="login-lead">
         <div className="anim"><h1><Palavras texto="Ativos sob controle" /></h1></div>
         <p className="lead" id="login-lead">Monitoramento de ativos, energia e água em tempo real. Entre com a sua conta: cada perfil vê a sua visão da plataforma.</p>
+        <details className="luna-login">
+          <summary><LunaAvatar tam="xs" estado="happy" />Precisa de ajuda para entrar?</summary>
+          <p>Oi, eu sou a <b>Luna</b>. Use o seu e-mail institucional e a senha da plataforma. Esqueceu a senha? Use o link abaixo: o link de troca chega no seu e-mail e vale por 1 hora. Depois de entrar, eu fico no canto da tela e respondo sobre os dados da sua visão.</p>
+        </details>
 
         <div className="fld">
           <label htmlFor="email"><span>E-mail institucional</span></label>

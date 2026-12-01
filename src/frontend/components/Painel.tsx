@@ -29,6 +29,7 @@ import { SeletorIdioma } from './SeletorIdioma';
 import { AcessoNegado } from './AcessoNegado';
 import { LunaAvatar } from './luna/Avatar';
 import { LunaConversa, type PedidoLuna } from './luna/Conversa';
+import type { AcaoLuna } from '@/lib/luna';
 import { IntroLuna } from './luna/Intro';
 
 /** Nome do edifício quando o banco ainda não respondeu. */
@@ -333,6 +334,17 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
   const andamentoCampo = campoD?.alertas.filter((a) => a.situacao === 'CONFIRMADO').length ?? 0;
   const contagem: Record<string, number | undefined> = perfil === 'gestor' ? { alertas: criticos } : perfil === 'tecnico' ? { alertas: pendentesCampo } : {};
   const abaAtual = perfil === 'tecnico' ? campoNav.aba : tela;
+  // Ações da Luna: abrir a ficha de um alerta ou ir para uma tela do próprio perfil.
+  const acaoLuna = (a: AcaoLuna) => {
+    if (a.tipo === 'abrir_alerta') {
+      if (perfil === 'tecnico') navCampo('alertas', a.alertaId);
+      else { irTela('alertas'); setAlertaSel(a.alertaId); }
+    } else if (perfil !== 'tecnico' && ABAS[perfil].some(([id]) => id === a.tela)) irTela(a.tela as Tela);
+  };
+  // Contexto da Luna: a tela aberta e o alerta em foco (ficha do técnico ou ficha aberta na Central do gestor).
+  const contextoLuna = perfil === 'tecnico'
+    ? { tela: campoNav.alerta ? 'ficha' : campoNav.aba === 'alertas' ? 'campo-alertas' : campoNav.aba, alertaId: campoNav.alerta }
+    : { tela: tela === 'alertas' && alertaSel ? 'ficha' : tela, alertaId: tela === 'alertas' ? alertaSel : null };
   const irAba = (id: string) => (perfil === 'tecnico' ? navCampo(id as AbaCampo) : irTela(id as Tela));
 
   return (
@@ -463,7 +475,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
           </nav>
         ) : null}
       </div>
-      <LunaConversa aberto={lunaAberta} pedido={pedido} dados={perfil === 'gestor' && recebido ? D : null} edificio={edificio} aoFechar={fecharLuna} aviso={aviso} />
+      <LunaConversa aberto={lunaAberta} pedido={pedido} dados={perfil === 'gestor' && recebido ? D : null} edificio={edificio} contexto={contextoLuna} aoFechar={fecharLuna} aoAcao={acaoLuna} aviso={aviso} />
       {toast ? (
         <div className="toast" role="status" key={toast.n}>
           <span className="c"><Icone n="check" cls="xs" /></span><span>{toast.msg}</span>
