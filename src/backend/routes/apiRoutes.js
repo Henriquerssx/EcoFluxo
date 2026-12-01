@@ -8,7 +8,7 @@ import { obterVisaoGeral } from '../controllers/visaoGeralController.js';
 import { abrirEventos } from '../controllers/eventosController.js';
 import { obterSaude } from '../controllers/saudeController.js';
 import { obterAtivos } from '../controllers/ativosController.js';
-import { obterAlertas } from '../controllers/alertasController.js';
+import { obterAlertas, obterDetalheAlerta } from '../controllers/alertasController.js';
 import { enviarAviso, gravarLimite, obterLimites, voltarAoPadrao } from '../controllers/limitesController.js';
 import { iniciar, obterCampo, obterComparacao, obterFicha, obterIndicadores, resolverAlerta } from '../controllers/perfisController.js';
 import { falar, perguntar } from '../controllers/lunaController.js';
@@ -46,6 +46,7 @@ apiRoutes.post('/auth/acesso-negado', express.json({ limit: '1kb' }), registrarP
 apiRoutes.get('/visao-geral', exigirPerfil('gestor'), obterVisaoGeral);
 apiRoutes.get('/ativos', exigirPerfil('gestor'), obterAtivos);
 apiRoutes.get('/alertas', exigirPerfil('gestor'), obterAlertas);
+apiRoutes.get('/alertas/:id', exigirPerfil('gestor'), obterDetalheAlerta);
 // Limites de alerta por ativo e medição (cadastro de limiares, Quadro 3) e avisos para os técnicos.
 apiRoutes.get('/limites', exigirPerfil('gestor'), obterLimites);
 apiRoutes.put('/limites/:ativoId/:medicao', exigirPerfil('gestor'), express.json({ limit: '4kb' }), gravarLimite);

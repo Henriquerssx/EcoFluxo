@@ -311,9 +311,79 @@ O ESP32 conecta-se apenas a redes de 2,4 GHz protegidas por nome e senha. A rede
 4. Escolher a rede na lista, ou digitar o nome no campo de rede oculta, informar a senha e tocar em **Salvar e conectar**. A senha fica vazia apenas em redes abertas. O link **Procurar redes de novo** atualiza a lista.
 5. Após a confirmação, a rede `EcoFluxo` sai do ar em cerca de 2 s, e o ESP32 conecta-se à rede escolhida sem reiniciar. O Monitor Serial exibe `Wi-Fi conectado: rede <nome>, IP <endereço>`.
 
-Sem uma rede salva, o portal fecha sozinho após 5 min, e o ESP32 volta a usar a rede anterior. Manter o botão pressionado por mais 10 s também fecha o portal. Enquanto o portal está aberto, a medição, a gravação no cartão e o LCD continuam em funcionamento, e os ciclos desse intervalo ficam registrados apenas no cartão.
+Sem uma rede salva, o portal fecha sozinho após 5 min, e o ESP32 volta a usar a rede anterior. Manter o botão pressionado por mais 10 s também fecha o portal. Enquanto o portal está aberto, a medição, a gravação no cartão e o LCD continuam em funcionamento, e os ciclos desse intervalo ficam gravados no cartão e são enviados à plataforma quando a conexão com o broker for restabelecida ([Envio dos dados à plataforma](#envio-dos-dados-à-plataforma)).
 
 A rede salva pelo portal fica gravada na memória não volátil do ESP32 (NVS) e é mantida após reinícios e após nova gravação do firmware, desde que a opção de apagar toda a flash antes da gravação esteja desativada na Arduino IDE. Enquanto nenhuma rede tiver sido salva pelo portal, o ESP32 usa a rede reserva definida no `segredos.h`.
+
+## Envio dos dados à plataforma
+
+&ensp;O cartão microSD é a origem dos dados enviados à plataforma. Cada ciclo é gravado primeiro no CSV do sensor, e o firmware lê as linhas do cartão e as publica no broker com QoS 1. Uma linha só é considerada enviada depois da confirmação do broker (PUBACK). Sem a confirmação em 15 s (`ENVIO_PRAZO_PUBACK_MS`), ou após uma queda da conexão, o envio retorna à última linha confirmada e a reenvia. As linhas saem em ordem de `amostra`, entre todos os sensores, com até 8 mensagens aguardando confirmação ao mesmo tempo (`ENVIO_JANELA`).
+
+&ensp;Com os dados em dia, cada linha é publicada em `{base}/telemetria`. Quando um sensor acumula mais de 32 linhas pendentes (`ENVIO_LOTE_MIN`), por exemplo após um período sem rede, as linhas desse sensor são agrupadas em mensagens de até 2 KB em `{base}/telemetria/lote`, com até 4 lotes aguardando confirmação (`ENVIO_JANELA_LOTE`). Ao alcançar o fim do backlog, o envio volta ao tópico de mensagens individuais. Os valores ficam no `config.h`.
+
+&ensp;A base dos tópicos é `jll/{propriedade}/{ativo}`, definida por `MQTT_PROPRIEDADE` e `MQTT_ATIVO` no `config.h`. O usuário do ESP32 e o usuário do backend no broker precisam de permissão para os tópicos abaixo:
+
+| Tópico | Direção | Conteúdo |
+|---|---|---|
+| `{base}/telemetria` | ESP32 para plataforma | Uma linha do CSV por mensagem |
+| `{base}/telemetria/lote` | ESP32 para plataforma | Várias linhas de um mesmo sensor por mensagem |
+| `{base}/sync/pedido` | ESP32 para plataforma | Pedido de sincronização, com `device_id` e `boot_id` |
+| `{base}/sync/resposta` | Plataforma para ESP32 | Último `boot_id` e, por sensor, a última `amostra` gravada e até 5 intervalos ausentes |
+| `{base}/evento/sd` | ESP32 para plataforma | Estado do cartão microSD, publicado com retenção |
+
+&ensp;O backend só aceita `sync/pedido`, `telemetria`, `telemetria/lote` e `evento/sd` de um `device_id` vindos do tópico do próprio dispositivo, cadastrado em `devices.topico_mqtt` (bancada: `jll/predio-01/bancada-01`). Ao trocar `MQTT_PROPRIEDADE` ou `MQTT_ATIVO`, atualize também o cadastro.
+
+### Sincronização com a plataforma
+
+&ensp;A cada conexão com o broker, o ESP32 publica um pedido em `{base}/sync/pedido` e o repete a cada 30 s (`SYNC_REPETE_MS`) até receber a resposta. A plataforma responde em `{base}/sync/resposta` com a última `amostra` gravada no banco para cada sensor e com até 5 intervalos ausentes nas últimas 17.280 amostras (48 h com ciclo de 10 s). O ESP32 localiza essas linhas no cartão, reenvia os intervalos ausentes e continua a partir da amostra seguinte à última gravada no banco. Ao alcançar o fim dos arquivos, um novo pedido confere se ainda falta alguma linha. Intervalos que não existem no cartão são ignorados até a próxima conexão. Sem nada a enviar, a serial exibe `Envio: em dia com a plataforma`.
+
+&ensp;Com o envio em dia, o ESP32 repete a conferência a cada 10 minutos (`SYNC_PERIODICO_MS`). Se o backend perdeu linhas já confirmadas pelo broker, por exemplo ao reiniciar com leituras na fila, a resposta traz o intervalo que falta e o envio volta a buscá-lo no cartão.
+
+&ensp;Após uma queda da conexão sem reinício do ESP32, ou após um reinício sem corte de energia, o envio retoma a partir da posição guardada na memória (`Envio: retomando do cursor guardado`) enquanto aguarda a resposta. Após um corte de energia, essa posição não é mantida, e o envio do backlog aguarda a resposta da plataforma (`Envio: sem cursor guardado, aguardando a sincronizacao`). Nesse intervalo, a serial exibe `pendente=?`.
+
+### Hora das leituras gravadas sem hora
+
+&ensp;Sem sincronização NTP, o ciclo é gravado com `timestamp_coleta` vazio e `hora_valida = 0`. Ao enviar uma linha do boot atual depois de obter a hora, o firmware calcula a hora da coleta a partir do `uptime_s` da linha. Linhas de boots anteriores são enviadas sem hora, e a plataforma registra provisoriamente a hora de chegada até reconstruí-la.
+
+&ensp;Para a reconstrução, a primeira gravação de cada boot em cada CSV começa com uma linha `motivo_reinicio`, com unidade `cod` e, no valor, o código do motivo do reinício informado pelo ESP32. Essa linha não é uma medição e não aparece nos painéis. Quando um boot posterior obtém a hora, a plataforma posiciona os boots anteriores sem hora:
+
+| Motivo do reinício entre os boots | Posicionamento | Origem da hora |
+|---|---|---|
+| Software, falha do programa ou watchdog (códigos 3 a 7) | Boot encadeado ao vizinho, sem intervalo desligado | `reconstruida`, com erro inferior a um ciclo |
+| Energia ligada, queda de tensão, pino EN ou desconhecido | Boot posicionado logo após o fim do último boot com hora, sem ultrapassar o início do boot seguinte | `estimada` |
+
+&ensp;Cada leitura registra a origem da hora (`dispositivo`, `reconstruida`, `estimada` ou `recepcao`; as gravadas antes da migração do banco ficam como `legado`), o que permite distinguir a hora medida da hora estimada nas análises.
+
+### Cartão vazio ou de outro dispositivo
+
+&ensp;Quando o cartão não contém linhas do dispositivo, a numeração de `amostra` e de `boot_id` é definida pela plataforma, para não repetir números já gravados no banco. Até a resposta da sincronização, os ciclos são gravados em arquivos provisórios (`/prov_{arquivo}.csv`) e não são enviados. Com a resposta, a serial exibe `Numeracao pela plataforma: boot_id=..., proxima amostra ...` e `Cartao vazio: copiando o provisorio para o CSV definitivo, renumerado`. As linhas são copiadas para o CSV definitivo com a numeração da plataforma, o provisório é apagado e a serial exibe `Copia do provisorio concluida`. Um corte de energia durante a cópia reinicia a cópia no boot seguinte, sem perda de linhas. Antes de apagar os provisórios, o firmware grava a marca `/copia_ok`: se a energia cair enquanto eles são apagados, o boot seguinte só termina de apagá-los, sem refazer a cópia, e o CSV definitivo fica intacto.
+
+&ensp;Arquivos de outro dispositivo ou com conteúdo ilegível são preservados com o nome `/antigo_{arquivo}.csv`, e a serial exibe `Cartao com dados de outro dispositivo: preservados em ...`. Esses arquivos não são enviados nem apagados pelo firmware.
+
+### Falha do cartão
+
+&ensp;Com o cartão ausente, sem gravação ou com gravação incompleta, cada ciclo é publicado diretamente da memória em `{base}/telemetria`, sem reenvio em caso de perda. Os ciclos desse intervalo não são gravados no cartão quando ele volta a funcionar. Se o cartão não foi lido desde o início e a plataforma ainda não respondeu à sincronização, nada é publicado (`MQTT=SEM_NUMERACAO`), pois a numeração do dispositivo ainda não está definida.
+
+&ensp;Cada mudança no estado do cartão é publicada em `{base}/evento/sd`, com retenção. Se o broker estiver fora no momento da mudança, a publicação ocorre na conexão seguinte. A falha abre um aviso de nível Atenção na categoria Comunicação da plataforma, resolvido quando o cartão volta a funcionar (`"estado":"ok"`).
+
+| Motivo | Situação |
+|---|---|
+| `ausente` | Cartão não detectado |
+| `abrir` | Erro ao criar ou abrir um arquivo |
+| `incompleto` | Gravação incompleta no último ciclo |
+| `degradado` | Cartão desativado após ciclo de reinícios por watchdog |
+
+### Indicações na serial
+
+&ensp;Ao fim de cada ciclo, a serial exibe o estado do envio:
+
+| Indicação | Significado |
+|---|---|
+| `pendente=N` | Cartão em funcionamento; estimativa de linhas gravadas e ainda sem confirmação do broker |
+| `pendente=?` | Cartão em funcionamento; envio aguardando a resposta da sincronização |
+| `MQTT=x/y` | Cartão em falha; mensagens entregues ao cliente MQTT neste ciclo / medições do ciclo |
+| `MQTT=OFF` | Cartão em falha e broker desconectado; o ciclo não é enviado |
+| `MQTT=SEM_NUMERACAO` | Cartão em falha e numeração ainda não definida; o ciclo não é enviado |
 
 ## Conferência inicial e problemas comuns
 
@@ -344,5 +414,10 @@ Antes de passar água, conferir polaridade dos LEDs, alimentação, GND comum, f
 | Segurar o botão não abre o portal | Botão mantido pressionado, sem soltar, por 10 s, ligação do R1 ao 3,3 V e GPIO 35 |
 | Celular conectado à rede `EcoFluxo` sem abrir a página | Acessar `http://4.3.2.1` no navegador |
 | LED amarelo aceso após salvar a rede | Senha da rede, rede de 2,4 GHz e alcance do sinal; abrir o portal novamente para corrigir |
+| `pendente=?` permanente com o broker conectado | Backend em execução e permissão do usuário do ESP32 para assinar `{base}/sync/resposta` |
+| `pendente=N` sem diminuir | Conexão com o broker e permissão para publicar em `{base}/telemetria` e `{base}/telemetria/lote` |
+| `PUBACK fora do prazo` repetido na serial | Sinal do Wi-Fi e disponibilidade do broker |
+| `MQTT=SEM_NUMERACAO` | Cartão inserido e lido; após a primeira resposta da sincronização, os ciclos voltam a ser publicados |
+| Arquivo `/antigo_*.csv` no cartão | Cartão vindo de outro dispositivo; copiar os arquivos antes de reutilizar o cartão |
 
 As explicações do ciclo de medição e da organização dos arquivos ficam na documentação principal. Os registros de execução dos testes também são mantidos nela.

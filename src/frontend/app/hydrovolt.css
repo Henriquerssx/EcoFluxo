@@ -1195,3 +1195,81 @@ body.luna-travada #app{user-select:none}
 .m-ativos h3{margin:0 0 12px}
 .m-ativos .plist .chip{flex:none}
 .m-hist .plist li b{white-space:normal}
+/* Prioridade do aviso: a opção escolhida fica marcada */
+.stchip[role="radio"][aria-checked="true"]{background:var(--deep);color:#fff}
+.stchip--critico[aria-checked="true"]{background:var(--crit);color:#fff}
+.stchip--atencao[aria-checked="true"]{background:#B86E00;color:#fff}
+.chip--mini{height:20px;padding:0 7px;font-size:11px;margin-left:8px;vertical-align:2px}
+.plist li.click{cursor:pointer}
+/* Lista do sino */
+.sino-menu{width:340px;max-width:calc(100vw - 28px)}
+.sino-menu .h{flex-direction:column;align-items:flex-start;gap:2px}
+.sino-menu button{height:auto;min-height:48px;padding:8px 10px;align-items:center}
+.sino-menu .av{width:32px;height:32px;flex:none}
+.sino-t{display:flex;flex-direction:column;min-width:0}
+.sino-t b{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sino-t small{color:var(--muted);font-size:12px}
+/* Registro do atendimento na ficha do gestor */
+.det-registro{background:var(--soft);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.det-registro h4{margin:0;font-weight:500}
+.det-registro p{margin:0}
+/* Comparar edifícios (consultor ESG) */
+.esg-base{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--soft);border-radius:18px;padding:10px 14px}
+.esg-base b{font-weight:500}
+.esg-base-nota{margin-left:auto}
+.esg-num .big{font-size:38px;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px}
+.esg-num .big small{font-size:14px;margin:0}
+.esg-num .kst{font-size:13px;line-height:1.35;align-items:flex-start}
+.esg-num .kst .i{flex:none;margin-top:1px}
+/* Consumo diário: uma série, barras finas com 2 px entre elas e topo arredondado */
+.dbars{display:flex;align-items:flex-end;gap:2px;height:190px;margin-top:8px;border-bottom:1px solid var(--soft-2)}
+.dbars .d{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;cursor:default}
+.dbars .d i{display:block;width:100%;background:var(--base);border-radius:4px 4px 0 0;transition:opacity .2s}
+.dbars .d.pico i{background:var(--aqua)}
+.dbars .d.vazio i{background:var(--soft-2)}
+.dbars .d:hover i{opacity:.75}
+.dbars--sem{gap:6px}
+.dbars--sem .d i{border-radius:6px 6px 0 0}
+.dbars-x{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+/* Comparação entre edifícios: barras horizontais com o nome e o valor ao lado */
+.cmp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.cmp-list li{display:grid;grid-template-columns:minmax(90px,180px) minmax(0,1fr) auto;align-items:center;gap:12px}
+.cmp-list .n{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp-list .b{height:14px;background:var(--soft);border-radius:4px;overflow:hidden}
+.cmp-list .b i{display:block;height:100%;background:var(--base);border-radius:4px}
+.cmp-list .b i.melhor{background:var(--aqua)}
+.cmp-list .v{min-width:64px;text-align:right}
+/* Cartão LEED O+M */
+.leed-cob{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:4px 12px;background:var(--soft);border-radius:18px;padding:12px 14px}
+.leed-cob .big{font-size:30px}
+.leed-cob .big small{font-size:13px;margin-left:4px;color:var(--muted)}
+.leed-cob .cap{padding-bottom:6px}
+.leed-cob .hbar{grid-column:1/-1}
+.plist.leed{gap:6px}
+.plist.leed li{gap:10px;padding:8px 10px}
+.plist.leed li .t{min-width:0}
+.plist.leed li b{font-size:14px}
+.plist.leed li small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plist.leed li .chip{flex:none;height:24px;font-size:12px}
+.leed-pts{flex:none;width:34px;height:34px;border-radius:10px;background:#fff;display:grid;place-items:center;font-weight:600;font-size:14px}
+.leed-indice{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-top:1px solid var(--soft-2);padding-top:10px}
+.leed-indice b{font-size:20px;font-weight:500}
+.leed-indice b small{font-size:13px;color:var(--muted);font-weight:400}
+.esg-rastro summary .cap{font-weight:400}
+.esg-rastro .tw{margin-top:4px}
+.esg-grupo{background:var(--soft);font-weight:500}
+/* Tag de idioma (en · pt) no topo do painel */
+.idioma{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:13px;color:var(--muted);user-select:none}
+.idioma button{background:none;border:0;padding:4px 2px;font:inherit;color:inherit;cursor:pointer;border-radius:6px;transition:color .2s}
+.idioma button:hover{color:var(--ink-2)}
+.idioma button[aria-pressed="true"]{color:var(--ink);font-weight:600}
+.idioma button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.idioma span{opacity:.5}
+/* Ficha do alerta: subtexto dos blocos, nota do escalonamento e leituras recolhidas */
+.tiles dd .fonte{display:block;color:var(--muted);font-size:12.5px;font-weight:400;margin-top:4px;line-height:1.4;font-family:inherit}
+.tiles dd .fonte--ok{color:var(--ok)}
+.det-nota{margin:0;display:flex;gap:8px;align-items:center;background:var(--warn-bg);color:var(--warn);border-radius:14px;padding:10px 12px;font-size:13.5px}
+.det-mais{background:var(--soft);border-radius:18px;padding:12px 14px}
+.det-mais summary{cursor:pointer;font-weight:500}
+.det-mais[open] summary{margin-bottom:10px}
+.det-mais .plist li{background:#fff}

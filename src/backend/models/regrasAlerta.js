@@ -28,6 +28,7 @@ const CATEGORIA_DA_MEDICAO = {
   vazamento_detectado: 'vazamento',
   vibracao_rms: 'vibracao',
   comunicacao: 'comunicacao',
+  cartao_sd: 'comunicacao',   // saúde do dispositivo, como a falta de comunicação
   aviso: 'aviso',
   passagens: 'presenca',
 };
@@ -201,7 +202,7 @@ export function textoDoAlerta(tipo, valor, unidade, resultado, ativo) {
   };
   return {
     titulo: (titulos[tipo] ?? (NOME[tipo] ?? tipo) + ' fora da faixa').slice(0, 150),
-    mensagem: (NOME[tipo] ?? tipo) + ' em ' + lido + ', ' + (abaixo ? 'abaixo' : 'acima') + ' do limite de ' + limite + ' (' + resultado.limiar.fonte + ').',
+    mensagem: (NOME[tipo] ?? tipo) + ' em ' + lido + ', ' + (abaixo ? 'abaixo' : 'acima') + ' do limite de ' + limite + '. Referência: ' + resultado.limiar.fonte + '.',
   };
 }
 

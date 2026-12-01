@@ -15,7 +15,7 @@ export function adicionarCliente(res, usuario, aindaValida = () => true) {
 /**
  * Quem pode receber o evento (fail-closed: tipo não listado não vai para ninguém):
  * - alerta: gestor sempre; técnico só se o evento trouxer o prédio e ele for dele; consultor nunca;
- * - status e botão da bancada (tópico sem prédio cadastrado): só o gestor;
+ * - status, botão e cartão microSD da bancada (tópico sem prédio cadastrado): só o gestor;
  * - telemetria (só a contagem de leituras gravadas): todos, para as telas se atualizarem.
  */
 export function podeReceber(cliente, tipo, dados) {
@@ -23,7 +23,7 @@ export function podeReceber(cliente, tipo, dados) {
     if (cliente.perfil === 'gestor') return true;
     return cliente.perfil === 'tecnico' && !!dados?.predio && prediosDo(cliente).includes(dados.predio);
   }
-  if (tipo === 'status' || tipo === 'botao') return cliente.perfil === 'gestor';
+  if (tipo === 'status' || tipo === 'botao' || tipo === 'sd') return cliente.perfil === 'gestor';
   if (tipo === 'telemetria') return ['gestor', 'consultor', 'tecnico'].includes(cliente.perfil);
   return false;
 }

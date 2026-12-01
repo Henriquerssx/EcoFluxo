@@ -28,7 +28,7 @@ export function conectarMqtt(aoReceber) {
   }
   estadoMqtt.configurado = true;
   const base = config.mqtt.topicoBase;
-  const topicos = [base + '/+/+/telemetria', base + '/+/+/status', base + '/+/+/evento/botao'];
+  const topicos = [base + '/+/+/telemetria', base + '/+/+/status', base + '/+/+/evento/botao', base + '/+/+/sync/pedido', base + '/+/+/telemetria/lote', base + '/+/+/evento/sd'];
 
   const cliente = mqtt.connect(config.mqtt.url, {
     username: config.mqtt.usuario,

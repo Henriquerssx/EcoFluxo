@@ -117,8 +117,33 @@ const int MQTT_RECONEXAO_MS = 5000;     // intervalo entre tentativas de conexao
 const int MQTT_TIMEOUT_MS = 10000;      // limite de cada tentativa (TCP + TLS)
 const int MQTT_KEEPALIVE_S = 10;        // queda do broker detectada em ate ~1,5 x esse valor
 const uint32_t WIFI_REFORCO_MS = 10000; // sem Wi-Fi por mais que isso: pede nova tentativa
-// Mensagens a espera do PUBACK: ~3 ciclos de telemetria do PERFIL_DEV (16 mensagens, cerca de 4,8 KB cada).
-const uint32_t MQTT_OUTBOX_MAX_BYTES = 16384;
+// Teto do outbox do esp_mqtt (mensagens a espera do PUBACK, no heap; so ocupa o que estiver em voo).
+// Cada telemetria ocupa cerca de 330 B (payload, topico e cabecalho) e cada lote cerca de 2,3 KB.
+// Com o cartao, o envio mantem no maximo ENVIO_JANELA mensagens em voo, das quais ate
+// ENVIO_JANELA_LOTE lotes (~9,2 KB), mais as copias de uma janela descartada por prazo, que o
+// esp_mqtt ainda retransmite ate expirar (~30 s): cerca de 18,4 KB no pior caso. Sem o cartao,
+// cobre ~3 ciclos do PERFIL_DEV publicados da RAM (cerca de 16 mensagens por ciclo).
+// Cheio, a publicacao falha e o envio tenta de novo depois. Valor a confirmar com
+// ESP.getFreeHeap() na bancada, com o backlog esvaziando.
+const uint32_t MQTT_OUTBOX_MAX_BYTES = 20480;
+
+// Envio a partir do cartao (envio.h). Valores provisorios, a medir na bancada.
+const uint8_t ENVIO_JANELA = 8;                 // mensagens aguardando PUBACK ao mesmo tempo
+const uint8_t ENVIO_LINHAS_POR_LOOP = 4;        // linhas lidas do cartao por chamada no loop()
+const uint32_t ENVIO_PRAZO_PUBACK_MS = 15000;   // sem PUBACK nesse prazo: reenvia a partir do cursor confirmado
+const uint32_t SYNC_REPETE_MS = 30000;          // sem resposta da sincronizacao: repete o pedido
+// Em dia com a plataforma: confere de novo a cada SYNC_PERIODICO_MS. Recupera o que o backend perdeu
+// depois do PUBACK (fila em memoria descartada ou backend reiniciado), sem esperar uma nova conexao.
+const uint32_t SYNC_PERIODICO_MS = 600000;      // 10 min
+// Envio em lote do backlog ({base}/telemetria/lote): com mais de ENVIO_LOTE_MIN linhas pendentes num
+// sensor, as linhas saem juntas num buffer estatico de ENVIO_LOTE_BYTES (cerca de 16 linhas).
+// Cada lote ocupa uma posicao da janela, com no maximo ENVIO_JANELA_LOTE lotes em voo (ate ~8 KB
+// no outbox). Com o backlog em dia, volta a mensagem individual.
+const uint16_t ENVIO_LOTE_MIN = 32;
+const uint16_t ENVIO_LOTE_BYTES = 2048;
+const uint8_t ENVIO_JANELA_LOTE = 4;
+// Buffer de saida do esp_mqtt (heap): precisa caber um lote inteiro com topico e cabecalho MQTT.
+const int MQTT_BUFFER_SAIDA = ENVIO_LOTE_BYTES + 256;
 
 // Portal de configuracao do Wi-Fi (portal.h): segurar o botao abre uma rede propria do ESP32
 // com uma pagina para escolher a rede e digitar a senha. A senha da rede do portal fica no
