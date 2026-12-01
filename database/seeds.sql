@@ -54,11 +54,13 @@ ON CONFLICT DO NOTHING;
 --                  se o ativo já existir com outro ID.
 --    sampling_interval_s = ciclo do firmware: o ativo fica Desconectado após 3 ciclos sem leitura (RF07).
 --    mac_address = troque pelo MAC real do ESP32 (linha "MAC:" no log de gravação da Arduino IDE).
-INSERT INTO public.devices (id, device_code, mac_address, asset_id, location_id, firmware_version, sampling_interval_s)
+--    topico_mqtt = jll/{MQTT_PROPRIEDADE}/{MQTT_ATIVO} do config.h: o backend só aceita mensagens
+--                  desse device_id vindas desse tópico (schema v1.2).
+INSERT INTO public.devices (id, device_code, mac_address, asset_id, location_id, firmware_version, sampling_interval_s, topico_mqtt)
 VALUES
     ('bac00000-0000-4000-8000-000000000021', 'esp32-bancada-01', 'AA:BB:CC:DD:EE:FF',
      (SELECT id FROM public.assets WHERE asset_code = 'HVAC-01'),
-     'bac00000-0000-4000-8000-000000000001', 'sprint-3', 10)
+     'bac00000-0000-4000-8000-000000000001', 'sprint-3', 10, 'jll/predio-01/bancada-01')
 ON CONFLICT DO NOTHING;
 
 -- 4. Usuários de teste, um por perfil (RF01: login e controle de acesso)

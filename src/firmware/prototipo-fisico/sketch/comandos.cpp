@@ -5,6 +5,8 @@
 #include "rede.h"
 #include "alerta.h"
 #include "saidas.h"
+#include "envio.h"
+#include "sensores.h"
 #include "comandos.h"
 
 enum TipoComando : uint8_t {
@@ -88,9 +90,67 @@ static void executa(const MensagemComando& m) {
   }
 }
 
+// Inteiro sem sinal de 32 bits num item cJSON (numero inteiro de 0 a 4294967295).
+static bool inteiro32(const cJSON* item, uint32_t* v) {
+  if (!cJSON_IsNumber(item)) return false;
+  double d = item->valuedouble;
+  if (d < 0 || d > 4294967295.0 || d != (double)(uint32_t)d) return false;
+  *v = (uint32_t)d;
+  return true;
+}
+
+// Interpreta {base}/sync/resposta e entrega ao envio. Sensor desconhecido e ignorado; resposta
+// malformada e descartada inteira (o dispositivo repete o pedido).
+static void trataRespostaSync(const char* texto, uint16_t tamanho) {
+  cJSON* raiz = cJSON_ParseWithLength(texto, tamanho);
+  RespostaSync r = {};
+  const char* motivo = nullptr;
+  const cJSON* sensores = raiz ? cJSON_GetObjectItemCaseSensitive(raiz, "sensores") : nullptr;
+  if (!cJSON_IsObject(raiz)) motivo = "nao e um JSON valido";
+  else if (!inteiro32(cJSON_GetObjectItemCaseSensitive(raiz, "boot_id"), &r.bootId)) motivo = "boot_id invalido";
+  else if (!cJSON_IsObject(sensores)) motivo = "sem o campo sensores";
+  for (uint8_t i = 0; i < NUM_SENSORES && !motivo; i++) {
+    const cJSON* s = cJSON_GetObjectItemCaseSensitive(sensores, SENSORES[i]->id);
+    if (!s) continue;   // sensor sem dados no banco: o envio manda o arquivo inteiro
+    if (!cJSON_IsObject(s) || !inteiro32(cJSON_GetObjectItemCaseSensitive(s, "ultima"), &r.s[i].ultima)) {
+      motivo = "ultima invalida";
+      break;
+    }
+    r.s[i].presente = true;
+    const cJSON* faltam = cJSON_GetObjectItemCaseSensitive(s, "faltam");
+    const cJSON* par;
+    cJSON_ArrayForEach(par, faltam) {
+      if (r.s[i].nFaltam >= SYNC_MAX_FALTAM) break;   // os seguintes saem na proxima conferencia
+      uint32_t de, ate;
+      if (!cJSON_IsArray(par) || cJSON_GetArraySize(par) != 2 ||
+          !inteiro32(cJSON_GetArrayItem(par, 0), &de) || !inteiro32(cJSON_GetArrayItem(par, 1), &ate) ||
+          de > ate) {
+        motivo = "intervalo faltam invalido";
+        break;
+      }
+      r.s[i].de[r.s[i].nFaltam] = de;
+      r.s[i].ate[r.s[i].nFaltam] = ate;
+      r.s[i].nFaltam++;
+    }
+  }
+  cJSON_Delete(raiz);
+  if (motivo) {
+    Serial.print("Resposta de sincronizacao ignorada: ");
+    Serial.println(motivo);
+    return;
+  }
+  aoReceberSync(r);
+}
+
 void tratarMensagemRecebida() {
   MensagemComando m;
   while (recebeComando(m)) executa(m);
+  const char* texto;
+  uint16_t tamanho;
+  if (recebeRespostaSync(&texto, &tamanho)) {
+    trataRespostaSync(texto, tamanho);
+    liberaRespostaSync();
+  }
   uint32_t perdidos = comandosPerdidos();
   if (perdidos != perdidosAvisados) {
     Serial.print("!!! Comandos descartados (fila cheia): ");

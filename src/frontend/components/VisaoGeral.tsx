@@ -5,7 +5,7 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import type { VisaoGeral as Dados } from '@/lib/tipos';
 import { casas, dur, fAuto, fDec, haQuanto } from '@/lib/formato';
-import { nomeMedicao, valorLeitura } from '@/lib/medicoes';
+import { agruparEixos, nomeMedicao, valorLeitura } from '@/lib/medicoes';
 import { statusConsumo } from '@/lib/luna';
 import { motivoSemConsumo, quando, semSinal, situacaoDispositivos } from '@/lib/comunicacao';
 import { Contador, GraficoEnergia, Medidor, unidadeEnergia } from './Graficos';
@@ -38,6 +38,10 @@ export type Destino = 'card-alertas' | 'card-ativos' | 'card-medicoes';
 
 export interface AcoesVisao {
   irPara: (id: Destino) => void;
+  /** Central de alertas; com id, já abre a ficha daquele alerta. */
+  irCentral: (id?: string) => void;
+  /** Abre o formulário de aviso para os técnicos. */
+  avisar: () => void;
   mudar: (p: Partial<EstadoVisao>) => void;
 }
 
@@ -95,7 +99,9 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
 
   const gl = est.gauge === 'crit' ? d.reconhecimento.criticos : d.reconhecimento.todos, pct = gl.total ? (gl.reconhecidos / gl.total) * 100 : 0;
   const att = est.todosAtivos ? d.ativosAtencao : d.ativosAtencao.slice(0, 5);
-  const medicoes = est.todasMedicoes ? d.medicoes : d.medicoes.slice(0, MAX_MEDICOES);
+  // Eixos X, Y e Z da vibração vão na linha da vibração RMS (uma linha em vez de quatro).
+  const agrupadas = agruparEixos(d.medicoes);
+  const medicoes = est.todasMedicoes ? agrupadas : agrupadas.slice(0, MAX_MEDICOES);
 
   return (
     <>
@@ -105,7 +111,7 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
           <div className="crumb">Portfólio<SL />Sudeste<SL />{scope}</div>
         </div>
         <div className="actions">
-          <button className="btn btn--cta" onClick={() => acoes.irPara('card-alertas')}>Ver alertas</button>
+          <button className="btn btn--cta" onClick={acoes.avisar}>Avisar técnicos</button>
         </div>
       </div>
 
@@ -119,8 +125,8 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
           val={al.abertos ? <Contador valor={al.abertos} texto={String(al.abertos)} gatilho={gatilho} /> : '—'}
           unit=""
           cls={al.criticos ? 'crit' : 'ok'} sic={al.criticos ? 'oct' : al.abertos ? 'check' : 'info'}
-          stx={al.abertos ? al.criticos + ' crítico' + (al.criticos === 1 ? '' : 's') : 'Nenhum alerta aberto'}
-          abrir={() => acoes.irPara('card-alertas')}
+          stx={al.abertos ? al.criticos + ' crítico' + (al.criticos === 1 ? '' : 's') + ' · ' + (al.atencao ?? al.abertos - al.criticos) + ' em atenção' : 'Nenhum alerta aberto'}
+          abrir={() => acoes.irCentral()}
         />
         <Kpi
           dark={false} icone="gauge" lb={<>Disponibilidade<br />dos ativos</>}
@@ -152,10 +158,10 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
           )}
         </section>
         <section className="card" id="card-alertas" aria-label="Alertas recentes" style={{ display: 'flex', flexDirection: 'column' }}>
-          <div className="chead"><h3>Alertas recentes</h3><Rb icone="ur" label="Ver todos os alertas" cls="rb--line" onClick={() => acoes.mudar({ todosAlertas: true })} /></div>
+          <div className="chead"><h3>Alertas recentes</h3><Rb icone="ur" label="Abrir a Central de alertas" cls="rb--line" onClick={() => acoes.irCentral()} /></div>
           <ul className="plist" style={est.todosAlertas ? { maxHeight: 420, overflow: 'auto' } : undefined}>
             {mostra.length ? mostra.map((a) => (
-              <li key={a.id}>
+              <li key={a.id} className="click" role="button" tabIndex={0} aria-label={'Abrir a ficha: ' + a.titulo} onClick={() => acoes.irCentral(a.id)} onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); acoes.irCentral(a.id); } }}>
                 <span className={'av lv-' + a.nivel}><Icone n={LVL[a.nivel].i} /></span>
                 <div className="t">
                   <b>{a.titulo}</b>
@@ -248,7 +254,7 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
                   <td>
                     <div className="who">
                       <span className="av"><Icone n={iconeDoTipo(a.tipo)} /></span>
-                      <div><b>{a.nome}</b><small>{a.codigo + ' · ' + (a.local || a.tipo)}</small></div>
+                      <div><b>{a.nome}{a.hvac ? <span className="chip chip--esc chip--mini" title="RN03: climatização tem prioridade">HVAC</span> : null}</b><small>{a.codigo + ' · ' + (a.local || a.tipo)}</small></div>
                     </div>
                   </td>
                   <td>{a.site}</td>
@@ -273,7 +279,7 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
       <section className="card" id="card-medicoes" aria-label="Medições recebidas">
         <div className="chead">
           <div><h3>Medições recebidas</h3><div className="cap">Última leitura de cada medição</div></div>
-          {d.medicoes.length > MAX_MEDICOES ? (
+          {agrupadas.length > MAX_MEDICOES ? (
             <button className="btn btn--line btn--sm" onClick={() => acoes.mudar({ todasMedicoes: !est.todasMedicoes })}>
               {est.todasMedicoes ? 'Mostrar menos' : <>Ver todas <Icone n="arrowR" cls="sm" /></>}
             </button>
@@ -288,7 +294,7 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
                   <td>
                     <div className="who">
                       <span className="av"><Icone n={iconeDaMedicao(l.medicao)} /></span>
-                      <div><b>{nomeMedicao(l.medicao)}</b><small>{l.sensor}</small></div>
+                      <div><b>{nomeMedicao(l.medicao)}</b><small>{l.sensor + (l.eixos ? ' · eixos ' + l.eixos + ' ' + l.unidade : '')}</small></div>
                     </div>
                   </td>
                   <td>{l.dispositivo}</td>

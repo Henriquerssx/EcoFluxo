@@ -10,6 +10,7 @@ import { apiRoutes } from './routes/apiRoutes.js';
 import { conectarMqtt } from './services/mqttService.js';
 import { receberMensagem, iniciarIngestao } from './services/ingestaoService.js';
 import { iniciarMotor } from './services/motorAlertasService.js';
+import { iniciarReconstrucaoHoras } from './services/horaService.js';
 import { carregarRevogacoes } from './services/authService.js';
 
 const app = express();
@@ -24,6 +25,7 @@ app.use('/api', apiRoutes);
 if (bancoAusente.length) console.warn('[banco] não configurado: preencha ' + bancoAusente.join(', ') + ' no .env. A API responde, mas sem dados.');
 else {
   iniciarIngestao();
+  iniciarReconstrucaoHoras();
   iniciarMotor();
   conectarMqtt(receberMensagem);
 }

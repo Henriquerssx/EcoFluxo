@@ -70,6 +70,9 @@ export interface AtivoAtencao {
   leitura: { medicao: string; valor: number; unidade: string } | null;
   ultimaComunicacao: string | null;
   saude: number | null;
+  /** Climatização (RN03: prioridade). */
+  hvac?: boolean;
+  tier1?: boolean;
 }
 
 export interface Contagem {
@@ -93,7 +96,7 @@ export interface VisaoGeral {
   energia: Consumo | null;
   agua: Consumo | null;
   diagnostico?: { energia: DiagnosticoMedicao; agua: DiagnosticoMedicao };
-  alertas: { abertos: number; criticos: number; pendentes: number; lista: AlertaPainel[] };
+  alertas: { abertos: number; criticos: number; atencao?: number; pendentes: number; lista: AlertaPainel[] };
   reconhecimento: { todos: Contagem; criticos: Contagem };
   disponibilidade: { percentual: number | null; foraDoNormal: number; desconectados: number };
   mapa: { dias: string[]; linhas: { site: string; contagens: number[] }[] };
@@ -218,16 +221,50 @@ export interface Campo {
 }
 
 /* Comparar edifícios do consultor ESG (/api/comparacao) */
+/** De onde vem cada número do edifício: ativo, dispositivo, sensor e a última leitura (rastreabilidade). */
+export interface FonteConsumo {
+  medicao: string;
+  ativo: { codigo: string; nome: string } | null;
+  dispositivo: string;
+  sensor: string | null;
+  /** horaOrigem: dispositivo (NTP), reconstruida, estimada, recepcao (à espera da reconstrução) ou legado. */
+  ultima: { valor: number; unidade: string; status: 'STATUS_NORMAL' | 'STATUS_SENSOR_FAULT'; em: string; horaOrigem?: string } | null;
+  consumo: number | null;
+  unidadeConsumo: 'kWh' | 'm³' | null;
+  diasComDados: number | null;
+}
+
 export interface EdificioComparado {
   nome: string;
+  locais: number;
   dispositivos: number;
+  areaM2: number | null;
+  ocupantes: number | null;
+  /** Origem da área e da ocupação quando vêm da referência de teste do backend, e não do banco. */
+  referenciaCadastro?: string | null;
   energiaKwh: number | null;
   aguaM3: number | null;
+  emissoesKgCo2e: number | null;
+  porDia: { energia: number[] | null; agua: number[] | null };
+  diasComDados: { energia: number; agua: number };
+  leituras: { total: number; validas: number; falhas: number };
+  fontes: FonteConsumo[];
+  intensidades: {
+    euiKwhM2: number | null; euiAnualKwhM2: number | null; kwhPorOcupante: number | null;
+    wuiM3M2: number | null; wuiAnualM3M2: number | null; litrosPorOcupanteDia: number | null;
+  };
+  qualidade: { validas: number | null; cobertura: number | null };
+  motivos: string[];
+  notas: { energia: number; agua: number } | null;
+  indice: number | null;
+  posicao: number | null;
 }
 
 export interface Comparacao {
   atualizadoEm: string;
   dias: number;
+  inicioDosDias: string[];
+  metodologia: { pesos: { energia: number; agua: number }; pontosLeed: { energia: number; agua: number }; metaQualidade: number; fatorEmissaoKgKwh: number | null };
   edificios: EdificioComparado[];
 }
 

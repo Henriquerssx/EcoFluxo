@@ -43,6 +43,8 @@ void iniciaReinicio() {
   degradado = rtcSeguidos >= REINICIOS_DEGRADADO;
 }
 
+uint8_t codigoReinicio() { return (uint8_t)motivo; }
+
 const char* motivoReinicio() {
   switch (motivo) {
     case ESP_RST_POWERON:   return "energia ligada";

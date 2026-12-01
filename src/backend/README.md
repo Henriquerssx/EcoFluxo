@@ -15,7 +15,7 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 ```
 
 1. O ESP32 publica uma medição por sensor a cada 10 s no tópico `jll/predio-01/bancada-01/telemetria`, no broker EMQX Cloud.
-2. O backend assina `jll/+/+/telemetria`, `status` e `evento/botao`, confere se o JSON tem os campos obrigatórios e identifica o dispositivo pelo `device_id` (coluna `devices.device_code` no banco).
+2. O backend assina `jll/+/+/telemetria`, `telemetria/lote`, `status`, `evento/botao`, `evento/sd` e `sync/pedido`, confere se o JSON tem os campos obrigatórios e identifica o dispositivo pelo `device_id` (coluna `devices.device_code` no banco).
 3. Cada medição é gravada na tabela `telemetry`, no ativo do seu sensor:
 
    | Ativo | Sensores |
@@ -52,6 +52,18 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 - E-mail ou senha errados mostram só "E-mail ou senha incorretos.", sem dizer se o e-mail existe. Depois de 5 erros seguidos, o e-mail fica bloqueado por 15 minutos.
 - A Luna atende os três perfis, mas cada um só recebe os dados da própria visão. As ferramentas da Luna filtram os dados pelo perfil antes de enviá-los ao Gemini: o consultor recebe só consumo (`resumo_indicadores`), sem alertas, dispositivos ou medições operacionais; o técnico não recebe os acumulados de consumo; e o histórico de medições aceita só as medições do perfil.
 - `/api/indicadores` não traz alertas nem a lista de dispositivos: da conexão, só o resumo que o aviso "Bancada sem conexão" usa. `/api/saude` mostra os detalhes do fluxo só para o(a) gestor(a); para os outros perfis e sem login, responde só que o servidor está no ar.
+- **Camada de sustentabilidade (consultor ESG).** Em **Comparar edifícios**, todos os prédios usam a mesma régua: período de 7, 30 ou 90 dias, só leituras válidas (RN08) e normalização por área útil (EUI e WUI, anualizados) e por ocupante (RN05), com `area_m2` e `occupants_count` da tabela `locations`. A tela mostra:
+  - quatro indicadores do grupo selecionado: energia por ocupante, água por ocupante por dia, energia projetada para 12 meses e leituras válidas (com dias com dados e falhas excluídas);
+  - o consumo no tempo: uma barra por dia em 7 e 30 dias e uma por semana em 90 dias (13 barras, a última terminando hoje), com média e pico;
+  - com dois ou mais edifícios, a comparação entre eles (por ocupante, por m² ou total) e a tabela ordenada pelo índice;
+  - o cartão **LEED O+M**: as cinco categorias de desempenho do LEED v4.1 O+M e o que a plataforma comprova de cada uma, ou seja, energia (33 pontos) e água (15) medidas, experiência humana (20) em parte, transporte (14) e resíduos (8) fora. Também traz o **índice ponderado** (0 a 100): energia vale 33/48 (metade por m², metade por ocupante) e água 15/48 (L/ocupante·dia), e a menor intensidade entre os edifícios elegíveis recebe 100;
+  - a **rastreabilidade** recolhida: ativo, dispositivo, sensor, última leitura e contribuição de cada fonte no período.
+
+  Valores pequenos mudam de unidade para ficarem legíveis (kWh → Wh, m³ → L, L → mL). Os critérios de comparação e a organização da tela estão na documentação (seção 3.4.4.3). A área e a ocupação da bancada vêm do Inteli: 10.000 m² de campus e 452 alunos matriculados, fixos no backend como referência de teste (`CADASTRO_REFERENCIA` em `models/sustentabilidade.js`). O valor de `locations`, quando cadastrado, tem prioridade.
+
+  **Exportar dados** gera um Excel (`.xlsx`, uma aba por conjunto mais a aba Metodologia) ou um CSV (UTF-8 com BOM, `;`), com os indicadores ESG, o consumo diário, a rastreabilidade e o consumo por hora. A regra está em `models/sustentabilidade.js`.
+- **Leitura objetiva (gestor e técnico).** A ficha do alerta mostra o valor **No disparo** e o valor **Agora** (se voltou ao normal), a faixa configurada com a norma e, quando o Crítico vem do escalonamento, avisa que foi por tempo sem atendimento. As outras leituras do ativo ficam recolhidas, e os eixos X, Y e Z da vibração aparecem na linha da vibração RMS (documentação, seção 3.4.4.4).
+- **Idioma.** A tag **en · pt** no topo do painel troca os textos fixos da interface entre português e inglês (dicionário em `src/frontend/lib/idioma.ts`); os dados ficam como vieram.
 - **Esqueceu a senha?** leva a `/recuperar-senha`. O Supabase envia um link que abre `/redefinir-senha`, onde a pessoa cria uma senha nova (10 a 128 caracteres, com letra e número). A resposta do pedido é sempre a mesma, exista o e-mail ou não. Cada link vale uma vez e por até 1 hora. Depois da troca, as sessões abertas daquela conta deixam de valer.
 
 <div align="center">
@@ -109,9 +121,23 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 - **LED de alerta:** ao abrir um alerta, a plataforma publica `{"comando":"led_alerta","acao":"ligar"}` em `{base}/comando`, e desliga o LED quando o último alerta do dispositivo é resolvido. Para isso, o usuário do backend no EMQX precisa de permissão de **Publish** em `jll/#` (além do Subscribe). O comando fica retido no broker, então o ESP32 recebe o último estado do LED ao reconectar. Logo depois de reiniciar o backend, antes da primeira mensagem do ESP32, o tópico usado é o de `MQTT_PREFIXO_PADRAO`.
 - **Buzzer ativo (alertas Críticos):** quando um alerta operacional nasce, agrava ou escalona para **Crítico**, a plataforma publica `{"comando":"buzzer","acao":"on","alerta_id":"<id>"}` com `retain: true` em `{base}/comando/buzzer` (tópico próprio, separado de `led_alerta` em `{base}/comando`), e publica `{"comando":"buzzer","acao":"off"}` (também retido) quando o último alerta Crítico do dispositivo é resolvido. Com o comando retido, o ESP32 sincroniza o estado do buzzer após quedas de rede ou reinício; no local, o técnico pode silenciar o buzzer com um toque curto no botão físico (mantendo o LED aceso), e ele só volta a tocar em um novo alerta Crítico. Alertas em **Atenção** e avisos de comunicação não acionam o buzzer.
 
-### Central de alertas e avisos (gestor)
+### Visão geral e Central de alertas (gestor)
 
-&ensp; Em **Alertas** (`/alertas`), o gestor vê o resumo (críticos abertos, alertas abertos, avisos abertos e resolvidos em 30 dias) e a lista em duas abas, **Alertas** e **Avisos**, com filtros por severidade, prédio e situação (abertos ou resolvidos). Cada linha traz a severidade (com o selo HVAC quando é climatização), o ativo, o prédio, a situação e o horário.
+&ensp; Na **Visão geral** (`/`), o gestor vê:
+- os indicadores consolidados no topo: energia e água das últimas 24 h, alertas abertos e disponibilidade dos ativos, além do gráfico de consumo por hora;
+- os alertas abertos por severidade (críticos e em atenção), com link para a Central;
+- a taxa de reconhecimento;
+- os ativos fora do normal, com HVAC destacado e no topo (RN03).
+
+&ensp; O **sino** lista os alertas abertos; tocar num deles abre a ficha na Central.
+
+&ensp; Na **Central de alertas** (`/alertas`), o gestor vê o resumo e a lista em duas abas, **Alertas** e **Avisos**, com filtro de situação (abertos, resolvidos ou todos). Cada linha abre a **ficha somente leitura** (RF09, Quadro 3), que traz:
+- ativo, anomalia, horário, responsável e limite;
+- o **registro do atendimento**, com a correção descrita pelo técnico e o número da OS da JLL;
+- o histórico com data e hora;
+- as últimas leituras do ativo.
+
+&ensp; O gestor não altera o atendimento: isso é do técnico.
 
 ### Limites de alerta (gestor)
 
@@ -213,6 +239,16 @@ cd g01
 1. `database/schema.sql`: cria as tabelas, os tipos e as regras de acesso.
 2. `database/seeds.sql`: cadastra o local da bancada, os 4 ativos (caixa d'água, caixa de energia, ar-condicionado e presença de pessoas) e o dispositivo `esp32-bancada-01`. Antes de executar, troque o `mac_address` de exemplo (`AA:BB:CC:DD:EE:FF`) pelo MAC real do ESP32. O script pode ser executado de novo sem duplicar nada.
 
+&ensp; **Banco que já estava em uso (antes do envio pelo cartão microSD, #203):** não rode o `schema.sql` nem o `seeds.sql`. Rode só `database/migracao-envio-sd.sql`, nesta ordem:
+
+1. Pare o backend. Banco e backend mudam juntos: backend novo com banco antigo, ou o contrário, falha em todo lote de telemetria. Com o backend parado, o ESP32 guarda as leituras no cartão e as reenvia depois.
+2. No SQL Editor, rode o **passo 1** da migração (só conferência) e leia os números.
+3. Rode o **passo 2** inteiro: é um único bloco `DO $migracao$ ... $migracao$;` (selecione do `DO` até o `$migracao$;` final). Ele roda numa transação própria: se der erro, nada muda, e pode ser rodado de novo depois de uma tentativa interrompida.
+4. Rode o **passo 3** (funções) e o **passo 4** (conferência).
+5. Suba o backend novo (`npm start`) e grave o firmware novo no ESP32.
+
+&ensp; A migração mantém todas as leituras. Só apaga as cópias reais (o mesmo dado gravado duas vezes) e registra tudo o que mudou em `telemetry_migracao_sd`; o passo 5 desfaz. Ela também cadastra o tópico da bancada em `devices.topico_mqtt`. Para conferir a migração antes, rode os testes em PostgreSQL de `database/testes` (`npm install` e `npm test` nessa pasta).
+
 &ensp; Sem o dispositivo cadastrado, o backend recebe as mensagens, mas não grava: o `device_id` aparece no log do backend e em `naoCadastrados`, na rota `/api/saude` (com login de gestor(a)).
 
 &ensp; O passo 4 do `seeds.sql` liga os usuários de teste aos seus perfis. Ele só encontra as contas depois que elas existem no Supabase Auth, o que é feito no passo 5 abaixo; por isso, rode o `seeds.sql` de novo depois de criar as contas pelo painel do Supabase. Com o `npm run usuarios:teste`, o perfil já é gravado e não é preciso rodar de novo.
@@ -269,6 +305,7 @@ SENHA_TESTE_TECNICO=TROQUE_A_SENHA
 - `HEARTBEAT_S`: segundos sem leitura até um ativo sem dispositivo cadastrado ficar Desconectado. Com dispositivo, vale 3 vezes o `sampling_interval_s` do cadastro.
 - `GEMINI_API_KEY`: chave do Google AI Studio (`Get API key`). Opcional.
 - `GEMINI_MODELO`, `GEMINI_MODELO_VOZ` e `GEMINI_VOZ`: modelo de texto, modelo de voz e voz feminina da Luna. Os valores do modelo já funcionam.
+- `FATOR_EMISSAO_KG_KWH`: fator de emissão da rede (kg CO2e por kWh do Sistema Interligado Nacional, publicado pelo MCTI) para as emissões de escopo 2 na comparação e na exportação. Opcional: vazio, a plataforma não estima emissões.
 - `SESSAO_SEGREDO`: segredo que assina o cookie da sessão, com no mínimo 32 caracteres. Gere um com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Sem ele, o backend usa um segredo temporário, e todos precisam entrar de novo quando o servidor reinicia.
 - `SESSAO_HORAS`: duração da sessão, em horas (de 1 a 12).
 - `PAINEL_URL`: endereço do painel. É a origem aceita nos pedidos que alteram algo (proteção contra CSRF) e a base do link do e-mail de recuperação de senha. Para abrir o painel por mais de um endereço, separe-os por vírgula; o primeiro vai no e-mail (`localhost` e `127.0.0.1` valem como o mesmo endereço). Cadastre também `PAINEL_URL/redefinir-senha` em Supabase > `Authentication` > `URL Configuration` > `Redirect URLs`; sem isso, o link do e-mail leva para a URL padrão do projeto.
@@ -339,7 +376,7 @@ http://127.0.0.1:3000/api/saude  # responde { ok: true } quando o backend está 
 
 ```text
 [http] API em http://127.0.0.1:3000/api
-[mqtt] conectado ao broker; assinando jll/+/+/telemetria, jll/+/+/status, jll/+/+/evento/botao
+[mqtt] conectado ao broker; assinando jll/+/+/telemetria, jll/+/+/status, jll/+/+/evento/botao, jll/+/+/sync/pedido, jll/+/+/telemetria/lote, jll/+/+/evento/sd
 ```
 
 &ensp; Para desenvolver com recarga automática, use `npm run dev` nas duas pastas no lugar de `npm start` (no painel, sem o `npm run build`).
@@ -403,8 +440,9 @@ npm test
 | `GET /api/visao-geral` | Gestor(a) | Consumo de energia e água em 24 h, alertas, mapa de ocorrências, disponibilidade, ativos e medições |
 | `GET /api/ativos` | Gestor(a) | Ativos com estado e a última leitura de cada sensor |
 | `GET /api/alertas` | Gestor(a) | Alertas dos últimos 30 dias |
+| `GET /api/alertas/:id` | Gestor(a) | Ficha somente leitura do alerta: histórico, responsável e registro do técnico (correção e OS) |
 | `GET /api/indicadores` | Consultor(a) ESG | Consumo de energia e água hora a hora (24 h e 24 h anteriores) e o resumo da conexão |
-| `GET /api/comparacao?dias=7\|30` | Consultor(a) ESG | Consumo de energia (kWh) e água (m³) de cada edifício no período, só com leituras válidas |
+| `GET /api/comparacao?dias=7\|30\|90` | Consultor(a) ESG | Por edifício no período, só com leituras válidas: energia (kWh), água (m³), EUI/WUI, consumo por ocupante, série diária, qualidade dos dados, emissões de escopo 2, índice ponderado e rastreabilidade (ativo, dispositivo, sensor) |
 | `GET /api/campo` | Técnico(a) | Alertas abertos dos prédios do técnico (mais crítico primeiro) e estado de cada ativo |
 | `GET /api/campo/alertas/:id` | Técnico(a) | Ficha técnica do ativo, leitura do disparo, limite e histórico de eventos |
 | `POST /api/campo/alertas/:id/atendimento` | Técnico(a) | Aberto → em atendimento |
@@ -422,8 +460,10 @@ npm test
 ## Banco e volume de dados
 
 - Com todos os sensores, o ESP32 gera cerca de 4.300 linhas por hora ligado. O Supabase gratuito tem 500 MB, que bastam para semanas de testes.
-- A mesma leitura nunca entra duas vezes: a tabela `telemetry` tem uma restrição única (`uq_telemetry_dedup`) por dispositivo, sensor, medição, horário, `boot_id` e amostra.
-- Para apagar leituras antigas, execute `database/limpeza-telemetria.sql` no SQL Editor do Supabase. Ele mostra o tamanho do banco antes de apagar e remove as leituras com mais de 3 dias.
+- A mesma leitura nunca entra duas vezes: a tabela `telemetry` tem uma restrição única (`uq_telemetry_dedup`) por dispositivo, sensor, amostra, `boot_id` e medição, sem a hora. Assim o reenvio do cartão microSD, com hora ou sem, encontra a chave e é ignorado. Chave repetida com **outro** valor não é reenvio: a leitura nova não entra, e a colisão fica no log e em `conflitos` / `ultimosConflitos` da rota `/api/saude`.
+- Lote com uma linha recusada pelo banco (dado inválido) é gravado linha a linha: só a recusada é separada (`invalidas` / `ultimasInvalidas` no `/api/saude`) e a fila não trava. Se o banco ainda não tiver a estrutura nova, as leituras esperam na fila e o log pede a migração.
+- A coluna `hora_origem` diz de onde veio a hora de cada leitura: `dispositivo` (NTP), `reconstruida` ou `estimada` (calculada pelo boot, para leituras reenviadas do cartão sem relógio), `recepcao` (provisória, corrigida em até 30 s) ou `legado` (anterior à migração). Leituras do backlog sem hora não disparam alerta.
+- Para apagar leituras antigas, execute `database/limpeza-telemetria.sql` no SQL Editor do Supabase. Ele mostra o tamanho do banco e quantas leituras sairiam antes de apagar. Apaga as leituras com mais de 3 dias que já saíram da janela da sincronização do cartão (as últimas 17.280 amostras de cada sensor) ou que não vieram do cartão, e mantém o maior `boot_id` de cada dispositivo. Assim o ESP32 não reenvia do cartão o que acabou de ser apagado. Com 3 dias, a comparação de 30 e 90 dias do consultor fica só com o que sobrar.
 
 ## Problemas comuns
 
@@ -431,6 +471,8 @@ npm test
 |---|---|
 | `[mqtt] o broker recusou a assinatura de: ...` | O usuário do backend não tem permissão de assinatura. No EMQX, em `Access Control` > `Authorization`, permita `Subscribe` e `Publish` em `jll/#` para ele e reinicie o backend. |
 | `[banco] não configurado` | `SUPABASE_URL` ou `SUPABASE_CHAVE_SERVICO` vazios ou com o valor de exemplo no `.env`. |
+| `[ingestão] o banco não tem a estrutura que este backend espera (42...)` | O backend novo subiu antes da migração. Pare o backend, rode `database/migracao-envio-sd.sql` (veja o passo 2 da configuração) e suba de novo. As leituras esperam na fila e no cartão do ESP32. |
+| `[ingestão] "..." publicou em ..., mas o tópico dele é ...` | O ESP32 está publicando num tópico diferente do cadastrado em `devices.topico_mqtt`. Atualize o cadastro ou o `MQTT_PROPRIEDADE` / `MQTT_ATIVO` do `config.h`. |
 | `[ingestão] dispositivo "..." não está na tabela devices` | O `device_id` não está cadastrado. Execute o `database/seeds.sql` (passo 2). |
 | `[ingestão] telemetria ignorada em ...` | O JSON publicado não tem algum campo obrigatório; a mensagem diz qual. |
 | Painel abre, mas sem dados | O backend não está rodando ou o painel foi compilado com outro `BACKEND_URL`. Inicie o backend e refaça o `npm run build`. |

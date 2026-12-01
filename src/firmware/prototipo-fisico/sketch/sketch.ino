@@ -4,8 +4,10 @@
 // no CSV do sensor (ex.: /telemetria_agua.csv) no cartao microSD, no formato de colunas dos RF04, RF05 e RF13.
 // Leitura fisicamente impossivel recebe STATUS_SENSOR_FAULT: e gravada (nao descartada)
 // e nao entra no volume acumulado (RF04, RF06, RN08, RP14).
-// Cada ciclo tambem e publicado no broker MQTT ({base}/telemetria, RF05), e cada toque no botao
-// em {base}/evento/botao. O alerta nos LEDs liga por comando MQTT ({base}/comando) ou pelo
+// Cada linha gravada e publicada no broker MQTT ({base}/telemetria, RF05) a partir do cartao, so
+// considerada enviada depois do PUBACK (envio.*); com o cartao em falha, o ciclo e publicado
+// direto da RAM e o estado do cartao vai, retido, em {base}/evento/sd (aviso na plataforma).
+// Cada toque no botao vai em {base}/evento/botao. O alerta nos LEDs liga por comando MQTT ({base}/comando) ou pelo
 // limiar local de temperatura de bancada; os demais limites e alertas ficam na plataforma.
 // Hora real: NTP, iniciado com o primeiro IP. Sem hora valida, timestamp_coleta fica vazio
 // e o par boot_id + uptime_s permite ao backend reconstruir a hora depois.
@@ -37,7 +39,10 @@
 //                       automatica e fila dos comandos recebidos; rede salva na NVS e abertura
 //                       e fechamento do portal do Wi-Fi
 //   portal.*            pagina do portal do Wi-Fi: DNS cativo, servidor web e busca de redes
-//   telemetria.*        publicacoes: medicoes do ciclo (publicarSensores) e evento do botao
+//   envio.*             envio da telemetria a partir do cartao: cursor por sensor, janela de
+//                       mensagens aguardando PUBACK e copia do cursor na memoria RTC
+//   telemetria.*        publicacoes: JSON da telemetria (linha do CSV ou, com o cartao em falha,
+//                       medicoes do ciclo na RAM) e evento do botao
 //   comandos.*          validacao e execucao dos comandos recebidos (tratarMensagemRecebida)
 //   alerta.*            alerta nos LEDs: comando MQTT e limiar local de temperatura
 //   segredos.h          rede Wi-Fi reserva, senha do portal e dados do broker (fora do Git;
@@ -128,6 +133,7 @@
 #endif
 #include "rede.h"
 #include "telemetria.h"
+#include "envio.h"
 #include "comandos.h"
 #include "alerta.h"
 
@@ -160,7 +166,7 @@ void fechaPeriodo(uint32_t agora) {
 
   Ciclo c;
   c.amostra = amostraBase + amostraBoot;
-  c.uptimeS = agora / 1000;
+  c.uptimeS = uptimeSegundos();
   montaTimestamp(c);
 
   Leitura leituras[NUM_SENSORES] = {};
@@ -168,8 +174,13 @@ void fechaPeriodo(uint32_t agora) {
 
   gravaCiclo(c, leituras);
   avaliaLimiarTemperatura(leituras);
-  // Depois do cartao: publica cada medicao no broker (sem conexao, o ciclo fica so no cartao).
-  uint8_t publicadas = publicarSensores(c, leituras);
+  // Com o cartao ok, a telemetria sai do CSV (atualizaEnvio, no loop). Com o cartao em falha,
+  // inclusive gravacao incompleta, o ciclo e publicado direto da RAM.
+  // Sem numeracao definida (cartao nao lido e sincronizacao sem resposta), nada sai da RAM: o
+  // boot_id 0 colidiria no banco com o de outro boot sem cartao.
+  bool pelaRam = !sdOk || gravacaoIncompleta;
+  bool semNumeracao = pelaRam && !numeracaoDefinida();
+  uint8_t publicadas = pelaRam && !semNumeracao ? publicarSensores(c, leituras) : 0;
 
   // O LCD mostra a tela escolhida pelo botao, com os valores deste periodo.
   verificaLcd();
@@ -198,14 +209,22 @@ void fechaPeriodo(uint32_t agora) {
   Serial.print(sdOk ? (gravacaoIncompleta ? "INCOMPLETO" : "OK") : "ERRO");
   Serial.print(" LCD=");
   Serial.print(lcdOk ? "OK" : "ERRO");
-  // Mensagens entregues ao cliente MQTT neste ciclo / medicoes do ciclo.
-  Serial.print(" MQTT=");
-  if (mqttConectado()) {
+  // Cartao ok: linhas gravadas e ainda sem PUBACK. Cartao em falha: mensagens entregues ao
+  // cliente MQTT neste ciclo / medicoes do ciclo.
+  if (!pelaRam) {
+    uint32_t pendentes = linhasPendentes();
+    Serial.print(" pendente=");
+    if (pendentes == LINHAS_DESCONHECIDAS) Serial.println('?');   // aguardando a sincronizacao
+    else Serial.println(pendentes);
+  } else if (semNumeracao) {
+    Serial.println(" MQTT=SEM_NUMERACAO");
+  } else if (mqttConectado()) {
+    Serial.print(" MQTT=");
     Serial.print(publicadas);
     Serial.print('/');
     Serial.println(totalMedicoes(leituras));
   } else {
-    Serial.println("OFF");
+    Serial.println(" MQTT=OFF");
   }
 
   // Depois de gravado o ciclo: zera o contador de reinicios apos um tempo estavel e reinicia
@@ -268,6 +287,7 @@ void setup() {
     Serial.println(sdOk ? "SD iniciado" : "!!! Falha ao iniciar o SD (confira fiacao e FAT32)");
   }
 
+  iniciaEnvio();  // copia do cursor de envio na memoria RTC (vale apos reinicio sem falta de energia)
   iniciaRede();   // nao bloqueia: Wi-Fi e MQTT conectam em segundo plano
 
   inicioJanela = millis();
@@ -306,6 +326,12 @@ void loop() {
   }
 
   atualizaRede(agora);
+  atualizaEnvio(agora);   // telemetria a partir do cartao, com confirmacao (PUBACK)
+  // Estado do cartao para a plataforma ({base}/evento/sd, retido): publicado na mudanca e, se o
+  // broker estiver fora nesse momento, na proxima conexao. O primeiro estado sai na primeira conexao.
+  static uint8_t sdPublicado = 0xFF;
+  EstadoSd estadoSd = estadoCartao();
+  if (estadoSd != sdPublicado && publicarEventoSd(estadoSd)) sdPublicado = estadoSd;
   // O portal abre pelo botao e fecha sozinho (rede salva ou tempo maximo): o LCD troca de tela
   // na mudanca.
   static bool portalAntes = false;

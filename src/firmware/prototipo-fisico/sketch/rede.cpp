@@ -31,6 +31,7 @@ static char topicoBase[64];
 static char topicoStatus[80];
 static char topicoComando[80];
 static char topicoComandoBuzzer[96];
+static char topicoSync[80];
 
 static uint32_t desconectadoDesde = 0;   // millis() da ultima perda do Wi-Fi
 static uint32_t ultimaTentativaWifi = 0;
@@ -86,6 +87,21 @@ static const UBaseType_t TAM_FILA_COMANDOS = 4;
 static QueueHandle_t filaComandos = nullptr;
 static volatile uint32_t comandosDescartados = 0;   // fila cheia
 
+// Confirmacoes (PUBACK) das publicacoes: so o msg_id (4 bytes por item). Cabe a janela do envio
+// (ENVIO_JANELA) com folga para os eventos e o pedido de sincronizacao. Fila cheia: a
+// confirmacao se perde e o envio reenvia por prazo (o banco descarta a copia).
+static const UBaseType_t TAM_FILA_CONFIRMACOES = 16;
+static QueueHandle_t filaConfirmacoes = nullptr;
+static volatile uint32_t sessoes = 0;
+
+// Resposta da sincronizacao: buffer estatico unico, escrito so pela tarefa do esp_mqtt enquanto
+// syncPronto e false e lido so pelo loop() enquanto e true. Respostas maiores que o buffer
+// interno do esp_mqtt chegam em varios pedacos (MQTT_EVENT_DATA repetido) e sao juntadas aqui.
+static char bufSync[MAX_PAYLOAD_SYNC + 1];
+static uint16_t tamSync = 0;
+static volatile bool syncPronto = false;
+static bool montandoSync = false;   // so a tarefa do esp_mqtt usa
+
 // Monta jll/{propriedade}/{ativo}/{subtopico}.
 static void montaTopico(char* destino, size_t tamanho, const char* subtopico) {
   snprintf(destino, tamanho, "%s/%s", topicoBase, subtopico);
@@ -120,7 +136,29 @@ static void aoEventoWifi(WiFiEvent_t evento, WiFiEventInfo_t info) {
 // que o limite vem em varios pedacos (MQTT_EVENT_DATA repetido): so o primeiro entra na fila,
 // marcado como grande.
 static void recebeDados(esp_mqtt_event_handle_t ev) {
-  if (ev->current_data_offset > 0) return;   // continuacao: ja tratada no primeiro pedaco
+  if (ev->current_data_offset == 0) {
+    // Primeiro pedaco (o unico com o topico): resposta da sincronizacao?
+    montandoSync = ev->topic_len == (int)strlen(topicoSync) &&
+                   strncmp(ev->topic, topicoSync, ev->topic_len) == 0 &&
+                   !syncPronto && ev->total_data_len > 0 && ev->total_data_len <= MAX_PAYLOAD_SYNC;
+  }
+  if (montandoSync) {
+    int ini = ev->current_data_offset;
+    if (ini + ev->data_len > ev->total_data_len) {
+      montandoSync = false;
+      return;
+    }
+    memcpy(bufSync + ini, ev->data, ev->data_len);
+    if (ini + ev->data_len == ev->total_data_len) {
+      bufSync[ev->total_data_len] = 0;
+      tamSync = ev->total_data_len;
+      montandoSync = false;
+      __sync_synchronize();   // o texto fica completo antes de o loop() ver a flag
+      syncPronto = true;
+    }
+    return;
+  }
+  if (ev->current_data_offset > 0) return;   // continuacao de comando: ja tratada no primeiro pedaco
   bool doComando = (ev->topic_len == (int)strlen(topicoComando) &&
                     strncmp(ev->topic, topicoComando, ev->topic_len) == 0) ||
                    (ev->topic_len == (int)strlen(topicoComandoBuzzer) &&
@@ -138,21 +176,25 @@ static void recebeDados(esp_mqtt_event_handle_t ev) {
 }
 
 // Eventos do MQTT. Ao conectar: publica "online" retido em {base}/status e assina
-// {base}/comando (LED) e {base}/comando/buzzer (buzzer, retido em topico proprio).
+// {base}/comando (LED), {base}/comando/buzzer (buzzer, retido) e {base}/sync/resposta (sync).
 static void aoEventoMqtt(void*, esp_event_base_t, int32_t id, void* dados) {
   esp_mqtt_event_handle_t ev = (esp_mqtt_event_handle_t)dados;
   switch ((esp_mqtt_event_id_t)id) {
     case MQTT_EVENT_CONNECTED:
+      sessoes = sessoes + 1;
       sessaoAtiva = true;
       esp_mqtt_client_publish(cliente, topicoStatus, "online", 0, 1, 1);
       esp_mqtt_client_subscribe(cliente, topicoComando, 1);
       esp_mqtt_client_subscribe(cliente, topicoComandoBuzzer, 1);
+      esp_mqtt_client_subscribe(cliente, topicoSync, 1);   // antes do pedido, que sai do loop()
       Serial.print("MQTT conectado ao broker: online em ");
       Serial.print(topicoStatus);
       Serial.print(", assinando ");
       Serial.print(topicoComando);
+      Serial.print(", ");
+      Serial.print(topicoComandoBuzzer);
       Serial.print(" e ");
-      Serial.println(topicoComandoBuzzer);
+      Serial.println(topicoSync);
       break;
     case MQTT_EVENT_DISCONNECTED:
       if (sessaoAtiva) Serial.println(" MQTT desconectado do broker, tentando reconectar");
@@ -160,6 +202,9 @@ static void aoEventoMqtt(void*, esp_event_base_t, int32_t id, void* dados) {
       break;
     case MQTT_EVENT_DATA:
       recebeDados(ev);
+      break;
+    case MQTT_EVENT_PUBLISHED:
+      if (filaConfirmacoes && ev) xQueueSend(filaConfirmacoes, &ev->msg_id, 0);
       break;
     case MQTT_EVENT_ERROR:
       // So o tipo do erro: o endereco do broker e as credenciais nao aparecem na serial.
@@ -181,7 +226,9 @@ void iniciaRede() {
   montaTopico(topicoStatus, sizeof(topicoStatus), "status");
   montaTopico(topicoComando, sizeof(topicoComando), "comando");
   montaTopico(topicoComandoBuzzer, sizeof(topicoComandoBuzzer), "comando/buzzer");
+  montaTopico(topicoSync, sizeof(topicoSync), "sync/resposta");
   filaComandos = xQueueCreate(TAM_FILA_COMANDOS, sizeof(MensagemComando));
+  filaConfirmacoes = xQueueCreate(TAM_FILA_CONFIRMACOES, sizeof(int));
 
   // Os logs internos do esp_mqtt e do TLS repetiriam cada tentativa; as mensagens acima bastam.
   esp_log_level_set("mqtt_client", ESP_LOG_NONE);
@@ -210,8 +257,12 @@ void iniciaRede() {
   cfg.network.reconnect_timeout_ms = MQTT_RECONEXAO_MS;
   cfg.network.timeout_ms = MQTT_TIMEOUT_MS;
   // Teto das mensagens a espera do PUBACK: protege a memoria (verificaHeap, reinicio.h) se o
-  // broker demorar a confirmar. Cheio, a publicacao falha e o ciclo fica so no cartao.
+  // broker demorar a confirmar. Cheio, a publicacao falha: com o cartao, a linha fica para a
+  // proxima tentativa do envio; sem o cartao, a medicao se perde.
   cfg.outbox.limit = MQTT_OUTBOX_MAX_BYTES;
+  // Saida maior que o padrao (1024 B) para o lote do backlog sair numa mensagem so. A entrada
+  // continua no padrao: a resposta da sincronizacao maior que ele chega em pedacos (recebeDados).
+  cfg.buffer.out_size = MQTT_BUFFER_SAIDA;
 
   cliente = esp_mqtt_client_init(&cfg);
   if (!cliente) {
@@ -353,13 +404,31 @@ bool wifiConectado() { return comIp; }
 
 bool mqttConectado() { return comIp && sessaoAtiva; }
 
-bool publicaMqtt(const char* subtopico, const char* payload, bool retido) {
-  if (!cliente || !mqttConectado()) return false;
+int publicaMqtt(const char* subtopico, const char* payload, bool retido) {
+  if (!cliente || !mqttConectado()) return -1;
   char topico[128];
   montaTopico(topico, sizeof(topico), subtopico);
   // esp_mqtt_client_enqueue nao espera a rede: a tarefa do esp_mqtt envia e aguarda o PUBACK.
-  return esp_mqtt_client_enqueue(cliente, topico, payload, 0, 1, retido ? 1 : 0, true) >= 0;
+  // Com QoS 1 devolve o msg_id (> 0); -1 em erro, -2 com o outbox cheio.
+  int id = esp_mqtt_client_enqueue(cliente, topico, payload, 0, 1, retido ? 1 : 0, true);
+  return id > 0 ? id : -1;
 }
+
+bool recebeConfirmacao(int& msgId) {
+  return filaConfirmacoes && xQueueReceive(filaConfirmacoes, &msgId, 0) == pdTRUE;
+}
+
+uint32_t sessoesMqtt() { return sessoes; }
+
+bool recebeRespostaSync(const char** texto, uint16_t* tamanho) {
+  if (!syncPronto) return false;
+  __sync_synchronize();
+  *texto = bufSync;
+  *tamanho = tamSync;
+  return true;
+}
+
+void liberaRespostaSync() { syncPronto = false; }
 
 bool recebeComando(MensagemComando& m) {
   return filaComandos && xQueueReceive(filaComandos, &m, 0) == pdTRUE;

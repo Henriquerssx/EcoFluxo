@@ -13,7 +13,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { AlertaTela, AtivoCampo, Campo, FichaAlerta, Nivel } from '@/lib/tipos';
 import { buscarFicha, iniciarAtendimento, resolverAlerta } from '@/lib/api';
 import { dur, haQuanto } from '@/lib/formato';
-import { nomeMedicao, valorLeitura } from '@/lib/medicoes';
+import { agruparEixos, nomeMedicao, valorLeitura } from '@/lib/medicoes';
+import { leituraDoAlerta } from '@/lib/leituraAlerta';
 import { quando } from '@/lib/comunicacao';
 import { primeiroNome, sair, type Usuario } from '@/lib/sessao';
 import { esquemaResolucao, type DadosResolucao } from '@/lib/validacao';
@@ -191,6 +192,7 @@ function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: num
   const un = (u: string) => (u === 'C' ? '°C' : u === 'bool' ? '' : u);
   const limiteTxt = l && a.medicao === 'vazamento_detectado' ? 'Crítico quando o sensor detecta água no piso' : l ? [l.atencao !== null ? 'Atenção ' + (l.sentido === 'abaixo' ? 'abaixo de ' : 'a partir de ') + l.atencao.toLocaleString('pt-BR') : null, l.critico !== null ? 'Crítico ' + (l.sentido === 'abaixo' ? 'abaixo de ' : 'a partir de ') + l.critico.toLocaleString('pt-BR') : null].filter(Boolean).join(' · ') + (a.leitura ? ' ' + un(a.leitura.unidade) : '') : null;
   const leitura = textoLeitura(a);
+  const r = leituraDoAlerta(f);
 
   return (
     <div className="m-ficha">
@@ -211,12 +213,20 @@ function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: num
 
       <dl className="tiles m-tiles">
         <div className="wide"><dt>Localização</dt><dd>{[at.edificio, at.local, at.andar].filter(Boolean).join(' · ') || '—'}<small className="fonte">{'Código ' + at.codigo + (at.dispositivo ? ' · dispositivo ' + at.dispositivo : '') + (at.tier1 ? ' · Tier 1' : '')}</small></dd></div>
-        <div className="wide"><dt>{aviso_ ? 'Aviso' : 'Anomalia detectada'}</dt><dd>{a.titulo}<small className="fonte">{a.mensagem}</small></dd></div>
-        <div><dt>{aviso_ ? 'Enviado por' : a.categoria === 'comunicacao' ? 'Tempo sem leitura' : 'Leitura no disparo'}</dt><dd className={aviso_ ? '' : 'num'}>{aviso_ ? a.enviadoPor ?? 'Gestão' : a.categoria === 'comunicacao' && a.leitura ? tempoSemLeitura(a.leitura.valor) : leitura ?? '—'}</dd></div>
-        <div><dt>Responsável</dt><dd>{a.responsavel ?? 'Sem confirmação'}</dd></div>
-        {aviso_ ? null : (
-          <div className="wide"><dt>Limite configurado</dt><dd>{a.categoria === 'comunicacao' ? '3 ciclos sem leitura' : limiteTxt ?? '—'}<small className="fonte">{a.categoria === 'comunicacao' ? 'Regra de comunicação (RF07)' : l?.fonte ?? ''}</small></dd></div>
+        <div className="wide"><dt>{aviso_ ? 'Aviso' : 'Anomalia'}</dt><dd>{a.titulo}{aviso_ || !r.disparo ? <small className="fonte">{a.mensagem}</small> : null}</dd></div>
+        {r.disparo ? (
+          <>
+            <div><dt>No disparo</dt><dd className="num">{leitura ?? r.disparo}{r.limite ? <small className="fonte">limite {r.limite}</small> : null}</dd></div>
+            <div><dt>Agora</dt><dd className="num">{r.agora ? r.agora.texto : '—'}<small className={'fonte' + (r.agora?.dentro ? ' fonte--ok' : '')}>{!r.agora ? 'sem leitura recente' : r.agora.falha ? 'falha de sensor' : r.agora.dentro === null ? quando(r.agora.em) : r.agora.dentro ? 'voltou ao normal' : 'ainda fora do limite'}</small></dd></div>
+          </>
+        ) : (
+          <div><dt>{aviso_ ? 'Enviado por' : a.categoria === 'comunicacao' ? 'Tempo sem leitura' : 'Leitura no disparo'}</dt><dd className={aviso_ ? '' : 'num'}>{aviso_ ? a.enviadoPor ?? 'Gestão' : a.categoria === 'comunicacao' && a.leitura ? tempoSemLeitura(a.leitura.valor) : '—'}</dd></div>
         )}
+        <div><dt>Responsável</dt><dd>{a.responsavel ?? 'Ninguém ainda'}</dd></div>
+        {aviso_ ? null : (
+          <div className="wide"><dt>Faixa configurada</dt><dd>{a.categoria === 'comunicacao' ? '3 ciclos sem leitura' : r.faixa ?? limiteTxt ?? '—'}<small className="fonte">{a.categoria === 'comunicacao' ? 'Regra de comunicação (RF07)' : l?.fonte ?? ''}</small></dd></div>
+        )}
+        {r.criticoPorTempo ? <div className="wide"><dt>Por que Crítico</dt><dd>Sem atendimento além do prazo<small className="fonte">O valor está na faixa de atenção.</small></dd></div> : null}
       </dl>
 
       {a.situacao === 'CONFIRMADO' && registrando ? (
@@ -254,15 +264,15 @@ function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: num
         </ul>
       </section>
 
-      {f.leituras.length ? (
-        <section className="card m-hist" aria-label="Últimas leituras do ativo">
-          <h3>Últimas leituras</h3>
+      {r.outras.length ? (
+        <details className="card m-hist det-mais" aria-label="Outras leituras do ativo">
+          <summary>{'Outras leituras do ativo (' + r.outras.length + ')'}</summary>
           <ul className="plist">
-            {f.leituras.map((x) => (
-              <li key={x.medicao}><div className="t"><b>{nomeMedicao(x.medicao) + ': ' + valorLeitura(x)}</b><small>{x.sensor + ' · ' + quando(x.em)}</small></div><Estado a={LEITURA[x.status]} /></li>
+            {agruparEixos(r.outras).map((x) => (
+              <li key={x.medicao}><div className="t"><b>{nomeMedicao(x.medicao) + ': ' + valorLeitura(x)}</b><small>{(x.eixos ? 'eixos ' + x.eixos + ' · ' : '') + x.sensor + ' · ' + quando(x.em)}</small></div><Estado a={LEITURA[x.status]} /></li>
             ))}
           </ul>
-        </section>
+        </details>
       ) : null}
 
       {f.anteriores.length ? (

@@ -12,6 +12,7 @@ import * as telemetriaRepo from '../repositories/telemetriaRepository.js';
 import * as alertasRepo from '../repositories/alertaRepository.js';
 import { ESTADOS, dispositivoDoAtivo, estadoDeComunicacao, estadoDoAtivo, heartbeatDe, siteDoAtivo } from '../models/ativo.js';
 import { STATUS_ALERTA, nivelDoAlerta, TIPOS_AVISO } from '../models/alerta.js';
+import { grupoDoAtivo } from '../models/consolidacao.js';
 import { paraKwh, paraM3, consumoPorIntervalo, completarInicio, somarSeries, variacaoPercentual, rotuloHora, fronteirasHorarias, diaLocal, disponibilidade } from './calculos.js';
 
 const DIAS_MAPA = 14;
@@ -145,7 +146,11 @@ export async function montarVisaoGeral(site = 'all') {
   // Ativos fora do normal, do mais grave para o menos grave, com a última leitura e a saúde
   // (leituras válidas / recebidas nas últimas 24 h).
   const ordem = e => ESTADOS.indexOf(e);
-  const atencao = ativosEsc.filter(a => estados.get(a.id) !== 'normal').sort((a, b) => ordem(estados.get(a.id)) - ordem(estados.get(b.id))).slice(0, MAX_ATIVOS_ATENCAO);
+  // No mesmo estado, climatização (HVAC) primeiro (RN03) e depois os Tier 1.
+  const hvac = a => (grupoDoAtivo(a) === 'climatizacao' ? 0 : 1);
+  const atencao = ativosEsc.filter(a => estados.get(a.id) !== 'normal')
+    .sort((a, b) => ordem(estados.get(a.id)) - ordem(estados.get(b.id)) || hvac(a) - hvac(b) || (b.is_tier_1 ? 1 : 0) - (a.is_tier_1 ? 1 : 0))
+    .slice(0, MAX_ATIVOS_ATENCAO);
   const [ultimasDoAtivo, contagensDoAtivo] = await Promise.all([
     Promise.all(atencao.map(a => telemetriaRepo.ultimaLeituraDoAtivo(a.id))),
     Promise.all(atencao.map(a => telemetriaRepo.contarDoAtivo(a.id, desde24))),
@@ -164,6 +169,7 @@ export async function montarVisaoGeral(site = 'all') {
     alertas: {
       abertos: alertasEsc.length,
       criticos: criticos.length,
+      atencao: alertasEsc.length - criticos.length,
       pendentes: alertasEsc.filter(a => a.status === STATUS_ALERTA.PENDENTE).length,
       // Mais grave primeiro; depois o mais recente.
       lista: alertasEsc
@@ -185,6 +191,7 @@ export async function montarVisaoGeral(site = 'all') {
     mapa: { dias, linhas: sitesMapa.map(s => ({ site: s, contagens: contagemMapa.get(s) })) },
     ativosAtencao: atencao.map((a, i) => ({
       id: a.id, codigo: a.asset_code, nome: a.name, tipo: a.asset_type, site: siteDoAtivo(a), local: a.locations?.name ?? '',
+      hvac: grupoDoAtivo(a) === 'climatizacao', tier1: !!a.is_tier_1,
       estado: estados.get(a.id),
       leitura: ultimasDoAtivo[i] ? { medicao: ultimasDoAtivo[i].tipo_medicao, valor: Number(ultimasDoAtivo[i].valor), unidade: ultimasDoAtivo[i].unidade } : null,
       ultimaComunicacao: a.last_communication_at,

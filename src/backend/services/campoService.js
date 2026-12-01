@@ -71,13 +71,13 @@ export async function montarCampo(usuario) {
   };
 }
 
-async function alertaDoTecnico(id, usuario) {
+async function alertaDoTecnico(id, usuario, { todos = false } = {}) {
   if (!esquemaIdAlerta.safeParse(id).success) throw falha('Alerta não encontrado.', 404);
   const alerta = await alertasRepo.buscar(id);
   if (!alerta) throw falha('Alerta não encontrado.', 404);
   const ativo = (await ativosRepo.listarComLocal()).find(a => a.id === alerta.asset_id);
   // Alerta de outro prédio responde como inexistente, sem revelar que ele existe.
-  if (!doPredio(usuario, ativo)) throw falha('Alerta não encontrado.', 404);
+  if (!ativo || (!todos && !doPredio(usuario, ativo))) throw falha('Alerta não encontrado.', 404);
   return { alerta, ativo };
 }
 
@@ -90,9 +90,9 @@ const ACAO_TEXTO = {
 };
 
 /** Ficha técnica do ativo e histórico de eventos de um alerta (RF09). */
-export async function fichaDoAlerta(id, usuario) {
+export async function fichaDoAlerta(id, usuario, { todos = false } = {}) {
   const agoraMs = Date.now();
-  const { alerta, ativo } = await alertaDoTecnico(id, usuario);
+  const { alerta, ativo } = await alertaDoTecnico(id, usuario, { todos });
   const [eventos, anteriores, leituras, dispositivos, limiares] = await Promise.all([
     alertasRepo.eventosDoAlerta(alerta.id),
     alertasRepo.doAtivo(alerta.asset_id, 8),

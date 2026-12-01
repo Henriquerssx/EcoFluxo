@@ -60,8 +60,9 @@ export async function montarAtivos() {
     });
   }
 
-  // Mais grave primeiro; no mesmo estado, Tier 1 primeiro (RN03) e depois pelo código.
-  lista.sort((x, y) => ESTADOS.indexOf(x.estado) - ESTADOS.indexOf(y.estado) || (y.tier1 ? 1 : 0) - (x.tier1 ? 1 : 0) || x.codigo.localeCompare(y.codigo));
+  // Mais grave primeiro; no mesmo estado, climatização (HVAC) primeiro (RN03), depois Tier 1 e o código.
+  const hvac = x => (x.grupo === 'climatizacao' ? 0 : 1);
+  lista.sort((x, y) => ESTADOS.indexOf(x.estado) - ESTADOS.indexOf(y.estado) || hvac(x) - hvac(y) || (y.tier1 ? 1 : 0) - (x.tier1 ? 1 : 0) || x.codigo.localeCompare(y.codigo));
 
   return {
     atualizadoEm: new Date(agoraMs).toISOString(),
