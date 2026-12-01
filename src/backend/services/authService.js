@@ -235,3 +235,15 @@ export async function redefinirSenha(corpo) {
   guardar(revogadasAntes, data.user.id, Date.now());
   return { usuarioId: data.user.id };
 }
+
+/**
+ * Emite um JWT de sessão assinado com o mesmo segredo da plataforma (usado pelo login federado
+ * com Google OAuth em googleOAuthService.js para manter sessão, expiração e revogação unificadas).
+ * @returns {Promise<{ token: string, maxAgeS: number, sessao: object }>}
+ */
+export async function emitirSessao({ id, nome, email, perfil, predios = [] }) {
+  const listaPredios = Array.isArray(predios) ? predios.filter(x => typeof x === 'string').slice(0, 50) : [];
+  const sessao = { sid: randomUUID(), id, nome, email, perfil, predios: listaPredios };
+  const token = await assinarToken(sessao, segredo, duracaoS());
+  return { token, maxAgeS: duracaoS(), sessao: { ...sessao, exp: Date.now() + duracaoS() * 1000 } };
+}

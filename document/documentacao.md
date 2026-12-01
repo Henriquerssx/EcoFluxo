@@ -142,11 +142,11 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Associada às declarações de correspondência, a metodologia incorpora o **processo de verificação de conformidade (*conformance testing*)**, fundamentado nos pontos de referência definidos na Visão Tecnológica e nos conceitos formais da Parte 2 da norma [<sup>41</sup>](#r41), [<sup>42</sup>](#r42). Em projetos iterativos de sistemas distribuídos e IoT, essa articulação metodológica possibilita confrontar continuamente os protótipos desenvolvidos com os requisitos funcionais, os atributos de qualidade e as regras de negócio estabelecidas, garantindo integridade arquitetural ao longo de todo o ciclo de desenvolvimento [<sup>44</sup>](#r44), [<sup>45</sup>](#r45).
 
-# <a name="c3"></a>3. Desenvolvimento e Resultados 
+# <a name="c3"></a>3. Desenvolvimento e Resultados
 
 ## 3.1. Domínio de Fundamentos de Negócio
 
-### 3.1.1. Contexto da Indústria (sprint 1)	
+### 3.1.1. Contexto da Indústria (sprint 1)
 
 &nbsp;&nbsp;&nbsp;&nbsp;A JLL atua no setor de serviços imobiliários comerciais (*Commercial Real Estate Services*), com foco no segmento de gestão integrada de propriedades e *facilities* (*Integrated Facilities Management*) para clientes corporativos. É um setor global, cada vez mais dependente de dados e tecnologia, no qual poucas multinacionais disputam os grandes contratos.
 
@@ -178,7 +178,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;**Ameaça de produtos substitutos (média).** O principal substituto dos serviços da JLL é o próprio cliente cuidar da gestão de seus prédios com uma equipe interna (*in-house*) ou contratar cada serviço diretamente com fornecedores especializados, sem uma gestora integrada. O cliente também pode comprar sistemas de monitoramento direto dos fabricantes ou de startups. Ainda assim, internalizar a gestão exige formar equipes especializadas, administrar vários fornecedores e montar relatórios de consumo e de sustentabilidade, algo caro e difícil de fazer sem a escala da JLL. A solução reforça esse diferencial ao reunir manutenção, consumo e sustentabilidade em um só lugar.
 
-### 3.1.2. Análise SWOT (sprint 1)	
+### 3.1.2. Análise SWOT (sprint 1)
 
 &nbsp;&nbsp;&nbsp;&nbsp;A análise SWOT organiza, em quatro quadrantes, os fatores que influenciam a atuação de uma empresa. Forças (*Strengths*) e fraquezas (*Weaknesses*) são aspectos internos, que dependem da própria JLL. Oportunidades (*Opportunities*) e ameaças (*Threats*) são aspectos externos, que vêm do mercado, dos clientes e dos concorrentes. A análise usa os dados das seções 3.1.1 e 3.1.1.1 e da reunião de *kickoff* com a JLL. A Figura 2 apresenta a matriz.
 
@@ -198,7 +198,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Em resumo, a JLL tem escala e contratos estáveis, mas ainda depende de processos manuais e de parceiros para monitorar os edifícios. A plataforma proposta aproveita a escala da JLL e a demanda por manutenção preditiva e por ESG para reduzir a dependência de fornecedores e comprovar os resultados aos clientes.
 
-### 3.1.3. Descrição da Solução a ser Desenvolvida (sprint 1)	
+### 3.1.3. Descrição da Solução a ser Desenvolvida (sprint 1)
 
 #### 3.1.3.1 Qual é o problema a ser resolvido
 
@@ -261,9 +261,9 @@
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;As medidas serão verificadas primeiro nos testes do protótipo (seção 3.4) e depois na validação com as equipes técnicas e os gestores de *facilities* da JLL, prevista no TAPI [<sup>1</sup>](#r1). As metas de 95% e 80% foram definidas pela equipe como critérios de aceite da prova de conceito. Já a redução de custos e de consumo, citada na seção 3.1.3.4, só poderá ser medida depois que a solução for implantada em edifícios reais, comparando os indicadores antes e depois da instalação. 
-	
-### 3.1.4. Value Proposition Canvas (sprint 1)	
+&nbsp;&nbsp;&nbsp;&nbsp;As medidas serão verificadas primeiro nos testes do protótipo (seção 3.4) e depois na validação com as equipes técnicas e os gestores de *facilities* da JLL, prevista no TAPI [<sup>1</sup>](#r1). As metas de 95% e 80% foram definidas pela equipe como critérios de aceite da prova de conceito. Já a redução de custos e de consumo, citada na seção 3.1.3.4, só poderá ser medida depois que a solução for implantada em edifícios reais, comparando os indicadores antes e depois da instalação.
+
+### 3.1.4. Value Proposition Canvas (sprint 1)
 
 &nbsp;&nbsp;&nbsp;&nbsp;O *Value Proposition Canvas* mostra se uma solução atende, de fato, ao que o cliente precisa. Ele tem dois lados. O perfil do cliente reúne as tarefas que ele tenta realizar, as dores que atrapalham essas tarefas e os ganhos que ele espera ter. O mapa de valor reúne os produtos e serviços oferecidos, como eles aliviam essas dores e como criam esses ganhos [<sup>10</sup>](#r10). Neste canvas, o cliente é a operação de *facilities* da JLL, representada pelas três personas (seção 3.2.1). Quando o canvas fala em evitar paradas ou reduzir custos, refere-se aos edifícios dos clientes da JLL, que ela precisa atender bem para renovar os contratos. A Figura 3 apresenta o canvas.
 
@@ -525,7 +525,7 @@
 1. **Dados Operacionais de Telemetria (vazão, volume, vazamento, corrente, tensão, temperatura, umidade e ocupação):** Coletados sob a base legal do **Legítimo Interesse** (Art. 7º, IX da LGPD) e execução contratual com a JLL, com a finalidade exclusiva de monitorar o funcionamento de maquinários prediais críticos, analisar o balanço hídrico/energético, detectar precocemente vazamentos e anomalias mecânicas, disparar alertas técnicos e gerar relatórios de sustentabilidade e ESG.
 2. **Registros de Conexão e Acesso à Aplicação (endereço IP, porta lógica, data, horário, identificador de sessão e rotas acessadas):** Coletados sob a base legal de **Cumprimento de Obrigação Legal** (Art. 7º, II da LGPD c/c **Art. 15 da Lei nº 12.965/2014 — Marco Civil da Internet**), com a finalidade estrita de rastrear acessos administrativos, mitigar incidentes de segurança cibernética, assegurar a integridade da plataforma e manter registro probatório de intervenções críticas nos equipamentos monitorados.
 
-#### 3.1.6.6 Onde os dados ficam armazenados 
+#### 3.1.6.6 Onde os dados ficam armazenados
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os dados da aplicação serão armazenados no Supabase, com cópia local no cartão microSD do dispositivo, enquanto a plataforma web será hospedada na Vercel. O acesso às informações deverá ser restrito aos usuários e responsáveis autorizados, conforme as permissões estabelecidas no sistema.
 
@@ -538,7 +538,7 @@
 
 #### 3.1.6.8 Uso de cookies e/ou tecnologias semelhantes
 
-&nbsp;&nbsp;&nbsp;&nbsp;A plataforma utilizará cookies para autenticação. Após o login com e-mail e senha, o token JWT será armazenado em um cookie com os atributos HttpOnly, que impede sua leitura direta por scripts executados no navegador, Secure, que faz o cookie ser enviado só por HTTPS, e SameSite, que limita seu envio em requisições vindas de outros sites. Não está prevista a utilização de cookies para publicidade ou rastreamento comercial [<sup>14</sup>](#r14). O painel também guarda no navegador (*localStorage*) os ajustes do assistente Luna escolhidos pelo usuário, sem dados pessoais.
+&nbsp;&nbsp;&nbsp;&nbsp;A plataforma utilizará cookies para autenticação. Após o login com e-mail e senha, o token JWT será armazenado em um cookie com os atributos HttpOnly, que impede sua leitura direta por scripts executados no navegador, Secure, que faz o cookie ser enviado só por HTTPS, e SameSite, que limita seu envio em requisições vindas de outros sites. No login federado com Google (OAuth 2.0), o servidor também utiliza um cookie temporário `HttpOnly` (`ecofluxo_oauth_google`, com duração de 5 minutos) exclusivamente para validar o estado PKCE/`state` da autenticação antes de emitir o mesmo cookie de sessão. Não está prevista a utilização de cookies para publicidade ou rastreamento comercial [<sup>14</sup>](#r14). O painel também guarda no navegador (*localStorage*) os ajustes do assistente Luna escolhidos pelo usuário, sem dados pessoais.
 
 #### 3.1.6.9 Com quem esses dados são compartilhados (parceiros, fornecedores, subcontratados)
 
@@ -574,9 +574,9 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Em consonância com o Artigo 41 da LGPD [<sup>15</sup>](#r15), a equipe estabelece a governança de privacidade e indica o ponto de contato formal do Encarregado pelo Tratamento de Dados Pessoais (DPO):
 
-- **Encarregada de Proteção de Dados (DPO Acadêmica):** Nathiele Laisa de Mello Gonçalves  
-- **E-mail Institucional:** nathiele.goncalves@sou.inteli.edu.br  
-- **Canal de Privacidade do Projeto:** privacidade.ecofluxo@hydrovolt.com.br  
+- **Encarregada de Proteção de Dados (DPO Acadêmica):** Nathiele Laisa de Mello Gonçalves
+- **E-mail Institucional:** nathiele.goncalves@sou.inteli.edu.br
+- **Canal de Privacidade do Projeto:** privacidade.ecofluxo@hydrovolt.com.br
 
 &nbsp;&nbsp;&nbsp;&nbsp;O Encarregado atua como canal de comunicação entre a equipe de desenvolvimento da EcoFluxo, os operadores da JLL e a Autoridade Nacional de Proteção de Dados (ANPD), sendo responsável por acolher comunicações, orientar a equipe quanto às práticas de segurança da informação e adotar as providências cabíveis para o pleno cumprimento da legislação.
 
@@ -699,7 +699,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Em uma instalação real, o protótipo precisaria ser adaptado. Seriam necessários: caixa com proteção contra poeira e umidade (IP65) e fonte industrial; sensores de corrente dimensionados para a carga do equipamento monitorado; sensor de temperatura de contato e acelerômetro industrial no lugar do MPU-6050; placa de circuito impresso no lugar da protoboard; e conectividade planejada para o ambiente (Wi-Fi, 4G ou LoRaWAN). Essa evolução está prevista como etapa futura do projeto.
 
-## 3.2. Domínio de Fundamentos de Experiência de Usuário 
+## 3.2. Domínio de Fundamentos de Experiência de Usuário
 
 #### Distinção Fundamental entre Consumidor (Cliente B2B / Decisor) e Usuário (Operador da Solução)
 
@@ -723,7 +723,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;A conexão entre consumidor e usuário na plataforma EcoFluxo é regida por uma relação de **causa e efeito direta**: os resultados contratuais e financeiros demandados pelo **consumidor** (reduzir perdas hídricas, mitigar desperdício elétrico e prevenir quebras catastróficas de maquinário crítico) só se materializam se a solução entregar altíssima usabilidade e eficácia para o **usuário final**. Se o aplicativo móvel for complexo, lento ou inapto para operação com luvas no subsolo, os alertas não serão atendidos a tempo, a falha física ocorrerá e as metas econômicas do consumidor JLL serão frustradas. Por isso, as decisões de design da EcoFluxo equilibram o rigor das métricas corporativas da JLL com a ergonomia prática do operador em campo.
 
-### 3.2.1. Personas (sprint 1)	
+### 3.2.1. Personas (sprint 1)
 
 &nbsp;&nbsp;&nbsp;&nbsp;Uma persona é uma representação fictícia, porém realista, de um grupo de usuários da solução [<sup>16</sup>](#r16), construída a partir de informações reais sobre esse público [<sup>17</sup>](#r17). Neste projeto, as personas orientam a priorização dos requisitos funcionais e das regras de negócio (seções 3.3.1 e 3.3.2) e sustentam a rastreabilidade entre persona, requisito e teste na Matriz de Rastreabilidade (seção 3.3.4). Foram definidas três personas, do nível estratégico ao operacional: Consultor de Sustentabilidade, Coordenador de *Facilities* e Técnico de Manutenção.
 
@@ -752,7 +752,7 @@
 
 ##### Contextualização e Aplicação do DigComp ao Ambiente Predial Brasileiro
 
-&nbsp;&nbsp;&nbsp;&nbsp;O referencial **DigComp (Digital Competence Framework)** da Comissão Europeia [<sup>25</sup>](#r25) foi adotado para calibrar a complexidade das interfaces da solução de acordo com a proficiência digital estimada para os profissionais da JLL no Brasil. Enquanto profissionais de níveis estratégico e tático apresentam domínio avançado em manipulação analítica de dados e planilhas, a força técnica de campo (técnicos hidráulicos e eletricistas) atua predominantemente no **níveis básico e intermediário do DigComp**. 
+&nbsp;&nbsp;&nbsp;&nbsp;O referencial **DigComp (Digital Competence Framework)** da Comissão Europeia [<sup>25</sup>](#r25) foi adotado para calibrar a complexidade das interfaces da solução de acordo com a proficiência digital estimada para os profissionais da JLL no Brasil. Enquanto profissionais de níveis estratégico e tático apresentam domínio avançado em manipulação analítica de dados e planilhas, a força técnica de campo (técnicos hidráulicos e eletricistas) atua predominantemente no **níveis básico e intermediário do DigComp**.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Isso fundamenta a decisão de design de **não exigir interpretação de dashboards complexos ou manipulação de parâmetros matemáticos na camada operacional de campo**, direcionando a experiência para alertas em cartões com código de cores semafórico universal, confirmações em 1 toque e leitura direta no display local do microcontrolador.
 
@@ -1067,7 +1067,7 @@
 - **Onde Entrou na Ficha:** Seções *Desafios e dores* (apuração manual nos medidores e falhas descobertas tardiamente), *Metas* (eliminar anotações em papel) e *Cenários de uso* (atendimento em áreas ruidosas e com luvas).
 - **Implicação Direta na Interface EcoFluxo:** Interface mobile responsiva focada estritamente em fila de ocorrências (sem gráficos densos), cartões com semáforo visual de alta legibilidade, display LCD local para leitura física direta no barrilete e mecanismo de buffer offline para retenção de dados durante perda de sinal (RF01, RF03 e RF08).
 
-### 3.2.2. Jornada do Usuário e Storyboard (sprint 2)	
+### 3.2.2. Jornada do Usuário e Storyboard (sprint 2)
 
 #### Metodologia e Processo de Construção dos Artefatos de UX
 
@@ -1427,7 +1427,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Todo o conteúdo narrativo, incluindo o roteiro sequencial das seis cenas, as ações e tomadas de decisão da persona em campo, os pontos de interferência entre os atores (Juliana Ribeiro, Pedro Vaz, fornecedor especializado e ocupantes) e as respostas automatizadas da plataforma, foi concebido, redigido e validado criticamente pelo grupo a partir do TAPI [<sup>1</sup>](#r1) e dos testes do protótipo físico e simulado.
 
-## 3.3. Solução Técnica	
+## 3.3. Solução Técnica
 
 ### 3.3.1. Requisitos Funcionais (sprint 1, refinar e atualizar até sprint 5)
 
@@ -1557,7 +1557,7 @@
 
 - **(a) Acesso por perfil:** um roteiro automatizado de requisições, autenticado com cada conta, chama todas as rotas de página e de API das áreas do Quadro 3. Meta: 100% das combinações marcadas como "Não" retornam HTTP 403, sem dados no corpo da resposta; as marcadas como "Só leitura" recusam alterações com HTTP 403; e, sem sessão, todas as rotas retornam HTTP 401 ou levam à tela de login;
 - **(b) Senhas:** consulta à tabela de usuários do Supabase. Meta: 100% das senhas aparecem como *hash* bcrypt (prefixo `$2`), e a busca pelas senhas das contas de teste no repositório e nos logs retorna zero ocorrências;
-- **(c) Sessão:** após o login, a aba de cookies das ferramentas do navegador mostra o cookie de sessão. Meta: o cookie tem os atributos HttpOnly, Secure e SameSite=Lax, e `document.cookie`, no console, não mostra o token. No uso padrão do pacote `@supabase/ssr`, os cookies de sessão podem ser lidos pelo navegador; para cumprir este item, o login e a renovação da sessão precisam ser feitos pelo servidor da aplicação. Essa escolha será confirmada na arquitetura da solução (seção 3.3.5), e, se a equipe optar pelo uso padrão, este item e as seções 3.1.6.8 e 3.1.6.10 serão revistos juntos;
+- **(c) Sessão:** após o login, a aba de cookies das ferramentas do navegador mostra o cookie de sessão. Meta: o cookie tem os atributos HttpOnly, Secure e SameSite=Lax, e `document.cookie`, no console, não mostra o token. No uso padrão do pacote `@supabase/ssr`, os cookies de sessão podem ser lidos pelo navegador; para cumprir este item, o login e a renovação da sessão precisam ser feitos pelo servidor da aplicação. O login federado com Google (`GET /api/auth/google` e `/api/auth/google/callback`) segue o mesmo modelo server-side (redirect com PKCE, `state`, `nonce` e verificação *fail-closed* em `public.profiles`), emitindo o mesmo cookie `HttpOnly` sem expor tokens ao navegador. Essa escolha será confirmada na arquitetura da solução (seção 3.3.5), e, se a equipe optar pelo uso padrão, este item e as seções 3.1.6.8 e 3.1.6.10 serão revistos juntos;
 - **(d) Comunicação:** uma requisição por `http://` e conexões de teste ao broker MQTT. Meta: o `http://` é redirecionado para `https://` com certificado válido; um cliente MQTT sem TLS ou sem credencial é recusado; um dispositivo que tenta publicar no tópico de um ativo que não é seu (`jll/{propriedade}/{ativo}/telemetria`, [**RF05**](#rf05)) é barrado pela lista de controle de acesso (ACL) do broker, e a mensagem não chega aos assinantes; e o painel do broker mostra os dispositivos conectados pela porta 8883. O broker adotado na arquitetura é o **EMQX Cloud** (seção 3.3.5), configurado com TLS e ACL por tópico;
 - **(e) Banco e chaves:** consulta às tabelas do Supabase e varredura do repositório e do código enviado ao navegador. Meta: acesso por linha (RLS) ativo em 100% das tabelas; uma consulta direta às tabelas com a chave pública (*anon*), sem login, retorna vazio; e nenhuma chave secreta (chave de serviço do Supabase ou credencial do broker) é encontrada. A chave pública fica no navegador por definição, e é a RLS que limita o que ela alcança;
 - **(f) Registro de acessos:** para cada perfil, um login correto, um com senha errada e um acesso negado; depois, um registro com data de mais de 6 meses, inserido de propósito. Meta: 100% dos eventos aparecem no registro com usuário, endereço IP, data e hora, rota e resultado, e o registro antigo é apagado pela rotina de retenção (seção 3.1.6.7).
@@ -2067,7 +2067,7 @@ flowchart TB
 
 > **Nota:** Os componentes ativos de hardware, comunicação e aplicação correspondem diretamente aos blocos do diagrama de arquitetura; os passivos (`R1` a `R13`, `C1`, `C2`), conectores, cabos, protoboard e o conjunto hidráulico de demonstração complementam o circuito físico de bancada.
 
-### 3.3.7. Arquitetura Refinada da Solução (sprint 5)	
+### 3.3.7. Arquitetura Refinada da Solução (sprint 5)
 
 _Descreva a revisão da arquitetura técnica da solução de forma detalhada (visão de arquitetura). <br>
 
@@ -2076,7 +2076,7 @@ Justifique como a arquitetura suporta os requisitos funcionais e não funcionais
 A revisão deverá incluir comentários sobre cada ponto levantado, mostrando como os ajustes foram realizados, além da descrição da arquitetura revisada._
 
 
-## 3.4. Resultados	
+## 3.4. Resultados
 
 ### 3.4.1. Protótipo Inicial do Projeto usando o Simulador Wokwi (sprint 1)
 
@@ -3186,7 +3186,7 @@ Clique em uma imagem para abrir o arquivo original.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Não foi incluído caso de teste para o detector de bomba ligada sem pulsos, porque ele não foi implementado.
 
-### 3.4.3. Protótipo do Projeto com MQTT e I2C (sprint 3)	
+### 3.4.3. Protótipo do Projeto com MQTT e I2C (sprint 3)
 
 &nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, o protótipo físico da seção 3.4.2 recebe cinco sensores (Figura 16):
 
@@ -3951,7 +3951,7 @@ Clique em uma imagem para abrir o arquivo original.
 </details>
 
 
-### 3.4.4. Protótipo Físico do Projeto (online) (sprint 4)	
+### 3.4.4. Protótipo Físico do Projeto (online) (sprint 4)
 
 _Aqui você deve registrar diversas situações de uso de seu sistema como um todo, indicando exemplos de ação do usuário e resposta do sistema, apontando como o ambiente deverá estar configurado para receber a ação e produzir a resposta. Estes registros serão utilizados para testar seu sistema, portanto, descreva várias situações, incluindo não apenas casos de sucesso, mas também de falha nos comportamentos do sistema. <br>
 **Desta vez, utilize diagramas de sequência UML para descrever os fluxos de teste do sistema.** <br>
@@ -4367,7 +4367,7 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 - volume: 60 mil linhas antigas migradas em poucos segundos;
 - limpeza da telemetria, que agora mantém a última amostra de cada sensor e o maior `boot_id`, para a sincronização não pedir o cartão inteiro de volta.
 
-### 3.4.5. Protótipo Final do Projeto (sprint 5)	
+### 3.4.5. Protótipo Final do Projeto (sprint 5)
 
 _Registre as situações de uso do sistema revisadas utilizando a modelagem UML para descrever os fluxos de teste. <br>
 Também inclua figuras da versão final do protótipo físico e dashboards, além de descrições dos testes realizados para ilustrar o funcionamento do protótipo._

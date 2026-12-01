@@ -55,6 +55,13 @@ export const config = {
   // Endereço público do painel: base do link de redefinição de senha enviado por e-mail e origem
   // aceita nos pedidos que alteram algo (CSRF). Fica no .env (e não vem do cabeçalho Host do pedido)
   // para ninguém forjar o link. Vários endereços: separados por vírgula; o primeiro vai no e-mail.
+  // Login com Google (OAuth 2.0 / OIDC, RF01 / RNF06): credenciais Web do Google Cloud Console.
+  // Sem elas, a opção de login com Google responde indisponível sem afetar e-mail e senha.
+  google: {
+    clientId: texto('GOOGLE_CLIENT_ID'),
+    clientSecret: texto('GOOGLE_CLIENT_SECRET'),
+    redirectUri: texto('GOOGLE_REDIRECT_URI'),
+  },
   painelUrl: painelUrls()[0],
   origensPainel: origensPermitidas(painelUrls()),
   // Luna (agente de IA): a chave do Google Gemini fica só no servidor; o navegador nunca a recebe.
@@ -78,7 +85,7 @@ export const config = {
 };
 
 // Valores de exemplo do .env.example contam como ausentes.
-export const preenchido = v => !!v && !/SEU_PROJETO|CHAVE_SERVICE_ROLE|ENDERECO_DO_BROKER|USUARIO_DO_BACKEND|SENHA_DO_BACKEND|CHAVE_DO_GEMINI|TROQUE_/.test(v);
+export const preenchido = v => !!v && !/SEU_PROJETO|CHAVE_SERVICE_ROLE|ENDERECO_DO_BROKER|USUARIO_DO_BACKEND|SENHA_DO_BACKEND|CHAVE_DO_GEMINI|TROQUE_|SEU_GOOGLE_CLIENT_ID|SEU_GOOGLE_CLIENT_SECRET/.test(v);
 
 export function faltando(grupo) {
   const exigidas = {

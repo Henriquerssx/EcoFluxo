@@ -86,6 +86,7 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 | Cabeçalhos | API com `helmet`; painel com CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` e HSTS | `helmet`, `next.config.ts` |
 | Recuperação de senha | Token do link amarrado ao último pedido de recuperação da conta (menos de 1 h) e de uso único: depois da troca, a sessão do link é revogada no Supabase Auth | Supabase Auth |
 | Auditoria | Login (sucesso e falha), saída, acesso negado (API e páginas), pedidos recusados por origem e recuperação de senha gravados em `audit_logs`, com IP e navegador | — |
+| Login com Google (OAuth 2.0) | Fluxo Authorization Code + PKCE (`S256`) + `state` + `nonce` via redirect no backend, validação RS256 do `id_token` e política *fail-closed* contra `public.profiles` (contas não pré-cadastradas são bloqueadas e auditadas como `LOGIN_GOOGLE` / `NO_PROFILE`) | `jose` |
 | Enumeração | Mesma mensagem para e-mail inexistente e senha errada, no login e na recuperação | — |
 
 ## Alertas e visão do técnico
@@ -286,6 +287,10 @@ SESSAO_SEGREDO=TROQUE_POR_UM_SEGREDO_ALEATORIO
 SESSAO_HORAS=8
 PAINEL_URL=http://localhost:3001
 
+GOOGLE_CLIENT_ID=SEU_GOOGLE_CLIENT_ID
+GOOGLE_CLIENT_SECRET=SEU_GOOGLE_CLIENT_SECRET
+GOOGLE_REDIRECT_URI=
+
 SENHA_TESTE_GESTOR=TROQUE_A_SENHA
 SENHA_TESTE_CONSULTOR=TROQUE_A_SENHA
 SENHA_TESTE_TECNICO=TROQUE_A_SENHA
@@ -308,6 +313,7 @@ SENHA_TESTE_TECNICO=TROQUE_A_SENHA
 - `SESSAO_SEGREDO`: segredo que assina o cookie da sessão, com no mínimo 32 caracteres. Gere um com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Sem ele, o backend usa um segredo temporário, e todos precisam entrar de novo quando o servidor reinicia.
 - `SESSAO_HORAS`: duração da sessão, em horas (de 1 a 12).
 - `PAINEL_URL`: endereço do painel. É a origem aceita nos pedidos que alteram algo (proteção contra CSRF) e a base do link do e-mail de recuperação de senha. Para abrir o painel por mais de um endereço, separe-os por vírgula; o primeiro vai no e-mail (`localhost` e `127.0.0.1` valem como o mesmo endereço). Cadastre também `PAINEL_URL/redefinir-senha` em Supabase > `Authentication` > `URL Configuration` > `Redirect URLs`; sem isso, o link do e-mail leva para a URL padrão do projeto.
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `GOOGLE_REDIRECT_URI` *(opcionais)*: credenciais OAuth 2.0 Web do Google Cloud Console para o botão **Entrar com Google**. Cadastre `PAINEL_URL/api/auth/google/callback` como URI de redirecionamento autorizado (ou informe `GOOGLE_REDIRECT_URI` para sobrescrever). Somente contas Google com e-mail verificado e já cadastradas em `public.profiles` conseguem entrar (*fail-closed*).
 - `SENHA_TESTE_GESTOR`, `SENHA_TESTE_CONSULTOR` e `SENHA_TESTE_TECNICO`: senhas dos usuários de teste, com 10 a 128 caracteres, pelo menos uma letra e um número (a mesma política da troca de senha; o `npm run usuarios:teste` recusa as fracas). Escolha as suas; elas ficam só no `.env`.
 
 &ensp; O `.env` está no `.gitignore` e não vai para o repositório. Nunca coloque chaves reais no `.env.example`.
@@ -430,6 +436,8 @@ npm test
 | Rota | Quem acessa | O que devolve |
 |---|---|---|
 | `POST /api/auth/entrar` | Público | Login com `{ email, senha }`: cria o cookie da sessão e devolve o usuário |
+| `GET /api/auth/google` | Público | Inicia o login com Google (OAuth 2.0 + PKCE): grava cookie temporário `HttpOnly` e redireciona ao Google |
+| `GET /api/auth/google/callback` | Público | Valida `state`, PKCE, `id_token` (RS256 + `email_verified`) e `public.profiles` (*fail-closed*); cria o cookie da sessão e redireciona ao painel |
 | `GET /api/auth/sessao` | Público | Usuário da sessão atual, ou 401 |
 | `POST /api/auth/sair` | Público | Encerra a sessão e apaga o cookie |
 | `POST /api/auth/recuperar` | Público | Pede o e-mail de recuperação de senha para `{ email }` (resposta sempre igual) |
