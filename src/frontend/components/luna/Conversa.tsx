@@ -4,7 +4,7 @@
 // pergunta foi feita por voz.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import type { VisaoGeral } from '@/lib/tipos';
-import { buscarResumoLuna, sugestoesDo, perguntar, semChamado, type AcaoLuna, type CartaoLuna, type ConfigLuna, type ContextoLuna, type MensagemLuna, type RespostaLuna, type TomLuna } from '@/lib/luna';
+import { sugestoesDo, perguntar, semChamado, type AcaoLuna, type CartaoLuna, type ConfigLuna, type ContextoLuna, type MensagemLuna, type TomLuna } from '@/lib/luna';
 import { idiomaSalvo } from '@/lib/idioma';
 import { mudarPreferencia, preferencias, usePreferencias, type Preferencias } from '@/lib/preferencias';
 import { sparkPath } from '@/lib/graficos';
@@ -114,12 +114,6 @@ const AJUSTES: { chave: ChaveLigaDesliga; titulo: string; texto: string }[] = [
   { chave: 'entrada', titulo: 'Entrada ao abrir a plataforma', texto: 'A Luna entra voando e cumprimenta você (a plataforma trava por alguns segundos).' },
 ];
 
-/** Nome da tela para o cabeçalho da conversa ("Vendo: …"). */
-const NOME_TELA: Record<string, string> = {
-  visao: 'Visão geral', ativos: 'Ativos', alertas: 'Central de alertas', limites: 'Limites de alerta',
-  indicadores: 'Indicadores de consumo', comparar: 'Comparar edifícios', exportar: 'Exportar dados',
-  inicio: 'Início', 'campo-alertas': 'Fila de alertas', conta: 'Conta', ficha: 'Ficha do alerta',
-};
 const MAX_GUARDADAS = 30;
 
 export function LunaConversa({
@@ -149,7 +143,6 @@ export function LunaConversa({
   const [ouvindo, setOuvindo] = useState(false);
   const [falando, setFalando] = useState(false);
   const [online, setOnline] = useState(true);
-  const [agora, setAgora] = useState<RespostaLuna | null>(null);
 
   // Refs com o valor mais recente, para os eventos do microfone e da fala.
   const r = useRef({ msgs, busy, falando, dados, edificio, contexto });
@@ -174,17 +167,6 @@ export function LunaConversa({
       window.sessionStorage.setItem(chaveConversa, JSON.stringify(guardar));
     } catch { /* sem armazenamento */ }
   }, [msgs, busy, chaveConversa]);
-
-  // Ao abrir sem conversa: o resumo de agora, montado no servidor sem IA (não gasta a cota do Gemini).
-  const chaveCtx = contexto.tela + '|' + (contexto.alertaId ?? '');
-  useEffect(() => {
-    if (!aberto || msgs.length || !online) return;
-    let vivo = true;
-    setAgora(null);
-    void buscarResumoLuna(r.current.contexto).then((res) => { if (vivo) setAgora(res); });
-    return () => { vivo = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aberto, chaveCtx, online, msgs.length === 0]);
 
   // Conexão: com a internet fora, a Luna avisa que está indisponível (e não trava a tela).
   useEffect(() => {
@@ -435,7 +417,7 @@ export function LunaConversa({
             <LunaAvatar tam="md" estado={estadoCabecalho} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <b>Luna</b>
-              <small className="mind-ctx">{!online ? 'Sem conexão: indisponível' : contexto.tela && NOME_TELA[contexto.tela] ? 'Vendo: ' + NOME_TELA[contexto.tela] : ''}</small>
+{!online ? <small className="mind-ctx" role="status">Sem conexão: indisponível</small> : null}
             </div>
             <Rb icone="settings" label="Seus ajustes da Luna" cls="rb--sm" ariaPressed={settings} onClick={() => setSettings((s) => !s)} />
             <Rb icone="x" label="Fechar a Luna" cls="rb--sm" onClick={fechar} />
@@ -528,14 +510,6 @@ export function LunaConversa({
                     <LunaAvatar tam="lg" estado={estadoHello} />
                     <h4>Oi, {prefs.tratamento || primeiroNome(usuario)}! Eu sou a <span>Luna</span></h4>
                     <p>{usuario?.perfil === 'consultor' ? 'Pergunte sobre o consumo, a saúde dos dados e o desempenho de sustentabilidade de cada prédio.' : usuario?.perfil === 'tecnico' ? 'Pergunte por onde começar, o que é mais crítico e o que aconteceu em cada alerta da sua fila.' : 'Pergunte sobre as medições, o consumo, os alertas e os dispositivos da bancada.'} Escreva ou toque no microfone e fale.</p>
-                    {agora ? (
-                      <section className="luna-agora" aria-label="Resumo de agora">
-                        <b><Icone n="clock" cls="xs" />Agora</b>
-                        <p>{agora.text}</p>
-                        {agora.cards.map((c, k) => <Cartao key={k} c={c} />)}
-                        <Acoes acoes={agora.acoes} aoAcao={aoAcao} />
-                      </section>
-                    ) : null}
                     <div className="luna-sug">
                       {sugestoesDo(usuario?.perfil, contexto).map(([ic, q]) => (
                         <button type="button" key={q} onClick={() => mindAsk(q)}><span className="ic"><Icone n={ic as NomeIcone} cls="sm" /></span>{q}</button>

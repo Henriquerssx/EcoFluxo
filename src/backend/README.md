@@ -86,6 +86,7 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 | Cabeçalhos | API com `helmet`; painel com CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` e HSTS | `helmet`, `next.config.ts` |
 | Recuperação de senha | Token do link amarrado ao último pedido de recuperação da conta (menos de 1 h) e de uso único: depois da troca, a sessão do link é revogada no Supabase Auth | Supabase Auth |
 | Auditoria | Login (sucesso e falha), saída, acesso negado (API e páginas), pedidos recusados por origem e recuperação de senha gravados em `audit_logs`, com IP e navegador | — |
+| Login com Google (OAuth 2.0) | Fluxo Authorization Code + PKCE (`S256`) + `state` + `nonce` via redirect no backend, validação RS256 do `id_token` e política *fail-closed* contra `public.profiles` (contas não pré-cadastradas são bloqueadas e auditadas como `LOGIN_GOOGLE` / `NO_PROFILE`) | `jose` |
 | Enumeração | Mesma mensagem para e-mail inexistente e senha errada, no login e na recuperação | — |
 
 ### Luna: perfis, contexto e personalização
@@ -114,15 +115,10 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
   - como a Luna chama a pessoa: até 30 caracteres, só letras, espaço, apóstrofo, ponto e hífen, para não virar instrução escondida.
 - **Conversa:** continua ao trocar de tela e ao recarregar a página. Fica no `sessionStorage` da aba, separada por conta.
 - **Sem conexão:** a Luna mostra "Sem conexão: indisponível" e responde na hora que está sem conexão, sem travar a tela.
-- **Login:** antes de entrar, há só uma ajuda fixa ("Precisa de ajuda para entrar?"), sem consultar dados.
 - **Agente, dentro do Gemini gratuito.** Cada rodada de ferramentas é uma requisição ao Gemini, e o plano gratuito limita requisições por minuto e por dia. Por isso:
   - **Uma requisição por pergunta, na maioria dos casos.** Os dados da tela vão junto com a pergunta, e cada ferramenta traz numa consulta só o que levaria várias rodadas. Por exemplo, `diagnostico_ativo` traz a tendência de todas as medições de um ativo e as leituras relacionadas (presença e potência do ar-condicionado). São no máximo 4 rodadas por pergunta.
   - **Cota própria abaixo do limite do Google:** `GEMINI_LIMITE_DIA` (padrão 200) e `GEMINI_LIMITE_MINUTO` (padrão 10), mais um limite de 6 perguntas por minuto por pessoa. Passou do limite, a Luna responde **sem IA**, com os dados de agora, e avisa. Também responde sem IA se o Gemini estiver fora do ar ou se a chave não estiver configurada, para todos os perfis.
   - **Cache de 60 s:** a mesma pergunta, na mesma tela e com a mesma conversa recente, reaproveita a resposta.
-  - **Resumo sem IA** (`GET /api/luna/resumo`): ao abrir a conversa, o bloco "Agora" mostra o resumo do perfil sem gastar a cota:
-    - técnico: por onde começar;
-    - consultor: saúde dos dados e intensidades de 30 dias;
-    - gestor: alertas e disponibilidade.
   - **Ações:** as respostas trazem botões que navegam sem nova chamada, como "Abrir: alerta X" para o técnico, "Abrir Comparar edifícios" ou "Exportar o relatório" para o consultor e "Abrir a Central de alertas" para o gestor. Cada perfil só recebe ações para as próprias telas.
   - **Uso no `/api/saude`** (gestor): `luna.cota` mostra as chamadas de hoje, os limites, as respostas do cache e as respostas sem IA por cota.
 - **Testes:** perguntas de teste por perfil, com o Gemini simulado, em `tests/luna.test.js`. Incluem o diagnóstico fora do escopo, o resumo sem IA, as ações por perfil, o cache e a cota (nenhuma chamada ao Gemini depois do limite).
@@ -152,12 +148,14 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 - **Escalonamento:** alerta aberto sem atendimento passa para Crítico no prazo do limite (`ack_timeout_minutes`, ajustável em Limites; 30 minutos sem cadastro).
 - **Agravamento:** se um alerta está aberto em Atenção e chega uma leitura acima do limite crítico, o mesmo alerta passa a Crítico (não abre outro).
 - **Aviso de comunicação:** abre depois de 3 ciclos sem leitura e é resolvido sozinho quando a bancada volta a enviar (sem OS, porque não houve intervenção). Não acende o LED e não muda o estado do ativo.
+- **Aviso do cartão microSD:** abre quando o ESP32 publica falha em `evento/sd` (cartão ausente, erro ao abrir, gravação incompleta ou modo degradado). Só é resolvido depois de 5 minutos de cartão estável. Uma nova falha nesse intervalo mantém o mesmo aviso aberto, então um cartão com mau contato, que oscila entre falha e ok, não abre e resolve vários avisos seguidos.
 - **Escopo do técnico:** os prédios vêm de `app_metadata.predios` e são relidos a cada minuto. Se a gestão tirar um prédio, o técnico deixa de vê-lo em até 1 minuto, sem precisar sair.
 - **Tempo real por perfil:** alertas vão para o gestor e para o técnico do prédio; `status` e `botao` da bancada, só para o gestor; o consultor recebe só a contagem de leituras novas.
 - **Escopo do limite:** o limite cadastrado vale para todos os ativos do mesmo tipo no mesmo local, e cada medição guarda um sentido (acima ou abaixo); o outro lado segue a norma.
 - **Leituras reenviadas do cartão (RF03):** leituras com mais de 5 minutos, que chegam do buffer offline depois de uma queda de rede, vão para o histórico, mas não abrem alerta nem acendem o LED.
 - **Leitura mais grave do lote:** entre várias leituras da mesma medição num lote, vale a mais extrema (a maior no limite de cima, a menor no de baixo).
 - **LED de alerta:** ao abrir um alerta, a plataforma publica `{"comando":"led_alerta","acao":"ligar"}` em `{base}/comando`, e desliga o LED quando o último alerta do dispositivo é resolvido. Para isso, o usuário do backend no EMQX precisa de permissão de **Publish** em `jll/#` (além do Subscribe). O comando fica retido no broker, então o ESP32 recebe o último estado do LED ao reconectar. Logo depois de reiniciar o backend, antes da primeira mensagem do ESP32, o tópico usado é o de `MQTT_PREFIXO_PADRAO`.
+- **Buzzer ativo (alertas Críticos):** quando um alerta operacional nasce, agrava ou escalona para **Crítico**, a plataforma publica `{"comando":"buzzer","acao":"on","alerta_id":"<id>"}` com `retain: true` em `{base}/comando/buzzer` (tópico próprio, separado de `led_alerta` em `{base}/comando`), e publica `{"comando":"buzzer","acao":"off"}` (também retido) quando o último alerta Crítico do dispositivo é resolvido. Ao receber `on`, o ESP32 toca continuamente por **5 segundos** e desliga sozinho (ou antes, se receber `off`), mantendo o LED de alerta aceso até a resolução; com o comando retido e `alerta_id`, o estado permanece sincronizado após quedas de rede ou reinício sem repetir o som do mesmo alerta em reconexões. Alertas em **Atenção** e avisos de comunicação não acionam o buzzer.
 
 ### Visão geral e Central de alertas (gestor)
 
@@ -325,6 +323,10 @@ SESSAO_SEGREDO=TROQUE_POR_UM_SEGREDO_ALEATORIO
 SESSAO_HORAS=8
 PAINEL_URL=http://localhost:3001
 
+GOOGLE_CLIENT_ID=SEU_GOOGLE_CLIENT_ID
+GOOGLE_CLIENT_SECRET=SEU_GOOGLE_CLIENT_SECRET
+GOOGLE_REDIRECT_URI=
+
 SENHA_TESTE_GESTOR=TROQUE_A_SENHA
 SENHA_TESTE_CONSULTOR=TROQUE_A_SENHA
 SENHA_TESTE_TECNICO=TROQUE_A_SENHA
@@ -348,6 +350,7 @@ SENHA_TESTE_TECNICO=TROQUE_A_SENHA
 - `SESSAO_SEGREDO`: segredo que assina o cookie da sessão, com no mínimo 32 caracteres. Gere um com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Sem ele, o backend usa um segredo temporário, e todos precisam entrar de novo quando o servidor reinicia.
 - `SESSAO_HORAS`: duração da sessão, em horas (de 1 a 12).
 - `PAINEL_URL`: endereço do painel. É a origem aceita nos pedidos que alteram algo (proteção contra CSRF) e a base do link do e-mail de recuperação de senha. Para abrir o painel por mais de um endereço, separe-os por vírgula; o primeiro vai no e-mail (`localhost` e `127.0.0.1` valem como o mesmo endereço). Cadastre também `PAINEL_URL/redefinir-senha` em Supabase > `Authentication` > `URL Configuration` > `Redirect URLs`; sem isso, o link do e-mail leva para a URL padrão do projeto.
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `GOOGLE_REDIRECT_URI` *(opcionais)*: credenciais OAuth 2.0 Web do Google Cloud Console para o botão **Entrar com Google**. Cadastre `PAINEL_URL/api/auth/google/callback` como URI de redirecionamento autorizado (ou informe `GOOGLE_REDIRECT_URI` para sobrescrever). Somente contas Google com e-mail verificado e já cadastradas em `public.profiles` conseguem entrar (*fail-closed*).
 - `SENHA_TESTE_GESTOR`, `SENHA_TESTE_CONSULTOR` e `SENHA_TESTE_TECNICO`: senhas dos usuários de teste, com 10 a 128 caracteres, pelo menos uma letra e um número (a mesma política da troca de senha; o `npm run usuarios:teste` recusa as fracas). Escolha as suas; elas ficam só no `.env`.
 
 &ensp; O `.env` está no `.gitignore` e não vai para o repositório. Nunca coloque chaves reais no `.env.example`.
@@ -470,6 +473,8 @@ npm test
 | Rota | Quem acessa | O que devolve |
 |---|---|---|
 | `POST /api/auth/entrar` | Público | Login com `{ email, senha }`: cria o cookie da sessão e devolve o usuário |
+| `GET /api/auth/google` | Público | Inicia o login com Google (OAuth 2.0 + PKCE): grava cookie temporário `HttpOnly` e redireciona ao Google |
+| `GET /api/auth/google/callback` | Público | Valida `state`, PKCE, `id_token` (RS256 + `email_verified`) e `public.profiles` (*fail-closed*); cria o cookie da sessão e redireciona ao painel |
 | `GET /api/auth/sessao` | Público | Usuário da sessão atual, ou 401 |
 | `POST /api/auth/sair` | Público | Encerra a sessão e apaga o cookie |
 | `POST /api/auth/recuperar` | Público | Pede o e-mail de recuperação de senha para `{ email }` (resposta sempre igual) |
@@ -492,7 +497,6 @@ npm test
 | `POST /api/avisos` | Gestor(a) | Aviso para os técnicos com `{ ativoId, nivel, titulo, mensagem }` |
 | `POST /api/luna` | Todos os perfis | Resposta da Luna para `{ pergunta, historico, contexto, ajustes }`, com as ferramentas de dados do perfil e os cartões da resposta (fila, ficha, indicadores) |
 | `POST /api/luna/voz` | Todos os perfis | Fala da Luna em WAV (voz feminina do Gemini) |
-| `GET /api/luna/resumo?tela=&alertaId=` | Todos os perfis | Resumo de agora para o perfil e a tela, sem IA (não gasta a cota do Gemini), com cartões e ações |
 | `GET /api/eventos` | Todos os perfis | Eventos em tempo real (SSE) para o painel se atualizar |
 
 &ensp; Sem sessão, as rotas que não são públicas respondem 401; com o perfil errado, 403.

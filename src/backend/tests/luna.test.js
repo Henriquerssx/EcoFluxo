@@ -256,3 +256,17 @@ test('Agente: cache da mesma pergunta e cota gratuita (sem chamar o Gemini depoi
     configTeste.gemini.limiteDia = 200;
   }
 });
+
+test('Declarações das ferramentas no formato aceito pelo Gemini (enum só em texto)', () => {
+  const problemas = [];
+  const conferir = (esquema, caminho) => {
+    if (!esquema || typeof esquema !== 'object') return;
+    if (esquema.enum && esquema.type !== 'string') problemas.push(caminho + ': enum em ' + esquema.type);
+    if (esquema.enum && esquema.enum.some(v => typeof v !== 'string')) problemas.push(caminho + ': valor de enum que não é texto');
+    for (const [k, v] of Object.entries(esquema.properties ?? {})) conferir(v, caminho + '.' + k);
+  };
+  for (const perfil of ['gestor', 'consultor', 'tecnico']) {
+    for (const d of declaracoes(FERRAMENTAS_DO_PERFIL[perfil], perfil)) conferir(d.parameters, perfil + '/' + d.name);
+  }
+  assert.deepEqual(problemas, []);
+});

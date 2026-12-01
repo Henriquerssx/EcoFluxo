@@ -219,21 +219,6 @@ export async function perguntar(q: string, cfg: ConfigLuna, d: VisaoGeral | null
   return localMind(q, d, edificio);
 }
 
-/** Resumo de agora para o perfil e a tela, montado no servidor sem IA (não gasta a cota do Gemini). */
-export async function buscarResumoLuna(ctx: ContextoLuna): Promise<RespostaLuna | null> {
-  try {
-    const q = new URLSearchParams();
-    if (ctx.tela) q.set('tela', ctx.tela);
-    if (ctx.alertaId) q.set('alertaId', ctx.alertaId);
-    const r = await fetch('/api/luna/resumo?' + q.toString(), { cache: 'no-store' });
-    if (!r.ok) return null;
-    const j = await r.json();
-    return { text: j.texto, speak: j.fala || j.texto, cards: j.cartoes || [], acoes: j.acoes || [], src: j.fontes || [] };
-  } catch {
-    return null;
-  }
-}
-
 export const SUGG = ['Resuma os dados de hoje', 'Qual a última temperatura?', 'Os dispositivos estão conectados?', 'Como foi a energia nas últimas 24 h?'];
 export const LUNA_SUG = [
   ['grid', 'Resuma os dados de hoje'],

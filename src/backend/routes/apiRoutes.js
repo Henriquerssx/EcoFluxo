@@ -11,8 +11,9 @@ import { obterAtivos } from '../controllers/ativosController.js';
 import { obterAlertas, obterDetalheAlerta } from '../controllers/alertasController.js';
 import { enviarAviso, gravarLimite, obterLimites, voltarAoPadrao } from '../controllers/limitesController.js';
 import { iniciar, obterCampo, obterComparacao, obterFicha, obterIndicadores, resolverAlerta } from '../controllers/perfisController.js';
-import { falar, perguntar, resumo as resumoLuna } from '../controllers/lunaController.js';
+import { falar, perguntar } from '../controllers/lunaController.js';
 import { entrarNaPlataforma, obterSessao, pedirRecuperacao, registrarPaginaNegada, sair, trocarSenha } from '../controllers/authController.js';
+import { callbackLoginGoogle, iniciarLoginGoogle } from '../controllers/googleOAuthController.js';
 import { autenticar, exigirPerfil, protegerOrigem } from '../middlewares/acesso.js';
 
 export const apiRoutes = Router();
@@ -26,11 +27,14 @@ const limite = (max, minutos, erro, soFalhas = false) => rateLimit({
 const limiteGeral = limite(600, 1, 'Muitas requisições. Aguarde um instante.');
 const limiteLogin = limite(20, 15, 'Muitas tentativas de login deste endereço. Aguarde alguns minutos.', true);
 const limiteSenha = limite(5, 60, 'Muitos pedidos de recuperação de senha. Tente de novo mais tarde.');
+const limiteOAuth = limite(30, 15, 'Muitas tentativas de login com Google deste endereço. Aguarde alguns minutos.');
 
 apiRoutes.use(limiteGeral);
 apiRoutes.use(protegerOrigem);
 
 apiRoutes.post('/auth/entrar', limiteLogin, express.json({ limit: '4kb' }), entrarNaPlataforma);
+apiRoutes.get('/auth/google', limiteOAuth, iniciarLoginGoogle);
+apiRoutes.get('/auth/google/callback', limiteOAuth, callbackLoginGoogle);
 apiRoutes.get('/auth/sessao', obterSessao);
 apiRoutes.post('/auth/sair', sair);
 apiRoutes.post('/auth/recuperar', limiteSenha, express.json({ limit: '2kb' }), pedirRecuperacao);
@@ -64,7 +68,6 @@ apiRoutes.post('/campo/alertas/:id/resolver', exigirPerfil('tecnico'), express.j
 // Todos os perfis: Luna (com as ferramentas do perfil) e eventos em tempo real.
 apiRoutes.post('/luna', express.json({ limit: '32kb' }), perguntar);
 apiRoutes.post('/luna/voz', express.json({ limit: '8kb' }), falar);
-apiRoutes.get('/luna/resumo', resumoLuna);
 apiRoutes.get('/eventos', abrirEventos);
 
 // Erros da API em JSON, com a mensagem legível (sem detalhes internos do banco além da operação).

@@ -2,6 +2,9 @@
 #include <SPI.h>
 #include <SD.h>
 #include <string.h>
+#include <esp_attr.h>
+#include <esp_system.h>
+#include <esp_task_wdt.h>
 #include "armazenamento.h"
 #include "reinicio.h"
 
@@ -36,6 +39,51 @@ static Numeracao modoNumeracao = NUM_PENDENTE;
 extern uint32_t amostraBoot;   // periodos fechados desde este boot (sketch.ino)
 
 Numeracao numeracao() { return modoNumeracao; }
+
+// Ultima numeracao usada (amostra e boot_id) na memoria RTC: sobrevive a watchdog, panic e reinicio
+// por software, mas nao a falta de energia (e nao e flash). Cobre o cartao que cai no meio do boot:
+// as amostras seguintes saem pela RAM e nao ficam no CSV, e o boot seguinte, lendo so o cartao,
+// repetiria esses numeros. Repetidos em boots diferentes, eles escondem da sincronizacao (que
+// procura buracos pela amostra) as linhas que so estao no cartao.
+static const uint32_t MAGICO_NUM = 0x4E554D31;
+static RTC_NOINIT_ATTR uint32_t rtcNumMagico;
+static RTC_NOINIT_ATTR uint32_t rtcNumAmostra;
+static RTC_NOINIT_ATTR uint32_t rtcNumBoot;
+static RTC_NOINIT_ATTR uint32_t rtcNumConfere;
+
+// Numeracao do boot anterior, lida uma unica vez (antes de este boot gravar a sua na RTC).
+static bool rtcLido = false;
+static bool rtcValido = false;
+static uint32_t rtcAmostraAnterior = 0;
+static uint32_t rtcBootAnterior = 0;
+
+static void leNumeracaoRtc() {
+  if (rtcLido) return;
+  rtcLido = true;
+  rtcValido = esp_reset_reason() != ESP_RST_POWERON && rtcNumMagico == MAGICO_NUM &&
+              rtcNumConfere == (rtcNumAmostra ^ rtcNumBoot ^ MAGICO_NUM) && rtcNumBoot > 0;
+  if (!rtcValido) return;
+  rtcAmostraAnterior = rtcNumAmostra;
+  rtcBootAnterior = rtcNumBoot;
+}
+
+static bool numeracaoAnterior(uint32_t* amostra, uint32_t* boot) {
+  leNumeracaoRtc();
+  if (!rtcValido) return false;
+  *amostra = rtcAmostraAnterior;
+  *boot = rtcBootAnterior;
+  return true;
+}
+
+void guardaNumeracao(uint32_t amostra) {
+  leNumeracaoRtc();   // le a do boot anterior antes de sobrescrever
+  if (!numeracaoDefinida() || bootId == 0) return;
+  rtcNumMagico = 0;   // reinicio no meio da escrita invalida, em vez de misturar valores
+  rtcNumAmostra = amostra;
+  rtcNumBoot = bootId;
+  rtcNumConfere = amostra ^ bootId ^ MAGICO_NUM;
+  rtcNumMagico = MAGICO_NUM;
+}
 bool numeracaoDefinida() { return modoNumeracao == NUM_CARTAO || modoNumeracao == NUM_PLATAFORMA; }
 
 // Arquivo provisorio do sensor (cartao vazio): /prov_{nome}.csv.
@@ -164,6 +212,14 @@ static bool restauraDoCartao(bool provisorio) {
     achou = true;
     if (a > amostraBase) amostraBase = a;
     if (b + 1 > bootId) bootId = b + 1;
+    esp_task_wdt_reset();   // cartao com mau contato: cada leitura pode demorar ate o timeout
+  }
+  // Numeracao definitiva: o boot anterior pode ter seguido pela RAM depois de o cartao cair. Em
+  // NUM_PLATAFORMA a base recebida ja levou a RTC em conta (aplicaNumeracao).
+  uint32_t aRtc, bRtc;
+  if (achou && !provisorio && modoNumeracao != NUM_PLATAFORMA && numeracaoAnterior(&aRtc, &bRtc)) {
+    if (aRtc > amostraBase) amostraBase = aRtc;
+    if (bRtc + 1 > bootId) bootId = bRtc + 1;
   }
   return achou;
 }
@@ -322,7 +378,12 @@ bool iniciaSD() {
   // para que repetir a cada ciclo nao acumule recursos do driver nem do heap.
   SD.end();
   SPI.begin(SD_SCK, SD_MISO, SD_MOSI, SD_CS);
-  if (!SD.begin(SD_CS, SPI) || SD.cardType() == CARD_NONE) {
+  // Montar um cartao com mau contato pode levar segundos: o watchdog e alimentado entre as etapas
+  // (cada uma tem o seu timeout no driver), para a tentativa nao reiniciar o ESP32.
+  esp_task_wdt_reset();
+  bool montou = SD.begin(SD_CS, SPI) && SD.cardType() != CARD_NONE;
+  esp_task_wdt_reset();
+  if (!montou) {
     SD.end();
     ultimaFalha = SD_AUSENTE;
     return false;
@@ -341,6 +402,7 @@ bool iniciaSD() {
 
   bool temProvisorio = false;
   for (uint8_t i = 0; i < NUM_SENSORES; i++) {
+    esp_task_wdt_reset();
     if (!garanteArquivo(SENSORES[i]->arquivo, &tamanho[i])) return false;
     char prov[32];
     caminhoProvisorio(i, prov, sizeof(prov));
@@ -426,6 +488,7 @@ void gravaCiclo(const Ciclo& c, const Leitura* leituras) {
   bool ok = true;
   bool prov = modoNumeracao == NUM_PROVISORIA;   // cartao vazio: grava no provisorio
   for (uint8_t i = 0; i < NUM_SENSORES; i++) {
+    esp_task_wdt_reset();   // cartao instavel: cada abertura e escrita pode esperar o timeout do driver
     char caminho[32];
     caminhoProvisorio(i, caminho, sizeof(caminho));
     File f = SD.open(prov ? caminho : SENSORES[i]->arquivo, FILE_APPEND);
@@ -473,6 +536,12 @@ bool copiaProvisoriaAtiva() { return copiando; }
 static void provisorioCresceu(uint8_t sensor) { copiaNoFim[sensor] = false; }
 
 void aplicaNumeracao(uint32_t base, uint32_t bootPlataforma) {
+  // O boot anterior pode ter publicado pela RAM amostras que ainda nao chegaram ao banco.
+  uint32_t aRtc, bRtc;
+  if (numeracaoAnterior(&aRtc, &bRtc)) {
+    if (aRtc > base) base = aRtc;
+    if (bRtc > bootPlataforma) bootPlataforma = bRtc;
+  }
   if (modoNumeracao == NUM_PENDENTE) {
     // Cartao nao lido: a proxima amostra e base + 1 e o boot_id e o seguinte ao da plataforma.
     bootId = bootPlataforma + 1;
@@ -482,6 +551,17 @@ void aplicaNumeracao(uint32_t base, uint32_t bootPlataforma) {
     Serial.print(bootId);
     Serial.print(", proxima amostra ");
     Serial.println(amostraBase + amostraBoot + 1);
+    return;
+  }
+  if (numeracaoDefinida()) {
+    // A plataforma tem amostra maior que a deste boot (publicada pela RAM por um boot anterior e
+    // ausente do cartao): as proximas seguem dela, sem repetir numero. O boot_id nao muda no meio
+    // do boot (a hora das linhas sem NTP e reconstruida pelo par boot_id + uptime_s).
+    if (base > amostraBase + amostraBoot) {
+      amostraBase = base - amostraBoot;
+      Serial.print("Numeracao ajustada pela plataforma: proxima amostra ");
+      Serial.println(amostraBase + amostraBoot + 1);
+    }
     return;
   }
   if (modoNumeracao != NUM_PROVISORIA || copiando) return;

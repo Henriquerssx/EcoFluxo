@@ -201,32 +201,36 @@ function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: num
         <Rb icone="printer" label="Imprimir a ficha" cls="rb--sm" onClick={() => window.print()} />
       </div>
       <div className="m-ficha-cab">
-        <div className="eyebrow">Ficha do equipamento</div>
-        <h2>{at.nome}</h2>
         <div className="meta-chips">
           <ChipNivel nivel={a.nivel} /><ChipSituacao s={a.situacao} />
           {aviso_ ? <span className="chip chip--plain"><Icone n="megafone" cls="sm" />Aviso da gestão</span> : null}
           {a.escalonado ? <span className="chip chip--esc"><Icone n="bell" cls="sm" />Escalonado</span> : null}
         </div>
-        <div className="cap">{(aviso_ ? 'Aviso enviado em ' : 'Alerta aberto em ') + quando(a.criadoEm) + ' (' + haTempo(a.haMin) + ')'}</div>
+        <h2>{a.titulo}</h2>
+        <p className="m-ficha-onde">
+          <b>{at.nome}</b>{' · ' + ([at.edificio, at.local, at.andar].filter(Boolean).join(' · ') || '—')}
+          <small>{[at.codigo, at.tier1 ? 'Tier 1' : null, (aviso_ ? 'enviado ' : 'aberto ') + quando(a.criadoEm) + ' (' + haTempo(a.haMin) + ')', a.responsavel ? 'com ' + a.responsavel : a.situacao === 'PENDENTE' ? 'ninguém atendendo' : null].filter(Boolean).join(' · ')}</small>
+        </p>
       </div>
 
       <dl className="tiles m-tiles">
-        <div className="wide"><dt>Localização</dt><dd>{[at.edificio, at.local, at.andar].filter(Boolean).join(' · ') || '—'}<small className="fonte">{'Código ' + at.codigo + (at.dispositivo ? ' · dispositivo ' + at.dispositivo : '') + (at.tier1 ? ' · Tier 1' : '')}</small></dd></div>
-        <div className="wide"><dt>{aviso_ ? 'Aviso' : 'Anomalia'}</dt><dd>{a.titulo}{aviso_ || !r.disparo ? <small className="fonte">{a.mensagem}</small> : null}</dd></div>
-        {r.disparo ? (
+        {aviso_ ? (
+          <div className="wide"><dt>Aviso de {a.enviadoPor ?? 'Gestão'}</dt><dd>{a.mensagem}</dd></div>
+        ) : r.disparo ? (
           <>
             <div><dt>No disparo</dt><dd className="num">{leitura ?? r.disparo}{r.limite ? <small className="fonte">limite {r.limite}</small> : null}</dd></div>
             <div><dt>Agora</dt><dd className="num">{r.agora ? r.agora.texto : '—'}<small className={'fonte' + (r.agora?.dentro ? ' fonte--ok' : '')}>{!r.agora ? 'sem leitura recente' : r.agora.falha ? 'falha de sensor' : r.agora.dentro === null ? quando(r.agora.em) : r.agora.dentro ? 'voltou ao normal' : 'ainda fora do limite'}</small></dd></div>
           </>
         ) : (
-          <div><dt>{aviso_ ? 'Enviado por' : a.categoria === 'comunicacao' ? 'Tempo sem leitura' : 'Leitura no disparo'}</dt><dd className={aviso_ ? '' : 'num'}>{aviso_ ? a.enviadoPor ?? 'Gestão' : a.categoria === 'comunicacao' && a.leitura ? tempoSemLeitura(a.leitura.valor) : '—'}</dd></div>
+          <div className="wide"><dt>{a.categoria === 'comunicacao' ? 'Tempo sem leitura' : 'O que houve'}</dt><dd>{a.categoria === 'comunicacao' && a.leitura ? tempoSemLeitura(a.leitura.valor) : a.mensagem}</dd></div>
         )}
-        <div><dt>Responsável</dt><dd>{a.responsavel ?? 'Ninguém ainda'}</dd></div>
         {aviso_ ? null : (
-          <div className="wide"><dt>Faixa configurada</dt><dd>{a.categoria === 'comunicacao' ? '3 ciclos sem leitura' : r.faixa ?? limiteTxt ?? '—'}<small className="fonte">{a.categoria === 'comunicacao' ? 'Regra de comunicação (RF07)' : l?.fonte ?? ''}</small></dd></div>
+          <div className="wide">
+            <dt>Faixa configurada</dt>
+            <dd>{a.categoria === 'comunicacao' ? '3 ciclos sem leitura' : r.faixa ?? limiteTxt ?? '—'}<small className="fonte">{a.categoria === 'comunicacao' ? 'Regra de comunicação (RF07)' : l?.fonte ?? ''}</small></dd>
+            {r.criticoPorTempo ? <dd className="m-tempo"><Icone n="bell" cls="xs" />Crítico por tempo: sem atendimento no prazo (o valor está na faixa de atenção).</dd> : null}
+          </div>
         )}
-        {r.criticoPorTempo ? <div className="wide"><dt>Por que Crítico</dt><dd>Sem atendimento além do prazo<small className="fonte">O valor está na faixa de atenção.</small></dd></div> : null}
       </dl>
 
       {a.situacao === 'CONFIRMADO' && registrando ? (
@@ -276,28 +280,26 @@ function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: num
       ) : null}
 
       {f.anteriores.length ? (
-        <section className="card m-hist" aria-label="Ocorrências anteriores">
-          <h3>Ocorrências anteriores</h3>
+        <details className="card m-hist det-mais" aria-label="Ocorrências anteriores do ativo">
+          <summary>{'Ocorrências anteriores do ativo (' + f.anteriores.length + ')'}</summary>
           <ul className="plist">
             {f.anteriores.map((o) => (
               <li key={o.id}><span className={'av lv-' + o.nivel}><Icone n={LVL[o.nivel].i} /></span><div className="t"><b>{o.titulo}</b><small>{SIT[o.situacao] + ' · ' + quando(o.criadoEm) + (o.nota?.os ? ' · OS ' + o.nota.os : '')}</small></div></li>
             ))}
           </ul>
-        </section>
+        </details>
       ) : null}
 
       {erro ? <div className="err" role="alert"><Icone n="oct" cls="sm" />{erro}</div> : null}
-      <div className="m-cta">
+      {a.situacao === 'RESOLVIDO' ? null : <div className="m-cta">
         {a.situacao === 'PENDENTE' ? (
           <button className="btn btn--cta" onClick={iniciar} disabled={salvando}><Icone n="wrench" cls="sm" />{salvando ? 'Salvando…' : 'Iniciar atendimento'}</button>
         ) : a.situacao === 'CONFIRMADO' ? (
           registrando
             ? <button className="btn btn--cta" type="submit" form="form-correcao" disabled={salvando}><Icone n="check" cls="sm" />{salvando ? 'Salvando…' : 'Concluir atendimento'}</button>
             : <button className="btn btn--cta" onClick={() => setRegistrando(true)}><Icone n="check" cls="sm" />Registrar correção</button>
-        ) : (
-          <button className="btn btn--cta" disabled><Icone n="check" cls="sm" />Alerta resolvido</button>
-        )}
-      </div>
+        ) : null}
+      </div>}
     </div>
   );
 }

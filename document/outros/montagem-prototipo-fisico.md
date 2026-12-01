@@ -245,6 +245,17 @@ GPIO ── resistor ── ânodo (+) LED cátodo (−) ── GND
 
 A tabela de estados e o significado do LED branco estão em [Funcionamento e sinalizações](../documentacao.md#3423-funcionamento-e-sinalizações). Com o portal de configuração do Wi-Fi aberto, o LED verde permanece aceso e o azul pisca a cada 0,5 s ([Configurar o Wi-Fi](#configurar-o-wi-fi)).
 
+### Buzzer ativo
+
+O buzzer ativo é ligado entre o `GPIO 13` e o `GND` (sinal contínuo em nível alto, sem necessidade de PWM):
+
+| Buzzer | ESP32 |
+|---|---|
+| Positivo (`+` / sinal) | GPIO 13 |
+| Negativo (`−`) | GND comum |
+
+Na inicialização, o firmware mantém o `GPIO 13` em nível baixo (desligado). O acionamento ON/OFF ocorre via comando MQTT retido no tópico `{base}/comando/buzzer` (`{"comando":"buzzer","acao":"on","alerta_id":"<id>"}` para ligar e `{"comando":"buzzer","acao":"off"}` para desligar; `alerta_id` é opcional e o firmware também aceita `"ON"`/`"OFF"`, `"ligar"`/`"desligar"` e mensagens no tópico `{base}/comando`), com verificação de estado para evitar reacionar se já estiver ligado ou desligar novamente se já estiver desligado. Ao receber `on`, o buzzer toca continuamente por **5 segundos** e desliga automaticamente (sem bloquear o `loop()`, mantendo o LED de alerta aceso até a resolução; se chegar `off` antes dos 5 s, desliga imediatamente). A plataforma dispara automaticamente o comando `on` retido em alertas de severidade **Crítico** e `off` retido quando não restam alertas Críticos abertos para o dispositivo, garantindo sincronização após quedas de rede ou reinício do ESP32 sem re-tocar o mesmo alerta em reconexões.
+
 ### Botão de troca de tela
 
 Cada toque curto no botão passa o LCD para a tela seguinte e, após a última, retorna à primeira. Manter o botão pressionado por 10 s abre o portal de configuração do Wi-Fi, descrito em [Configurar o Wi-Fi](#configurar-o-wi-fi). O circuito utiliza dois resistores de 10 kΩ e um capacitor de 100 nF, que formam um filtro RC contra a trepidação do contato:

@@ -12,6 +12,7 @@ import { receberMensagem, iniciarIngestao } from './services/ingestaoService.js'
 import { iniciarMotor } from './services/motorAlertasService.js';
 import { iniciarReconstrucaoHoras } from './services/horaService.js';
 import { carregarRevogacoes } from './services/authService.js';
+import { iniciarRetencaoAuditoria } from './services/auditoriaService.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -27,11 +28,12 @@ else {
   iniciarIngestao();
   iniciarReconstrucaoHoras();
   iniciarMotor();
+  iniciarRetencaoAuditoria();
   conectarMqtt(receberMensagem);
 }
 
-// Antes de atender: sessões encerradas (Sair ou troca de senha) continuam recusadas depois de um reinício.
-await carregarRevogacoes().then(n => { if (n) console.log('[sessão] ' + n + ' revogação(ões) recarregada(s) da auditoria'); }, err => console.warn('[sessão] ' + err.message));
+// Antes de atender: sessões encerradas (Sair ou troca de senha) e bloqueios recentes continuam valendo depois de um reinício.
+await carregarRevogacoes().then(n => { if (n) console.log('[sessão] ' + n + ' evento(s) de revogação/segurança recarregado(s) da auditoria'); }, err => console.warn('[sessão] ' + err.message));
 
 app.listen(config.porta, config.host, () => {
   console.log('[http] API em http://' + (config.host === '0.0.0.0' ? 'localhost' : config.host) + ':' + config.porta + '/api');

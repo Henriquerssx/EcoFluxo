@@ -232,7 +232,8 @@ export const FERRAMENTAS = {
   },
   indicadores_esg: {
     descricao: 'Saúde e desempenho de sustentabilidade de cada edifício num período (7, 30 ou 90 dias): área e ocupação (e se vêm do cadastro ou da referência Inteli), consumo de energia e água, intensidades (energia por ocupante, água por ocupante por dia, EUI e WUI anualizados), média por dia, dia de maior consumo, projeção para 12 meses, emissões de escopo 2 (se configuradas), qualidade dos dados (leituras válidas, dias com dados, falhas de sensor excluídas), o índice ponderado inspirado no LEED v4.1 O+M, a posição no ranking e os motivos de um edifício ficar fora do índice. Use para saúde do prédio, comparação, LEED, metas e relatório ESG.',
-    parametros: { type: 'object', properties: { dias: { type: 'integer', enum: [7, 30, 90], description: 'Período em dias. Padrão: 30.' } } },
+    // O Gemini só aceita enum em campos de texto: o período vai como "7", "30" ou "90".
+    parametros: { type: 'object', properties: { dias: { type: 'string', enum: ['7', '30', '90'], description: 'Período em dias. Padrão: 30.' } } },
     async executar({ dias }) {
       const c = await montarComparacao([7, 30, 90].includes(Number(dias)) ? Number(dias) : 30);
       const dia = i => (c.inicioDosDias[i] ? brt(c.inicioDosDias[i]).slice(0, 5) : null);
@@ -637,6 +638,8 @@ export async function perguntarLuna(pergunta, historico = [], usuario, contexto 
     // Cota gratuita esgotada ou Gemini fora do ar/sobrecarregado: responde sem IA, com os dados de agora.
     if (!err.cota && ![502, 503].includes(err.status)) throw err;
     if (err.cota) estadoLuna.semIAPorCota++;
+    // Pedido recusado pelo Google (ex.: declaração de ferramenta inválida) não é sobrecarga: fica no log.
+    else console.error('[luna] ' + (usuario?.perfil ?? '') + ': ' + err.message.slice(0, 300) + (err.statusGemini === 400 ? ' (pedido recusado pelo Gemini: confira as declarações das ferramentas)' : ''));
     const r = await resumoSemIA(usuario, ctx);
     const motivo = err.cota ? 'A IA gratuita atingiu o limite ' + (err.cota === 'dia' ? 'de hoje' : 'deste minuto') : 'A IA não respondeu agora';
     return { ...r, texto: motivo + '; respondi sem IA, com os dados de agora: ' + r.texto, fala: r.texto };

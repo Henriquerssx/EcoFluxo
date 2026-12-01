@@ -10,7 +10,7 @@ import { montarAtivos } from './ativosService.js';
 import { auditar } from './auditoriaService.js';
 import { emitir } from './eventosService.js';
 import { invalidarCache } from './visaoGeralService.js';
-import { talvezDesligarLed } from './motorAlertasService.js';
+import { talvezDesligarBuzzer, talvezDesligarLed } from './motorAlertasService.js';
 import { siteDoAtivo } from '../models/ativo.js';
 import { leituraDoAlerta, nivelDoAlerta, prioridade, tipoDoAlerta } from '../models/alerta.js';
 import { grupoDoAtivo } from '../models/consolidacao.js';
@@ -141,7 +141,8 @@ export async function fichaDoAlerta(id, usuario, { todos = false } = {}) {
     limiar: lim && !aviso ? { atencao: lim.atencao, critico: lim.critico, sentido: lim.sentido, fonte: lim.fonte } : null,
     leituras: ultimas,
     historico,
-    anteriores: anteriores.filter(a => a.id !== alerta.id).slice(0, 6).map(a => ({
+    // Só do mesmo tipo: num alerta, os avisos do dispositivo (cartão, comunicação) não entram no histórico do ativo.
+    anteriores: anteriores.filter(a => a.id !== alerta.id && tipoDoAlerta(a.tipo_medicao) === tipoDoAlerta(alerta.tipo_medicao)).slice(0, 5).map(a => ({
       id: a.id, titulo: a.title, nivel: nivelDoAlerta(a), situacao: a.status, criadoEm: a.created_at, nota: lerNotaTecnica(a.technical_notes),
     })),
   };
@@ -183,6 +184,7 @@ export async function resolver(id, usuario, corpo, req) {
   await auditar(req, { usuarioId: usuario.id, acao: 'ALERT_RESOLVED', resultado: 'SUCCESS', detalhes: { alerta: alerta.id, de: 'CONFIRMADO', para: 'RESOLVIDO', os: r.data.os } });
   aposMudanca(atualizado, ativo);
   void talvezDesligarLed(alerta.device_id).catch(() => {});
+  if (nivelDoAlerta(alerta) === 'critico') void talvezDesligarBuzzer(alerta.device_id).catch(() => {});
   return { situacao: atualizado.status };
 }
 
