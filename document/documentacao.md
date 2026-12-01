@@ -4104,8 +4104,8 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 | **Requisitos** | [**RF03**](#rf03), [**RF07**](#rf07), [**RN07**](#rn07), [**RNF05**](#rnf05). |
 | **Configuração do ambiente** | Ambiente padrão, com o ponto de acesso que pode ser desligado, os quatro ativos em `Normal` e o painel aberto. |
 | **Ação do usuário** | 1. Anotar a última `amostra` publicada e desligar o ponto de acesso.<br>2. Manter desligado por 2 minutos (12 ciclos), observando o dispositivo e o painel.<br>3. Religar o ponto de acesso e cronometrar até a mensagem `online` e até os ativos voltarem a `Normal`.<br>4. Depois de `online`, conferir na base as leituras do período sem rede pela `amostra` (a primeira depois da anotada no passo 1).<br>*Na execução registrada no vídeo, o ponto de acesso foi a rede do celular de um integrante, e a volta foi feita pela rede do Inteli.* |
-| **Resposta esperada do sistema** | - No dispositivo: LED amarelo em até 10 s, medição contínua e nenhum reinício, como no [CT54](#ct54).<br>- O broker publica `offline` em `{base}/status` cerca de 15 s após a queda.<br>- No painel: os quatro ativos em `Desconectado` em até 40 s após a queda (3 ciclos sem leitura mais o ciclo em andamento), sem continuar como `Normal` com a última leitura.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar, e os ativos de volta a `Normal` no primeiro ciclo recebido.<br>- As leituras do período sem rede, gravadas no cartão, chegam à base pela sincronização (seção 3.4.4.5), em ordem, sem duplicidade e sem lacuna na `amostra` ([**RF03**](#rf03), [**RN07**](#rn07)). Sem relógio sincronizado na coleta, a hora delas aparece como reconstruída ou estimada (`hora_origem`).<br>**Critério de aprovação:** todos os itens atendidos. |
-| **Resultado obtido** | A queda do Wi-Fi foi provocada com o dispositivo conectado à rede do celular de um dos integrantes, cuja conexão foi desligada em seguida. O LED amarelo acendeu cerca de 10 s depois, o broker publicou `offline` em `{base}/status`, o ESP32 não reiniciou e os quatro ativos ficaram `Desconectado` no painel.<br>Depois, o dispositivo foi conectado à rede do Inteli e, em 7 s, a conexão com o broker foi restabelecida e os dados voltaram a ser enviados, sem reiniciar. A telemetria voltou e os ativos retornaram a `Normal`.<br>Não verificado nesta execução: os tempos até `offline` (cerca de 15 s) e até `Desconectado` (até 40 s) não foram cronometrados, e a chegada das leituras do período sem rede à base (passo 4, [**RF03**](#rf03)) não foi conferida, porque o envio pelo cartão com sincronização entrou depois do teste e depende da migração do banco (seção 3.4.4.5). |
+| **Resposta esperada do sistema** | - No dispositivo: LED amarelo em até 10 s, medição contínua e nenhum reinício, como no [CT54](#ct54).<br>- O broker publica `offline` em `{base}/status` cerca de 15 s após a queda.<br>- No painel: os quatro ativos em `Desconectado` em até 40 s após a queda (3 ciclos sem leitura mais o ciclo em andamento), sem continuar como `Normal` com a última leitura.<br>- Após religar: `online` e telemetria de volta em até 30 s, sem reiniciar, e os ativos de volta a `Normal` no primeiro ciclo recebido.<br>- As leituras do período sem rede, gravadas no cartão, chegam à base pela sincronização (seção 3.4.4.7), em ordem, sem duplicidade e sem lacuna na `amostra` ([**RF03**](#rf03), [**RN07**](#rn07)). Sem relógio sincronizado na coleta, a hora delas aparece como reconstruída ou estimada (`hora_origem`).<br>**Critério de aprovação:** todos os itens atendidos. |
+| **Resultado obtido** | A queda do Wi-Fi foi provocada com o dispositivo conectado à rede do celular de um dos integrantes, cuja conexão foi desligada em seguida. O LED amarelo acendeu cerca de 10 s depois, o broker publicou `offline` em `{base}/status`, o ESP32 não reiniciou e os quatro ativos ficaram `Desconectado` no painel.<br>Depois, o dispositivo foi conectado à rede do Inteli e, em 7 s, a conexão com o broker foi restabelecida e os dados voltaram a ser enviados, sem reiniciar. A telemetria voltou e os ativos retornaram a `Normal`.<br>Não verificado nesta execução: os tempos até `offline` (cerca de 15 s) e até `Desconectado` (até 40 s) não foram cronometrados, e a chegada das leituras do período sem rede à base (passo 4, [**RF03**](#rf03)) não foi conferida, porque o envio pelo cartão com sincronização entrou depois do teste e depende da migração do banco (seção 3.4.4.7). |
 | **Status** | Parcial |
 | **Evidências** | [Vídeo do CS05](https://youtu.be/Cxct09TvP2I) |
 | **Observações** | Tipo: Falha. Refazer depois da migração do banco, cronometrando a queda e conferindo a `amostra` do período sem rede na base, para fechar o [**RF03**](#rf03). |
@@ -4133,7 +4133,94 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 
 </details>
 
-#### 3.4.4.3. Camada de sustentabilidade do consultor ESG
+#### 3.4.4.3. Diagramas de sequência dos cenários de sucesso
+
+&nbsp;&nbsp;&nbsp;&nbsp;O diagrama de sequência é um diagrama da UML (*Unified Modeling Language*) que mostra como os componentes de um sistema trocam mensagens ao longo do tempo para realizar uma tarefa. Os componentes, chamados de participantes, ficam lado a lado no topo, cada um com uma linha vertical tracejada que representa a sua presença durante o fluxo. As mensagens aparecem como setas entre essas linhas e são lidas de cima para baixo, na ordem em que acontecem. Por isso, esse tipo de diagrama foi usado para descrever os testes do sistema completo: ele mostra o que o usuário faz, por onde a informação passa e em que momento cada parte responde.
+
+**Como ler os diagramas**
+
+- **Participantes:** o **Usuário** é quem executa o teste; o **ESP32** é o dispositivo da bancada, com os sensores, o LCD, os LEDs e o cartão microSD; o **Broker EMQX Cloud** recebe e repassa as mensagens MQTT; o **Backend** grava as leituras, executa o motor de alertas e atende o painel; o **Supabase** é o banco de dados; e o **Painel web** é a tela aberta no computador ou no celular, com o perfil indicado entre parênteses.
+- **Seta contínua:** envio de uma mensagem ou de um pedido, como uma publicação MQTT ou uma requisição `GET`.
+- **Seta tracejada:** resposta ou aviso, como os dados devolvidos ao painel ou um evento SSE.
+- **Seta que volta ao mesmo participante:** processamento interno, como medir os sensores ou comparar uma leitura com o limiar.
+- **Seta terminada em X:** conexão perdida (CS06).
+- **Números:** a ordem das mensagens.
+- **Caixa `loop`:** trecho que se repete, com a quantidade indicada no título.
+- **Caixa `par`:** trechos que acontecem ao mesmo tempo, separados por uma linha tracejada (CS05 e CS06).
+- **Caixa `opt`:** trecho que acontece só em parte das vezes (CS03).
+- **Nota amarela:** condição de partida do teste ou observação.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os diagramas de sequência UML a seguir descrevem o fluxo de teste dos cenários de sucesso CS01 a CS03 (Quadro 9). Cada diagrama mostra, na ordem em que acontecem, as mensagens trocadas entre o usuário, o ESP32, o broker EMQX Cloud, o backend, o Supabase e o painel web, a partir da ação do usuário e da resposta esperada de cada cenário. Os tópicos, as rotas e os nomes das medições são os do firmware e do backend da `develop`: o ESP32 publica cada medição em `{base}/telemetria` com QoS 1, o backend assina `jll/+/+/telemetria`, grava as leituras no Supabase em lotes a cada 1 s e avisa o painel por *Server-Sent Events* (`/api/eventos`), e o painel, ao receber o aviso, busca de novo os dados da tela aberta.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Depois de gravar cada lote, o backend passa as leituras válidas pelo motor de alertas, que compara cada uma com os limiares cadastrados na tela Limites ([**RF08**](#rf08)). Quando uma leitura passa do limiar, o motor grava o alerta, avisa o painel com o evento SSE `alerta`, que faz a tela recarregar na hora, e publica o comando `led_alerta` em `{base}/comando`.
+
+**CS01 - Operação normal, do sensor ao painel**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Depois que o ESP32 se conecta ao broker e publica `online`, cada ciclo de 10 s percorre o caminho completo, do sensor ao painel, e o usuário compara o valor do painel com o do LCD no mesmo ciclo (Figura 24). O laço se repete 12 vezes, que é o critério de aprovação do cenário.
+
+<div align="center">
+<sub>Figura 24 – Diagrama de sequência do CS01</sub><br>
+<a href="../assets/computacao/prototipo-online/diagrama-sequencia-cs01.png"><img src="../assets/computacao/prototipo-online/diagrama-sequencia-cs01.png" alt="Diagrama de sequência do CS01 entre usuário, ESP32, broker EMQX Cloud, backend, Supabase e painel web: o ESP32 se conecta e publica online, e a cada ciclo de 10 s a telemetria é gravada e o painel é atualizado, por 12 ciclos" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+**CS02 - Temperatura do ar-condicionado acima do limiar gera alerta**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Antes do teste, o limiar de atenção do `Ar-condicionado` é cadastrado na tela Limites, sem regravar o firmware ([**RNF07**](#rnf07)). A leitura acima do limiar chega ao backend como uma medição normal, com `STATUS_NORMAL`, e é a plataforma que decide abrir o alerta e ligar o LED de alerta do dispositivo (Figura 25). O usuário cronometra do `timestamp_coleta` até o alerta aparecer no celular e, nos 3 ciclos seguintes, confere que o mesmo alerta não se repete.
+
+<div align="center">
+<sub>Figura 25 – Diagrama de sequência do CS02</sub><br>
+<a href="../assets/computacao/prototipo-online/diagrama-sequencia-cs02.png"><img src="../assets/computacao/prototipo-online/diagrama-sequencia-cs02.png" alt="Diagrama de sequência do CS02: o limiar é cadastrado na tela Limites, a temperatura acima do limiar é gravada, o motor de alertas cria o alerta Atenção, avisa os painéis do técnico e do gestor e liga o LED de alerta do ESP32, sem repetir o alerta nos ciclos seguintes" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+**CS03 - Consumo de energia de uma carga conhecida chega correto ao painel**
+
+&nbsp;&nbsp;&nbsp;&nbsp;O usuário anota o indicador "Energia nas últimas 24 h" e a `energia_acumulada` publicada antes e depois de 10 minutos com a carga ligada e compara os dois aumentos (Figura 26). Durante o período, a corrente do ativo `Caixa de energia` é conferida com a do LCD em 3 ciclos.
+
+<div align="center">
+<sub>Figura 26 – Diagrama de sequência do CS03</sub><br>
+<a href="../assets/computacao/prototipo-online/diagrama-sequencia-cs03.png"><img src="../assets/computacao/prototipo-online/diagrama-sequencia-cs03.png" alt="Diagrama de sequência do CS03: o usuário anota o indicador de energia da visão geral, liga a carga por 10 minutos, confere a corrente na tela de ativos e compara o aumento do indicador com o aumento da energia acumulada publicada" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+#### 3.4.4.4. Diagramas de sequência dos cenários de falha
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os diagramas de sequência UML a seguir descrevem o fluxo de teste dos cenários de falha CS04 a CS06 (Quadro 9), com os mesmos participantes e convenções dos cenários de sucesso (seção 3.4.4.3). Cada diagrama mostra como a falha é detectada, como o dispositivo e a plataforma a sinalizam e como o sistema volta ao funcionamento normal depois que a causa é removida, sem reiniciar o ESP32 nem o backend.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Nos três casos, o ESP32 continua medindo e gravando no cartão microSD ([**RN07**](#rn07)). Quando a comunicação cai (CS05 e CS06), o motor de alertas, que confere a cada 10 s o último contato de cada dispositivo, abre o aviso "Bancada sem comunicação" depois de 3 ciclos sem leitura e o resolve sozinho quando as leituras voltam ([**RF07**](#rf07)). O reenvio das leituras guardadas no cartão durante a queda ([**RF03**](#rf03)) ainda não está implementado no firmware, que nesse período só grava no cartão, e por isso aparece nos diagramas como uma observação.
+
+**CS04 - Sensor de temperatura desconectado durante a operação**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Sem resposta do `AHT10`, o ESP32 continua publicando temperatura e umidade, mas com os últimos valores válidos e `STATUS_SENSOR_FAULT` (Figura 27). O backend grava essas leituras, o motor de alertas as ignora, e o painel mostra a medição como falha de sensor, sem tratar o ativo como `Desconectado`, porque o dispositivo continua se comunicando. Ao recolocar o jumper, a leitura volta a `STATUS_NORMAL` sem reiniciar o ESP32.
+
+<div align="center">
+<sub>Figura 27 – Diagrama de sequência do CS04</sub><br>
+<a href="../assets/computacao/prototipo-online/diagrama-sequencia-cs04.png"><img src="../assets/computacao/prototipo-online/diagrama-sequencia-cs04.png" alt="Diagrama de sequência do CS04: com o jumper de SDA do AHT10 retirado, o ESP32 publica temperatura e umidade com STATUS_SENSOR_FAULT, o backend grava as leituras, o motor de alertas não cria alerta e o painel mostra falha de sensor; com o jumper recolocado, a leitura volta a STATUS_NORMAL" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+**CS05 - Queda do Wi-Fi na casa de máquinas**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Sem Wi-Fi, o ESP32 acende o LED amarelo e segue medindo e gravando no cartão, enquanto o broker publica o `offline` (Last Will) quando o *keepalive* vence (Figura 28). Depois de 3 ciclos sem leitura, o painel mostra os quatro ativos em `Desconectado` e recebe o aviso de comunicação. Quando o ponto de acesso volta, o ESP32 se reconecta e publica `online`, os ativos voltam a `Normal` e o aviso é resolvido sozinho.
+
+<div align="center">
+<sub>Figura 28 – Diagrama de sequência do CS05</sub><br>
+<a href="../assets/computacao/prototipo-online/diagrama-sequencia-cs05.png"><img src="../assets/computacao/prototipo-online/diagrama-sequencia-cs05.png" alt="Diagrama de sequência do CS05: sem Wi-Fi, o ESP32 grava os ciclos só no cartão, o broker entrega o offline ao backend, o motor de alertas abre o aviso de comunicação e o painel mostra os ativos em Desconectado; com o Wi-Fi de volta, o ESP32 publica online, os ativos voltam a Normal e o aviso é resolvido" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+**CS06 - Broker indisponível com a rede do prédio funcionando**
+
+&nbsp;&nbsp;&nbsp;&nbsp;Com o broker parado, o ESP32 e o backend perdem a conexão MQTT e passam a tentar reconectar a cada 5 s (Figura 29). Como o broker está fora do ar, não há Last Will: é o motor de alertas que percebe a falta de leituras e abre o aviso, e a `GET /api/saude` mostra o MQTT desconectado. Quando o broker volta, os dois se reconectam sozinhos, e a plataforma volta ao normal como no CS05.
+
+<div align="center">
+<sub>Figura 29 – Diagrama de sequência do CS06</sub><br>
+<a href="../assets/computacao/prototipo-online/diagrama-sequencia-cs06.png"><img src="../assets/computacao/prototipo-online/diagrama-sequencia-cs06.png" alt="Diagrama de sequência do CS06: com o broker parado pelo console do EMQX Cloud, o ESP32 grava os ciclos só no cartão, o backend mostra o MQTT desconectado, o motor de alertas abre o aviso de comunicação e o painel mostra os ativos em Desconectado; com o broker de volta, os dois se reconectam e os ativos voltam a Normal" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+#### 3.4.4.5. Camada de sustentabilidade do consultor ESG
 
 &nbsp;&nbsp;&nbsp;&nbsp;A camada de sustentabilidade atende o consultor ESG (persona Pedro Vaz, seção 3.2.1) nas telas **Comparar edifícios** e **Exportar dados** ([**RF12**](#rf12), [**RF13**](#rf13)). O desenho partiu da rotina de lideranças de sustentabilidade do mercado imobiliário corporativo. Esses profissionais conduzem certificações como LEED, WELL e Fitwel, cobram KPIs mensuráveis para metas de descarbonização e precisam comprovar cada número apresentado a clientes e investidores. Por isso a tela mostra primeiro a intensidade de consumo, depois o que conta para o LEED e, por último, de onde vem cada número.
 
@@ -4230,7 +4317,7 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 &nbsp;&nbsp;&nbsp;&nbsp;Cada número da comparação pode ser seguido até a origem. A tabela **Rastreabilidade dos dados** mostra, para cada edifício, a medição, o ativo, o dispositivo, o sensor, a última leitura (com o status) e a contribuição de cada fonte para o total do período. A tela **Exportar dados** gera uma planilha do Excel (`.xlsx`) com uma aba por conjunto (indicadores ESG, consumo diário, rastreabilidade e consumo por hora), mais uma aba **Metodologia** com estes critérios. Também gera um CSV (UTF-8, separado por ponto e vírgula) com um conjunto por arquivo.
 
 
-#### 3.4.4.4. Leitura objetiva nas telas do gestor e do técnico
+#### 3.4.4.6. Leitura objetiva nas telas do gestor e do técnico
 
 &nbsp;&nbsp;&nbsp;&nbsp;Na mesma sprint, as telas de operação foram revisadas para mostrar menos texto sem perder dados. A regra foi juntar o que se repetia e recolher o que é consulta, não remover informação (Tabela 31).
 
@@ -4253,7 +4340,7 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 
 &nbsp;&nbsp;&nbsp;&nbsp;O painel também ganhou a tag **en · pt** no topo, para os três perfis. Ela troca os textos fixos da interface (menus, títulos, rótulos, botões e estados) entre português e inglês e lembra a escolha no navegador. Os dados (nomes de ativos e edifícios, mensagens gravadas e respostas da Luna) ficam como vieram. A tradução usa um dicionário em `src/frontend/lib/idioma.ts`, aplicado no navegador; para cobrir um texto novo, basta acrescentar uma linha ao dicionário.
 
-#### 3.4.4.5. Envio da telemetria pelo cartão microSD: idempotência, sincronização e migração do banco
+#### 3.4.4.7. Envio da telemetria pelo cartão microSD: idempotência, sincronização e migração do banco
 
 &nbsp;&nbsp;&nbsp;&nbsp;Com o envio pelo cartão (#203), o ESP32 grava cada ciclo primeiro no microSD e publica as linhas a partir dele. Uma linha só conta como enviada depois da confirmação do broker (PUBACK). Assim, uma queda de rede, de broker ou de energia não perde dados: o que não foi confirmado volta no próximo envio ([**RF03**](#rf03), [**RN07**](#rn07)). O funcionamento no dispositivo está no [guia de montagem](outros/montagem-prototipo-fisico.md#envio-dos-dados-à-plataforma). Esta seção registra como a plataforma recebe esses dados sem duplicar nem perder leituras, e como o banco foi migrado.
 
@@ -4579,7 +4666,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 &nbsp;&nbsp;&nbsp;&nbsp;O circuito foi montado em protoboard com os componentes dimensionados na seção 6.1.3 e alimentado pelo terminal nominal de 5 V da ESP32 DevKit, com retorno ao GND. Nesse terminal, foi medida uma tensão de **4,64 V**.
 
 <div align="center">
-<sub>Figura 24 – Esquema elétrico do circuito RC</sub><br>
+<sub>Figura 30 – Esquema elétrico do circuito RC</sub><br>
 <a href="../assets/anexos_fisica/esquema_RC.png"><img src="../assets/anexos_fisica/esquema_RC.png" alt="Esquema RC: resistores em paralelo, capacitor polarizado e voltímetro" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -4610,13 +4697,13 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 </div>
 
 <div align="center">
-<sub>Figura 25 – Visão geral da montagem física do circuito RC</sub><br>
+<sub>Figura 31 – Visão geral da montagem física do circuito RC</sub><br>
 <a href="../assets/anexos_fisica/circuito_completo.jpeg"><img src="../assets/anexos_fisica/circuito_completo.jpeg" alt="Visão geral da montagem física do circuito RC" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 <div align="center">
-<sub>Figura 26 – Detalhamento das conexões do circuito RC</sub><br>
+<sub>Figura 32 – Detalhamento das conexões do circuito RC</sub><br>
 <a href="../assets/anexos_fisica/circuito_detalhado.jpeg"><img src="../assets/anexos_fisica/circuito_detalhado.jpeg" alt="Detalhamento das conexões do circuito RC" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -4649,7 +4736,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 &nbsp;&nbsp;&nbsp;&nbsp;O procedimento buscou aproximar a condição inicial de um capacitor descarregado e alinhar a contagem ao início da carga. Entretanto, não foram registrados o valor da tensão residual nem a diferença de tempo entre os acionamentos, de modo que possíveis efeitos dessas grandezas não puderam ser quantificados.
 
 <div align="center">
-<sub>Figura 27 – Instrumentação e referência temporal da coleta</sub><br>
+<sub>Figura 33 – Instrumentação e referência temporal da coleta</sub><br>
 <a href="../assets/anexos_fisica/circuito_cronometro.jpeg"><img src="../assets/anexos_fisica/circuito_cronometro.jpeg" alt="Montagem do circuito com multímetro e cronômetro" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -4722,7 +4809,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 </div>
 
 <div align="center">
-<sub>Figura 28 – Curva experimental de carregamento do capacitor</sub><br>
+<sub>Figura 34 – Curva experimental de carregamento do capacitor</sub><br>
 <a href="../assets/anexos_fisica/grafico_RC_experimental.png"><img src="../assets/anexos_fisica/grafico_RC_experimental.png" alt="Curva experimental de carregamento do capacitor" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -4751,7 +4838,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 </div>
 
 <div align="center">
-<sub>Figura 29 – Comparação das previsões com fontes de 5 V e 4,64 V e dos pontos experimentais</sub><br>
+<sub>Figura 35 – Comparação das previsões com fontes de 5 V e 4,64 V e dos pontos experimentais</sub><br>
 <a href="../assets/anexos_fisica/grafico_RC_comparativo.png"><img src="../assets/anexos_fisica/grafico_RC_comparativo.png" alt="Pontos experimentais e curvas teóricas com fontes de 5 V e 4,64 V, ambas com constante de tempo de 61,14 s" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -4776,7 +4863,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 <p align="center">E<sub>%</sub> = |&tau;<sub>exp</sub>&minus;&tau;<sub>teo</sub>|/&tau;<sub>teo</sub> &middot; 100<br> = |67,93617&minus;61,14087|/61,14087 &middot; 100<br> &asymp; 11,11%</p>
 
 <div align="center">
-<sub>Figura 30 – Ajuste exponencial dos dados experimentais</sub><br>
+<sub>Figura 36 – Ajuste exponencial dos dados experimentais</sub><br>
 <a href="../assets/anexos_fisica/grafico_RC_ajuste.png"><img src="../assets/anexos_fisica/grafico_RC_ajuste.png" alt="Ajuste exponencial dos dados experimentais" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -4800,7 +4887,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 
 #### 6.1.8. Discussão dos resultados
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os dados reproduzem a forma crescente e progressivamente mais lenta esperada para a carga de um capacitor. Entretanto, a Figura 29 mostra um desvio sistemático: as medições permanecem abaixo da curva ideal. A análise deve distinguir a **velocidade de aproximação à tensão final**, representada por τ, da **tensão assintótica**, representada por A no ajuste.
+&nbsp;&nbsp;&nbsp;&nbsp;Os dados reproduzem a forma crescente e progressivamente mais lenta esperada para a carga de um capacitor. Entretanto, a Figura 35 mostra um desvio sistemático: as medições permanecem abaixo da curva ideal. A análise deve distinguir a **velocidade de aproximação à tensão final**, representada por τ, da **tensão assintótica**, representada por A no ajuste.
 
 **Tempo de carregamento**
 
