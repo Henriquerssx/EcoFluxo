@@ -790,7 +790,7 @@ Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê um
 **Como o alerta chega.** Quando uma medição passa do limite (Seção 4.6), a plataforma abre um alerta. Três coisas acontecem juntas:
 
 1. O alerta aparece na hora no app de campo do técnico responsável pelo prédio e no painel do gestor. Para receber na hora, **deixe o painel aberto no celular**: o alerta aparece na tela sem precisar recarregar a página.
-2. No dispositivo, o **LED verde fica aceso e o amarelo começa a piscar**; quando o alerta for **Crítico**, o **buzzer também toca** de forma contínua. Se precisar silenciar o som no local durante o atendimento, dê um **toque curto no botão físico**: o buzzer para de tocar, o LED continua piscando até a resolução do alerta e o som só volta se surgir um novo alerta Crítico.
+2. No dispositivo, o **LED verde fica aceso e o amarelo começa a piscar**; quando o alerta for **Crítico**, o **buzzer também toca** por **5 segundos** e para automaticamente (o LED continua piscando até a resolução do alerta, e o buzzer volta a tocar se surgir um novo alerta Crítico).
 3. O alerta entra na fila **Alertas** do app, com os críticos primeiro e o ar-condicionado na frente dos outros equipamentos.
 
 **Como atender.** No app de campo:

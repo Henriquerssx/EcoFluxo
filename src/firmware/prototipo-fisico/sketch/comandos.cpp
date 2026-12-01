@@ -83,7 +83,7 @@ static void executa(const MensagemComando& m) {
     Serial.print("Comando recebido: buzzer ");
     Serial.print(ligar ? "ON" : "OFF");
     if (!mudou) {
-      if (ligar && buzzerSilenciadoLocal()) Serial.print(" (silenciado localmente)");
+      if (ligar && buzzerConcluidoAlerta()) Serial.print(" (ciclo de 5 s ja concluido para este alerta)");
       else Serial.print(ligar ? " (ja estava ligado)" : " (ja estava desligado)");
     }
     Serial.println();

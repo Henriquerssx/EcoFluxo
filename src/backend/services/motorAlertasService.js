@@ -64,7 +64,7 @@ const led = (dispositivo, acao) => comandoLed(dispositivo, acao).catch(err => co
  * Publica com retain no tópico próprio {base}/comando/buzzer para não sobrescrever led_alerta
  * em {base}/comando e garantir sincronização após quedas de rede ou reinício do ESP32.
  * Quando acao === 'on', envia alerta_id (se informado) para o firmware distinguir um novo
- * alerta Crítico de uma reentrega retida de um alerta já silenciado localmente.
+ * alerta Crítico de uma reentrega retida de um alerta cujo toque de 5 s já foi concluído.
  */
 export async function comandoBuzzer(dispositivo, acao, alertaId = null) {
   if (!dispositivo?.device_code) return false;

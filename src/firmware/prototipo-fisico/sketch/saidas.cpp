@@ -269,9 +269,10 @@ void atualizaLeds(uint32_t agora) {
 // ---------- Buzzer ----------
 
 static bool estadoBuzzer = false;
-static bool buzzerSilenciado = false;
+static bool buzzerConcluido = false;
+static uint32_t inicioBuzzerMs = 0;
 static char alertaBuzzerAtual[48] = "";
-static char alertaBuzzerSilenciado[48] = "";
+static char alertaBuzzerConcluido[48] = "";
 
 static void copiaIdAlerta(char* destino, size_t tamanho, const char* origem) {
   if (!origem) {
@@ -286,19 +287,20 @@ void iniciaBuzzer() {
   pinMode(PINO_BUZZER, OUTPUT);
   digitalWrite(PINO_BUZZER, LOW);
   estadoBuzzer = false;
-  buzzerSilenciado = false;
+  buzzerConcluido = false;
+  inicioBuzzerMs = 0;
   alertaBuzzerAtual[0] = '\0';
-  alertaBuzzerSilenciado[0] = '\0';
+  alertaBuzzerConcluido[0] = '\0';
 }
 
-// Liga (HIGH, continuo) ou desliga (LOW) o buzzer ativo sem bloquear o loop.
+// Liga (HIGH, continuo por DURACAO_BUZZER_MS) ou desliga (LOW) o buzzer ativo sem bloquear o loop.
 // Verifica o estado atual antes de atuar: retorna false se ja estava no estado pedido ou se
-// o mesmo alerta ja foi silenciado localmente pelo botao fisico.
+// o pulso de 5 s ja foi concluido para esse mesmo alertaId (evita re-tocar em reconexao MQTT).
 bool acionaBuzzer(bool ligar, const char* alertaId) {
   if (!ligar) {
-    buzzerSilenciado = false;
+    buzzerConcluido = false;
     alertaBuzzerAtual[0] = '\0';
-    alertaBuzzerSilenciado[0] = '\0';
+    alertaBuzzerConcluido[0] = '\0';
     if (!estadoBuzzer) return false;
     estadoBuzzer = false;
     digitalWrite(PINO_BUZZER, LOW);
@@ -306,34 +308,40 @@ bool acionaBuzzer(bool ligar, const char* alertaId) {
   }
 
   const char* id = alertaId ? alertaId : "";
-  if (buzzerSilenciado && strcmp(id, alertaBuzzerSilenciado) == 0) {
+  if (buzzerConcluido && strcmp(id, alertaBuzzerConcluido) == 0) {
     return false;
   }
 
-  buzzerSilenciado = false;
-  alertaBuzzerSilenciado[0] = '\0';
+  buzzerConcluido = false;
+  alertaBuzzerConcluido[0] = '\0';
+  bool mesmoAlerta = strcmp(id, alertaBuzzerAtual) == 0;
   copiaIdAlerta(alertaBuzzerAtual, sizeof(alertaBuzzerAtual), id);
-  if (estadoBuzzer) return false;
+  if (estadoBuzzer) {
+    if (!mesmoAlerta) inicioBuzzerMs = millis();   // novo alerta Critico reinicia a janela de 5 s
+    return false;
+  }
   estadoBuzzer = true;
+  inicioBuzzerMs = millis();
   digitalWrite(PINO_BUZZER, HIGH);
   return true;
 }
 
-// Silencia o buzzer localmente via botao fisico sem desligar o LED de alerta.
+// Desliga o buzzer automaticamente apos DURACAO_BUZZER_MS (5 s), sem bloquear o loop().
 // Memoriza o alerta atual para que uma reconexao MQTT com retain nao religue o mesmo alerta.
-bool silenciaBuzzerLocal() {
-  if (!estadoBuzzer) return false;
+void atualizaBuzzer(uint32_t agora) {
+  if (!estadoBuzzer) return;
+  if (agora - inicioBuzzerMs < DURACAO_BUZZER_MS) return;
   estadoBuzzer = false;
   digitalWrite(PINO_BUZZER, LOW);
-  buzzerSilenciado = true;
-  copiaIdAlerta(alertaBuzzerSilenciado, sizeof(alertaBuzzerSilenciado), alertaBuzzerAtual);
-  return true;
+  buzzerConcluido = true;
+  copiaIdAlerta(alertaBuzzerConcluido, sizeof(alertaBuzzerConcluido), alertaBuzzerAtual);
+  Serial.println("Buzzer desligado automaticamente apos 5 s (alerta permanece ativo no LED)");
 }
 
 bool buzzerLigado() {
   return estadoBuzzer;
 }
 
-bool buzzerSilenciadoLocal() {
-  return buzzerSilenciado;
+bool buzzerConcluidoAlerta() {
+  return buzzerConcluido;
 }
