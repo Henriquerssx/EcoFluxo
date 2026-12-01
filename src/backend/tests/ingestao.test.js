@@ -1,13 +1,14 @@
 // Ingestão com repositórios simulados: origem pelo tópico, backlog sem hora fora dos alertas,
-// lote com linha inválida e colisão de chave com outro valor.
+// lote com linha inválida, colisão de chave, validação RF06/RN08, limites físicos e fila RAM.
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
 const D = { id: 'd1', device_code: 'esp32-bancada-01', asset_id: 'a1', location_id: 'l1', topico_mqtt: null };
-const estado = { inseridas: [], alertas: [], existentes: [], falhar: null };
+const HVAC = { id: 'a1', asset_type: 'HVAC', location_id: 'l1' };
+const estado = { inseridas: [], alertas: [], existentes: [], falhar: null, limiares: [] };
 mock.module('../repositories/dispositivoRepository.js', { namedExports: { listarAtivos: async () => [D], registrarContato: async () => {} } });
 mock.module('../repositories/ativoRepository.js', {
-  namedExports: { listarComLocal: async () => [{ id: 'a1', asset_type: 'HVAC', location_id: 'l1' }], registrarComunicacao: async () => {} },
+  namedExports: { listarComLocal: async () => [HVAC], registrarComunicacao: async () => {} },
 });
 mock.module('../repositories/telemetriaRepository.js', {
   namedExports: {
@@ -21,7 +22,13 @@ mock.module('../repositories/telemetriaRepository.js', {
     existentesPorChave: async () => estado.existentes,
   },
 });
-mock.module('../services/motorAlertasService.js', { namedExports: { avaliarLeituras: async l => { estado.alertas.push(...l); }, limiaresAtuais: async () => [] } });
+mock.module('../services/motorAlertasService.js', {
+  namedExports: {
+    // Replica o contrato real do motor (RF06/RN08): só avalia leituras com STATUS_NORMAL.
+    avaliarLeituras: async l => { estado.alertas.push(...l.filter(x => x.status === 'STATUS_NORMAL')); },
+    limiaresAtuais: async () => estado.limiares,
+  },
+});
 mock.module('../services/eventosService.js', { namedExports: { emitir: () => {} } });
 mock.module('../services/visaoGeralService.js', { namedExports: { invalidarCache: () => {} } });
 mock.module('../services/comparacaoService.js', { namedExports: { invalidarCache: () => {} } });
@@ -29,6 +36,7 @@ mock.module('../services/syncService.js', { namedExports: { responderSync: async
 mock.module('../services/cartaoSdService.js', { namedExports: { tratarEventoSd: async () => null } });
 mock.module('../services/horaService.js', { namedExports: { marcarPendentes: () => {} } });
 const ing = await import('../services/ingestaoService.js');
+const { avaliar, limiaresPara } = await import('../models/regrasAlerta.js');
 
 const TOPICO = 'jll/predio-01/bancada-01';
 let amostra = 0;
@@ -37,7 +45,7 @@ const leitura = (o = {}) => ({
   valor: 24, unidade: 'C', status: 'STATUS_NORMAL', amostra: ++amostra, boot_id: 9, uptime_s: 1000, hora_valida: true, ...o,
 });
 const publicar = (o, topico = TOPICO + '/telemetria') => ing.receberMensagem(topico, Buffer.from(JSON.stringify(o)));
-const limpar = () => { estado.inseridas = []; estado.alertas = []; estado.existentes = []; estado.falhar = null; };
+const limpar = () => { estado.inseridas = []; estado.alertas = []; estado.existentes = []; estado.falhar = null; estado.limiares = []; };
 
 test('Origem: o device_id fica preso ao primeiro tópico; outro tópico é ignorado', async () => {
   limpar();
@@ -120,4 +128,97 @@ test('sync/pedido de outro tópico não muda o boot em curso do dispositivo', as
   publicar(leitura({ boot_id: 20, uptime_s: 100, hora_valida: false, timestamp_coleta: '' }));
   await ing.descarregar();
   assert.deepEqual(estado.alertas.map(l => l.boot_id), [20], 'a leitura ao vivo do boot 20 continua gerando alerta');
+});
+
+test('RF06: rejeita JSON malformado, payload incompleto, status inválido e valor não numérico sem gravar', async () => {
+  limpar();
+  const rejAntes = ing.estadoIngestao.rejeitadas;
+  ing.receberMensagem(TOPICO + '/telemetria', Buffer.from('{json-quebrado'));
+  publicar(leitura({ status: 'OK' }));
+  publicar(leitura({ valor: null }));
+  const semCampo = leitura();
+  delete semCampo.sensor_id;
+  publicar(semCampo);
+
+  assert.equal(ing.estadoIngestao.rejeitadas - rejAntes, 4);
+  assert.equal(ing.tamanhoFila(), 0);
+  await ing.descarregar();
+  assert.equal(estado.inseridas.length, 0);
+  assert.equal(estado.alertas.length, 0);
+});
+
+test('RF06/RN08: leitura fisicamente impossível vira STATUS_SENSOR_FAULT, persiste para auditoria e não dispara alerta', async () => {
+  limpar();
+  const espAntes = ing.estadoIngestao.espurias;
+  // Firmware envia STATUS_NORMAL, mas valores violam LIMITES_FISICOS (AHT10: -40..85 C, 0..100 %, SCT-013: 0..100 A).
+  publicar(leitura({ tipo_medicao: 'temperatura_ambiente', valor: 150, status: 'STATUS_NORMAL' }));
+  publicar(leitura({ tipo_medicao: 'umidade_relativa', valor: 135, unidade: '%', status: 'STATUS_NORMAL' }));
+  publicar(leitura({ sensor_id: 'SCT-013', tipo_medicao: 'corrente_rms', valor: 450, unidade: 'A', status: 'STATUS_NORMAL' }));
+
+  await ing.descarregar();
+
+  assert.equal(ing.estadoIngestao.espurias - espAntes, 3);
+  assert.equal(estado.inseridas.length, 3, 'registros brutos preservados na tabela telemetry para auditoria');
+  assert.ok(estado.inseridas.every(l => l.status === 'STATUS_SENSOR_FAULT'), 'todas remarcadas como STATUS_SENSOR_FAULT');
+  assert.deepEqual(estado.inseridas.map(l => l.valor), [150, 135, 450], 'valor bruto preservado para auditoria técnica');
+  assert.equal(estado.alertas.length, 0, 'nenhuma leitura espúria entra no motor de alertas operacionais');
+});
+
+test('RF06/RN08: limites físicos customizados de asset_thresholds prevalecem sobre o padrão na ingestão', async () => {
+  limpar();
+  estado.limiares = [
+    { asset_type: 'HVAC', location_id: 'l1', tipo_medicao: 'temperatura_ambiente', min_physical_limit: 5, max_physical_limit: 45, attention_threshold: null, critical_threshold: null },
+  ];
+  publicar(leitura({ valor: 52, status: 'STATUS_NORMAL' }));
+  await ing.descarregar();
+
+  assert.equal(estado.inseridas.length, 1);
+  assert.equal(estado.inseridas[0].status, 'STATUS_SENSOR_FAULT', '52 °C está acima do teto físico cadastrado (45 °C)');
+  assert.equal(estado.alertas.length, 0);
+});
+
+test('RF06/RF08: diferencia anomalia operacional plausível (gera alerta) de falha já sinalizada pelo firmware (só auditoria)', async () => {
+  limpar();
+  // 31 °C é fisicamente plausível (-40..85 °C) e viola limiar crítico de HVAC (>= 30 °C).
+  publicar(leitura({ valor: 31, status: 'STATUS_NORMAL' }));
+  // Sensor desconectado já marcado pelo firmware com STATUS_SENSOR_FAULT.
+  publicar(leitura({ valor: 0, status: 'STATUS_SENSOR_FAULT' }));
+
+  await ing.descarregar();
+
+  assert.equal(estado.inseridas.length, 2);
+  assert.equal(estado.inseridas[0].status, 'STATUS_NORMAL');
+  assert.equal(estado.inseridas[1].status, 'STATUS_SENSOR_FAULT');
+  assert.equal(estado.alertas.length, 1, 'somente a anomalia real plausível segue para o motor de alertas');
+  assert.equal(estado.alertas[0].valor, 31);
+  assert.equal(avaliar(estado.alertas[0].valor, limiaresPara(HVAC, 'temperatura_ambiente')).severidade, 'Crítico');
+});
+
+test('RF02: telemetria de dispositivo não cadastrado é descartada com registro em naoCadastrados', async () => {
+  limpar();
+  publicar(leitura({ device_id: 'esp32-intruso-99' }));
+  await ing.descarregar();
+
+  assert.equal(estado.inseridas.length, 0);
+  assert.ok(ing.estadoIngestao.naoCadastrados.includes('esp32-intruso-99'));
+});
+
+test('Engenharia (RM-ODP) / RNF05: se o banco falhar, o lote retorna ao início da fila em memória na mesma ordem', async () => {
+  limpar();
+  estado.falhar = () => new Error('banco indisponível');
+  const l1 = leitura({ valor: 23.1 });
+  const l2 = leitura({ valor: 23.2 });
+  publicar(l1);
+  publicar(l2);
+
+  await ing.descarregar();
+  assert.equal(estado.inseridas.length, 0);
+  assert.equal(ing.tamanhoFila(), 2, 'lote devolvido à fila RAM');
+  assert.match(ing.estadoIngestao.ultimoErro, /banco indisponível/);
+
+  // Quando o banco retorna, o próximo ciclo persiste em ordem cronológica.
+  estado.falhar = null;
+  await ing.descarregar();
+  assert.equal(ing.tamanhoFila(), 0);
+  assert.deepEqual(estado.inseridas.map(l => l.amostra), [l1.amostra, l2.amostra]);
 });
