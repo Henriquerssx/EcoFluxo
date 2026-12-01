@@ -1,7 +1,8 @@
 'use client';
 // Login da plataforma (RF01 / RNF06), com react-hook-form + zod (mesmas regras do backend).
 // O e-mail e a senha vão para o backend, que confere no Supabase Auth e devolve a sessão em um cookie
-// HttpOnly (JWT assinado). Cada perfil cai direto na própria visão.
+// HttpOnly (JWT assinado). Também oferece entrada federada com Google (OAuth 2.0 via redirect no
+// backend, política fail-closed). Cada perfil cai direto na própria visão.
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
@@ -12,11 +13,25 @@ import { esquemaLogin, type DadosLogin } from '@/lib/validacao';
 import { Icone, Palavras } from './ui';
 import { Aviso, CampoSenha, ErroCampo, LayoutAcesso } from './acesso/Layout';
 
+const ERROS_OAUTH: Record<string, string> = {
+  'nao-autorizado': 'Esta conta Google não está cadastrada na plataforma. Fale com o administrador.',
+  'oauth-cancelado': 'Login com Google cancelado.',
+  'oauth-invalido': 'Sessão de autenticação Google expirada ou inválida. Tente novamente.',
+  'google-indisponivel': 'Login com Google não está configurado neste ambiente. Entre com e-mail e senha.',
+  'oauth-falhou': 'Não foi possível concluir o login com Google. Tente novamente.',
+};
+
 /** Volta para a página pedida antes do login, se ela for do perfil; senão, a tela inicial do perfil. */
 function destino(perfil: Perfil) {
   const volta = new URLSearchParams(location.search).get('volta') ?? '';
   const ok = volta.startsWith('/') && !volta.startsWith('//') && !volta.includes('\\') && podeAcessar(perfil, volta.split(/[?#]/)[0]);
   return ok ? volta : inicioDo(perfil);
+}
+
+/** Caminho de retorno seguro para enviar ao fluxo OAuth do Google (sem open redirect). */
+function voltaSegura() {
+  const volta = new URLSearchParams(location.search).get('volta') ?? '';
+  return volta.startsWith('/') && !volta.startsWith('//') && !volta.includes('\\') ? volta : '';
 }
 
 export default function Login() {
@@ -33,7 +48,9 @@ export default function Login() {
 
   useEffect(() => {
     const q = new URLSearchParams(location.search);
-    if (q.has('sair')) setAviso('Sua sessão terminou. Entre de novo para continuar.');
+    const erroOAuth = q.get('erro');
+    if (erroOAuth && ERROS_OAUTH[erroOAuth]) setErroServidor(ERROS_OAUTH[erroOAuth]);
+    else if (q.has('sair')) setAviso('Sua sessão terminou. Entre de novo para continuar.');
     else if (q.has('senha-alterada')) setAviso('Senha alterada. Entre com a nova senha.');
     setFocus('email');
   }, [setFocus]);
@@ -50,6 +67,16 @@ export default function Login() {
       setFocus('senha');
     }
   };
+
+  const entrarComGoogle = () => {
+    if (ocupado) return;
+    setErroServidor('');
+    setAviso('');
+    setRedirecionando(true);
+    const v = voltaSegura();
+    location.assign('/api/auth/google' + (v ? '?volta=' + encodeURIComponent(v) : ''));
+  };
+
   const ocupado = isSubmitting || redirecionando;
 
   return (
@@ -80,6 +107,28 @@ export default function Login() {
             <button className="rb rb--accent" type="button" tabIndex={-1} aria-hidden="true" disabled={ocupado} onClick={() => void handleSubmit(enviar)()}><Icone n="ur" cls="sm" /></button>
           </div>
         </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '18px 0 14px', opacity: 0.65, fontSize: 13 }} aria-hidden="true">
+          <span style={{ flex: 1, height: 1, background: 'currentColor', opacity: 0.25 }} />
+          <span>ou</span>
+          <span style={{ flex: 1, height: 1, background: 'currentColor', opacity: 0.25 }} />
+        </div>
+
+        <button
+          type="button"
+          className="btn"
+          disabled={ocupado}
+          onClick={entrarComGoogle}
+          style={{ width: '100%', justifyContent: 'center', gap: 10 }}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.65Z" />
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.88-3c-1.08.72-2.45 1.15-4.05 1.15-3.12 0-5.76-2.1-6.7-4.93H1.3v3.1A12 12 0 0 0 12 24Z" />
+            <path fill="#FBBC05" d="M5.3 14.32A7.2 7.2 0 0 1 4.92 12c0-.8.14-1.58.38-2.32V6.58H1.3A12 12 0 0 0 0 12c0 1.94.46 3.77 1.3 5.42l4-3.1Z" />
+            <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.6 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.3 6.58l4 3.1c.94-2.83 3.58-4.93 6.7-4.93Z" />
+          </svg>
+          <span>Entrar com Google</span>
+        </button>
       </form>
     </LayoutAcesso>
   );

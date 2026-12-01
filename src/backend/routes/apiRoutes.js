@@ -13,6 +13,7 @@ import { enviarAviso, gravarLimite, obterLimites, voltarAoPadrao } from '../cont
 import { iniciar, obterCampo, obterComparacao, obterFicha, obterIndicadores, resolverAlerta } from '../controllers/perfisController.js';
 import { falar, perguntar } from '../controllers/lunaController.js';
 import { entrarNaPlataforma, obterSessao, pedirRecuperacao, registrarPaginaNegada, sair, trocarSenha } from '../controllers/authController.js';
+import { callbackLoginGoogle, iniciarLoginGoogle } from '../controllers/googleOAuthController.js';
 import { autenticar, exigirPerfil, protegerOrigem } from '../middlewares/acesso.js';
 
 export const apiRoutes = Router();
@@ -26,11 +27,14 @@ const limite = (max, minutos, erro, soFalhas = false) => rateLimit({
 const limiteGeral = limite(600, 1, 'Muitas requisições. Aguarde um instante.');
 const limiteLogin = limite(20, 15, 'Muitas tentativas de login deste endereço. Aguarde alguns minutos.', true);
 const limiteSenha = limite(5, 60, 'Muitos pedidos de recuperação de senha. Tente de novo mais tarde.');
+const limiteOAuth = limite(30, 15, 'Muitas tentativas de login com Google deste endereço. Aguarde alguns minutos.');
 
 apiRoutes.use(limiteGeral);
 apiRoutes.use(protegerOrigem);
 
 apiRoutes.post('/auth/entrar', limiteLogin, express.json({ limit: '4kb' }), entrarNaPlataforma);
+apiRoutes.get('/auth/google', limiteOAuth, iniciarLoginGoogle);
+apiRoutes.get('/auth/google/callback', limiteOAuth, callbackLoginGoogle);
 apiRoutes.get('/auth/sessao', obterSessao);
 apiRoutes.post('/auth/sair', sair);
 apiRoutes.post('/auth/recuperar', limiteSenha, express.json({ limit: '2kb' }), pedirRecuperacao);
