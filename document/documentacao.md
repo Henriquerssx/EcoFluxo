@@ -4188,7 +4188,7 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os diagramas de sequência UML a seguir descrevem o fluxo de teste dos cenários de falha CS04 a CS06 (Quadro 9), com os mesmos participantes e convenções dos cenários de sucesso (seção 3.4.4.3). Cada diagrama mostra como a falha é detectada, como o dispositivo e a plataforma a sinalizam e como o sistema volta ao funcionamento normal depois que a causa é removida, sem reiniciar o ESP32 nem o backend.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Nos três casos, o ESP32 continua medindo e gravando no cartão microSD ([**RN07**](#rn07)). Quando a comunicação cai (CS05 e CS06), o motor de alertas, que confere a cada 10 s o último contato de cada dispositivo, abre o aviso "Bancada sem comunicação" depois de 3 ciclos sem leitura e o resolve sozinho quando as leituras voltam ([**RF07**](#rf07)). O reenvio das leituras guardadas no cartão durante a queda ([**RF03**](#rf03)) ainda não está implementado no firmware, que nesse período só grava no cartão, e por isso aparece nos diagramas como uma observação.
+&nbsp;&nbsp;&nbsp;&nbsp;Nos três casos, o ESP32 continua medindo e gravando no cartão microSD ([**RN07**](#rn07)). Quando a comunicação cai (CS05 e CS06), o motor de alertas, que confere a cada 10 s o último contato de cada dispositivo, abre o aviso "Bancada sem comunicação" depois de 3 ciclos sem leitura e o resolve sozinho quando as leituras voltam ([**RF07**](#rf07)). Quando a conexão volta, o ESP32 pede à plataforma as amostras que faltam e reenvia do cartão as leituras gravadas durante a queda ([**RF03**](#rf03)), pela sincronização descrita na seção 3.4.4.7.
 
 **CS04 - Sensor de temperatura desconectado durante a operação**
 
@@ -4202,11 +4202,11 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 
 **CS05 - Queda do Wi-Fi na casa de máquinas**
 
-&nbsp;&nbsp;&nbsp;&nbsp;Sem Wi-Fi, o ESP32 acende o LED amarelo e segue medindo e gravando no cartão, enquanto o broker publica o `offline` (Last Will) quando o *keepalive* vence (Figura 28). Depois de 3 ciclos sem leitura, o painel mostra os quatro ativos em `Desconectado` e recebe o aviso de comunicação. Quando o ponto de acesso volta, o ESP32 se reconecta e publica `online`, os ativos voltam a `Normal` e o aviso é resolvido sozinho.
+&nbsp;&nbsp;&nbsp;&nbsp;Sem Wi-Fi, o ESP32 acende o LED amarelo e segue medindo e gravando no cartão, enquanto o broker publica o `offline` (Last Will) quando o *keepalive* vence (Figura 28). Depois de 3 ciclos sem leitura, o painel mostra os quatro ativos em `Desconectado` e recebe o aviso de comunicação. Quando o ponto de acesso volta, o ESP32 se reconecta, publica `online` e reenvia do cartão as leituras do período sem rede, os ativos voltam a `Normal` e o aviso é resolvido sozinho.
 
 <div align="center">
 <sub>Figura 28 – Diagrama de sequência do CS05</sub><br>
-<a href="../assets/computacao/prototipo-online/diagrama-sequencia-cs05.png"><img src="../assets/computacao/prototipo-online/diagrama-sequencia-cs05.png" alt="Diagrama de sequência do CS05: sem Wi-Fi, o ESP32 grava os ciclos só no cartão, o broker entrega o offline ao backend, o motor de alertas abre o aviso de comunicação e o painel mostra os ativos em Desconectado; com o Wi-Fi de volta, o ESP32 publica online, os ativos voltam a Normal e o aviso é resolvido" width="900"></a><br>
+<a href="../assets/computacao/prototipo-online/diagrama-sequencia-cs05.png"><img src="../assets/computacao/prototipo-online/diagrama-sequencia-cs05.png" alt="Diagrama de sequência do CS05: sem Wi-Fi, o ESP32 grava os ciclos no cartão, o broker entrega o offline ao backend, o motor de alertas abre o aviso de comunicação e o painel mostra os ativos em Desconectado; com o Wi-Fi de volta, o ESP32 publica online e reenvia do cartão as leituras do período sem rede, os ativos voltam a Normal e o aviso é resolvido" width="900"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
@@ -4216,7 +4216,7 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 
 <div align="center">
 <sub>Figura 29 – Diagrama de sequência do CS06</sub><br>
-<a href="../assets/computacao/prototipo-online/diagrama-sequencia-cs06.png"><img src="../assets/computacao/prototipo-online/diagrama-sequencia-cs06.png" alt="Diagrama de sequência do CS06: com o broker parado pelo console do EMQX Cloud, o ESP32 grava os ciclos só no cartão, o backend mostra o MQTT desconectado, o motor de alertas abre o aviso de comunicação e o painel mostra os ativos em Desconectado; com o broker de volta, os dois se reconectam e os ativos voltam a Normal" width="900"></a><br>
+<a href="../assets/computacao/prototipo-online/diagrama-sequencia-cs06.png"><img src="../assets/computacao/prototipo-online/diagrama-sequencia-cs06.png" alt="Diagrama de sequência do CS06: com o broker parado pelo console do EMQX Cloud, o ESP32 grava os ciclos no cartão, o backend mostra o MQTT desconectado, o motor de alertas abre o aviso de comunicação e o painel mostra os ativos em Desconectado; com o broker de volta, os dois se reconectam, o ESP32 reenvia do cartão as leituras do período sem broker e os ativos voltam a Normal" width="900"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
