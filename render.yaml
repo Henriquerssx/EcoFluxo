@@ -1,0 +1,82 @@
+# ==============================================================================
+# PROJETO: EcoFluxo - HydroVolt | Parceria JLL
+# Blueprint Render — Backend Docker da plataforma (Card #189)
+# ==============================================================================
+# Provisiona o serviço web Docker do backend (src/backend), responsável por:
+#   - Assinar o broker EMQX Cloud via MQTT/TLS (porta 8883, QoS 1)
+#   - Persistir telemetria, alertas e auditoria no Supabase Cloud (sa-east-1)
+#   - Servir a API autenticada (/api/*), eventos em tempo real (SSE) e Luna
+#
+# Nota sobre o plano gratuito (MVP): o plan "free" entra em spin-down após ~15 min
+# sem requisições HTTP de entrada (interrompendo temporariamente a ingestão até o
+# próximo acesso / cold start). Para operação contínua 24/7 (produção JLL), migre
+# para plano always-on (Starter/Standard ou contêiner dedicado).
+#
+# Nota sobre TRUST_PROXY: no fluxo Navegador -> Vercel (rewrite /api/*) -> Render -> Express
+# existem 2 saltos de proxy. Mantemos "1" por padrão para evitar spoofing de X-Forwarded-For
+# em chamadas diretas a *.onrender.com; se validar em produção que todo tráfego entra via
+# Vercel (ou restringir acesso direto ao Render), ajuste TRUST_PROXY para "2" para registrar
+# o IP do cliente final em express-rate-limit e audit_logs.
+#
+# Segurança (RNF06): nenhuma credencial é versionada neste arquivo.
+# Variáveis marcadas com "sync: false" são preenchidas no cofre do Render.
+# ==============================================================================
+
+services:
+  - type: web
+    name: ecofluxo-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./src/backend/Dockerfile
+    dockerContext: ./src/backend
+    healthCheckPath: /api/saude
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SESSAO_HORAS
+        value: "8"
+      - key: HEARTBEAT_S
+        value: "90"
+      - key: MQTT_CLIENT_ID
+        value: ecofluxo-backend-cloud-01
+      - key: MQTT_TOPICO_BASE
+        value: jll
+      - key: MQTT_PREFIXO_PADRAO
+        value: jll/predio-01/bancada-01
+      - key: GEMINI_MODELO
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_MODELO_VOZ
+        value: gemini-3.8-flash-lite-tts
+      - key: GEMINI_VOZ
+        value: Kore
+      # Segredos obrigatórios — preencher no painel do Render (nunca no Git)
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_CHAVE_SERVICO
+        sync: false
+      - key: MQTT_URL
+        sync: false
+      - key: MQTT_USUARIO
+        sync: false
+      - key: MQTT_SENHA
+        sync: false
+      - key: SESSAO_SEGREDO
+        generateValue: true
+      - key: PAINEL_URL
+        sync: false
+      # Segredos opcionais (Login Google OAuth #205, Luna IA e fator ESG)
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: FATOR_EMISSAO_KG_KWH
+        sync: false

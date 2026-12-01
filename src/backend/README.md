@@ -401,6 +401,15 @@ docker compose down               # parar
 
 &ensp; Use o Docker **ou** o `npm start`, nunca os dois ao mesmo tempo: os dois usariam o mesmo `MQTT_CLIENT_ID`, e o broker derruba uma das conexões.
 
+#### Em nuvem (Render + Vercel)
+
+&ensp; A arquitetura em nuvem usa **Supabase Cloud** (`sa-east-1`), **EMQX Cloud Serverless** (MQTT/TLS `8883`), **Render** (backend Docker para ingestão MQTT, API e SSE) e **Vercel** (painel Next.js com HTTPS automático e PWA instalável). Nenhuma credencial fica no repositório nem no frontend (`RNF06`). No MVP, o plano gratuito do Render entra em *spin-down* após ~15 min sem requisições HTTP (pausando a ingestão até o próximo acesso); para operação contínua 24/7 na JLL, use plano *always-on*.
+
+1. **Backend no Render (`render.yaml`):** crie um serviço via **New > Blueprint** (usando [`render.yaml`](../../render.yaml) na raiz) ou **New > Web Service (Docker)** apontando para `./src/backend/Dockerfile` (contexto `./src/backend`, *healthcheck* `/api/saude`). O backend lê automaticamente `PORT` do Render com bind em `0.0.0.0` e aceita `TRUST_PROXY` (`1` por padrão para evitar *spoofing* em acesso direto ao Render; ajuste para `2` se validar que todo tráfego passa exclusivamente por Vercel → Render). Cadastre no cofre do Render `SUPABASE_URL`, `SUPABASE_CHAVE_SERVICO`, `MQTT_URL`, `MQTT_USUARIO`, `MQTT_SENHA`, `SESSAO_SEGREDO` (ou `generateValue`), `PAINEL_URL` e, opcionalmente, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` e `GEMINI_API_KEY`.
+2. **Frontend na Vercel (`src/frontend`):** importe o repositório com **Root Directory** = `src/frontend` (configurado com [`src/frontend/vercel.json`](../frontend/vercel.json)) e defina apenas `BACKEND_URL=https://<seu-backend>.onrender.com` (sem barra no final). Toda chamada `/api/*` passa pelo rewrite HTTPS da Vercel no mesmo domínio.
+3. **Fechar a integração HTTPS e OAuth:** copie a URL pública da Vercel (`https://<seu-app>.vercel.app`), configure-a em `PAINEL_URL` no Render, adicione `https://<seu-app>.vercel.app/redefinir-senha` em **Supabase > Authentication > URL Configuration > Redirect URLs** e, se usar o Login com Google (`#205`), cadastre `https://<seu-app>.vercel.app/api/auth/google/callback` no **Google Cloud Console**.
+4. **Validar online e instalar a PWA:** acesse `https://<seu-app>.vercel.app`, teste o login dos três perfis (`RF01`), confirme a telemetria ao vivo do ESP32 no painel e verifique `/icon-192.png`, `/icon-512.png`, `/manifest.webmanifest` e a instalação da PWA. O guia completo está em [`document/outros/infraestrutura_nuvem_card133.md`](../../document/outros/infraestrutura_nuvem_card133.md).
+
 ### 7. Executar os testes
 
 ```sh

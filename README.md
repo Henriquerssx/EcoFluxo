@@ -80,6 +80,7 @@
 │   └── outros/           # Guias de marca, plataforma/infraestrutura, código-fonte e montagem
 ├── src/                  # Código-fonte do projeto
 ├── docker-compose.yml    # Sobe o backend e o painel com Docker
+├── render.yaml           # Blueprint de deploy do backend Docker no Render (nuvem)
 └── README.md             # Guia introdutório do projeto
 ```
 
@@ -100,7 +101,7 @@ src/
 
 ## Configuração para desenvolvimento e execução do código
 
-&nbsp;&nbsp;&nbsp;&nbsp;O protótipo simulado não precisa de instalação local. As instruções de compilação, gravação, bibliotecas e credenciais do firmware estão em [src/firmware/README.md](src/firmware/README.md), a montagem do protótipo físico está no [guia de montagem](document/outros/montagem-prototipo-fisico.md), o [Manual de Instruções](document/TemplateManual.md) lista os componentes da solução, e o backend e o painel têm instruções próprias em [src/backend/README.md](src/backend/README.md).
+&nbsp;&nbsp;&nbsp;&nbsp;O protótipo simulado não precisa de instalação local. As instruções de compilação, gravação, bibliotecas e credenciais do firmware estão em [src/firmware/README.md](src/firmware/README.md), a montagem do protótipo físico está no [guia de montagem](document/outros/montagem-prototipo-fisico.md), o [Manual de Instruções](document/TemplateManual.md) lista os componentes da solução, e o backend e o painel têm instruções locais e de deploy em nuvem (Render + Vercel + PWA) em [src/backend/README.md](src/backend/README.md) e [infraestrutura_nuvem_card133.md](document/outros/infraestrutura_nuvem_card133.md).
 
 ### Pré-requisitos
 
