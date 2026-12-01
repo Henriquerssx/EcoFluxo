@@ -29,7 +29,7 @@
 //                       e recuperacao de barramento I2C preso (Wire1 e LCD)
 //   adc_compartilhado.* trava de acesso ao ADC dividida pelo botao, energia e vazamento
 //   armazenamento.*    cartao microSD: CSV, gravacao e restauracao da contagem
-//   saidas.*            LCD (telas), LEDs de estado e logica de falhas
+//   saidas.*            LCD (telas), LEDs de estado, buzzer ativo (ON/OFF) e logica de falhas
 //   botao.*             botao: toque curto troca a tela do LCD, segurar abre o portal do Wi-Fi
 //                       (debouncing por hardware, filtro RC)
 //   reinicio.*          motivo do reinicio, ciclo de reinicios (modo degradado) e heap minimo
@@ -66,7 +66,8 @@
 //                       VCC -> 5V | GND -> GND
 // LEDs (cada um com resistor proprio, catodo no GND):
 //   verde GPIO 33 | amarelo GPIO 25 | vermelho GPIO 26 | azul GPIO 32 | branco GPIO 4
-// Buzzer: GPIO 13 (ainda sem comportamento programado; fica mudo)
+// Buzzer ativo: GPIO 13 (ON/OFF por comando MQTT retido em {base}/comando/buzzer;
+//   inicia desligado, toca continuamente por 5 s ao receber ON e desliga sozinho ou ao receber OFF)
 // Botao: GPIO 35, com pull-up de 10k no 3V3, botao do pull-up ao GND,
 //   10k do pull-up ao pino e capacitor de 100nF do pino ao GND; leitura por ADC com
 //   histerese, numa tarefa propria do FreeRTOS (detalhes em botao.cpp)
@@ -268,8 +269,7 @@ void setup() {
   iniciaHora();
 
   iniciaLeds();
-  pinMode(PINO_BUZZER, OUTPUT);   // buzzer mudo ate ser programado
-  digitalWrite(PINO_BUZZER, LOW);
+  iniciaBuzzer();
   iniciaBotao();
   // Barramento I2C do LCD (Wire) e, nos perfis com sensores I2C, o barramento deles (Wire1).
   Wire.begin(PINO_SDA, PINO_SCL);
@@ -334,6 +334,7 @@ void loop() {
     portalAntes = portalAberto();
     redesenhaLcd();
   }
-  tratarMensagemRecebida();   // comandos do broker: ligam ou desligam o alerta nos LEDs
+  tratarMensagemRecebida();   // comandos do broker: alerta nos LEDs e ON/OFF do buzzer ativo
   atualizaLeds(agora);
+  atualizaBuzzer(agora);
 }

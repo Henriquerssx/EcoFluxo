@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
+#include "config.h"
 #include "armazenamento.h"
 #include "sensores.h"
 #include "saidas.h"
@@ -263,4 +264,84 @@ void atualizaLeds(uint32_t agora) {
   }
   mascara |= mascaraBranco(agora);
   escreveLeds(mascara);
+}
+
+// ---------- Buzzer ----------
+
+static bool estadoBuzzer = false;
+static bool buzzerConcluido = false;
+static uint32_t inicioBuzzerMs = 0;
+static char alertaBuzzerAtual[48] = "";
+static char alertaBuzzerConcluido[48] = "";
+
+static void copiaIdAlerta(char* destino, size_t tamanho, const char* origem) {
+  if (!origem) {
+    destino[0] = '\0';
+    return;
+  }
+  snprintf(destino, tamanho, "%s", origem);
+}
+
+// Configura o pino do buzzer ativo como saida e garante inicio desligado (OFF).
+void iniciaBuzzer() {
+  pinMode(PINO_BUZZER, OUTPUT);
+  digitalWrite(PINO_BUZZER, LOW);
+  estadoBuzzer = false;
+  buzzerConcluido = false;
+  inicioBuzzerMs = 0;
+  alertaBuzzerAtual[0] = '\0';
+  alertaBuzzerConcluido[0] = '\0';
+}
+
+// Liga (HIGH, continuo por DURACAO_BUZZER_MS) ou desliga (LOW) o buzzer ativo sem bloquear o loop.
+// Verifica o estado atual antes de atuar: retorna false se ja estava no estado pedido ou se
+// o pulso de 5 s ja foi concluido para esse mesmo alertaId (evita re-tocar em reconexao MQTT).
+bool acionaBuzzer(bool ligar, const char* alertaId) {
+  if (!ligar) {
+    buzzerConcluido = false;
+    alertaBuzzerAtual[0] = '\0';
+    alertaBuzzerConcluido[0] = '\0';
+    if (!estadoBuzzer) return false;
+    estadoBuzzer = false;
+    digitalWrite(PINO_BUZZER, LOW);
+    return true;
+  }
+
+  const char* id = alertaId ? alertaId : "";
+  if (buzzerConcluido && strcmp(id, alertaBuzzerConcluido) == 0) {
+    return false;
+  }
+
+  buzzerConcluido = false;
+  alertaBuzzerConcluido[0] = '\0';
+  bool mesmoAlerta = strcmp(id, alertaBuzzerAtual) == 0;
+  copiaIdAlerta(alertaBuzzerAtual, sizeof(alertaBuzzerAtual), id);
+  if (estadoBuzzer) {
+    if (!mesmoAlerta) inicioBuzzerMs = millis();   // novo alerta Critico reinicia a janela de 5 s
+    return false;
+  }
+  estadoBuzzer = true;
+  inicioBuzzerMs = millis();
+  digitalWrite(PINO_BUZZER, HIGH);
+  return true;
+}
+
+// Desliga o buzzer automaticamente apos DURACAO_BUZZER_MS (5 s), sem bloquear o loop().
+// Memoriza o alerta atual para que uma reconexao MQTT com retain nao religue o mesmo alerta.
+void atualizaBuzzer(uint32_t agora) {
+  if (!estadoBuzzer) return;
+  if (agora - inicioBuzzerMs < DURACAO_BUZZER_MS) return;
+  estadoBuzzer = false;
+  digitalWrite(PINO_BUZZER, LOW);
+  buzzerConcluido = true;
+  copiaIdAlerta(alertaBuzzerConcluido, sizeof(alertaBuzzerConcluido), alertaBuzzerAtual);
+  Serial.println("Buzzer desligado automaticamente apos 5 s (alerta permanece ativo no LED)");
+}
+
+bool buzzerLigado() {
+  return estadoBuzzer;
+}
+
+bool buzzerConcluidoAlerta() {
+  return buzzerConcluido;
 }

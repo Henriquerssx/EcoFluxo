@@ -18,7 +18,8 @@ const uint16_t MAX_PAYLOAD_COMANDO = 128;
 // "ultima" e ate 5 intervalos "faltam"). Acima disso, a resposta e ignorada.
 const uint16_t MAX_PAYLOAD_SYNC = 64 + NUM_SENSORES * 200;
 
-// Mensagem recebida em {base}/comando, copiada pela tarefa do esp_mqtt para o loop().
+// Mensagem recebida em {base}/comando ou {base}/comando/buzzer, copiada pela tarefa do esp_mqtt
+// para o loop().
 struct MensagemComando {
   uint32_t tamanho;                     // tamanho total do payload, em bytes
   bool grande;                          // maior que MAX_PAYLOAD_COMANDO: texto nao copiado

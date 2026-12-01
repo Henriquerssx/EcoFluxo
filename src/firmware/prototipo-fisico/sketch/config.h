@@ -94,9 +94,11 @@ const uint8_t PINO_SCL = 22;
 const uint8_t PINO_SDA_WIRE1 = 16;
 const uint8_t PINO_SCL_WIRE1 = 17;
 
-// Buzzer: GPIO 13, livre e fora dos pinos de strapping (0, 2, 5, 12, 15). Por enquanto so
-// fica configurado como saida em nivel baixo (mudo); o comportamento sera programado depois.
+// Buzzer ativo: GPIO 13, livre e fora dos pinos de strapping (0, 2, 5, 12, 15).
+// Acionamento ON/OFF por comando MQTT retido em {base}/comando/buzzer (saidas.h, comandos.cpp):
+// toca continuamente por DURACAO_BUZZER_MS e desliga sozinho (ou antes, se receber OFF).
 const uint8_t PINO_BUZZER = 13;
+const uint32_t DURACAO_BUZZER_MS = 5000;
 
 // Periodo de registro (RP10, RP13): 10 s, como no prototipo do Wokwi.
 const uint32_t INTERVALO_MS = 10000;

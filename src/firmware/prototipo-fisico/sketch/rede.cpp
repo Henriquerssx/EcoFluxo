@@ -30,6 +30,7 @@ static volatile bool comIp = false;
 static char topicoBase[64];
 static char topicoStatus[80];
 static char topicoComando[80];
+static char topicoComandoBuzzer[96];
 static char topicoSync[80];
 
 static uint32_t desconectadoDesde = 0;   // millis() da ultima perda do Wi-Fi
@@ -131,8 +132,9 @@ static void aoEventoWifi(WiFiEvent_t evento, WiFiEventInfo_t info) {
   }
 }
 
-// Copia uma mensagem do topico de comando para a fila. Mensagens maiores que o limite vem em
-// varios pedacos (MQTT_EVENT_DATA repetido): so o primeiro entra na fila, marcado como grande.
+// Copia uma mensagem de {base}/comando ou {base}/comando/buzzer para a fila. Mensagens maiores
+// que o limite vem em varios pedacos (MQTT_EVENT_DATA repetido): so o primeiro entra na fila,
+// marcado como grande.
 static void recebeDados(esp_mqtt_event_handle_t ev) {
   if (ev->current_data_offset == 0) {
     // Primeiro pedaco (o unico com o topico): resposta da sincronizacao?
@@ -157,8 +159,10 @@ static void recebeDados(esp_mqtt_event_handle_t ev) {
     return;
   }
   if (ev->current_data_offset > 0) return;   // continuacao de comando: ja tratada no primeiro pedaco
-  bool doComando = ev->topic_len == (int)strlen(topicoComando) &&
-                   strncmp(ev->topic, topicoComando, ev->topic_len) == 0;
+  bool doComando = (ev->topic_len == (int)strlen(topicoComando) &&
+                    strncmp(ev->topic, topicoComando, ev->topic_len) == 0) ||
+                   (ev->topic_len == (int)strlen(topicoComandoBuzzer) &&
+                    strncmp(ev->topic, topicoComandoBuzzer, ev->topic_len) == 0);
   if (!doComando) return;
 
   MensagemComando m = {};
@@ -171,7 +175,8 @@ static void recebeDados(esp_mqtt_event_handle_t ev) {
   if (xQueueSend(filaComandos, &m, 0) != pdTRUE) comandosDescartados++;
 }
 
-// Eventos do MQTT. Ao conectar: publica "online" retido em {base}/status e assina {base}/comando.
+// Eventos do MQTT. Ao conectar: publica "online" retido em {base}/status e assina
+// {base}/comando (LED), {base}/comando/buzzer (buzzer, retido) e {base}/sync/resposta (sync).
 static void aoEventoMqtt(void*, esp_event_base_t, int32_t id, void* dados) {
   esp_mqtt_event_handle_t ev = (esp_mqtt_event_handle_t)dados;
   switch ((esp_mqtt_event_id_t)id) {
@@ -180,11 +185,14 @@ static void aoEventoMqtt(void*, esp_event_base_t, int32_t id, void* dados) {
       sessaoAtiva = true;
       esp_mqtt_client_publish(cliente, topicoStatus, "online", 0, 1, 1);
       esp_mqtt_client_subscribe(cliente, topicoComando, 1);
+      esp_mqtt_client_subscribe(cliente, topicoComandoBuzzer, 1);
       esp_mqtt_client_subscribe(cliente, topicoSync, 1);   // antes do pedido, que sai do loop()
       Serial.print("MQTT conectado ao broker: online em ");
       Serial.print(topicoStatus);
       Serial.print(", assinando ");
       Serial.print(topicoComando);
+      Serial.print(", ");
+      Serial.print(topicoComandoBuzzer);
       Serial.print(" e ");
       Serial.println(topicoSync);
       break;
@@ -217,6 +225,7 @@ void iniciaRede() {
   snprintf(topicoBase, sizeof(topicoBase), "jll/%s/%s", MQTT_PROPRIEDADE, MQTT_ATIVO);
   montaTopico(topicoStatus, sizeof(topicoStatus), "status");
   montaTopico(topicoComando, sizeof(topicoComando), "comando");
+  montaTopico(topicoComandoBuzzer, sizeof(topicoComandoBuzzer), "comando/buzzer");
   montaTopico(topicoSync, sizeof(topicoSync), "sync/resposta");
   filaComandos = xQueueCreate(TAM_FILA_COMANDOS, sizeof(MensagemComando));
   filaConfirmacoes = xQueueCreate(TAM_FILA_CONFIRMACOES, sizeof(int));
