@@ -26,7 +26,7 @@ mock.module('../services/comparacaoService.js', { namedExports: { montarComparac
 mock.module('../services/campoService.js', { namedExports: { montarCampo: async () => ({}), fichaDoAlerta: async () => ({}), iniciarAtendimento: async () => ({}), resolver: async () => ({}) } });
 mock.module('../services/auditoriaService.js', { namedExports: { auditar: (req, e) => auditados.push(e) } });
 mock.module('../services/authService.js', {
-  namedExports: { sessaoDoPedido: async () => sessao, MENSAGEM_RECUPERACAO: '', encerrar: () => null, entrar: async () => ({}), recuperarSenha: async () => ({}), redefinirSenha: async () => ({}) },
+  namedExports: { sessaoDoPedido: async () => sessao, MENSAGEM_RECUPERACAO: '', encerrar: () => null, entrar: async () => ({}), recuperarSenha: async () => ({}), redefinirSenha: async () => ({}), hashDoEmail: () => '', hashDoToken: () => '' },
 });
 mock.module('../services/mqttService.js', { namedExports: { estadoMqtt: { conectado: true } } });
 mock.module('../services/ingestaoService.js', { namedExports: { estadoIngestao: { naoCadastrados: ['esp-x'] }, tamanhoFila: () => 0 } });

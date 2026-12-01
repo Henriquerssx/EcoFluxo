@@ -3,8 +3,9 @@
 // - O perfil vem de public.profiles.
 // - A sessão é um JWT HS256 (models/sessao.js) num cookie HttpOnly, conferido em toda chamada da API.
 // - Bloqueio por e-mail depois de erros seguidos; o limite por IP fica no express-rate-limit (rotas).
-// - Todo acesso relevante vai para public.audit_logs (services/auditoriaService.js). As saídas e as
-//   trocas de senha gravadas lá também servem para remontar as revogações quando o servidor reinicia.
+// - Todo acesso relevante vai para public.audit_logs (services/auditoriaService.js). As saídas,
+//   trocas de senha (e uso único de link) e tentativas recentes de login gravadas lá também servem
+//   para remontar revogações e bloqueios quando o servidor reinicia.
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { config, preenchido } from '../config/index.js';
@@ -18,21 +19,35 @@ const PAUSA_TENTATIVAS_MS = 15 * 60000;
 const MAX_CHAVES = 10000;              // teto de cada mapa em memória (e-mails, sessões, links)
 const VALIDADE_LINK_MS = 3600000;      // link de recuperação: 1 h, como no Supabase Auth
 
-// Segredo da assinatura. Sem SESSAO_SEGREDO no .env, vale só até o servidor reiniciar.
-const segredo = preenchido(config.sessao.segredo) && config.sessao.segredo.length >= 32
-  ? config.sessao.segredo
-  : (console.warn('[sessão] SESSAO_SEGREDO ausente ou curto no .env: usando um segredo temporário (as sessões caem quando o servidor reiniciar).'), randomBytes(32).toString('hex'));
+/**
+ * Valida o segredo da sessão (RNF06): em produção (NODE_ENV=production), recusa subir sem
+ * SESSAO_SEGREDO preenchido com pelo menos 32 caracteres (fail-fast). Fora de produção, gera
+ * um segredo temporário em memória e registra aviso no log.
+ */
+export function resolverSegredoSessao(valor, ambiente = process.env.NODE_ENV) {
+  if (preenchido(valor) && valor.length >= 32) return valor;
+  if (ambiente === 'production') {
+    throw new Error('[sessão] SESSAO_SEGREDO obrigatório em produção (mínimo de 32 caracteres, sem valor de exemplo).');
+  }
+  console.warn('[sessão] SESSAO_SEGREDO ausente ou curto no .env: usando um segredo temporário (as sessões caem quando o servidor reiniciar).');
+  return randomBytes(32).toString('hex');
+}
+
+const segredo = resolverSegredoSessao(config.sessao.segredo);
 
 export const duracaoS = () => config.sessao.horas * 3600;
+export const hashDoEmail = email => createHash('sha256').update(String(email ?? '').trim().toLowerCase()).digest('hex');
+export const hashDoToken = token => createHash('sha256').update(String(token ?? '')).digest('hex');
+
 const revogadas = new Map();        // jti -> expiração: sessões encerradas pelo botão Sair
 const revogadasAntes = new Map();   // id do usuário -> instante: sessões anteriores à troca de senha
-const tentativas = new Map();       // e-mail -> { n, ate }
-const linksUsados = new Map();      // hash do token de recuperação -> expiração: cada link vale uma vez
+const tentativas = new Map();       // sha256(e-mail) -> { n, ate }
+const linksUsados = new Map();      // sha256(token de recuperação) -> expiração: cada link vale uma vez
 
 function limpar(agora = Date.now()) {
   for (const [k, exp] of revogadas) if (exp <= agora) revogadas.delete(k);
   for (const [k, t] of tentativas) if (t.ate <= agora) tentativas.delete(k);
-  for (const [k, ms] of revogadasAntes) if (ms + duracaoS() * 1000 <= agora) revogadasAntes.delete(k);
+  for (const [k, ms] of revogadasAntes) if (ms + duracaoS() * 1000 < agora) revogadasAntes.delete(k);
   for (const [k, exp] of linksUsados) if (exp <= agora) linksUsados.delete(k);
 }
 setInterval(limpar, 10 * 60000).unref();
@@ -46,24 +61,54 @@ export function guardar(mapa, chave, valor) {
   mapa.set(chave, valor);
 }
 
+function registrarErroPorChave(chaveEmail, agora = Date.now()) {
+  const t = tentativas.get(chaveEmail);
+  const atual = t && t.ate > agora ? t : { n: 0, ate: agora + PAUSA_TENTATIVAS_MS };
+  atual.n++;
+  guardar(tentativas, chaveEmail, atual);
+}
+
 /**
- * Remonta as revogações a partir de public.audit_logs: saídas (com o id da sessão) e trocas de senha
- * dentro da validade máxima de uma sessão. Chamado na partida do servidor; sem isso, um reinício
- * faria sessões encerradas voltarem a valer até expirar.
+ * Remonta revogações e controles de abuso a partir de public.audit_logs: saídas (id da sessão),
+ * trocas de senha (incluindo hash do link já consumido) e falhas/sucessos recentes de login
+ * (bloqueio por força bruta). Chamado na partida do servidor para que reinícios não reabram
+ * sessões encerradas, links já usados nem bloqueios ativos.
  * @returns {Promise<number>} eventos lidos
  */
-export async function carregarRevogacoes() {
+export async function carregarRevogacoes(agora = Date.now()) {
   if (!supabase) return 0;
-  const desde = new Date(Date.now() - duracaoS() * 1000).toISOString();
+  const janelaMs = Math.max(duracaoS() * 1000, VALIDADE_LINK_MS, PAUSA_TENTATIVAS_MS);
+  const desde = new Date(agora - janelaMs).toISOString();
   const { data, error } = await supabase.from('audit_logs')
-    .select('user_id, action, details, created_at')
-    .in('action', ['LOGOUT', 'PASSWORD_RESET']).eq('result', 'SUCCESS').gte('created_at', desde)
+    .select('user_id, action, result, details, created_at')
+    .in('action', ['LOGOUT', 'PASSWORD_RESET', 'LOGIN'])
+    .in('result', ['SUCCESS', 'INVALID_CREDENTIALS'])
+    .gte('created_at', desde)
     .order('created_at', { ascending: true }).limit(MAX_CHAVES);
   if (error) { console.warn('[sessão] não carregou as revogações da auditoria: ' + error.message); return 0; }
   for (const l of data ?? []) {
-    if (l.action === 'LOGOUT' && l.details?.sessao) guardar(revogadas, String(l.details.sessao), Number(l.details.expira) || Date.now() + duracaoS() * 1000);
-    if (l.action === 'PASSWORD_RESET' && l.user_id) guardar(revogadasAntes, l.user_id, new Date(l.created_at).getTime());
+    const sucesso = !l.result || l.result === 'SUCCESS';
+    const em = new Date(l.created_at).getTime();
+    if (l.action === 'LOGOUT' && sucesso && l.details?.sessao) {
+      guardar(revogadas, String(l.details.sessao), Number(l.details.expira) || agora + duracaoS() * 1000);
+    }
+    if (l.action === 'PASSWORD_RESET' && sucesso) {
+      if (l.user_id && Number.isFinite(em)) guardar(revogadasAntes, l.user_id, em);
+      if (l.details?.link_hash) {
+        const expLink = Number(l.details.link_expira) || (Number.isFinite(em) ? em + VALIDADE_LINK_MS : agora + VALIDADE_LINK_MS);
+        if (expLink > agora) guardar(linksUsados, String(l.details.link_hash), expLink);
+      }
+    }
+    if (l.action === 'LOGIN' && l.details?.email_hash) {
+      const chaveEmail = String(l.details.email_hash);
+      if (l.result === 'SUCCESS') {
+        tentativas.delete(chaveEmail);
+      } else if (l.result === 'INVALID_CREDENTIALS' && Number.isFinite(em) && em + PAUSA_TENTATIVAS_MS > agora) {
+        registrarErroPorChave(chaveEmail, em);
+      }
+    }
   }
+  limpar(agora);
   return data?.length ?? 0;
 }
 
@@ -80,14 +125,11 @@ function validar(esquema, corpo) {
 
 /** Bloqueio temporário depois de várias senhas erradas para o mesmo e-mail. */
 function conferirTentativas(email, agora = Date.now()) {
-  const t = tentativas.get(email);
+  const t = tentativas.get(hashDoEmail(email));
   if (t && t.n >= MAX_TENTATIVAS && t.ate > agora) throw falha('Muitas tentativas. Aguarde alguns minutos e tente de novo.', 429, 'LOCKED');
 }
 function registrarErro(email, agora = Date.now()) {
-  const t = tentativas.get(email);
-  const atual = t && t.ate > agora ? t : { n: 0, ate: agora + PAUSA_TENTATIVAS_MS };
-  atual.n++;
-  guardar(tentativas, email, atual);
+  registrarErroPorChave(hashDoEmail(email), agora);
 }
 
 /** Confere a senha no Supabase Auth e devolve o usuário do Auth, ou null se não conferir. */
@@ -120,7 +162,7 @@ export async function entrar(corpo) {
   const perfil = verificar(await exigirBanco().from('profiles').select('id, full_name, email, role').eq('id', id).maybeSingle(), 'Buscar perfil');
   const p = perfil && perfilDoPapel(perfil.role);
   if (!p) throw Object.assign(falha('Sua conta não tem um perfil de acesso à plataforma. Fale com o administrador.', 403, 'NO_PROFILE'), { usuarioId: null });
-  tentativas.delete(email);
+  tentativas.delete(hashDoEmail(email));
 
   // Prédios sob responsabilidade (técnico): app_metadata do Supabase Auth, que só o servidor altera.
   const predios = Array.isArray(usuarioAuth.app_metadata?.predios) ? usuarioAuth.app_metadata.predios.filter(x => typeof x === 'string').slice(0, 50) : [];
@@ -192,7 +234,6 @@ export async function recuperarSenha(corpo) {
   return { email };
 }
 
-const hashDoToken = token => createHash('sha256').update(token).digest('hex');
 function cargaDoToken(token) {
   try { return JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8')); } catch { return null; }
 }

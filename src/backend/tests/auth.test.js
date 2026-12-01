@@ -1,4 +1,4 @@
-// Login, bloqueio, revogação e troca de senha (RF01 / RNF06) com o Supabase simulado (sem rede).
+// Login, bloqueio, revogação, troca de senha e retenção de auditoria (RF01 / RNF06) com o Supabase simulado (sem rede).
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -9,17 +9,24 @@ const contas = {
   'tecnico@ex.com': { id: 'u-tecnico', perfil: { id: 'u-tecnico', full_name: 'Carlos Lima', email: 'tecnico@ex.com', role: 'maintenance_technician' } },
 };
 let auditoria = [];                  // linhas de audit_logs devolvidas na partida
+let ultimoExpurgo = null;            // última data-limite passada em delete().lt('created_at', ...)
+let totalExpurgado = 0;
 const tokensSupabase = new Map();    // token do link -> usuário do Supabase Auth
 const revogadosNoSupabase = new Set();
 const senhasTrocadas = [];
 
 const consulta = tabela => {
   let id = null;
+  let apagando = false;
   const q = {
     select: () => q, in: () => q, gte: () => q, order: () => q, limit: () => q,
+    delete: () => { apagando = true; return q; },
+    lt: (campo, valor) => { if (apagando && tabela === 'audit_logs' && campo === 'created_at') ultimoExpurgo = valor; return q; },
     eq: (campo, valor) => { if (campo === 'id') id = valor; return q; },
     maybeSingle: async () => ({ data: Object.values(contas).find(c => c.id === id)?.perfil ?? null, error: null }),
-    then: (ok, erro) => Promise.resolve({ data: tabela === 'audit_logs' ? auditoria : [], error: null }).then(ok, erro),
+    then: (ok, erro) => Promise.resolve(apagando
+      ? { count: totalExpurgado, error: null }
+      : { data: tabela === 'audit_logs' ? auditoria : [], error: null }).then(ok, erro),
   };
   return q;
 };
@@ -51,6 +58,7 @@ mock.module('@supabase/supabase-js', {
 });
 
 const auth = await import('../services/authService.js');
+const { RETENCAO_AUDITORIA_DIAS, expurgarLogsAntigos } = await import('../services/auditoriaService.js');
 const { COOKIE_SESSAO } = await import('../models/sessao.js');
 const pedido = token => ({ headers: { cookie: COOKIE_SESSAO + '=' + token } });
 const jwtFalso = carga => 'eyJhbGciOiJIUzI1NiJ9.' + Buffer.from(JSON.stringify(carga)).toString('base64url') + '.assinatura-do-supabase';
@@ -141,4 +149,65 @@ test('Mapas em memória têm teto: o mais antigo sai quando enche', () => {
   assert.equal(m.size, 10000);
   assert.equal(m.has('k0'), false);
   assert.equal(m.has('k10004'), true);
+});
+
+test('Segredo de sessão: fail-fast em produção quando ausente, curto ou de exemplo; válido aceito', () => {
+  assert.throws(() => auth.resolverSegredoSessao('', 'production'), /obrigatório em produção/);
+  assert.throws(() => auth.resolverSegredoSessao('curto-demais', 'production'), /obrigatório em produção/);
+  assert.throws(() => auth.resolverSegredoSessao('TROQUE_POR_UM_SEGREDO_ALEATORIO_LONGO', 'production'), /obrigatório em produção/);
+  const forte = 's'.repeat(32);
+  assert.equal(auth.resolverSegredoSessao(forte, 'production'), forte);
+  assert.equal(auth.resolverSegredoSessao('', 'development').length, 64, 'fora de produção gera segredo temporário');
+});
+
+test('Bloqueio de força bruta sobrevive ao reinício: remontado de audit_logs e limpo após login válido', async () => {
+  const emailHash = auth.hashDoEmail('gestor@ex.com');
+  const agora = Date.now();
+  auditoria = Array.from({ length: 5 }, (_, i) => ({
+    action: 'LOGIN',
+    result: 'INVALID_CREDENTIALS',
+    user_id: null,
+    details: { dominio: 'ex.com', email_hash: emailHash },
+    created_at: new Date(agora - (5 - i) * 1000).toISOString(),
+  }));
+  await auth.carregarRevogacoes(agora);
+  await assert.rejects(auth.entrar({ email: 'gestor@ex.com', senha: SENHA }), e => e.status === 429 && e.codigo === 'LOCKED');
+
+  // Um login bem-sucedido posterior limpa o bloqueio na remontagem.
+  auditoria.push({
+    action: 'LOGIN',
+    result: 'SUCCESS',
+    user_id: 'u-gestor',
+    details: { perfil: 'gestor', email_hash: emailHash },
+    created_at: new Date(agora).toISOString(),
+  });
+  await auth.carregarRevogacoes(agora);
+  assert.ok((await auth.entrar({ email: 'gestor@ex.com', senha: SENHA })).token);
+  auditoria = [];
+});
+
+test('Uso único de link de redefinição sobrevive ao reinício: remontado de audit_logs via link_hash', async () => {
+  const tokenPersistido = jwtFalso({ sub: 'u-gestor', amr: [{ method: 'otp' }], iat: agoraS(), exp: agoraS() + 3600 });
+  tokensSupabase.set(tokenPersistido, { id: 'u-gestor', recovery_sent_at: new Date(Date.now() - 30000).toISOString() });
+  auditoria = [{
+    action: 'PASSWORD_RESET',
+    result: 'SUCCESS',
+    user_id: 'u-gestor',
+    details: { link_hash: auth.hashDoToken(tokenPersistido) },
+    created_at: new Date().toISOString(),
+  }];
+  await auth.carregarRevogacoes();
+  await assert.rejects(auth.redefinirSenha({ token: tokenPersistido, senha: 'OutraSenha2026' }), e => e.status === 400 && e.codigo === 'INVALID_TOKEN');
+  auditoria = [];
+});
+
+test('Retenção de auditoria (RNF06-f): recusa prazo menor que 180 dias e remove registros vencidos', async () => {
+  assert.equal(RETENCAO_AUDITORIA_DIAS, 180);
+  await assert.rejects(expurgarLogsAntigos(90), /180 dias/);
+  await assert.rejects(expurgarLogsAntigos(179), /180 dias/);
+  totalExpurgado = 3;
+  ultimoExpurgo = null;
+  const agora = Date.parse('2026-12-01T12:00:00.000Z');
+  assert.equal(await expurgarLogsAntigos(180, agora), 3);
+  assert.equal(ultimoExpurgo, new Date(agora - 180 * 86400000).toISOString());
 });
