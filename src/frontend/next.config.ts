@@ -35,6 +35,8 @@ const CABECALHOS = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // No Docker multi-stage (NEXT_OUTPUT=standalone), gera servidor enxuto sem devDependencies.
+  ...(process.env.NEXT_OUTPUT === 'standalone' ? { output: 'standalone' as const } : {}),
   // Sem compressão: o fluxo de eventos em tempo real (/api/eventos) precisa chegar sem buffer.
   compress: false,
   poweredByHeader: false,
