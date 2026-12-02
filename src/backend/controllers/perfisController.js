@@ -4,6 +4,7 @@ import { montarVisaoGeral } from '../services/visaoGeralService.js';
 import { fichaDoAlerta, iniciarAtendimento, montarCampo, resolver } from '../services/campoService.js';
 import { montarComparacao } from '../services/comparacaoService.js';
 import { validarFatura } from '../services/faturaService.js';
+import { chaveDoPedido, umaVez } from '../services/idempotenciaService.js';
 
 /**
  * GET /api/indicadores (consultor e gestor): consumo de energia e água das últimas 24 h, hora a hora.
@@ -58,7 +59,8 @@ export async function obterFicha(req, res, next) {
 /** POST /api/campo/alertas/:id/atendimento: aberto -> em atendimento. */
 export async function iniciar(req, res, next) {
   try {
-    res.json(await iniciarAtendimento(req.params.id, req.usuario, req));
+    const { resultado, repetido } = await umaVez(chaveDoPedido(req), req.usuario.id + '|atendimento|' + req.params.id, () => iniciarAtendimento(req.params.id, req.usuario, req));
+    res.json(repetido ? { ...resultado, repetido: true } : resultado);
   } catch (err) {
     next(err);
   }
@@ -67,7 +69,8 @@ export async function iniciar(req, res, next) {
 /** POST /api/campo/alertas/:id/resolver: em atendimento -> resolvido, com a correção e a OS. */
 export async function resolverAlerta(req, res, next) {
   try {
-    res.json(await resolver(req.params.id, req.usuario, req.body, req));
+    const { resultado, repetido } = await umaVez(chaveDoPedido(req), req.usuario.id + '|resolver|' + req.params.id, () => resolver(req.params.id, req.usuario, req.body, req));
+    res.json(repetido ? { ...resultado, repetido: true } : resultado);
   } catch (err) {
     next(err);
   }

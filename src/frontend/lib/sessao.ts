@@ -2,6 +2,7 @@
 // Usuário logado (RF01), lido de /api/auth/sessao. Substitui o usuário fixo do protótipo.
 import { useSyncExternalStore } from 'react';
 import type { Perfil } from './acesso';
+import { limparDadosOffline } from './pwa';
 
 export interface Usuario {
   id: string;
@@ -31,16 +32,30 @@ export function useUsuario() {
   );
 }
 
+// Sessão que não carregou por falta de conexão (sem rede, servidor fora ou sem cópia salva no aparelho).
+// A tela mostra "Sem conexão" e tenta de novo, em vez de ficar em branco.
+let semConexao = false;
+export function useSessaoSemConexao() {
+  return useSyncExternalStore(
+    (f) => { ouvintes.add(f); return () => { ouvintes.delete(f); }; },
+    () => semConexao,
+    () => false,
+  );
+}
+const marcarConexao = (falhou: boolean) => { if (semConexao !== falhou) { semConexao = falhou; avisar(); } };
+
 /** Confere a sessão no backend. Sem sessão válida, limpa o cookie e vai para o login. */
 export async function carregarSessao(): Promise<Usuario | null> {
   try {
     const r = await fetch('/api/auth/sessao', { cache: 'no-store' });
     if (r.status === 401) { await encerrarEIrParaLogin(); return null; }
-    if (!r.ok) return null;
+    if (!r.ok) { marcarConexao(r.status >= 500); return null; }
     atual = ((await r.json()) as { usuario: Usuario }).usuario;
+    marcarConexao(false);
     avisar();
     return atual;
   } catch {
+    marcarConexao(true);
     return null;
   }
 }
@@ -84,6 +99,7 @@ export const redefinirSenha = (token: string, senha: string) => postarAuth('/api
 /** Sair: encerra a sessão no backend e volta para o login (recarrega a página, sem dados na memória). */
 export async function sair() {
   try { await fetch('/api/auth/sair', { method: 'POST' }); } catch { /* o cookie expira sozinho */ }
+  await limparDadosOffline();   // PWA: os dados salvos no aparelho não ficam para o próximo usuário
   atual = null;
   location.replace('/login');
 }
@@ -93,6 +109,7 @@ async function encerrarEIrParaLogin() {
   if (saindo) return;
   saindo = true;
   try { await fetch('/api/auth/sair', { method: 'POST' }); } catch { /* segue para o login */ }
+  await limparDadosOffline();
   atual = null;
   location.replace('/login?sair=1&volta=' + encodeURIComponent(location.pathname));
 }

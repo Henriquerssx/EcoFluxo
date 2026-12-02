@@ -8,12 +8,12 @@
 // O ESP32 (ou o MQTTX Web) publica no broker EMQX Cloud, o backend grava no Supabase e o painel lê do
 // banco pela API, que confere a sessão e o perfil em toda chamada. O painel se atualiza pelos eventos
 // de /api/eventos. Nesta etapa há um único edifício, o da bancada.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import type { Alertas, Ativos, Campo, Indicadores, VisaoGeral as Dados } from '@/lib/tipos';
 import { VAZIO, buscarAlertas, buscarAtivos, buscarCampo, buscarIndicadores, buscarVisaoGeral } from '@/lib/api';
 import { haQuanto } from '@/lib/formato';
 import { nomeMedicao, valorLeitura } from '@/lib/medicoes';
-import { carregarSessao, primeiroNome, sair, sessaoCaiu, useUsuario } from '@/lib/sessao';
+import { carregarSessao, primeiroNome, sair, sessaoCaiu, useSessaoSemConexao, useUsuario } from '@/lib/sessao';
 import { podeAcessar, type Perfil } from '@/lib/acesso';
 import { preferencias, usePreferencias } from '@/lib/preferencias';
 import { Icone, Pulso, useIndicador } from './ui';
@@ -31,6 +31,7 @@ import { LunaAvatar } from './luna/Avatar';
 import { LunaConversa, type PedidoLuna } from './luna/Conversa';
 import type { AcaoLuna } from '@/lib/luna';
 import { IntroLuna } from './luna/Intro';
+import { iniciarPwa, instalarApp, limparErroPwa, sincronizarAgora, situacaoComPendentes, usePwa, type EstadoPwa } from '@/lib/pwa';
 
 /** Nome do edifício quando o banco ainda não respondeu. */
 const EDIFICIO_PADRAO = 'Bancada de testes';
@@ -40,6 +41,107 @@ type NivelToast = 'critico' | 'atencao' | 'aviso';
 type AlertaToast = { id: string | null; nivel: NivelToast; rotulo: string; titulo: string; ativo: string; n: number };
 const DURACAO_TOAST: Record<NivelToast, number> = { critico: 15000, atencao: 10000, aviso: 8000 };
 const PESO_TOAST: Record<NivelToast, number> = { critico: 3, atencao: 2, aviso: 1 };
+
+/**
+ * Sessão que não carregou sem conexão (por exemplo, logo depois de entrar, antes de a sessão ficar
+ * salva no aparelho): em vez da tela em branco, avisa e tenta de novo sozinha a cada 3 s e ao voltar a
+ * rede; com a sessão de volta, a plataforma abre sem recarregar.
+ */
+function SemConexaoInicial() {
+  useEffect(() => {
+    const tentar = () => { void carregarSessao(); };
+    const t = window.setInterval(tentar, 3000);
+    window.addEventListener('online', tentar);
+    return () => { window.clearInterval(t); window.removeEventListener('online', tentar); };
+  }, []);
+  return (
+    <div id="app" className="app sem-conexao-inicial">
+      <main className="sci" role="status">
+        <Pulso />
+        <h1>Sem conexão</h1>
+        <p>Não foi possível abrir a plataforma agora. Assim que a conexão voltar, ela abre sozinha.</p>
+        <button className="btn btn--accent" onClick={() => void carregarSessao()}><Icone n="refresh" cls="sm" />Tentar agora</button>
+      </main>
+    </div>
+  );
+}
+
+/** Status da conexão sempre visível no cabeçalho (como o "Online/Offline" do PecSync). */
+function StatusRede({ pwa }: { pwa: EstadoPwa }) {
+  const txt = !pwa.online ? 'Offline' : pwa.sincronizando ? 'Sincronizando' : 'Online';
+  return (
+    <span className={'rede rede--' + (!pwa.online ? 'off' : pwa.sincronizando ? 'sync' : 'on')} role="status" aria-label={'Status da conexão: ' + txt}>
+      <i aria-hidden="true" /><span className="rede-txt">{txt}</span>
+    </span>
+  );
+}
+
+/**
+ * Faixa de sincronização (PWA), com os estados do PecSync: aparece só quando pede atenção.
+ * - Offline: dados salvos com a hora e as ações que aguardam conexão;
+ * - Sincronizando: enviando as ações salvas;
+ * - Envios pendentes: online com ações na fila, com "Sincronizar agora" (e o erro, se houver);
+ * - Erro de envio: uma ação recusada pela plataforma;
+ * - Conectado / Sincronizado: confirmação rápida ao reconectar ou depois de enviar a fila.
+ */
+function AvisoConexao({ pwa, atualizadoEm }: { pwa: EstadoPwa; atualizadoEm: string | null }) {
+  const hora = atualizadoEm ? new Date(atualizadoEm).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : null;
+  const n = pwa.pendentes;
+  const acoes = n + (n === 1 ? ' ação salva' : ' ações salvas') + ' no aparelho';
+  if (!pwa.online) {
+    return (
+      <div className="conexao conexao--off" role="status">
+        <Icone n="off" cls="sm" />
+        <div className="conexao-tx">
+          <b>Sem conexão</b>
+          <span>{hora ? 'Dados de ' + hora + '.' : 'Sem dados salvos neste aparelho.'}</span>
+          {n ? <span>{n === 1 ? '1 ação aguarda conexão para sincronizar.' : n + ' ações aguardam conexão para sincronizar.'}</span> : null}
+        </div>
+      </div>
+    );
+  }
+  if (pwa.sincronizando) {
+    return (
+      <div className="conexao conexao--sync" role="status">
+        <Icone n="refresh" cls="sm" />
+        <div className="conexao-tx"><b>Sincronizando</b><span>{'Enviando ' + acoes + '…'}</span></div>
+      </div>
+    );
+  }
+  if (n) {
+    return (
+      <div className={'conexao conexao--pend' + (pwa.erro ? ' conexao--erro' : '')} role="status">
+        <Icone n={pwa.erro ? 'tri' : 'clock'} cls="sm" />
+        <div className="conexao-tx">
+          <b>Envios pendentes</b>
+          <span>{pwa.erro ?? (n === 1 ? '1 ação ainda precisa ser enviada.' : n + ' ações ainda precisam ser enviadas.')}</span>
+        </div>
+        <button className="btn btn--sm btn--accent conexao-btn" onClick={() => void sincronizarAgora()}><Icone n="refresh" cls="sm" />Sincronizar agora</button>
+      </div>
+    );
+  }
+  if (pwa.erro) {
+    return (
+      <div className="conexao conexao--erro" role="alert">
+        <Icone n="tri" cls="sm" /><div className="conexao-tx"><b>Envio recusado</b><span>{pwa.erro}</span></div>
+        <button className="conexao-x" aria-label="Fechar o aviso" onClick={limparErroPwa}><Icone n="x" cls="xs" /></button>
+      </div>
+    );
+  }
+  if (pwa.confirmacao) {
+    const c = pwa.confirmacao;
+    return (
+      <div className="conexao conexao--ok" role="status" key={c.n}>
+        <Icone n="check" cls="sm" />
+        <div className="conexao-tx">
+          <b>{c.tipo === 'sincronizado' ? 'Sincronizado' : 'Conectado'}</b>
+          <span>{c.tipo === 'sincronizado' ? (c.enviadas === 1 ? '1 ação enviada. Dados atualizados.' : c.enviadas + ' ações enviadas. Dados atualizados.') : 'Dados atualizados.'}</span>
+        </div>
+      </div>
+    );
+  }
+  return null;
+}
 
 export type Tela = 'visao' | 'ativos' | 'alertas' | 'limites' | 'indicadores' | 'comparar' | 'exportar' | 'campo';
 const ROTA: Record<Tela, string> = { visao: '/', ativos: '/ativos', alertas: '/alertas', limites: '/limites', indicadores: '/indicadores', comparar: '/comparar', exportar: '/exportar', campo: '/campo' };
@@ -112,6 +214,14 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
 
   // Sessão: quem está logado define as abas, os dados e o que a Luna pode consultar.
   useEffect(() => { void carregarSessao(); }, []);
+  // PWA: registra o service worker uma vez e informa o usuário (telas do perfil salvas para offline).
+  const pwa = usePwa();
+  useEffect(() => { if (usuario) iniciarPwa({ id: usuario.id, perfil: usuario.perfil }); }, [usuario]);
+  const semConexaoInicial = useSessaoSemConexao();
+  // Ações do técnico salvas no aparelho: a lista, o Início e os contadores já mostram o novo estado.
+  const campoVis = useMemo(() => (campoD && pwa.acoes.length
+    ? { ...campoD, alertas: campoD.alertas.map((a) => ({ ...a, situacao: situacaoComPendentes(a.id, a.situacao, pwa.acoes) })) }
+    : campoD), [campoD, pwa.acoes]);
 
   const aviso = useCallback((msg: string) => {
     clearTimeout(timers.current.toast);
@@ -218,6 +328,13 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
     return () => { vivo = false; es?.close(); clearTimeout(reabrir); clearInterval(c); clearTimeout(timers.current.recarga); };
   }, [perfil, carregar, carregarTela]);
 
+  // Conexão de volta ou ações offline enviadas: atualiza os dados sozinho, sem recarregar a página.
+  useEffect(() => {
+    const atualizar = () => { clearTimeout(timers.current.recarga); ref.current.ultima = Date.now(); setVersao((v) => v + 1); void carregar(false); void carregarTela(ref.current.tela); };
+    window.addEventListener('ecofluxo:atualizar', atualizar);
+    return () => window.removeEventListener('ecofluxo:atualizar', atualizar);
+  }, [carregar, carregarTela]);
+
   // Tira a classe .boot 1,6 s depois da primeira resposta.
   useEffect(() => {
     if (!recebido || !boot) return;
@@ -304,7 +421,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
   const fecharLuna = useCallback(() => setLunaAberta(false), []);
 
   // Até a sessão chegar, nada da plataforma aparece (sem login, o middleware já mandou para /login).
-  if (!usuario || !perfil) return <div id="app" className="app" aria-busy="true" />;
+  if (!usuario || !perfil) return semConexaoInicial ? <SemConexaoInicial /> : <div id="app" className="app" aria-busy="true" />;
   // Rota de outro perfil (o middleware já barra; aqui cobre a navegação dentro da página).
   if (!podeAcessar(perfil, ROTA[tela])) return <AcessoNegado />;
 
@@ -353,8 +470,8 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
 
   let i = 0;
   const criticos = D.alertas.lista.filter((a) => a.nivel === 'critico' && a.situacao === 'PENDENTE').length;
-  const pendentesCampo = campoD?.alertas.filter((a) => a.situacao === 'PENDENTE').length ?? 0;
-  const andamentoCampo = campoD?.alertas.filter((a) => a.situacao === 'CONFIRMADO').length ?? 0;
+  const pendentesCampo = campoVis?.alertas.filter((a) => a.situacao === 'PENDENTE').length ?? 0;
+  const andamentoCampo = campoVis?.alertas.filter((a) => a.situacao === 'CONFIRMADO').length ?? 0;
   const contagem: Record<string, number | undefined> = perfil === 'gestor' ? { alertas: criticos } : perfil === 'tecnico' ? { alertas: pendentesCampo } : {};
   const abaAtual = perfil === 'tecnico' ? campoNav.aba : tela;
   // Ações da Luna: abrir a ficha de um alerta ou ir para uma tela do próprio perfil.
@@ -371,7 +488,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
   const irAba = (id: string) => (perfil === 'tecnico' ? navCampo(id as AbaCampo) : irTela(id as Tela));
   // Técnico: o primeiro da fila sem atendimento (a lista já vem do mais crítico) fica em destaque na Luna,
   // menos quando a ficha dele já está aberta.
-  const primeiroDaFila = perfil === 'tecnico' ? campoD?.alertas.find((a) => a.situacao === 'PENDENTE') ?? null : null;
+  const primeiroDaFila = perfil === 'tecnico' ? campoVis?.alertas.find((a) => a.situacao === 'PENDENTE') ?? null : null;
   const destaqueLuna = primeiroDaFila && primeiroDaFila.id !== campoNav.alerta
     ? { id: primeiroDaFila.id, titulo: tituloCurto(primeiroDaFila.titulo), ativo: primeiroDaFila.ativo, nivel: secaoDo(primeiroDaFila) }
     : null;
@@ -386,6 +503,8 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
             {perfil === 'tecnico' ? <div className="logo m-logo"><Pulso />EcoFluxo</div> : null}
             <Abas perfil={perfil} atual={abaAtual} contagem={contagem} ir={irAba} />
             <div className="acts">
+              <StatusRede pwa={pwa} />
+              {pwa.podeInstalar ? <button className="btn btn--line btn--sm instalar" onClick={() => void instalarApp()}><Icone n="download" cls="sm" />Instalar app</button> : null}
               <SeletorIdioma />
               {perfil === 'gestor' ? (
                 <form className={'gsearch' + (busca ? ' open' : '')} id="gs" role="search" onSubmit={buscar}>
@@ -436,6 +555,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
             )}
           </aside>
           <main className={'panel' + (anim ? ' anim' : '')} id="main" ref={mainRef}>
+            <AvisoConexao pwa={pwa} atualizadoEm={(perfil === 'gestor' ? (recebido ? D.atualizadoEm : null) : perfil === 'consultor' ? indD?.atualizadoEm : campoD?.atualizadoEm) ?? null} />
             {tela === 'ativos' ? <TelaAtivos d={ativosD} aviso={aviso} aoMudar={() => void carregarTela('ativos')} />
               : tela === 'alertas' ? <TelaAlertas d={alertasD} abrirId={alertaSel} aoAbrir={setAlertaSel} />
               : tela === 'limites' ? <TelaLimites aviso={aviso} />
@@ -444,7 +564,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
               : tela === 'exportar' ? <TelaExportar d={indD} edificio={edificio} voltar={() => irTela('indicadores')} aviso={aviso} versao={versao} />
               : tela === 'campo' ? (
                 <TelaCampo
-                  d={campoD} usuario={usuario} aba={campoNav.aba} alerta={campoNav.alerta} versao={versao}
+                  d={campoVis} usuario={usuario} aba={campoNav.aba} alerta={campoNav.alerta} versao={versao}
                   voltar={() => (history.state?.fichaDaLista ? history.back() : navCampo('alertas'))}
                   ir={navCampo} abrir={(id) => navCampo('alertas', id)} recarregar={() => void carregar(false)} aviso={aviso}
                 />

@@ -72,11 +72,16 @@ export async function buscarFicha(id: string): Promise<{ ficha: FichaAlerta | nu
 }
 
 /** Ação do técnico sobre um alerta; lança erro com a mensagem do servidor. */
-async function acaoAlerta(id: string, acao: 'atendimento' | 'resolver', corpo?: object): Promise<void> {
+/**
+ * Ação do técnico. Vai com Idempotency-Key: se a resposta se perder e a ação for reenviada, o backend não
+ * a executa de novo. Sem internet, o service worker guarda a ação no aparelho e responde 202 (offline).
+ */
+async function acaoAlerta(id: string, acao: 'atendimento' | 'resolver', corpo?: object): Promise<{ offline: boolean }> {
   let r: Response;
+  const chave = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
   try {
     r = await fetch('/api/campo/alertas/' + encodeURIComponent(id) + '/' + acao, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo ?? {}),
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': chave }, body: JSON.stringify(corpo ?? {}),
     });
   } catch {
     throw new Error('Sem conexão com a plataforma. Tente de novo.');
@@ -86,6 +91,7 @@ async function acaoAlerta(id: string, acao: 'atendimento' | 'resolver', corpo?: 
     const j = (await r.json().catch(() => ({}))) as { erro?: string };
     throw new Error(r.status >= 500 && r.status !== 502 ? 'A plataforma não respondeu. Tente de novo.' : j.erro || 'Não foi possível salvar agora.');
   }
+  return { offline: r.status === 202 };
 }
 export const iniciarAtendimento = (id: string) => acaoAlerta(id, 'atendimento');
 
