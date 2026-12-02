@@ -592,14 +592,14 @@
 &nbsp;&nbsp;&nbsp;&nbsp;O BOM refere-se ao **protótipo de bancada**, que reproduz fisicamente o circuito validado no simulador Wokwi (seção 3.4.1) e o complementa com os sensores reais previstos no requisito RF04. O desenvolvimento do projeto passa por três níveis de maturidade:
 
 1. **Protótipo simulado (Wokwi):** o ESP32 lê entradas simuladas (botões e potenciômetro), aciona LEDs de estado e exibe informações em um display LCD. Serve para validar a lógica do firmware, os estados de alerta e as mensagens, sem depender de sensores físicos.
-2. **Protótipo de bancada (escopo deste BOM):** o mesmo circuito montado em protoboard, com sensores para corrente elétrica (`SCT-013-030` de 30 A / 1 V), tensão elétrica (`ZMPT101B`), vazão de água (`YF-S201`), detecção de vazamento (sensor de nível de água/chuva), temperatura e umidade do ambiente (`AHT10`), que permite relacionar o consumo da climatização às condições do ambiente, contagem de passagens (`VL53L0X`), que associa o consumo de energia à ocupação e alimenta os indicadores por colaborador (RF12), e vibração mecânica (`MPU-6050`), incluída na montagem física atual. Os sensores `DS18B20` (temperatura por sonda) e `HC-SR04` (nível de reservatório) constam como **planejados**. Um conjunto de recirculação (módulo relé, minibomba, mangueira, conectores, diodo, fonte USB e reservatório) atua como **material de demonstração** para gerar fluxo de água em bancada. Um módulo leitor de cartão microSD (SPI) realiza o armazenamento local contingencial de telemetrias sob interrupção de enlace de rede (RF03).
+2. **Protótipo de bancada (escopo deste BOM):** o mesmo circuito montado em protoboard, com sensores para corrente elétrica (`SCT-013-030` de 30 A / 1 V), tensão elétrica (`ZMPT101B`), vazão de água (`YF-S201`), detecção de vazamento (sensor de nível de água/chuva), temperatura e umidade do ambiente (`AHT10`), que permite relacionar o consumo da climatização às condições do ambiente, contagem de passagens (`VL53L0X`), que associa o consumo de energia à ocupação e alimenta os indicadores por colaborador (RF12), e vibração mecânica (`MPU-6050`), incluída na montagem física atual. Os sensores `DS18B20` (temperatura por sonda) e `HC-SR04` (nível de reservatório) constam como **planejados**. Um módulo leitor de cartão microSD (SPI) realiza o armazenamento local contingencial de telemetrias sob interrupção de enlace de rede (RF03).
 3. **Instalação em campo:** aplicação em ativos reais dos edifícios gerenciados pela JLL (HVAC, bombas e quadros elétricos). Esse nível está fora do escopo do MVP, conforme o TAPI [<sup>1</sup>](#r1), que prevê o uso de dispositivos de referência na validação técnica do piloto.
 
 #### Critérios de escolha dos componentes
 
 &nbsp;&nbsp;&nbsp;&nbsp;A seleção dos itens partiu de três critérios: (i) cobrir as grandezas exigidas pelo MVP do TAPI [<sup>1</sup>](#r1), que são consumo de água, temperatura, corrente elétrica e vibração, com geração de alertas e exportação de dados; (ii) reaproveitar o material que a equipe já possui; e (iii) limitar a compra ao mínimo necessário, dado o orçamento restrito do projeto.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Como o protótipo é montado em protoboard, sem placa de circuito impresso, as categorias do template foram adaptadas. Em vez de capacitores e circuitos integrados SMD, os itens estão organizados por função: microcontrolador, sensores, atuador e demonstração de água, sinalização e interface, armazenamento local, componentes passivos e diversos. A coluna de referências usa os mesmos identificadores do esquema do Wokwi (E01 a E06 e S01 a S07), de modo que cada linha da lista corresponde a um ponto do circuito.
+&nbsp;&nbsp;&nbsp;&nbsp;Como o protótipo é montado em protoboard, sem placa de circuito impresso, as categorias do template foram adaptadas. Em vez de capacitores e circuitos integrados SMD, os itens estão organizados por função: microcontrolador, sensores, sinalização e interface, armazenamento local, componentes passivos e diversos. A coluna de referências usa os mesmos identificadores do esquema do Wokwi (E01 a E06 e S01 a S07), de modo que cada linha da lista corresponde a um ponto do circuito.
 
 #### Lista de componentes
 
@@ -613,7 +613,7 @@
 | **Autor** | Grupo HydroVolt |
 | **Número do documento** | S/N |
 | **Revisão** | 1.0 |
-| **Total de componentes do protótipo** | 50 |
+| **Total de componentes do protótipo** | 42 |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -639,15 +639,6 @@
 | Acelerômetro/giroscópio MPU-6050 (GY-521) | 1 | VIB1 | MPU-6050 / GY-521 (I2C 0x68) | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/mpu6050](https://baudaeletronica.com.br) | 18,00 | 18,00 |
 | Sensor ultrassônico de nível de reservatório HC-SR04 *(Planejado)* | 1 | US1 | HC-SR04 | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/hcsr04](https://curtocircuito.com.br) | 12,00 | 12,00 |
 | *Somatório* | — | — | — | — | — | — | **240,20** | — |
-| **Material de demonstração (conjunto de recirculação de bancada)** | | | | | | | | |
-| Módulo relé 1 canal 5V *(material de demonstração)* | 1 | K1 | Módulo relé 5V 1 canal (JQC-3FF) | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/rele-5v](https://curtocircuito.com.br) | 8,00 | 8,00 |
-| Minibomba de água submersível 3-6V *(material de demonstração)* | 1 | P1 | Minibomba DC 3-6V (tipo JT-180) | Eletrogate | 28/10/2026 | [eletrogate.com/bomba-jt180](https://eletrogate.com) | 15,00 | 15,00 |
-| Mangueira de silicone transparente (1 m) *(material de demonstração)* | 1 | - | Mangueira silicone ~6-8 mm | Mercado Livre / Varejo | 28/10/2026 | [mercadolivre.com.br](https://mercadolivre.com.br) | 8,00 | 8,00 |
-| Adaptador espigão rosca 1/2" para mangueira *(material de demonstração)* | 2 | - | Conexão espigão 1/2" BSP | Leroy Merlin | 28/10/2026 | [leroymerlin.com.br](https://leroymerlin.com.br) | 10,00 | 5,00 |
-| Diodo 1N4007 (proteção da bomba) *(material de demonstração)* | 1 | D1 | 1N4007 | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/1n4007](https://baudaeletronica.com.br) | 0,30 | 0,30 |
-| Fonte USB 5V 2A independente (bomba) *(material de demonstração)* | 1 | - | Carregador USB 5V 2A | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/fonte-5v](https://curtocircuito.com.br) | 20,00 | 20,00 |
-| Reservatório (garrafa PET 2 L ou balde pequeno) *(material de demonstração)* | 1 | - | Recipiente reaproveitado | Reaproveitamento | 28/10/2026 | Material de Laboratório | 0,00 | 0,00 |
-| *Somatório* | — | — | — | — | — | — | **61,30** | — |
 | **Sinalização e interface** | | | | | | | | |
 | LED 5mm verde - S01 Normal | 1 | S01 | LED 5mm difuso verde | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-verde](https://curtocircuito.com.br) | 0,30 | 0,30 |
 | LED 5mm amarelo - S02 Alerta | 1 | S02 | LED 5mm difuso amarelo | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-amarelo](https://curtocircuito.com.br) | 0,30 | 0,30 |
@@ -679,17 +670,17 @@
 | Cabo de alimentação com plugue 2P (para ZMPT101B) | 1 | - | Cabo força 2P 1,5m | CurtoCircuito | 18/11/2026 | [curtocircuito.com.br/cabo-forca](https://curtocircuito.com.br) | 12,00 | 12,00 |
 | Cabo USB para ESP32 (micro-USB ou USB-C) | 1 | - | Cabo USB dados | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/cabo-usb](https://curtocircuito.com.br) | 10,00 | 10,00 |
 | *Somatório* | — | — | — | — | — | — | **69,00** | — |
-| **TOTAL GERAL** | **50** | — | — | — | — | — | **R$ 505,21** | — |
+| **TOTAL GERAL** | **42** | — | — | — | — | — | **R$ 443,91** | — |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-*Nota metodológica sobre as cotações: Todos os valores unitários foram cotados entre 28/10/2026 e 19/11/2026 em distribuidores e fornecedores formais de componentes eletrônicos atuantes no mercado brasileiro (CurtoCircuito, Baú da Eletrônica, Robocore, Eletrogate, Ryndack Componentes, Mercado Livre e Leroy Merlin), considerando preços à vista com incidência de tributos (ICMS e IPI). Os links indicados nas linhas da tabela registram a rastreabilidade da origem dos custos estimados para aquisição no território nacional.*
+*Nota metodológica sobre as cotações: Todos os valores unitários foram cotados entre 28/10/2026 e 19/11/2026 em distribuidores e fornecedores formais de componentes eletrônicos atuantes no mercado brasileiro (CurtoCircuito, Baú da Eletrônica, Robocore, Eletrogate e Ryndack Componentes), considerando preços à vista com incidência de tributos (ICMS e IPI). Os links indicados nas linhas da tabela registram a rastreabilidade da origem dos custos estimados para aquisição no território nacional.*
 
 #### Observações
 
-- **Sensores planejados e material de demonstração:** os sensores `DS18B20` e `HC-SR04` estão marcados como **planejados** na lista. O conjunto hidráulico de recirculação (relé `K1`, minibomba `P1`, mangueira, adaptadores, diodo `1N4007`, fonte USB 5 V e reservatório) compõe o **material de demonstração** da bancada, sem atuação em ativos reais.
+- **Sensores planejados:** os sensores `DS18B20` e `HC-SR04` estão marcados como **planejados** na lista.
 - **Consumo de energia:** a corrente é medida pelo `SCT-013-030` (30 A / 1 V, com resistor *burden* interno, dispensando resistor externo de 33 Ω) e a tensão da rede pelo módulo `ZMPT101B` com cabo e plugue 2P, amostradas na mesma rotina do ESP32 para cálculo da tensão eficaz (RMS), potência ativa e energia ativa acumulada.
 - **Armazenamento em caso de queda de rede (RF03):** é feito em um cartão microSD, por meio de um módulo leitor SPI ligado ao ESP32.
 - **Segurança:** o `SCT-013-030` é não invasivo e deve abraçar um único condutor de uma carga controlada. O módulo `ZMPT101B` é ligado à rede elétrica de 127 V via cabo com plugue 2P: o transformador do módulo isola o circuito do ESP32, e o primário deve ser montado com a tomada desenergizada e permanecer isolado.
@@ -1618,7 +1609,7 @@ _Vídeo de explicação sobre a arquitetura da solução:_ [▶ Assistir ao víd
 
 &nbsp;&nbsp;&nbsp;&nbsp;A arquitetura da solução **EcoFluxo** (Figura 11) organiza-se em quatro camadas (**Percepção**, **Processamento na Borda**, **Comunicação** e **Aplicação**) e é detalhada nas visões **Computacional** e de **Engenharia** do **RM-ODP** (Figura 11b) e na Tabela 10. Na bancada, estão implementados o núcleo de borda (`ESP32 DevKitC`, LCD 16×2 I2C, botão com filtro RC, cinco LEDs, buzzer ativo `BZ1` no `GPIO 13` e microSD FAT32 com envio sincronizado), sete sensores (`YF-S201`, `SCT-013-030`, `ZMPT101B`, `LM393`, `AHT10`, `VL53L0X` e `MPU-6050`) e a comunicação **Wi-Fi 2,4 GHz WPA2-PSK**, **NTP** e **MQTT/TLS (`QoS 1`)** no **EMQX Cloud**. Na camada de **Aplicação** (`Express`, `Supabase` e `Next.js`), os fluxos principais estão implementados e cobertos por testes automatizados (119 no backend e 35 no banco) e pelos cenários [CS01](#cs01), [CS04](#cs04) e [CS06](#cs06), restando [CS02](#cs02), [CS03](#cs03), o reteste pós-migração do [CS05](#cs05), a rotina agendada **D-1** ([**RF10**](#rf10)), o deploy na **Vercel** e os sensores `DS18B20` e `HC-SR04`.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A solução opera em **monitoramento exclusivamente passivo** ([**RN02**](#rn02), [**RN03**](#rn03)): não há atuadores em equipamentos da JLL nem integração com o sistema legado de ordens de serviço. O conjunto hidráulico (`K1`/`P1`) atende apenas à bancada, e os comandos descendentes (`led_alerta` e `buzzer`) atuam somente nos sinalizadores locais do protótipo. Além disso, o `YF-S201` em linha ainda não comprova instalação não invasiva em campo ([**RF04**](#rf04)), e o Wi-Fi do MVP está delimitado no [**RF03**](#rf03) a redes **2,4 GHz WPA2-PSK** (SSID e senha), sem suporte a `WPA2-Enterprise / 802.1X` ou portais cativos externos.
+&nbsp;&nbsp;&nbsp;&nbsp;Por diretriz de negócio ([**RN02**](#rn02), [**RN03**](#rn03), [**RNF03**](#rnf03), [**RNF08**](#rnf08)), a solução opera em **monitoramento exclusivamente passivo**: não há atuadores para intervir nos equipamentos da JLL nem integração com o sistema legado de Ordens de Serviço, e os comandos descendentes (`led_alerta` e `buzzer`) atuam somente nos sinalizadores locais do protótipo. Além disso, a montagem atual do `YF-S201` em linha na bancada ainda não comprova a instalação não invasiva em campo prevista no [**RF04**](#rf04), e o Wi-Fi do MVP está delimitado no [**RF03**](#rf03) a redes **2,4 GHz WPA2-PSK** (SSID e senha), sem suporte a `WPA2-Enterprise / 802.1X` ou portais cativos externos.
 
 <div align="center">
 <sub>Figura 11 – Diagrama em blocos da arquitetura técnica da solução EcoFluxo</sub><br>
@@ -1740,7 +1731,7 @@ _Vídeo de explicação sobre a arquitetura da solução:_ [▶ Assistir ao víd
 
 **Conexões Físicas (Cabeadas na Camada de Borda)**
 
-&nbsp;&nbsp;&nbsp;&nbsp;As interligações locais (linhas contínuas da Figura 11) são cabeadas em bancada por *jumpers* na protoboard, com **`GND` comum** e alimentação USB em **`5 V`** (a fonte `5 V / 2 A` do BOM é exclusiva da minibomba da bancada). Como o ESP32 opera em lógica de **`3,3 V`**, sinais originados em `5 V` recebem condicionamento resistivo antes dos GPIOs, conforme mapeado no Quadro 4.
+&nbsp;&nbsp;&nbsp;&nbsp;As interligações locais (linhas contínuas da Figura 11) são cabeadas em bancada por *jumpers* na protoboard, com **`GND` comum** e alimentação USB em **`5 V`**. Como o ESP32 opera em lógica de **`3,3 V`**, sinais originados em `5 V` recebem condicionamento resistivo antes dos GPIOs, conforme mapeado no Quadro 4.
 
 <div align="center">
 <sub>Quadro 4 – Mapa de conexões físicas e condicionamento elétrico do nó de borda (ESP32)</sub>
@@ -1905,7 +1896,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico: (inserir link
 
 - **Execução concorrente e tolerância a falhas:** o laço de medição opera de forma não bloqueante (`10 s` em bancada; `30 s` parametrizáveis no MVP) sob supervisão de *Watchdog Timer* de 20 s, enquanto Wi-Fi, MQTT, envio do cartão e leitura do botão executam em tarefas dedicadas. Leituras fora de faixa recebem o rótulo `STATUS_SENSOR_FAULT` sem descarte ([**RF06**](#rf06), [**RN08**](#rn08), [**RNF05**](#rnf05)).
 - **Interface local e contingência:** o display **LCD 16×2 (`HD44780`)** com adaptador I2C `PCF8574` (`Wire`, `0x27`, `GPIO 21`/`22`) exibe leituras e avisos alternados por toque curto no botão tátil com filtro RC em hardware (`GPIO 35`, [**RNF04**](#rnf04)); manter o botão pressionado abre ou fecha o portal de configuração Wi-Fi. Cinco **LEDs de 5 mm** sinalizam estado operacional e falhas locais, e um **buzzer ativo** (`GPIO 13`) emite alerta sonoro por **5 segundos** (desligamento automático não bloqueante) em alertas Críticos. O módulo **microSD SPI (`VSPI`)** com cartão FAT32 de 16 GB grava arquivos CSV por sensor, restaura contadores no *boot* e sustenta o envio sincronizado FIFO/lotes pós-reconexão (seção 3.4.4.7) ([**RF03**](#rf03), [**RN07**](#rn07)).
-- **Ausência de atuadores em equipamentos prediais:** não há acionamento remoto de equipamentos prediais da JLL ([**RN02**](#rn02)); o conjunto hidráulico de recirculação (relé `K1` e minibomba `P1`) é restrito à simulação em bancada, e os comandos descendentes recebidos pelo dispositivo atuam apenas nos sinalizadores locais — alerta visual nos LEDs (`led_alerta`) e alerta sonoro de 5 s no buzzer ativo (`buzzer`).
+- **Ausência de atuadores em equipamentos prediais:** não há acionamento remoto de equipamentos prediais da JLL ([**RN02**](#rn02)), e os comandos descendentes recebidos pelo dispositivo atuam apenas nos sinalizadores locais — alerta visual nos LEDs (`led_alerta`) e alerta sonoro de 5 s no buzzer ativo (`buzzer`).
 
 **3. Camada de Comunicação e Mensageria**
 
@@ -2007,7 +1998,6 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico: (inserir link
 | **Conector Jack P2 3,5 mm Fêmea (`J1`)** | Conector | 1 | Acoplar o plugue P2 do `SCT-013-030` à protoboard e ao circuito de *bias*. | Jack P2 estéreo fêmea de 3 pinos (*tip* no `GPIO 39`; *sleeve* no nó de *bias*). | **Implementado** |
 | **Cabo de Força 2P (1,5 m) e Cabo USB de Dados** | Cabos e Alimentação | 2 *(1 de cada)* | Ligar o primário do `ZMPT101B` à rede AC (127 V) e alimentar/gravar o ESP32 em 5 V. | Cabo isolado com plugue 2P (1,5 m) e cabo USB de dados (UART `115.200 baud`). | **Implementado** |
 | **Protoboard 830 pontos (`PB1`) e Jumpers** | Montagem | 1 conj. | Interligar os módulos da bancada com `GND` comum. | Protoboard de 830 furos, 40 jumpers M-M (20 cm) e 40 jumpers M-F (20 cm). | **Implementado** |
-| **Conjunto Hidráulico de Recirculação (`K1`, `P1`, `D1`)** | Demonstração (Bancada) | 1 conj. | Circular água em circuito fechado para testar o `YF-S201` sem atuar em ativos reais ([**RN02**](#rn02)). | Relé 5 V (`JQC-3FF`, `K1`), minibomba DC 3 a 6 V (`JT-180`, `P1`), diodo `1N4007` (`D1`), fonte USB 5 V / 2 A, 1 m de mangueira (6 a 8 mm), 2 espigões 1/2" BSP e reservatório de 2 L. | **Demonstração** |
 | **Rede Sem Fio / Ponto de Acesso Wi-Fi 2,4 GHz (`WIFI`)** | Comunicação | 1 enlace | Conectar o ESP32 ao servidor NTP (`UDP 123`) e ao broker MQTT (`TCP/TLS 8883`) conforme delimitação do [**RF03**](#rf03). | Padrão `IEEE 802.11 b/g/n` em 2,4 GHz com SSID e senha (`WPA2-PSK`; sem suporte a 5 GHz puro, `WPA2-Enterprise / 802.1X` ou portal cativo externo no MVP). | **Implementado** |
 | **Broker MQTT (`EMQX Cloud Serverless`)** | Comunicação | 1 instância | Receber payloads JSON (`telemetria`, `telemetria/lote`, `status`, `evento/botao`, `evento/sd`, `sync/*`), rotear dados e entregar `led_alerta` e `buzzer` ([**RF05**](#rf05)). | MQTT v3.1.1+ sobre **TLS (porta 8883)** e WSS (porta 8084), **QoS 1** (`PUBACK`), credencial individual e **ACL** por tópico (`jll/{propriedade}/{ativo}/#`). | **Implementado** |
 | **Backend e Ingestão (`Node.js / Express`)** | Aplicação (API) | 1 instância | Assinar tópicos MQTT, validar origem, sintaxe e limites físicos ([**RF06**](#rf06)), persistir sem duplicidade (`uq_telemetry_dedup`), sincronizar SD e reconstruir `hora_origem`, monitorar *heartbeat*, gerar alertas/buzzer, autenticar (e-mail/senha + Google OAuth 2.0) e expor REST e **SSE** ([**RF01**](#rf01), [**RF05**](#rf05) a [**RF08**](#rf08)). | API REST em Node.js 20+ / Express 4 (`mqtt 5`, `@supabase/supabase-js`), validação `LIMITES_FISICOS`, fila em RAM sob falha do banco, **119 testes automatizados aprovados** (`src/backend/tests/`) e eventos **SSE** (`/api/eventos`), containerizável via Docker. | **Parcial** |
@@ -2019,7 +2009,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico: (inserir link
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-> **Nota:** Os componentes ativos de hardware, comunicação e aplicação correspondem diretamente aos blocos do diagrama de arquitetura; os passivos (`R1` a `R13`, `C1`, `C2`), o potenciômetro de simulação de carga (`E06`), conectores, cabos, protoboard e o conjunto hidráulico de demonstração complementam o circuito físico de bancada.
+> **Nota:** Os componentes ativos de hardware, comunicação e aplicação correspondem diretamente aos blocos do diagrama de arquitetura; os passivos (`R1` a `R13`, `C1`, `C2`), o potenciômetro de simulação de carga (`E06`), conectores, cabos e a protoboard complementam o circuito físico de bancada.
 
 ### 3.3.7. Arquitetura Refinada da Solução (sprint 5)
 
