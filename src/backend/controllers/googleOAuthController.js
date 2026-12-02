@@ -2,6 +2,7 @@
 import { auditar } from '../services/auditoriaService.js';
 import { cookieSessao } from '../models/sessao.js';
 import { concluirFluxoGoogle, cookieOAuthGoogle, iniciarFluxoGoogle } from '../services/googleOAuthService.js';
+import { iniciarDesafioMfa, mfaAtivoParaUsuario } from '../services/mfaService.js';
 
 const seguro = req => req.secure || String(req.headers['x-forwarded-proto'] ?? '').split(',')[0].trim() === 'https';
 
@@ -23,7 +24,7 @@ export async function iniciarLoginGoogle(req, res) {
   }
 }
 
-/** GET /api/auth/google/callback: valida o retorno do Google, confere public.profiles e emite a sessão. */
+/** GET /api/auth/google/callback: valida o retorno do Google, confere public.profiles e aplica 2FA se ativo. */
 export async function callbackLoginGoogle(req, res) {
   const ehSeguro = seguro(req);
   const limparOAuth = cookieOAuthGoogle('', 0, ehSeguro);
@@ -33,6 +34,18 @@ export async function callbackLoginGoogle(req, res) {
       query: req.query ?? {},
       cookieHeader: req.headers.cookie ?? '',
     });
+    if (await mfaAtivoParaUsuario(sessao.id)) {
+      const { cookie: cookieMfa } = await iniciarDesafioMfa(sessao, { amr: 'google', seguro: ehSeguro });
+      res.setHeader('Set-Cookie', [limparOAuth, cookieMfa]);
+      auditar(req, {
+        usuarioId: sessao.id,
+        acao: 'LOGIN_GOOGLE',
+        resultado: 'MFA_REQUIRED',
+        detalhes: { perfil: sessao.perfil },
+      });
+      const volta = destinoFinal && destinoFinal !== '/' ? '&volta=' + encodeURIComponent(destinoFinal) : '';
+      return res.redirect(302, '/login?etapa=2fa' + volta);
+    }
     res.setHeader('Set-Cookie', [limparOAuth, cookieSessao(token, maxAgeS, ehSeguro)]);
     auditar(req, {
       usuarioId: sessao.id,
@@ -42,9 +55,10 @@ export async function callbackLoginGoogle(req, res) {
     });
     return res.redirect(302, destinoFinal);
   } catch (err) {
-    const erroTela = err.erroTela || 'oauth-falhou';
+    const erroTela = err.erroTela || (err.codigo === 'MFA_CHECK_FAILED' ? 'mfa-indisponivel' : 'oauth-falhou');
     res.setHeader('Set-Cookie', limparOAuth);
     auditar(req, {
+      usuarioId: err.usuarioId ?? null,
       acao: 'LOGIN_GOOGLE',
       resultado: err.codigo || 'OAUTH_ERROR',
       detalhes: err.dominio ? { dominio: err.dominio } : undefined,

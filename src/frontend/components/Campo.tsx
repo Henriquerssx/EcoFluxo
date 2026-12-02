@@ -440,6 +440,7 @@ function Conta({ d, usuario }: { d: Campo | null; usuario: Usuario }) {
         <div className="wide"><dt>Prédios sob sua responsabilidade</dt><dd>{(d?.predios ?? []).join(', ') || '—'}</dd></div>
       </dl>
       {pwa.podeInstalar ? <button className="btn btn--accent m-bloco" onClick={() => void instalarApp()}><Icone n="download" cls="sm" />Instalar o app no celular</button> : null}
+      <a href="/seguranca" className="btn m-bloco" style={{ justifyContent: 'center', textDecoration: 'none' }}>Segurança da conta (2FA)</a>
       <button className="btn btn--dark m-bloco" onClick={() => void sair()}><Icone n="logout" cls="sm" />Sair</button>
     </>
   );

@@ -3,11 +3,11 @@
 // O e-mail e a senha vão para o backend, que confere no Supabase Auth e devolve a sessão em um cookie
 // HttpOnly (JWT assinado). Também oferece entrada federada com Google (OAuth 2.0 via redirect no
 // backend, política fail-closed). Cada perfil cai direto na própria visão.
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { entrar } from '@/lib/sessao';
+import { entrar, verificar2FA } from '@/lib/sessao';
 import { inicioDo, podeAcessar, type Perfil } from '@/lib/acesso';
 import { esquemaLogin, type DadosLogin } from '@/lib/validacao';
 import { Icone, Palavras } from './ui';
@@ -19,6 +19,7 @@ const ERROS_OAUTH: Record<string, string> = {
   'oauth-invalido': 'Sessão de autenticação Google expirada ou inválida. Tente novamente.',
   'google-indisponivel': 'Login com Google não está configurado neste ambiente. Entre com e-mail e senha.',
   'oauth-falhou': 'Não foi possível concluir o login com Google. Tente novamente.',
+  'mfa-indisponivel': 'Não foi possível verificar a autenticação em 2 etapas no momento. Tente novamente em instantes.',
 };
 
 /** Volta para a página pedida antes do login, se ela for do perfil; senão, a tela inicial do perfil. */
@@ -37,6 +38,12 @@ function voltaSegura() {
 export default function Login() {
   const [erroServidor, setErroServidor] = useState('');
   const [aviso, setAviso] = useState('');
+  // Etapa 2FA: quando a conta tem verificação em 2 etapas ativa, exibe o campo de código antes de conceder acesso.
+  const [etapa2FA, setEtapa2FA] = useState(false);
+  const [email2FA, setEmail2FA] = useState('');
+  const [codigo2FA, setCodigo2FA] = useState('');
+  const [usandoBackup, setUsandoBackup] = useState(false);
+  const [verificando2FA, setVerificando2FA] = useState(false);
   // Login aceito: o formulário fica travado enquanto a página do perfil carrega. Estado explícito, porque
   // o isSubmitSuccessful do react-hook-form também vira true quando o erro é tratado no catch.
   const [redirecionando, setRedirecionando] = useState(false);
@@ -48,6 +55,11 @@ export default function Login() {
 
   useEffect(() => {
     const q = new URLSearchParams(location.search);
+    if (q.get('etapa') === '2fa') {
+      setEtapa2FA(true);
+      setAviso('Digite o código do aplicativo autenticador ou um código de recuperação para concluir o acesso.');
+      return;
+    }
     const erroOAuth = q.get('erro');
     if (erroOAuth && ERROS_OAUTH[erroOAuth]) setErroServidor(ERROS_OAUTH[erroOAuth]);
     else if (q.has('sair')) setAviso('Sua sessão terminou. Entre de novo para continuar.');
@@ -58,9 +70,17 @@ export default function Login() {
   const enviar = async ({ email, senha }: DadosLogin) => {
     setErroServidor(''); setAviso('');
     try {
-      const u = await entrar(email, senha);
+      const r = await entrar(email, senha);
+      if (r.requer2FA) {
+        setEtapa2FA(true);
+        setEmail2FA(r.email);
+        setCodigo2FA('');
+        setUsandoBackup(false);
+        setAviso('Verificação em 2 etapas ativa. Informe o código de 6 dígitos do seu autenticador.');
+        return;
+      }
       setRedirecionando(true);
-      location.replace(destino(u.perfil));
+      location.replace(destino(r.usuario.perfil));
     } catch (err) {
       setErroServidor((err as Error).message);
       resetField('senha');
@@ -77,7 +97,92 @@ export default function Login() {
     location.assign('/api/auth/google' + (v ? '?volta=' + encodeURIComponent(v) : ''));
   };
 
-  const ocupado = isSubmitting || redirecionando;
+  const enviarCodigo2FA = async (e: FormEvent) => {
+    e.preventDefault();
+    setErroServidor('');
+    setAviso('');
+    setVerificando2FA(true);
+    try {
+      const u = await verificar2FA(codigo2FA);
+      setRedirecionando(true);
+      location.replace(destino(u.perfil));
+    } catch (err) {
+      setErroServidor((err as Error).message);
+      setCodigo2FA('');
+    } finally {
+      setVerificando2FA(false);
+    }
+  };
+
+  const voltarAoLogin = () => {
+    setEtapa2FA(false);
+    setEmail2FA('');
+    setCodigo2FA('');
+    setUsandoBackup(false);
+    setErroServidor('');
+    setAviso('');
+    resetField('senha');
+  };
+
+  const ocupado = isSubmitting || verificando2FA || redirecionando;
+
+  if (etapa2FA) {
+    return (
+      <LayoutAcesso>
+        <form id="login-2fa" noValidate onSubmit={enviarCodigo2FA} aria-busy={ocupado}>
+          <div className="anim"><h1><Palavras texto="Verificação em 2 etapas" /></h1></div>
+          <p className="lead">
+            {email2FA ? <>Confirmando acesso para <b>{email2FA}</b>. </> : null}
+            {usandoBackup
+              ? 'Informe um dos 8 códigos de recuperação de uso único (formato XXXX-XXXX-XXXX).'
+              : 'Abra o aplicativo autenticador (Google Authenticator, Authy ou similar) e digite o código de 6 dígitos.'}
+          </p>
+
+          <div className="fld">
+            <label htmlFor="codigo-2fa">
+              <span>{usandoBackup ? 'Código de recuperação' : 'Código de 6 dígitos'}</span>
+            </label>
+            <input
+              id="codigo-2fa"
+              className="inp"
+              type="text"
+              inputMode={usandoBackup ? 'text' : 'numeric'}
+              autoComplete="one-time-code"
+              autoCapitalize="characters"
+              spellCheck={false}
+              placeholder={usandoBackup ? 'XXXX-XXXX-XXXX' : '000000'}
+              maxLength={usandoBackup ? 24 : 10}
+              value={codigo2FA}
+              onChange={(e) => setCodigo2FA(e.target.value)}
+              disabled={ocupado}
+              autoFocus
+              required
+            />
+          </div>
+
+          {erroServidor ? <Aviso tipo="erro">{erroServidor}</Aviso> : aviso ? <Aviso tipo="info">{aviso}</Aviso> : null}
+
+          <div className="row" style={{ flexWrap: 'wrap', gap: 10 }}>
+            <button
+              type="button"
+              className="red-link"
+              style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer' }}
+              disabled={ocupado}
+              onClick={() => { setUsandoBackup((v) => !v); setCodigo2FA(''); setErroServidor(''); }}
+            >
+              {usandoBackup ? 'Usar código do autenticador' : 'Usar código de recuperação'}
+            </button>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button type="button" className="btn" disabled={ocupado} onClick={voltarAoLogin}>Voltar</button>
+              <button className="btn btn--cta" type="submit" disabled={ocupado || !codigo2FA.trim()}>
+                {ocupado ? <><span className="giro" aria-hidden="true" />Verificando…</> : 'Verificar'}
+              </button>
+            </div>
+          </div>
+        </form>
+      </LayoutAcesso>
+    );
+  }
 
   return (
     <LayoutAcesso>
