@@ -87,6 +87,7 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 | Recuperação de senha | Token do link amarrado ao último pedido de recuperação da conta (menos de 1 h) e de uso único: depois da troca, a sessão do link é revogada no Supabase Auth | Supabase Auth |
 | Auditoria | Login (sucesso e falha), saída, acesso negado (API e páginas), pedidos recusados por origem e recuperação de senha gravados em `audit_logs`, com IP e navegador | — |
 | Login com Google (OAuth 2.0) | Fluxo Authorization Code + PKCE (`S256`) + `state` + `nonce` via redirect no backend, validação RS256 do `id_token` e política *fail-closed* contra `public.profiles` (contas não pré-cadastradas são bloqueadas e auditadas como `LOGIN_GOOGLE` / `NO_PROFILE`) | `jose` |
+| Verificação em 2 etapas (2FA) | TOTP 6 dígitos (RFC 6238, janela ±30 s) e 8 códigos de recuperação com consumo atômico no PostgreSQL (`consumir_totp_mfa` e `consumir_backup_mfa`), segredo cifrado em AES-256-GCM em `public.user_mfa` (RLS `service_role`), política *fail-closed* (HTTP 503 em erro de consulta) e desafio obrigatório tanto no login por senha quanto no login com Google (`ecofluxo_mfa_pendente`, `HttpOnly`, 5 min) | `node:crypto`, `jose` |
 | Enumeração | Mesma mensagem para e-mail inexistente e senha errada, no login e na recuperação | — |
 
 ### Luna: perfis, contexto e personalização
@@ -366,6 +367,7 @@ GEMINI_VOZ=Kore
 
 SESSAO_SEGREDO=TROQUE_POR_UM_SEGREDO_ALEATORIO
 SESSAO_HORAS=8
+MFA_CHAVE_CRIPTO=TROQUE_POR_UMA_CHAVE_MFA_DE_32_CARACTERES
 PAINEL_URL=http://localhost:3001
 
 GOOGLE_CLIENT_ID=SEU_GOOGLE_CLIENT_ID
@@ -394,6 +396,7 @@ SENHA_TESTE_TECNICO=TROQUE_A_SENHA
 - **Referências ESG do Inteli (no código, não no `.env`):** fator de emissão do SIN (MCTI, média anual de 2023: 0,0385 kg CO2e/kWh), benchmark de energia e de água dos alertas de sustentabilidade e tarifas contratadas usadas na validação de faturas ficam em `REFERENCIA_INTELI` (`models/sustentabilidade.js`), ao lado da área (10.000 m²) e da ocupação (452 alunos) do campus, cada valor com a fonte mostrada na tela. Sem benchmark definido, os alertas comparam com a mediana do portfólio; sem tarifa definida, o consultor informa a do contrato na validação.
 - `SESSAO_SEGREDO`: segredo que assina o cookie da sessão, com no mínimo 32 caracteres. Gere um com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Sem ele, o backend usa um segredo temporário, e todos precisam entrar de novo quando o servidor reinicia.
 - `SESSAO_HORAS`: duração da sessão, em horas (de 1 a 12).
+- `MFA_CHAVE_CRIPTO`: chave de pelo menos 32 caracteres para cifrar em AES-256-GCM os segredos TOTP na tabela `public.user_mfa` (aplique `database/migracao-mfa-2fa.sql` no Supabase). Obrigatória em produção quando o 2FA for utilizado.
 - `PAINEL_URL`: endereço do painel. É a origem aceita nos pedidos que alteram algo (proteção contra CSRF) e a base do link do e-mail de recuperação de senha. Para abrir o painel por mais de um endereço, separe-os por vírgula; o primeiro vai no e-mail (`localhost` e `127.0.0.1` valem como o mesmo endereço). Cadastre também `PAINEL_URL/redefinir-senha` em Supabase > `Authentication` > `URL Configuration` > `Redirect URLs`; sem isso, o link do e-mail leva para a URL padrão do projeto.
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `GOOGLE_REDIRECT_URI` *(opcionais)*: credenciais OAuth 2.0 Web do Google Cloud Console para o botão **Entrar com Google**. Cadastre `PAINEL_URL/api/auth/google/callback` como URI de redirecionamento autorizado (ou informe `GOOGLE_REDIRECT_URI` para sobrescrever). Somente contas Google com e-mail verificado e já cadastradas em `public.profiles` conseguem entrar (*fail-closed*).
 - `SENHA_TESTE_GESTOR`, `SENHA_TESTE_CONSULTOR` e `SENHA_TESTE_TECNICO`: senhas dos usuários de teste, com 10 a 128 caracteres, pelo menos uma letra e um número (a mesma política da troca de senha; o `npm run usuarios:teste` recusa as fracas). Escolha as suas; elas ficam só no `.env`.
@@ -524,6 +527,11 @@ npm test
 | `POST /api/auth/sair` | Público | Encerra a sessão e apaga o cookie |
 | `POST /api/auth/recuperar` | Público | Pede o e-mail de recuperação de senha para `{ email }` (resposta sempre igual) |
 | `POST /api/auth/redefinir` | Público | Troca a senha com `{ token, senha }`, usando o token do link do e-mail (uso único) |
+| `POST /api/auth/2fa/verificar` | Desafio 2FA | Valida e consome atomicamente código TOTP ou código de recuperação único e emite `ecofluxo_sessao` |
+| `GET /api/auth/2fa/status` | Todos os perfis | Retorna se o 2FA está ativo e quantos códigos de recuperação restam |
+| `POST /api/auth/2fa/iniciar` | Todos os perfis | Gera segredo TOTP cifrado pendente e QR Code SVG local (`otpauth://`) |
+| `POST /api/auth/2fa/ativar` | Todos os perfis | Confirma o 1º código TOTP, ativa o 2FA e retorna os 8 códigos de recuperação (1 única vez) |
+| `POST /api/auth/2fa/desativar` | Todos os perfis | Desativa o 2FA mediante código TOTP válido ou senha atual |
 | `POST /api/auth/acesso-negado` | Com login | Aviso do middleware do painel: registra `ACCESS_DENIED` se `{ pagina }` existir e não for do perfil |
 | `GET /api/saude` | Público (detalhes só para gestor(a)) | Estado do broker, da ingestão, do banco e da Luna |
 | `GET /api/visao-geral` | Gestor(a) | Consumo de energia e água em 24 h, alertas, mapa de ocorrências, disponibilidade, ativos e medições |

@@ -282,6 +282,11 @@ export async function redefinirSenha(corpo) {
  * com Google OAuth em googleOAuthService.js para manter sessão, expiração e revogação unificadas).
  * @returns {Promise<{ token: string, maxAgeS: number, sessao: object }>}
  */
+/** Confere e-mail e senha no Supabase Auth (usado na confirmação de desativação do 2FA). */
+export async function conferirSenhaUsuario(email, senha) {
+  return conferirSenha(email, senha);
+}
+
 export async function emitirSessao({ id, nome, email, perfil, predios = [] }) {
   const listaPredios = Array.isArray(predios) ? predios.filter(x => typeof x === 'string').slice(0, 50) : [];
   const sessao = { sid: randomUUID(), id, nome, email, perfil, predios: listaPredios };
