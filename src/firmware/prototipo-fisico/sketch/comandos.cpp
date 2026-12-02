@@ -51,6 +51,7 @@ static void executa(const MensagemComando& m) {
   const char* motivo = nullptr;
   TipoComando tipo = CMD_NENHUM;
   bool ligar = false;
+  uint8_t bipes = 0;   // acao "bipe": aviso com bipes curtos (sem retain)
   char alertaId[48] = "";
 
   if (!cJSON_IsString(comando)) {
@@ -64,6 +65,11 @@ static void executa(const MensagemComando& m) {
     tipo = CMD_BUZZER;
     if (!cJSON_IsString(acao)) motivo = "sem o campo acao";
     else if (igualSemCaixa(acao->valuestring, "on") || igualSemCaixa(acao->valuestring, "ligar")) ligar = true;
+    else if (igualSemCaixa(acao->valuestring, "bipe")) {
+      const cJSON* vezes = cJSON_GetObjectItemCaseSensitive(raiz, "vezes");
+      bipes = 2;
+      if (cJSON_IsNumber(vezes) && vezes->valuedouble >= 1 && vezes->valuedouble <= 5) bipes = (uint8_t)vezes->valuedouble;
+    }
     else if (!igualSemCaixa(acao->valuestring, "off") && !igualSemCaixa(acao->valuestring, "desligar")) motivo = "acao desconhecida";
     if (!motivo && cJSON_IsString(alertaIdJson) && alertaIdJson->valuestring) {
       snprintf(alertaId, sizeof(alertaId), "%s", alertaIdJson->valuestring);
@@ -78,6 +84,11 @@ static void executa(const MensagemComando& m) {
     alertaPorComando(ligar);
     Serial.print("Comando recebido: led_alerta ");
     Serial.println(ligar ? "ligar" : "desligar");
+  } else if (tipo == CMD_BUZZER && bipes) {
+    bool tocou = bipaAviso(bipes);
+    Serial.print("Comando recebido: buzzer bipe x");
+    Serial.print(bipes);
+    Serial.println(tocou ? "" : " (ignorado: toque de alerta Critico em curso)");
   } else if (tipo == CMD_BUZZER) {
     bool mudou = acionaBuzzer(ligar, alertaId[0] ? alertaId : nullptr);
     Serial.print("Comando recebido: buzzer ");

@@ -31,6 +31,28 @@ export const PONTOS_LEED = { energia: 33, agua: 15 };
 export const CADASTRO_REFERENCIA = {
   'Bancada de testes': { areaM2: 10000, ocupantes: 452, fonte: 'Referência Inteli: 10.000 m² de campus e 452 alunos matriculados (2024)' },
 };
+/**
+ * Referências do consultor ESG para o campus do Inteli (Butantã, São Paulo), definidas no código ao lado
+ * da área e da ocupação acima, cada uma com a fonte que aparece na tela:
+ *   - fator de emissão do SIN (escopo 2, GHG Protocol por localização);
+ *   - benchmark de intensidade de energia e de água, para os alertas de sustentabilidade;
+ *   - tarifas contratadas (com tributos), para a validação de faturas quando o consultor não informa.
+ */
+export const REFERENCIA_INTELI = {
+  fatorEmissao: { kgKwh: 0.0385, fonte: 'MCTI, média anual do SIN de 2023' },
+  // Benchmark medido no próprio entorno do Inteli (Cidade Universitária da USP, CUASO):
+  //   - energia: 6,07 kWh/m² em set/2025 (5,21 GWh em 857.660 m²) x 12 meses = 72,8 kWh/m²·ano
+  //     (Informe Mensal de Energia PUSP-C, set/2025; estimativa anual a partir de um mês);
+  //   - água: 60 L/pessoa·dia, resultado do PURA-USP na Cidade Universitária (Brasil Engenharia, 2014).
+  benchmark: { euiKwhM2Ano: 72.8, aguaLOcupanteDia: 60, fonte: 'Cidade Universitária USP: PUSP-C set/2025 e PURA-USP' },
+  // Tarifas com tributos para a validação de faturas:
+  //   - energia: Enel SP, B3 (REH ANEEL nº 3.596/2026, vigente desde 04/07/2026): TE + TUSD = 0,78938 R$/kWh,
+  //     com ICMS de 18% e PIS/COFINS de cerca de 5% por dentro: 0,78938 / (1 - 0,18 - 0,05) = 1,025 R$/kWh;
+  //   - água: Sabesp, categoria comercial, faixa acima de 50 m³ (ARSESP, vigente desde 01/01/2026):
+  //     31,84 R$/m³ de água + 100% de esgoto = 63,68 R$/m³ (a fatura cobra os dois).
+  tarifas: { energiaKwh: 1.025, aguaM3: 63.68, fonte: 'Enel SP B3 (REH ANEEL 3.596/2026) com tributos e Sabesp comercial acima de 50 m³ com esgoto (ARSESP 2026)' },
+};
+
 const TOTAL = PONTOS_LEED.energia + PONTOS_LEED.agua;
 export const PESOS = { energia: PONTOS_LEED.energia / TOTAL, agua: PONTOS_LEED.agua / TOTAL };
 export const META_QUALIDADE = 0.95;
@@ -113,4 +135,55 @@ export function pontuar(edificios, dias) {
   });
   [...pontuados].filter(e => e.indice !== null).sort((a, b) => b.indice - a.indice).forEach((e, i) => { e.posicao = i + 1; });
   return pontuados;
+}
+
+const pctTxt = v => Math.round(v * 100) + '%';
+const ORDEM_NIVEL = { critico: 0, atencao: 1, aviso: 2 };
+/** Mediana de uma lista (null se vazia). */
+export const mediana = lista => {
+  const v = lista.filter(x => x !== null && Number.isFinite(x)).sort((a, b) => a - b);
+  if (!v.length) return null;
+  const m = Math.floor(v.length / 2);
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+};
+
+/**
+ * Alertas de sustentabilidade do edifício, pelos critérios de desempenho do LEED O+M (energia e água
+ * medidas, 48 dos 90 pontos de desempenho) e de qualidade dos dados (GRESB e LEED Arc pedem dados
+ * contínuos), comparados com o benchmark: o configurado no backend ou, sem ele, a mediana do portfólio.
+ * - Crítico: intensidade mais de 20% acima do benchmark;
+ * - Atenção: acima do benchmark, leituras válidas abaixo de 95%, cobertura abaixo de 75% ou consumo
+ *   de energia subindo mais de 10% no período;
+ * - Aviso: cadastro incompleto (sem área ou ocupação não há intensidade) ou cobertura abaixo de 95%.
+ * @param {object} e  edifício já pontuado (intensidades, qualidade, porDia)
+ * @param {{ euiKwhM2Ano?: number|null, aguaLOcupanteDia?: number|null, fonte?: string }} bench
+ */
+export function alertasSustentabilidade(e, dias, bench = {}) {
+  const a = [];
+  const i = e.intensidades ?? intensidades(e, dias);
+  const q = e.qualidade ?? qualidade(e, dias);
+  const fonte = bench.fonte ?? 'benchmark';
+  const compara = (valor, ref, criterio, nome, un) => {
+    if (valor === null || !ref) return;
+    const d = (valor - ref) / ref;
+    const txt = nome + ' ' + pctTxt(d) + ' acima do benchmark';
+    const detalhe = valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' ' + un + ' contra ' + ref.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' ' + un + ' (' + fonte + ').';
+    if (d > 0.2) a.push({ nivel: 'critico', criterio, titulo: txt, detalhe });
+    else if (d > 0) a.push({ nivel: 'atencao', criterio, titulo: txt, detalhe });
+  };
+  compara(i.euiAnualKwhM2, bench.euiKwhM2Ano, 'Energia · LEED O+M (33 pts)', 'Intensidade energética (EUI)', 'kWh/m²·ano');
+  compara(i.litrosPorOcupanteDia, bench.aguaLOcupanteDia, 'Água · LEED O+M (15 pts)', 'Água por ocupante', 'L/ocupante·dia');
+  if (!e.areaM2 || !e.ocupantes) a.push({ nivel: 'aviso', criterio: 'Cadastro (RN05)', titulo: 'Cadastro incompleto', detalhe: 'Sem área útil e ocupação não há intensidade nem comparação com o benchmark.' });
+  if (q.validas !== null && q.validas < META_QUALIDADE) a.push({ nivel: 'atencao', criterio: 'Qualidade dos dados', titulo: 'Leituras válidas abaixo de 95%', detalhe: pctTxt(q.validas) + ' das leituras são válidas: falhas de sensor ficam fora dos totais.' });
+  if (q.cobertura !== null && e.energiaKwh !== null) {
+    if (q.cobertura < 0.75) a.push({ nivel: 'atencao', criterio: 'Completude dos dados', titulo: 'Cobertura abaixo de 75% dos dias', detalhe: pctTxt(q.cobertura) + ' dos dias têm dados: o período não sustenta um relatório (GRESB pede ao menos 75%).' });
+    else if (q.cobertura < META_QUALIDADE) a.push({ nivel: 'aviso', criterio: 'Completude dos dados', titulo: 'Cobertura abaixo da meta de 95%', detalhe: pctTxt(q.cobertura) + ' dos dias têm dados.' });
+  }
+  const s = e.porDia?.energia;
+  if (s && s.length >= 4) {
+    const meio = Math.floor(s.length / 2);
+    const ini = s.slice(0, meio).reduce((x, y) => x + y, 0), fim = s.slice(s.length - meio).reduce((x, y) => x + y, 0);
+    if (ini > 0 && (fim - ini) / ini > 0.1) a.push({ nivel: 'atencao', criterio: 'Tendência', titulo: 'Consumo de energia subindo ' + pctTxt((fim - ini) / ini), detalhe: 'Segunda metade do período contra a primeira.' });
+  }
+  return a.sort((x, y) => ORDEM_NIVEL[x.nivel] - ORDEM_NIVEL[y.nivel]);
 }

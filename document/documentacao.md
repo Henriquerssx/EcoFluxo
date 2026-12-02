@@ -4008,20 +4008,21 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 <a id="cs03"></a>
 
 <details>
-<summary><strong>CS03 - Consumo de energia de uma carga conhecida chega correto ao painel | Planejado</strong></summary>
+<summary><strong>CS03 - Potência coletada refletida na plataforma e consistente com o LCD | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CS03 |
-| **Situação de uso** | No fechamento do mês, o consultor Pedro Vaz usa o consumo de energia dos edifícios para calcular os indicadores ESG. Se o número do painel não for o mesmo medido no local, o relatório leva um dado distorcido ao cliente. |
+| **Situação de uso** | O consultor Pedro Vaz usa os dados de energia dos edifícios para calcular os indicadores ESG. A tensão, a corrente e a potência que aparecem na plataforma precisam ser as mesmas medidas no local, para que o relatório não leve ao cliente um dado diferente do coletado. |
 | **Persona e necessidade de negócio** | Pedro Vaz (cenários "fechamento da apuração mensal" e "apresentação de resultados", seção 3.2.1) e Juliana Ribeiro. Os indicadores vão para relatórios ESG de clientes e investidores ([**RNF01**](#rnf01)). |
 | **Requisitos** | [**RF04**](#rf04), [**RF05**](#rf05), [**RF11**](#rf11), [**RNF01**](#rnf01). |
-| **Configuração do ambiente** | Ambiente padrão, com a carga resistiva conhecida ligada pela extensão, o `SCT-013-030` no condutor de fase e o `ZMPT101B` na mesma tomada (seção 3.4.3.25). Seguir as regras de segurança da seção 3.4.3.25. |
-| **Ação do usuário** | 1. Com a carga desligada, anotar a `energia_acumulada` (Wh) da última mensagem no MQTTX Web e o indicador "Energia nas últimas 24 h" da visão geral do painel.<br>2. Ligar a carga por 10 minutos e, nesse período, comparar a corrente da tela de ativos com a do LCD em 3 ciclos.<br>3. Desligar a carga e, no ciclo seguinte, anotar de novo os dois valores. |
-| **Resposta esperada do sistema** | - Com a carga ligada, a corrente do ativo `Caixa de energia` no painel igual à do LCD no mesmo ciclo.<br>- O aumento do indicador "Energia nas últimas 24 h" igual ao aumento da `energia_acumulada` publicada no período, convertida para kWh quando o painel usar essa unidade.<br>- Nenhuma leitura de energia com `STATUS_SENSOR_FAULT` no período.<br>**Critério de aprovação:** a diferença entre o aumento mostrado no painel e o aumento publicado pelo dispositivo não passa do arredondamento do painel. |
-| **Resultado obtido** | Não executado nesta etapa. |
-| **Status** | Planejado |
-| **Observações** | Tipo: Sucesso. Evidências sugeridas: prints do painel e do MQTTX Web no início e no fim e a planilha com o cálculo. O alicate amperímetro só confirma a ordem de grandeza da corrente, por causa da resolução limitada na escala de 200 A ([CT41](#ct41)). |
+| **Configuração do ambiente** | Ambiente padrão, montado na bancada do laboratório do Inteli, com o `SCT-013-030` abraçando um cabo azul da bancada e o `ZMPT101B` ligado a uma tomada da mesma bancada. Seguir as regras de segurança da seção 3.4.3.25. |
+| **Ação do usuário** | 1. Com o ESP32 em operação, abrir o painel e localizar o ativo `Caixa de energia`.<br>2. Verificar na plataforma se os sensores de energia aparecem conectados.<br>3. Durante 5 ciclos, comparar a cada ciclo a tela de energia do LCD (tensão, corrente e potência) com os valores do ativo `Caixa de energia` no painel. |
+| **Resposta esperada do sistema** | - A cada ciclo, o ESP32 coleta a tensão (`ZMPT101B`) e a corrente (`SCT-013-030`) na mesma janela, calcula a potência ativa a partir dessas amostras, exibe os três valores no LCD e os publica em `{base}/telemetria` como `tensao_rms` (V), `corrente_rms` (A) e `potencia_ativa` (W).<br>- No painel, a tensão, a corrente e a potência ativa do ativo `Caixa de energia` iguais às do LCD no mesmo ciclo, considerando o arredondamento de cada tela, e atualizadas a cada ciclo sem recarregar a página.<br>- Os sensores de energia exibidos como conectados na plataforma.<br>- Nenhuma leitura de energia com `STATUS_SENSOR_FAULT` no período.<br>**Critério de aprovação:** 5 ciclos seguidos com a tensão, a corrente e a potência do painel iguais às do LCD e os sensores de energia conectados na plataforma. |
+| **Resultado obtido** | Os sensores de energia apareceram conectados na plataforma. Em seguida, durante os 5 ciclos de observação, a tensão, a corrente e a potência ativa exibidas no painel para o ativo `Caixa de energia` foram iguais às do LCD no mesmo ciclo. |
+| **Status** | Aprovado |
+| **Evidências** | [Vídeo do CS03](https://youtu.be/GtQTrNKmf_M) |
+| **Observações** | Tipo: Sucesso. |
 
 </details>
 
@@ -4322,6 +4323,63 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 - volume: 60 mil linhas antigas migradas em poucos segundos;
 - limpeza da telemetria, que agora mantém a última amostra de cada sensor e o maior `boot_id`, para a sincronização não pedir o cartão inteiro de volta.
 
+#### 3.4.4.8. Luna em todas as visões: contexto por perfil e personalização
+
+&nbsp;&nbsp;&nbsp;&nbsp;A Luna, agente de IA da plataforma, está em todas as telas depois do login, no canto da tela de cada perfil (na tela de entrada, ela aparece só na ilustração, porque ainda não há sessão nem dados). Ela responde com o Google Gemini, que consulta os dados reais por ferramentas do backend. Cada perfil tem as próprias ferramentas e um objetivo próprio, e o contexto da tela aberta muda o que ela adianta para a resposta (Tabela 32) ([**RF11**](#rf11)).
+
+<div align="center">
+<sub>Tabela 32 – Luna por perfil: objetivo, dados consultados e contexto da tela</sub>
+</div>
+
+| Perfil | Objetivo da Luna | Dados que ela consulta | Contexto da tela | Exemplos de pergunta |
+|---|---|---|---|---|
+| Gestor(a) de facilities | Mostrar o que pede decisão agora e o resumo do dia | Visão geral, ativos, alertas e a ficha de cada um, histórico das medições e fluxo de dados | Com uma ficha aberta na Central de alertas, a ficha vai junto com a pergunta | "Resuma os alertas abertos", "Resuma este alerta" |
+| Consultor(a) ESG | Entender a saúde e o desempenho de sustentabilidade de cada prédio, para metas, relatórios ESG e o LEED | Consumo das últimas 24 h; indicadores de cada edifício em 7, 30 ou 90 dias (intensidades, consumo diário, projeção, qualidade dos dados, índice inspirado no LEED e motivo de ficar fora dele); histórico das medições de consumo | Em Comparar edifícios e Exportar dados, os indicadores de 30 dias vão junto com a pergunta | "Como está a saúde dos dados do prédio?", "O prédio entra no índice LEED? Por quê?" |
+| Técnico(a) de manutenção | Apoiar a rotina: o que é mais crítico, por onde começar e o que aconteceu | Fila de manutenção dos prédios dele na ordem de atendimento (Crítico, climatização, Tier 1, mais antigo), com o motivo da ordem e o que foi resolvido em 24 h; ficha de cada alerta; ativos; histórico das medições operacionais | Com a ficha de um alerta aberta, a ficha e a fila vão junto com a pergunta | "Por onde eu começo?", "Explique este alerta", "Ele já voltou ao normal?" |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Controle de acesso.** O que protege os dados são as ferramentas, e não o texto das instruções. Cada perfil só recebe as ferramentas da própria visão, e cada ferramenta filtra o resultado antes de enviá-lo ao Gemini ([**RF01**](#rf01), [**RNF06**](#rnf06)):
+- o consultor não recebe alertas, ativos nem medições operacionais;
+- o técnico só vê os prédios dele, e a ficha de um alerta de outro prédio responde como inexistente;
+- os indicadores ESG ficam só com o consultor.
+
+O contexto da tela (a tela aberta e o alerta em foco) é validado no backend: só valores conhecidos e o formato do id do alerta são aceitos. Ele informa a Luna, mas nunca amplia o que o perfil pode ver.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Personalização.** Nos ajustes da Luna, cada pessoa escolhe:
+- o tamanho das respostas: curtas, que vão direto ao dado, ou detalhadas, que explicam o que o dado significa;
+- se a Luna termina com uma recomendação prática do próximo passo;
+- como a Luna a chama;
+- a voz da Luna;
+- se a resposta usa a IA ou as regras locais.
+
+O idioma segue a tag **en · pt** do topo: em inglês, a Luna responde, ouve e fala em inglês. O nome escolhido é filtrado no navegador e no backend, que aceitam só letras, espaços, apóstrofo, ponto e hífen, para não virar uma instrução escondida para a IA.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Agente dentro do plano gratuito do Gemini.** Cada rodada de ferramentas é uma requisição ao Gemini, e o plano gratuito limita as requisições por minuto e por dia. A Luna foi desenhada para responder a maioria das perguntas com uma requisição só:
+- os dados da tela vão junto com a pergunta;
+- cada ferramenta traz numa consulta só o que levaria várias rodadas, como o diagnóstico de um ativo, que reúne a tendência de todas as medições e as leituras relacionadas;
+- há no máximo 4 rodadas por pergunta;
+- a mesma pergunta em até 60 s reaproveita a resposta.
+
+A plataforma também guarda uma cota própria, abaixo do limite do Google (`GEMINI_LIMITE_DIA` e `GEMINI_LIMITE_MINUTO`), e limita a 6 as perguntas por minuto de cada pessoa. Ao atingir a cota, ou se o Gemini estiver fora do ar, a Luna responde **sem IA**, com os dados de agora do perfil, e avisa:
+- técnico: por onde começar;
+- consultor: a saúde dos dados e as intensidades de 30 dias;
+- gestor: alertas e disponibilidade.
+
+As respostas trazem ações que navegam pela plataforma sem nova chamada, como abrir a ficha de um alerta ou ir para Comparar edifícios. Cada perfil só recebe ações para as próprias telas.
+
+&nbsp;&nbsp;&nbsp;&nbsp;**Continuidade e falhas.** A conversa continua ao trocar de tela e também ao recarregar a página: fica guardada na aba do navegador, separada por conta, e some quando a aba é fechada. Sem internet, a Luna mostra "Sem conexão: indisponível" no cabeçalho e responde na hora que está sem conexão, em vez de travar a tela. Se a IA não responder, o gestor recebe a resposta pelas regras locais sobre os dados que já estão na tela ([**RNF04**](#rnf04)).
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os testes da Luna (`src/backend/tests/luna.test.js`) conferem, com o Gemini simulado, o que chega ao modelo:
+- as ferramentas de cada perfil;
+- a fila do técnico na ordem de atendimento;
+- a ficha de outro prédio negada ao técnico;
+- os indicadores ESG com a saúde dos dados;
+- a validação do contexto e dos ajustes;
+- o fato de o consultor não receber a ficha de um alerta, mesmo que o id seja enviado.
+
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)
 
 _Registre as situações de uso do sistema revisadas utilizando a modelagem UML para descrever os fluxos de teste. <br>
@@ -4538,7 +4596,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 &nbsp;&nbsp;&nbsp;&nbsp;Os componentes e os respectivos valores nominais utilizados no dimensionamento estão apresentados na tabela a seguir.
 
 <div align="center">
-<sub>Tabela 32 – Componentes considerados no dimensionamento do circuito RC</sub>
+<sub>Tabela 33 – Componentes considerados no dimensionamento do circuito RC</sub>
 </div>
 
 | Componente | Valor nominal | Tolerância | Função no circuito |
@@ -4631,7 +4689,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 &nbsp;&nbsp;&nbsp;&nbsp;O esquema representa as conexões elétricas; as fotografias a seguir mostram a disposição dos componentes na protoboard.
 
 <div align="center">
-<sub>Tabela 33 – Materiais e instrumentos utilizados</sub>
+<sub>Tabela 34 – Materiais e instrumentos utilizados</sub>
 </div>
 
 | Componente ou instrumento | Quantidade | Especificação | Tolerância ou exatidão |
@@ -4666,7 +4724,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 
 #### 6.1.5. Procedimento e coleta experimental
 
-&nbsp;&nbsp;&nbsp;&nbsp;A coleta acompanhou a tensão nos terminais do capacitor durante **300 s (cinco minutos)**, utilizando os instrumentos relacionados na Tabela 33.
+&nbsp;&nbsp;&nbsp;&nbsp;A coleta acompanhou a tensão nos terminais do capacitor durante **300 s (cinco minutos)**, utilizando os instrumentos relacionados na Tabela 34.
 
 **Configuração da medição**
 
@@ -4680,7 +4738,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 2. **De um a três minutos:** 20 leituras entre 66 e 180 s, em intervalos de 6 s.
 3. **De três a cinco minutos:** 10 leituras entre 192 e 300 s, em intervalos de 12 s.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Ao final, foram obtidos **50 pares de tempo e tensão**, apresentados na Tabela 34. Os tempos são expressos em segundos, e as tensões, em volts, com duas casas decimais, preservando a resolução de apresentação das leituras registradas. Essa quantidade de casas decimais não representa uma incerteza instrumental determinada.
+&nbsp;&nbsp;&nbsp;&nbsp;Ao final, foram obtidos **50 pares de tempo e tensão**, apresentados na Tabela 35. Os tempos são expressos em segundos, e as tensões, em volts, com duas casas decimais, preservando a resolução de apresentação das leituras registradas. Essa quantidade de casas decimais não representa uma incerteza instrumental determinada.
 
 **Condição inicial e referência temporal**
 
@@ -4699,7 +4757,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 #### 6.1.6. Resultados experimentais
 
 <div align="center">
-<sub>Tabela 34 – Dados experimentais do carregamento do capacitor</sub>
+<sub>Tabela 35 – Dados experimentais do carregamento do capacitor</sub>
 </div>
 
 &nbsp;&nbsp;&nbsp;&nbsp;As 50 medições estão divididas em três blocos expansíveis, abertos inicialmente. Em cada linha, leia o par da esquerda e depois o da direita.
@@ -4777,7 +4835,7 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 &nbsp;&nbsp;&nbsp;&nbsp;A comparação utiliza a função teórica obtida na seção 6.1.3, com **τ = 61,14 s** e alimentação nominal de **5 V**, e uma segunda previsão com a alimentação medida de **4,64 V**. Nesta segunda curva, mantém-se a mesma constante de tempo e substitui-se apenas a tensão da fonte: V<sub>C</sub>(t) = 4,64(1&minus;e<sup>&minus;t/61,14</sup>). Considera-se a alimentação constante em cada previsão.
 
 <div align="center">
-<sub>Tabela 35 – Comparação entre tensões teóricas e experimentais</sub>
+<sub>Tabela 36 – Comparação entre tensões teóricas e experimentais</sub>
 </div>
 
 | Tempo (s) | Previsão com fonte de 5 V (V) | Previsão com fonte de 4,64 V (V) | Tensão experimental (V) |

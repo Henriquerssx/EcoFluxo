@@ -141,7 +141,8 @@ export async function fichaDoAlerta(id, usuario, { todos = false } = {}) {
     limiar: lim && !aviso ? { atencao: lim.atencao, critico: lim.critico, sentido: lim.sentido, fonte: lim.fonte } : null,
     leituras: ultimas,
     historico,
-    anteriores: anteriores.filter(a => a.id !== alerta.id).slice(0, 6).map(a => ({
+    // Só do mesmo tipo: num alerta, os avisos do dispositivo (cartão, comunicação) não entram no histórico do ativo.
+    anteriores: anteriores.filter(a => a.id !== alerta.id && tipoDoAlerta(a.tipo_medicao) === tipoDoAlerta(alerta.tipo_medicao)).slice(0, 5).map(a => ({
       id: a.id, titulo: a.title, nivel: nivelDoAlerta(a), situacao: a.status, criadoEm: a.created_at, nota: lerNotaTecnica(a.technical_notes),
     })),
   };

@@ -6,6 +6,7 @@
 #include "armazenamento.h"
 #include "hora.h"
 #include "rede.h"
+#include "reinicio.h"
 #include "sensores.h"
 #include "telemetria.h"
 
@@ -135,6 +136,18 @@ uint8_t publicarSensores(const Ciclo& c, const Leitura* leituras) {
   if (!mqttConectado()) return 0;   // sem cartao e sem broker, o ciclo se perde
   char payload[TAM_PAYLOAD];
   uint8_t enviadas = 0;
+  // Primeira publicacao pela RAM neste boot: o motivo do reinicio vai antes, como a primeira linha
+  // do boot no cartao. Sem cartao, so assim a plataforma registra o boot em device_boots e se sabe
+  // se um ciclo de reinicios foi watchdog ou panic. Repetido (o cartao voltou e gravou a linha
+  // dele), e ignorado pela plataforma.
+  static bool motivoPublicado = false;
+  if (!motivoPublicado && NUM_SENSORES > 0) {
+    const Medicao motivo = {"motivo_reinicio", "cod", (float)codigoReinicio(), 0, 0};
+    if (montaTelemetria(payload, sizeof(payload), c, SENSORES[0], false, motivo) &&
+        publicaMqtt("telemetria", payload) > 0) {
+      motivoPublicado = true;
+    }
+  }
   for (uint8_t i = 0; i < NUM_SENSORES; i++) {
     for (uint8_t j = 0; j < leituras[i].n; j++) {
       if (!montaTelemetria(payload, sizeof(payload), c, SENSORES[i], leituras[i].falha,

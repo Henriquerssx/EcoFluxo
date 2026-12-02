@@ -273,6 +273,11 @@ static bool buzzerConcluido = false;
 static uint32_t inicioBuzzerMs = 0;
 static char alertaBuzzerAtual[48] = "";
 static char alertaBuzzerConcluido[48] = "";
+// Bipes de aviso: fases alternadas (ligado/desligado) de BIPE_MS.
+static bool bipando = false;
+static bool bipeAlto = false;
+static uint8_t fasesRestantes = 0;
+static uint32_t bipeFaseMs = 0;
 
 static void copiaIdAlerta(char* destino, size_t tamanho, const char* origem) {
   if (!origem) {
@@ -297,6 +302,11 @@ void iniciaBuzzer() {
 // Verifica o estado atual antes de atuar: retorna false se ja estava no estado pedido ou se
 // o pulso de 5 s ja foi concluido para esse mesmo alertaId (evita re-tocar em reconexao MQTT).
 bool acionaBuzzer(bool ligar, const char* alertaId) {
+  // O comando de alerta Critico (ligar ou desligar) encerra um bipe em curso e solta o pino; se for
+  // para ligar, o toque continuo religa logo abaixo.
+  if (bipando && !estadoBuzzer) digitalWrite(PINO_BUZZER, LOW);
+  bipando = false;
+  bipeAlto = false;
   if (!ligar) {
     buzzerConcluido = false;
     alertaBuzzerAtual[0] = '\0';
@@ -329,6 +339,17 @@ bool acionaBuzzer(bool ligar, const char* alertaId) {
 // Desliga o buzzer automaticamente apos DURACAO_BUZZER_MS (5 s), sem bloquear o loop().
 // Memoriza o alerta atual para que uma reconexao MQTT com retain nao religue o mesmo alerta.
 void atualizaBuzzer(uint32_t agora) {
+  if (bipando && !estadoBuzzer && agora - bipeFaseMs >= BIPE_MS) {
+    bipeFaseMs = agora;
+    if (fasesRestantes == 0) {
+      bipando = false;
+      bipeAlto = false;
+    } else {
+      fasesRestantes--;
+      bipeAlto = !bipeAlto;
+    }
+    digitalWrite(PINO_BUZZER, bipeAlto ? HIGH : LOW);
+  }
   if (!estadoBuzzer) return;
   if (agora - inicioBuzzerMs < DURACAO_BUZZER_MS) return;
   estadoBuzzer = false;
@@ -344,4 +365,15 @@ bool buzzerLigado() {
 
 bool buzzerConcluidoAlerta() {
   return buzzerConcluido;
+}
+
+bool bipaAviso(uint8_t vezes) {
+  if (estadoBuzzer || vezes == 0) return false;
+  if (vezes > 5) vezes = 5;
+  bipando = true;
+  bipeAlto = true;
+  fasesRestantes = vezes * 2 - 2;   // depois desta fase ligada: desligada, ligada, ... ligada
+  bipeFaseMs = millis();
+  digitalWrite(PINO_BUZZER, HIGH);
+  return true;
 }

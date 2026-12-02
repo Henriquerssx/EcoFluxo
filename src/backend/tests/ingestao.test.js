@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 
 const D = { id: 'd1', device_code: 'esp32-bancada-01', asset_id: 'a1', location_id: 'l1', topico_mqtt: null };
 const HVAC = { id: 'a1', asset_type: 'HVAC', location_id: 'l1' };
-const estado = { inseridas: [], alertas: [], existentes: [], falhar: null, limiares: [] };
+const estado = { inseridas: [], alertas: [], existentes: [], falhar: null, limiares: [], boots: [] };
 mock.module('../repositories/dispositivoRepository.js', { namedExports: { listarAtivos: async () => [D], registrarContato: async () => {} } });
 mock.module('../repositories/ativoRepository.js', {
   namedExports: { listarComLocal: async () => [HVAC], registrarComunicacao: async () => {} },
@@ -18,7 +18,7 @@ mock.module('../repositories/telemetriaRepository.js', {
       estado.inseridas.push(...novas);
       return novas.map((l, i) => ({ id: i + 1, ...l }));
     },
-    registrarBoots: async b => { if (b.some(x => x.boot_id > 2147483647)) throw Object.assign(new Error('out of range'), { codigo: '22003' }); },
+    registrarBoots: async b => { if (b.some(x => x.boot_id > 2147483647)) throw Object.assign(new Error('out of range'), { codigo: '22003' }); estado.boots.push(...b); },
     existentesPorChave: async () => estado.existentes,
   },
 });
@@ -119,6 +119,17 @@ test('Validação: boot_id fora da faixa do INTEGER é recusado antes de chegar 
   await ing.descarregar();
   assert.equal(ing.estadoIngestao.rejeitadas - antes, 2);
   assert.equal(ing.tamanhoFila(), 0, 'a fila não ficou travada');
+});
+
+test('Motivo do reinício publicado pela RAM (cartão em falha) registra o boot e não vira leitura', async () => {
+  limpar();
+  estado.boots = [];
+  // Formato do firmware sem cartão: primeira mensagem do boot, com o motivo (4 = panic) e a amostra do ciclo.
+  publicar(leitura({ boot_id: 31, tipo_medicao: 'motivo_reinicio', valor: 4, unidade: 'cod', hora_valida: false, timestamp_coleta: '' }));
+  publicar(leitura({ boot_id: 31 }));
+  await ing.descarregar();
+  assert.deepEqual(estado.boots, [{ device_id: 'd1', boot_id: 31, motivo: 4 }]);
+  assert.deepEqual(estado.inseridas.map(l => l.tipo_medicao), ['temperatura_ambiente']);
 });
 
 test('sync/pedido de outro tópico não muda o boot em curso do dispositivo', async () => {

@@ -22,17 +22,24 @@ import { TelaAtivos } from './Ativos';
 import { FormAviso } from './Avisos';
 import { TelaAlertas } from './Alertas';
 import { TelaExportar, TelaIndicadores } from './Indicadores';
-import { TelaCampo, type AbaCampo } from './Campo';
+import { TelaCampo, secaoDo, tituloCurto, type AbaCampo } from './Campo';
 import { TelaLimites } from './Limites';
 import { TelaComparar } from './Comparar';
 import { SeletorIdioma } from './SeletorIdioma';
 import { AcessoNegado } from './AcessoNegado';
 import { LunaAvatar } from './luna/Avatar';
 import { LunaConversa, type PedidoLuna } from './luna/Conversa';
+import type { AcaoLuna } from '@/lib/luna';
 import { IntroLuna } from './luna/Intro';
 
 /** Nome do edifício quando o banco ainda não respondeu. */
 const EDIFICIO_PADRAO = 'Bancada de testes';
+
+/** Aviso de alerta na tela: nível com cor, ícone e palavra; dura mais quanto mais grave. */
+type NivelToast = 'critico' | 'atencao' | 'aviso';
+type AlertaToast = { id: string | null; nivel: NivelToast; rotulo: string; titulo: string; ativo: string; n: number };
+const DURACAO_TOAST: Record<NivelToast, number> = { critico: 15000, atencao: 10000, aviso: 8000 };
+const PESO_TOAST: Record<NivelToast, number> = { critico: 3, atencao: 2, aviso: 1 };
 
 export type Tela = 'visao' | 'ativos' | 'alertas' | 'limites' | 'indicadores' | 'comparar' | 'exportar' | 'campo';
 const ROTA: Record<Tela, string> = { visao: '/', ativos: '/ativos', alertas: '/alertas', limites: '/limites', indicadores: '/indicadores', comparar: '/comparar', exportar: '/exportar', campo: '/campo' };
@@ -91,6 +98,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
   const [anim, setAnim] = useState(true);
   const [gatilho, setGatilho] = useState(0);
   const [toast, setToast] = useState<{ msg: string; n: number } | null>(null);
+  const [alertaToast, setAlertaToast] = useState<AlertaToast | null>(null);
   const [lunaAberta, setLunaAberta] = useState(false);
   const [campoNav, setCampoNav] = useState<{ aba: AbaCampo; alerta: string | null }>({ aba: 'inicio', alerta: null });
   const [versao, setVersao] = useState(0); // muda a cada leitura nova ou "Atualizar agora" (Comparar recarrega)
@@ -100,7 +108,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
   ref.current.tela = tela;
   const mainRef = useRef<HTMLElement>(null);
   const buscaRef = useRef<HTMLInputElement>(null);
-  const timers = useRef<{ anim?: ReturnType<typeof setTimeout>; toast?: ReturnType<typeof setTimeout>; recarga?: ReturnType<typeof setTimeout> }>({});
+  const timers = useRef<{ anim?: ReturnType<typeof setTimeout>; toast?: ReturnType<typeof setTimeout>; recarga?: ReturnType<typeof setTimeout>; alerta?: ReturnType<typeof setTimeout> }>({});
 
   // Sessão: quem está logado define as abas, os dados e o que a Luna pode consultar.
   useEffect(() => { void carregarSessao(); }, []);
@@ -110,6 +118,20 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
     setToast((t) => ({ msg, n: (t?.n ?? 0) + 1 }));
     timers.current.toast = setTimeout(() => setToast(null), 3800);
   }, []);
+
+  // Alerta ou aviso novo na tela: fica mais tempo quanto mais grave e não é coberto por um menos grave.
+  const fecharAlertaToast = useCallback(() => { clearTimeout(timers.current.alerta); setAlertaToast(null); }, []);
+  const agendarAlertaToast = useCallback((nivel: NivelToast, ms = DURACAO_TOAST[nivel]) => {
+    clearTimeout(timers.current.alerta);
+    timers.current.alerta = setTimeout(() => setAlertaToast(null), ms);
+  }, []);
+  const mostrarAlerta = useCallback((novo: Omit<AlertaToast, 'n'>) => {
+    setAlertaToast((atual) => {
+      if (atual && PESO_TOAST[atual.nivel] > PESO_TOAST[novo.nivel]) return atual;
+      return { ...novo, n: (atual?.n ?? 0) + 1 };
+    });
+  }, []);
+  useEffect(() => { if (alertaToast) agendarAlertaToast(alertaToast.nivel); }, [alertaToast, agendarAlertaToast]);
 
   // Entrada dos cards: tira a classe .anim e devolve no quadro seguinte, para as animações recomeçarem.
   const animar = useCallback(() => {
@@ -175,11 +197,13 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
       // ao técnico do prédio).
       es.addEventListener('alerta', (e) => {
         try {
-          const a = JSON.parse((e as MessageEvent).data) as { evento?: string; tipo?: string; severidade?: string; titulo?: string; ativo?: string };
-          if (!a.titulo || !a.evento) return;
-          if (a.evento === 'resolvido') return;
-          const rotulo = a.evento === 'escalonado' ? 'Alerta escalonado para Crítico' : a.evento === 'agravado' ? 'Alerta agravado para Crítico' : a.tipo === 'aviso' ? 'Novo aviso' : 'Novo alerta ' + (a.severidade ?? '');
-          aviso(rotulo.trim() + ': ' + a.titulo + (a.ativo ? ' · ' + a.ativo : ''));
+          const a = JSON.parse((e as MessageEvent).data) as { id?: string; evento?: string; tipo?: string; severidade?: string; titulo?: string; ativo?: string };
+          if (!a.titulo || !a.evento || a.evento === 'resolvido') return;
+          const subiu = a.evento === 'escalonado' || a.evento === 'agravado';
+          const nivel: NivelToast = subiu || a.severidade === 'Crítico' ? 'critico' : a.tipo === 'aviso' ? 'aviso' : 'atencao';
+          const rotulo = subiu ? 'Subiu para Crítico' : nivel === 'critico' ? (a.tipo === 'aviso' ? 'Aviso crítico' : 'Alerta crítico') : nivel === 'aviso' ? 'Aviso' : 'Alerta de atenção';
+          // Título curto: sem o código do dispositivo entre parênteses (o ativo já diz onde é).
+          mostrarAlerta({ id: a.id ?? null, nivel, rotulo, titulo: a.titulo.replace(/\s*\([^)]*\)\s*$/, ''), ativo: a.ativo ?? '' });
         } catch { /* evento sem dados */ }
       });
       es.onerror = () => {
@@ -333,7 +357,24 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
   const andamentoCampo = campoD?.alertas.filter((a) => a.situacao === 'CONFIRMADO').length ?? 0;
   const contagem: Record<string, number | undefined> = perfil === 'gestor' ? { alertas: criticos } : perfil === 'tecnico' ? { alertas: pendentesCampo } : {};
   const abaAtual = perfil === 'tecnico' ? campoNav.aba : tela;
+  // Ações da Luna: abrir a ficha de um alerta ou ir para uma tela do próprio perfil.
+  const acaoLuna = (a: AcaoLuna) => {
+    if (a.tipo === 'abrir_alerta') {
+      if (perfil === 'tecnico') navCampo('alertas', a.alertaId);
+      else { irTela('alertas'); setAlertaSel(a.alertaId); }
+    } else if (perfil !== 'tecnico' && ABAS[perfil].some(([id]) => id === a.tela)) irTela(a.tela as Tela);
+  };
+  // Contexto da Luna: a tela aberta e o alerta em foco (ficha do técnico ou ficha aberta na Central do gestor).
+  const contextoLuna = perfil === 'tecnico'
+    ? { tela: campoNav.alerta ? 'ficha' : campoNav.aba === 'alertas' ? 'campo-alertas' : campoNav.aba, alertaId: campoNav.alerta }
+    : { tela: tela === 'alertas' && alertaSel ? 'ficha' : tela, alertaId: tela === 'alertas' ? alertaSel : null };
   const irAba = (id: string) => (perfil === 'tecnico' ? navCampo(id as AbaCampo) : irTela(id as Tela));
+  // Técnico: o primeiro da fila sem atendimento (a lista já vem do mais crítico) fica em destaque na Luna,
+  // menos quando a ficha dele já está aberta.
+  const primeiroDaFila = perfil === 'tecnico' ? campoD?.alertas.find((a) => a.situacao === 'PENDENTE') ?? null : null;
+  const destaqueLuna = primeiroDaFila && primeiroDaFila.id !== campoNav.alerta
+    ? { id: primeiroDaFila.id, titulo: tituloCurto(primeiroDaFila.titulo), ativo: primeiroDaFila.ativo, nivel: secaoDo(primeiroDaFila) }
+    : null;
 
   return (
     <>
@@ -463,7 +504,22 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
           </nav>
         ) : null}
       </div>
-      <LunaConversa aberto={lunaAberta} pedido={pedido} dados={perfil === 'gestor' && recebido ? D : null} edificio={edificio} aoFechar={fecharLuna} aviso={aviso} />
+      <LunaConversa aberto={lunaAberta} pedido={pedido} dados={perfil === 'gestor' && recebido ? D : null} edificio={edificio} contexto={contextoLuna} aoFechar={fecharLuna} aoAcao={acaoLuna} aviso={aviso} destaque={destaqueLuna} />
+      {alertaToast ? (
+        <div className={'atoast atoast--' + alertaToast.nivel} role={alertaToast.nivel === 'critico' ? 'alert' : 'status'} key={'a' + alertaToast.n}
+          onMouseEnter={() => clearTimeout(timers.current.alerta)} onMouseLeave={() => agendarAlertaToast(alertaToast.nivel, 4000)}>
+          <span className="atoast-ic" aria-hidden="true"><Icone n={alertaToast.nivel === 'critico' ? 'oct' : alertaToast.nivel === 'atencao' ? 'tri' : 'info'} cls="sm" /></span>
+          <div className="atoast-tx">
+            <b>{alertaToast.rotulo}</b>
+            <span>{alertaToast.titulo}</span>
+            {alertaToast.ativo ? <small>{alertaToast.ativo}</small> : null}
+          </div>
+          {alertaToast.id && perfil !== 'consultor' ? (
+            <button className="atoast-ver" onClick={() => { const id = alertaToast.id as string; fecharAlertaToast(); acaoLuna({ tipo: 'abrir_alerta', alertaId: id, rotulo: '' }); }}>Ver</button>
+          ) : null}
+          <button className="atoast-x" aria-label="Fechar o aviso" onClick={fecharAlertaToast}><Icone n="x" cls="xs" /></button>
+        </div>
+      ) : null}
       {toast ? (
         <div className="toast" role="status" key={toast.n}>
           <span className="c"><Icone n="check" cls="xs" /></span><span>{toast.msg}</span>

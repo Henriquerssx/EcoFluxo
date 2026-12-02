@@ -18,7 +18,7 @@ export const leituraDoAlerta = a => (a.tipo_medicao === 'aviso' || a.measured_va
  * informativos: dispositivo sem comunicação e avisos escritos pela gestão.
  */
 // cartao_sd: falha do cartão microSD do ESP32 ({base}/evento/sd, services/cartaoSdService.js).
-export const TIPOS_AVISO = ['comunicacao', 'aviso', 'cartao_sd'];
+export const TIPOS_AVISO = ['comunicacao', 'aviso', 'cartao_sd', 'falha_sensor'];
 export const tipoDoAlerta = tipoMedicao => (TIPOS_AVISO.includes(tipoMedicao) ? 'aviso' : 'alerta');
 
 /**

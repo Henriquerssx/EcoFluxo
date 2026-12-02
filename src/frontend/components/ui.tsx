@@ -74,7 +74,7 @@ export const SIT: Record<Situacao, string> = { PENDENTE: 'Aberto', CONFIRMADO: '
 
 /** Ícone de cada categoria de alerta (RF08). */
 export const ICONE_CATEGORIA: Record<string, NomeIcone> = {
-  temperatura: 'thermo', umidade: 'drop', energia: 'bolt', agua: 'drop', vazamento: 'leak', vibracao: 'wave', comunicacao: 'off', aviso: 'megafone', presenca: 'signal',
+  temperatura: 'thermo', umidade: 'drop', energia: 'bolt', agua: 'drop', vazamento: 'leak', vibracao: 'wave', comunicacao: 'off', aviso: 'megafone', presenca: 'signal', sensor: 'cpu',
 };
 export const iconeDaCategoria = (c?: string): NomeIcone => ICONE_CATEGORIA[c ?? ''] ?? 'bell';
 export const EstadoIcone = ({ nivel }: { nivel: Nivel }) => (
