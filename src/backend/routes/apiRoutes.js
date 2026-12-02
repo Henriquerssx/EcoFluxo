@@ -77,5 +77,6 @@ apiRoutes.use((err, req, res, next) => {
   if (status >= 500 && status !== 503) console.error('[api] ' + err.message);
   // JSON malformado no corpo: mensagem curta, sem detalhes do parser.
   const mensagem = err.type === 'entity.parse.failed' ? 'Corpo do pedido inválido.' : err.type === 'entity.too.large' ? 'Pedido grande demais.' : err.message;
-  res.status(status).json({ erro: status >= 500 && status !== 503 && status !== 502 ? 'Erro interno. Tente de novo em instantes.' : mensagem });
+  // codigo (só em erros 4xx): o PWA reconhece casos como CONTA_DIFERENTE sem depender do texto.
+  res.status(status).json({ erro: status >= 500 && status !== 503 && status !== 502 ? 'Erro interno. Tente de novo em instantes.' : mensagem, ...(err.codigo && status < 500 ? { codigo: err.codigo } : {}) });
 });

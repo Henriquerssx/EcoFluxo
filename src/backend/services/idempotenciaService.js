@@ -48,5 +48,20 @@ export async function umaVez(chave, escopo, acao, agora = Date.now()) {
   }
 }
 
+/**
+ * Ação salva no aparelho e reenviada pelo PWA: o cabeçalho X-EcoFluxo-Autor traz a conta que a criou.
+ * Se a sessão aberta agora é de outra conta (aparelho compartilhado, troca de usuário no meio do envio),
+ * a ação não é executada em nome de quem não a fez: 409 com o código CONTA_DIFERENTE, e o aparelho a
+ * mantém guardada para a conta certa.
+ */
+export function conferirAutor(req) {
+  const v = req.get?.('X-EcoFluxo-Autor') ?? req.headers?.['x-ecofluxo-autor'];
+  if (v === undefined || v === null || v === '') return;
+  const autor = String(v).trim();
+  if (!FORMATO.test(autor) || autor !== req.usuario?.id) {
+    throw Object.assign(new Error('Esta ação foi salva no aparelho por outra conta e não foi enviada.'), { status: 409, codigo: 'CONTA_DIFERENTE' });
+  }
+}
+
 /** Só para os testes. */
 export const _chaves = chaves;

@@ -6,14 +6,20 @@
 //   3. Ações do técnico sem internet (iniciar atendimento e registrar correção) ficam numa fila no
 //      IndexedDB e são enviadas ao reconectar, com o cabeçalho Idempotency-Key: o backend não duplica.
 // Caches versionados (ecofluxo-<tipo>-<versão>): ao ativar uma versão nova, as antigas são apagadas,
-// sem acumular nem duplicar. Os dados ficam separados das telas, só existem com a sessão aberta e são
-// apagados ao sair ou quando outra pessoa entra no aparelho.
+// sem acumular nem duplicar.
+// Isolamento por conta (aparelho compartilhado):
+//   - cada conta tem o próprio cache de dados (ecofluxo-dados-<versão>-<usuário>); ao trocar de conta ou
+//     sair, os das outras contas são apagados;
+//   - cada troca de sessão aumenta a "geração": resposta de consulta iniciada antes da troca não é salva
+//     nem reaproveitada;
+//   - a fila só é enviada pela conta que a criou, o envio para se a sessão mudar no meio, e o backend
+//     confere a conta (cabeçalho X-EcoFluxo-Autor).
 
 const VERSAO = 'v1';
 const PREFIXO = 'ecofluxo-';
 const CACHE_TELAS = PREFIXO + 'telas-' + VERSAO;
-const CACHE_DADOS = PREFIXO + 'dados-' + VERSAO;
-const CACHES_ATUAIS = [CACHE_TELAS, CACHE_DADOS];
+const PREFIXO_DADOS = PREFIXO + 'dados-' + VERSAO + '-';
+const cacheDados = usuarioId => PREFIXO_DADOS + usuarioId;
 // Em desenvolvimento (next dev) os arquivos do Next não têm hash no nome: rede primeiro também neles.
 const DEV = new URL(self.location.href).searchParams.get('modo') === 'dev';
 // Limite de arquivos do Next guardados (cada versão publicada traz arquivos novos): os mais antigos saem.
@@ -76,9 +82,51 @@ async function tx(loja, modo, fn) {
 const listarAcoes = () => tx('acoes', 'readonly', s => s.getAll());
 const lerAcao = chave => tx('acoes', 'readonly', s => s.get(chave));
 const guardarAcao = item => tx('acoes', 'readwrite', s => s.put(item));
-const removerAcao = chave => tx('acoes', 'readwrite', s => s.delete(chave));
+/**
+ * Tira da fila só a versão que foi enviada: se a ação foi editada enquanto a anterior era enviada, a
+ * edição mais recente (outra versão, mesma chave) continua salva para o próximo envio.
+ */
+const removerVersao = (chave, versao) => tx('acoes', 'readwrite', s => {
+  const g = s.get(chave);
+  g.onsuccess = () => { if (g.result && g.result.versao === versao) s.delete(chave); };
+  return null;
+});
 const lerMeta = async nome => (await tx('meta', 'readonly', s => s.get(nome)))?.valor ?? null;
 const gravarMeta = (nome, valor) => tx('meta', 'readwrite', s => s.put({ nome, valor }));
+
+// ─── Conta da sessão e geração ────────────────────────────────────────────────
+
+/** Conta atual do aparelho e a geração da sessão (muda a cada troca de conta ou saída). */
+async function identidade() {
+  return { usuario: await lerMeta('usuario'), geracao: (await lerMeta('geracao')) ?? 0 };
+}
+const mesmaIdentidade = (a, b) => (a.usuario?.id ?? null) === (b.usuario?.id ?? null) && a.geracao === b.geracao;
+
+/** Apaga os caches de dados das outras contas (ou de todas, sem conta). */
+async function apagarDadosDeOutros(usuarioId) {
+  const nomes = await caches.keys();
+  await Promise.all(nomes.filter(n => n.startsWith(PREFIXO + 'dados-') && n !== (usuarioId ? cacheDados(usuarioId) : null)).map(n => caches.delete(n)));
+}
+
+/** Define a conta da sessão. Troca de conta: nova geração e os dados das outras contas saem. */
+async function definirUsuario(u) {
+  const atual = await lerMeta('usuario');
+  if (atual?.id === u.id) {
+    if (atual.perfil !== u.perfil) await gravarMeta('usuario', { id: u.id, perfil: u.perfil });
+    return false;
+  }
+  await gravarMeta('geracao', ((await lerMeta('geracao')) ?? 0) + 1);
+  await gravarMeta('usuario', { id: u.id, perfil: u.perfil });
+  await gravarMeta('anterior', u.id);
+  await apagarDadosDeOutros(u.id);
+  return true;
+}
+
+async function encerrarSessao() {
+  await gravarMeta('geracao', ((await lerMeta('geracao')) ?? 0) + 1);
+  await gravarMeta('usuario', null);
+  await apagarDadosDeOutros(null);
+}
 
 // ─── Avisos para as páginas abertas ───────────────────────────────────────────
 
@@ -124,16 +172,6 @@ async function guardarTela(cache, caminho) {
   // Os arquivos do Next que essa tela usa, para ela abrir inteira sem internet.
   const arquivos = [...new Set(html.match(ARQUIVOS_DA_PAGINA) ?? [])];
   await Promise.allSettled(arquivos.map(async a => { if (!(await cache.match(a))) await cache.add(a); }));
-}
-
-// Dados que a tela precisa para abrir offline logo depois de entrar: a sessão e o principal do perfil.
-const DADOS_INICIAIS = { gestor: ['/api/visao-geral'], consultor: ['/api/indicadores'], tecnico: ['/api/campo'] };
-async function guardarDadosIniciais(perfil) {
-  const cache = await caches.open(CACHE_DADOS);
-  await Promise.allSettled(['/api/auth/sessao', ...(DADOS_INICIAIS[perfil] ?? [])].map(async u => {
-    const r = await fetch(u, { credentials: 'same-origin', cache: 'no-store' });
-    if (r.ok && (await lerMeta('usuario'))) await cache.put(u, r);
-  }));
 }
 
 async function guardarTelasDoPerfil(perfil, forcar) {
@@ -215,10 +253,13 @@ async function estatico(req, url) {
   return r;
 }
 
-// ─── Dados da API ─────────────────────────────────────────────────────────────
+// ─── Dados da API (cache por conta) ───────────────────────────────────────────
 
+/** Cópia salva da conta atual (nunca de outra conta). */
 async function dadoSalvo(req) {
-  const salvo = await (await caches.open(CACHE_DADOS)).match(req);
+  const { usuario } = await identidade();
+  if (!usuario) return null;
+  const salvo = await (await caches.open(cacheDados(usuario.id))).match(req);
   if (!salvo) return null;
   const cabecalhos = new Headers(salvo.headers);
   cabecalhos.set('X-EcoFluxo-Offline', '1');
@@ -226,7 +267,22 @@ async function dadoSalvo(req) {
 }
 const semDados = () => new Response(JSON.stringify({ erro: 'Sem conexão e sem dados salvos neste aparelho.', offline: true }), { status: 503, headers: { 'Content-Type': 'application/json', 'X-EcoFluxo-Offline': '1' } });
 
-async function dados(req) {
+/**
+ * Salva a resposta no cache da conta, só se a sessão continua a mesma de quando a consulta começou
+ * (mesma conta e mesma geração). Se a sessão trocou durante a gravação, a cópia sai.
+ */
+async function salvarDaConta(req, r, inicio) {
+  if (!inicio.usuario) return;
+  try {
+    if (!mesmaIdentidade(await identidade(), inicio)) return;   // consulta de antes da troca: descarta
+    const cache = await caches.open(cacheDados(inicio.usuario.id));
+    await cache.put(req, r);
+    if (!mesmaIdentidade(await identidade(), inicio)) await cache.delete(req);
+  } catch { /* cota cheia: a resposta segue normal */ }
+}
+
+async function dados(req, url) {
+  const inicio = await identidade();
   let r;
   try {
     r = await fetch(req);
@@ -240,17 +296,29 @@ async function dados(req) {
     return (await dadoSalvo(req)) ?? r;
   }
   conexao(true);
-  // Só respostas boas e só com a sessão aberta: depois de Sair, uma consulta que ainda estava em
-  // andamento não grava dados de novo no aparelho. 401/403 não substituem o que estava salvo.
-  if (r.ok && (await lerMeta('usuario'))) {
-    try {
-      const cache = await caches.open(CACHE_DADOS);
-      await cache.put(req, r.clone());
-      // Sair aconteceu durante a gravação: a cópia não fica.
-      if (!(await lerMeta('usuario'))) await caches.delete(CACHE_DADOS);
-    } catch { /* cota cheia: a resposta segue normal */ }
+  if (!r.ok) return r;   // 401/403 não substituem o que estava salvo
+  let alvo = inicio;
+  // A própria sessão diz de quem é: se a conta mudou (login de outra pessoa), a troca vale já,
+  // sem esperar o aviso da página.
+  if (url.pathname === '/api/auth/sessao') {
+    const u = (await r.clone().json().catch(() => null))?.usuario;
+    if (u?.id) {
+      if (await definirUsuario(u)) void avisarFila();
+      alvo = await identidade();
+    }
   }
+  await salvarDaConta(req, r.clone(), alvo);
   return r;
+}
+
+// Dados que a tela precisa para abrir offline logo depois de entrar: a sessão e o principal do perfil.
+const DADOS_INICIAIS = { gestor: ['/api/visao-geral'], consultor: ['/api/indicadores'], tecnico: ['/api/campo'] };
+async function guardarDadosIniciais(perfil) {
+  const inicio = await identidade();
+  await Promise.allSettled(['/api/auth/sessao', ...(DADOS_INICIAIS[perfil] ?? [])].map(async u => {
+    const r = await fetch(u, { credentials: 'same-origin', cache: 'no-store' });
+    if (r.ok) await salvarDaConta(new Request(u), r, inicio);
+  }));
 }
 
 // ─── Ações offline do técnico ─────────────────────────────────────────────────
@@ -270,10 +338,13 @@ async function acaoOffline(req, url, alertaId, acao) {
   }
   const chave = usuario.id + ':' + acao + ':' + alertaId;
   const anterior = await lerAcao(chave);
-  // Repetir a mesma ação sem internet atualiza a que já estava na fila (mesma chave de idempotência).
+  // Mesmo conteúdo (tocar de novo no botão): mesma versão e mesma chave de idempotência.
+  // Conteúdo novo (correção editada): nova versão e nova chave, para o backend aplicar a edição.
+  const igual = !!anterior && anterior.corpo === corpo;
   await guardarAcao({
     chave, alertaId, acao, url: url.pathname, corpo, usuarioId: usuario.id,
-    idempotencia: anterior?.idempotencia ?? req.headers.get('Idempotency-Key') ?? crypto.randomUUID(),
+    versao: igual ? anterior.versao : crypto.randomUUID(),
+    idempotencia: igual ? anterior.idempotencia : (!anterior && req.headers.get('Idempotency-Key')) || crypto.randomUUID(),
     criadoEm: anterior?.criadoEm ?? new Date().toISOString(),
   });
   await avisarFila();
@@ -289,24 +360,30 @@ function sincronizar() {
 }
 
 async function enviarFila() {
-  const usuario = await lerMeta('usuario');
-  if (!usuario) return 0;
+  const inicio = await identidade();
+  if (!inicio.usuario) return 0;
   // Só as ações de quem está com a sessão aberta, na ordem em que foram feitas (atendimento antes da correção).
-  const acoes = (await listarAcoes()).filter(a => a.usuarioId === usuario.id)
+  const acoes = (await listarAcoes()).filter(a => a.usuarioId === inicio.usuario.id)
     .sort((a, b) => a.criadoEm.localeCompare(b.criadoEm) || (a.acao === 'atendimento' ? -1 : 1));
   if (!acoes.length) return 0;
   await avisar({ tipo: 'SINCRONIZANDO', pendentes: acoes.length });
   let enviadas = 0, restam = acoes.length;
   const recusados = new Set();   // alertas cujo atendimento foi recusado: a correção também não vai
   for (const a of acoes) {
+    // A sessão mudou no meio do envio (saiu ou outra conta entrou): para e mantém o resto guardado.
+    if (!mesmaIdentidade(await identidade(), inicio)) break;
     if (a.acao === 'resolver' && recusados.has(a.alertaId)) {
-      await removerAcao(a.chave); restam--;
+      await removerVersao(a.chave, a.versao); restam--;
       await avisar({ tipo: 'ERRO_ENVIO', mensagem: 'Correção não enviada: o atendimento deste alerta foi recusado.' });
       continue;
     }
     let r;
     try {
-      r = await fetch(a.url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': a.idempotencia }, body: a.corpo });
+      r = await fetch(a.url, {
+        method: 'POST', credentials: 'same-origin', body: a.corpo,
+        // X-EcoFluxo-Autor: o backend confere se a conta da sessão é a que criou a ação.
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': a.idempotencia, 'X-EcoFluxo-Autor': a.usuarioId },
+      });
     } catch {
       conexao(false);
       break;   // ainda sem conexão: a fila continua para a próxima tentativa
@@ -314,17 +391,21 @@ async function enviarFila() {
     if (r.status === 401) { await avisar({ tipo: 'ERRO_ENVIO', mensagem: 'Sua sessão terminou. Entre de novo para enviar as ações salvas.' }); break; }
     if (r.status >= 500) { conexao(false); break; }   // servidor fora: tenta de novo depois
     if (!r.ok) {
-      // Recusada (ex.: outra pessoa assumiu o alerta): sai da fila e avisa, sem insistir.
       const j = await r.json().catch(() => ({}));
+      // Outra conta na sessão: a ação fica guardada para a conta que a criou.
+      if (j.codigo === 'CONTA_DIFERENTE') break;
+      // Recusada (ex.: outra pessoa assumiu o alerta): sai da fila e avisa, sem insistir.
       if (a.acao === 'atendimento') recusados.add(a.alertaId);
       await avisar({ tipo: 'ERRO_ENVIO', mensagem: (a.acao === 'resolver' ? 'Correção' : 'Atendimento') + ' não enviado: ' + (j.erro ?? 'recusado pela plataforma') });
     } else enviadas++;
-    await removerAcao(a.chave); restam--;
+    // Só a versão enviada sai: uma edição feita durante o envio continua na fila.
+    await removerVersao(a.chave, a.versao); restam--;
   }
+  const finais = (await listarAcoes()).filter(a => a.usuarioId === inicio.usuario.id).length;
   await avisarFila();
   // Fim da tentativa: as páginas tiram o "Sincronizando" e, se algo foi enviado, atualizam os dados.
-  await avisar({ tipo: 'SINCRONIZADO', enviadas, restam });
-  return restam;
+  await avisar({ tipo: 'SINCRONIZADO', enviadas, restam: finais });
+  return finais;
 }
 
 // ─── Ciclo de vida ────────────────────────────────────────────────────────────
@@ -339,9 +420,10 @@ self.addEventListener('install', evento => {
 
 self.addEventListener('activate', evento => {
   evento.waitUntil((async () => {
-    // Apaga só as versões antigas do EcoFluxo: nada se acumula nem fica duplicado.
+    // Apaga só as versões antigas do EcoFluxo: nada se acumula nem fica duplicado. Os caches de dados
+    // da versão atual são por conta (ecofluxo-dados-v1-<usuário>).
     const nomes = await caches.keys();
-    await Promise.all(nomes.filter(n => n.startsWith(PREFIXO) && !CACHES_ATUAIS.includes(n)).map(n => caches.delete(n)));
+    await Promise.all(nomes.filter(n => n.startsWith(PREFIXO) && n !== CACHE_TELAS && !n.startsWith(PREFIXO_DADOS)).map(n => caches.delete(n)));
     await self.clients.claim();
   })());
 });
@@ -358,7 +440,7 @@ self.addEventListener('fetch', evento => {
   }
   if (req.method !== 'GET') return;
   if (url.pathname.startsWith('/api/')) {
-    if (DADOS_OFFLINE.some(r => r.test(url.pathname))) evento.respondWith(dados(req));
+    if (DADOS_OFFLINE.some(r => r.test(url.pathname))) evento.respondWith(dados(req, url));
     return;   // /api/eventos (tempo real), /api/saude e demais: direto à rede
   }
   if (ehRsc(req, url)) return;   // navegação interna do Next: sem rede, ele recarrega a página (que vem do cache)
@@ -376,13 +458,7 @@ self.addEventListener('message', evento => {
   const d = evento.data ?? {};
   if (d.tipo === 'USUARIO' && d.usuario?.id) {
     evento.waitUntil((async () => {
-      // "anterior" fica gravado mesmo depois de Sair: se outra pessoa entra no aparelho, os dados
-      // salvos da anterior são apagados antes de qualquer coisa.
-      const anterior = await lerMeta('anterior');
-      const trocou = !!anterior && anterior !== d.usuario.id;
-      if (trocou) await caches.delete(CACHE_DADOS);
-      await gravarMeta('usuario', { id: d.usuario.id, perfil: d.usuario.perfil });
-      await gravarMeta('anterior', d.usuario.id);
+      const trocou = await definirUsuario({ id: d.usuario.id, perfil: d.usuario.perfil });
       // Já salva a sessão e os dados principais: sem conexão logo depois de entrar, a tela abre.
       await guardarDadosIniciais(d.usuario.perfil);
       await avisarFila();
@@ -398,9 +474,7 @@ self.addEventListener('message', evento => {
       await aparar(cache);
     })());
   }
-  if (d.tipo === 'SAIR') {
-    evento.waitUntil((async () => { await gravarMeta('usuario', null); await caches.delete(CACHE_DADOS); })());
-  }
+  if (d.tipo === 'SAIR') evento.waitUntil(encerrarSessao());
   if (d.tipo === 'SINCRONIZAR') evento.waitUntil(sincronizar());
   // A página acabou de abrir e pede o estado: a fila e a conexão (a falha pode ter sido percebida
   // antes de ela começar a ouvir os avisos).

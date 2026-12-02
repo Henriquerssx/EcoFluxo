@@ -2,7 +2,7 @@
 // usuário e mesma rota executam uma vez só; erro não fica guardado.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { umaVez, chaveDoPedido, CHAVE_TTL_MS, _chaves } from '../services/idempotenciaService.js';
+import { umaVez, chaveDoPedido, conferirAutor, CHAVE_TTL_MS, _chaves } from '../services/idempotenciaService.js';
 
 test('Mesma chave executa uma vez; reenvio devolve o mesmo resultado marcado como repetido', async () => {
   let execucoes = 0;
@@ -46,4 +46,12 @@ test('Chaves antigas expiram e o formato do cabeçalho é validado', async () =>
   assert.equal(chaveDoPedido({ get: () => "x'; drop table--" }), null);
   assert.equal(chaveDoPedido({ get: () => undefined }), null);
   assert.ok(_chaves.size > 0);
+});
+
+test('Conta que criou a ação offline: só ela envia (outra conta recebe 409 CONTA_DIFERENTE, sem executar)', () => {
+  const pedido = autor => ({ usuario: { id: 'u-tecnico-a' }, get: n => (n === 'X-EcoFluxo-Autor' ? autor : undefined) });
+  assert.doesNotThrow(() => conferirAutor(pedido(undefined)), 'sem o cabeçalho (ação feita online): segue normal');
+  assert.doesNotThrow(() => conferirAutor(pedido('u-tecnico-a')), 'mesma conta: segue');
+  assert.throws(() => conferirAutor(pedido('u-tecnico-b')), e => e.status === 409 && e.codigo === 'CONTA_DIFERENTE');
+  assert.throws(() => conferirAutor(pedido("x'; drop--")), e => e.codigo === 'CONTA_DIFERENTE', 'formato inválido também é recusado');
 });

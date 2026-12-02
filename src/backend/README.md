@@ -236,7 +236,12 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
   - telas e dados: rede primeiro; sem rede, vale a última cópia salva, com a hora em que foi salva;
   - arquivos com hash do Next: cache primeiro.
 - **Caches:** são versionados (`ecofluxo-telas-v1` e `ecofluxo-dados-v1`). Ao publicar uma versão nova, troque `VERSAO` no `sw.js`; ao ativar, as versões antigas são apagadas, sem acumular nem duplicar.
-- **Privacidade:** os dados salvos são do usuário da sessão e são apagados ao sair ou quando outra pessoa entra no mesmo aparelho.
+- **Isolamento por conta (aparelho compartilhado):**
+  - cada conta tem o próprio cache de dados (`ecofluxo-dados-v1-<usuário>`); ao trocar de conta ou sair, os das outras contas são apagados;
+  - cada troca de sessão abre uma nova "geração": a resposta de uma consulta iniciada antes da troca não é salva nem reaproveitada;
+  - a fila só é enviada pela conta que a criou, e o envio para se a sessão mudar no meio;
+  - cada ação reenviada leva o cabeçalho `X-EcoFluxo-Autor`, e o backend recusa com 409 (`CONTA_DIFERENTE`) se a conta autenticada não for a que criou a ação; a ação continua guardada para a conta certa;
+  - correção editada enquanto a anterior era enviada: só a versão confirmada sai da fila, e a edição continua salva, com versão e chave de idempotência próprias.
 - **Estados na tela (como no PecSync):**
   - o cabeçalho mostra sempre **Online**, **Offline** ou **Sincronizando** (no celular, um ponto colorido);
   - a faixa aparece só quando pede atenção: **Sem conexão** (hora dos dados e ações aguardando), **Sincronizando**, **Envios pendentes** (com o botão **Sincronizar agora**), **Envio recusado** e a confirmação rápida **Conectado** ou **Sincronizado**;
