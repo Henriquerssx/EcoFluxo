@@ -136,6 +136,9 @@ const DIC: Record<string, string> = {
 
   'Abrir Comparar edifícios': 'Open Compare buildings', 'Exportar o relatório (Excel ou CSV)': 'Export the report (Excel or CSV)',
   'Avisos': 'Notices', 'agir agora': 'act now', 'verificar hoje': 'check today', 'informativo, sem urgência': 'informational, not urgent', 'Do mais grave ao menos grave': 'Most to least severe', 'Aguardando': 'Waiting', 'Comece por aqui': 'Start here', 'aguardando atendimento': 'waiting for service', 'Histórico do atendimento': 'Service history', 'Todos os ativos estão normais.': 'All assets are normal.', 'Alerta crítico': 'Critical alert', 'Alerta de atenção': 'Warning alert', 'Aviso crítico': 'Critical notice', 'Subiu para Crítico': 'Raised to Critical', 'Ver': 'View', 'Fechar o aviso': 'Close the notice', 'Falha identificada no cartão microSD': 'microSD card failure detected', 'Crítico · comece por aqui': 'Critical · start here', 'Atenção · próximo da fila': 'Warning · next in queue', 'Aviso · próximo da fila': 'Notice · next in queue', 'Como resolver': 'How to fix', 'Tendência da energia no período': 'Energy trend in the period', 'Dados para o relatório': 'Data for the report', 'Prontos': 'Ready', 'Cobertura parcial': 'Partial coverage', 'Cobertura insuficiente': 'Insufficient coverage', 'Poucos dias com dados': 'Few days with data', 'consumo subindo': 'consumption rising', 'consumo caindo': 'consumption falling', 'estável': 'stable', 'Energia fora do horário comercial (19h às 7h) · últimas 24 h': 'Energy outside business hours (7 pm to 7 am) · last 24 h', 'Destaques para o relatório ESG': 'ESG report highlights', 'Fila por nível': 'Queue by level',
+  'Instalar app': 'Install app', 'Instalar o app no celular': 'Install the app on your phone', 'Envio pendente': 'Pending upload', 'Correção salva no aparelho. Será enviada quando a conexão voltar.': 'Fix saved on this device. It will be sent when the connection is back.',
+  'Sem conexão': 'Offline', 'Sincronizando': 'Syncing', 'Envios pendentes': 'Pending uploads', 'Sincronizar agora': 'Sync now', 'Envio recusado': 'Upload rejected', 'Sincronizado': 'Synced', 'Dados atualizados.': 'Data updated.', 'Sem dados salvos neste aparelho.': 'No data saved on this device.', '1 ação aguarda conexão para sincronizar.': '1 action waiting for connection to sync.', '1 ação ainda precisa ser enviada.': '1 action still needs to be sent.', '1 ação enviada. Dados atualizados.': '1 action sent. Data updated.', 'Online': 'Online',
+  'Tentar agora': 'Try now', 'Não foi possível abrir a plataforma agora. Assim que a conexão voltar, ela abre sozinha.': 'The platform could not open right now. It will open on its own when the connection is back.',
   // Técnico e Luna
   'Equipe de manutenção': 'Maintenance team', 'Técnico · alertas e atendimento': 'Technician · alerts and response', 'Navegação do app de campo': 'Field app navigation',
   'Início': 'Home', 'Pergunte à Luna': 'Ask Luna', 'Luna, agente de dados': 'Luna, data agent', 'Abrir a Luna, agente de IA': 'Open Luna, AI agent',
@@ -156,6 +159,12 @@ const REGRAS: [RegExp, string][] = [
   [/^Últimos (\d+) dias$/, 'Last $1 days'],
   [/^Outras leituras do ativo \((\d+)\)$/, 'Other asset readings ($1)'],
   [/^há (.+)$/, '$1 ago'],
+  // PWA: status e faixa de sincronização
+  [/^Dados de (.+)\.$/, 'Data from $1.'],
+  [/^(\d+) ações aguardam conexão para sincronizar\.$/, '$1 actions waiting for connection to sync.'],
+  [/^Enviando (\d+) ações? salvas? no aparelho…$/, 'Sending $1 saved action(s)…'],
+  [/^(\d+) ações ainda precisam ser enviadas\.$/, '$1 actions still need to be sent.'],
+  [/^(\d+) ações enviadas\. Dados atualizados\.$/, '$1 actions sent. Data updated.'],
 ];
 
 function traduzir(s: string): string | null {

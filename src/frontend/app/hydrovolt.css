@@ -348,6 +348,38 @@ a{color:var(--accent);text-decoration:none}
 @keyframes atoastInM{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){.atoast{animation:none}}
 
+/* PWA: status no cabeçalho e faixa de sincronização (estados do PecSync) */
+.rede{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:500;background:var(--ok-bg);color:var(--ok);white-space:nowrap}
+.rede i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.rede--off{background:var(--soft-2);color:var(--ink-2)}
+.rede--sync{background:var(--info-bg);color:var(--info)}
+.rede--sync i{animation:redePulso 1s ease-in-out infinite}
+@keyframes redePulso{50%{opacity:.25}}
+@media (max-width:720px){.rede{padding:0 8px}.rede-txt{display:none}.rede i{width:10px;height:10px}}
+.conexao{display:flex;align-items:center;gap:12px;background:var(--info-bg);color:var(--info);border-radius:16px;padding:10px 14px;font-size:13.5px;margin:0 0 12px;animation:rise .35s var(--ease) both}
+.conexao-tx{flex:1;min-width:0;display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2px;align-items:baseline}
+.conexao-tx b{font-weight:600}
+.conexao-tx span{color:var(--ink-2)}
+.conexao--off{background:var(--soft-2);color:var(--ink-2);box-shadow:inset 4px 0 0 var(--muted)}
+.conexao--sync{box-shadow:inset 4px 0 0 var(--info)}
+.conexao--sync>.i{animation:girar 1s linear infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
+.conexao--pend{background:var(--warn-bg);color:var(--warn);box-shadow:inset 4px 0 0 var(--warn)}
+.conexao--erro{background:var(--warn-bg);color:var(--warn)}
+.conexao--ok{background:var(--ok-bg);color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.conexao-btn{flex:none;height:34px}
+.conexao-x{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;color:inherit}
+.conexao-x:hover{background:rgba(0,0,0,.06)}
+@media (max-width:560px){.conexao{flex-wrap:wrap}.conexao-btn{width:100%;justify-content:center}}
+@media (prefers-reduced-motion:reduce){.rede--sync i,.conexao--sync>.i{animation:none}}
+.sem-conexao-inicial{display:grid;place-items:center;min-height:100vh;padding:24px}
+.sci{max-width:360px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.sci .pulso{width:64px;height:64px}
+.sci h1{font-size:24px;margin:4px 0 0}
+.sci p{margin:0;color:var(--muted);line-height:1.5}
+.acts .instalar{height:36px;white-space:nowrap}
+@media (max-width:720px){.acts .instalar{display:none}}
+
 /* Técnico: fila por nível (Crítico, Atenção, Aviso) */
 .acard--critico{box-shadow:inset 4px 0 0 var(--crit)}
 .acard--atencao{box-shadow:inset 4px 0 0 var(--warn)}

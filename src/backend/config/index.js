@@ -96,6 +96,10 @@ export const config = {
     clientSecret: texto('GOOGLE_CLIENT_SECRET'),
     redirectUri: texto('GOOGLE_REDIRECT_URI'),
   },
+  // Verificação em 2 etapas (2FA/MFA, RF01 / RNF06): chave AES-256-GCM dos segredos TOTP em user_mfa.
+  mfa: {
+    chaveCripto: texto('MFA_CHAVE_CRIPTO'),
+  },
   painelUrl: painelUrls()[0],
   origensPainel: origensPermitidas(painelUrls()),
   // Luna (agente de IA): a chave do Google Gemini fica só no servidor; o navegador nunca a recebe.

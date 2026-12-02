@@ -50,7 +50,7 @@ export function middleware(req: NextRequest, evento: NextFetchEvent) {
     if (pathname !== '/') destino.searchParams.set('volta', pathname + search);
     return NextResponse.redirect(destino);
   }
-  if (pathname === '/acesso-negado' || podeAcessar(perfil, pathname)) return NextResponse.next();
+  if (pathname === '/acesso-negado' || pathname === '/seguranca' || podeAcessar(perfil, pathname)) return NextResponse.next();
   // Rota de outro perfil: mesma URL, página de acesso negado (HTTP 403), registrada na auditoria.
   if (sessao) evento.waitUntil(avisarAcessoNegado(req, sessao, pathname));
   return NextResponse.rewrite(new URL('/acesso-negado', req.url), { status: 403 });

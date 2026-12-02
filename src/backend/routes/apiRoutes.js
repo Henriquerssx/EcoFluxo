@@ -14,6 +14,7 @@ import { iniciar, obterCampo, obterComparacao, conferirFatura, obterFicha, obter
 import { falar, perguntar } from '../controllers/lunaController.js';
 import { entrarNaPlataforma, obterSessao, pedirRecuperacao, registrarPaginaNegada, sair, trocarSenha } from '../controllers/authController.js';
 import { callbackLoginGoogle, iniciarLoginGoogle } from '../controllers/googleOAuthController.js';
+import { confirmarAtivacao2FA, desativar2FA, iniciarAtivacao2FA, obterStatus2FA, verificar2FA } from '../controllers/mfaController.js';
 import { autenticar, exigirPerfil, protegerOrigem } from '../middlewares/acesso.js';
 
 export const apiRoutes = Router();
@@ -28,6 +29,7 @@ const limiteGeral = limite(600, 1, 'Muitas requisições. Aguarde um instante.')
 const limiteLogin = limite(20, 15, 'Muitas tentativas de login deste endereço. Aguarde alguns minutos.', true);
 const limiteSenha = limite(5, 60, 'Muitos pedidos de recuperação de senha. Tente de novo mais tarde.');
 const limiteOAuth = limite(30, 15, 'Muitas tentativas de login com Google deste endereço. Aguarde alguns minutos.');
+const limiteMfa = limite(20, 15, 'Muitas tentativas de verificação 2FA deste endereço. Aguarde alguns minutos.');
 
 apiRoutes.use(limiteGeral);
 apiRoutes.use(protegerOrigem);
@@ -35,6 +37,7 @@ apiRoutes.use(protegerOrigem);
 apiRoutes.post('/auth/entrar', limiteLogin, express.json({ limit: '4kb' }), entrarNaPlataforma);
 apiRoutes.get('/auth/google', limiteOAuth, iniciarLoginGoogle);
 apiRoutes.get('/auth/google/callback', limiteOAuth, callbackLoginGoogle);
+apiRoutes.post('/auth/2fa/verificar', limiteMfa, express.json({ limit: '2kb' }), verificar2FA);
 apiRoutes.get('/auth/sessao', obterSessao);
 apiRoutes.post('/auth/sair', sair);
 apiRoutes.post('/auth/recuperar', limiteSenha, express.json({ limit: '2kb' }), pedirRecuperacao);
@@ -45,6 +48,11 @@ apiRoutes.use(autenticar);
 
 // Aviso do middleware do painel: página de outro perfil barrada (vai para a auditoria).
 apiRoutes.post('/auth/acesso-negado', express.json({ limit: '1kb' }), registrarPaginaNegada);
+// Verificação em 2 etapas (2FA/MFA): gestão disponível para todos os perfis autenticados (RF01 / RNF06).
+apiRoutes.get('/auth/2fa/status', obterStatus2FA);
+apiRoutes.post('/auth/2fa/iniciar', limiteMfa, iniciarAtivacao2FA);
+apiRoutes.post('/auth/2fa/ativar', limiteMfa, express.json({ limit: '2kb' }), confirmarAtivacao2FA);
+apiRoutes.post('/auth/2fa/desativar', limiteMfa, express.json({ limit: '2kb' }), desativar2FA);
 
 // Gestor(a) de facilities: Visão geral, Ativos e Central de alertas.
 apiRoutes.get('/visao-geral', exigirPerfil('gestor'), obterVisaoGeral);
@@ -77,5 +85,6 @@ apiRoutes.use((err, req, res, next) => {
   if (status >= 500 && status !== 503) console.error('[api] ' + err.message);
   // JSON malformado no corpo: mensagem curta, sem detalhes do parser.
   const mensagem = err.type === 'entity.parse.failed' ? 'Corpo do pedido inválido.' : err.type === 'entity.too.large' ? 'Pedido grande demais.' : err.message;
-  res.status(status).json({ erro: status >= 500 && status !== 503 && status !== 502 ? 'Erro interno. Tente de novo em instantes.' : mensagem });
+  // codigo (só em erros 4xx): o PWA reconhece casos como CONTA_DIFERENTE sem depender do texto.
+  res.status(status).json({ erro: status >= 500 && status !== 503 && status !== 502 ? 'Erro interno. Tente de novo em instantes.' : mensagem, ...(err.codigo && status < 500 ? { codigo: err.codigo } : {}) });
 });

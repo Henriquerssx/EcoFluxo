@@ -162,6 +162,9 @@ const textoEscalonamento = d => (d?.motivo === 'leitura'
 /** Aberto -> em atendimento: o técnico confirma que recebeu e está cuidando (RF08, RNF04). */
 export async function iniciarAtendimento(id, usuario, req) {
   const { alerta, ativo } = await alertaDoTecnico(id, usuario);
+  // Reenvio do mesmo técnico (ação feita offline e enviada de novo ao reconectar): mesmo resultado,
+  // sem mudar nada nem auditar de novo. Em atendimento por outra pessoa continua sendo conflito (409).
+  if (alerta.status === 'CONFIRMADO' && alerta.acknowledged_by === usuario.id) return { situacao: 'CONFIRMADO', repetido: true };
   if (alerta.status !== 'PENDENTE') throw falha('Este alerta já está ' + (alerta.status === 'CONFIRMADO' ? 'em atendimento' : 'resolvido') + '.', 409);
   const atualizado = await alertasRepo.atualizarSe(alerta.id, 'PENDENTE', { status: 'CONFIRMADO', acknowledged_by: usuario.id, acknowledged_at: new Date().toISOString() });
   if (!atualizado) throw falha('Outra pessoa mudou este alerta agora. Atualize a tela.', 409);
@@ -176,7 +179,15 @@ export async function resolver(id, usuario, corpo, req) {
   if (!r.success) throw falha(r.error.issues[0]?.message ?? 'Dados inválidos.', 400);
   const { alerta, ativo } = await alertaDoTecnico(id, usuario);
   if (alerta.status === 'PENDENTE') throw falha('Inicie o atendimento antes de registrar a correção.', 409);
-  if (alerta.status === 'RESOLVIDO') throw falha('Este alerta já foi resolvido.', 409);
+  if (alerta.status === 'RESOLVIDO') {
+    // Reenvio da mesma correção pelo mesmo técnico: mesmo resultado, sem duplicar a auditoria.
+    const nota = lerNotaTecnica(alerta.technical_notes);
+    if (alerta.acknowledged_by === usuario.id && nota?.os === r.data.os && nota?.descricao === r.data.descricao) return { situacao: 'RESOLVIDO', repetido: true };
+    throw falha('Este alerta já foi resolvido.', 409);
+  }
+  // Só quem está com o atendimento registra a correção (uma correção feita offline não resolve o
+  // atendimento que outra pessoa assumiu nesse meio-tempo).
+  if (alerta.acknowledged_by && alerta.acknowledged_by !== usuario.id) throw falha('Este alerta está em atendimento com outra pessoa.', 409);
   const atualizado = await alertasRepo.atualizarSe(alerta.id, 'CONFIRMADO', {
     status: 'RESOLVIDO', resolved_at: new Date().toISOString(), technical_notes: notaTecnica(r.data.os, r.data.descricao),
   });

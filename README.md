@@ -101,12 +101,13 @@ src/
 
 ## Configuração para desenvolvimento e execução do código
 
-&nbsp;&nbsp;&nbsp;&nbsp;O protótipo simulado não precisa de instalação local. As instruções de compilação, gravação, bibliotecas e credenciais do firmware estão em [src/firmware/README.md](src/firmware/README.md), a montagem do protótipo físico está no [guia de montagem](document/outros/montagem-prototipo-fisico.md), o [Manual de Instruções](document/TemplateManual.md) lista os componentes da solução, e o backend e o painel têm instruções locais e de deploy em nuvem (Render + Vercel + PWA) em [src/backend/README.md](src/backend/README.md) e [infraestrutura_nuvem_card133.md](document/outros/infraestrutura_nuvem_card133.md).
+&nbsp;&nbsp;&nbsp;&nbsp;O protótipo simulado não precisa de instalação local. As instruções de compilação, gravação, bibliotecas e credenciais do firmware estão em [src/firmware/README.md](src/firmware/README.md), a montagem do protótipo físico está no [guia de montagem](document/outros/montagem-prototipo-fisico.md), o [Manual de Instruções](document/TemplateManual.md) lista os componentes da solução, e o backend e o painel têm instruções locais e de deploy em nuvem (Render + Vercel) em [src/backend/README.md](src/backend/README.md) e [infraestrutura_nuvem_card133.md](document/outros/infraestrutura_nuvem_card133.md). O painel é um PWA instalável no celular e no computador, que abre sem internet com os últimos dados: veja a seção "Plataforma instalável e offline (PWA)" em [src/backend/README.md](src/backend/README.md).
 
 ### Pré-requisitos
 
 - Navegador atualizado e conta gratuita no [Wokwi](https://wokwi.com/), para salvar cópias do projeto.
 - Git, para clonar o repositório.
+- Docker Desktop / Docker Engine com plugin Docker Compose, para executar backend e frontend em containers.
 
 ### 1. Baixar o código
 
@@ -135,6 +136,39 @@ cd g01
 | E06 (potenciômetro) | Carga de uso do HVAC-01, de 0 a 100% |
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os 25 casos de teste executados no Wokwi estão descritos na seção 3.4.1.10 da [documentação](document/documentacao.md).
+
+### 4. Executar a plataforma completa com Docker Compose
+
+&nbsp;&nbsp;&nbsp;&nbsp;O arquivo [`docker-compose.yml`](docker-compose.yml) sobe o **backend** (`src/backend`, responsável pela ingestão MQTT no EMQX Cloud, persistência no Supabase, API e Luna) e o **painel web** (`src/frontend`, Next.js) integrados na rede privada `ecofluxo-net`, com imagens *multi-stage*, *healthcheck* e reinício automático (`restart: unless-stopped`). Conforme definido no card `#180`, o broker oficial é o EMQX Cloud Serverless (MQTT/TLS na porta `8883`) e apenas o backend grava no banco, evitando duplicação de telemetria.
+
+1. Copie o arquivo de variáveis de ambiente do backend e preencha suas credenciais (o `.env` é ignorado pelo Git e pelo `.dockerignore`, nunca entrando nas imagens):
+
+```sh
+cp src/backend/.env.example src/backend/.env
+```
+
+> **Obrigatório no Docker (`#204` / `RNF06`):** como o contêiner `ecofluxo-backend` roda com `NODE_ENV=production`, a validação *fail-fast* exige `SESSAO_SEGREDO` preenchido com **no mínimo 32 caracteres** e diferente do valor de exemplo (`TROQUE_POR_UM_SEGREDO_ALEATORIO`). Sem isso, o backend não inicializa nem atinge o estado `healthy`, impedindo o `ecofluxo-frontend` de subir. Gere um segredo seguro com:
+> ```sh
+> node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+> ```
+
+2. Na raiz do repositório, valide o Compose, construa as imagens e suba os serviços:
+
+```sh
+docker compose config --quiet      # valida a sintaxe do docker-compose.yml
+docker compose up -d --build       # constrói e sobe ecofluxo-backend e ecofluxo-frontend
+docker compose ps                  # verifica se ambos os containers estão healthy
+docker compose logs -f backend     # acompanha a conexão MQTT e a ingestão
+```
+
+3. Acesse o painel em `http://127.0.0.1:3001` (com login obrigatório por perfil — `RF01`). A porta `3000` do backend permanece restrita à rede interna `ecofluxo-net`; o painel repassa `/api/*` para o backend (por exemplo, `http://127.0.0.1:3001/api/saude`).
+4. Para encerrar os containers:
+
+```sh
+docker compose down
+```
+
+> Não execute o backend via `npm start` ao mesmo tempo que o Docker Compose: duas instâncias com o mesmo `MQTT_CLIENT_ID` derrubam uma à outra no broker EMQX Cloud. Para detalhes completos de variáveis, usuários de teste e arquitetura Docker, consulte [src/backend/README.md](src/backend/README.md) e [infraestrutura_docker_card132.md](document/outros/infraestrutura_docker_card132.md).
 
 ## Histórico de lançamentos
 

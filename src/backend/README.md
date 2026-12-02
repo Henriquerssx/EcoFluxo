@@ -87,6 +87,7 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 | Recuperação de senha | Token do link amarrado ao último pedido de recuperação da conta (menos de 1 h) e de uso único: depois da troca, a sessão do link é revogada no Supabase Auth | Supabase Auth |
 | Auditoria | Login (sucesso e falha), saída, acesso negado (API e páginas), pedidos recusados por origem e recuperação de senha gravados em `audit_logs`, com IP e navegador | — |
 | Login com Google (OAuth 2.0) | Fluxo Authorization Code + PKCE (`S256`) + `state` + `nonce` via redirect no backend, validação RS256 do `id_token` e política *fail-closed* contra `public.profiles` (contas não pré-cadastradas são bloqueadas e auditadas como `LOGIN_GOOGLE` / `NO_PROFILE`) | `jose` |
+| Verificação em 2 etapas (2FA) | TOTP 6 dígitos (RFC 6238, janela ±30 s) e 8 códigos de recuperação com consumo atômico no PostgreSQL (`consumir_totp_mfa` e `consumir_backup_mfa`), segredo cifrado em AES-256-GCM em `public.user_mfa` (RLS `service_role`), política *fail-closed* (HTTP 503 em erro de consulta) e desafio obrigatório tanto no login por senha quanto no login com Google (`ecofluxo_mfa_pendente`, `HttpOnly`, 5 min) | `node:crypto`, `jose` |
 | Enumeração | Mesma mensagem para e-mail inexistente e senha errada, no login e na recuperação | — |
 
 ### Luna: perfis, contexto e personalização
@@ -219,6 +220,50 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 
 &ensp; O alerta "Alto consumo de água" aparece em segundos na fila do técnico e na Central de alertas da gestora. Para outros casos, troque `tipo_medicao` e `valor`: `temperatura_ambiente` com `31` (sensor `AHT10`, unidade `C`) gera um alerta Crítico, e `vazamento_detectado` com `1` (sensor `NIVEL-AGUA`, unidade `bool`) gera "Vazamento detectado".
 
+## Plataforma instalável e offline (PWA)
+
+&ensp; O painel é um Progressive Web App: pode ser instalado no celular e no computador e abre sem internet, com os últimos dados recebidos.
+
+- **Instalar:** com a plataforma aberta pelo build de produção (`npm run build` e `npm start`), o navegador oferece **Instalar app** na barra de endereço. A própria plataforma também mostra o botão **Instalar app** no cabeçalho do computador e **Instalar o app no celular** na tela Conta do técnico. A instalação exige HTTPS ou `localhost`.
+- **Arquivos:**
+  - `src/frontend/public/manifest.webmanifest` é o único manifest, ligado pelo `layout.tsx`, com os ícones da marca em `public/icons/` (192, 512 e maskable);
+  - `src/frontend/public/sw.js` é o service worker;
+  - `src/frontend/lib/pwa.ts` faz o registro, os avisos de conexão e a fila de ações.
+- **O que fica offline:**
+  - a casca das telas do perfil e os arquivos do Next;
+  - as consultas da API do perfil: sessão, visão geral, ativos, alertas, limites, indicadores, comparação, fila de campo e fichas.
+  O fluxo em tempo real (`/api/eventos`) e a Luna precisam de conexão.
+- **Estratégia:**
+  - telas e dados: rede primeiro; sem rede, vale a última cópia salva, com a hora em que foi salva;
+  - arquivos com hash do Next: cache primeiro.
+- **Caches:** são versionados (`ecofluxo-telas-v1` e `ecofluxo-dados-v1`). Ao publicar uma versão nova, troque `VERSAO` no `sw.js`; ao ativar, as versões antigas são apagadas, sem acumular nem duplicar.
+- **Isolamento por conta (aparelho compartilhado):**
+  - cada conta tem o próprio cache de dados (`ecofluxo-dados-v1-<usuário>`); ao trocar de conta ou sair, os das outras contas são apagados;
+  - cada troca de sessão abre uma nova "geração": a resposta de uma consulta iniciada antes da troca não é salva nem reaproveitada;
+  - a fila só é enviada pela conta que a criou, e o envio para se a sessão mudar no meio;
+  - cada ação reenviada leva o cabeçalho `X-EcoFluxo-Autor`, e o backend recusa com 409 (`CONTA_DIFERENTE`) se a conta autenticada não for a que criou a ação; a ação continua guardada para a conta certa;
+  - correção editada enquanto a anterior era enviada: só a versão confirmada sai da fila, e a edição continua salva, com versão e chave de idempotência próprias.
+- **Estados na tela (como no PecSync):**
+  - o cabeçalho mostra sempre **Online**, **Offline** ou **Sincronizando** (no celular, um ponto colorido);
+  - a faixa aparece só quando pede atenção: **Sem conexão** (hora dos dados e ações aguardando), **Sincronizando**, **Envios pendentes** (com o botão **Sincronizar agora**), **Envio recusado** e a confirmação rápida **Conectado** ou **Sincronizado**;
+  - a conexão é confirmada por uma sondagem em `/api/saude` (a cada 20 s online e a cada 3 s offline, e ao voltar para a aba): Wi-Fi sem internet ou backend fora do ar também contam como offline.
+- **Sem internet:**
+  - a tela abre com o aviso **Offline · dados de dd/mm, hh:mm**;
+  - quando a conexão volta, o aviso some e os dados se atualizam sozinhos, sem recarregar a página.
+- **Ações do técnico offline** (iniciar atendimento e registrar correção):
+  - ficam numa fila no aparelho (IndexedDB), com a chave `ação:alerta`. Tocar de novo no mesmo botão não duplica;
+  - a ficha mostra **Envio pendente**;
+  - ao reconectar, a fila é enviada na ordem em que as ações foram feitas, só com a sessão de quem as fez;
+  - cada ação leva o cabeçalho `Idempotency-Key`. Se a resposta se perder e a ação for reenviada, o backend devolve o mesmo resultado sem executar de novo (`services/idempotenciaService.js`). Repetir a mesma ação do mesmo técnico também não muda nada nem audita de novo (`campoService.js`);
+  - uma ação recusada (por exemplo, quando outra pessoa assumiu o alerta) sai da fila e aparece num aviso.
+- **Testar offline:**
+  1. Abra a plataforma pelo build de produção e entre com um usuário.
+  2. No DevTools, aba **Application**, confira o manifest e o service worker ativo.
+  3. Em **Network**, marque **Offline** e recarregue: a tela abre com o aviso.
+  4. Como técnico, inicie um atendimento: ele fica como **Envio pendente**.
+  5. Desmarque **Offline**: a ação é enviada e os dados se atualizam.
+- **Desenvolvimento:** com `npm run dev`, o service worker é registrado como `/sw.js?modo=dev` e vai à rede primeiro também nos arquivos do Next, que não têm hash em desenvolvimento. Para testar a instalação, use o build de produção.
+
 ## Estrutura de pastas
 
 ```text
@@ -322,6 +367,7 @@ GEMINI_VOZ=Kore
 
 SESSAO_SEGREDO=TROQUE_POR_UM_SEGREDO_ALEATORIO
 SESSAO_HORAS=8
+MFA_CHAVE_CRIPTO=TROQUE_POR_UMA_CHAVE_MFA_DE_32_CARACTERES
 PAINEL_URL=http://localhost:3001
 
 GOOGLE_CLIENT_ID=SEU_GOOGLE_CLIENT_ID
@@ -350,6 +396,7 @@ SENHA_TESTE_TECNICO=TROQUE_A_SENHA
 - **Referências ESG do Inteli (no código, não no `.env`):** fator de emissão do SIN (MCTI, média anual de 2023: 0,0385 kg CO2e/kWh), benchmark de energia e de água dos alertas de sustentabilidade e tarifas contratadas usadas na validação de faturas ficam em `REFERENCIA_INTELI` (`models/sustentabilidade.js`), ao lado da área (10.000 m²) e da ocupação (452 alunos) do campus, cada valor com a fonte mostrada na tela. Sem benchmark definido, os alertas comparam com a mediana do portfólio; sem tarifa definida, o consultor informa a do contrato na validação.
 - `SESSAO_SEGREDO`: segredo que assina o cookie da sessão, com no mínimo 32 caracteres. Gere um com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Sem ele, o backend usa um segredo temporário, e todos precisam entrar de novo quando o servidor reinicia.
 - `SESSAO_HORAS`: duração da sessão, em horas (de 1 a 12).
+- `MFA_CHAVE_CRIPTO`: chave de pelo menos 32 caracteres para cifrar em AES-256-GCM os segredos TOTP na tabela `public.user_mfa` (aplique `database/migracao-mfa-2fa.sql` no Supabase). Obrigatória em produção quando o 2FA for utilizado.
 - `PAINEL_URL`: endereço do painel. É a origem aceita nos pedidos que alteram algo (proteção contra CSRF) e a base do link do e-mail de recuperação de senha. Para abrir o painel por mais de um endereço, separe-os por vírgula; o primeiro vai no e-mail (`localhost` e `127.0.0.1` valem como o mesmo endereço). Cadastre também `PAINEL_URL/redefinir-senha` em Supabase > `Authentication` > `URL Configuration` > `Redirect URLs`; sem isso, o link do e-mail leva para a URL padrão do projeto.
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `GOOGLE_REDIRECT_URI` *(opcionais)*: credenciais OAuth 2.0 Web do Google Cloud Console para o botão **Entrar com Google**. Cadastre `PAINEL_URL/api/auth/google/callback` como URI de redirecionamento autorizado (ou informe `GOOGLE_REDIRECT_URI` para sobrescrever). Somente contas Google com e-mail verificado e já cadastradas em `public.profiles` conseguem entrar (*fail-closed*).
 - `SENHA_TESTE_GESTOR`, `SENHA_TESTE_CONSULTOR` e `SENHA_TESTE_TECNICO`: senhas dos usuários de teste, com 10 a 128 caracteres, pelo menos uma letra e um número (a mesma política da troca de senha; o `npm run usuarios:teste` recusa as fracas). Escolha as suas; elas ficam só no `.env`.
@@ -442,10 +489,10 @@ docker compose down               # parar
 
 &ensp; A arquitetura em nuvem usa **Supabase Cloud** (`sa-east-1`), **EMQX Cloud Serverless** (MQTT/TLS `8883`), **Render** (backend Docker para ingestão MQTT, API e SSE) e **Vercel** (painel Next.js com HTTPS automático e PWA instalável). Nenhuma credencial fica no repositório nem no frontend (`RNF06`). No MVP, o plano gratuito do Render entra em *spin-down* após ~15 min sem requisições HTTP (pausando a ingestão até o próximo acesso); para operação contínua 24/7 na JLL, use plano *always-on*.
 
-1. **Backend no Render (`render.yaml`):** crie um serviço via **New > Blueprint** (usando [`render.yaml`](../../render.yaml) na raiz) ou **New > Web Service (Docker)** apontando para `./src/backend/Dockerfile` (contexto `./src/backend`, *healthcheck* `/api/saude`). O backend lê automaticamente `PORT` do Render com bind em `0.0.0.0` e aceita `TRUST_PROXY` (`1` por padrão para evitar *spoofing* em acesso direto ao Render; ajuste para `2` se validar que todo tráfego passa exclusivamente por Vercel → Render). Cadastre no cofre do Render `SUPABASE_URL`, `SUPABASE_CHAVE_SERVICO`, `MQTT_URL`, `MQTT_USUARIO`, `MQTT_SENHA`, `SESSAO_SEGREDO` (ou `generateValue`), `PAINEL_URL` e, opcionalmente, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` e `GEMINI_API_KEY`.
+1. **Backend no Render (`render.yaml`):** crie um serviço via **New > Blueprint** (usando [`render.yaml`](../../render.yaml) na raiz) ou **New > Web Service (Docker)** apontando para `./src/backend/Dockerfile` (contexto `./src/backend`, *healthcheck* `/api/saude`). O backend lê automaticamente `PORT` do Render com bind em `0.0.0.0` e aceita `TRUST_PROXY` (`1` por padrão para evitar *spoofing* em acesso direto ao Render; ajuste para `2` se validar que todo tráfego passa exclusivamente por Vercel → Render). Cadastre no cofre do Render `SUPABASE_URL`, `SUPABASE_CHAVE_SERVICO`, `MQTT_URL`, `MQTT_USUARIO`, `MQTT_SENHA`, `SESSAO_SEGREDO` e `MFA_CHAVE_CRIPTO` (ou `generateValue`), `PAINEL_URL` e, opcionalmente, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` e `GEMINI_API_KEY`.
 2. **Frontend na Vercel (`src/frontend`):** importe o repositório com **Root Directory** = `src/frontend` (configurado com [`src/frontend/vercel.json`](../frontend/vercel.json)) e defina apenas `BACKEND_URL=https://<seu-backend>.onrender.com` (sem barra no final). Toda chamada `/api/*` passa pelo rewrite HTTPS da Vercel no mesmo domínio.
 3. **Fechar a integração HTTPS e OAuth:** copie a URL pública da Vercel (`https://<seu-app>.vercel.app`), configure-a em `PAINEL_URL` no Render, adicione `https://<seu-app>.vercel.app/redefinir-senha` em **Supabase > Authentication > URL Configuration > Redirect URLs** e, se usar o Login com Google (`#205`), cadastre `https://<seu-app>.vercel.app/api/auth/google/callback` no **Google Cloud Console**.
-4. **Validar online e instalar a PWA:** acesse `https://<seu-app>.vercel.app`, teste o login dos três perfis (`RF01`), confirme a telemetria ao vivo do ESP32 no painel e verifique `/icon-192.png`, `/icon-512.png`, `/manifest.webmanifest` e a instalação da PWA. O guia completo está em [`document/outros/infraestrutura_nuvem_card133.md`](../../document/outros/infraestrutura_nuvem_card133.md).
+4. **Validar online e instalar a PWA:** acesse `https://<seu-app>.vercel.app`, teste o login dos três perfis (`RF01`), confirme a telemetria ao vivo do ESP32 no painel e verifique `/icons/icon-192.png`, `/icons/icon-512.png`, `/manifest.webmanifest` e a instalação da PWA. O guia completo está em [`document/outros/infraestrutura_nuvem_card133.md`](../../document/outros/infraestrutura_nuvem_card133.md).
 
 ### 7. Executar os testes
 
@@ -489,6 +536,11 @@ npm test
 | `POST /api/auth/sair` | Público | Encerra a sessão e apaga o cookie |
 | `POST /api/auth/recuperar` | Público | Pede o e-mail de recuperação de senha para `{ email }` (resposta sempre igual) |
 | `POST /api/auth/redefinir` | Público | Troca a senha com `{ token, senha }`, usando o token do link do e-mail (uso único) |
+| `POST /api/auth/2fa/verificar` | Desafio 2FA | Valida e consome atomicamente código TOTP ou código de recuperação único e emite `ecofluxo_sessao` |
+| `GET /api/auth/2fa/status` | Todos os perfis | Retorna se o 2FA está ativo e quantos códigos de recuperação restam |
+| `POST /api/auth/2fa/iniciar` | Todos os perfis | Gera segredo TOTP cifrado pendente e QR Code SVG local (`otpauth://`) |
+| `POST /api/auth/2fa/ativar` | Todos os perfis | Confirma o 1º código TOTP, ativa o 2FA e retorna os 8 códigos de recuperação (1 única vez) |
+| `POST /api/auth/2fa/desativar` | Todos os perfis | Desativa o 2FA mediante código TOTP válido ou senha atual |
 | `POST /api/auth/acesso-negado` | Com login | Aviso do middleware do painel: registra `ACCESS_DENIED` se `{ pagina }` existir e não for do perfil |
 | `GET /api/saude` | Público (detalhes só para gestor(a)) | Estado do broker, da ingestão, do banco e da Luna |
 | `GET /api/visao-geral` | Gestor(a) | Consumo de energia e água em 24 h, alertas, mapa de ocorrências, disponibilidade, ativos e medições |
@@ -500,8 +552,8 @@ npm test
 | `POST /api/faturas/validar` | Consultor(a) ESG | Confere uma fatura de energia ou de água `{ edificio, tipo, inicio, fim, quantidade, valor, tarifaContratada? }` contra o consumo medido no período e a tarifa contratada: tarifa efetiva, desvio da tarifa (alerta acima de 15%, abusiva acima de 30%), desvio do consumo (alerta acima de 10%, com ao menos 75% dos dias medidos), valor esperado, cobrança excedente e as fórmulas. Nada é gravado |
 | `GET /api/campo` | Técnico(a) | Alertas abertos dos prédios do técnico (mais crítico primeiro) e estado de cada ativo |
 | `GET /api/campo/alertas/:id` | Técnico(a) | Ficha técnica do ativo, leitura do disparo, limite e histórico de eventos |
-| `POST /api/campo/alertas/:id/atendimento` | Técnico(a) | Aberto → em atendimento |
-| `POST /api/campo/alertas/:id/resolver` | Técnico(a) | Em atendimento → resolvido, com `{ descricao, os }` |
+| `POST /api/campo/alertas/:id/atendimento` | Técnico(a) | Aberto → em atendimento. Aceita `Idempotency-Key`: o reenvio da mesma ação (PWA offline) devolve o mesmo resultado, sem executar de novo |
+| `POST /api/campo/alertas/:id/resolver` | Técnico(a) | Em atendimento → resolvido, com `{ descricao, os }`. Aceita `Idempotency-Key`, como o atendimento |
 | `GET /api/limites` | Gestor(a) | Limites de alerta de cada ativo e medição, com a origem (padrão ou cadastro) |
 | `PUT /api/limites/:ativoId/:medicao` | Gestor(a) | Grava o limite com `{ sentido, atencao, critico, ackMin, supressaoMin }` |
 | `DELETE /api/limites/:ativoId/:medicao` | Gestor(a) | Volta ao padrão da norma |

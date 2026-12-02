@@ -1,29 +1,19 @@
 import type { Metadata, Viewport } from 'next';
-import { RegistrarPwa } from '../components/RegistrarPwa';
 import './globals.css';
 import './hydrovolt.css';
 
 export const metadata: Metadata = {
   title: 'EcoFluxo · Visão geral',
   description: 'Visão geral do portfólio: leituras dos sensores da bancada, energia e água, com dados ao vivo do broker MQTT e do Supabase.',
+  // PWA (SP04): um único manifest, em public/ (o Next gera um só <link rel="manifest">).
+  manifest: '/manifest.webmanifest',
   applicationName: 'EcoFluxo',
-  appleWebApp: {
-    capable: true,
-    title: 'EcoFluxo',
-    statusBarStyle: 'default',
-  },
-  icons: {
-    icon: '/icon-192.png',
-    apple: '/icon-192.png',
-  },
+  icons: { icon: [{ url: '/icons/favicon-32.png', sizes: '32x32', type: 'image/png' }, { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }], apple: '/icons/apple-touch-icon.png' },
+  appleWebApp: { capable: true, title: 'EcoFluxo', statusBarStyle: 'default' },
+  formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  viewportFit: 'cover',
-  themeColor: '#0b3d35',
-};
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#0B4A5A' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -37,10 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Instrument+Sans:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap"
         />
       </head>
-      <body>
-        <RegistrarPwa />
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

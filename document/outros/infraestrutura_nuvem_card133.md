@@ -43,7 +43,7 @@ flowchart LR
 ### 3.1 Banco de Dados e Autenticação (Supabase — Já Provisionado)
 * **Endpoint:** `https://<project-ref>.supabase.co` (configurado apenas em `SUPABASE_URL` no cofre do Render).
 * **Região:** `sa-east-1` (São Paulo).
-* **Esquema, Migrações e Retenção:** aplicar `database/schema.sql`, `database/seeds.sql` (ou `database/migracao-envio-sd.sql` em base existente), `database/retencao-auditoria.sql` (política de retenção de 180 dias em `public.audit_logs` — `RNF06` / Marco Civil Art. 15, `#204`) e criar as contas dos três perfis (`RF01`).
+* **Esquema, Migrações e Retenção:** aplicar `database/schema.sql`, `database/seeds.sql` (ou `database/migracao-envio-sd.sql` em base existente), `database/migracao-mfa-2fa.sql` (verificação em 2 etapas `2FA/MFA`, `#206`), `database/retencao-auditoria.sql` (política de retenção de 180 dias em `public.audit_logs` — `RNF06` / Marco Civil Art. 15, `#204`) e criar as contas dos três perfis (`RF01`).
 * **Redirect URLs (após publicar a Vercel):** em **Supabase > Authentication > URL Configuration > Redirect URLs**, adicione:
   * `https://<seu-app>.vercel.app/redefinir-senha`
 * **Segurança:** *Row Level Security* (RLS) habilitado em todas as tabelas públicas.
@@ -72,12 +72,12 @@ O repositório inclui o Blueprint [`render.yaml`](../../render.yaml) na raiz, ap
 | `MQTT_USUARIO` | Sim | Usuário do backend no EMQX Cloud (`Subscribe` + `Publish` em `jll/#`) |
 | `MQTT_SENHA` | Sim | Senha do usuário MQTT do backend |
 | `SESSAO_SEGREDO` | Sim | Segredo aleatório ≥ 32 chars (obrigatório em `NODE_ENV=production` — `#204`; gerado via `generateValue: true` no Blueprint) |
+| `MFA_CHAVE_CRIPTO` | Sim | Chave AES-256-GCM ≥ 32 chars para cifrar segredos TOTP em `public.user_mfa` (obrigatória em `NODE_ENV=production` — `#206`; gerada via `generateValue: true` no Blueprint) |
 | `PAINEL_URL` | Sim | URL pública HTTPS da Vercel (`https://<seu-app>.vercel.app`), usada em proteção CSRF, recuperação de senha e callback Google OAuth |
 | `GOOGLE_CLIENT_ID` | Opcional | Client ID OAuth 2.0 Web do Google Cloud Console (`#205`) |
 | `GOOGLE_CLIENT_SECRET` | Opcional | Client Secret OAuth 2.0 Web do Google Cloud Console (`#205`) |
 | `GOOGLE_REDIRECT_URI` | Opcional | Sobrescreve `PAINEL_URL/api/auth/google/callback` quando necessário (`#205`) |
 | `GEMINI_API_KEY` | Opcional | Chave Google AI Studio para a Luna com IA (sem ela, usa regras locais) |
-| `FATOR_EMISSAO_KG_KWH` | Opcional | Fator de emissão da rede elétrica (kg CO2e/kWh, MCTI) para escopo 2 |
 
 5. Após o deploy concluir, valide `https://<seu-backend>.onrender.com/api/saude` — deve retornar HTTP `200` com `{"ok":true}`.
 
@@ -98,11 +98,11 @@ O painel web (`src/frontend`) **não se comunica diretamente com o Supabase** e 
    * **Google Cloud Console > APIs & Services > Credentials > OAuth 2.0 Client (`#205`):** adicione `https://<seu-app>.vercel.app/api/auth/google/callback` em **Authorized redirect URIs** (caso o Login com Google esteja habilitado no Render).
    * Se alterar `BACKEND_URL` na Vercel depois, dispare um **Redeploy** sem cache porque o Next.js grava os rewrites no build.
 
-### 3.5 PWA Instalável (`Critério de Aceite #4`)
-A aplicação foi preparada como **Progressive Web App (PWA)** instalável diretamente a partir da URL HTTPS de produção:
-* **Web App Manifest:** [`src/frontend/app/manifest.ts`](../../src/frontend/app/manifest.ts) publicado em `/manifest.webmanifest` (`display: standalone`, `orientation: any`, `start_url: /`, `theme_color: #0b3d35`, ícones PNG `192×192` e `512×512`).
-* **Ícones binários PNG:** [`src/frontend/public/icon-192.png`](../../src/frontend/public/icon-192.png) e [`src/frontend/public/icon-512.png`](../../src/frontend/public/icon-512.png).
-* **Service Worker seguro (`RNF06`):** [`src/frontend/public/sw.js`](../../src/frontend/public/sw.js), servido com `Cache-Control: no-cache, no-store, must-revalidate` tanto em [`src/frontend/vercel.json`](../../src/frontend/vercel.json) quanto em [`src/frontend/next.config.ts`](../../src/frontend/next.config.ts) e registrado por [`src/frontend/components/RegistrarPwa.tsx`](../../src/frontend/components/RegistrarPwa.tsx). Armazena em cache apenas ativos estáticos públicos (`/_next/static/*`, manifesto e ícones) e **nunca** armazena respostas de `/api/*` nem páginas HTML autenticadas.
+### 3.5 PWA Instalável e Offline (`#187` / Critério de Aceite #4)
+A aplicação é servida como **Progressive Web App (PWA)** instalável diretamente a partir da URL HTTPS de produção, integrando os artefatos de PWA do card `#187` com os cabeçalhos de produção da Vercel:
+* **Web App Manifest:** [`src/frontend/public/manifest.webmanifest`](../../src/frontend/public/manifest.webmanifest) publicado em `/manifest.webmanifest` (`display: standalone`, `orientation: any`, `start_url: /login`, `theme_color: #0B4A5A`, ícones PNG `192×192`, `512×512` e *maskable*), servido com `Cache-Control: no-cache` em [`src/frontend/vercel.json`](../../src/frontend/vercel.json) e [`src/frontend/next.config.ts`](../../src/frontend/next.config.ts).
+* **Ícones binários PNG:** [`src/frontend/public/icons/`](../../src/frontend/public/icons/) (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` e `favicon-32.png`).
+* **Service Worker com isolamento por conta (`RNF06`):** [`src/frontend/public/sw.js`](../../src/frontend/public/sw.js), servido com `Cache-Control: no-cache, no-store, must-revalidate` e `Service-Worker-Allowed: /` tanto em [`src/frontend/vercel.json`](../../src/frontend/vercel.json) quanto em [`src/frontend/next.config.ts`](../../src/frontend/next.config.ts), e gerenciado por [`src/frontend/lib/pwa.ts`](../../src/frontend/lib/pwa.ts) (cache por conta limpa ao sair e fila offline idempotente).
 
 ---
 
@@ -122,7 +122,7 @@ A aplicação foi preparada como **Progressive Web App (PWA)** instalável diret
 1. Acessar `https://<seu-app>.vercel.app` (redireciona para `/login` sobre HTTPS com cadeado válido).
 2. Testar login dos **três perfis** (`gestor`, `consultor` e `tecnico`) — e opcionalmente o botão **Entrar com Google** (`#205`) — confirmando que rotas de outro perfil retornam `403` (Acesso negado) e conferindo o `ip_address` registrado em `public.audit_logs` para decidir entre `TRUST_PROXY=1` ou `2`.
 3. Ligar o **ESP32** (ou publicar via MQTTX Web no EMQX Cloud) e verificar atualização ao vivo no dashboard e em `https://<seu-app>.vercel.app/api/saude` (logado como gestor).
-4. Abrir `/icon-192.png`, `/icon-512.png`, `/manifest.webmanifest` e **DevTools > Application > Manifest / Service Workers** (ou menu **Instalar aplicativo** no Chrome/Android) para confirmar a instalabilidade da PWA.
+4. Abrir `/icons/icon-192.png`, `/icons/icon-512.png`, `/manifest.webmanifest` e **DevTools > Application > Manifest / Service Workers** (ou menu **Instalar aplicativo** no Chrome/Android) para confirmar a instalabilidade da PWA.
 
 ---
 

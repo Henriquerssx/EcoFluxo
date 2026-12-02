@@ -2,6 +2,7 @@
 import { MENSAGEM_RECUPERACAO, encerrar, entrar, hashDoEmail, hashDoToken, recuperarSenha, redefinirSenha, sessaoDoPedido } from '../services/authService.js';
 import { auditar } from '../services/auditoriaService.js';
 import { cookieSessao, esquemaPaginaNegada, paginaNegada, usuarioPublico } from '../models/sessao.js';
+import { iniciarDesafioMfa, mfaAtivoParaUsuario } from '../services/mfaService.js';
 
 // Atrás de HTTPS, o cookie só trafega cifrado. Com trust proxy, req.secure já lê x-forwarded-proto;
 // com vários proxies o cabeçalho chega como "https, http" e vale o primeiro (o do navegador).
@@ -12,6 +13,12 @@ export async function entrarNaPlataforma(req, res, next) {
   const emailHash = typeof req.body?.email === 'string' && req.body.email.trim() ? hashDoEmail(req.body.email) : undefined;
   try {
     const { token, maxAgeS, sessao } = await entrar(req.body);
+    if (await mfaAtivoParaUsuario(sessao.id)) {
+      const { cookie } = await iniciarDesafioMfa(sessao, { amr: 'password', seguro: seguro(req) });
+      res.set('Cache-Control', 'no-store').setHeader('Set-Cookie', cookie);
+      auditar(req, { usuarioId: sessao.id, acao: 'LOGIN', resultado: 'MFA_REQUIRED', detalhes: { perfil: sessao.perfil, ...(emailHash ? { email_hash: emailHash } : {}) } });
+      return res.json({ requer2FA: true, usuario: { email: sessao.email } });
+    }
     res.set('Cache-Control', 'no-store').setHeader('Set-Cookie', cookieSessao(token, maxAgeS, seguro(req)));
     auditar(req, { usuarioId: sessao.id, acao: 'LOGIN', resultado: 'SUCCESS', detalhes: { perfil: sessao.perfil, ...(emailHash ? { email_hash: emailHash } : {}) } });
     res.json({ usuario: usuarioPublico(sessao) });
@@ -19,7 +26,7 @@ export async function entrarNaPlataforma(req, res, next) {
     // Na auditoria vai só o domínio e o hash SHA-256 do e-mail (para remontar bloqueio após reinício), nunca a senha nem o e-mail em texto plano.
     const dominio = typeof req.body?.email === 'string' ? req.body.email.split('@')[1]?.slice(0, 80) : undefined;
     const detalhes = { ...(dominio ? { dominio } : {}), ...(emailHash ? { email_hash: emailHash } : {}) };
-    if (err.codigo) auditar(req, { acao: 'LOGIN', resultado: err.codigo, detalhes: Object.keys(detalhes).length ? detalhes : undefined });
+    if (err.codigo) auditar(req, { ...(err.usuarioId ? { usuarioId: err.usuarioId } : {}), acao: 'LOGIN', resultado: err.codigo, detalhes: Object.keys(detalhes).length ? detalhes : undefined });
     next(err);
   }
 }

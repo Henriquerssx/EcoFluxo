@@ -35,6 +35,8 @@ const CABECALHOS = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // No Docker multi-stage (NEXT_OUTPUT=standalone), gera servidor enxuto sem devDependencies.
+  ...(process.env.NEXT_OUTPUT === 'standalone' ? { output: 'standalone' as const } : {}),
   // Sem compressão: o fluxo de eventos em tempo real (/api/eventos) precisa chegar sem buffer.
   compress: false,
   poweredByHeader: false,
@@ -47,13 +49,16 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: '/:caminho*', headers: CABECALHOS },
-      {
-        source: '/sw.js',
-        headers: [
-          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
-          { key: 'Service-Worker-Allowed', value: '/' },
-        ],
-      },
+      // PWA: o navegador sempre confere se há versão nova do service worker e do manifest.
+      { source: '/sw.js', headers: [
+        { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+        { key: 'Service-Worker-Allowed', value: '/' },
+        { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+      ] },
+      { source: '/manifest.webmanifest', headers: [
+        { key: 'Cache-Control', value: 'no-cache' },
+        { key: 'Content-Type', value: 'application/manifest+json; charset=utf-8' },
+      ] },
     ];
   },
 };

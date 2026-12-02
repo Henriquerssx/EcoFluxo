@@ -67,9 +67,11 @@ services:
         sync: false
       - key: SESSAO_SEGREDO
         generateValue: true
+      - key: MFA_CHAVE_CRIPTO
+        generateValue: true
       - key: PAINEL_URL
         sync: false
-      # Segredos opcionais (Login Google OAuth #205, Luna IA e fator ESG)
+      # Segredos opcionais (Login Google OAuth #205 e Luna IA)
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
@@ -77,6 +79,4 @@ services:
       - key: GOOGLE_REDIRECT_URI
         sync: false
       - key: GEMINI_API_KEY
-        sync: false
-      - key: FATOR_EMISSAO_KG_KWH
         sync: false
