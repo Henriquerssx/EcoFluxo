@@ -39,9 +39,17 @@ async function carregarLimiares() {
   return limiares;
 }
 
+// Módulo de ingestão (tópico MQTT de cada dispositivo), carregado uma vez e já no início: o import é
+// dinâmico para evitar o ciclo entre os serviços, e a mesma promessa já resolvida faz o LED e o buzzer
+// saírem na ordem em que foram pedidos (antes, cada chamada fazia o próprio import e, sob carga, a
+// ordem podia inverter). Carregar o módulo não inicia nada: a fila só começa em iniciarIngestao().
+let ingestaoCarregada = null;
+const modIngestao = () => (ingestaoCarregada ??= import('./ingestaoService.js'));
+modIngestao().catch(() => { ingestaoCarregada = null; });
+
 async function prefixoMqtt(dispositivo) {
   if (!dispositivo?.device_code) return null;
-  const { prefixoDoDispositivo } = await import('./ingestaoService.js');
+  const { prefixoDoDispositivo } = await modIngestao();
   return prefixoDoDispositivo(dispositivo.device_code) ?? config.mqtt.prefixoPadrao ?? null;
 }
 
@@ -111,8 +119,9 @@ async function criarAlerta({ ativo, dispositivo, tipo, valor, unidade, severidad
       await auditar(null, { acao: 'ALERT_ESCALATED', resultado: 'SUCCESS', detalhes: { alerta: ultimo.id, de: 'Atenção', para: 'Crítico', motivo: 'leitura', valor } });
       invalidarCache();
       emitir('alerta', { id: ultimo.id, evento: 'agravado', severidade: 'Crítico', titulo, ...eventoDe(ativo, tipo) });
-      void led(dispositivo, 'ligar');
-      if (!TIPOS_AVISO.includes(tipo)) void buzzer(dispositivo, 'on', ultimo.id);
+      // Aguarda o envio (erros já tratados em led/buzzer): o comando sai antes de o alerta ser dado como criado.
+      await led(dispositivo, 'ligar');
+      if (!TIPOS_AVISO.includes(tipo)) await buzzer(dispositivo, 'on', ultimo.id);
       console.log('[alertas] agravado para Crítico: ' + titulo);
       return agravado;
     }
@@ -126,8 +135,8 @@ async function criarAlerta({ ativo, dispositivo, tipo, valor, unidade, severidad
     emitir('alerta', { id: alerta.id, evento: 'novo', severidade, titulo, ...eventoDe(ativo, tipo) });
     // Aviso (bancada sem comunicação) não acende o LED nem liga o buzzer.
     if (!TIPOS_AVISO.includes(tipo)) {
-      void led(dispositivo, 'ligar');
-      if (severidade === 'Crítico') void buzzer(dispositivo, 'on', alerta.id);
+      await led(dispositivo, 'ligar');
+      if (severidade === 'Crítico') await buzzer(dispositivo, 'on', alerta.id);
     }
     console.log('[alertas] ' + severidade + ': ' + titulo);
     return alerta;

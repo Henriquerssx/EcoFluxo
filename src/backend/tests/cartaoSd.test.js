@@ -39,7 +39,8 @@ test('falha abre um único aviso de Atenção; o retido repetido não duplica', 
   assert.equal(alertas.length, 1);
   assert.ok(emitidos.some(e => e.t === 'sd'));
   assert.ok(TIPOS_AVISO.includes('cartao_sd'), 'aviso: não escalona para Crítico nem acende o LED');
-  await esperar(5);
+  // O bipe sai por import dinâmico: espera chegar (até 1 s), sem depender da velocidade do Node.
+  for (let i = 0; i < 100 && !bipes.length; i++) await esperar(10);
   assert.deepEqual(bipes, [{ codigo: 'esp32-bancada-01', nivel: 'atencao', id: a.id }], 'dois bipes de aviso, uma vez só');
 });
 

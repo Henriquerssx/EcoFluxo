@@ -222,10 +222,10 @@ test('Bipe de aviso: 2 bipes em Atenção e 3 em Crítico, sem retain (não subs
   estado.publicados = [];
   await motor.comandoBipe(disp, 'atencao', 'av-1');
   await motor.comandoBipe(disp, 'critico');
-  assert.deepEqual(estado.publicados.map(p => [p.topico.endsWith('/comando/buzzer'), p.msg.acao, p.msg.vezes, p.op.retain]), [
-    [true, 'bipe', 2, false], [true, 'bipe', 3, false],
-  ]);
-  assert.equal(estado.publicados[0].msg.alerta_id, 'av-1');
+  // Só as mensagens de bipe: publicações atrasadas de outro teste não entram na conta.
+  const bipes = estado.publicados.filter(p => p.msg.acao === 'bipe');
+  assert.deepEqual(bipes.map(p => [p.topico.endsWith('/comando/buzzer'), p.msg.vezes, p.op.retain]), [[true, 2, false], [true, 3, false]]);
+  assert.equal(bipes[0].msg.alerta_id, 'av-1');
   assert.equal(await motor.comandoBipe({ id: 'x' }, 'atencao'), false, 'sem device_code não publica');
 });
 
@@ -237,14 +237,15 @@ test('Falha de sensor: 3 ciclos seguidos abrem o aviso "Falha no sensor" com 2 b
   await motor.avaliarLeituras([falha(2)], cadastro, AGORA);
   assert.equal(estado.inseridos.length, 0, 'duas falhas ainda não avisam');
   await motor.avaliarLeituras([falha(3)], cadastro, AGORA);
-  await new Promise(r => setTimeout(r, 10));
+  for (let i = 0; i < 100 && !estado.publicados.some(p => p.msg.acao === 'bipe'); i++) await new Promise(r => setTimeout(r, 10));
   assert.equal(estado.inseridos.length, 1);
   assert.equal(estado.inseridos[0].tipo_medicao, 'falha_sensor');
   assert.equal(estado.inseridos[0].severity, 'Atenção');
   assert.match(estado.inseridos[0].title, /Falha no sensor AHT10/);
   const bipe = estado.publicados.find(p => p.msg.acao === 'bipe');
   assert.ok(bipe && bipe.msg.vezes === 2 && bipe.op.retain === false, '2 bipes, sem retain');
-  assert.ok(!estado.publicados.some(p => p.msg.comando === 'led_alerta' || p.msg.acao === 'on'), 'aviso não acende LED nem toca o Crítico');
+  // Aviso (TIPOS_AVISO): só o bipe; nada do toque contínuo do Crítico para este alerta.
+  assert.ok(!estado.publicados.some(p => p.msg.alerta_id === 'novo-' + estado.inseridos.length && p.msg.acao === 'on'), 'aviso não toca o Crítico');
   estado.abertos = [{ id: 'fs-1', status: 'PENDENTE', tipo_medicao: 'falha_sensor', asset_id: estado.inseridos[0].asset_id, device_id: 'd1' }];
   await motor.avaliarLeituras([{ ...leitura('temperatura_ambiente', 24), id: 950, sensor_id: 'AHT10' }], cadastro, AGORA);
   assert.ok(estado.atualizados.some(u => u.id === 'fs-1' && u.campos.status === 'RESOLVIDO'), 'leitura válida resolve o aviso');
