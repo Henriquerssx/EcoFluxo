@@ -4068,20 +4068,21 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mp
 <a id="cs03"></a>
 
 <details>
-<summary><strong>CS03 - Consumo de energia de uma carga conhecida chega correto ao painel | Planejado</strong></summary>
+<summary><strong>CS03 - Potência coletada refletida na plataforma e consistente com o LCD | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
 | **ID** | CS03 |
-| **Situação de uso** | No fechamento do mês, o consultor Pedro Vaz usa o consumo de energia dos edifícios para calcular os indicadores ESG. Se o número do painel não for o mesmo medido no local, o relatório leva um dado distorcido ao cliente. |
+| **Situação de uso** | O consultor Pedro Vaz usa os dados de energia dos edifícios para calcular os indicadores ESG. A tensão, a corrente e a potência que aparecem na plataforma precisam ser as mesmas medidas no local, para que o relatório não leve ao cliente um dado diferente do coletado. |
 | **Persona e necessidade de negócio** | Pedro Vaz (cenários "fechamento da apuração mensal" e "apresentação de resultados", seção 3.2.1) e Juliana Ribeiro. Os indicadores vão para relatórios ESG de clientes e investidores ([**RNF01**](#rnf01)). |
 | **Requisitos** | [**RF04**](#rf04), [**RF05**](#rf05), [**RF11**](#rf11), [**RNF01**](#rnf01). |
-| **Configuração do ambiente** | Ambiente padrão, com a carga resistiva conhecida ligada pela extensão, o `SCT-013-030` no condutor de fase e o `ZMPT101B` na mesma tomada (seção 3.4.3.25). Seguir as regras de segurança da seção 3.4.3.25. |
-| **Ação do usuário** | 1. Com a carga desligada, anotar a `energia_acumulada` (Wh) da última mensagem no MQTTX Web e o indicador "Energia nas últimas 24 h" da visão geral do painel.<br>2. Ligar a carga por 10 minutos e, nesse período, comparar a corrente da tela de ativos com a do LCD em 3 ciclos.<br>3. Desligar a carga e, no ciclo seguinte, anotar de novo os dois valores. |
-| **Resposta esperada do sistema** | - Com a carga ligada, a corrente do ativo `Caixa de energia` no painel igual à do LCD no mesmo ciclo.<br>- O aumento do indicador "Energia nas últimas 24 h" igual ao aumento da `energia_acumulada` publicada no período, convertida para kWh quando o painel usar essa unidade.<br>- Nenhuma leitura de energia com `STATUS_SENSOR_FAULT` no período.<br>**Critério de aprovação:** a diferença entre o aumento mostrado no painel e o aumento publicado pelo dispositivo não passa do arredondamento do painel. |
-| **Resultado obtido** | Não executado nesta etapa. |
-| **Status** | Planejado |
-| **Observações** | Tipo: Sucesso. Evidências sugeridas: prints do painel e do MQTTX Web no início e no fim e a planilha com o cálculo. O alicate amperímetro só confirma a ordem de grandeza da corrente, por causa da resolução limitada na escala de 200 A ([CT41](#ct41)). |
+| **Configuração do ambiente** | Ambiente padrão, montado na bancada do laboratório do Inteli, com o `SCT-013-030` abraçando um cabo azul da bancada e o `ZMPT101B` ligado a uma tomada da mesma bancada. Seguir as regras de segurança da seção 3.4.3.25. |
+| **Ação do usuário** | 1. Com o ESP32 em operação, abrir o painel e localizar o ativo `Caixa de energia`.<br>2. Verificar na plataforma se os sensores de energia aparecem conectados.<br>3. Durante 5 ciclos, comparar a cada ciclo a tela de energia do LCD (tensão, corrente e potência) com os valores do ativo `Caixa de energia` no painel. |
+| **Resposta esperada do sistema** | - A cada ciclo, o ESP32 coleta a tensão (`ZMPT101B`) e a corrente (`SCT-013-030`) na mesma janela, calcula a potência ativa a partir dessas amostras, exibe os três valores no LCD e os publica em `{base}/telemetria` como `tensao_rms` (V), `corrente_rms` (A) e `potencia_ativa` (W).<br>- No painel, a tensão, a corrente e a potência ativa do ativo `Caixa de energia` iguais às do LCD no mesmo ciclo, considerando o arredondamento de cada tela, e atualizadas a cada ciclo sem recarregar a página.<br>- Os sensores de energia exibidos como conectados na plataforma.<br>- Nenhuma leitura de energia com `STATUS_SENSOR_FAULT` no período.<br>**Critério de aprovação:** 5 ciclos seguidos com a tensão, a corrente e a potência do painel iguais às do LCD e os sensores de energia conectados na plataforma. |
+| **Resultado obtido** | Os sensores de energia apareceram conectados na plataforma. Em seguida, durante os 5 ciclos de observação, a tensão, a corrente e a potência ativa exibidas no painel para o ativo `Caixa de energia` foram iguais às do LCD no mesmo ciclo. |
+| **Status** | Aprovado |
+| **Evidências** | [Vídeo do CS03](https://youtu.be/GtQTrNKmf_M) |
+| **Observações** | Tipo: Sucesso. |
 
 </details>
 
