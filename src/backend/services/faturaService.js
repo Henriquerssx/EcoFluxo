@@ -22,7 +22,7 @@ export async function validarFatura(corpo, agoraMs = Date.now()) {
   const tarifaContratada = f.tarifaContratada ?? (energia ? REFERENCIA_INTELI.tarifas.energiaKwh : REFERENCIA_INTELI.tarifas.aguaM3) ?? null;
   const resultado = avaliarFatura({
     tipo: f.tipo, quantidade: f.quantidade, valor: f.valor, tarifaContratada,
-    nomeTarifa: f.tarifaContratada ? 'contratada' : 'referência do Inteli',
+    referencia: !f.tarifaContratada && !!tarifaContratada,
     medido, cobertura: consumo.dias ? diasComDados / consumo.dias : 0,   // dias até agora, se a fatura termina hoje
   });
   return {

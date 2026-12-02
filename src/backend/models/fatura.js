@@ -52,7 +52,10 @@ const ORDEM = { critico: 0, atencao: 1, aviso: 2 };
  * fração de dias com dados (0 a 1). Devolve os números, as fórmulas e os alertas (Crítico, Atenção ou
  * Aviso), do mais grave ao menos grave.
  */
-export function avaliarFatura({ tipo, quantidade, valor, tarifaContratada = null, medido = null, cobertura = 0, limites = LIMITES_FATURA, nomeTarifa = 'contratada' }) {
+export function avaliarFatura({ tipo, quantidade, valor, tarifaContratada = null, medido = null, cobertura = 0, limites = LIMITES_FATURA, referencia = false }) {
+  // referencia: a tarifa veio da referência do Inteli (o consultor não informou a do contrato). É uma
+  // estimativa: o alerta fica em Atenção, sem "tarifa abusiva" nem sugestão de contestação.
+  const nomeTarifa = referencia ? 'referência do Inteli' : 'contratada';
   const un = UNIDADE_FATURA[tipo];
   const tarifaEfetiva = valor / quantidade;
   const desvioTarifa = tarifaContratada ? (tarifaEfetiva - tarifaContratada) / tarifaContratada : null;
@@ -64,6 +67,8 @@ export function avaliarFatura({ tipo, quantidade, valor, tarifaContratada = null
 
   if (desvioTarifa === null) {
     alertas.push({ nivel: 'aviso', codigo: 'sem-tarifa', titulo: 'Tarifa contratada não informada', detalhe: 'Sem ela, a plataforma não confere se a tarifa cobrada é abusiva.' });
+  } else if (referencia && desvioTarifa > limites.tarifa) {
+    alertas.push({ nivel: 'atencao', codigo: 'tarifa-acima', titulo: 'Tarifa ' + pct(desvioTarifa) + ' acima da referência do Inteli', detalhe: 'Diferença de ' + reais(valor - valorEsperado) + ' em relação à referência do Inteli.' });
   } else if (desvioTarifa > 2 * limites.tarifa) {
     alertas.push({ nivel: 'critico', codigo: 'tarifa-abusiva', titulo: 'Tarifa abusiva: ' + pct(desvioTarifa) + ' acima da ' + nomeTarifa, detalhe: 'Cobrado ' + reais(valor) + '; pela tarifa ' + (nomeTarifa === 'contratada' ? 'contratada' : 'de ' + nomeTarifa) + ' seriam ' + reais(valorEsperado) + ' (diferença de ' + reais(valor - valorEsperado) + '). Contestar com a concessionária.' });
   } else if (desvioTarifa > limites.tarifa) {

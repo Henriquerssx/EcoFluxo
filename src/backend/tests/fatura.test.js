@@ -105,3 +105,18 @@ test('Sem tarifa informada, usa a referência do Inteli e o alerta diz isso', as
   assert.equal(r.origemTarifa, 'referencia');
   assert.match(r.alertas.find(a => a.codigo.startsWith('tarifa')).titulo, /Tarifa .* acima da referência do Inteli$/);
 });
+
+test('Sem tarifa do contrato, tarifa muito acima da referência do Inteli fica em Atenção, sem "abusiva" nem contestação', async () => {
+  const agora = Date.parse('2026-12-01T12:00:00-03:00');
+  consumo = { dias: 30, dispositivos: 1, energiaKwh: 1000, aguaM3: 20, diasComDados: { energia: 30, agua: 30 } };
+  // 2.000 R$ por 1.000 kWh = 2,00 R$/kWh, 95% acima da referência (1,025).
+  const r = await validarFatura({ edificio: 'Bancada de testes', tipo: 'energia', inicio: '2026-11-01', fim: '2026-11-30', quantidade: 1000, valor: 2000 }, agora);
+  const t = r.alertas.find(a => a.codigo.startsWith('tarifa'));
+  assert.equal(t.nivel, 'atencao');
+  assert.match(t.titulo, /^Tarifa 95,1% acima da referência do Inteli$/);
+  assert.doesNotMatch(t.titulo + t.detalhe, /abusiva|Contestar|contestar com/);
+  assert.equal(r.situacao, 'conferir');
+  // Com a tarifa do contrato informada, o mesmo valor é tarifa abusiva (Crítico).
+  const c = await validarFatura({ edificio: 'Bancada de testes', tipo: 'energia', inicio: '2026-11-01', fim: '2026-11-30', quantidade: 1000, valor: 2000, tarifaContratada: 1.025 }, agora);
+  assert.equal(c.alertas.find(a => a.codigo.startsWith('tarifa')).codigo, 'tarifa-abusiva');
+});

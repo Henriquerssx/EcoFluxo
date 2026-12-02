@@ -7,6 +7,7 @@
 //   - técnico: rotina de manutenção (fila na ordem de atendimento, por onde começar, o que ocorreu),
 //     ficha de cada alerta, ativos e histórico das medições operacionais dos prédios dele.
 // O Gemini decide quais usar, recebe os resultados e escreve a resposta. A chave fica só aqui.
+import { createHash } from 'node:crypto';
 import { config, faltando } from '../config/index.js';
 import { montarVisaoGeral } from './visaoGeralService.js';
 import { montarAtivos } from './ativosService.js';
@@ -197,7 +198,9 @@ export const FERRAMENTAS = {
       return {
         agora: brt(new Date().toISOString()),
         predios: c.predios,
-        por_onde_comecar: c.alertas.length ? item(c.alertas[0], 0) : null,
+        // Mesma regra da tela ("Comece por aqui" e destaque da Luna): o primeiro da fila sem atendimento;
+        // com tudo em atendimento, o primeiro da fila. O que já está em atendimento segue na lista.
+        por_onde_comecar: (() => { const i = c.alertas.findIndex(a => a.situacao === 'PENDENTE'); return c.alertas.length ? item(c.alertas[Math.max(0, i)], Math.max(0, i)) : null; })(),
         fila: c.alertas.slice(0, 10).map(item),
         totais: { abertos: c.alertas.length, aguardando: c.alertas.filter(a => a.situacao === 'PENDENTE').length, em_atendimento: c.alertas.filter(a => a.situacao === 'CONFIRMADO').length, criticos: c.alertas.filter(a => a.nivel === 'critico').length },
         ativos_fora_do_normal: c.ativos.filter(a => a.estado !== 'normal').map(a => ({ codigo: a.codigo, nome: a.nome, estado: a.estado, local: [a.site, a.local].filter(Boolean).join(' · '), ultima_comunicacao: brt(a.ultimaComunicacao) })),
@@ -288,7 +291,6 @@ export const FERRAMENTAS = {
       if (!a) return { erro: 'ativo não encontrado na visão deste perfil', ativos_disponiveis: lista.map(x => x.codigo) };
       const janela = Math.min(1440, Math.max(15, Number(minutos) || 240));
       const desde = new Date(Date.now() - janela * 60000).toISOString();
-      const escopo = await ativosDoEscopo(usuario);
       const tendencia = (tipo, linhas) => {
         const v = linhas.filter(l => l.status === 'STATUS_NORMAL').map(l => ({ v: Number(l.valor), em: l.recorded_at }));
         if (!v.length) return { medicao: tipo, leituras: linhas.length, falhas_de_sensor: linhas.length, mensagem: 'sem leituras válidas na janela' };
@@ -305,9 +307,15 @@ export const FERRAMENTAS = {
       };
       const proprias = [...new Set(a.medicoes.map(m => m.medicao))].filter(m => podeMedir(usuario, m)).slice(0, 6);
       const relacionadas = [...new Set((a.relacionadas ?? []).map(m => m.medicao))].filter(m => podeMedir(usuario, m) && !proprias.includes(m)).slice(0, 3);
+      // Leituras relacionadas só dos ativos de origem vinculados ao equipamento no mesmo local (ex.: a
+      // presença e a energia da mesma sala do ar-condicionado), nunca de outro edifício com a mesma medição.
+      const origemDe = m => [...new Set((a.relacionadas ?? []).filter(r => r.medicao === m && r.ativoId).map(r => r.ativoId))];
       const [p1, p2] = await Promise.all([
         Promise.all(proprias.map(async m => tendencia(m, await telemetriaRepo.leiturasDaMedicao(m, desde, 3000, [a.id])))),
-        Promise.all(relacionadas.map(async m => tendencia(m, await telemetriaRepo.leiturasDaMedicao(m, desde, 3000, escopo)))),
+        Promise.all(relacionadas.filter(m => origemDe(m).length).map(async m => ({
+          ...tendencia(m, await telemetriaRepo.leiturasDaMedicao(m, desde, 3000, origemDe(m))),
+          ativo_de_origem: (a.relacionadas ?? []).find(r => r.medicao === m)?.codigoAtivo ?? null,
+        }))),
       ]);
       return {
         ativo: { codigo: a.codigo, nome: a.nome, estado: a.estado, tier_1: a.tier1, local: [a.site, a.local].filter(Boolean).join(' · '), ultima_comunicacao: brt(a.ultimaComunicacao), alertas_abertos: a.alertasAbertos },
@@ -546,10 +554,13 @@ function pessoaNoLimite(usuario) {
 /** A mesma pergunta, na mesma tela e com a mesma conversa recente, em até 60 s: reaproveita a resposta. */
 const CACHE_RESPOSTA_MS = 60000;
 const cacheRespostas = new Map();
-const chaveResposta = (u, ctx, prefs, pergunta, historico) => JSON.stringify([
+// A chave usa o mesmo histórico que vai para o Gemini (quem enviou e o texto de cada mensagem), resumido
+// num hash: a mesma pergunta em outra conversa não reaproveita a resposta.
+const chaveResposta = (u, ctx, prefs, pergunta, historico) => createHash('sha256').update(JSON.stringify([
   u?.perfil, u?.id ?? u?.nome, (u?.predios ?? []).join(','), ctx, prefs,
-  pergunta.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim(), historico.slice(-2).map(m => m.text),
-]);
+  pergunta.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim(),
+  historico.map(m => [m.role === 'u' ? 'user' : 'model', m.text]),
+])).digest('hex');
 function guardarResposta(chave, resposta) {
   cacheRespostas.set(chave, { em: Date.now(), resposta });
   if (cacheRespostas.size > 200) cacheRespostas.delete(cacheRespostas.keys().next().value);

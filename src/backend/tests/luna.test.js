@@ -35,8 +35,9 @@ mock.module('../repositories/ativoRepository.js', { namedExports: { listarComLoc
 // Técnico: fila do prédio dele; ficha de alerta de outro prédio responde como inexistente.
 const ID_BANCADA = '11111111-1111-4111-8111-111111111111', ID_TORRE = '22222222-2222-4222-8222-222222222222';
 const alertaCampo = (id, titulo, nivel, situacao, extra = {}) => ({ id, titulo, tipo: 'alerta', nivel, situacao, escalonado: false, hvac: false, tier1: false, ativo: 'Ar', codigo: 'HVAC-01', local: 'Bancada', leitura: { valor: 31, unidade: 'C' }, criadoEm: AGORA, haMin: 12, ...extra });
+let situacaoDoPrimeiro = 'PENDENTE';   // muda num teste: o Crítico já em atendimento
 mock.module('../services/campoService.js', { namedExports: {
-  montarCampo: async () => ({ predios: ['Bancada'], alertas: [alertaCampo(ID_BANCADA, 'Temperatura alta no ar-condicionado', 'critico', 'PENDENTE', { hvac: true, escalonado: true }), alertaCampo('00000000-0000-4000-8000-00000000a5e0', 'Falha no sensor AHT10', 'atencao', 'PENDENTE', { tipo: 'aviso', leitura: null })], ativos: [{ codigo: 'HVAC-01', nome: 'Ar', estado: 'critico', site: 'Bancada', local: '', ultimaComunicacao: AGORA }] }),
+  montarCampo: async () => ({ predios: ['Bancada'], alertas: [alertaCampo(ID_BANCADA, 'Temperatura alta no ar-condicionado', 'critico', situacaoDoPrimeiro, { hvac: true, escalonado: true }), alertaCampo('00000000-0000-4000-8000-00000000a5e0', 'Falha no sensor AHT10', 'atencao', 'PENDENTE', { tipo: 'aviso', leitura: null })], ativos: [{ codigo: 'HVAC-01', nome: 'Ar', estado: 'critico', site: 'Bancada', local: '', ultimaComunicacao: AGORA }] }),
   fichaDoAlerta: async (id, usuario, { todos } = {}) => {
     if (id === ID_TORRE && !todos) throw Object.assign(new Error('Alerta não encontrado.'), { status: 404 });
     return {
@@ -273,4 +274,57 @@ test('Declarações das ferramentas no formato aceito pelo Gemini (enum só em t
     for (const d of declaracoes(FERRAMENTAS_DO_PERFIL[perfil], perfil)) conferir(d.parameters, perfil + '/' + d.name);
   }
   assert.deepEqual(problemas, []);
+});
+
+test('Diagnóstico: leituras relacionadas só do ativo de origem do mesmo local (dois edifícios com a mesma medição)', async () => {
+  const hvac = ativos.ativos[0];
+  const antes = hvac.relacionadas;
+  // A presença da mesma sala do ar-condicionado (origem) e a de outro edifício com a mesma medição.
+  hvac.relacionadas = [{ ...leitura('passagens', 3, 'passagens'), ativo: 'Presença', codigoAtivo: 'PRESENCA-01', ativoId: 'a-presenca-bancada' }];
+  ativos.ativos.push({ id: 'a-presenca-torre', codigo: 'PRESENCA-02', nome: 'Presença Torre', grupo: 'presenca', estado: 'normal', tier1: false, site: 'Torre Sul', local: '', ultimaComunicacao: AGORA, alertasAbertos: 0, medicoes: [leitura('passagens', 9, 'passagens')], relacionadas: [] });
+  try {
+    for (const u of [gestor, tecnico]) {
+      consultasHistorico.length = 0; historicoPorAtivos.length = 0;
+      const d = await FERRAMENTAS.diagnostico_ativo.executar({ codigo: 'HVAC-01' }, u);
+      const i = consultasHistorico.indexOf('passagens');
+      assert.ok(i >= 0, u.perfil + ': a presença entra como relacionada');
+      assert.deepEqual(historicoPorAtivos[i], ['a-presenca-bancada'], u.perfil + ': só o ativo de origem, nunca o de outro edifício');
+      assert.equal(d.relacionadas.find(r => r.medicao === 'passagens').ativo_de_origem, 'PRESENCA-01');
+    }
+  } finally {
+    hvac.relacionadas = antes;
+    ativos.ativos.pop();
+  }
+});
+
+test('Cache: a mesma pergunta em outra conversa (histórico diferente) não reaproveita a resposta', async () => {
+  const h1 = [{ role: 'u', text: 'Como está o ar-condicionado?' }, { role: 'm', text: 'Normal.' }];
+  const h2 = [{ role: 'u', text: 'Como está a caixa d\'água?' }, { role: 'm', text: 'Normal.' }];
+  const h3 = [{ role: 'm', text: 'Como está o ar-condicionado?' }, { role: 'u', text: 'Normal.' }];
+  const g = { nome: 'Teste do cache', perfil: 'gestor', id: 'u-cache' };   // fora do limite por pessoa dos outros testes
+  const original = globalThis.fetch;
+  let chamadas = 0;
+  globalThis.fetch = async () => { chamadas++; return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { role: 'model', parts: [{ text: 'Resposta.' }] } }] }) }; };
+  try {
+    await perguntarLuna('E agora?', h1, g);
+    await perguntarLuna('E agora?', h2, g);
+    await perguntarLuna('E agora?', h3, g);
+    assert.equal(chamadas, 3, 'histórico ou papéis diferentes: cada conversa chama o Gemini');
+    await perguntarLuna('E agora?', h1, g);
+    assert.equal(chamadas, 3, 'mesmo histórico (papéis e textos): reaproveita a resposta');
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test('Técnico: "por onde começar" segue a regra da tela (primeiro sem atendimento)', async () => {
+  assert.equal((await FERRAMENTAS.fila_de_manutencao.executar({}, tecnico)).por_onde_comecar.titulo, 'Temperatura alta no ar-condicionado', 'Crítico aguardando: começa por ele');
+  situacaoDoPrimeiro = 'CONFIRMADO';
+  try {
+    const r = await FERRAMENTAS.fila_de_manutencao.executar({}, tecnico);
+    assert.equal(r.por_onde_comecar.titulo, 'Falha no sensor AHT10', 'Crítico já em atendimento: o próximo sem atendimento, como na tela');
+    assert.equal(r.por_onde_comecar.ordem, 2);
+  } finally {
+    situacaoDoPrimeiro = 'PENDENTE';
+  }
 });
