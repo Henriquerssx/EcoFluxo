@@ -20,6 +20,8 @@ mock.module('../repositories/ativoRepository.js', { namedExports: {
 mock.module('../services/auditoriaService.js', { namedExports: { auditar: async () => {} } });
 mock.module('../services/eventosService.js', { namedExports: { emitir: (t, d) => emitidos.push({ t, d }) } });
 mock.module('../services/visaoGeralService.js', { namedExports: { invalidarCache: () => {} } });
+const bipes = [];
+mock.module('../services/motorAlertasService.js', { namedExports: { comandoBipe: async (d, nivel, id) => { bipes.push({ codigo: d.device_code, nivel, id }); return true; } } });
 const { tratarEventoSd, validarEventoSd, estabilizacaoSd } = await import('../services/cartaoSdService.js');
 const esperar = ms => new Promise(r => setTimeout(r, ms));
 const { TIPOS_AVISO } = await import('../models/alerta.js');
@@ -37,6 +39,8 @@ test('falha abre um único aviso de Atenção; o retido repetido não duplica', 
   assert.equal(alertas.length, 1);
   assert.ok(emitidos.some(e => e.t === 'sd'));
   assert.ok(TIPOS_AVISO.includes('cartao_sd'), 'aviso: não escalona para Crítico nem acende o LED');
+  await esperar(5);
+  assert.deepEqual(bipes, [{ codigo: 'esp32-bancada-01', nivel: 'atencao', id: a.id }], 'dois bipes de aviso, uma vez só');
 });
 
 test('cartão oscilando (ok e falha seguidos) mantém um único aviso aberto', async () => {

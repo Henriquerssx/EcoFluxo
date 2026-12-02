@@ -36,7 +36,7 @@ mock.module('../repositories/ativoRepository.js', { namedExports: { listarComLoc
 const ID_BANCADA = '11111111-1111-4111-8111-111111111111', ID_TORRE = '22222222-2222-4222-8222-222222222222';
 const alertaCampo = (id, titulo, nivel, situacao, extra = {}) => ({ id, titulo, tipo: 'alerta', nivel, situacao, escalonado: false, hvac: false, tier1: false, ativo: 'Ar', codigo: 'HVAC-01', local: 'Bancada', leitura: { valor: 31, unidade: 'C' }, criadoEm: AGORA, haMin: 12, ...extra });
 mock.module('../services/campoService.js', { namedExports: {
-  montarCampo: async () => ({ predios: ['Bancada'], alertas: [alertaCampo(ID_BANCADA, 'Temperatura alta no ar-condicionado', 'critico', 'PENDENTE', { hvac: true, escalonado: true })], ativos: [{ codigo: 'HVAC-01', nome: 'Ar', estado: 'critico', site: 'Bancada', local: '', ultimaComunicacao: AGORA }] }),
+  montarCampo: async () => ({ predios: ['Bancada'], alertas: [alertaCampo(ID_BANCADA, 'Temperatura alta no ar-condicionado', 'critico', 'PENDENTE', { hvac: true, escalonado: true }), alertaCampo('00000000-0000-4000-8000-00000000a5e0', 'Falha no sensor AHT10', 'atencao', 'PENDENTE', { tipo: 'aviso', leitura: null })], ativos: [{ codigo: 'HVAC-01', nome: 'Ar', estado: 'critico', site: 'Bancada', local: '', ultimaComunicacao: AGORA }] }),
   fichaDoAlerta: async (id, usuario, { todos } = {}) => {
     if (id === ID_TORRE && !todos) throw Object.assign(new Error('Alerta não encontrado.'), { status: 404 });
     return {
@@ -147,6 +147,10 @@ test('Técnico: fila de manutenção na ordem de atendimento, com por onde come�
   assert.equal(r.por_onde_comecar.titulo, 'Temperatura alta no ar-condicionado');
   assert.match(r.por_onde_comecar.motivo_da_ordem, /Crítico por falta de atendimento/);
   assert.match(r.por_onde_comecar.motivo_da_ordem, /climatização/);
+  // Mesmo nível da tela do técnico: aviso (comunicação, cartão, sensor, gestão) é "Aviso", não "Atenção".
+  const aviso = r.fila.find(a => a.titulo === 'Falha no sensor AHT10');
+  assert.equal(aviso.nivel, 'aviso');
+  assert.match(aviso.motivo_da_ordem, /^Aviso/);
   assert.equal(r.totais.criticos, 1);
   assert.deepEqual(r.ativos_fora_do_normal.map(a => a.codigo), ['HVAC-01']);
   // Resolvidos de outro prédio não aparecem (a lista de alertas do mock tem Torre Sul).
@@ -223,7 +227,7 @@ test('Agente: diagnóstico do ativo numa consulta, só dentro do escopo do perfi
 test('Agente: resumo sem IA por perfil, com ações só para telas do perfil', async () => {
   const t1 = await resumoSemIA(tecnico, {});
   assert.match(t1.texto, /Comece por Temperatura alta no ar-condicionado/);
-  assert.deepEqual(t1.acoes.map(a => a.tipo), ['abrir_alerta']);
+  assert.ok(t1.acoes.length && t1.acoes.every(a => a.tipo === 'abrir_alerta'), 'técnico só recebe "abrir alerta" da própria fila');
   assert.equal(t1.semIA, true);
   const c1 = await resumoSemIA(consultor, { tela: 'indicadores' });
   assert.match(c1.texto, /por ocupante/);

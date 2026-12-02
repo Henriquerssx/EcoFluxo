@@ -12,7 +12,7 @@ import * as dispositivosRepo from '../repositories/dispositivoRepository.js';
 import * as telemetriaRepo from '../repositories/telemetriaRepository.js';
 import { config } from '../config/index.js';
 import { ativoDaLeitura } from '../models/consolidacao.js';
-import { CADASTRO_REFERENCIA, PESOS, META_QUALIDADE, PONTOS_LEED, pontuar } from '../models/sustentabilidade.js';
+import { CADASTRO_REFERENCIA, PESOS, META_QUALIDADE, PONTOS_LEED, REFERENCIA_INTELI, alertasSustentabilidade, mediana, pontuar } from '../models/sustentabilidade.js';
 import { completarInicio, consumoPorIntervalo, paraKwh, paraM3 } from './calculos.js';
 
 const DIA_MS = 86400000;
@@ -65,6 +65,9 @@ async function consumoDoDispositivo(d, tipo, converter, fronteiras, fila) {
   return { porDia: consumoPorIntervalo(valores), comDados: valores.slice(0, -1).map((v, i) => v !== null && valores[i + 1] !== null && lidaNoDia(i)) };
 }
 
+/** Fator de emissão: FATOR_EMISSAO_KG_KWH do .env quando preenchido; vazio, a referência do Inteli (MCTI 2023). */
+const fatorEmissao = () => (config.fatorEmissaoKgKwh ? { kgKwh: config.fatorEmissaoKgKwh, fonte: 'fator configurado no backend' } : REFERENCIA_INTELI.fatorEmissao);
+
 const total = s => (s ? s.porDia.reduce((a, b) => a + b, 0) : null);
 const somaOuNull = lista => (lista.every(v => v === null) ? null : lista.reduce((a, v) => a + (v ?? 0), 0));
 /** Série diária do edifício (soma dos dispositivos) e quantos dias têm dados de todos os que mediram. */
@@ -80,6 +83,35 @@ const somarCadastro = (locais, campo) => {
   const v = locais.map(l => Number(l[campo])).filter(x => Number.isFinite(x) && x > 0);
   return v.length ? v.reduce((a, b) => a + b, 0) : null;
 };
+
+/**
+ * Consumo medido de um edifício entre dois instantes (validação de faturas): energia em kWh, água em
+ * m³ e dias com dados, pela mesma regra da comparação (diferença do acumulado entre fronteiras
+ * diárias, só leituras válidas). null se o edifício não existir.
+ */
+export async function consumoNoPeriodo(nomeEdificio, inicio, fim) {
+  const fila = limitar(CONCORRENCIA);
+  const [locais, ativos, dispositivos] = await Promise.all([ativosRepo.listarLocais(), ativosRepo.listarComLocal(), dispositivosRepo.listarAtivos()]);
+  const doEdificio = locais.filter(l => (l.building_name || 'Sem edifício') === nomeEdificio);
+  if (!doEdificio.length) return null;
+  const idsLocais = new Set(doEdificio.map(l => l.id));
+  const localDoAtivo = new Map(ativos.map(a => [a.id, a.location_id]));
+  const disp = dispositivos.filter(d => idsLocais.has(d.location_id ?? localDoAtivo.get(d.asset_id)));
+  const fronteiras = [];
+  for (let t = inicio.getTime(); t < fim.getTime(); t += DIA_MS) fronteiras.push(new Date(t));
+  fronteiras.push(fim);
+  const n = fronteiras.length - 1;
+  const [energias, aguas] = await Promise.all([
+    Promise.all(disp.map(d => consumoDoDispositivo(d, 'energia_acumulada', paraKwh, fronteiras, fila))),
+    Promise.all(disp.map(d => consumoDoDispositivo(d, 'volume_acumulado', paraM3, fronteiras, fila))),
+  ]);
+  const se = serieDoEdificio(energias, n), sa = serieDoEdificio(aguas, n);
+  return {
+    dias: n, dispositivos: disp.length,
+    energiaKwh: somaOuNull(energias.map(total)), aguaM3: somaOuNull(aguas.map(total)),
+    diasComDados: { energia: se.diasComDados, agua: sa.diasComDados },
+  };
+}
 
 /**
  * @param {number} dias  período, em dias (7, 30 ou 90)
@@ -153,7 +185,7 @@ async function calcular(n) {
       nome: e.nome, locais: e.locais.length, dispositivos: disp.length,
       areaM2, ocupantes, referenciaCadastro: usouReferencia ? ref.fonte : null,
       energiaKwh, aguaM3: somaOuNull(aguas.map(total)),
-      emissoesKgCo2e: energiaKwh !== null && config.fatorEmissaoKgKwh ? energiaKwh * config.fatorEmissaoKgKwh : null,
+      emissoesKgCo2e: energiaKwh !== null ? energiaKwh * fatorEmissao().kgKwh : null,
       porDia: { energia: se.porDia, agua: sa.porDia },
       diasComDados: { energia: se.diasComDados, agua: sa.diasComDados },
       leituras,
@@ -161,11 +193,20 @@ async function calcular(n) {
     };
   }));
 
+  // Benchmark dos alertas: a referência do Inteli (models/sustentabilidade.js) ou, sem ela, a mediana
+  // do portfólio com dois ou mais edifícios.
+  const pontuados = pontuar(lista, n);
+  const ref = REFERENCIA_INTELI.benchmark;
+  const bench = {
+    euiKwhM2Ano: ref.euiKwhM2Ano ?? (pontuados.length > 1 ? mediana(pontuados.map(e => e.intensidades.euiAnualKwhM2)) : null),
+    aguaLOcupanteDia: ref.aguaLOcupanteDia ?? (pontuados.length > 1 ? mediana(pontuados.map(e => e.intensidades.litrosPorOcupanteDia)) : null),
+  };
+  bench.fonte = ref.euiKwhM2Ano || ref.aguaLOcupanteDia ? ref.fonte : bench.euiKwhM2Ano !== null || bench.aguaLOcupanteDia !== null ? 'mediana do portfólio' : null;
   const dados = {
     atualizadoEm: new Date(agora).toISOString(), dias: n,
     inicioDosDias: fronteiras.slice(0, -1).map(f => f.toISOString()),
-    metodologia: { pesos: PESOS, pontosLeed: PONTOS_LEED, metaQualidade: META_QUALIDADE, fatorEmissaoKgKwh: config.fatorEmissaoKgKwh ?? null },
-    edificios: pontuar(lista, n).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
+    metodologia: { pesos: PESOS, pontosLeed: PONTOS_LEED, metaQualidade: META_QUALIDADE, fatorEmissaoKgKwh: fatorEmissao().kgKwh, fonteFatorEmissao: fatorEmissao().fonte, benchmark: bench, tarifas: REFERENCIA_INTELI.tarifas },
+    edificios: pontuados.map(e => ({ ...e, alertas: alertasSustentabilidade(e, n, bench) })).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
   };
   cache.set(n, { em: Date.now(), dados, velho: false });
   return dados;

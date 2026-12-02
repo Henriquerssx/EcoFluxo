@@ -7,7 +7,7 @@
   /* ação: petróleo para estado ativo, vermelho para a única ação principal */
   --accent:#0B4A5A; --accent-hover:#083B48;
   /* status: sempre com palavra e ícone */
-  --ok:#13774A; --ok-bg:#E2F2EA; --warn:#8A5300; --warn-bg:#F7EBD9; --crit:#D5001C; --crit-bg:#FCE6E9;
+  --ok:#13774A; --ok-bg:#E2F2EA; --warn:#8A5300; --warn-bg:#F7EBD9; --crit:#D5001C; --crit-bg:#FCE6E9; --info:#1F5D96; --info-bg:#E3EEF8;
   --display:"Sora","Instrument Sans",system-ui,sans-serif; --text:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"Source Code Pro",ui-monospace,Consolas,monospace;
   --font:var(--text);
   --hatch:repeating-linear-gradient(135deg,rgba(255,255,255,.28) 0 6px,transparent 6px 12px);
@@ -320,6 +320,80 @@ a{color:var(--accent);text-decoration:none}
 .menu button.cur{color:var(--accent)}
 .menu .sep{height:1px;background:var(--line);margin:6px 4px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--deep);color:#fff;border-radius:999px;padding:12px 20px 12px 14px;display:flex;align-items:center;gap:10px;z-index:100;box-shadow:var(--shadow-pop);max-width:calc(100vw - 32px);font-size:14px;animation:toastIn .5s var(--spring) both}
+/* Aviso de alerta na tela: nível pela cor, pelo ícone e pela palavra; compacto e no topo */
+.atoast{position:fixed;top:100px;right:24px;z-index:101;width:min(380px,calc(100vw - 32px));display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:10px 10px 10px 12px;box-shadow:var(--shadow-pop);border-left:5px solid var(--info);animation:atoastIn .45s var(--spring) both}
+.atoast--critico{border-left-color:var(--crit)}
+.atoast--atencao{border-left-color:var(--warn)}
+.atoast-ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--info-bg);color:var(--info)}
+.atoast--critico .atoast-ic{background:var(--crit);color:#fff}
+.atoast--atencao .atoast-ic{background:var(--warn-bg);color:var(--warn)}
+.atoast-tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.atoast-tx b{font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--info)}
+.atoast--critico .atoast-tx b{color:var(--crit)}
+.atoast--atencao .atoast-tx b{color:var(--warn)}
+.atoast-tx span{font-size:14px;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.atoast-tx small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atoast-ver{height:32px;padding:0 12px;border-radius:999px;background:var(--accent);color:#fff;font-size:13px;font-weight:500;flex:none}
+.atoast--critico .atoast-ver{background:var(--crit)}
+.atoast-x{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--muted);flex:none}
+.atoast-x:hover{background:var(--soft)}
+@keyframes atoastIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@media (max-width:720px){
+  .atoast{top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;right:auto;transform:translateX(-50%);padding:8px 8px 8px 10px;border-radius:16px;animation:atoastInM .45s var(--spring) both}
+  .atoast-ic{width:26px;height:26px}
+  .atoast-tx b{font-size:11.5px}
+  .atoast-tx span{font-size:13.5px}
+  .atoast-tx small{font-size:12px}
+}
+@keyframes atoastInM{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){.atoast{animation:none}}
+
+/* Técnico: fila por nível (Crítico, Atenção, Aviso) */
+.acard--critico{box-shadow:inset 4px 0 0 var(--crit)}
+.acard--atencao{box-shadow:inset 4px 0 0 var(--warn)}
+.acard--aviso{box-shadow:inset 4px 0 0 var(--info)}
+.acard .m-sit{display:block;margin-top:2px;font-size:12.5px}
+.acard .m-sit--and{color:var(--ok)}
+.m-nivel{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;letter-spacing:.02em;margin:0 0 2px;color:var(--info)}
+.m-nivel--critico{color:var(--crit)} .m-nivel--atencao{color:var(--warn)}
+.m-ficha-cab .m-nivel{font-size:13px;margin:0}
+.m-niveis{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 4px}
+.m-niv{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;font-size:13px;background:var(--info-bg);color:var(--info)}
+.m-niv b{font-weight:600}
+.m-niv--critico{background:var(--crit-bg);color:var(--crit)}
+.m-niv--atencao{background:var(--warn-bg);color:var(--warn)}
+.m-niv--zero{background:var(--soft);color:var(--muted)}
+.mfilt .stchip{white-space:nowrap;flex:none}
+.m-secao{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.m-secao-cab{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;margin:6px 2px 0;color:var(--info)}
+.m-secao--critico .m-secao-cab{color:var(--crit)} .m-secao--atencao .m-secao-cab{color:var(--warn)}
+.m-secao-cab .num{font-weight:500;color:var(--ink-2)}
+.m-secao-cab small{margin-left:auto;font-size:12.5px;font-weight:400;color:var(--muted)}
+.m-contingencia{display:flex;flex-direction:column;gap:8px;box-shadow:inset 4px 0 0 var(--info)}
+.m-contingencia h3,.m-contingencia summary{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:500}
+.m-contingencia ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45}
+.m-contingencia .cap{margin:0;display:flex;gap:6px;align-items:flex-start}
+.m-ok{display:flex;align-items:center;gap:6px;margin:8px 0 0}
+.m-normais{margin-top:6px}
+
+/* Luna: alerta da fila do técnico em destaque nas sugestões */
+.luna-dest{width:100%;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;text-align:left;background:var(--info-bg);border-radius:18px;padding:12px 14px;margin:6px 0 10px}
+.luna-dest--critico{background:var(--crit-bg)}
+.luna-dest--atencao{background:var(--warn-bg)}
+.luna-dest .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--info);color:#fff}
+.luna-dest--critico .ic{background:var(--crit)}
+.luna-dest--atencao .ic{background:var(--warn)}
+.luna-dest .t{min-width:0;display:flex;flex-direction:column}
+.luna-dest .t small{font-size:12px;font-weight:600;color:var(--info)}
+.luna-dest--critico .t small{color:var(--crit)} .luna-dest--atencao .t small{color:var(--warn)}
+.luna-dest .t b{font-size:14.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.luna-dest .t span{font-size:13px;color:var(--muted)}
+.luna-dest .acts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
+.luna-dest--compacto{grid-template-columns:auto 1fr auto;padding:8px 10px;margin:0 0 8px}
+.luna-dest--compacto .acts{grid-column:auto}
+.luna-dest--compacto .ic{width:28px;height:28px}
+@media (max-width:520px){.luna-dest--compacto{grid-template-columns:auto 1fr}.luna-dest--compacto .acts{grid-column:1/-1}}
+
 .toast .c{width:26px;height:26px;border-radius:50%;background:var(--accent);display:grid;place-items:center;flex:none}
 .err{display:flex;gap:8px;align-items:center;background:var(--crit-bg);color:var(--crit);border-radius:16px;padding:10px 14px;font-size:13.5px;animation:rise .4s var(--ease) both}
 
@@ -383,8 +457,9 @@ a{color:var(--accent);text-decoration:none}
 .acard:active{transform:scale(.98)}
 .acard .row{display:flex;align-items:center;gap:12px}
 .acard .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
-.acard .ic.critico{background:var(--deep);color:#fff}
-.acard .ic.atencao{background:var(--accent);color:#fff}
+.acard .ic.critico{background:var(--crit);color:#fff}
+.acard .ic.atencao{background:var(--warn-bg);color:var(--warn)}
+.acard .ic.aviso{background:var(--info-bg);color:var(--info)}
 .acard .ic.desconectado{background:repeating-linear-gradient(135deg,var(--soft) 0 5px,var(--soft-2) 5px 10px);color:var(--ink-2)}
 .acard .ic.normal{background:var(--ok-bg);color:var(--ok)}
 .acard b{font-weight:500;font-size:15.5px;display:block}
@@ -1225,6 +1300,47 @@ body.luna-travada #app{user-select:none}
 .det-registro h4{margin:0;font-weight:500}
 .det-registro p{margin:0}
 /* Comparar edifícios (consultor ESG) */
+/* Consultor: alertas de sustentabilidade (LEED O+M) e validação de fatura */
+.esg-als{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.esg-al{display:flex;gap:10px;align-items:flex-start;background:var(--info-bg);border-radius:16px;padding:10px 12px}
+.esg-al--critico{background:var(--crit-bg)} .esg-al--atencao{background:var(--warn-bg)}
+.esg-al-ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--info);color:#fff}
+.esg-al--critico .esg-al-ic{background:var(--crit)} .esg-al--atencao .esg-al-ic{background:var(--warn)}
+.esg-al div{display:flex;flex-direction:column;min-width:0}
+.esg-al small{font-size:12px;font-weight:600;color:var(--info)}
+.esg-al--critico small{color:var(--crit)} .esg-al--atencao small{color:var(--warn)}
+.esg-al b{font-size:14.5px;font-weight:500}
+.esg-al span{font-size:13px;color:var(--ink-2)}
+.esg-ok{display:flex;align-items:center;gap:6px;margin:0}
+.fat-form{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;align-items:end}
+.fat-form .fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fat-form .fld span{font-size:12.5px;color:var(--muted)}
+.fat-form .inp,.fat-form .sel{width:100%;min-width:0}
+.fat-btn{grid-column:1/-1;justify-self:start}
+.fat-res{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.fat-sit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-radius:14px;padding:10px 12px;background:var(--info-bg);color:var(--info)}
+.fat-sit b{font-weight:600}
+.fat-sit span{color:var(--ink-2);font-size:13px}
+.fat-sit--ok{background:var(--ok-bg);color:var(--ok)} .fat-sit--critico{background:var(--crit-bg);color:var(--crit)} .fat-sit--atencao{background:var(--warn-bg);color:var(--warn)}
+.tiles.fat-tiles{grid-template-columns:1fr 1fr}
+.fat-tiles dd .fonte{display:block;color:var(--muted);font-size:12.5px;font-weight:400;margin-top:4px;font-family:inherit}
+.fat-formulas{margin:8px 0;padding-left:18px;font-size:13px;color:var(--ink-2);display:flex;flex-direction:column;gap:4px}
+@media (max-width:560px){.fat-form{grid-template-columns:1fr}.tiles.fat-tiles{grid-template-columns:1fr}}
+
+/* Consultor: destaques para o relatório ESG (emissões, tendência, cobertura dos dados) */
+.esg-dest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.esg-dest--um{grid-template-columns:1fr}
+.esg-dest-it{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:inset 4px 0 0 var(--info)}
+.esg-dest-it--ok{box-shadow:inset 4px 0 0 var(--ok)}
+.esg-dest-it--warn{box-shadow:inset 4px 0 0 var(--warn)}
+.esg-dest-ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--info-bg);color:var(--info)}
+.esg-dest-it--ok .esg-dest-ic{background:var(--ok-bg);color:var(--ok)}
+.esg-dest-it--warn .esg-dest-ic{background:var(--warn-bg);color:var(--warn)}
+.esg-dest-it div{display:flex;flex-direction:column;min-width:0}
+.esg-dest-it small{font-size:12.5px;color:var(--muted)}
+.esg-dest-it b{font-size:22px;font-weight:500;letter-spacing:-.01em;line-height:1.25}
+.esg-dest-it span{font-size:13px;color:var(--ink-2)}
+@media (max-width:900px){.esg-dest{grid-template-columns:1fr}}
 .esg-base{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--soft);border-radius:18px;padding:10px 14px}
 .esg-base b{font-weight:500}
 .esg-base-nota{margin-left:auto}

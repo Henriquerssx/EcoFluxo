@@ -130,9 +130,10 @@ async function processarEventoSd(origem, obj, ingestao) {
   // alerts.asset_id é obrigatório: o ativo do dispositivo ou, sem ele, um do mesmo local.
   const ativo = ativos.find(a => a.id === d.asset_id) ?? ativos.find(a => a.location_id === d.location_id);
   if (!ativo) { console.warn('[cartão] dispositivo "' + v.codigo + '" sem ativo nem local com ativo: aviso não criado'); return null; }
-  const titulo = 'Cartão microSD em falha (' + v.codigo + ')';
-  const mensagem = 'O dispositivo ' + v.codigo + ' informou ' + MOTIVOS_SD[v.motivo] + '. As leituras continuam sendo enviadas direto da memória, '
-    + 'mas sem a cópia no cartão uma queda de rede perde os dados desse intervalo. Verificar o cartão no local.';
+  // Título direto (cabe no aviso do celular); o dispositivo e o motivo ficam na mensagem.
+  const titulo = 'Falha identificada no cartão microSD';
+  const mensagem = 'Dispositivo ' + v.codigo + ': ' + MOTIVOS_SD[v.motivo] + '. As leituras seguem pela rede, sem a cópia no cartão. '
+    + 'Conferir o encaixe do cartão no local.';
   const alerta = await alertasRepo.inserir({
     asset_id: ativo.id, device_id: d.id, tipo_medicao: TIPO_CARTAO, measured_value: 0, unidade: '-',
     severity: 'Atenção', status: 'PENDENTE', title: titulo, message: mensagem,
@@ -141,5 +142,9 @@ async function processarEventoSd(origem, obj, ingestao) {
   invalidarCache();
   emitir('alerta', { id: alerta.id, evento: 'novo', tipo: 'aviso', severidade: 'Atenção', titulo, ativo: ativo.name, predio: siteDoAtivo(ativo) });
   console.log('[cartão] aviso aberto: ' + titulo);
+  // Dois bipes curtos no ESP32: aviso, não alerta Crítico (import dinâmico evita ciclo entre serviços).
+  import('./motorAlertasService.js')
+    .then(m => m.comandoBipe({ ...d, device_code: d.device_code ?? v.codigo }, 'atencao', alerta.id))
+    .catch(err => console.warn('[cartão] bipe: ' + err.message));
   return alerta;
 }

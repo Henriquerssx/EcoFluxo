@@ -64,6 +64,33 @@ function Cartao({ c }: { c: CartaoLuna }) {
 
 export interface PedidoLuna { q?: string; n: number }
 
+/** Alerta em destaque nas sugestões da Luna (técnico). */
+export type DestaqueLuna = { id: string; titulo: string; ativo: string; nivel: 'critico' | 'atencao' | 'aviso' };
+const NIVEL_DESTAQUE = {
+  critico: { t: 'Crítico · comece por aqui', i: 'oct' },
+  atencao: { t: 'Atenção · próximo da fila', i: 'tri' },
+  aviso: { t: 'Aviso · próximo da fila', i: 'info' },
+} as const;
+
+/** Alerta da fila do técnico em destaque nas sugestões: qual é, onde, e os dois próximos passos. */
+function DestaqueAlerta({ d, compacto = false, perguntar, abrir }: { d: DestaqueLuna; compacto?: boolean; perguntar: (q: string) => void; abrir: () => void }) {
+  const n = NIVEL_DESTAQUE[d.nivel];
+  return (
+    <div className={'luna-dest luna-dest--' + d.nivel + (compacto ? ' luna-dest--compacto' : '')} role="group" aria-label={'Alerta em destaque: ' + n.t}>
+      <span className="ic" aria-hidden="true"><Icone n={n.i} cls="sm" /></span>
+      <div className="t">
+        <small>{n.t}</small>
+        <b>{d.titulo}</b>
+        {compacto ? null : <span>{d.ativo}</span>}
+      </div>
+      <div className="acts">
+        <button type="button" className="btn btn--sm btn--line" onClick={() => perguntar('O que devo verificar primeiro no alerta "' + d.titulo + '" do ativo ' + d.ativo + '?')}>Como resolver</button>
+        <button type="button" className="btn btn--sm btn--accent" onClick={abrir}>Abrir</button>
+      </div>
+    </div>
+  );
+}
+
 /** Botões de ação da resposta (abrir a ficha, ir para outra tela). */
 function Acoes({ acoes, aoAcao }: { acoes?: AcaoLuna[]; aoAcao: (a: AcaoLuna) => void }) {
   if (!acoes?.length) return null;
@@ -117,7 +144,7 @@ const AJUSTES: { chave: ChaveLigaDesliga; titulo: string; texto: string }[] = [
 const MAX_GUARDADAS = 30;
 
 export function LunaConversa({
-  aberto, pedido, dados, edificio, contexto, aoFechar, aoAcao, aviso,
+  aberto, pedido, dados, edificio, contexto, aoFechar, aoAcao, aviso, destaque = null,
 }: {
   aberto: boolean;
   pedido: PedidoLuna | null;
@@ -129,6 +156,8 @@ export function LunaConversa({
   /** Executa uma ação da Luna (navega pela plataforma). */
   aoAcao: (a: AcaoLuna) => void;
   aviso: (msg: string) => void;
+  /** Técnico: o alerta por onde começar (o primeiro da fila sem atendimento), em destaque nas sugestões. */
+  destaque?: DestaqueLuna | null;
 }) {
   const usuario = useUsuario();
   const [msgs, setMsgs] = useState<MensagemLuna[]>([]);
@@ -510,6 +539,7 @@ export function LunaConversa({
                     <LunaAvatar tam="lg" estado={estadoHello} />
                     <h4>Oi, {prefs.tratamento || primeiroNome(usuario)}! Eu sou a <span>Luna</span></h4>
                     <p>{usuario?.perfil === 'consultor' ? 'Pergunte sobre o consumo, a saúde dos dados e o desempenho de sustentabilidade de cada prédio.' : usuario?.perfil === 'tecnico' ? 'Pergunte por onde começar, o que é mais crítico e o que aconteceu em cada alerta da sua fila.' : 'Pergunte sobre as medições, o consumo, os alertas e os dispositivos da bancada.'} Escreva ou toque no microfone e fale.</p>
+                    {destaque ? <DestaqueAlerta d={destaque} perguntar={(q) => void mindAsk(q)} abrir={() => { aoAcao({ tipo: 'abrir_alerta', alertaId: destaque.id, rotulo: '' }); aoFechar(); }} /> : null}
                     <div className="luna-sug">
                       {sugestoesDo(usuario?.perfil, contexto).map(([ic, q]) => (
                         <button type="button" key={q} onClick={() => mindAsk(q)}><span className="ic"><Icone n={ic as NomeIcone} cls="sm" /></span>{q}</button>
@@ -519,6 +549,7 @@ export function LunaConversa({
                 )}
               </div>
               <form className="mind-ft" id="mind-form" onSubmit={enviar}>
+                {msgs.length && destaque ? <DestaqueAlerta d={destaque} compacto perguntar={(q) => void mindAsk(q)} abrir={() => { aoAcao({ tipo: 'abrir_alerta', alertaId: destaque.id, rotulo: '' }); aoFechar(); }} /> : null}
                 {msgs.length ? (
                   <div className="luna-chips">
                     {sugestoesDo(usuario?.perfil, contexto).map(([ic, q]) => (

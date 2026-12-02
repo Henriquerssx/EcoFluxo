@@ -31,6 +31,10 @@ bool acionaBuzzer(bool ligar, const char* alertaId = nullptr);
 void atualizaBuzzer(uint32_t agora);
 bool buzzerLigado();
 bool buzzerConcluidoAlerta();
+// Bipes curtos de aviso (vezes de 1 a 5, BIPE_MS ligado e BIPE_MS desligado), sem bloquear o loop.
+// O toque continuo de alerta Critico tem prioridade: com ele ligado, o bipe e ignorado. Retorna
+// true se comecou a bipar.
+bool bipaAviso(uint8_t vezes);
 void iniciaLcd();
 void mostraInicio(bool sd);                    // tela de abertura do LCD
 void iniciaTesteLampadas(uint32_t agora);      // todos os LEDs acesos por um instante

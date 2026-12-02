@@ -99,6 +99,10 @@ const uint8_t PINO_SCL_WIRE1 = 17;
 // toca continuamente por DURACAO_BUZZER_MS e desliga sozinho (ou antes, se receber OFF).
 const uint8_t PINO_BUZZER = 13;
 const uint32_t DURACAO_BUZZER_MS = 5000;
+// Avisos (cartao microSD, aviso da gestao): bipes curtos, sem retain, para distinguir do Critico pelo
+// som. 2 bipes = aviso de Atencao, 3 bipes = aviso Critico; o toque continuo de 5 s fica so para
+// alerta Critico de medicao.
+const uint32_t BIPE_MS = 150;
 
 // Periodo de registro (RP10, RP13): 10 s, como no prototipo do Wokwi.
 const uint32_t INTERVALO_MS = 10000;

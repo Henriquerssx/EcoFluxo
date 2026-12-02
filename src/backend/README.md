@@ -32,7 +32,7 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 - O backend é o **único** serviço que grava no banco. Dois serviços gravando ao mesmo tempo duplicariam leituras.
 - Um ativo fica **Desconectado** após 3 ciclos sem leitura (30 s com o ciclo de 10 s da bancada).
 - Leituras com `STATUS_SENSOR_FAULT` são gravadas para auditoria, mas ficam fora dos totais e das médias.
-- Leituras válidas fora dos limiares geram alertas (veja "Alertas e visão do técnico"). Falha de sensor não gera alerta: não é anomalia do equipamento.
+- Leituras válidas fora dos limiares geram alertas (veja "Alertas e visão do técnico"). Falha de sensor não gera alerta de limite (não é anomalia do equipamento), mas 3 ciclos seguidos de falha do mesmo sensor abrem o aviso "Falha no sensor" (desconectado ou com defeito), resolvido sozinho na primeira leitura válida dele.
 - O consumo por hora usa horas cheias do relógio (14:00 às 15:00, por exemplo), calculado a partir dos valores acumulados que o ESP32 envia.
 
 ## Login e perfis de acesso
@@ -148,6 +148,7 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 - **Escalonamento:** alerta aberto sem atendimento passa para Crítico no prazo do limite (`ack_timeout_minutes`, ajustável em Limites; 30 minutos sem cadastro).
 - **Agravamento:** se um alerta está aberto em Atenção e chega uma leitura acima do limite crítico, o mesmo alerta passa a Crítico (não abre outro).
 - **Aviso de comunicação:** abre depois de 3 ciclos sem leitura e é resolvido sozinho quando a bancada volta a enviar (sem OS, porque não houve intervenção). Não acende o LED e não muda o estado do ativo.
+- **Níveis e buzzer:** Crítico (agir agora) acende o LED e toca o buzzer contínuo por 5 s; Atenção (verificar hoje) acende o LED; Aviso (informativo: comunicação, cartão microSD, falha de sensor e aviso da gestão) não acende o LED. O aviso do cartão, o de falha de sensor e o da gestão dão 2 bipes curtos no ESP32 (3 se o aviso da gestão for Crítico), sem retain.
 - **Aviso do cartão microSD:** abre quando o ESP32 publica falha em `evento/sd` (cartão ausente, erro ao abrir, gravação incompleta ou modo degradado). Só é resolvido depois de 5 minutos de cartão estável. Uma nova falha nesse intervalo mantém o mesmo aviso aberto, então um cartão com mau contato, que oscila entre falha e ok, não abre e resolve vários avisos seguidos.
 - **Escopo do técnico:** os prédios vêm de `app_metadata.predios` e são relidos a cada minuto. Se a gestão tirar um prédio, o técnico deixa de vê-lo em até 1 minuto, sem precisar sair.
 - **Tempo real por perfil:** alertas vão para o gestor e para o técnico do prédio; `status` e `botao` da bancada, só para o gestor; o consultor recebe só a contagem de leituras novas.
@@ -346,7 +347,7 @@ SENHA_TESTE_TECNICO=TROQUE_A_SENHA
 - `GEMINI_API_KEY`: chave do Google AI Studio (`Get API key`). Opcional.
 - `GEMINI_MODELO`, `GEMINI_MODELO_VOZ` e `GEMINI_VOZ`: modelo de texto, modelo de voz e voz feminina da Luna. Os valores do modelo já funcionam.
 - `GEMINI_LIMITE_DIA` e `GEMINI_LIMITE_MINUTO`: cota da Luna no plano gratuito do Gemini (padrões 200 e 10). Deixe abaixo do limite do modelo no Google AI Studio. Ao atingir o limite, a Luna responde sem IA, com os dados de agora.
-- `FATOR_EMISSAO_KG_KWH`: fator de emissão da rede (kg CO2e por kWh do Sistema Interligado Nacional, publicado pelo MCTI) para as emissões de escopo 2 na comparação e na exportação. Opcional: vazio, a plataforma não estima emissões.
+- **Referências ESG do Inteli (no código, não no `.env`):** fator de emissão do SIN (MCTI, média anual de 2023: 0,0385 kg CO2e/kWh), benchmark de energia e de água dos alertas de sustentabilidade e tarifas contratadas usadas na validação de faturas ficam em `REFERENCIA_INTELI` (`models/sustentabilidade.js`), ao lado da área (10.000 m²) e da ocupação (452 alunos) do campus, cada valor com a fonte mostrada na tela. Sem benchmark definido, os alertas comparam com a mediana do portfólio; sem tarifa definida, o consultor informa a do contrato na validação.
 - `SESSAO_SEGREDO`: segredo que assina o cookie da sessão, com no mínimo 32 caracteres. Gere um com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Sem ele, o backend usa um segredo temporário, e todos precisam entrar de novo quando o servidor reinicia.
 - `SESSAO_HORAS`: duração da sessão, em horas (de 1 a 12).
 - `PAINEL_URL`: endereço do painel. É a origem aceita nos pedidos que alteram algo (proteção contra CSRF) e a base do link do e-mail de recuperação de senha. Para abrir o painel por mais de um endereço, separe-os por vírgula; o primeiro vai no e-mail (`localhost` e `127.0.0.1` valem como o mesmo endereço). Cadastre também `PAINEL_URL/redefinir-senha` em Supabase > `Authentication` > `URL Configuration` > `Redirect URLs`; sem isso, o link do e-mail leva para a URL padrão do projeto.
@@ -486,7 +487,8 @@ npm test
 | `GET /api/alertas` | Gestor(a) | Alertas dos últimos 30 dias |
 | `GET /api/alertas/:id` | Gestor(a) | Ficha somente leitura do alerta: histórico, responsável e registro do técnico (correção e OS) |
 | `GET /api/indicadores` | Consultor(a) ESG | Consumo de energia e água hora a hora (24 h e 24 h anteriores) e o resumo da conexão |
-| `GET /api/comparacao?dias=7\|30\|90` | Consultor(a) ESG | Por edifício no período, só com leituras válidas: energia (kWh), água (m³), EUI/WUI, consumo por ocupante, série diária, qualidade dos dados, emissões de escopo 2, índice ponderado e rastreabilidade (ativo, dispositivo, sensor) |
+| `GET /api/comparacao?dias=7\|30\|90` | Consultor(a) ESG | Por edifício no período, só com leituras válidas: energia (kWh), água (m³), EUI/WUI, consumo por ocupante, série diária, qualidade dos dados, emissões de escopo 2, índice ponderado, rastreabilidade (ativo, dispositivo, sensor) e alertas de sustentabilidade (critérios LEED O+M contra o benchmark, qualidade dos dados e tendência) |
+| `POST /api/faturas/validar` | Consultor(a) ESG | Confere uma fatura de energia ou de água `{ edificio, tipo, inicio, fim, quantidade, valor, tarifaContratada? }` contra o consumo medido no período e a tarifa contratada: tarifa efetiva, desvio da tarifa (alerta acima de 15%, abusiva acima de 30%), desvio do consumo (alerta acima de 10%, com ao menos 75% dos dias medidos), valor esperado, cobrança excedente e as fórmulas. Nada é gravado |
 | `GET /api/campo` | Técnico(a) | Alertas abertos dos prédios do técnico (mais crítico primeiro) e estado de cada ativo |
 | `GET /api/campo/alertas/:id` | Técnico(a) | Ficha técnica do ativo, leitura do disparo, limite e histórico de eventos |
 | `POST /api/campo/alertas/:id/atendimento` | Técnico(a) | Aberto → em atendimento |

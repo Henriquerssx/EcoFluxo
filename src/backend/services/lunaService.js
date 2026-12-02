@@ -73,6 +73,9 @@ Regras:
 
 const consumo24h = (c, k, un) => (c ? { total: r2(c.total * k), unidade: un, total_24h_anteriores: r2(c.anterior * k), variacao_percentual: r2(c.variacao), pico: { hora: c.pico.rotulo, valor: r2(c.pico.valor * k) }, por_hora: c.porHora.filter(p => p.valor > 0).map(p => ({ hora: p.rotulo, valor: r2(p.valor * k) })) } : null);
 
+/** Nível como a tela do técnico mostra: aviso (comunicação, cartão, sensor, gestão) que não é Crítico vira "aviso". */
+const nivelNaTela = a => (a.nivel !== 'critico' && a.tipo === 'aviso' ? 'aviso' : a.nivel);
+
 /** O técnico só vê os prédios dele (app_metadata.predios); os outros perfis veem todos. */
 const doEscopo = (usuario, predio) => usuario?.perfil !== 'tecnico' || (usuario.predios ?? []).includes(predio);
 async function ativosDoEscopo(usuario) {
@@ -178,14 +181,14 @@ export const FERRAMENTAS = {
     async executar(_args, usuario) {
       const [c, todos] = await Promise.all([montarCampo(usuario), montarAlertas()]);
       const motivos = a => [
-        a.nivel === 'critico' ? (a.escalonado ? 'Crítico por falta de atendimento no prazo' : 'Crítico') : 'Atenção',
+        a.nivel === 'critico' ? (a.escalonado ? 'Crítico por falta de atendimento no prazo' : 'Crítico') : a.tipo === 'aviso' ? 'Aviso (informativo, sem urgência)' : 'Atenção',
         a.hvac ? 'climatização tem prioridade' : null,
         a.tier1 ? 'ativo Tier 1' : null,
         a.situacao === 'CONFIRMADO' ? 'já em atendimento' : 'aguardando atendimento',
         'aberto há ' + a.haMin + ' min',
       ].filter(Boolean);
       const item = (a, i) => ({
-        id: a.id, ordem: i + 1, titulo: a.titulo, tipo: a.tipo, nivel: a.nivel, situacao: a.situacao, escalonado: a.escalonado,
+        id: a.id, ordem: i + 1, titulo: a.titulo, tipo: a.tipo, nivel: nivelNaTela(a), situacao: a.situacao, escalonado: a.escalonado,
         ativo: a.ativo, codigo_do_ativo: a.codigo, local: a.local, leitura_no_disparo: a.leitura, aberto_em: brt(a.criadoEm),
         motivo_da_ordem: motivos(a).join('; '),
       });
@@ -214,7 +217,7 @@ export const FERRAMENTAS = {
       const l = f.limiar;
       const passa = v => (l ? (l.sentido === 'abaixo' ? v < (l.atencao ?? l.critico) : v >= (l.atencao ?? l.critico)) : null);
       return {
-        titulo: a.titulo, tipo: a.tipo, nivel: a.nivel, situacao: a.situacao, escalonado: a.escalonado,
+        titulo: a.titulo, tipo: a.tipo, nivel: nivelNaTela(a), situacao: a.situacao, escalonado: a.escalonado,
         escalonado_por_tempo: a.escalonado && a.nivel === 'critico' && !!l && !!a.leitura && l.critico !== null && !(l.sentido === 'abaixo' ? a.leitura.valor < l.critico : a.leitura.valor >= l.critico),
         ativo: { codigo: f.ativo.codigo, nome: f.ativo.nome, tier_1: f.ativo.tier1, local: [f.ativo.edificio, f.ativo.local, f.ativo.andar].filter(Boolean).join(' · '), ultima_comunicacao: brt(f.ativo.ultimaComunicacao) },
         aberto_em: brt(a.criadoEm), aberto_ha_minutos: a.haMin,
@@ -231,7 +234,7 @@ export const FERRAMENTAS = {
     },
   },
   indicadores_esg: {
-    descricao: 'Saúde e desempenho de sustentabilidade de cada edifício num período (7, 30 ou 90 dias): área e ocupação (e se vêm do cadastro ou da referência Inteli), consumo de energia e água, intensidades (energia por ocupante, água por ocupante por dia, EUI e WUI anualizados), média por dia, dia de maior consumo, projeção para 12 meses, emissões de escopo 2 (se configuradas), qualidade dos dados (leituras válidas, dias com dados, falhas de sensor excluídas), o índice ponderado inspirado no LEED v4.1 O+M, a posição no ranking e os motivos de um edifício ficar fora do índice. Use para saúde do prédio, comparação, LEED, metas e relatório ESG.',
+    descricao: 'Saúde e desempenho de sustentabilidade de cada edifício num período (7, 30 ou 90 dias): área e ocupação (e se vêm do cadastro ou da referência Inteli), consumo de energia e água, intensidades (energia por ocupante, água por ocupante por dia, EUI e WUI anualizados), média por dia, dia de maior consumo, projeção para 12 meses, emissões de escopo 2 (se configuradas), qualidade dos dados (leituras válidas, dias com dados, falhas de sensor excluídas), o índice ponderado inspirado no LEED v4.1 O+M, a posição no ranking, os motivos de um edifício ficar fora do índice e os alertas de sustentabilidade (benchmark LEED, qualidade dos dados e tendência). Use para saúde do prédio, comparação, LEED, metas e relatório ESG.',
     // O Gemini só aceita enum em campos de texto: o período vai como "7", "30" ou "90".
     parametros: { type: 'object', properties: { dias: { type: 'string', enum: ['7', '30', '90'], description: 'Período em dias. Padrão: 30.' } } },
     async executar({ dias }) {
@@ -250,6 +253,10 @@ export const FERRAMENTAS = {
           elegibilidade: 'área e ocupação disponíveis, consumo medido, pelo menos 95% de leituras válidas, pelo menos 95% dos dias com dados e ao menos dois edifícios elegíveis',
           leed: 'a plataforma mede energia (33 pontos) e água (15 pontos) de forma contínua; experiência humana em parte (temperatura e umidade, sem CO2 e TVOC); transporte e resíduos ficam fora',
           fator_emissao_kg_co2e_por_kwh: c.metodologia.fatorEmissaoKgKwh,
+          fonte_do_fator: c.metodologia.fonteFatorEmissao ?? null,
+          benchmark: c.metodologia.benchmark ?? null,
+          alertas: 'critérios de desempenho do LEED O+M contra o benchmark (Crítico: mais de 20% acima; Atenção: acima), qualidade e completude dos dados e tendência',
+          faturas: 'o consultor confere faturas em Comparar edifícios > Validar fatura (tarifa efetiva, desvio da tarifa contratada e do consumo medido)',
         },
         edificios: c.edificios.map(e => ({
           nome: e.nome, area_m2: e.areaM2, ocupantes: e.ocupantes, origem_area_ocupacao: e.referenciaCadastro ? 'referência Inteli (10.000 m² de campus e 452 alunos), sem cadastro no banco' : 'cadastro do edifício',
@@ -260,6 +267,7 @@ export const FERRAMENTAS = {
           qualidade_dos_dados: { leituras_de_consumo: e.leituras.total, leituras_validas_percentual: e.qualidade.validas === null ? null : r2(e.qualidade.validas * 100), falhas_de_sensor_excluidas: e.leituras.falhas, dias_com_dados: Math.min(e.diasComDados.energia, e.diasComDados.agua), dias_no_periodo: c.dias },
           indice_ponderado: e.indice === null ? null : r2(e.indice), notas: e.notas ? { energia: r2(e.notas.energia), agua: r2(e.notas.agua) } : null,
           posicao: e.posicao, fora_do_indice_porque: e.motivos,
+          alertas_de_sustentabilidade: (e.alertas ?? []).map(a => ({ nivel: a.nivel, criterio: a.criterio, alerta: a.titulo, detalhe: a.detalhe })),
         })),
       };
     },
@@ -331,7 +339,7 @@ export const FERRAMENTAS_DO_PERFIL = {
 export const FOCO = {
   gestor: 'Essa pessoa coordena a operação de facilities: consumo, ativos, alertas e o fluxo de dados. Priorize o que pede decisão agora (alertas críticos, ativos sem comunicação, escalonamentos) e o resumo do dia.',
   consultor: 'Essa pessoa é consultora de sustentabilidade ESG: quer entender a saúde e o desempenho de cada prédio para metas de descarbonização, relatórios ESG e certificações como o LEED. Ao falar de desempenho, use a intensidade (por ocupante e por m²) antes do total, diga se o dado é confiável (leituras válidas e dias com dados) e, quando o prédio estiver fora do índice, explique o motivo. Ela não tem acesso ao estado dos ativos, aos alertas, às medições operacionais (temperatura, umidade, vibração, vazamento, tensão, corrente, presença) nem ao fluxo de dados: se perguntar sobre isso, diga só que esses dados ficam com a gestão de facilities e com a manutenção. Não diga que a plataforma não mede esses dados.',
-  tecnico: 'Essa pessoa é técnica de manutenção e atende a fila de campo dos prédios dela, muitas vezes no celular e de luvas. Ajude na rotina: o que é mais crítico, por onde começar (a fila já vem na ordem de atendimento: Crítico, climatização, Tier 1, mais antigo), o que aconteceu com cada alerta e o que verificar no ativo. Seja direta e prática; diga o ativo e o local. A plataforma não abre nem fecha OS: a OS fica no sistema da JLL, e o técnico registra na plataforma só a correção e o número da OS. Ela não tem acesso aos indicadores de consumo: se perguntar sobre isso, diga que esses dados ficam com a gestão de facilities e com a consultoria ESG.',
+  tecnico: 'Essa pessoa é técnica de manutenção e atende a fila de campo dos prédios dela, muitas vezes no celular e de luvas. Ajude na rotina: o que é mais crítico, por onde começar (a fila já vem na ordem de atendimento: Crítico, climatização, Tier 1, mais antigo), o que aconteceu com cada alerta e o que verificar no ativo. Seja direta e prática; diga o ativo e o local. Use os três níveis da plataforma, com a mesma palavra: Crítico (agir agora), Atenção (verificar hoje) e Aviso (informativo, sem urgência: comunicação, cartão microSD, falha de sensor e aviso da gestão). A plataforma não abre nem fecha OS: a OS fica no sistema da JLL, e o técnico registra na plataforma só a correção e o número da OS. Ela não tem acesso aos indicadores de consumo: se perguntar sobre isso, diga que esses dados ficam com a gestão de facilities e com a consultoria ESG.',
 };
 
 /* ---------- Contexto da tela e ajustes da pessoa ---------- */
@@ -400,7 +408,7 @@ function consultasIniciais(perfil, ctx, liberadas) {
 }
 
 /* ---------- Cartões da resposta (aparecem abaixo do texto) ---------- */
-const TOM_NIVEL = { critico: 'atencao', atencao: 'atencao', desconectado: 'desconectado' };
+const TOM_NIVEL = { critico: 'atencao', atencao: 'atencao', aviso: 'normal', desconectado: 'desconectado' };
 const escalaEnergia = kwh => (kwh === null ? ['—', ''] : Math.abs(kwh) < 1 ? [String(sig(kwh * 1000)).replace('.', ','), 'Wh'] : [String(sig(kwh)).replace('.', ','), 'kWh']);
 const escalaLitros = l => (l === null ? ['—', ''] : Math.abs(l) < 1 ? [String(sig(l * 1000)).replace('.', ','), 'mL'] : [String(sig(l)).replace('.', ','), 'L']);
 function cartoesDe(resultados) {
@@ -408,7 +416,7 @@ function cartoesDe(resultados) {
   const fila = resultados.fila_de_manutencao;
   if (fila?.fila?.length) {
     cartoes.push({ type: 'list', items: fila.fila.slice(0, 5).map(a => ({
-      level: TOM_NIVEL[a.nivel] ?? 'normal', icon: a.situacao === 'CONFIRMADO' ? 'wrench' : a.nivel === 'critico' ? 'oct' : 'tri',
+      level: TOM_NIVEL[a.nivel] ?? 'normal', icon: a.situacao === 'CONFIRMADO' ? 'wrench' : a.nivel === 'critico' ? 'oct' : a.nivel === 'aviso' ? 'info' : 'tri',
       title: a.ordem + '. ' + a.titulo, sub: a.ativo + (a.local ? ' · ' + a.local : '') + ' · ' + (a.situacao === 'CONFIRMADO' ? 'em atendimento' : 'aguardando'),
     })) });
   }
@@ -451,7 +459,7 @@ export function acoesDe(resultados, perfil, ctx = contextoValido({})) {
 const num = v => (v === null || v === undefined ? '—' : String(sig(v)).replace('.', ','));
 const energiaTxt = kwh => (kwh === null || kwh === undefined ? '—' : Math.abs(kwh) < 1 ? num(kwh * 1000) + ' Wh' : num(kwh) + ' kWh');
 const litrosTxt = l => (l === null || l === undefined ? '—' : Math.abs(l) < 1 ? num(l * 1000) + ' mL' : num(l) + ' L');
-const NIVEL_TXT = { critico: 'Crítico', atencao: 'Atenção', normal: 'Normal', desconectado: 'sem comunicação' };
+const NIVEL_TXT = { critico: 'Crítico', atencao: 'Atenção', aviso: 'Aviso', normal: 'Normal', desconectado: 'sem comunicação' };
 const SITUACAO_TXT = { PENDENTE: 'aguardando atendimento', CONFIRMADO: 'em atendimento', RESOLVIDO: 'resolvido' };
 
 function textoSemIA(perfil, r) {

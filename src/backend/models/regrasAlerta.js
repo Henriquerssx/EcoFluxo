@@ -14,6 +14,7 @@ export const CATEGORIAS = {
   vazamento: 'Vazamento',
   vibracao: 'Vibração',
   comunicacao: 'Comunicação',
+  sensor: 'Falha de sensor',
   aviso: 'Aviso da gestão',
   presenca: 'Presença de pessoas',
 };
@@ -29,6 +30,7 @@ const CATEGORIA_DA_MEDICAO = {
   vibracao_rms: 'vibracao',
   comunicacao: 'comunicacao',
   cartao_sd: 'comunicacao',   // saúde do dispositivo, como a falta de comunicação
+  falha_sensor: 'sensor',      // sensor desconectado ou com defeito (dispositivo segue comunicando)
   aviso: 'aviso',
   passagens: 'presenca',
 };

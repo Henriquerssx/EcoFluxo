@@ -111,7 +111,7 @@ export function abaMetodologia(c: Comparacao | null): Aba {
     ['Nota de cada critério', '100 para a menor intensidade entre os edifícios elegíveis; os demais recebem melhor ÷ próprio × 100'],
     ['Elegibilidade', 'Área e ocupação cadastradas, energia e água medidas, ≥ ' + fDec((m?.metaQualidade ?? 0.95) * 100, 0) + '% de leituras válidas, ≥ ' + fDec((m?.metaQualidade ?? 0.95) * 100, 0) + '% dos dias com dados e ao menos dois edifícios elegíveis'],
     ['Fora do índice', 'Resíduos, transporte e experiência humana (não medidos pela plataforma; não são estimados)'],
-    ['Emissões escopo 2', m?.fatorEmissaoKgKwh ? 'GHG Protocol, abordagem por localização: ' + m.fatorEmissaoKgKwh + ' kg CO2e/kWh (SIN)' : 'Não calculadas: fator de emissão do SIN não configurado (FATOR_EMISSAO_KG_KWH)'],
+    ['Emissões escopo 2', m?.fatorEmissaoKgKwh ? 'GHG Protocol, abordagem por localização: ' + m.fatorEmissaoKgKwh + ' kg CO2e/kWh (SIN)' : 'Não calculadas: fator de emissão do SIN indisponível'],
     ['Rastreabilidade', 'Cada consumo aponta o ativo, o dispositivo, o sensor e a última leitura de origem (aba Rastreabilidade)'],
     ['Origem da hora', 'Leituras reenviadas do cartão microSD sem relógio sincronizado têm a hora reconstruída pelo boot (erro menor que um ciclo) ou estimada após corte de energia; as demais usam o relógio do dispositivo (NTP)'],
   ];

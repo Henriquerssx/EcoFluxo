@@ -21,13 +21,75 @@ import { esquemaResolucao, type DadosResolucao } from '@/lib/validacao';
 import { ChipNivel, Estado, Icone, LEITURA, LVL, Rb, SIT, iconeDaCategoria, iconeDoTipo } from './ui';
 
 export type AbaCampo = 'inicio' | 'alertas' | 'conta';
-type Filtro = 'all' | 'critico' | 'atencao' | 'andamento';
+type Filtro = 'all' | 'aguardando' | 'andamento';
+
+/**
+ * Nível de cada ocorrência na fila, com a mesma palavra, cor e ícone em toda a plataforma:
+ * - Crítico: agir agora (alerta de medição: LED e buzzer contínuo por 5 s);
+ * - Atenção: verificar hoje (LED);
+ * - Aviso: informativo, sem urgência (comunicação, cartão microSD, falha de sensor, aviso da gestão).
+ *   Cartão, sensor e aviso da gestão dão 2 bipes (3 se o aviso da gestão for Crítico).
+ * Aviso da gestão marcado como Crítico entra em Crítico.
+ */
+export type Secao = 'critico' | 'atencao' | 'aviso';
+export const secaoDo = (a: Pick<AlertaTela, 'nivel' | 'tipo' | 'categoria'>): Secao =>
+  a.nivel === 'critico' ? 'critico' : a.tipo === 'aviso' || a.categoria === 'aviso' || a.categoria === 'comunicacao' || a.categoria === 'sensor' ? 'aviso' : 'atencao';
+export const SECAO: Record<Secao, { t: string; plural: string; o: string; i: 'oct' | 'tri' | 'info' }> = {
+  critico: { t: 'Crítico', plural: 'Críticos', o: 'agir agora', i: 'oct' },
+  atencao: { t: 'Atenção', plural: 'Atenção', o: 'verificar hoje', i: 'tri' },
+  aviso: { t: 'Aviso', plural: 'Avisos', o: 'informativo, sem urgência', i: 'info' },
+};
+/**
+ * Contingência no próprio atendimento: o que fazer nos avisos de saúde do dispositivo, com os passos
+ * que o firmware suporta (reencaixe do cartão, portal do Wi-Fi pelo botão, EN para sair do modo
+ * degradado) e o que a plataforma faz sozinha enquanto isso.
+ */
+const CONTINGENCIA: Record<string, { passos: string[]; enquanto: string }> = {
+  cartao_sd: {
+    passos: [
+      'Desligue o ESP32 e reencaixe o cartão microSD (formatado em FAT32).',
+      'Ligue de novo e confira no LCD: "SD: OK" na abertura e sem "SD!" nas telas.',
+      'Se o aviso voltar, troque o cartão e confira a fonte e o cabo de alimentação.',
+      'Se o LCD mostrar "SD: DESATIVADO" (modo degradado), aperte o botão EN depois de corrigir.',
+    ],
+    enquanto: 'As leituras seguem pela rede, sem a cópia no cartão. O aviso se resolve sozinho depois de 5 min de cartão estável.',
+  },
+  comunicacao: {
+    passos: [
+      'Confira se o ESP32 está ligado e com os LEDs de estado acesos.',
+      'Se a rede Wi-Fi mudou, segure o botão do ESP32 por 10 s para abrir o portal e escolha a rede.',
+      'Se continuar sem enviar, desligue e ligue o ESP32.',
+    ],
+    enquanto: 'Com o cartão microSD, nada se perde: ao voltar, o ESP32 envia o que ficou guardado. O aviso se resolve sozinho quando a bancada volta a enviar.',
+  },
+  falha_sensor: {
+    passos: [
+      'Confira o cabo e o conector do sensor no ESP32 (fio solto é a causa mais comum).',
+      'Em "Outras leituras do ativo", confira se a medição do sensor aparece com falha.',
+      'Se o cabo estiver firme, desligue e ligue o ESP32; persistindo, troque o sensor.',
+    ],
+    enquanto: 'As leituras desse sensor ficam fora dos totais e não disparam alerta de limite. O aviso se resolve sozinho na primeira leitura válida.',
+  },
+};
+/** Alertas de medição: o atendimento quando o técnico não pode resolver na hora. */
+const CONTINGENCIA_MEDICAO = {
+  passos: [
+    'Confira em "Agora" se a leitura ainda está fora do limite: se voltou ao normal, registre o que foi visto.',
+    'Leitura impossível (ex.: salto brusco) costuma ser sensor solto: confira o sensor antes do equipamento.',
+    'Inicie o atendimento para a equipe saber que alguém está no local.',
+    'Sem como resolver agora: mantenha o alerta em atendimento e avise a gestão; ao concluir, registre a correção com o nº da OS da JLL.',
+  ],
+  enquanto: 'Atenção sem atendimento no prazo do limite vira Crítico (escalonado), e o buzzer do ESP32 toca.',
+};
+
+/** Título sem o código do dispositivo entre parênteses: o ativo já diz onde é. */
+export const tituloCurto = (t: string) => t.replace(/\s*\([^)]*\)\s*$/, '');
 
 /** Tempo sem leitura (em minutos, com fração): "40 s", "12 min", "1 h 05". */
 const tempoSemLeitura = (min: number) => (min < 1 ? Math.max(1, Math.round(min * 60)) + ' s' : dur(Math.round(min)));
 /** Leitura do alerta: no de comunicação, o valor é o tempo sem leitura; aviso da gestão não tem. */
-const textoLeitura = (a: Pick<AlertaTela, 'categoria' | 'leitura'>) =>
-  !a.leitura || a.categoria === 'aviso' ? null : a.categoria === 'comunicacao' ? 'sem leitura há ' + tempoSemLeitura(a.leitura.valor) : valorLeitura(a.leitura);
+const textoLeitura = (a: Pick<AlertaTela, 'categoria' | 'leitura' | 'medicao'>) =>
+  !a.leitura || a.categoria === 'aviso' || a.medicao === 'cartao_sd' || a.medicao === 'falha_sensor' ? null : a.medicao === 'comunicacao' ? 'sem leitura há ' + tempoSemLeitura(a.leitura.valor) : valorLeitura(a.leitura);
 
 /** Linha curta da situação: "Sem confirmação · há 8 min" ou "Em atendimento · há 12 min". */
 const haTempo = (min: number) => (min < 1 ? 'agora' : 'há ' + dur(min));
@@ -39,27 +101,35 @@ function ChipSituacao({ s }: { s: AlertaTela['situacao'] }) {
 }
 
 /** Cartão do alerta: ícone da categoria, ativo, anomalia e a situação. Toque abre a ficha. */
-function CartaoAlerta({ a, i, abrir }: { a: AlertaTela; i: number; abrir: () => void }) {
+function CartaoAlerta({ a, i, abrir, comNivel = false }: { a: AlertaTela; i: number; abrir: () => void; comNivel?: boolean }) {
+  const s = secaoDo(a);
   return (
-    <article className="acard m-card acard--click" style={{ '--i': i } as CSSProperties} role="button" tabIndex={0} aria-label={'Abrir a ficha: ' + a.ativo + ', ' + a.titulo}
+    <article className={'acard m-card acard--click acard--' + s} style={{ '--i': i } as CSSProperties} role="button" tabIndex={0}
+      aria-label={SECAO[s].t + ': ' + tituloCurto(a.titulo) + ', ' + a.ativo + '. ' + linhaSituacao(a) + '. Abrir a ficha.'}
       onClick={abrir} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } }}>
       <div className="row">
-        <span className={'ic ' + a.nivel}><Icone n={iconeDaCategoria(a.categoria)} /></span>
+        <span className={'ic ' + s} aria-hidden="true"><Icone n={iconeDaCategoria(a.categoria)} /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <b>{a.ativo}</b>
-          <small>{a.titulo}</small>
+          {comNivel ? <span className={'m-nivel m-nivel--' + s}><Icone n={SECAO[s].i} cls="xs" />{SECAO[s].t + ' · ' + SECAO[s].o}</span> : null}
+          <b>{tituloCurto(a.titulo)}</b>
+          <small>{a.ativo + (a.hvac && s !== 'aviso' ? ' · climatização' : '')}</small>
+          <small className={'m-sit' + (a.situacao === 'CONFIRMADO' ? ' m-sit--and' : '')}>{linhaSituacao(a) + (a.escalonado ? ' · escalonado' : '')}</small>
         </div>
         <span className="rb rb--line rb--sm" aria-hidden="true"><Icone n="arrowR" cls="sm" /></span>
       </div>
-      <div className="meta">
-        <span className="meta-chips">
-          <ChipNivel nivel={a.nivel} />
-          {a.tipo === 'aviso' || a.categoria === 'aviso' ? <span className="chip chip--plain"><Icone n="info" cls="sm" />Aviso</span> : null}
-          {a.hvac && a.tipo !== 'aviso' ? <span className="chip chip--esc">HVAC</span> : null}
-        </span>
-        <small>{linhaSituacao(a)}</small>
-      </div>
     </article>
+  );
+}
+
+/** Contagem por nível, na mesma ordem e com as mesmas palavras da lista. */
+function ResumoNiveis({ alertas }: { alertas: AlertaTela[] }) {
+  const n = (s: Secao) => alertas.filter((a) => secaoDo(a) === s).length;
+  return (
+    <div className="m-niveis" aria-label="Fila por nível">
+      {(['critico', 'atencao', 'aviso'] as Secao[]).map((s) => (
+        <span key={s} className={'m-niv m-niv--' + s + (n(s) ? '' : ' m-niv--zero')}><Icone n={SECAO[s].i} cls="xs" /><b className="num">{n(s)}</b>{n(s) === 1 ? SECAO[s].t : SECAO[s].plural}</span>
+      ))}
+    </div>
   );
 }
 
@@ -86,14 +156,15 @@ function Inicio({ d, usuario, ir, abrir }: { d: Campo | null; usuario: Usuario; 
             </div>
             <div className="big num">{d ? pendentes.length : '—'}</div>
             <div className="cap">
-              {!d ? 'Carregando a fila…' : pendentes.length ? 'alerta' + (pendentes.length === 1 ? '' : 's') + ' aguardando atendimento' : 'Nenhum alerta aguardando. Bom trabalho.'}
+              {!d ? 'Carregando a fila…' : pendentes.length ? 'aguardando atendimento' : 'Nenhum alerta aguardando. Bom trabalho.'}
               {andamento ? ' · ' + andamento + ' em atendimento' : ''}
             </div>
           </section>
+          {alertas.length ? <ResumoNiveis alertas={alertas} /> : null}
           {proximo ? (
             <>
-              <div className="cap m-rotulo">Próximo atendimento sugerido</div>
-              <CartaoAlerta a={proximo} i={1} abrir={() => abrir(proximo.id)} />
+              <div className="cap m-rotulo">Comece por aqui</div>
+              <CartaoAlerta a={proximo} i={1} abrir={() => abrir(proximo.id)} comNivel />
             </>
           ) : null}
           <button className="btn btn--accent m-bloco" onClick={() => ir('alertas')}>Ver alertas <Icone n="arrowR" cls="sm" /></button>
@@ -108,20 +179,29 @@ function Inicio({ d, usuario, ir, abrir }: { d: Campo | null; usuario: Usuario; 
 const ORDEM_ATIVO: Record<Nivel, number> = { critico: 0, atencao: 1, desconectado: 2, normal: 3 };
 function EstadoAtivos({ ativos, carregado }: { ativos: AtivoCampo[]; carregado: boolean }) {
   const lista = ativos.slice().sort((a, b) => ORDEM_ATIVO[a.estado] - ORDEM_ATIVO[b.estado] || a.nome.localeCompare(b.nome));
+  const foraDoNormal = lista.filter((a) => a.estado !== 'normal');
+  const normais = lista.length - foraDoNormal.length;
+  const item = (a: AtivoCampo) => (
+    <li key={a.id}>
+      <span className={'av lv-' + a.estado}><Icone n={iconeDoTipo(a.tipo)} /></span>
+      <div className="t"><b>{a.nome}</b><small>{a.principal ? nomeMedicao(a.principal.medicao) + ' ' + valorLeitura(a.principal) + ' · ' + haQuanto(a.principal.em) : 'sem leitura · ' + haQuanto(a.ultimaComunicacao)}</small></div>
+      <ChipNivel nivel={a.estado} />
+    </li>
+  );
   return (
     <section className="card m-ativos" aria-label="Estado dos ativos">
       <h3>Estado dos ativos</h3>
-      {lista.length ? (
-        <ul className="plist">
-          {lista.map((a) => (
-            <li key={a.id}>
-              <span className={'av lv-' + a.estado}><Icone n={iconeDoTipo(a.tipo)} /></span>
-              <div className="t"><b>{a.nome}</b><small>{a.codigo + ' · ' + (a.principal ? nomeMedicao(a.principal.medicao) + ' ' + valorLeitura(a.principal) + ' · ' + haQuanto(a.principal.em) : 'sem leitura · ' + haQuanto(a.ultimaComunicacao))}</small></div>
-              <ChipNivel nivel={a.estado} />
-            </li>
-          ))}
-        </ul>
-      ) : <div className="empty">{carregado ? 'Nenhum ativo nos seus prédios.' : 'Carregando os ativos…'}</div>}
+      {!lista.length ? <div className="empty">{carregado ? 'Nenhum ativo nos seus prédios.' : 'Carregando os ativos…'}</div> : (
+        <>
+          {foraDoNormal.length ? <ul className="plist">{foraDoNormal.map(item)}</ul> : <p className="cap m-ok"><Icone n="check" cls="xs" />Todos os ativos estão normais.</p>}
+          {normais && foraDoNormal.length ? (
+            <details className="det-mais m-normais">
+              <summary>{normais + (normais === 1 ? ' ativo normal' : ' ativos normais')}</summary>
+              <ul className="plist">{lista.filter((a) => a.estado === 'normal').map(item)}</ul>
+            </details>
+          ) : null}
+        </>
+      )}
     </section>
   );
 }
@@ -130,17 +210,27 @@ function EstadoAtivos({ ativos, carregado }: { ativos: AtivoCampo[]; carregado: 
 function ListaAlertas({ d, abrir }: { d: Campo | null; abrir: (id: string) => void }) {
   const [filtro, setFiltro] = useState<Filtro>('all');
   const alertas = d?.alertas ?? [];
-  const passa = (a: AlertaTela, f: Filtro) => f === 'all' || (f === 'andamento' ? a.situacao === 'CONFIRMADO' : a.nivel === f);
+  const passa = (a: AlertaTela, f: Filtro) => f === 'all' || (f === 'andamento' ? a.situacao === 'CONFIRMADO' : a.situacao === 'PENDENTE');
   const lista = alertas.filter((a) => passa(a, filtro));
+  let i = 0;
   return (
     <>
-      <div className="m-topo"><h2>Alertas</h2><p className="lead">Ocorrências que precisam de atenção</p></div>
+      <div className="m-topo"><h2>Alertas</h2><p className="lead">Do mais grave ao menos grave</p></div>
       <div className="mfilt" role="group" aria-label="Filtrar alertas">
-        {([['all', 'Todos'], ['critico', 'Crítico'], ['atencao', 'Atenção'], ['andamento', 'Em atendimento']] as [Filtro, string][]).map(([k, t]) => (
+        {([['all', 'Todos'], ['aguardando', 'Aguardando'], ['andamento', 'Em atendimento']] as [Filtro, string][]).map(([k, t]) => (
           <button key={k} className="stchip" aria-pressed={filtro === k} onClick={() => setFiltro(k)}>{t}<span className="n">{alertas.filter((a) => passa(a, k)).length}</span></button>
         ))}
       </div>
-      {lista.length ? lista.map((a, i) => <CartaoAlerta key={a.id} a={a} i={i} abrir={() => abrir(a.id)} />) : (
+      {lista.length ? (['critico', 'atencao', 'aviso'] as Secao[]).map((s) => {
+        const da = lista.filter((a) => secaoDo(a) === s);
+        if (!da.length) return null;
+        return (
+          <section key={s} className={'m-secao m-secao--' + s} aria-label={SECAO[s].plural + ': ' + SECAO[s].o}>
+            <h3 className="m-secao-cab"><Icone n={SECAO[s].i} cls="sm" />{SECAO[s].plural}<span className="num">{da.length}</span><small>{SECAO[s].o}</small></h3>
+            {da.map((a) => <CartaoAlerta key={a.id} a={a} i={i++} abrir={() => abrir(a.id)} />)}
+          </section>
+        );
+      }) : (
         <div className="empty">{d ? (filtro === 'all' ? 'Nenhum alerta aberto nos seus prédios.' : 'Nenhum alerta neste filtro.') : 'Carregando a fila…'}</div>
       )}
     </>
@@ -202,11 +292,12 @@ function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: num
       </div>
       <div className="m-ficha-cab">
         <div className="meta-chips">
-          <ChipNivel nivel={a.nivel} /><ChipSituacao s={a.situacao} />
+          <ChipSituacao s={a.situacao} />
           {aviso_ ? <span className="chip chip--plain"><Icone n="megafone" cls="sm" />Aviso da gestão</span> : null}
           {a.escalonado ? <span className="chip chip--esc"><Icone n="bell" cls="sm" />Escalonado</span> : null}
         </div>
-        <h2>{a.titulo}</h2>
+        <h2>{tituloCurto(a.titulo)}</h2>
+        <p className={'m-nivel m-nivel--' + secaoDo(a)}><Icone n={SECAO[secaoDo(a)].i} cls="xs" />{SECAO[secaoDo(a)].t + ' · ' + SECAO[secaoDo(a)].o}</p>
         <p className="m-ficha-onde">
           <b>{at.nome}</b>{' · ' + ([at.edificio, at.local, at.andar].filter(Boolean).join(' · ') || '—')}
           <small>{[at.codigo, at.tier1 ? 'Tier 1' : null, (aviso_ ? 'enviado ' : 'aberto ') + quando(a.criadoEm) + ' (' + haTempo(a.haMin) + ')', a.responsavel ? 'com ' + a.responsavel : a.situacao === 'PENDENTE' ? 'ninguém atendendo' : null].filter(Boolean).join(' · ')}</small>
@@ -222,16 +313,28 @@ function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: num
             <div><dt>Agora</dt><dd className="num">{r.agora ? r.agora.texto : '—'}<small className={'fonte' + (r.agora?.dentro ? ' fonte--ok' : '')}>{!r.agora ? 'sem leitura recente' : r.agora.falha ? 'falha de sensor' : r.agora.dentro === null ? quando(r.agora.em) : r.agora.dentro ? 'voltou ao normal' : 'ainda fora do limite'}</small></dd></div>
           </>
         ) : (
-          <div className="wide"><dt>{a.categoria === 'comunicacao' ? 'Tempo sem leitura' : 'O que houve'}</dt><dd>{a.categoria === 'comunicacao' && a.leitura ? tempoSemLeitura(a.leitura.valor) : a.mensagem}</dd></div>
+          <div className="wide"><dt>{a.medicao === 'comunicacao' ? 'Tempo sem leitura' : 'O que houve'}</dt><dd>{a.medicao === 'comunicacao' && a.leitura ? tempoSemLeitura(a.leitura.valor) : a.mensagem}</dd></div>
         )}
-        {aviso_ ? null : (
+        {/* Cartão microSD: saúde do dispositivo, sem faixa configurada (o passo a passo vem abaixo). */}
+        {aviso_ || a.medicao === 'cartao_sd' || a.medicao === 'falha_sensor' ? null : (
           <div className="wide">
             <dt>Faixa configurada</dt>
-            <dd>{a.categoria === 'comunicacao' ? '3 ciclos sem leitura' : r.faixa ?? limiteTxt ?? '—'}<small className="fonte">{a.categoria === 'comunicacao' ? 'Regra de comunicação (RF07)' : l?.fonte ?? ''}</small></dd>
+            <dd>{a.medicao === 'comunicacao' ? '3 ciclos sem leitura' : r.faixa ?? limiteTxt ?? '—'}<small className="fonte">{a.medicao === 'comunicacao' ? 'Regra de comunicação (RF07)' : l?.fonte ?? ''}</small></dd>
             {r.criticoPorTempo ? <dd className="m-tempo"><Icone n="bell" cls="xs" />Crítico por tempo: sem atendimento no prazo (o valor está na faixa de atenção).</dd> : null}
           </div>
         )}
       </dl>
+
+      {a.situacao !== 'RESOLVIDO' && !aviso_ ? (() => {
+        const c = CONTINGENCIA[a.medicao] ?? CONTINGENCIA_MEDICAO;
+        return (
+          <details className="card m-contingencia det-mais" open={!!CONTINGENCIA[a.medicao]} aria-label="O que fazer agora">
+            <summary><Icone n="wrench" cls="sm" />O que fazer agora</summary>
+            <ol>{c.passos.map((p) => <li key={p}>{p}</li>)}</ol>
+            <p className="cap"><Icone n="info" cls="xs" /> {c.enquanto}</p>
+          </details>
+        );
+      })() : null}
 
       {a.situacao === 'CONFIRMADO' && registrando ? (
         <section className="card m-form m-form--edicao" aria-label="Registrar correção">
@@ -261,12 +364,12 @@ function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: num
         </section>
       ) : null}
 
-      <section className="card m-hist" aria-label="Histórico">
-        <h3>Histórico</h3>
+      <details className="card m-hist det-mais" aria-label="Histórico do atendimento">
+        <summary>{'Histórico do atendimento (' + f.historico.length + ')'}</summary>
         <ul className="tl">
           {f.historico.map((h, i) => <li key={i}>{h.texto}<small>{quando(h.em) + ' · ' + h.por + (h.detalhe ? ' · ' + h.detalhe : '')}</small></li>)}
         </ul>
-      </section>
+      </details>
 
       {r.outras.length ? (
         <details className="card m-hist det-mais" aria-label="Outras leituras do ativo">

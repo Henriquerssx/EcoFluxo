@@ -22,7 +22,7 @@ const auditados = [];
 mock.module('../services/visaoGeralService.js', { namedExports: { montarVisaoGeral: async () => visao } });
 mock.module('../services/ativosService.js', { namedExports: { montarAtivos: async () => ({ ativos: [], ciclosSemLeitura: 3 }) } });
 mock.module('../services/alertasService.js', { namedExports: { montarAlertas: async () => ({ alertas: [] }) } });
-mock.module('../services/comparacaoService.js', { namedExports: { montarComparacao: async () => ({ edificios: [] }) } });
+mock.module('../services/comparacaoService.js', { namedExports: { montarComparacao: async () => ({ edificios: [] }), consumoNoPeriodo: async () => null } });
 mock.module('../services/campoService.js', { namedExports: { montarCampo: async () => ({}), fichaDoAlerta: async () => ({}), iniciarAtendimento: async () => ({}), resolver: async () => ({}) } });
 mock.module('../services/auditoriaService.js', { namedExports: { auditar: (req, e) => auditados.push(e) } });
 mock.module('../services/authService.js', {

@@ -49,6 +49,13 @@ export function TelaIndicadores({ d, edificio, gatilho, irExportar }: { d: Indic
   const todosDesligados = !!cx && cx.total > 0 && cx.conectados === 0;
   const l = d?.leituras24h, pctValidas = l && l.total ? (l.validas / l.total) * 100 : null;
   const picoUn = en ? unidadeEnergia(en) : 'kWh';
+  // Carga fora do horário comercial (19h às 7h): o desperdício mais fácil de atacar (carga base).
+  const fora = (() => {
+    if (!en || !(en.total > 0)) return null;
+    const h = (r: string) => parseInt(r, 10);
+    const kwh = en.porHora.filter((p) => { const x = h(p.rotulo); return Number.isFinite(x) && (x < 7 || x >= 19); }).reduce((a, p) => a + p.valor, 0);
+    return { pct: (kwh / en.total) * 100, kwh };
+  })();
 
   return (
     <>
@@ -72,6 +79,17 @@ export function TelaIndicadores({ d, edificio, gatilho, irExportar }: { d: Indic
           stx={pctValidas === null ? 'Aguardando leituras' : (l?.falhas ?? 0) + ' leitura' + (l?.falhas === 1 ? '' : 's') + ' com falha, fora dos totais'}
         />
       </div>
+
+      {fora ? (
+        <section className={'esg-dest esg-dest--um' + (fora.pct > 40 ? ' esg-dest--warn' : '')} aria-label="Energia fora do horário comercial">
+          <div className={'esg-dest-it' + (fora.pct > 40 ? ' esg-dest-it--warn' : ' esg-dest-it--ok')}>
+            <span className="esg-dest-ic" aria-hidden="true"><Icone n="clock" cls="sm" /></span>
+            <div><small>Energia fora do horário comercial (19h às 7h) · últimas 24 h</small>
+              <b className="num">{fDec(fora.pct, 0) + '%'}</b>
+              <span>{fAuto(fora.kwh * (picoUn === 'Wh' ? 1000 : 1)) + ' ' + picoUn + (fora.pct > 40 ? ' · carga alta com o prédio vazio: verificar equipamentos ligados à noite' : ' · carga noturna dentro do esperado')}</span></div>
+          </div>
+        </section>
+      ) : null}
 
       <div className="grid g2">
         <section className="card" aria-label="Energia por hora">
@@ -247,7 +265,7 @@ export function TelaExportar({ d, edificio, voltar, aviso, versao = 0 }: { d: In
               <div className="cap" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <span><Icone n={eds.every((e) => e.areaM2 && e.ocupantes) ? 'check' : 'tri'} cls="xs" /> Área e ocupação cadastradas em {eds.filter((e) => e.areaM2 && e.ocupantes).length} de {eds.length} edifícios (RN05)</span>
                 <span><Icone n={eds.every((e) => (e.qualidade.validas ?? 0) >= meta) ? 'check' : 'tri'} cls="xs" /> Leituras válidas ≥ {fDec(meta * 100, 0)}% em {eds.filter((e) => (e.qualidade.validas ?? 0) >= meta).length} de {eds.length}; {eds.reduce((a, e) => a + e.leituras.falhas, 0)} falhas de sensor fora dos totais (RN08)</span>
-                <span><Icone n={cmp.metodologia.fatorEmissaoKgKwh ? 'check' : 'info'} cls="xs" /> {cmp.metodologia.fatorEmissaoKgKwh ? 'Emissões de escopo 2 com ' + cmp.metodologia.fatorEmissaoKgKwh + ' kg CO2e/kWh' : 'Emissões de escopo 2 não calculadas: configure o fator do SIN no backend'}</span>
+                <span><Icone n={cmp.metodologia.fatorEmissaoKgKwh ? 'check' : 'info'} cls="xs" /> {cmp.metodologia.fatorEmissaoKgKwh ? 'Emissões de escopo 2 com ' + cmp.metodologia.fatorEmissaoKgKwh + ' kg CO2e/kWh' : 'Emissões de escopo 2 não calculadas: fator do SIN indisponível'}</span>
               </div>
             </section>
           ) : null}
