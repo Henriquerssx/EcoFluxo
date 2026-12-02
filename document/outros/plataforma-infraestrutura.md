@@ -310,7 +310,7 @@ erDiagram
 | `location_id` | `UUID` | **FK** | Sim | `NULL` | Aponta para `locations(id)` (`ON DELETE SET NULL`) (`RF02`). |
 | `firmware_version`| `VARCHAR(20)` | — | Não | `'v1.0'` | Versão do firmware embarcado (mesma versão entre dispositivos — `RNF08`). |
 | `sampling_interval_s` | `INTEGER` | — | Não | `30` | Ciclo nominal de coleta em segundos parametrizável (`RF04`). |
-| `ip_address` | `VARCHAR(45)` | — | Sim | `NULL` | Endereço IP na rede Wi-Fi corporativa 2,4 GHz. |
+| `ip_address` | `VARCHAR(45)` | — | Sim | `NULL` | Endereço IP na rede Wi-Fi 2,4 GHz WPA2-PSK (rede dedicada IoT ou AP, `RF03`). |
 | `last_ping` | `TIMESTAMPTZ` | — | Sim | `NULL` | Timestamp do último pacote recebido pelo backend. |
 | `is_active` | `BOOLEAN` | — | Não | `true` | Indica se o nó sensor está ativo na operação. |
 | `created_at` | `TIMESTAMPTZ` | — | Não | `now()` | Data de registro no catálogo. |
