@@ -219,6 +219,50 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 
 &ensp; O alerta "Alto consumo de água" aparece em segundos na fila do técnico e na Central de alertas da gestora. Para outros casos, troque `tipo_medicao` e `valor`: `temperatura_ambiente` com `31` (sensor `AHT10`, unidade `C`) gera um alerta Crítico, e `vazamento_detectado` com `1` (sensor `NIVEL-AGUA`, unidade `bool`) gera "Vazamento detectado".
 
+## Plataforma instalável e offline (PWA)
+
+&ensp; O painel é um Progressive Web App: pode ser instalado no celular e no computador e abre sem internet, com os últimos dados recebidos.
+
+- **Instalar:** com a plataforma aberta pelo build de produção (`npm run build` e `npm start`), o navegador oferece **Instalar app** na barra de endereço. A própria plataforma também mostra o botão **Instalar app** no cabeçalho do computador e **Instalar o app no celular** na tela Conta do técnico. A instalação exige HTTPS ou `localhost`.
+- **Arquivos:**
+  - `src/frontend/public/manifest.webmanifest` é o único manifest, ligado pelo `layout.tsx`, com os ícones da marca em `public/icons/` (192, 512 e maskable);
+  - `src/frontend/public/sw.js` é o service worker;
+  - `src/frontend/lib/pwa.ts` faz o registro, os avisos de conexão e a fila de ações.
+- **O que fica offline:**
+  - a casca das telas do perfil e os arquivos do Next;
+  - as consultas da API do perfil: sessão, visão geral, ativos, alertas, limites, indicadores, comparação, fila de campo e fichas.
+  O fluxo em tempo real (`/api/eventos`) e a Luna precisam de conexão.
+- **Estratégia:**
+  - telas e dados: rede primeiro; sem rede, vale a última cópia salva, com a hora em que foi salva;
+  - arquivos com hash do Next: cache primeiro.
+- **Caches:** são versionados (`ecofluxo-telas-v1` e `ecofluxo-dados-v1`). Ao publicar uma versão nova, troque `VERSAO` no `sw.js`; ao ativar, as versões antigas são apagadas, sem acumular nem duplicar.
+- **Isolamento por conta (aparelho compartilhado):**
+  - cada conta tem o próprio cache de dados (`ecofluxo-dados-v1-<usuário>`); ao trocar de conta ou sair, os das outras contas são apagados;
+  - cada troca de sessão abre uma nova "geração": a resposta de uma consulta iniciada antes da troca não é salva nem reaproveitada;
+  - a fila só é enviada pela conta que a criou, e o envio para se a sessão mudar no meio;
+  - cada ação reenviada leva o cabeçalho `X-EcoFluxo-Autor`, e o backend recusa com 409 (`CONTA_DIFERENTE`) se a conta autenticada não for a que criou a ação; a ação continua guardada para a conta certa;
+  - correção editada enquanto a anterior era enviada: só a versão confirmada sai da fila, e a edição continua salva, com versão e chave de idempotência próprias.
+- **Estados na tela (como no PecSync):**
+  - o cabeçalho mostra sempre **Online**, **Offline** ou **Sincronizando** (no celular, um ponto colorido);
+  - a faixa aparece só quando pede atenção: **Sem conexão** (hora dos dados e ações aguardando), **Sincronizando**, **Envios pendentes** (com o botão **Sincronizar agora**), **Envio recusado** e a confirmação rápida **Conectado** ou **Sincronizado**;
+  - a conexão é confirmada por uma sondagem em `/api/saude` (a cada 20 s online e a cada 3 s offline, e ao voltar para a aba): Wi-Fi sem internet ou backend fora do ar também contam como offline.
+- **Sem internet:**
+  - a tela abre com o aviso **Offline · dados de dd/mm, hh:mm**;
+  - quando a conexão volta, o aviso some e os dados se atualizam sozinhos, sem recarregar a página.
+- **Ações do técnico offline** (iniciar atendimento e registrar correção):
+  - ficam numa fila no aparelho (IndexedDB), com a chave `ação:alerta`. Tocar de novo no mesmo botão não duplica;
+  - a ficha mostra **Envio pendente**;
+  - ao reconectar, a fila é enviada na ordem em que as ações foram feitas, só com a sessão de quem as fez;
+  - cada ação leva o cabeçalho `Idempotency-Key`. Se a resposta se perder e a ação for reenviada, o backend devolve o mesmo resultado sem executar de novo (`services/idempotenciaService.js`). Repetir a mesma ação do mesmo técnico também não muda nada nem audita de novo (`campoService.js`);
+  - uma ação recusada (por exemplo, quando outra pessoa assumiu o alerta) sai da fila e aparece num aviso.
+- **Testar offline:**
+  1. Abra a plataforma pelo build de produção e entre com um usuário.
+  2. No DevTools, aba **Application**, confira o manifest e o service worker ativo.
+  3. Em **Network**, marque **Offline** e recarregue: a tela abre com o aviso.
+  4. Como técnico, inicie um atendimento: ele fica como **Envio pendente**.
+  5. Desmarque **Offline**: a ação é enviada e os dados se atualizam.
+- **Desenvolvimento:** com `npm run dev`, o service worker é registrado como `/sw.js?modo=dev` e vai à rede primeiro também nos arquivos do Next, que não têm hash em desenvolvimento. Para testar a instalação, use o build de produção.
+
 ## Estrutura de pastas
 
 ```text
@@ -491,8 +535,8 @@ npm test
 | `POST /api/faturas/validar` | Consultor(a) ESG | Confere uma fatura de energia ou de água `{ edificio, tipo, inicio, fim, quantidade, valor, tarifaContratada? }` contra o consumo medido no período e a tarifa contratada: tarifa efetiva, desvio da tarifa (alerta acima de 15%, abusiva acima de 30%), desvio do consumo (alerta acima de 10%, com ao menos 75% dos dias medidos), valor esperado, cobrança excedente e as fórmulas. Nada é gravado |
 | `GET /api/campo` | Técnico(a) | Alertas abertos dos prédios do técnico (mais crítico primeiro) e estado de cada ativo |
 | `GET /api/campo/alertas/:id` | Técnico(a) | Ficha técnica do ativo, leitura do disparo, limite e histórico de eventos |
-| `POST /api/campo/alertas/:id/atendimento` | Técnico(a) | Aberto → em atendimento |
-| `POST /api/campo/alertas/:id/resolver` | Técnico(a) | Em atendimento → resolvido, com `{ descricao, os }` |
+| `POST /api/campo/alertas/:id/atendimento` | Técnico(a) | Aberto → em atendimento. Aceita `Idempotency-Key`: o reenvio da mesma ação (PWA offline) devolve o mesmo resultado, sem executar de novo |
+| `POST /api/campo/alertas/:id/resolver` | Técnico(a) | Em atendimento → resolvido, com `{ descricao, os }`. Aceita `Idempotency-Key`, como o atendimento |
 | `GET /api/limites` | Gestor(a) | Limites de alerta de cada ativo e medição, com a origem (padrão ou cadastro) |
 | `PUT /api/limites/:ativoId/:medicao` | Gestor(a) | Grava o limite com `{ sentido, atencao, critico, ackMin, supressaoMin }` |
 | `DELETE /api/limites/:ativoId/:medicao` | Gestor(a) | Volta ao padrão da norma |

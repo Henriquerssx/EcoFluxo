@@ -100,7 +100,7 @@ src/
 
 ## Configuração para desenvolvimento e execução do código
 
-&nbsp;&nbsp;&nbsp;&nbsp;O protótipo simulado não precisa de instalação local. As instruções de compilação, gravação, bibliotecas e credenciais do firmware estão em [src/firmware/README.md](src/firmware/README.md), a montagem do protótipo físico está no [guia de montagem](document/outros/montagem-prototipo-fisico.md), o [Manual de Instruções](document/TemplateManual.md) lista os componentes da solução, e o backend e o painel têm instruções próprias em [src/backend/README.md](src/backend/README.md).
+&nbsp;&nbsp;&nbsp;&nbsp;O protótipo simulado não precisa de instalação local. As instruções de compilação, gravação, bibliotecas e credenciais do firmware estão em [src/firmware/README.md](src/firmware/README.md), a montagem do protótipo físico está no [guia de montagem](document/outros/montagem-prototipo-fisico.md), o [Manual de Instruções](document/TemplateManual.md) lista os componentes da solução, e o backend e o painel têm instruções próprias em [src/backend/README.md](src/backend/README.md). O painel é um PWA instalável no celular e no computador, que abre sem internet com os últimos dados: veja a seção "Plataforma instalável e offline (PWA)" no mesmo arquivo.
 
 ### Pré-requisitos
 

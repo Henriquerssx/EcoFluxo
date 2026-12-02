@@ -110,9 +110,15 @@ test('Atendimento: só os prédios do técnico, na ordem aberto -> em atendiment
   await assert.rejects(campo.resolver(alerta.id, tecnico, { descricao: 'Limpeza do filtro e ajuste', os: 'OS-1' }), { status: 409 }, 'precisa iniciar antes');
   assert.equal((await campo.iniciarAtendimento(alerta.id, tecnico)).situacao, 'CONFIRMADO');
   assert.equal(alerta.acknowledged_by, 'u-tec');
+  // Reenvio offline do mesmo técnico: mesmo resultado, sem auditar de novo; outro técnico continua barrado.
+  assert.deepEqual(await campo.iniciarAtendimento(alerta.id, tecnico), { situacao: 'CONFIRMADO', repetido: true });
+  await assert.rejects(campo.iniciarAtendimento(alerta.id, { ...tecnico, id: 'u-outro' }), { status: 409 });
   await assert.rejects(campo.resolver(alerta.id, tecnico, { descricao: 'curta', os: 'OS-1' }), { status: 400 });
+  await assert.rejects(campo.resolver(alerta.id, { ...tecnico, id: 'u-outro' }, { descricao: 'Limpeza do filtro e ajuste', os: 'OS-7' }), { status: 409 }, 'só quem está com o atendimento resolve');
   await assert.rejects(campo.resolver(alerta.id, tecnico, { descricao: 'Limpeza do filtro e ajuste', os: 'OS 1;drop' }), { status: 400 }, 'OS com caracteres inválidos');
   assert.equal((await campo.resolver(alerta.id, tecnico, { descricao: 'Limpeza do filtro e ajuste do setpoint', os: 'OS-2026/0042' })).situacao, 'RESOLVIDO');
+  assert.deepEqual(await campo.resolver(alerta.id, tecnico, { descricao: 'Limpeza do filtro e ajuste do setpoint', os: 'OS-2026/0042' }), { situacao: 'RESOLVIDO', repetido: true }, 'reenvio da mesma correção');
+  await assert.rejects(campo.resolver(alerta.id, tecnico, { descricao: 'Outra correção diferente', os: 'OS-9' }), { status: 409 }, 'correção diferente num alerta resolvido continua conflito');
   assert.deepEqual(desligados, { led: ['d1'], buzzer: ['d1'] }, 'alerta Crítico resolvido aciona verificação de desligamento do LED e do buzzer');
   assert.match(alerta.technical_notes, /^OS JLL: OS-2026\/0042\n/);
   assert.deepEqual(auditados.map(a => [a.acao, a.usuarioId]), [['ALERT_IN_PROGRESS', 'u-tec'], ['ALERT_RESOLVED', 'u-tec']], 'toda mudança auditada com o usuário');

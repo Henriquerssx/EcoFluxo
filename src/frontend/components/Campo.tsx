@@ -18,6 +18,7 @@ import { leituraDoAlerta } from '@/lib/leituraAlerta';
 import { quando } from '@/lib/comunicacao';
 import { primeiroNome, sair, type Usuario } from '@/lib/sessao';
 import { esquemaResolucao, type DadosResolucao } from '@/lib/validacao';
+import { instalarApp, situacaoComPendentes, usePwa } from '@/lib/pwa';
 import { ChipNivel, Estado, Icone, LEITURA, LVL, Rb, SIT, iconeDaCategoria, iconeDoTipo } from './ui';
 
 export type AbaCampo = 'inicio' | 'alertas' | 'conta';
@@ -103,6 +104,7 @@ function ChipSituacao({ s }: { s: AlertaTela['situacao'] }) {
 /** Cartão do alerta: ícone da categoria, ativo, anomalia e a situação. Toque abre a ficha. */
 function CartaoAlerta({ a, i, abrir, comNivel = false }: { a: AlertaTela; i: number; abrir: () => void; comNivel?: boolean }) {
   const s = secaoDo(a);
+  const pendente = usePwa().acoes.some((x) => x.alertaId === a.id);
   return (
     <article className={'acard m-card acard--click acard--' + s} style={{ '--i': i } as CSSProperties} role="button" tabIndex={0}
       aria-label={SECAO[s].t + ': ' + tituloCurto(a.titulo) + ', ' + a.ativo + '. ' + linhaSituacao(a) + '. Abrir a ficha.'}
@@ -113,7 +115,7 @@ function CartaoAlerta({ a, i, abrir, comNivel = false }: { a: AlertaTela; i: num
           {comNivel ? <span className={'m-nivel m-nivel--' + s}><Icone n={SECAO[s].i} cls="xs" />{SECAO[s].t + ' · ' + SECAO[s].o}</span> : null}
           <b>{tituloCurto(a.titulo)}</b>
           <small>{a.ativo + (a.hvac && s !== 'aviso' ? ' · climatização' : '')}</small>
-          <small className={'m-sit' + (a.situacao === 'CONFIRMADO' ? ' m-sit--and' : '')}>{linhaSituacao(a) + (a.escalonado ? ' · escalonado' : '')}</small>
+          <small className={'m-sit' + (a.situacao === 'CONFIRMADO' ? ' m-sit--and' : '')}>{linhaSituacao(a) + (a.escalonado ? ' · escalonado' : '') + (pendente ? ' · envio pendente' : '')}</small>
         </div>
         <span className="rb rb--line rb--sm" aria-hidden="true"><Icone n="arrowR" cls="sm" /></span>
       </div>
@@ -245,6 +247,7 @@ function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: num
   const [salvando, setSalvando] = useState(false);
   const [registrando, setRegistrando] = useState(false);
   const { register, handleSubmit, reset, setFocus, formState: { errors } } = useForm<DadosResolucao>({ resolver: zodResolver(esquemaResolucao), defaultValues: { descricao: '', os: '' } });
+  const pwa = usePwa();
 
   // Só a resposta do pedido mais recente vale (uma resposta lenta não sobrescreve a nova).
   const pedidoAtual = useRef(0);
@@ -265,20 +268,32 @@ function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: num
 
   const iniciar = async () => {
     setSalvando(true); setErro('');
-    try { await iniciarAtendimento(id); aviso('Atendimento iniciado. O alerta está no seu nome.'); await carregar(); aoMudar(); }
+    try {
+      const r = await iniciarAtendimento(id);
+      // Sem internet: a ação fica no aparelho e vai ao reconectar (sem duplicar).
+      if (r.offline) aviso('Sem conexão: atendimento salvo no aparelho. Será enviado quando a conexão voltar.');
+      else { aviso('Atendimento iniciado. O alerta está no seu nome.'); await carregar(); aoMudar(); }
+    }
     catch (e) { setErro((e as Error).message); }
     finally { setSalvando(false); }
   };
   const concluir = async (dados: DadosResolucao) => {
     setSalvando(true); setErro('');
-    try { await resolverAlerta(id, dados); reset(); setRegistrando(false); aviso('Correção registrada. Alerta resolvido.'); await carregar(); aoMudar(); }
+    try {
+      const r = await resolverAlerta(id, dados);
+      reset(); setRegistrando(false);
+      if (r.offline) aviso('Sem conexão: correção salva no aparelho. Será enviada quando a conexão voltar.');
+      else { aviso('Correção registrada. Alerta resolvido.'); await carregar(); aoMudar(); }
+    }
     catch (e) { setErro((e as Error).message); }
     finally { setSalvando(false); }
   };
 
   if (carregando) return <div className="empty">Carregando a ficha…</div>;
   if (!f) return (<><button className="back" onClick={voltar}><Icone n="chevL" cls="sm" />Voltar aos alertas</button><div className="empty">{erro}</div></>);
-  const a = f.alerta, at = f.ativo, l = f.limiar, aviso_ = a.categoria === 'aviso';
+  // Ação feita sem internet e ainda na fila: a ficha já mostra o novo estado, marcado como pendente.
+  const pendente = pwa.acoes.some((x) => x.alertaId === f.alerta.id);
+  const a = { ...f.alerta, situacao: situacaoComPendentes(f.alerta.id, f.alerta.situacao, pwa.acoes) }, at = f.ativo, l = f.limiar, aviso_ = a.categoria === 'aviso';
   const un = (u: string) => (u === 'C' ? '°C' : u === 'bool' ? '' : u);
   const limiteTxt = l && a.medicao === 'vazamento_detectado' ? 'Crítico quando o sensor detecta água no piso' : l ? [l.atencao !== null ? 'Atenção ' + (l.sentido === 'abaixo' ? 'abaixo de ' : 'a partir de ') + l.atencao.toLocaleString('pt-BR') : null, l.critico !== null ? 'Crítico ' + (l.sentido === 'abaixo' ? 'abaixo de ' : 'a partir de ') + l.critico.toLocaleString('pt-BR') : null].filter(Boolean).join(' · ') + (a.leitura ? ' ' + un(a.leitura.unidade) : '') : null;
   const leitura = textoLeitura(a);
@@ -293,6 +308,7 @@ function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: num
       <div className="m-ficha-cab">
         <div className="meta-chips">
           <ChipSituacao s={a.situacao} />
+          {pendente ? <span className="chip chip--plain"><Icone n="refresh" cls="sm" />Envio pendente</span> : null}
           {aviso_ ? <span className="chip chip--plain"><Icone n="megafone" cls="sm" />Aviso da gestão</span> : null}
           {a.escalonado ? <span className="chip chip--esc"><Icone n="bell" cls="sm" />Escalonado</span> : null}
         </div>
@@ -358,6 +374,7 @@ function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: num
       {a.situacao === 'RESOLVIDO' ? (
         <section className="card m-form" aria-label="Correção registrada">
           <h3>Correção registrada</h3>
+          {pendente && !a.nota ? <p style={{ margin: 0 }}>Correção salva no aparelho. Será enviada quando a conexão voltar.</p> : null}
           {a.nota?.os ? <p style={{ margin: 0 }}><b>OS JLL:</b> {a.nota.os}</p> : null}
           {a.nota?.descricao ? <p style={{ margin: 0 }}>{a.nota.descricao}</p> : null}
           {a.resolvidoEm ? <small className="cap">Resolvido {quando(a.resolvidoEm)}</small> : null}
@@ -409,6 +426,7 @@ function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: num
 
 /* ===== Conta ===== */
 function Conta({ d, usuario }: { d: Campo | null; usuario: Usuario }) {
+  const pwa = usePwa();
   return (
     <>
       <div className="m-topo"><h2>Conta</h2></div>
@@ -421,6 +439,7 @@ function Conta({ d, usuario }: { d: Campo | null; usuario: Usuario }) {
         <div className="wide"><dt>Perfil de acesso</dt><dd>Técnico · alertas e atendimento</dd></div>
         <div className="wide"><dt>Prédios sob sua responsabilidade</dt><dd>{(d?.predios ?? []).join(', ') || '—'}</dd></div>
       </dl>
+      {pwa.podeInstalar ? <button className="btn btn--accent m-bloco" onClick={() => void instalarApp()}><Icone n="download" cls="sm" />Instalar o app no celular</button> : null}
       <button className="btn btn--dark m-bloco" onClick={() => void sair()}><Icone n="logout" cls="sm" />Sair</button>
     </>
   );
