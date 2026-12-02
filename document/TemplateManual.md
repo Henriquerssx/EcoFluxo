@@ -14,7 +14,7 @@
 
 ---
 
-## 📋 Controle do Documento & Histórico de Revisões
+## Controle do Documento & Histórico de Revisões
 
 | Data | Versão | Autor | Resumo da Atividade / Alterações |
 | :---: | :---: | :--- | :--- |
@@ -22,20 +22,22 @@
 | 11/11/2026 | 0.2 | Grupo HydroVolt | Refinamento da seção 6, alinhamento do inventário ao BOM e adequação da linguagem ao usuário |
 | 18/11/2026 | 0.3 | Grupo HydroVolt | Atualização do kit conforme BOM revisado: troca do BME280 pelo AHT10, especificação do SCT-013-030 (30 A / 1 V), inclusão do ZMPT101B (e cabo), sensor de vazamento, VL53L0X, botão, jack P2, passivos atualizados, pinagem I2C (`Wire` e `Wire1`) e seção de descarte |
 | 19/11/2026 | 0.4 | Grupo HydroVolt | Revisão final da Sprint 3: barramentos I2C, tópicos MQTT, ferramenta de gravação, itens planejados sinalizados, capacitor eletrolítico de 10 µF (item 24) e fotos do AHT10, do SCT-013-030 e dos capacitores |
-| 24/11/2026 | 0.5 | Laiza Guimarães | Preenchimento e consolidação da Seção 1.2 (Requisitos de Conectividade): tipo de Wi-Fi, necessidade de internet, endereço e portas do broker MQTT (EMQX Cloud), tabela de liberação de portas para TI e navegadores compatíveis com o dashboard (Card #159) |
-| 24/11/2026 | 0.6 | Heitor Goulart | Preenchimento da Seção 3 (Guia de Instalação): local e fixação do módulo central, alimentação, posicionamento de cada sensor, conferência da instalação pelo display, LEDs e dashboard, e gravação do firmware (Card #177) |
-| 25/11/2026 | 0.7 | Heitor Goulart | Preenchimento da Seção 2 (Guia de Montagem): ferramentas, esquemático geral, tabela de pinos conferida com o firmware e passo a passo ilustrado com avisos de cuidado (Card #176) |
-| 26/11/2026 | 0.8 | Heitor Goulart | Correções da revisão do MR !95 nas Seções 2 e 3: figuras legíveis no celular, esquemático geral na vertical, fotos da bancada e conferência antes de energizar em cada passo da montagem; diferenças entre bancada e campo, conferência do microSD e da última comunicação no painel, leitura válida e quando chamar a equipe técnica; display ligado por conversor de nível, conferência do YF-S201 de reposição e instruções com referências localizáveis na bancada e no formato "onde olhar, o que esperar e o que fazer" (Cards #176 e #177) |
-| 26/11/2026 | 0.9 | Heitor Goulart | Atualização da Seção 1.1 (nomes, códigos, quantidades e imagens alinhados à tabela de componentes, MPU-6050 montado em bancada com aceleração RMS, legenda da Figura 1 e mudanças desde a v1) e preenchimento da Seção 4 em linguagem simples (configuração do Wi-Fi pelo celular, conferência da conexão pelos LEDs, login no painel por perfil, conferência do equipamento e limites de alerta, com prints do painel) (Card #178) |
-| 28/11/2026 | 0.10 | Heitor Goulart | Atualização das Seções 2 e 3 conforme o firmware novo (contador nas telas do display e nota sobre o buzzer reservado no GPIO 13) e linguagem mais simples nas instruções (Cards #176 e #177) |
-| 28/11/2026 | 0.11 | Heitor Goulart | Preenchimento da Seção 5 (Guia de Operação) em linguagem simples: ligar e desligar, leitura do display e dos LEDs sem internet, painel por perfil, recebimento e atendimento de alertas pelo app de campo, diferença entre alerta, aviso e teste do LED, e tabela "o que aparece, o que quer dizer e o que fazer" (Card #179) |
-| 30/11/2026 | 0.12 | Ana Clara Silvestre | Atualização das Seções 1.2, 2.3 e 5 para incluir o buzzer ativo no `GPIO 13` (alerta sonoro contínuo ON/OFF por comando MQTT em alertas Críticos) (Card #207) |
+| 24/11/2026 | 0.5 | Grupo HydroVolt | Preenchimento e consolidação da Seção 1.2 (Requisitos de Conectividade): tipo de Wi-Fi, necessidade de internet, endereço e portas do broker MQTT (EMQX Cloud), tabela de liberação de portas para TI e navegadores compatíveis com o dashboard |
+| 24/11/2026 | 0.6 | Grupo HydroVolt | Preenchimento da Seção 3 (Guia de Instalação): local e fixação do módulo central, alimentação, posicionamento de cada sensor, conferência da instalação pelo display, LEDs e dashboard, e gravação do firmware |
+| 25/11/2026 | 0.7 | Grupo HydroVolt | Preenchimento da Seção 2 (Guia de Montagem): ferramentas, esquemático geral, tabela de pinos conferida com o firmware e passo a passo ilustrado com avisos de cuidado |
+| 26/11/2026 | 0.8 | Grupo HydroVolt | Correções nas Seções 2 e 3: figuras legíveis no celular, esquemático geral na vertical, fotos da bancada e conferência antes de energizar em cada passo da montagem; diferenças entre bancada e campo, conferência do microSD e da última comunicação no painel, leitura válida e quando chamar a equipe técnica; display ligado por conversor de nível, conferência do YF-S201 de reposição e instruções com referências localizáveis na bancada e no formato "onde olhar, o que esperar e o que fazer" |
+| 26/11/2026 | 0.9 | Grupo HydroVolt | Atualização da Seção 1.1 (nomes, códigos, quantidades e imagens alinhados à tabela de componentes, MPU-6050 montado em bancada com aceleração RMS, legenda da Figura 1 e mudanças desde a v1) e preenchimento da Seção 4 em linguagem simples (configuração do Wi-Fi pelo celular, conferência da conexão pelos LEDs, login no painel por perfil, conferência do equipamento e limites de alerta, com prints do painel) |
+| 28/11/2026 | 0.10 | Grupo HydroVolt | Atualização das Seções 2 e 3 conforme o firmware novo (contador nas telas do display e nota sobre o buzzer reservado no GPIO 13) e linguagem mais simples nas instruções |
+| 28/11/2026 | 0.11 | Grupo HydroVolt | Preenchimento da Seção 5 (Guia de Operação) em linguagem simples: ligar e desligar, leitura do display e dos LEDs sem internet, painel por perfil, recebimento e atendimento de alertas pelo app de campo, diferença entre alerta, aviso e teste do LED, e tabela "o que aparece, o que quer dizer e o que fazer" |
+| 30/11/2026 | 0.12 | Grupo HydroVolt | Atualização das Seções 1.2, 2.3 e 5 para incluir o buzzer ativo no `GPIO 13` (alerta sonoro contínuo ON/OFF por comando MQTT em alertas Críticos) |
+| 01/12/2026 | 0.13 | Grupo HydroVolt | Revisão completa da Seção 6 (Como Descartar Este Dispositivo) com linguagem voltada ao usuário final: análise de reutilização, reciclagem e descarte especial por componente, recomendações dos fabricantes, cuidados de segurança e limpeza de dados, pontos de coleta e referências normativas; adequação de linguagem da Seção 1.1 e remoção da minibomba |
+| 02/12/2026 | 0.14 | Grupo HydroVolt | Inclusão do buzzer ativo (`BZ1`) na Tabela 1 (Seção 1.1) e na tabela de descarte (Seção 6.3), esclarecimento sobre o carregador USB não incluído no kit na Seção 6.3 e atualização dos links diretos de conformidade ambiental da Espressif e da STMicroelectronics na Seção 6.6 |
 
 ---
 
 ## 1. Componentes e Recursos
 
-> 📌 **Cronograma de Preenchimento:**
+> **Cronograma de Preenchimento:**
 > * **Rascunho / Planejamento:** Sprint 3 - Definição dos componentes, sensores e arquitetura de rede.
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5.
@@ -44,39 +46,45 @@
 
 A solução EcoFluxo integra sensores para monitoramento operacional dos ativos prediais, combinando diferentes abordagens de medição. É importante destacar que **nem todos os sensores da solução são não invasivos**: enquanto o sensoriamento elétrico adota medição não invasiva (transformador de corrente tipo *split-core* `SCT-013-030`, sem necessidade de seccionar cabos), a medição hidrométrica do protótipo atual utiliza o sensor de vazão em linha `YF-S201` (**invasivo**, rosqueado diretamente na tubulação de água), escolha adotada pela viabilidade econômica e custo de aquisição significativamente mais acessível para a bancada em comparação a medidores ultrassônicos externos (*clamp-on*).
 
-O sistema conta ainda com um controlador local responsável por ler e processar os dados no próprio ambiente (ESP32), um painel local de diagnóstico rápido e uma plataforma em nuvem acessível pelo celular ou computador. Abaixo estão detalhados os componentes físicos fornecidos no kit (Figura 1 e Tabela 1), os equipamentos utilizados por cada perfil de usuário e os serviços digitais que sustentam o funcionamento do sistema. Os nomes e os códigos entre parênteses são os mesmos da tabela de componentes da arquitetura ([seção 3.3.6 da documentação](documentacao.md#tabela-de-componentes-da-arquitetura-do-protótipo)) e do Guia de Montagem (Seção 2).
+O sistema conta ainda com um controlador local responsável por ler e processar os dados no próprio ambiente (ESP32), um painel local de diagnóstico rápido e uma plataforma em nuvem acessível pelo celular ou computador. Abaixo estão detalhados os componentes físicos fornecidos no kit (Figura 1 e Tabela 1), os equipamentos utilizados por cada perfil de usuário e os serviços digitais que sustentam o funcionamento do sistema. Os nomes e os códigos entre parênteses correspondem aos da tabela de componentes da arquitetura ([seção 3.3.6 da documentação](documentacao.md#tabela-de-componentes-da-arquitetura-do-protótipo)); os detalhes elétricos de ligação (pinos, barramentos e resistores) ficam concentrados no **Guia de Montagem (Seção 2)**.
+
+<div align="center">
 
 *Figura 1: Protótipo de bancada da solução EcoFluxo na Sprint 3. Aparecem o ESP32, os LEDs, o botão, o display LCD, o leitor microSD, o sensor de vazão YF-S201, o sensor de vazamento, o sensor de tensão ZMPT101B, o sensor ambiental AHT10 e o sensor de distância VL53L0X. O MPU-6050, montado na Sprint 4, não aparece nesta foto (ver o Passo 10 da Seção 2).*
+
 ![Figura 1 - Protótipo de bancada na Sprint 3](../assets/computacao/prototipo-mqtt/prototipo-completo.jpg)
+
 *Fonte: Elaborado pelos autores (2026).*
+
+</div>
 
 **Tabela 1: Componentes de Hardware Incluídos no Kit**
 
-| Item | Componente (código) | Imagem | Quantidade | Aplicação Operacional e Especificações Técnicas |
+| Item | Componente (código) | Imagem | Quantidade | Aplicação Operacional |
 | :---: | :--- | :---: | :---: | :--- |
-| **1** | ESP32 DevKitC / ESP-WROOM-32 (`U1`) | <img src="../assets/manual/esp32.png" alt="ESP32 DevKitC" width="80"> | 1 | **Módulo central de controle e transmissão sem fio:** coleta os sinais de todos os sensores conectados, processa as regras de alerta locais e transmite os dados via Wi-Fi 2,4 GHz para a nuvem. |
-| **2** | Sensor de Vazão de Água `YF-S201` (`FS1`) | <img src="../assets/manual/sensor-agua.png" alt="Sensor YF-S201" width="80"> | 1 | **Medição hidrométrica em linha:** instalado diretamente na tubulação de água (rosca de 1/2" BSP). Mede a vazão em tempo real e o volume consumido (faixa de trabalho: 1 a 30 L/min, pulsos por efeito Hall) para detecção de anomalias e vazamentos no edifício. |
-| **3** | Transformador de Corrente `SCT-013-030` (`SCT1`) | <img src="../assets/manual/sensor-corrente-nao-invasivo.png" alt="Sensor SCT-013-030" width="80"> | 1 | **Monitoramento elétrico sem interrupção de circuito:** sensor tipo alicate bipartido (*split-core*) que abraça o condutor de fase no quadro elétrico de motores, *chillers* e bombas, sem seccionar cabos nem desenergizar o maquinário. Mede corrente alternada de 0 a 30 A (saída de 1 V com resistor *burden* interno; no protótipo, confiável até cerca de 24 A). |
-| **4** | Sensor de Tensão AC `ZMPT101B` (`V1`) | <img src="../assets/manual/zmpt101b.png" alt="Sensor ZMPT101B" width="80"> | 1 | **Medição de tensão elétrica alternada:** módulo transformador isolado de tensão AC (0 a 250 V), usado em conjunto com o `SCT-013-030` para calcular a potência ativa e a energia consumida. |
-| **5** | Sensor de Vazamento / Nível de Água (`LK1`) | <img src="../assets/manual/sensor-vazamento.png" alt="Sensor de vazamento" width="80"> | 1 | **Detecção de vazamentos em salas técnicas:** placa condutiva com comparador `LM393` que identifica presença de água ou gotejamento próximo a bombas, bandejas de condensado e tubulações. |
-| **6** | Sensor Ambiental `AHT10` (`ENV1`) | <img src="../assets/manual/sensor-ambiental.png" alt="Sensor AHT10" width="80"> | 1 | **Sensoriamento climático das salas técnicas:** monitora a temperatura (-40 a +85 °C, precisão ±0,3 °C) e a umidade relativa (0 a 100%, precisão ±2%) do ambiente via barramento I2C (`Wire1`, endereço `0x38`), permitindo correlacionar a sobrecarga do ar-condicionado com o clima. |
-| **7** | Sensor de Distância Laser ToF `VL53L0X` (`TOF1`) | <img src="../assets/manual/vl53l0x.png" alt="Sensor VL53L0X" width="80"> | 1 | **Contagem de passagens no ambiente:** sensor óptico *Time-of-Flight* via barramento I2C (`0x29`, alcance de até 2 m), usado para contar passagens de pessoas sem câmera, apoiando indicadores por ocupante (RF12). |
-| **8** | Acelerômetro e Giroscópio `MPU-6050 / GY-521` (`VIB1`) | <img src="../assets/manual/acelerometro.png" alt="MPU-6050" width="80"> | 1 | **Medição de vibração mecânica (montado em bancada):** conectado via I2C (`Wire1`, endereço `0x68`). Lê o acelerômetro de 3 eixos a 500 amostras por segundo (o giroscópio fica desligado) e, a cada 10 s, calcula a **aceleração RMS** de cada eixo e a resultante, em g. O RMS é a intensidade média da vibração no período, já sem a parte constante da gravidade: quanto mais o equipamento vibra (desbalanceamento, folga ou desgaste de rolamento), maior o valor. |
-| **9** | Display LCD 16×2 (`HD44780`) + Adaptador I2C `PCF8574` (`S07`) | <img src="../assets/manual/modulo-adaptador.png" alt="Display LCD 16x2 I2C" width="80"> | 1 conj. | **Painel local de diagnóstico rápido:** display de duas linhas por 16 colunas, com adaptador I2C no endereço `0x27`. Permite ao técnico consultar no local as medições de cada sensor e o estado do dispositivo, sem depender de celular ou rede. |
-| **10** | LEDs Difusos 5 mm (`S01`, `S02`, `S03`, `S04`, `S06`) | <img src="../assets/manual/leds-sinalizacao.png" alt="LEDs de sinalização" width="80"> | 5 (1 por cor) | **Sinalizadores visuais de estado:** verde (`S01`, normal), amarelo (`S02`, alerta, sem Wi-Fi ou cartão), vermelho (`S03`, falha de sensor), azul (`S04`, sem servidor e erros) e branco (`S06`, perfil do dispositivo). As combinações estão no Guia de Instalação (Seção 3.6). |
-| **11** | Botão Tátil (*Push Button*) 6×6 mm (`BTN1`) | <img src="../assets/manual/botao-tactil.png" alt="Botão tátil" width="80"> | 1 | **Troca de tela e configuração do Wi-Fi:** um toque curto troca a tela do display; segurar por 10 s abre o portal de configuração do Wi-Fi (Seção 4). |
-| **12** | Módulo Leitor microSD SPI (`SD1`) + Cartão 16 GB | <img src="../assets/manual/leitor-cartao-sd.png" alt="Leitor microSD" width="80"> <img src="../assets/manual/cartao-microsd.png" alt="Cartão microSD" width="80"> | 1 conj. | **Gravação local de contingência:** o leitor (barramento SPI) grava as medições em arquivos CSV no cartão de 16 GB formatado em FAT32, que as preserva durante quedas da rede. O reenvio automático desses dados para a plataforma está previsto para versões futuras. |
-| **13** | Resistores de 10 kΩ (1/4 W, 5%) (`R1` a `R7`) | <img src="../assets/manual/resistor-10k.png" alt="Resistor 10 kΩ" width="80"> | 7 | **Divisores, filtro e polarização:** `R1` e `R2` no divisor do `YF-S201` (reduzem 5 V para cerca de 3,3 V), `R3` e `R4` no filtro do botão, `R5` e `R6` no divisor do `ZMPT101B` e `R7` na polarização (*bias*) do `SCT-013-030`. |
-| **14** | Resistor de 6,8 kΩ (1/4 W, 5%) (`R8`) | <img src="../assets/manual/resistor-6k8.png" alt="Resistor 6,8 kΩ" width="80"> | 1 | **Polarização do sensor de corrente:** forma, com o `R7` e o `C2`, o nó de *bias* do `SCT-013-030` no `GPIO 39`. |
-| **15** | Resistores de 220 Ω (`R9` a `R12`) e 100 Ω (`R13`) | <img src="../assets/manual/leds-sinalizacao.png" alt="Resistores dos LEDs" width="80"> | 5 (4 × 220 Ω; 1 × 100 Ω) | **Limitação de corrente dos LEDs:** 220 Ω nos LEDs verde, amarelo, vermelho e branco, e 100 Ω no azul. |
-| **16** | Capacitores 100 nF (`C1`) e 10 µF × 16 V (`C2`) | <img src="../assets/manual/capacitor-100nf.png" alt="Capacitor 100 nF" width="80"> <img src="../assets/manual/capacitor-10uf.png" alt="Capacitor 10 µF" width="80"> | 2 (1 de cada) | **Filtragem:** o `C1` (cerâmico) forma o filtro contra trepidação do botão no `GPIO 35`; o `C2` (eletrolítico, negativo no GND) estabiliza a polarização do `SCT-013-030` no `GPIO 39`. |
-| **17** | Conector Jack P2 3,5 mm Fêmea (`J1`) | <img src="../assets/manual/jack-p2.png" alt="Conector jack P2" width="80"> | 1 | **Conexão do SCT-013-030:** conector fêmea para protoboard que recebe o plugue P2 do sensor de corrente. |
-| **18** | Cabo de Força 2P (1,5 m) e Cabo USB de Dados | <img src="../assets/manual/cabo-plugue-2p.png" alt="Cabo com plugue 2P" width="80"> | 2 (1 de cada) | **Alimentação e ligações:** o cabo de força com plugue 2P liga o primário do `ZMPT101B` à tomada; o cabo USB de dados alimenta o ESP32 em 5 V e serve para gravar o software. |
-| **19** | Protoboard 830 pontos (`PB1`) e Jumpers | <img src="../assets/manual/protoboard-jumpers.png" alt="Protoboard e jumpers" width="80"> | 1 conj. | **Plataforma de conexões:** protoboard de 830 furos, 40 jumpers macho-macho e 40 macho-fêmea de 20 cm, com GND comum a todos os módulos. |
-| **20** | Potenciômetro Linear 10 kΩ (`B10K`, `E06`) | <img src="../assets/manual/potenciometro.svg" alt="Potenciômetro 10 kΩ" width="80"> | 1 | **Simulação de carga:** usado nos testes de bancada e na simulação do Wokwi para variar a carga de um equipamento. O software do protótipo físico atual não lê o potenciômetro, por isso ele não aparece no Guia de Montagem. |
-| **21** | Sonda de Temperatura `DS18B20` (`T1`) *(Planejado)* | <img src="../assets/manual/sensor-temperatura-sonda.png" alt="Sonda DS18B20" width="80"> | 1 | **Monitoramento térmico por contato (planejado):** sonda digital em cápsula de aço inoxidável à prova d'água, com cabo de 1 m (faixa de -55 °C a +125 °C, protocolo 1-Wire), prevista para dutos de climatização e tubulações. |
-| **22** | Sensor Ultrassônico `HC-SR04` (`US1`) *(Planejado)* | <img src="../assets/manual/hc-sr04.png" alt="Sensor HC-SR04" width="80"> | 1 | **Medição de nível de reservatório (planejado):** sensor ultrassônico de distância (2 cm a 400 cm) previsto para medir o nível de água em reservatórios. |
-| **23** | Conjunto Hidráulico de Recirculação (`K1`, `P1`, `D1`) *(Material de demonstração)* | <img src="../assets/manual/minibomba-dc.png" alt="Minibomba DC" width="80"> <img src="../assets/manual/fonte-de-alimentacao.png" alt="Fonte USB 5 V" width="80"> | 1 conj. | **Circulação de água para testes de bancada:** relé 5 V (`K1`), minibomba DC de 3 a 6 V (`P1`), diodo `1N4007` de proteção (`D1`), fonte USB 5 V / 2 A só para a bomba, 1 m de mangueira, 2 espigões de 1/2" e um reservatório de 2 L. Faz a água passar pelo `YF-S201` em circuito fechado e não é ligado ao ESP32. |
+| **1** | Controlador Wi-Fi ESP32 DevKitC (`U1`) | <img src="../assets/manual/esp32.png" alt="ESP32 DevKitC" width="80"> | 1 | **Módulo central de controle e transmissão sem fio:** coleta as leituras de todos os sensores conectados, aciona os alertas locais e envia os dados via Wi-Fi 2,4 GHz para a nuvem. |
+| **2** | Sensor de Vazão de Água `YF-S201` (`FS1`) | <img src="../assets/manual/sensor-agua.png" alt="Sensor YF-S201" width="80"> | 1 | **Medição hidrométrica em linha:** instalado diretamente na tubulação de água (rosca de 1/2"). Mede a vazão em tempo real e o volume consumido (1 a 30 L/min) para identificar anomalias e vazamentos no edifício. |
+| **3** | Sensor de Corrente Tipo Garra `SCT-013-030` (`SCT1`) | <img src="../assets/manual/sensor-corrente-nao-invasivo.png" alt="Sensor SCT-013-030" width="80"> | 1 | **Monitoramento elétrico sem interrupção de circuito:** garra articulada que abraça o fio de alimentação no quadro elétrico de motores, *chillers* e bombas, sem cortar cabos nem desligar o equipamento. Mede corrente alternada de 0 a 30 A (confiável até cerca de 24 A no protótipo). |
+| **4** | Sensor de Tensão Elétrica `ZMPT101B` (`V1`) | <img src="../assets/manual/zmpt101b.png" alt="Sensor ZMPT101B" width="80"> | 1 | **Medição de tensão da rede elétrica:** módulo isolado (0 a 250 V) ligado à tomada e usado junto com o sensor de corrente para calcular a potência e o consumo de energia do equipamento. |
+| **5** | Sensor de Vazamento / Nível de Água (`LK1`) | <img src="../assets/manual/sensor-vazamento.png" alt="Sensor de vazamento" width="80"> | 1 | **Detecção de vazamentos em salas técnicas:** placa sensora colocada no piso que identifica presença de água ou gotejamento próximo a bombas, bandejas de condensado e tubulações. |
+| **6** | Sensor Ambiental `AHT10` (`ENV1`) | <img src="../assets/manual/sensor-ambiental.png" alt="Sensor AHT10" width="80"> | 1 | **Monitoramento climático das salas técnicas:** acompanha a temperatura (-40 a +85 °C) e a umidade relativa (0 a 100%) do ambiente, permitindo relacionar a sobrecarga do ar-condicionado às condições da sala. |
+| **7** | Sensor de Contagem de Passagens `VL53L0X` (`TOF1`) | <img src="../assets/manual/vl53l0x.png" alt="Sensor VL53L0X" width="80"> | 1 | **Contagem de passagens no ambiente:** sensor óptico a laser com alcance de até 2 m, instalado em portas ou corredores para contar passagens de pessoas sem uso de câmera, apoiando indicadores por ocupante (RF12). |
+| **8** | Sensor de Vibração `MPU-6050` (`VIB1`) | <img src="../assets/manual/acelerometro.png" alt="MPU-6050" width="80"> | 1 | **Medição de vibração mecânica (montado em bancada):** fixado na carcaça de motores ou bombas para medir a intensidade média da vibração a cada 10 segundos, ajudando a identificar desbalanceamento, folga ou desgaste de rolamentos. |
+| **9** | Visor LCD 16×2 com Adaptador (`S07`) | <img src="../assets/manual/modulo-adaptador.png" alt="Display LCD 16x2 I2C" width="80"> | 1 conj. | **Painel local de diagnóstico rápido:** tela de duas linhas que permite ao técnico consultar no próprio local as leituras de cada sensor e o estado do dispositivo, sem depender de celular ou internet. |
+| **10** | Luzes Indicadoras — LEDs 5 mm (`S01`, `S02`, `S03`, `S04`, `S06`) | <img src="../assets/manual/leds-sinalizacao.png" alt="LEDs de sinalização" width="80"> | 5 (1 por cor) | **Sinalizadores visuais de estado:** verde (normal), amarelo (alerta, sem Wi-Fi ou cartão), vermelho (falha de sensor), azul (sem servidor e erros) e branco (modo de operação). As combinações estão no Guia de Instalação (Seção 3.6). |
+| **11** | Botão Tátil 6×6 mm (`BTN1`) | <img src="../assets/manual/botao-tactil.png" alt="Botão tátil" width="80"> | 1 | **Troca de tela e configuração do Wi-Fi:** um toque curto muda a tela do visor; segurar por 10 segundos abre o portal de configuração do Wi-Fi pelo celular (Seção 4). |
+| **12** | Leitor de Cartão microSD (`SD1`) + Cartão 16 GB | <img src="../assets/manual/leitor-cartao-sd.png" alt="Leitor microSD" width="80"> <img src="../assets/manual/cartao-microsd.png" alt="Cartão microSD" width="80"> | 1 conj. | **Gravação local de contingência:** grava automaticamente as medições em arquivos CSV no cartão de 16 GB, preservando o histórico durante quedas de Wi-Fi ou internet. O reenvio automático para a plataforma está previsto para versões futuras. |
+| **13** | Resistores de Apoio — Grupo 1 (`R1` a `R7`) | <img src="../assets/manual/resistor-10k.png" alt="Resistor 10 kΩ" width="80"> | 7 | **Proteção e adequação de sinais:** peças de apoio usadas para ajustar os sinais dos sensores de água, tensão, corrente e do botão para níveis seguros ao controlador. Os valores e ligações constam no Guia de Montagem (Seção 2). |
+| **14** | Resistor de Apoio — Grupo 2 (`R8`) | <img src="../assets/manual/resistor-6k8.png" alt="Resistor 6,8 kΩ" width="80"> | 1 | **Ajuste do sensor de corrente:** atua junto ao circuito de apoio do sensor de corrente para garantir leituras estáveis (detalhes na Seção 2). |
+| **15** | Resistores de Proteção dos LEDs (`R9` a `R13`) | <img src="../assets/manual/leds-sinalizacao.png" alt="Resistores dos LEDs" width="80"> | 5 | **Proteção das luzes indicadoras:** limitam a energia que chega a cada um dos cinco LEDs para evitar que queimem durante o uso contínuo (detalhes na Seção 2). |
+| **16** | Capacitores de Estabilização (`C1` e `C2`) | <img src="../assets/manual/capacitor-100nf.png" alt="Capacitor 100 nF" width="80"> <img src="../assets/manual/capacitor-10uf.png" alt="Capacitor 10 µF" width="80"> | 2 (1 de cada) | **Filtragem e estabilidade:** evitam acionamentos falsos ao apertar o botão e estabilizam a leitura do sensor de corrente elétrica (detalhes na Seção 2). |
+| **17** | Conector Fêmea para Sensor de Corrente (`J1`) | <img src="../assets/manual/jack-p2.png" alt="Conector jack P2" width="80"> | 1 | **Conexão rápida do sensor de corrente:** recebe o plugue do sensor `SCT-013-030`, facilitando o encaixe e a substituição em campo. |
+| **18** | Cabo de Força 2P (1,5 m) e Cabo USB de Dados | <img src="../assets/manual/cabo-plugue-2p.png" alt="Cabo com plugue 2P" width="80"> | 2 (1 de cada) | **Alimentação e atualização:** o cabo de força liga o sensor de tensão à tomada; o cabo USB alimenta o módulo central (ligado a um carregador de tomada 5 V) e permite atualizações pela equipe técnica. |
+| **19** | Placa de Encaixe — Protoboard (`PB1`) e Fios de Ligação | <img src="../assets/manual/protoboard-jumpers.png" alt="Protoboard e jumpers" width="80"> | 1 conj. | **Base de conexões do protótipo:** placa de encaixe e conjunto de fios (*jumpers*) que interligam todos os sensores ao módulo central sem necessidade de solda. |
+| **20** | Ajustador Giratório — Potenciômetro (`E06`) | <img src="../assets/manual/potenciometro.svg" alt="Potenciômetro 10 kΩ" width="80"> | 1 | **Simulação de carga em testes:** usado nos testes de bancada e na simulação do Wokwi para variar a carga de um equipamento. Não é lido no uso normal em campo, por isso não entra no Guia de Montagem. |
+| **21** | Sinalizador Sonoro — Buzzer Ativo (`BZ1`) | — | 1 | **Alerta sonoro local em situações críticas:** emite sinal sonoro por 5 segundos (desligamento automático) quando a plataforma dispara um alerta Crítico, sem atuar nos equipamentos prediais (detalhes na Seção 2.3 e na Seção 5.4). |
+| **22** | Sonda de Temperatura à Prova d'Água `DS18B20` (`T1`) *(Planejado)* | <img src="../assets/manual/sensor-temperatura-sonda.png" alt="Sonda DS18B20" width="80"> | 1 | **Monitoramento térmico por contato (planejado):** sonda em cápsula de aço inoxidável à prova d'água, com cabo de 1 m (faixa de -55 °C a +125 °C), prevista para dutos de climatização e tubulações. |
+| **23** | Sensor de Nível de Reservatório `HC-SR04` (`US1`) *(Planejado)* | <img src="../assets/manual/hc-sr04.png" alt="Sensor HC-SR04" width="80"> | 1 | **Medição de nível de reservatório (planejado):** sensor ultrassônico de distância (2 cm a 400 cm) previsto para acompanhar o nível de água em caixas d'água e reservatórios. |
 
 <br>
 
@@ -110,8 +118,9 @@ A v1 do manual é a versão 0.4, entregue na Sprint 3 (19/11/2026). Desde então
 
 * **MPU-6050:** deixou de ser planejado e foi montado na bancada. Agora mede a vibração como aceleração RMS (item 8).
 * **Nomes e códigos:** todos os componentes passaram a usar os nomes e os códigos da tabela de componentes da arquitetura, os mesmos do Guia de Montagem.
-* **Itens agrupados como na tabela de componentes:** leitor e cartão microSD (item 12), capacitores (item 16), cabos de força e USB (item 18) e as peças do conjunto hidráulico de demonstração (item 23). Os LEDs (item 10) e os resistores dos LEDs (item 15) passaram a ser itens separados.
+* **Itens agrupados como na tabela de componentes:** leitor e cartão microSD (item 12), capacitores (item 16) e cabos de força e USB (item 18). Os LEDs (item 10) e os resistores dos LEDs (item 15) passaram a ser itens separados.
 * **Potenciômetro (`E06`):** que antes só aparecia nas notas, entrou na tabela (item 20).
+* **Buzzer ativo (`BZ1`):** entrou na tabela de componentes (item 21) para o alerta sonoro local em alertas Críticos.
 * **Serviços (Seção 1.1.2):** entraram a rede Wi-Fi do edifício e o banco de dados com o nome da tabela de componentes; o serviço de ingestão em Python saiu, porque o backend passou a receber as medições diretamente.
 * **Figura 1:** a legenda passou a indicar quais componentes a foto mostra.
 
@@ -175,13 +184,13 @@ Caso a rede predial possua bloqueios ou *firewall*, a equipe de TI deve liberar 
 
 ## 2. Guia de Montagem
 
-> 📌 **Cronograma de Preenchimento:**
+> **Cronograma de Preenchimento:**
 > * **Entrega Oficial e Consolidada:** Sprint 4 - O protótipo físico estará montado e integrado.
 > * **Refinamento Final:** Sprint 5.
 
 Este guia mostra como montar o dispositivo EcoFluxo na protoboard a partir dos componentes do kit (Seção 1.1), sem precisar abrir o código. A montagem segue uma ordem: primeiro a alimentação e a interface local (LEDs, botão, display e cartão de memória), depois os sensores. Cada passo tem uma figura com as ligações daquele trecho do circuito. Os nomes e os códigos entre parênteses, como `U1` e `R7`, são os mesmos da tabela de componentes da arquitetura ([seção 3.3.6 da documentação](documentacao.md#tabela-de-componentes-da-arquitetura-do-protótipo)).
 
-> ⚠️ **Cuidados que valem para toda a montagem:**
+> **Cuidados que valem para toda a montagem:**
 > * **Nunca monte com energia ligada.** Antes de encaixar ou tirar qualquer fio, desconecte o cabo USB do `ESP32 DevKitC` e tire da tomada o cabo de força do `ZMPT101B`.
 > * **Confira a alimentação de cada módulo.** Alguns componentes usam **3,3 V** e outros usam **5 V** (Tabela 3). Ligar no 5 V um componente de 3,3 V pode queimar o componente ou o `ESP32`.
 > * **Confira a polaridade.** LEDs e o capacitor eletrolítico `C2` têm lado certo para encaixar (Passos 2 e 8).
@@ -205,11 +214,17 @@ Este guia mostra como montar o dispositivo EcoFluxo na protoboard a partir dos c
 
 A Figura 2 mostra todas as ligações do dispositivo de uma vez: o `ESP32 DevKitC (U1)` no centro, a interface local à esquerda e os sensores à direita, com o pino de cada ligação escrito sobre a linha. Os Passos 1 a 10 detalham cada trecho.
 
+<div align="center">
+
 *Figura 2: Esquemático geral de ligação do dispositivo EcoFluxo.*
+
 ![Figura 2 - Esquemático geral de ligação](../assets/manual/montagem/esquematico-geral.svg)
+
 *Fonte: Elaborado pelos autores (2026).*
 
-O conjunto hidráulico de demonstração (relé `K1`, minibomba `P1`, diodo `D1` e fonte USB 5 V 2 A) só faz a água circular pelo `YF-S201` na bancada e não é ligado ao `ESP32`. Os sensores `DS18B20 (T1)` e `HC-SR04 (US1)` continuam planejados, e o potenciômetro `E06` foi usado só na simulação do Wokwi: nenhum deles entra nesta montagem.
+</div>
+
+Os sensores `DS18B20 (T1)` e `HC-SR04 (US1)` continuam planejados, e o potenciômetro `E06` foi usado só na simulação do Wokwi: nenhum deles entra nesta montagem.
 
 ### 2.3. Tabela de pinos
 
@@ -252,13 +267,19 @@ Cada passo diz onde ligar, mostra a figura das ligações e termina com uma conf
 2. Ligue o pino **3V3** a um dos trilhos laterais e o pino **VIN** ao trilho do outro lado, como na Figura 3. Ligue o pino **GND** aos dois trilhos de GND.
 3. Etiquete os trilhos ("3,3 V" e "5 V"). Daqui em diante, cada componente vai ao trilho indicado na Tabela 3 e na Figura 3.
 
+<div align="center">
+
 *Figura 3: Passo 1 - Ligação dos trilhos de alimentação.*
+
 ![Figura 3 - Trilhos de alimentação](../assets/manual/montagem/passo-01-alimentacao.svg)
+
 *Fonte: Elaborado pelos autores (2026).*
+
+</div>
 
 **Confira antes de seguir:** com o multímetro em continuidade, o pino 3V3 apita com o trilho de 3,3 V e **não apita** com o trilho de 5 V nem com o GND. Algumas protoboards têm os trilhos cortados no meio: confira se cada trilho conduz de ponta a ponta.
 
-> ⚠️ **Alimentação:** nunca ligue o trilho de 3,3 V ao de 5 V.
+> **Alimentação:** nunca ligue o trilho de 3,3 V ao de 5 V.
 
 #### Passo 2: Montar os LEDs de estado
 
@@ -266,13 +287,19 @@ Cada passo diz onde ligar, mostra a figura das ligações e termina com uma conf
 2. Ligue a perna curta (cátodo, −) de cada LED ao trilho de GND.
 3. O LED azul (`S04`) usa o resistor de **100 Ω** (`R13`); os outros quatro usam **220 Ω** (`R9` a `R12`).
 
+<div align="center">
+
 *Figura 4: Passo 2 - Ligação dos cinco LEDs de estado.*
+
 ![Figura 4 - LEDs de estado](../assets/manual/montagem/passo-02-leds.svg)
+
 *Fonte: Elaborado pelos autores (2026).*
+
+</div>
 
 **Confira antes de seguir:** cada LED tem o seu resistor; a perna longa está do lado do resistor; o LED azul está no resistor de 100 Ω (faixas marrom, preto e marrom).
 
-> ⚠️ **Polaridade:** o LED só acende com a perna longa no lado do resistor.
+> **Polaridade:** o LED só acende com a perna longa no lado do resistor.
 
 #### Passo 3: Montar o botão com o filtro contra trepidação
 
@@ -281,13 +308,19 @@ Cada passo diz onde ligar, mostra a figura das ligações e termina com uma conf
 3. Ligue o resistor `R4` (10 kΩ) dessa fileira (onde `R3` e `R4` se encontram) até o `GPIO 35`.
 4. Ligue o capacitor `C1` (100 nF) do `GPIO 35` ao GND, como na Figura 5.
 
+<div align="center">
+
 *Figura 5: Passo 3 - Botão com filtro RC no GPIO 35.*
+
 ![Figura 5 - Botão com filtro RC](../assets/manual/montagem/passo-03-botao.svg)
+
 *Fonte: Elaborado pelos autores (2026).*
+
+</div>
 
 **Confira antes de seguir:** o `R3` sai do trilho de 3,3 V, e não do de 5 V; o botão fica entre a fileira de `R3` e `R4` e o GND; o `C1` fica entre o `GPIO 35` e o GND. O botão de 4 pernas tem pares ligados por dentro: com o multímetro, confirme que os dois terminais usados só se conectam quando o botão é apertado.
 
-> ⚠️ **Alimentação:** o `GPIO 35` não aceita mais de 3,3 V.
+> **Alimentação:** o `GPIO 35` não aceita mais de 3,3 V.
 
 #### Passo 4: Ligar o display LCD pelo conversor de nível
 
@@ -300,30 +333,48 @@ O adaptador I2C do display (`S07`) é alimentado em 5 V e tem resistores que pux
 
 > O conversor de nível ainda não consta na lista do kit (Tabela 1) e precisa ser providenciado junto com os demais componentes.
 
+<div align="center">
+
 *Figura 6: Passo 4 - Ligação do display LCD 16x2 pelo conversor de nível no barramento I2C principal.*
+
 ![Figura 6 - Display LCD](../assets/manual/montagem/passo-04-lcd.svg)
+
 *Fonte: Elaborado pelos autores (2026).*
+
+</div>
 
 **Confira antes de seguir:** o LV do conversor está no 3,3 V e o HV no 5 V, sem inverter; o SDA usa o mesmo canal dos dois lados (LV1 e HV1), e o SCL também (LV2 e HV2); nenhum fio do display vai direto ao ESP32. Nenhum sensor vai nos `GPIO 21` e `GPIO 22`.
 
-> ⚠️ **Alimentação:** não ligue o SDA e o SCL do display direto aos `GPIO 21` e `GPIO 22`.
+> **Alimentação:** não ligue o SDA e o SCL do display direto aos `GPIO 21` e `GPIO 22`.
 
 #### Passo 5: Ligar o leitor de cartão microSD
 
 1. Ligue os seis pinos do leitor (`SD1`) como na Figura 7: VCC no **5 V**, GND no GND, CS no `GPIO 5`, SCK no `GPIO 18`, MOSI no `GPIO 23` e MISO no `GPIO 19`.
 2. Encaixe o cartão de 16 GB formatado em FAT32 no leitor. A Figura 8 mostra a bancada com o leitor, o display e os LEDs já ligados.
 
+<div align="center">
+
 *Figura 7: Passo 5 - Ligação do leitor microSD no barramento SPI.*
+
 ![Figura 7 - Leitor microSD](../assets/manual/montagem/passo-05-microsd.svg)
+
 *Fonte: Elaborado pelos autores (2026).*
 
+</div>
+
+<div align="center">
+
 *Figura 8: Bancada após os Passos 1 a 5, com o ESP32, os LEDs, o display e o leitor microSD.*
+
 ![Figura 8 - Bancada com display e microSD](../assets/computacao/prototipo-fisico/caso_teste_29/prototipo-micro-sd.jpg)
+
 *Fonte: Elaborado pelos autores (2026).*
+
+</div>
 
 **Confira antes de seguir:** os nomes impressos no leitor (CS, SCK, MOSI e MISO) batem com os GPIOs da Figura 7; MOSI e MISO não estão trocados.
 
-> ⚠️ Coloque e retire o cartão somente com o dispositivo desligado.
+> **Atenção:** coloque e retire o cartão somente com o dispositivo desligado.
 
 #### Passo 6: Ligar o sensor de vazão YF-S201
 
@@ -333,30 +384,48 @@ O adaptador I2C do display (`S07`) é alimentado em 5 V e tem resistores que pux
 
 Essa redução só dá certo porque o sensor usado nos testes tem, por dentro, um resistor de 10 kΩ entre o fio amarelo e os 5 V. Outros lotes do `YF-S201` podem ter um resistor interno diferente ou nenhum. **Se for usar uma peça de reposição**, confira a saída antes de ligá-la ao ESP32: com o sensor alimentado, o `R1` e o `R2` ligados e o fio amarelo ainda fora do `GPIO 27`, meça com o multímetro a tensão entre o fio amarelo e o GND enquanto a água passa pelo sensor (ou girando a hélice com um sopro). O valor mais alto deve ficar perto de 3,3 V e nunca acima disso. Se passar de 3,3 V ou ficar sempre em 0 V, não ligue o sensor e chame a equipe técnica para ajustar os resistores.
 
+<div align="center">
+
 *Figura 9: Passo 6 - Ligação do sensor de vazão com o divisor de tensão.*
+
 ![Figura 9 - Sensor de vazão YF-S201](../assets/manual/montagem/passo-06-yf-s201.svg)
+
 *Fonte: Elaborado pelos autores (2026).*
+
+</div>
 
 **Confira antes de seguir:** o fio amarelo e o `R1` estão na mesma fileira; o `R1` e o `R2` se encontram em outra fileira; o `R2` termina no GND.
 
-> ⚠️ **Alimentação:** sem o `R1` e o `R2`, o sinal de 5 V chega direto ao `GPIO 27` e pode danificar o `ESP32`. Mantenha a protoboard longe da tubulação e da água.
+> **Alimentação:** sem o `R1` e o `R2`, o sinal de 5 V chega direto ao `GPIO 27` e pode danificar o `ESP32`. Mantenha a protoboard longe da tubulação e da água.
 
 #### Passo 7: Ligar o sensor de vazamento
 
 1. Ligue o módulo comparador do sensor (`LK1`) como na Figura 10: **+** no **3,3 V**, **−** no GND e **S** no `GPIO 34`.
 2. Ligue a placa sensora ao módulo pelos dois fios que acompanham o sensor. A Figura 11 mostra o sensor na bancada.
 
+<div align="center">
+
 *Figura 10: Passo 7 - Ligação do sensor de vazamento.*
+
 ![Figura 10 - Sensor de vazamento](../assets/manual/montagem/passo-07-vazamento.svg)
+
 *Fonte: Elaborado pelos autores (2026).*
 
+</div>
+
+<div align="center">
+
 *Figura 11: Sensor de vazamento (placa vermelha com trilhas) ligado à bancada.*
+
 ![Figura 11 - Sensor de vazamento na bancada](../assets/computacao/prototipo-fisico/sensor-vazamento.png)
+
 *Fonte: Elaborado pelos autores (2026).*
+
+</div>
 
 **Confira antes de seguir:** o **+** do sensor está no trilho de 3,3 V.
 
-> ⚠️ **Alimentação:** use o 3,3 V, e não o 5 V. Assim o sinal do sensor nunca passa do limite do `GPIO 34`.
+> **Alimentação:** use o 3,3 V, e não o 5 V. Assim o sinal do sensor nunca passa do limite do `GPIO 34`.
 
 #### Passo 8: Montar o circuito do sensor de corrente SCT-013-030
 
@@ -366,17 +435,29 @@ Essa redução só dá certo porque o sensor usado nos testes tem, por dentro, u
 4. Ligue a manga (*sleeve*) do jack à fileira onde `R7`, `R8` e `C2` se encontram, e a ponta (*tip*) ao `GPIO 39`, como na Figura 12.
 5. Encaixe o plugue P2 do `SCT-013-030 (SCT1)` no jack (Figura 13).
 
+<div align="center">
+
 *Figura 12: Passo 8 - Circuito de bias do sensor de corrente no GPIO 39.*
+
 ![Figura 12 - Sensor de corrente SCT-013-030](../assets/manual/montagem/passo-08-sct-013.svg)
+
 *Fonte: Elaborado pelos autores (2026).*
 
+</div>
+
+<div align="center">
+
 *Figura 13: Sensor de corrente SCT-013-030 com o plugue P2 encaixado no jack.*
+
 ![Figura 13 - Sensor de corrente na bancada](../assets/computacao/prototipo-fisico/sensor-energia.png)
+
 *Fonte: Elaborado pelos autores (2026).*
+
+</div>
 
 **Confira antes de seguir:** o `R7` sai do trilho de 3,3 V; a faixa clara do `C2` (negativo) está no GND; a ponta do jack vai ao `GPIO 39` e a manga à fileira de `R7`, `R8` e `C2`, e não ao contrário.
 
-> ⚠️ **Polaridade:** o `C2` é eletrolítico e, invertido, pode estufar. **Alimentação:** o `R7` vai ao 3,3 V, nunca ao 5 V.
+> **Polaridade:** o `C2` é eletrolítico e, invertido, pode estufar. **Alimentação:** o `R7` vai ao 3,3 V, nunca ao 5 V.
 
 #### Passo 9: Ligar o sensor de tensão ZMPT101B
 
@@ -385,17 +466,29 @@ Essa redução só dá certo porque o sensor usado nos testes tem, por dentro, u
 3. Ligue o pino OUT ao resistor `R5` (10 kΩ) e o outro lado do `R5` ao `GPIO 36`.
 4. Ligue o resistor `R6` (10 kΩ) do `GPIO 36` ao GND, como na Figura 14. A Figura 15 mostra o módulo na bancada.
 
+<div align="center">
+
 *Figura 14: Passo 9 - Ligação do sensor de tensão com o divisor no GPIO 36.*
+
 ![Figura 14 - Sensor de tensão ZMPT101B](../assets/manual/montagem/passo-09-zmpt101b.svg)
+
 *Fonte: Elaborado pelos autores (2026).*
 
+</div>
+
+<div align="center">
+
 *Figura 15: Módulo ZMPT101B (transformador azul) com o borne do primário ligado ao cabo de força.*
+
 ![Figura 15 - Sensor de tensão na bancada](../assets/computacao/prototipo-fisico/sensor-tensao.png)
+
 *Fonte: Elaborado pelos autores (2026).*
+
+</div>
 
 **Confira antes de seguir:** o OUT não vai direto ao `GPIO 36`, e sim pelo `R5`; o borne do primário está apertado e isolado; nenhum fio do cabo de força encosta na protoboard.
 
-> ⚠️ **Rede elétrica:** o borne do primário fica na tensão da tomada (127 V). Não toque na placa com o cabo ligado, não ligue o GND do `ESP32` à rede e só coloque o cabo na tomada no fim do Passo 11.
+> **Rede elétrica:** o borne do primário fica na tensão da tomada (127 V). Não toque na placa com o cabo ligado, não ligue o GND do `ESP32` à rede e só coloque o cabo na tomada no fim do Passo 11.
 
 #### Passo 10: Ligar os três sensores que dividem os mesmos fios
 
@@ -406,17 +499,29 @@ Os três sensores deste passo usam os mesmos quatro fios (Figura 16). Separe qua
 3. **Sensor de distância `VL53L0X (TOF1)`:** VIN no **3,3 V**, GND, SDA e SCL nas fileiras. Os pinos XSHUT e GPIO1 ficam sem ligação.
 4. **Acelerômetro `MPU-6050 (VIB1)`:** VCC no **3,3 V**, GND, SDA e SCL nas fileiras, e o pino **AD0 no GND**. Os pinos INT, XDA e XCL ficam sem ligação. A Figura 17 mostra o MPU-6050 e o VL53L0X na bancada.
 
+<div align="center">
+
 *Figura 16: Passo 10 - Sensores em paralelo no barramento I2C secundário (Wire1).*
+
 ![Figura 16 - Barramento I2C secundário](../assets/manual/montagem/passo-10-barramento-wire1.svg)
+
 *Fonte: Elaborado pelos autores (2026).*
 
+</div>
+
+<div align="center">
+
 *Figura 17: MPU-6050 (placa azul, ao centro) e VL53L0X (placa roxa, à direita) no barramento Wire1; à esquerda, a borda do AHT10.*
+
 ![Figura 17 - Sensores I2C na bancada](../assets/computacao/prototipo-fisico/sensor-vibracao-mpu6050.jpeg)
+
 *Fonte: Elaborado pelos autores (2026).*
+
+</div>
 
 **Confira antes de seguir:** os três sensores estão no trilho de 3,3 V; o SDA de todos está na fileira do `GPIO 16` e o SCL na do `GPIO 17`; o AD0 do MPU-6050 está no GND.
 
-> ⚠️ **Alimentação:** estes três sensores usam somente 3,3 V. Não ligue nenhum deles ao 5 V nem ao barramento do display (`GPIO 21` e `GPIO 22`).
+> **Alimentação:** estes três sensores usam somente 3,3 V. Não ligue nenhum deles ao 5 V nem ao barramento do display (`GPIO 21` e `GPIO 22`).
 
 #### Passo 11: Conferir a montagem e ligar pela primeira vez
 
@@ -432,13 +537,13 @@ Os três sensores deste passo usam os mesmos quatro fios (Figura 16). Separe qua
 
 ## 3. Guia de Instalação
 
-> 📌 **Cronograma de Preenchimento:**
+> **Cronograma de Preenchimento:**
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5.
 
 Este guia é para quem vai instalar o EcoFluxo no edifício, normalmente o técnico de manutenção predial. O dispositivo chega montado (Seção 2) e com o software já gravado: instalar significa escolher o local, fixar o módulo central, posicionar cada sensor no equipamento, ligar e conferir se está tudo funcionando. Nos edifícios da JLL, esses pontos ficam em casas de máquinas, salas técnicas e quadros elétricos, perto dos equipamentos monitorados (climatização, *chillers*, bombas e quadros).
 
-> ⚠️ **Segurança antes de começar:**
+> **Segurança antes de começar:**
 > * O `Transformador de Corrente SCT-013-030` é instalado dentro do quadro elétrico e o `Sensor de Tensão AC ZMPT101B` é ligado à tomada. Mexer no quadro elétrico é tarefa de profissional habilitado (**NR-10**), com luvas isolantes e, sempre que possível, com o circuito desligado.
 > * Para instalar sensores acima de 2 m do piso, siga a **NR-35** (trabalho em altura).
 > * Antes de mexer na tubulação de água, feche o registro.
@@ -490,8 +595,7 @@ O módulo central é a protoboard (`PB1`) com o `ESP32 DevKitC (U1)`, o display 
 
 1. O `ESP32 DevKitC` é alimentado pelo **cabo USB de dados** do kit, ligado a um carregador USB na tomada. O carregador **não faz parte do kit** e precisa fornecer **5 V e pelo menos 1 A**, porque o ESP32 tem picos de cerca de 0,5 A ao transmitir pelo Wi-Fi, somados ao consumo do display, do cartão e dos sensores. Carregadores de menos de 1 A podem fazer o dispositivo reiniciar sozinho. Durante os testes, o cabo também pode ser ligado a um computador.
 2. Ligue o carregador somente depois de posicionar todos os sensores (Seção 3.4).
-3. A fonte USB 5 V 2 A do kit é exclusiva da minibomba da bancada de demonstração e não alimenta o dispositivo instalado.
-4. Se a energia cair, o dispositivo desliga e volta a funcionar sozinho quando a energia retorna. O total acumulado de água e de energia é retomado a partir do cartão de memória.
+3. Se a energia cair, o dispositivo desliga e volta a funcionar sozinho quando a energia retorna. O total acumulado de água e de energia é retomado a partir do cartão de memória.
 
 ### 3.4. Posicionamento de cada sensor
 
@@ -642,7 +746,7 @@ Gravar ou atualizar o software é tarefa da equipe técnica responsável. Isso �
 
 ## 4. Guia de Configuração
 
-> 📌 **Cronograma de Preenchimento:**
+> **Cronograma de Preenchimento:**
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5.
 
@@ -667,17 +771,35 @@ Nesta parte você coloca o dispositivo na internet e confere se os dados estão 
 7. A página mostra **Rede salva** (Figura 20). Em uns 2 segundos, a rede EcoFluxo some e o dispositivo entra no Wi-Fi do prédio, sem precisar reiniciar. O celular volta sozinho para a rede dele.
 8. Olhe os LEDs: o azul para de piscar. Se o LED amarelo acender, o dispositivo não conseguiu entrar no Wi-Fi. As causas mais comuns são senha errada, rede de 5 GHz ou sinal fraco no local. Repita a partir do passo 2.
 
+<div align="center">
+
 *Figura 18: Display e LEDs com a configuração do Wi-Fi aberta.*
+
 ![Figura 18 - Display com a configuração do Wi-Fi aberta](../assets/manual/configuracao/lcd-portal-aberto.svg)
+
 *Fonte: Elaborado pelos autores (2026).*
+
+</div>
+
+<div align="center">
 
 *Figura 19: Página de configuração do Wi-Fi no celular (reprodução com nomes de rede de exemplo).*
+
 ![Figura 19 - Página de configuração do Wi-Fi](../assets/manual/configuracao/portal-pagina.png)
+
 *Fonte: Elaborado pelos autores (2026).*
 
+</div>
+
+<div align="center">
+
 *Figura 20: Confirmação de que a rede foi salva.*
+
 ![Figura 20 - Rede salva](../assets/manual/configuracao/portal-rede-salva.png)
+
 *Fonte: Elaborado pelos autores (2026).*
+
+</div>
 
 > **Bom saber:**
 > * O dispositivo guarda a rede salva. Ela continua valendo depois de desligar o dispositivo.
@@ -711,13 +833,25 @@ Para saber se deu certo, olhe os LEDs e compare com a Tabela 8. O LED branco pis
    * **Consultor(a) de sustentabilidade:** os **Indicadores de consumo**, com a comparação entre prédios e a exportação dos dados.
    * **Técnico(a) de manutenção:** a tela de campo, com os alertas que esperam atendimento.
 
+<div align="center">
+
 *Figura 21: Tela de entrada do painel EcoFluxo.*
+
 ![Figura 21 - Tela de entrada do painel](../assets/manual/configuracao/painel-login.jpeg)
+
 *Fonte: Elaborado pelos autores (2026).*
 
+</div>
+
+<div align="center">
+
 *Figura 22: Visão geral do painel, no perfil de gestor(a) de facilities.*
+
 ![Figura 22 - Visão geral do painel](../assets/manual/configuracao/painel-visao-geral.jpeg)
+
 *Fonte: Elaborado pelos autores (2026).*
+
+</div>
 
 ### 4.5. Encontrar o equipamento e conferir os dados
 
@@ -737,15 +871,21 @@ Os limites dizem a partir de que valor uma medição vira alerta. Só o perfil d
 3. Toque em **Editar** na medição que quer mudar, ajuste os valores e salve.
 4. O valor novo já vale a partir da próxima leitura, sem mexer no dispositivo. Enquanto ninguém mudar, valem os valores-padrão das normas, que aparecem ao lado de cada medição.
 
+<div align="center">
+
 *Figura 23: Tela de limites de alerta, com as faixas de cada medição.*
+
 ![Figura 23 - Limites de alerta](../assets/manual/configuracao/painel-limites.jpeg)
+
 *Fonte: Elaborado pelos autores (2026).*
+
+</div>
 
 ---
 
 ## 5. Guia de Operação
 
-> 📌 **Cronograma de Preenchimento:**
+> **Cronograma de Preenchimento:**
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5.
 
@@ -757,7 +897,7 @@ Esta parte é para o dia a dia, depois que o dispositivo já está instalado e c
 * **Para desligar:** tire da tomada o cabo de força do sensor de tensão e depois o carregador do dispositivo.
 * **Depois de uma queda de energia:** não precisa fazer nada. O dispositivo volta sozinho quando a energia volta e continua somando a água e a energia de onde parou, porque os totais ficam guardados no cartão de memória.
 
-> ⚠️ Antes de mexer em qualquer fio ou sensor, desligue o dispositivo. O sensor de tensão fica ligado à tomada de 127 V.
+> **Atenção:** antes de mexer em qualquer fio ou sensor, desligue o dispositivo. O sensor de tensão fica ligado à tomada de 127 V.
 
 ### 5.2. Ler o display e os LEDs no local
 
@@ -777,13 +917,25 @@ Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê um
 * **Consultor(a) de sustentabilidade:** nos **Indicadores de consumo**, a energia e a água por hora e quantas leituras foram válidas (Figura 25). As leituras com falha de sensor ficam de fora dos totais. Em **Comparar edifícios** e **Exportar CSV**, a comparação entre prédios e o arquivo com os dados.
 * **Técnico(a) de manutenção:** o app de campo, explicado na Seção 5.4.
 
+<div align="center">
+
 *Figura 24: Visão geral do gestor, com o consumo de energia e os alertas recentes.*
+
 ![Figura 24 - Visão geral com alertas recentes](../assets/manual/operacao/painel-alertas-recentes.jpeg)
+
 *Fonte: Elaborado pelos autores (2026).*
 
+</div>
+
+<div align="center">
+
 *Figura 25: Indicadores de consumo do consultor, com a energia e a água por hora.*
+
 ![Figura 25 - Indicadores de consumo](../assets/manual/operacao/painel-indicadores.jpeg)
+
 *Fonte: Elaborado pelos autores (2026).*
+
+</div>
 
 ### 5.4. Receber e atender um alerta (técnico)
 
@@ -835,63 +987,98 @@ A Tabela 9 junta as situações mais comuns do dia a dia. Comece sempre pelo que
 
 ## 6. Como Descartar Este Dispositivo
 
-> 📌 **Cronograma de Preenchimento:**
+> **Cronograma de Preenchimento:**
 > * **Rascunho / Planejamento:** Sprint 3 - Definição dos materiais do MVP, vida útil estimada, riscos de toxicidade e orientações práticas de descarte consciente.
-> * **Entrega Oficial e Consolidada:** Sprint 4 - Alinhado com os conteúdos de sustentabilidade e impacto ambiental da tecnologia (Semana 7).
+> * **Entrega Oficial e Consolidada:** Sprint 4 - Revisão das possibilidades de reutilização, reciclagem e descarte específico por componente, recomendações dos fabricantes e adequação da linguagem ao usuário final.
 > * **Refinamento Final:** Sprint 5.
 
-Alinhado aos compromissos socioambientais (ESG) da JLL e aos requisitos de certificações prediais (como o selo *LEED O+M - Operação e Manutenção*), nenhum componente da plataforma EcoFluxo deve ser descartado no lixo comum ao fim de sua operação.
+Alinhado aos compromissos socioambientais (ESG) da JLL e às certificações prediais (como o selo *LEED O+M - Operação e Manutenção*), **nenhum componente eletrônico da solução EcoFluxo deve ser descartado no lixo comum** ao final de sua vida útil.
 
-Este plano foi estruturado para orientar o **Técnico de Manutenção Predial** na desinstalação segura em campo e apoiar a **Coordenadora de Facilities** e o **Consultor de Sustentabilidade** na gestão do ciclo de vida e rastreabilidade ambiental dos ativos, em conformidade com a Política Nacional de Resíduos Sólidos (**Lei Federal nº 12.305/2010**, Decreto nº 10.240/2020) e com a norma técnica **ABNT NBR 16156:2013** (*Manufatura reversa de resíduos eletroeletrônicos*).
+Este guia foi escrito para apoiar o **Técnico de Manutenção Predial** na retirada segura do equipamento em campo e orientar a **Coordenadora de *Facilities*** e o **Consultor de Sustentabilidade** na escolha correta entre **reutilizar**, **reciclar** ou encaminhar para **descarte especial de lixo eletrônico**. Todas as recomendações seguem a legislação brasileira de resíduos sólidos (**Lei Federal nº 12.305/2010**, **Decreto nº 10.240/2020** e **Decreto nº 10.936/2022**), a proteção de dados (**Lei nº 13.709/2018 — LGPD**) e a norma técnica **ABNT NBR 16156:2013**.
 
-### 6.1. Riscos do Descarte Incorreto (Materiais Tóxicos e Impacto Ambiental Imediato)
+> **Sobre pilhas e baterias:** O equipamento atual **não utiliza pilhas nem baterias** — ele funciona ligado à energia elétrica por meio de cabo USB conectado a um carregador (fonte) USB de tomada (5 V). Caso versões futuras passem a usar baterias recarregáveis ou nobreak, elas deverão ser retiradas antes do descarte do aparelho e entregues separadamente em coletores próprios para pilhas e baterias (conforme a **Resolução CONAMA nº 401/2008**), evitando risco de incêndio e vazamento químico.
 
-O descarte de equipamentos eletrônicos no lixo comum, em aterros sanitários ou a sua queima irregular gera riscos graves e imediatos à saúde pública e ao meio ambiente:
+### 6.1. Riscos do Descarte Incorreto (Impactos Ambientais e à Saúde)
 
-* **Contaminação de Solo e Lençóis Freáticos por Metais Pesados:** Placas de circuito impresso (ESP32, sensores, módulos e display LCD) contêm soldas metálicas e microcomponentes com traços de **chumbo, estanho, cádmio, níquel e cobre**. Quando expostos à chuva e ao chorume em aterros comuns, esses metais lixiviam (escorrem com a água para o solo) e contaminam rios e lençóis freáticos de forma irreversível, acumulando-se nos seres vivos (efeito bioacumulativo).
-* **Emissão de Gases Cancerígenos (Dioxinas e Furanos):** Os fios, jumpers e cabos USB possuem revestimento em **PVC (policloreto de vinila)**, e as placas eletrônicas contêm **retardantes de chama bromados (BFRs)**. Se queimados em descartes clandestinos, liberam fumaça altamente tóxica composta por dioxinas, furanos e ácido clorídrico, causando danos respiratórios imediatos e poluição atmosférica persistente.
-* **Vazamento de Eletrólitos e Risco Químico Imediato:** Fontes de alimentação (5V 2A) contêm **capacitores eletrolíticos** com fluidos químicos ácidos/corrosivos que causam queimaduras químicas em contato com a pele e contaminação imediata do solo em caso de rompimento físico da carcaça.
-* **Microplásticos e Degradação Lenta:** Invólucros de plásticos industriais (poliamida PA66, ABS e silicone) levam séculos para se decompor e fragmentam-se em microplásticos nocivos à fauna caso não sejam triados para reciclagem mecânica.
+Descartar componentes eletrônicos no lixo comum ou submetê-los à queima irregular gera riscos diretos à saúde e ao meio ambiente:
 
-### 6.2. Orientações Práticas para Desinstalação Segura (Passo a Passo para o Técnico)
+* **Contaminação do solo e da água:** Placas eletrônicas e sensores contêm metais e soldas (como cobre, estanho e possíveis traços de metais pesados, como chumbo e cádmio) que, em aterros comuns, podem escorrer com a água da chuva e contaminar o solo e os lençóis freáticos.
+* **Liberação de gases tóxicos:** Cabos revestidos em plástico (PVC) e placas eletrônicas liberam fumaça altamente tóxica (como dioxinas) quando queimados de forma inadequada.
+* **Risco de corte e vazamento químico:** O **visor LCD** possui lâmina de vidro com cristal líquido (com risco de corte e vazamento se quebrado), enquanto o **carregador USB de tomada** e pequenos capacitores internos armazenam líquido químico corrosivo (eletrólito) que pode vazar caso sejam rompidos ou abertos.
+* **Acúmulo de plásticos no ambiente:** Carcaças e suportes plásticos levam décadas a séculos para se decompor e geram poluição caso não sejam encaminhados corretamente.
 
-Antes de encaminhar qualquer peça para descarte ou substituição, o técnico de manutenção deve executar os seguintes cuidados em campo:
+### 6.2. Orientações Práticas para Retirada Segura (Passo a Passo)
 
-1. **Desenergização Total (Desligar da Tomada):** Desligue a fonte de alimentação USB 5V e o cabo com plugue 2P do módulo `ZMPT101B` da tomada elétrica, e desconecte o cabo do ESP32 antes de tocar nas placas ou módulos.
-2. **Remoção Segura do Sensor Elétrico (NR-10):** Utilize luvas isolantes para destravar e abrir a garra bipartida (*split-core*) do sensor `SCT-013-030` no quadro elétrico. Como o sensor é não invasivo, não há necessidade de cortar cabos nem interromper o circuito principal, mas a área energizada exige atenção às normas de segurança.
-3. **Fechamento da Água e Esvaziamento das Mangueiras (Purga):** Feche o registro da tubulação de água antes de desrosquear o sensor de fluxo YF-S201. Esgote toda a água restante das mangueiras para evitar respingos em placas eletrônicas e curtos-circuitos residuais durante o transporte.
-4. **Retirada da Sonda Térmica e Módulos:** Remova a sonda metálica DS18B20 (planejada para etapas futuras), se estiver instalada, dos dutos de ar-condicionado e seque a cápsula de aço inox. Desencaixe os módulos da protoboard com cuidado para não entortar pinos que possam ser reutilizados.
-5. **Proteção e Sanitização de Dados (LGPD):** Remova o cartão MicroSD e realize a limpeza completa (formatação para apagar todos os arquivos) antes do descarte. Caso o cartão esteja corrompido e não permita leitura, inutilize-o fisicamente antes de entregá-lo como lixo eletrônico.
+Antes de guardar uma peça para reaproveitamento ou encaminhá-la para descarte, o técnico de manutenção deve seguir estas etapas em campo:
 
-### 6.3. Materiais, Vida Útil Estimada, Riscos e Método de Descarte
+1. **Desenergização total:** Desligue da tomada o cabo de força do sensor de tensão elétrica (`ZMPT101B`) e o carregador USB do dispositivo, desconectando o cabo USB do controlador principal (`ESP32`) antes de manusear qualquer peça.
+2. **Retirada segura do sensor de corrente (NR-10):** Utilize luvas isolantes para destravar e abrir a garra do sensor de corrente elétrica (`SCT-013-030`) no quadro de energia. Como o sensor apenas abraça o fio, não há necessidade de cortar cabos nem interromper o circuito principal.
+3. **Fechamento da água e secagem:** Feche o registro da tubulação antes de desrosquear o sensor de fluxo de água (`YF-S201`). Escoe toda a água restante e seque completamente as peças molhadas (incluindo o sensor de vazamento) antes de embalar.
+4. **Desmontagem cuidadosa para reaproveitamento:** Desencaixe os sensores e o visor da placa de conexões sem forçar os pinos, protegendo o vidro do visor LCD e a lente do sensor de contagem de passagens (`VL53L0X`). Caso haja sonda de temperatura (`DS18B20`) instalada em dutos, retire-a e seque a ponta metálica.
+5. **Proteção e limpeza de dados (LGPD):**
+   * **Cartão de memória (MicroSD):** Retire o cartão e realize a formatação completa para apagar os registros de consumo salvos. Se o cartão estiver danificado e não puder ser lido, inutilize-o fisicamente antes de depositá-lo no coletor de lixo eletrônico.
+   * **Controlador principal (`ESP32`):** Como o equipamento armazena na memória interna o nome e a senha da rede Wi-Fi do edifício, solicite à equipe técnica responsável a limpeza (restauração de fábrica) antes de descartar ou repassar o controlador.
 
-A tabela a seguir detalha todos os materiais físicos utilizados no MVP, indicando **quando** o componente deve ser substituído/descartado (vida útil), os **riscos específicos** caso seja descartado errado e **como fazer** o descarte correto na prática:
+### 6.3. Possibilidades de Reutilização, Reciclagem e Descarte por Componente
 
-| Material | Vida útil estimada | Riscos do Descarte Incorreto | Método de Descarte |
-| :--- | :--- | :--- | :--- |
-| **Placas Eletrônicas e Semicondutores**<br>*(ESP32 DevKit, Display LCD 16x2 I2C, Leitor MicroSD, Módulo Relé 5V, sensores AHT10, VL53L0X, ZMPT101B, sensor de vazamento, MPU-6050 e o sensor planejado HC-SR04 - Fibra de vidro FR-4, resina epóxi, cobre, estanho, silício e soldas)* | **5 a 10 anos** de operação contínua.<br>*Momento do descarte:* quando houver oxidação irreversível por umidade, queima de regulador de tensão, perda permanente de Wi-Fi ou falha definitiva de leitura nos barramentos (I2C/SPI). | Contém **metais pesados** (traços de chumbo, estanho e cobre) e **retardantes de chama bromados (BFRs)** que contaminam lençóis freáticos por lixiviação e emitem gases tóxicos se incinerados. | **Não jogar no lixo comum.** Acondicionar em caixa seca/antiestática para evitar quebra e entregar em **Ecopontos** ou empresas certificadas em manufatura reversa de E-Lixo (REEE - ABNT NBR 16156). |
-| **Sensor de Fluxo de Água (YF-S201)**<br>*(Corpo em poliamida/nylon PA66, hélice com ímã de neodímio, sensor de efeito Hall e placa resinada)* | **3 a 5 anos** (~30.000 a 50.000 horas de fluxo).<br>*Momento do descarte:* travamento irreversível da hélice por incrustação calcária, desgaste do eixo ou desvio de calibração superior a ±10% na medição de litros. | O corpo plástico demora séculos para se decompor gerando **microplásticos**, enquanto o conjunto magnético interno e o circuito Hall contêm metais pesados que contaminam o solo. | Escoar toda a água residual, embalar em saco plástico limpo e encaminhar para ponto de coleta de **E-Lixo (REEE)** para separação mecânica do polímero PA66, do ímã e da placa eletrônica. |
-| **Sensor de Corrente Não Invasivo (SCT-013-030)**<br>*(Núcleo magnético de ferrite/aço silício, enrolamento de cobre, resistor interno e carcaça em plástico ABS)* | **10 a 15 anos** (sensor passivo sem partes móveis).<br>*Momento do descarte:* quebra da trava mecânica bipartida (impedindo fechamento perfeito do núcleo) ou ressecamento/rompimento do isolamento do cabo. | Risco de contaminação do solo por metais do núcleo de ferrite e cobre, além de degradação lenta da carcaça em ABS em aterros comuns. | Enrolar o cabo sem dobrar o plugue P2 e encaminhar para coleta de **E-Lixo / Sucata Eletromecânica**, onde o núcleo de ferrite e o fio de cobre são recuperados integralmente. |
-| **Sonda de Temperatura Inox (DS18B20)** *(planejada)*<br>*(Cápsula em aço inoxidável AISI 304, resina epóxi vedante, chip térmico interno e cabo PVC)* | **5 a 8 anos** em operação térmica predial.<br>*Momento do descarte:* perda de vedação (infiltração de umidade na cápsula), rachadura do cabo ou falha contínua com aviso `SEM LEITURA` no visor LCD (registrado como `STATUS_SENSOR_FAULT` no sistema). | O cabo de PVC libera **dioxinas tóxicas** se queimado, e o chip semicondutor selado na ponta contém elementos nocivos ao solo se descartado em aterros sem triagem. | Secar a sonda e descartar como **Resíduo Eletroeletrônico (E-Lixo)** em ponto autorizado para separação do aço inox reciclável e da fração eletrônica. |
-| **Minibomba Submersível DC (3-6V)**<br>*(Motor elétrico interno com bobina de cobre, ímãs permanentes, eixo e carcaça plástica)* | **1 a 3 anos** (~2.000 a 5.000 horas em bancada).<br>*Momento do descarte:* perda acentuada da pressão/vazão nominal, travamento do rotor ou superaquecimento da carcaça durante o acionamento. | Risco de oxidação acelerada das bobinas de cobre e liberação de resíduos de lubrificantes internos do motor no solo ou na água em caso de descarte em lixo comum. | Secar completamente a bomba por 24 horas antes de embalar e destinar à **coleta de E-Lixo / Sucata Mecatrônica** para recuperação de cobre e polímeros. |
-| **Fonte de Alimentação USB (5V 2A)**<br>*(Transformador de ferrite, placa de potência, capacitores eletrolíticos e carcaça termoplástica)* | **3 a 5 anos** em operação ininterrupta (24/7).<br>*Momento do descarte:* aquecimento anormal ao toque, queda de tensão abaixo de 4,7V (causando falhas na minibomba) ou estufamento/ruído interno. | **Risco químico imediato:** capacitores eletrolíticos rompidos vazam **eletrólitos tóxicos e corrosivos** no solo, além de possuírem metais pesados na placa de potência. | **Nunca abrir a carcaça da fonte** (risco de choque elétrico residual nos capacitores). Entregar inteira em postos de **logística reversa de eletroeletrônicos** (coletores em lojas ou Ecopontos). |
-| **Cartão de Memória MicroSD (16GB)**<br>*(Pastilha de silício NAND Flash, contatos banhados a ouro/cobre e encapsulamento em resina epóxi)* | **3 a 5 anos** (~10.000 a 100.000 ciclos de escrita, considerando ~2,8 MB/dia no perfil de água).<br>*Momento do descarte:* quando ocorrerem erros contínuos de escrita/montagem (LEDs **Verde + Amarelo** ou **Verde + Amarelo + Azul** acesos e aviso `SD!` no visor LCD mesmo após reformatar em FAT32). | Acúmulo de microrresíduos semicondutores não biodegradáveis com traços metálicos e **risco de vazamento de dados operacionais** do edifício (violação à LGPD) se descartado intacto. | Realizar formatação segura (sobrescrita) antes do descarte. Se inoperante, quebrar fisicamente o chip e depositar em **coletores de E-Lixo de pequeno porte**. |
-| **Cabos, Jumpers, Protoboard e Componentes Passivos**<br>*(Cobre estanhado, isolamento em PVC, cabo com plugue 2P do ZMPT101B, plástico ABS, LEDs, resistores de 10 kΩ, 6,8 kΩ, 220 Ω e 100 Ω, diodo 1N4007, capacitor cerâmico 100 nF, capacitor eletrolítico 10 µF, conector jack P2, botão tátil e potenciômetro)* | **5 a 10 anos** (ou após dezenas de remontagens).<br>*Momento do descarte:* oxidação severa dos pinos causando mau contato, perda de pressão nos contatos metálicos da protoboard, queima dos LEDs/diodo ou fios quebrados internamente. | Queima irregular de cabos de PVC emite **gás clorídrico e dioxinas cancerígenas**; o cobre oxidado contamina o solo se jogado em aterros comuns. | Separar cabos e jumpers para **cooperativas de reciclagem de fiação** (recuperação do cobre). Protoboards, capacitores, semicondutores passivos e LEDs queimados devem ser depositados juntos na fração de **E-Lixo**. |
-| **Mangueiras de Silicone, Conectores BSP e Reservatório de Bancada**<br>*(Silicone flexível atóxico, plástico/latão dos espigões de 1/2" e garrafa PET de 2 L)* | **2 a 4 anos** de exposição hidráulica (reservatório PET reaproveitado até apresentar fissuras ou opacidade).<br>*Momento do descarte:* ressecamento, perda de elasticidade, fissuras com vazamento nas conexões ou acúmulo irreversível de algas/biofilme interno. | Elastômeros e plásticos não degradáveis que entopem redes pluviais e contribuem para a poluição física do solo e corpos d'água por décadas. | Higienizar e secar para remover água e resíduos biológicos. Encaminhar o reservatório PET para **coleta seletiva de plásticos**, mangueiras para **reciclagem de elastômeros/polímeros** e conectores metálicos para **coleta seletiva de metais**. |
+Antes de descartar qualquer item, siga esta ordem de prioridade:
 
-### 6.4. Logística Reversa, Economia Circular e Auditoria ESG (JLL)
+1. **Reutilizar:** se o componente ainda funciona, limpe, teste e mantenha-o como peça de reposição.
+2. **Reciclar:** separe eventuais embalagens ou peças puramente plásticas/metálicas (sem eletrônica) para a coleta seletiva.
+3. **Descarte especial (lixo eletrônico):** entregue todo item que contenha placas, fios, chips, visor ou carregador em um ponto oficial de coleta de eletrônicos.
 
-Para assegurar que o descarte não gere passivos ambientais ao edifício e gere valor para os relatórios de sustentabilidade:
+A tabela a seguir reúne o destino adequado dos itens do equipamento (correspondentes à Tabela 1, Seção 1.1), sinalizando também o carregador USB usado na alimentação (não incluído no kit) e os **sensores previstos para expansão**:
 
-1. **Canais Oficiais de Logística Reversa:** Todo o E-Lixo segregado deve ser entregue pelo técnico em pontos de coleta geridos por entidades homologadas pelo Ministério do Meio Ambiente (como **Green Eletron** e **ABREE**) ou em Ecopontos municipais, sem custo adicional para a administração predial.
-2. **Reuso e Economia Circular (Antes do Descarte):** Caso apenas um sensor tenha atingido o fim da vida útil (ex.: desgaste da hélice do YF-S201), **não descarte o conjunto inteiro**. Módulos saudáveis como o ESP32, display LCD, protoboard e sensor AHT10 devem ser testados em bancada, higienizados e mantidos no estoque de reposição do edifício.
-3. **Registro para Auditoria LEED / ESG:** A Coordenadora de *Facilities* e o Consultor de Sustentabilidade devem registrar a data de substituição e o comprovante/protocolo de entrega nos pontos de logística reversa, garantindo comprovação documental para auditorias de certificações prediais (**LEED O+M**).
+| Material / Item do Kit | Vida Útil Estimada | Riscos do Descarte Incorreto | Reutilização e Reciclagem | Método de Descarte |
+| :--- | :--- | :--- | :--- | :--- |
+| **Controlador Principal e Sensores Eletrônicos**<br>*Controlador Wi-Fi (`ESP32`), sensor de temperatura e umidade (`AHT10`), sensor de contagem de passagens (`VL53L0X`), sensor de vibração (`MPU-6050`), sensor de tensão elétrica (`ZMPT101B`), sensor de vazamento, leitor de cartão de memória e sensor de nível de reservatório (`HC-SR04`, previsto para expansão).*<br>*(Placas eletrônicas com metais, plástico e microchips)* | **5 a 10 anos**.<br>*Momento do descarte:* oxidação por umidade, perda definitiva de Wi-Fi, dano elétrico ou aviso contínuo de `SEM LEITURA` no visor (com LED vermelho piscando) após conferência das conexões. | **Risco tóxico e ambiental:** placas e soldas podem liberar metais (cobre, estanho e possíveis traços de metais pesados, como chumbo e cádmio) no solo e nos lençóis freáticos; se queimadas, emitem gases tóxicos (como dioxinas). | **Reutilização (Alta):** peças funcionais podem ser reaproveitadas em outros pontos ou no estoque de reposição.<br>**Reciclagem:** feita apenas por recicladoras de lixo eletrônico para recuperação de metais. | **Descarte Especial (Lixo Eletrônico).**<br>Confirmar a limpeza da memória do controlador, acondicionar em caixa ou embalagem seca e entregar em ponto de coleta (**Green Eletron**, **ABREE** ou **Ecoponto**). |
+| **Visor LCD 16×2 (Painel Local de Leitura)**<br>*(Vidro com cristal líquido, iluminação interna e pequena placa eletrônica)* | **5 a 8 anos**.<br>*Momento do descarte:* tela ilegível, falha permanente de caracteres ou rachadura no vidro. | **Risco imediato (corte e químico):** a quebra do vidro oferece risco de ferimento e exposição ao cristal líquido, além de resíduos metálicos da placa. | **Reutilização (Alta):** enquanto o visor estiver íntegro, pode ser reaproveitado em outro conjunto.<br>**Reciclagem:** realizada em triagem especializada de eletrônicos. | **Descarte Especial (Lixo Eletrônico — Frágil).**<br>**Não quebrar o vidro.** Proteger em papelão ou caixa rígida e entregar em ponto de coleta de lixo eletrônico. |
+| **Sensor de Fluxo de Água (`YF-S201`)**<br>*(Corpo de plástico resistente, pequena hélice com ímã e circuito eletrônico interno)* | **3 a 5 anos**.<br>*Momento do descarte:* travamento irreversível da hélice por incrustação ou perda de precisão na medição. | **Contaminação e microplásticos:** o corpo plástico leva décadas a séculos para se decompor, e o circuito interno com ímã pode contaminar o solo em aterros comuns. | **Reutilização (Média):** se limpo e medindo corretamente, pode ser reutilizado em outra tubulação ou bancada.<br>**Reciclagem:** plástico, ímã e parte eletrônica são separados em recicladoras de eletrônicos. | **Descarte Especial (Lixo Eletrônico).**<br>Escoar toda a água, secar completamente e entregar em ponto de coleta de lixo eletrônico. |
+| **Sensor de Corrente Elétrica — Tipo Garra (`SCT-013-030`)**<br>*(Carcaça plástica, núcleo magnético, fio de cobre interno e cabo com conector)* | **10 a 15 anos** (sem partes móveis).<br>*Momento do descarte:* quebra da trava da garra (impedindo o fechamento completo) ou ressecamento/dano no cabo. | **Contaminação por metais e plástico:** desperdício e oxidação de cobre e núcleo magnético no solo, além de degradação lenta da carcaça plástica. | **Reutilização (Muito Alta):** longa vida útil; pode ser facilmente remanejado para outro quadro elétrico.<br>**Reciclagem:** alto aproveitamento do cobre e do núcleo metálico em pontos de lixo eletrônico. | **Descarte Especial (Lixo Eletrônico).**<br>Enrolar o cabo sem dobrar o conector e encaminhar a um ponto de coleta de lixo eletrônico. |
+| **Sonda de Temperatura à Prova d'Água (`DS18B20`)** *(Previsto para expansão)*<br>*(Ponta em aço inoxidável, vedação interna, chip sensor e cabo plástico)* | **5 a 8 anos**.<br>*Momento do descarte:* infiltração na ponta metálica, rachadura no cabo ou aviso contínuo de `SEM LEITURA` no visor. | **Risco tóxico:** o cabo plástico libera fumaça tóxica (como dioxinas) se queimado, e o chip selado na ponta não deve ir para aterros comuns. | **Reutilização (Alta):** pode ser higienizada e instalada em outro duto ou tubulação.<br>**Reciclagem:** aço inox e cobre do cabo são recuperados em triagem especializada. | **Descarte Especial (Lixo Eletrônico).**<br>Secar a sonda e encaminhar a ponto de coleta de lixo eletrônico. Não queimar o cabo. |
+| **Cartão de Memória MicroSD**<br>*(Chip de memória, contatos metálicos e corpo plástico)* | **3 a 5 anos**.<br>*Momento do descarte:* aviso contínuo `SD!` no visor (com LEDs verde e amarelo acesos) mesmo após reencaixar e formatar o cartão. | **Resíduo eletrônico e risco de dados:** material não biodegradável com traços metálicos e risco de exposição de dados operacionais do edifício (LGPD) se descartado sem limpeza. | **Reutilização (Alta):** após formatação completa, pode ser utilizado em outros equipamentos enquanto saudável.<br>**Reciclagem:** recuperação de metais em coletores de pequenos eletrônicos. | **Descarte Especial (Lixo Eletrônico + Proteção de Dados).**<br>Formatar antes de descartar; caso esteja inoperante, inutilizar fisicamente o cartão e depositar em coletor de lixo eletrônico. |
+| **Carregador / Fonte USB de Tomada (5 V)** *(não incluído no kit, usado na alimentação do dispositivo)*<br>*(Carcaça plástica, transformador e componentes elétricos internos)* | **3 a 5 anos**.<br>*Momento do descarte:* aquecimento anormal, ruído estranho, deformação na carcaça ou falha na alimentação do dispositivo. | **Risco químico e elétrico imediato:** componentes internos (capacitores) podem vazar líquido químico corrosivo (eletrólito) e reter carga elétrica se a carcaça for aberta ou rompida. | **Reutilização (Alta):** enquanto íntegro e estável, pode alimentar outros dispositivos USB.<br>**Reciclagem:** cobre e plásticos recuperados na reciclagem de eletrônicos. | **Descarte Especial (Lixo Eletrônico — Atenção).**<br>**Nunca abrir a carcaça.** Entregar inteiro em ponto de coleta de eletrônicos ou loja parceira. |
+| **Pequenos Componentes do Circuito**<br>*Luzes indicadoras (LEDs), sinalizador sonoro — buzzer ativo (`BZ1`), botão de troca de tela, ajustador giratório (potenciômetro), conector do sensor de corrente e pequenas peças eletrônicas de apoio (resistores e capacitores).* | **5 a 10 anos**.<br>*Momento do descarte:* luz queimada, falha no buzzer ou no botão, ou oxidação/quebra dos terminais. | **Risco químico e ambiental:** pequenos capacitores podem vazar líquido químico corrosivo (eletrólito) se esmagados, e terminais metálicos e chips contaminam o solo em aterros. | **Reutilização (Alta):** peças intactas podem ser mantidas no estoque de reposição.<br>**Reciclagem:** processadas junto a pequenas sucatas eletrônicas. | **Descarte Especial (Lixo Eletrônico).**<br>Reunir as peças em embalagem ou recipiente fechado (sem esmagar os capacitores) e entregar junto ao lixo eletrônico. |
+| **Placa de Encaixe (Protoboard), Fios de Ligação e Cabos**<br>*Base plástica de encaixe com trilhas metálicas, fios de conexão, cabo USB e cabo de força do sensor de tensão (cobre e plástico PVC).* | **5 a 10 anos**.<br>*Momento do descarte:* encaixes frouxos causando mau contato ou danos no revestimento dos cabos. | **Risco atmosférico e ambiental:** a queima irregular de cabos de PVC libera gases tóxicos (como dioxinas); o cobre e os plásticos levam décadas a séculos para se degradar em aterros comuns. | **Reutilização (Muito Alta):** placa de encaixe, fios e cabo USB são facilmente reutilizados em novas montagens.<br>**Reciclagem:** alto aproveitamento do cobre em cooperativas ou pontos de lixo eletrônico. | **Descarte Especial (Lixo Eletrônico / Reciclagem de Cabos).**<br>Nunca queimar fios ou cabos. Entregar em pontos de lixo eletrônico ou cooperativas licenciadas de reciclagem de fiação. |
+
+### 6.4. Orientações dos Fabricantes
+
+Os principais chips eletrônicos do dispositivo — fabricados por **Espressif** (controlador Wi-Fi `ESP32`), **STMicroelectronics** (sensor de contagem de passagens `VL53L0X`) e **TDK InvenSense** (sensor de vibração `MPU-6050`) — contam com páginas públicas de conformidade ambiental (listadas na Seção 6.6). Considerando também os demais módulos do kit, como os sensores da **YHDC** (`SCT-013-030`) e **Aosong** (`AHT10`), valem dois cuidados práticos:
+
+* **Conformidade nos chips, mas cautela com módulos genéricos:** Os grandes fabricantes de chips adotam padrões internacionais (como a diretiva europeia **RoHS** e o regulamento **REACH**), que restringem chumbo, mercúrio e cádmio na fabricação dos chips. No entanto, como o protótipo utiliza módulos montados por terceiros, o chip seguir essas normas **não garante** que a placa inteira e a solda também estejam isentas dessas substâncias.
+* **Descarte obrigatório como lixo eletrônico:** Independentemente da certificação do chip, placas, módulos, cabos e visor contêm metais recuperáveis e materiais potencialmente poluentes e **nunca devem ser descartados no lixo comum**, devendo ser encaminhados à reciclagem especializada de eletroeletrônicos conforme a legislação brasileira (Seção 6.6).
+
+### 6.5. Pontos de Coleta, Logística Reversa e Registro Ambiental (ESG / LEED)
+
+Para realizar o descarte correto sem custo adicional e manter a rastreabilidade ambiental do edifício:
+
+1. **Pontos de coleta gratuitos (pequenas quantidades):**
+   * **Green Eletron:** localize o ponto de entrega mais próximo em [greeneletron.org.br/localizador](https://greeneletron.org.br/localizador).
+   * **ABREE:** consulte locais de recebimento pelo CEP em [abree.org.br/pontos-de-recebimento](https://abree.org.br/pontos-de-recebimento).
+   * **Ecopontos municipais e lojas parceiras:** supermercados, lojas de eletrônicos, materiais de construção e Ecopontos da prefeitura também recebem pequenos equipamentos e cabos para logística reversa.
+2. **Descarte em maior volume (edifícios e condomínios JLL):**
+   * Quando houver substituição de vários kits no mesmo prédio, acione uma empresa especializada em reciclagem de eletrônicos certificada pela norma **ABNT NBR 16156:2013**, que realiza a retirada segura e emite o **Certificado de Destinação Final (CDF)**.
+3. **Priorização do reaproveitamento:**
+   * Se apenas um sensor parar de funcionar, **não descarte o kit inteiro**. Separe as peças que continuam operando (controlador, visor, sensor de corrente, placa de encaixe e cabos) para o estoque de reposição técnica.
+4. **Registro para auditorias ambientais (LEED / ESG):**
+   * A Coordenadora de *Facilities* e o Consultor de Sustentabilidade devem arquivar a data da troca, o registro do que foi reutilizado ou descartado e o comprovante de entrega (ou CDF) do ponto de coleta, garantindo comprovação documental para auditorias de sustentabilidade (**LEED O+M**).
+
+### 6.6. Fontes e Referências Utilizadas
+
+* **Lei Federal nº 12.305/2010 (Política Nacional de Resíduos Sólidos — PNRS):** determina a responsabilidade compartilhada e a logística reversa obrigatória para produtos eletroeletrônicos ([planalto.gov.br](https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/l12305.htm)).
+* **Decreto Federal nº 10.240/2020:** regulamenta os pontos de coleta e o sistema de logística reversa de eletroeletrônicos no Brasil ([planalto.gov.br](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2020/decreto/d10240.htm)).
+* **Decreto Federal nº 10.936/2022:** atualiza a regulamentação da PNRS e o Programa Nacional de Logística Reversa ([planalto.gov.br](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/decreto/D10936.htm)).
+* **Lei Federal nº 13.709/2018 (LGPD):** fundamenta o apagamento de dados do cartão de memória e do controlador antes do descarte.
+* **Resolução CONAMA nº 401/2008:** regras para descarte seguro de pilhas e baterias (aplicável caso versões futuras utilizem bateria).
+* **Norma ABNT NBR 16156:2013:** requisitos ambientais, de segurança e rastreabilidade para empresas de reciclagem de lixo eletrônico.
+* **Entidades Gestoras Oficiais de Logística Reversa:** Green Eletron ([greeneletron.org.br](https://greeneletron.org.br)) e ABREE ([abree.org.br](https://abree.org.br)).
+* **Portais de Conformidade Ambiental dos Fabricantes de Chips:** Espressif Systems — controlador Wi-Fi `ESP32` ([espressif.com/en/support/documents/certificates](https://www.espressif.com/en/support/documents/certificates)); STMicroelectronics — sensor de contagem de passagens `VL53L0X` ([st.com/content/st_com/en/about/quality-and-reliability/product-environmental-compliance.html](https://www.st.com/content/st_com/en/about/quality-and-reliability/product-environmental-compliance.html)); TDK InvenSense — sensor de vibração `MPU-6050` ([invensense.tdk.com/legal](https://invensense.tdk.com/legal/) e [tdk-electronics.tdk.com/en/environmental_protection](https://www.tdk-electronics.tdk.com/en/environmental_protection)). Demais módulos (como `SCT-013-030` da YHDC e `AHT10` da Aosong) são tratados por precaução sob as mesmas regras de descarte de lixo eletrônico.
 
 ---
 
 ## 7. Troubleshooting
 
-> 📌 **Cronograma de Preenchimento:**
+> **Cronograma de Preenchimento:**
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5 - Atualização com base nos problemas encontrados durante os testes de guerrilha com usuários.
 
