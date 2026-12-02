@@ -8,6 +8,13 @@ import { lunaMarkup } from './Avatar';
 import { preferencias } from '@/lib/preferencias';
 
 let jaRodou = false;
+// Frase da entrada conforme o perfil (o que a Luna faz por essa pessoa).
+const FRASE: Record<string, string> = {
+  gestor: 'Estou de olho nos ativos, nos alertas e no consumo.',
+  consultor: 'Acompanho o consumo e a saúde dos dados de cada prédio.',
+  tecnico: 'Posso dizer por onde começar a sua fila.',
+  '': 'Estou de olho nas leituras da bancada.',
+};
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 
 // Enquanto a Luna entra, a plataforma fica travada: sem clique, foco, teclado nem rolagem.
@@ -42,7 +49,7 @@ async function introLuna() {
   el.innerHTML =
     '<span class="luna-rastro"></span><span class="luna-rastro"></span><span class="luna-rastro"></span>' +
     '<div class="luna-voo" style="width:' + T + 'px;height:' + T + 'px">' + lunaMarkup('fab', 'happy') + '</div>' +
-    '<div class="luna-fala">Oi, ' + esc(primeiroNome(usuarioAtual())) + '! Eu sou a <b>Luna</b>.<small>Estou de olho nas leituras da bancada.</small></div>';
+    '<div class="luna-fala">Oi, ' + esc(preferencias().tratamento || primeiroNome(usuarioAtual())) + '! Eu sou a <b>Luna</b>.<small>' + FRASE[usuarioAtual()?.perfil ?? ''] + '</small></div>';
   document.body.appendChild(el);
   document.body.classList.add('luna-intro-on');
   const voo = el.querySelector('.luna-voo') as HTMLElement, luna = el.querySelector('.luna') as HTMLElement;

@@ -3,6 +3,7 @@
 import { montarVisaoGeral } from '../services/visaoGeralService.js';
 import { fichaDoAlerta, iniciarAtendimento, montarCampo, resolver } from '../services/campoService.js';
 import { montarComparacao } from '../services/comparacaoService.js';
+import { validarFatura } from '../services/faturaService.js';
 
 /**
  * GET /api/indicadores (consultor e gestor): consumo de energia e água das últimas 24 h, hora a hora.
@@ -67,6 +68,15 @@ export async function iniciar(req, res, next) {
 export async function resolverAlerta(req, res, next) {
   try {
     res.json(await resolver(req.params.id, req.usuario, req.body, req));
+  } catch (err) {
+    next(err);
+  }
+}
+
+/** POST /api/faturas/validar (consultor): confere a fatura contra a medição e a tarifa contratada. */
+export async function conferirFatura(req, res, next) {
+  try {
+    res.json(await validarFatura(req.body));
   } catch (err) {
     next(err);
   }

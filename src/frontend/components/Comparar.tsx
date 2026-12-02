@@ -13,6 +13,7 @@ import { dataHoraBrt, fDec, haQuanto } from '@/lib/formato';
 import { fmt, fmtPct, ORIGEM_HORA } from '@/lib/esg';
 import { nomeMedicao, valorLeitura } from '@/lib/medicoes';
 import { Cabecalho, Icone, Segmentado, iconeDaMedicao, type NomeIcone } from './ui';
+import { AlertasEsg, ValidarFatura } from './Faturas';
 
 type Ind = 'energia' | 'agua';
 type Base = 'ocupante' | 'area' | 'absoluto';
@@ -131,6 +132,17 @@ export function TelaComparar({ versao = 0 }: { versao?: number }) {
   const wui = g.aguaM3 === null || !g.areaM2 ? null : anual(g.aguaM3)! / g.areaM2;
   const periodoTxt = PERIODOS.find((p) => p[0] === periodo)?.[1] ?? '';
   const qualidadeOk = (g.validas ?? 0) >= meta && g.diasComDados >= meta * dias;
+  // Destaques para o relatório: emissões de escopo 2, tendência dentro do período e cobertura.
+  const fator = d?.metodologia.fatorEmissaoKgKwh ?? null;
+  const emis = g.emissoes === null ? null : g.emissoes >= 1000 ? { v: g.emissoes / 1000, un: 't CO₂e' } : g.emissoes >= 1 || g.emissoes === 0 ? { v: g.emissoes, un: 'kg CO₂e' } : { v: g.emissoes * 1000, un: 'g CO₂e' };
+  const tendencia = (() => {
+    const s = g.dia.energia;
+    if (!s || s.length < 4) return null;
+    const meio = Math.floor(s.length / 2);
+    const a = s.slice(0, meio).reduce((x, y) => x + y, 0), b = s.slice(s.length - meio).reduce((x, y) => x + y, 0);
+    return a > 0 ? ((b - a) / a) * 100 : null;
+  })();
+  const cobertura = dias ? g.diasComDados / dias : 0;
 
   // Consumo do grupo no tempo: por dia até 31 dias; acima disso, por semana (13 barras em 90 dias, em
   // vez de 90 barras finas). As semanas contam a partir do fim, para a última barra terminar hoje.
@@ -218,6 +230,29 @@ export function TelaComparar({ versao = 0 }: { versao?: number }) {
           estado={!d || !eds.length || qualidadeOk ? 'ok' : 'warn'} sic={!d || !eds.length ? 'clock' : qualidadeOk ? 'check' : 'tri'} />
       </div>
 
+      {d && eds.length ? (
+        <section className="esg-dest" aria-label="Destaques para o relatório ESG">
+          <div className="esg-dest-it">
+            <span className="esg-dest-ic" aria-hidden="true"><Icone n="leaf" cls="sm" /></span>
+            <div><small>Emissões de escopo 2 · {dias} dias</small>
+              <b className="num">{emis ? fmt(emis.v) + ' ' + emis.un : '—'}</b>
+              <span>{fator ? fDec(fator, 4) + ' kg CO₂e/kWh · ' + (d.metodologia.fonteFatorEmissao ?? 'fator do SIN') : 'fator do SIN não configurado'}</span></div>
+          </div>
+          <div className={'esg-dest-it' + (tendencia === null ? '' : tendencia > 5 ? ' esg-dest-it--warn' : tendencia < -5 ? ' esg-dest-it--ok' : '')}>
+            <span className="esg-dest-ic" aria-hidden="true"><Icone n="wave" cls="sm" /></span>
+            <div><small>Tendência da energia no período</small>
+              <b className="num">{tendencia === null ? '—' : (tendencia > 0 ? '+' : '') + fDec(tendencia, 1) + '%'}</b>
+              <span>{tendencia === null ? 'Poucos dias com dados' : 'segunda metade × primeira metade · ' + (tendencia > 5 ? 'consumo subindo' : tendencia < -5 ? 'consumo caindo' : 'estável')}</span></div>
+          </div>
+          <div className={'esg-dest-it ' + (qualidadeOk ? 'esg-dest-it--ok' : 'esg-dest-it--warn')}>
+            <span className="esg-dest-ic" aria-hidden="true"><Icone n={qualidadeOk ? 'check' : 'tri'} cls="sm" /></span>
+            <div><small>Dados para o relatório</small>
+              <b>{qualidadeOk ? 'Prontos' : cobertura >= 0.75 ? 'Cobertura parcial' : 'Cobertura insuficiente'}</b>
+              <span>{fDec(cobertura * 100, 0) + '% dos dias com dados · ' + (g.validas === null ? '—' : fDec(g.validas * 100, 1) + '% válidas') + ' · meta ' + fDec(meta * 100, 0) + '%'}</span></div>
+          </div>
+        </section>
+      ) : null}
+
       <div className="grid g21">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
           <section className="card" aria-label={'Consumo ' + (semanal ? 'semanal' : 'diário') + ' de ' + (ind === 'energia' ? 'energia' : 'água')}>
@@ -286,6 +321,13 @@ export function TelaComparar({ versao = 0 }: { versao?: number }) {
           </div>
         </section>
       </div>
+
+      {d && eds.length ? (
+        <div className="grid g2" style={{ alignItems: 'start' }}>
+          <AlertasEsg eds={eds} bench={d.metodologia.benchmark} />
+          <ValidarFatura edificios={todos.map((e) => e.nome)} tarifas={d.metodologia.tarifas} />
+        </div>
+      ) : null}
 
       {varios ? (
         <section className="card" aria-label="Indicadores por edifício">

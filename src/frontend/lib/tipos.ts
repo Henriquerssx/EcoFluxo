@@ -150,7 +150,7 @@ export interface Ativos {
 }
 
 /* Central de alertas (/api/alertas) */
-export type CategoriaAlerta = 'temperatura' | 'umidade' | 'energia' | 'agua' | 'vazamento' | 'vibracao' | 'comunicacao' | 'aviso' | 'presenca';
+export type CategoriaAlerta = 'temperatura' | 'umidade' | 'energia' | 'agua' | 'vazamento' | 'vibracao' | 'comunicacao' | 'aviso' | 'presenca' | 'sensor';
 
 export interface AlertaTela {
   id: string;
@@ -236,6 +236,8 @@ export interface FonteConsumo {
 
 export interface EdificioComparado {
   nome: string;
+  /** Alertas de sustentabilidade (critérios LEED O+M e benchmark), do mais grave ao menos grave. */
+  alertas?: AlertaEsg[];
   locais: number;
   dispositivos: number;
   areaM2: number | null;
@@ -260,11 +262,27 @@ export interface EdificioComparado {
   posicao: number | null;
 }
 
+/* Alertas de sustentabilidade (critérios LEED O+M) e validação de fatura (consultor) */
+export type NivelEsg = 'critico' | 'atencao' | 'aviso';
+export interface AlertaEsg { nivel: NivelEsg; criterio: string; titulo: string; detalhe: string }
+export interface BenchmarkEsg { euiKwhM2Ano: number | null; aguaLOcupanteDia: number | null; fonte: string | null }
+export interface ResultadoFatura {
+  edificio: string; tipo: 'energia' | 'agua'; inicio: string; fim: string; dias: number; diasComDados: number;
+  unidade: string; quantidade: number; valor: number;
+  tarifaEfetiva: number; tarifaContratada: number | null; desvioTarifa: number | null; valorEsperado: number | null;
+  medido: number | null; cobertura: number; desvioConsumo: number | null; excedente: number;
+  situacao: 'consistente' | 'observacao' | 'conferir' | 'divergente' | 'inconclusiva';
+  alertas: { nivel: NivelEsg; codigo: string; titulo: string; detalhe: string }[];
+  formulas: string[];
+  origemTarifa: 'informada' | 'referencia' | null;
+  fonteTarifa?: string | null;
+}
+
 export interface Comparacao {
   atualizadoEm: string;
   dias: number;
   inicioDosDias: string[];
-  metodologia: { pesos: { energia: number; agua: number }; pontosLeed: { energia: number; agua: number }; metaQualidade: number; fatorEmissaoKgKwh: number | null };
+  metodologia: { pesos: { energia: number; agua: number }; pontosLeed: { energia: number; agua: number }; metaQualidade: number; fatorEmissaoKgKwh: number | null; fonteFatorEmissao?: string | null; benchmark?: BenchmarkEsg; tarifas?: { energiaKwh: number | null; aguaM3: number | null; fonte: string | null } };
   edificios: EdificioComparado[];
 }
 

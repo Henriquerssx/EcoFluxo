@@ -88,6 +88,10 @@ enum Numeracao : uint8_t { NUM_PENDENTE, NUM_CARTAO, NUM_PLATAFORMA, NUM_PROVISO
 Numeracao numeracao();
 bool numeracaoDefinida();   // NUM_CARTAO ou NUM_PLATAFORMA
 
+// Guarda na memoria RTC a amostra do ciclo e o boot_id atual (com numeracao definida). O boot
+// seguinte a um watchdog ou panic continua acima dela, mesmo que o cartao nao tenha as ultimas linhas.
+void guardaNumeracao(uint32_t amostra);
+
 // Resposta da sincronizacao: base = maior "ultima" entre os sensores, bootPlataforma = boot_id
 // da resposta. Em NUM_PENDENTE define a numeracao; em NUM_PROVISORIA inicia a copia.
 void aplicaNumeracao(uint32_t base, uint32_t bootPlataforma);

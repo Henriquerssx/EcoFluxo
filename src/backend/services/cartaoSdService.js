@@ -3,8 +3,11 @@
 //   {"device_id":"esp32-bancada-01","estado":"falha","motivo":"ausente","uptime_s":120}
 //   {"device_id":"esp32-bancada-01","estado":"ok","uptime_s":300}
 // Falha abre um aviso no padrão dos avisos da gestão (tipo_medicao 'cartao_sd', Atenção, sem
-// escalonar para Crítico e sem acender o LED); "ok" resolve o aviso aberto. Um aviso aberto por
-// dispositivo: a mensagem retida chega de novo a cada reinício do backend e não duplica.
+// escalonar para Crítico e sem acender o LED); "ok" resolve o aviso aberto depois de o cartão ficar
+// estável por estabilizacaoSd.ms (5 min). Uma nova falha nesse intervalo mantém o mesmo aviso aberto:
+// um cartão com mau contato, que oscila entre falha e ok, não abre e resolve vários avisos seguidos.
+// Um aviso aberto por dispositivo: a mensagem retida chega de novo a cada reinício do backend e não
+// duplica (um "ok" retido volta a contar os 5 min).
 import * as alertasRepo from '../repositories/alertaRepository.js';
 import * as ativosRepo from '../repositories/ativoRepository.js';
 import { auditar } from './auditoriaService.js';
@@ -29,8 +32,29 @@ export function validarEventoSd(obj) {
   return { ok: true, codigo: obj.device_id, estado: obj.estado, motivo: obj.estado === 'falha' ? obj.motivo : null };
 }
 
+/** Tempo de cartão estável ("ok" sem nova falha) para resolver o aviso. 0 resolve na hora. */
+export const estabilizacaoSd = { ms: 5 * 60 * 1000 };
+
 // Eventos do mesmo dispositivo em ordem: "falha" seguida de "ok" não pode resolver antes de abrir.
 const filas = new Map();
+// Resolução agendada por dispositivo (device_id do evento), cancelada por uma nova falha.
+const resolucoes = new Map();
+
+function enfileirar(chave, tarefa) {
+  const anterior = filas.get(chave) ?? Promise.resolve();
+  const atual = anterior.catch(() => {}).then(tarefa);
+  filas.set(chave, atual);
+  atual.finally(() => { if (filas.get(chave) === atual) filas.delete(chave); }).catch(() => {});
+  return atual;
+}
+
+function cancelarResolucao(codigo) {
+  const t = resolucoes.get(codigo);
+  if (!t) return false;
+  clearTimeout(t);
+  resolucoes.delete(codigo);
+  return true;
+}
 
 /**
  * Trata {base}/evento/sd em ordem, um evento por vez por dispositivo.
@@ -38,11 +62,34 @@ const filas = new Map();
  */
 export function tratarEventoSd(origem, obj, ingestao) {
   const chave = typeof obj?.device_id === 'string' ? obj.device_id : '';
-  const anterior = filas.get(chave) ?? Promise.resolve();
-  const atual = anterior.catch(() => {}).then(() => processarEventoSd(origem, obj, ingestao));
-  filas.set(chave, atual);
-  atual.finally(() => { if (filas.get(chave) === atual) filas.delete(chave); }).catch(() => {});
-  return atual;
+  return enfileirar(chave, () => processarEventoSd(origem, obj, ingestao));
+}
+
+async function temAvisoAberto(d) {
+  return (await alertasRepo.listarAbertos()).some(a => a.tipo_medicao === TIPO_CARTAO && a.device_id === d.id);
+}
+
+/** Resolve os avisos do cartão ainda abertos do dispositivo. Retorna quantos resolveu. */
+async function resolverAbertos(d) {
+  const abertos = (await alertasRepo.listarAbertos()).filter(a => a.tipo_medicao === TIPO_CARTAO && a.device_id === d.id);
+  if (!abertos.length) return 0;
+  const ativos = await ativosRepo.listarComLocal();
+  const predioDe = id => { const at = ativos.find(a => a.id === id); return at ? siteDoAtivo(at) : ''; };
+  const agora = new Date().toISOString();
+  const minutos = Math.round(estabilizacaoSd.ms / 60000);
+  let resolvidos = 0;
+  for (const a of abertos) {
+    const r = await alertasRepo.atualizarSe(a.id, a.status, {
+      status: 'RESOLVIDO', resolved_at: agora,
+      technical_notes: 'Cartão microSD de volta: o dispositivo voltou a gravar no cartão' + (minutos > 0 ? ' e ficou estável por ' + minutos + ' min.' : '.'),
+    });
+    if (!r) continue;
+    resolvidos++;
+    await auditar(null, { acao: 'ALERT_RESOLVED', resultado: 'SUCCESS', detalhes: { alerta: a.id, de: a.status, para: 'RESOLVIDO', motivo: 'cartão microSD de volta' } });
+    emitir('alerta', { id: a.id, evento: 'resolvido', situacao: 'RESOLVIDO', tipo: 'aviso', predio: predioDe(a.asset_id) });
+  }
+  if (resolvidos) invalidarCache();
+  return resolvidos;
 }
 
 /**
@@ -59,31 +106,34 @@ async function processarEventoSd(origem, obj, ingestao) {
   // Só o próprio dispositivo abre ou resolve o aviso do cartão dele.
   if (origem.prefixo && ingestao.origemConfere && !ingestao.origemConfere(v.codigo, origem.prefixo, d)) return null;
   emitir('sd', { propriedade: origem.propriedade, ativo: origem.ativo, device_id: v.codigo, estado: v.estado, motivo: v.motivo, em: new Date().toISOString() });
-  const abertos = (await alertasRepo.listarAbertos()).filter(a => a.tipo_medicao === TIPO_CARTAO && a.device_id === d.id);
-  const ativos = await ativosRepo.listarComLocal();
-  const predioDe = id => { const at = ativos.find(a => a.id === id); return at ? siteDoAtivo(at) : ''; };
 
   if (v.estado === 'ok') {
-    const agora = new Date().toISOString();
-    let resolvidos = 0;
-    for (const a of abertos) {
-      const r = await alertasRepo.atualizarSe(a.id, a.status, { status: 'RESOLVIDO', resolved_at: agora, technical_notes: 'Cartão microSD de volta: o dispositivo voltou a gravar no cartão.' });
-      if (!r) continue;
-      resolvidos++;
-      await auditar(null, { acao: 'ALERT_RESOLVED', resultado: 'SUCCESS', detalhes: { alerta: a.id, de: a.status, para: 'RESOLVIDO', motivo: 'cartão microSD de volta' } });
-      emitir('alerta', { id: a.id, evento: 'resolvido', situacao: 'RESOLVIDO', tipo: 'aviso', predio: predioDe(a.asset_id) });
+    if (estabilizacaoSd.ms <= 0) { await resolverAbertos(d); return null; }
+    // Resolve só se o cartão continuar ok: uma nova falha antes do prazo cancela (mesmo aviso aberto).
+    if (!resolucoes.has(v.codigo) && await temAvisoAberto(d)) {
+      const t = setTimeout(() => {
+        resolucoes.delete(v.codigo);
+        enfileirar(v.codigo, () => resolverAbertos(d))
+          .catch(err => console.error('[cartão] resolver o aviso de "' + v.codigo + '": ' + err.message));
+      }, estabilizacaoSd.ms);
+      t.unref?.();
+      resolucoes.set(v.codigo, t);
     }
-    if (resolvidos) invalidarCache();
     return null;
   }
 
+  // Falha: o cartão não ficou estável. O aviso aberto continua o mesmo.
+  if (cancelarResolucao(v.codigo)) console.log('[cartão] "' + v.codigo + '" voltou a falhar antes de estabilizar: o aviso continua aberto');
+  const abertos = (await alertasRepo.listarAbertos()).filter(a => a.tipo_medicao === TIPO_CARTAO && a.device_id === d.id);
   if (abertos.length) return abertos[0];   // já há um aviso aberto para este dispositivo
+  const ativos = await ativosRepo.listarComLocal();
   // alerts.asset_id é obrigatório: o ativo do dispositivo ou, sem ele, um do mesmo local.
   const ativo = ativos.find(a => a.id === d.asset_id) ?? ativos.find(a => a.location_id === d.location_id);
   if (!ativo) { console.warn('[cartão] dispositivo "' + v.codigo + '" sem ativo nem local com ativo: aviso não criado'); return null; }
-  const titulo = 'Cartão microSD em falha (' + v.codigo + ')';
-  const mensagem = 'O dispositivo ' + v.codigo + ' informou ' + MOTIVOS_SD[v.motivo] + '. As leituras continuam sendo enviadas direto da memória, '
-    + 'mas sem a cópia no cartão uma queda de rede perde os dados desse intervalo. Verificar o cartão no local.';
+  // Título direto (cabe no aviso do celular); o dispositivo e o motivo ficam na mensagem.
+  const titulo = 'Falha identificada no cartão microSD';
+  const mensagem = 'Dispositivo ' + v.codigo + ': ' + MOTIVOS_SD[v.motivo] + '. As leituras seguem pela rede, sem a cópia no cartão. '
+    + 'Conferir o encaixe do cartão no local.';
   const alerta = await alertasRepo.inserir({
     asset_id: ativo.id, device_id: d.id, tipo_medicao: TIPO_CARTAO, measured_value: 0, unidade: '-',
     severity: 'Atenção', status: 'PENDENTE', title: titulo, message: mensagem,
@@ -92,5 +142,9 @@ async function processarEventoSd(origem, obj, ingestao) {
   invalidarCache();
   emitir('alerta', { id: alerta.id, evento: 'novo', tipo: 'aviso', severidade: 'Atenção', titulo, ativo: ativo.name, predio: siteDoAtivo(ativo) });
   console.log('[cartão] aviso aberto: ' + titulo);
+  // Dois bipes curtos no ESP32: aviso, não alerta Crítico (import dinâmico evita ciclo entre serviços).
+  import('./motorAlertasService.js')
+    .then(m => m.comandoBipe({ ...d, device_code: d.device_code ?? v.codigo }, 'atencao', alerta.id))
+    .catch(err => console.warn('[cartão] bipe: ' + err.message));
   return alerta;
 }

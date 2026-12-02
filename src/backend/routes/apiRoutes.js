@@ -10,7 +10,7 @@ import { obterSaude } from '../controllers/saudeController.js';
 import { obterAtivos } from '../controllers/ativosController.js';
 import { obterAlertas, obterDetalheAlerta } from '../controllers/alertasController.js';
 import { enviarAviso, gravarLimite, obterLimites, voltarAoPadrao } from '../controllers/limitesController.js';
-import { iniciar, obterCampo, obterComparacao, obterFicha, obterIndicadores, resolverAlerta } from '../controllers/perfisController.js';
+import { iniciar, obterCampo, obterComparacao, conferirFatura, obterFicha, obterIndicadores, resolverAlerta } from '../controllers/perfisController.js';
 import { falar, perguntar } from '../controllers/lunaController.js';
 import { entrarNaPlataforma, obterSessao, pedirRecuperacao, registrarPaginaNegada, sair, trocarSenha } from '../controllers/authController.js';
 import { callbackLoginGoogle, iniciarLoginGoogle } from '../controllers/googleOAuthController.js';
@@ -60,6 +60,7 @@ apiRoutes.post('/avisos', exigirPerfil('gestor'), express.json({ limit: '8kb' })
 // exportação (feita no navegador). Decisão do grupo: essas telas ficam só com o consultor.
 apiRoutes.get('/indicadores', exigirPerfil('consultor'), obterIndicadores);
 apiRoutes.get('/comparacao', exigirPerfil('consultor'), obterComparacao);
+apiRoutes.post('/faturas/validar', exigirPerfil('consultor'), express.json({ limit: '4kb' }), conferirFatura);
 // Técnico(a) de manutenção: fila de campo, ficha técnica e atendimento dos alertas (RF08 / RF09).
 apiRoutes.get('/campo', exigirPerfil('tecnico'), obterCampo);
 apiRoutes.get('/campo/alertas/:id', exigirPerfil('tecnico'), obterFicha);

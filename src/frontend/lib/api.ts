@@ -1,7 +1,7 @@
 // Chamadas ao backend. As rotas /api/* são repassadas pelo Next (next.config.ts).
 // Sem resposta válida, as telas mostram o estado vazio ou de erro; as ações (atendimento, limites,
 // avisos) devolvem a mensagem do servidor. Resposta 401 (sessão expirada) leva de volta ao login.
-import type { Alertas, Ativos, Campo, Comparacao, DadosAviso, DadosLimite, FichaAlerta, Indicadores, Limites, VisaoGeral } from './tipos';
+import type { Alertas, Ativos, Campo, Comparacao, DadosAviso, DadosLimite, FichaAlerta, Indicadores, Limites, ResultadoFatura, VisaoGeral } from './tipos';
 import { sessaoCaiu } from './sessao';
 
 export const URL_VISAO_GERAL = '/api/visao-geral';
@@ -123,4 +123,18 @@ export const salvarLimite = (ativoId: string, medicao: string, dados: DadosLimit
 export const restaurarLimite = (ativoId: string, medicao: string) => enviar(rotaLimite(ativoId, medicao), 'DELETE');
 /** Aviso do gestor para os técnicos sobre um ativo. */
 export const enviarAviso = (dados: DadosAviso) => enviar('/api/avisos', 'POST', dados);
+
+/** Validação automática de fatura (consultor): compara com a medição e a tarifa contratada. */
+export async function validarFatura(dados: Record<string, string>): Promise<ResultadoFatura> {
+  let r: Response;
+  try {
+    r = await fetch('/api/faturas/validar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) });
+  } catch {
+    throw new Error('Sem conexão com a plataforma. Tente de novo.');
+  }
+  if (r.status === 401) { sessaoCaiu(); throw new Error('Sua sessão terminou. Entre de novo.'); }
+  const j = (await r.json().catch(() => ({}))) as ResultadoFatura & { erro?: string };
+  if (!r.ok) throw new Error(r.status >= 500 && r.status !== 502 ? 'A plataforma não respondeu. Tente de novo.' : j.erro || 'Não foi possível conferir a fatura agora.');
+  return j;
+}
 export const resolverAlerta = (id: string, dados: { descricao: string; os: string }) => acaoAlerta(id, 'resolver', dados);

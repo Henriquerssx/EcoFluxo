@@ -160,13 +160,30 @@ void fechaPeriodo(uint32_t agora) {
 
   // Tenta o cartao antes de montar as medicoes, para a base restaurada entrar no total deste ciclo.
   // Em modo degradado o cartao fica desativado ate o proximo reinicio.
-  if (!sdOk && !modoDegradado()) sdOk = iniciaSD();
+  // Cartao em falha: nova tentativa com espera crescente (1 periodo, depois 2, 4... ate
+  // SD_ESPERA_MAX_MS). Remontar um cartao com mau contato a cada periodo prende o loop e faz o aviso
+  // do cartao abrir e fechar a cada tentativa.
+  static uint32_t sdFalhouEm = 0;
+  static uint32_t sdEspera = 0;   // 0: tenta ja (primeira falha depois de funcionar)
+  if (sdOk) {
+    sdEspera = 0;
+  } else if (!modoDegradado() && (sdEspera == 0 || agora - sdFalhouEm >= sdEspera)) {
+    sdOk = iniciaSD();
+    if (sdOk) {
+      sdEspera = 0;
+    } else {
+      sdEspera = sdEspera == 0 ? INTERVALO_MS
+               : (sdEspera >= SD_ESPERA_MAX_MS / 2 ? SD_ESPERA_MAX_MS : sdEspera * 2);
+      sdFalhouEm = agora;
+    }
+  }
 
   amostraBoot++;
 
   Ciclo c;
   c.amostra = amostraBase + amostraBoot;
   c.uptimeS = uptimeSegundos();
+  guardaNumeracao(c.amostra);   // memoria RTC: o proximo boot nao repete este numero
   montaTimestamp(c);
 
   Leitura leituras[NUM_SENSORES] = {};

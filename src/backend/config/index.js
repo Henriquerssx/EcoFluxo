@@ -38,9 +38,6 @@ export const config = {
   // (3 x 30 s, ciclo nominal da documentação).
   ciclosHeartbeat: 3,
   heartbeatPadraoS: numero('HEARTBEAT_S', 90),
-  // Emissões de escopo 2 (GHG Protocol, abordagem por localização): kg CO2e por kWh do Sistema
-  // Interligado Nacional, publicado pelo MCTI. Sem o valor no .env, a plataforma não estima emissões.
-  fatorEmissaoKgKwh: numero('FATOR_EMISSAO_KG_KWH', null),
   supabase: {
     url: texto('SUPABASE_URL'),
     chaveServico: texto('SUPABASE_CHAVE_SERVICO'),
@@ -71,6 +68,11 @@ export const config = {
     // Voz da Luna (geração de voz do Gemini) e a voz feminina padrão.
     modeloVoz: texto('GEMINI_MODELO_VOZ', 'gemini-3.8-flash-lite-tts'),
     voz: texto('GEMINI_VOZ', 'Kore'),
+    // Cota do plano gratuito: a Luna para de chamar o Gemini antes do limite do Google e responde sem
+    // IA, com os dados de agora. Ajuste conforme o limite do modelo usado (requisições por dia e por
+    // minuto) no Google AI Studio.
+    limiteDia: numero('GEMINI_LIMITE_DIA', 200),
+    limiteMinuto: numero('GEMINI_LIMITE_MINUTO', 10),
   },
   mqtt: {
     url: texto('MQTT_URL'),

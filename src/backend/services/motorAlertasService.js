@@ -39,9 +39,17 @@ async function carregarLimiares() {
   return limiares;
 }
 
+// Módulo de ingestão (tópico MQTT de cada dispositivo), carregado uma vez e já no início: o import é
+// dinâmico para evitar o ciclo entre os serviços, e a mesma promessa já resolvida faz o LED e o buzzer
+// saírem na ordem em que foram pedidos (antes, cada chamada fazia o próprio import e, sob carga, a
+// ordem podia inverter). Carregar o módulo não inicia nada: a fila só começa em iniciarIngestao().
+let ingestaoCarregada = null;
+const modIngestao = () => (ingestaoCarregada ??= import('./ingestaoService.js'));
+modIngestao().catch(() => { ingestaoCarregada = null; });
+
 async function prefixoMqtt(dispositivo) {
   if (!dispositivo?.device_code) return null;
-  const { prefixoDoDispositivo } = await import('./ingestaoService.js');
+  const { prefixoDoDispositivo } = await modIngestao();
   return prefixoDoDispositivo(dispositivo.device_code) ?? config.mqtt.prefixoPadrao ?? null;
 }
 
@@ -74,6 +82,21 @@ export async function comandoBuzzer(dispositivo, acao, alertaId = null) {
   const payload = acao === 'on' && alertaId ? { comando: 'buzzer', acao, alerta_id: String(alertaId) } : { comando: 'buzzer', acao };
   return publicar(prefixo + '/comando/buzzer', payload, { retain: true });
 }
+/**
+ * Bipes curtos de aviso no buzzer (cartão microSD em falha, aviso da gestão): 2 bipes para Atenção e
+ * 3 para Crítico, diferentes do toque contínuo de 5 s do alerta Crítico de medição. Sem retain: é um
+ * toque único na hora do aviso, que não substitui o último estado retido de {base}/comando/buzzer nem
+ * toca de novo quando o ESP32 reconecta.
+ */
+export async function comandoBipe(dispositivo, nivel = 'atencao', alertaId = null) {
+  if (!dispositivo?.device_code) return false;
+  const prefixo = await prefixoMqtt(dispositivo);
+  if (!prefixo) { console.warn('[alertas] Bipe: tópico do dispositivo ' + dispositivo.device_code + ' desconhecido'); return false; }
+  const payload = { comando: 'buzzer', acao: 'bipe', vezes: nivel === 'critico' ? 3 : 2 };
+  if (alertaId) payload.alerta_id = String(alertaId);
+  return publicar(prefixo + '/comando/buzzer', payload, { retain: false });
+}
+
 const buzzer = (dispositivo, acao, alertaId = null) => comandoBuzzer(dispositivo, acao, alertaId).catch(err => console.warn('[alertas] Buzzer: ' + err.message));
 
 const eventoDe = (ativo, tipo) => ({ tipo: TIPOS_AVISO.includes(tipo) ? 'aviso' : 'alerta', ativo: ativo.name, predio: siteDoAtivo(ativo) });
@@ -96,8 +119,9 @@ async function criarAlerta({ ativo, dispositivo, tipo, valor, unidade, severidad
       await auditar(null, { acao: 'ALERT_ESCALATED', resultado: 'SUCCESS', detalhes: { alerta: ultimo.id, de: 'Atenção', para: 'Crítico', motivo: 'leitura', valor } });
       invalidarCache();
       emitir('alerta', { id: ultimo.id, evento: 'agravado', severidade: 'Crítico', titulo, ...eventoDe(ativo, tipo) });
-      void led(dispositivo, 'ligar');
-      if (!TIPOS_AVISO.includes(tipo)) void buzzer(dispositivo, 'on', ultimo.id);
+      // Aguarda o envio (erros já tratados em led/buzzer): o comando sai antes de o alerta ser dado como criado.
+      await led(dispositivo, 'ligar');
+      if (!TIPOS_AVISO.includes(tipo)) await buzzer(dispositivo, 'on', ultimo.id);
       console.log('[alertas] agravado para Crítico: ' + titulo);
       return agravado;
     }
@@ -111,8 +135,8 @@ async function criarAlerta({ ativo, dispositivo, tipo, valor, unidade, severidad
     emitir('alerta', { id: alerta.id, evento: 'novo', severidade, titulo, ...eventoDe(ativo, tipo) });
     // Aviso (bancada sem comunicação) não acende o LED nem liga o buzzer.
     if (!TIPOS_AVISO.includes(tipo)) {
-      void led(dispositivo, 'ligar');
-      if (severidade === 'Crítico') void buzzer(dispositivo, 'on', alerta.id);
+      await led(dispositivo, 'ligar');
+      if (severidade === 'Crítico') await buzzer(dispositivo, 'on', alerta.id);
     }
     console.log('[alertas] ' + severidade + ': ' + titulo);
     return alerta;
@@ -138,6 +162,7 @@ const maisGrave = (a, b) => a[0] - b[0] || a[1] - b[1];
  * @param {{ ativosPorId: Map, porId: Map }} cadastro
  */
 export async function avaliarLeituras(linhas, { ativosPorId, porId }, agoraMs = Date.now()) {
+  await avaliarFalhasDeSensor(linhas, { ativosPorId, porId }, agoraMs);
   const validas = linhas.filter(l => l.status === 'STATUS_NORMAL' && l.asset_id
     && !(l.recorded_at && agoraMs - new Date(l.recorded_at).getTime() > IDADE_MAX_ALERTA_MS));
   if (!validas.length) return;
@@ -159,6 +184,55 @@ export async function avaliarLeituras(linhas, { ativosPorId, porId }, agoraMs = 
       ativo, dispositivo: porId.get(l.device_id) ?? { id: l.device_id }, tipo: l.tipo_medicao, valor: Number(l.valor), unidade: l.unidade,
       severidade: r.severidade, titulo, mensagem, telemetriaId: l.id, supressaoMin: r.limiar.supressaoMin,
     });
+  }
+}
+
+// Falha de sensor (RN08): leitura com STATUS_SENSOR_FAULT fica fora dos totais e não abre alerta de
+// limite. Com FALHAS_PARA_AVISO ciclos seguidos do mesmo sensor (desconectado ou com defeito), abre o
+// aviso "Falha no sensor" no ativo da leitura, com 2 bipes no ESP32; a primeira leitura válida dele
+// resolve o aviso sozinho. A contagem fica na memória: depois de um reinício do backend recomeça.
+export const FALHAS_PARA_AVISO = 3;
+const falhasSeguidas = new Map();   // device|sensor|medição -> { n, ativo }
+
+async function avaliarFalhasDeSensor(linhas, { ativosPorId, porId }, agoraMs) {
+  const resolver = new Set();
+  for (const l of linhas) {
+    if (!l.asset_id || (l.recorded_at && agoraMs - new Date(l.recorded_at).getTime() > IDADE_MAX_ALERTA_MS)) continue;
+    const k = l.device_id + '|' + l.sensor_id + '|' + l.tipo_medicao;
+    if (l.status === 'STATUS_SENSOR_FAULT') {
+      const n = (falhasSeguidas.get(k)?.n ?? 0) + 1;
+      falhasSeguidas.set(k, { n, ativo: l.asset_id });
+      // A partir do 3º ciclo, tenta em todo ciclo: com aviso aberto, criarAlerta não duplica; depois de
+      // um aviso resolvido há pouco (rearme), abre quando o rearme vence se o sensor seguir em falha.
+      if (n < FALHAS_PARA_AVISO) continue;
+      const ativo = ativosPorId.get(l.asset_id);
+      if (!ativo) continue;
+      const dispositivo = porId.get(l.device_id) ?? { id: l.device_id };
+      const nomeMedicao = (l.tipo_medicao ?? '').replace(/_/g, ' ');
+      const alerta = await criarAlerta({
+        ativo, dispositivo, tipo: 'falha_sensor', valor: 0, unidade: '-', severidade: 'Atenção',
+        titulo: 'Falha no sensor ' + l.sensor_id,
+        mensagem: 'O sensor ' + l.sensor_id + ' (' + nomeMedicao + ') do dispositivo ' + (dispositivo.device_code ?? '') + ' falhou em ' + FALHAS_PARA_AVISO
+          + ' ciclos seguidos: desconectado ou com defeito. As leituras dele ficam fora dos totais até voltar.',
+        supressaoMin: REARME_MIN,
+      });
+      if (alerta) void comandoBipe(dispositivo, 'atencao', alerta.id).catch(err => console.warn('[alertas] Bipe: ' + err.message));
+    } else if (l.status === 'STATUS_NORMAL') {
+      if ((falhasSeguidas.get(k)?.n ?? 0) >= FALHAS_PARA_AVISO) resolver.add(l.asset_id);
+      falhasSeguidas.delete(k);
+    }
+  }
+  if (!resolver.size) return;
+  // Resolve o aviso do ativo quando nenhum outro sensor dele continua em falha.
+  const aindaEmFalha = new Set([...falhasSeguidas.values()].filter(v => v.n >= FALHAS_PARA_AVISO).map(v => v.ativo));
+  const abertos = await alertasRepo.listarAbertos();
+  for (const a of abertos.filter(x => x.tipo_medicao === 'falha_sensor' && resolver.has(x.asset_id) && !aindaEmFalha.has(x.asset_id))) {
+    const r = await alertasRepo.atualizarSe(a.id, a.status, { status: 'RESOLVIDO', resolved_at: new Date(agoraMs).toISOString(), technical_notes: 'Sensor de volta: voltou a enviar leituras válidas.' });
+    if (!r) continue;
+    await auditar(null, { acao: 'ALERT_RESOLVED', resultado: 'SUCCESS', detalhes: { alerta: a.id, de: a.status, para: 'RESOLVIDO', motivo: 'sensor de volta' } });
+    invalidarCache();
+    const at = ativosPorId.get(a.asset_id);
+    emitir('alerta', { id: a.id, evento: 'resolvido', situacao: 'RESOLVIDO', tipo: 'aviso', predio: at ? siteDoAtivo(at) : '' });
   }
 }
 

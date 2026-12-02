@@ -25,7 +25,8 @@ export async function perguntar(req, res, next) {
       .filter(m => m && (m.role === 'u' || m.role === 'm') && typeof m.text === 'string' && m.text.trim())
       .slice(-MAX_HISTORICO)
       .map(m => ({ role: m.role, text: m.text.slice(0, 1500) }));
-    res.json(await perguntarLuna(pergunta, historico, req.usuario));
+    // Tela aberta e ajustes da pessoa: validados no serviço (valores conhecidos, nunca ampliam o acesso).
+    res.json(await perguntarLuna(pergunta, historico, req.usuario, req.body?.contexto, req.body?.ajustes));
   } catch (err) {
     next(err);
   }

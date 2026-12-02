@@ -56,7 +56,7 @@ export async function montarAtivos() {
     item.relacionadas = quer.flatMap(m => {
       const origem = lista.find(o => o.id !== item.id && ativos.find(a => a.id === o.id)?.location_id === local && o.medicoes.some(x => x.medicao === m));
       const leitura = origem?.medicoes.find(x => x.medicao === m);
-      return leitura ? [{ ...leitura, ativo: origem.nome, codigoAtivo: origem.codigo }] : [];
+      return leitura ? [{ ...leitura, ativo: origem.nome, codigoAtivo: origem.codigo, ativoId: origem.id }] : [];
     });
   }
 
