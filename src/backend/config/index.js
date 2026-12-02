@@ -38,9 +38,6 @@ export const config = {
   // (3 x 30 s, ciclo nominal da documentação).
   ciclosHeartbeat: 3,
   heartbeatPadraoS: numero('HEARTBEAT_S', 90),
-  // Emissões de escopo 2 (GHG Protocol, abordagem por localização): kg CO2e por kWh do Sistema
-  // Interligado Nacional, publicado pelo MCTI. Sem o valor no .env, a plataforma não estima emissões.
-  fatorEmissaoKgKwh: numero('FATOR_EMISSAO_KG_KWH', null),
   supabase: {
     url: texto('SUPABASE_URL'),
     chaveServico: texto('SUPABASE_CHAVE_SERVICO'),

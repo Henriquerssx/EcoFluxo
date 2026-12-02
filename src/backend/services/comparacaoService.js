@@ -10,7 +10,6 @@
 import * as ativosRepo from '../repositories/ativoRepository.js';
 import * as dispositivosRepo from '../repositories/dispositivoRepository.js';
 import * as telemetriaRepo from '../repositories/telemetriaRepository.js';
-import { config } from '../config/index.js';
 import { ativoDaLeitura } from '../models/consolidacao.js';
 import { CADASTRO_REFERENCIA, PESOS, META_QUALIDADE, PONTOS_LEED, REFERENCIA_INTELI, alertasSustentabilidade, mediana, pontuar } from '../models/sustentabilidade.js';
 import { completarInicio, consumoPorIntervalo, paraKwh, paraM3 } from './calculos.js';
@@ -65,8 +64,8 @@ async function consumoDoDispositivo(d, tipo, converter, fronteiras, fila) {
   return { porDia: consumoPorIntervalo(valores), comDados: valores.slice(0, -1).map((v, i) => v !== null && valores[i + 1] !== null && lidaNoDia(i)) };
 }
 
-/** Fator de emissão: FATOR_EMISSAO_KG_KWH do .env quando preenchido; vazio, a referência do Inteli (MCTI 2023). */
-const fatorEmissao = () => (config.fatorEmissaoKgKwh ? { kgKwh: config.fatorEmissaoKgKwh, fonte: 'fator configurado no backend' } : REFERENCIA_INTELI.fatorEmissao);
+/** Fator de emissão do escopo 2: a referência do Inteli no código (MCTI, média anual do SIN de 2023). */
+const fatorEmissao = () => REFERENCIA_INTELI.fatorEmissao;
 
 const total = s => (s ? s.porDia.reduce((a, b) => a + b, 0) : null);
 const somaOuNull = lista => (lista.every(v => v === null) ? null : lista.reduce((a, v) => a + (v ?? 0), 0));
