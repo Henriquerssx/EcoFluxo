@@ -1,6 +1,6 @@
 # Protótipo físico — Montagem e execução
 
-Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corrente SCT-013, sensor de tensão ZMPT101B, sensor ambiental AHT10, sensor de distância VL53L0X, sensor de vibração MPU-6050, LCD 16×2 I2C, módulo microSD, cinco LEDs e botão de troca de tela e de configuração do Wi-Fi. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
+Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corrente SCT-013, sensor de tensão ZMPT101B, sensor ambiental AHT10, sensor de distância VL53L0X, sensor de vibração MPU-6050, medidor de vazão ultrassônico TUF-2000M, LCD 16×2 I2C, módulo microSD, cinco LEDs e botão de troca de tela e de configuração do Wi-Fi. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
 
 ## Materiais e conexões
 
@@ -16,6 +16,8 @@ Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corren
 | Sensor ambiental AHT10 | 1 |
 | Sensor de distância a laser VL53L0X (I2C) | 1 |
 | Acelerômetro MPU-6050 (módulo GY-521) | 1 |
+| Medidor de vazão ultrassônico TUF-2000M com transdutores TM-1 e gel acoplante | 1 conjunto |
+| Módulo conversor TTL para RS485 com controle automático de direção (XY-K485) | 1 |
 | LCD 16×2 com adaptador I2C | 1 |
 | Módulo leitor microSD e cartão FAT32 | 1 conjunto |
 | LEDs verde, amarelo, vermelho, azul e branco | 1 de cada |
@@ -215,6 +217,81 @@ O LCD mostra uma tela: a linha 1 traz as passagens do período (`Passagens: 3`) 
 
 O módulo compartilha o barramento com o AHT10 (`0x38`) e o VL53L0X (`0x29`). Para a conferência inicial, abra o monitor serial e procure a mensagem `MPU-6050 (vibracao) no endereco 0x68`. Confira os valores RMS por eixo e a resultante em **g** no arquivo `/telemetria_vibracao.csv`, quando o microSD estiver disponível.
 
+### Medidor de vazão ultrassônico TUF-2000M
+
+&ensp;O TUF-2000M mede a vazão e o volume de água por tempo de trânsito, com dois transdutores TM-1 (DN50 a DN700) fixados na parede externa do tubo, sem corte da tubulação. O medidor se comunica por RS485 com o protocolo Modbus RTU, e o conversor XY-K485 adapta esse barramento à UART de 3,3 V do ESP32. O conversor alterna sozinho entre transmissão e recepção, sem pino DE/RE.
+
+| Conversor XY-K485 | Ligação |
+|---|---|
+| VCC | 3,3 V |
+| GND | GND comum (ESP32 e medidor) |
+| TXD | GPIO 14 (RX da UART2) |
+| RXD | GPIO 15 (TX da UART2) |
+| A | A(+) do RS485 do medidor |
+| B | B(−) do RS485 do medidor |
+
+&ensp;Alimentar o conversor pelo pino de 3,3 V, e não pelo de 5 V, para que o sinal entregue ao GPIO 14 não ultrapasse o limite de entrada do ESP32. O GND comum entre o ESP32 e o medidor é necessário mesmo com o sinal diferencial; sem ele, a comunicação apresenta erros de CRC. O GPIO 15 é pino de *strapping* do ESP32: como saída ligada à entrada do conversor, permanece em nível alto na inicialização e não altera o boot. O ruído gerado no barramento durante o boot é descartado pelo medidor na verificação do CRC.
+
+```text
+ESP32 GPIO 14 (RX) ── TXD ┐               ┌── A(+) ── TUF-2000M
+ESP32 GPIO 15 (TX) ── RXD ├── XY-K485 ────┤
+3,3 V ─────────────── VCC │               └── B(−) ── TUF-2000M
+GND ───────────────── GND ┘ ──────────────────── GND do medidor
+```
+
+**Instalação dos transdutores**
+
+&ensp;Fixar os transdutores em um trecho reto de tubo cheio de água, com diâmetro dentro da faixa do TM-1, de preferência com pelo menos 10 diâmetros de tubo reto antes e 5 depois dos transdutores. Limpar a superfície do tubo e aplicar gel acoplante entre cada transdutor e o tubo. A distância entre os transdutores é a informada pelo medidor no menu M25, depois de configurados os parâmetros da tubulação.
+
+**Configuração no medidor**
+
+| Menu | Parâmetro | Valor |
+|---|---|---|
+| M11 | Diâmetro externo do tubo | Medido no tubo da bancada |
+| M12 | Espessura da parede | Medida no tubo da bancada |
+| M14 | Material do tubo | Conforme o tubo |
+| M20 | Tipo de fluido | Água |
+| M23 | Tipo de transdutor | TM-1 |
+| M24 | Método de montagem | Conforme a fixação (V ou Z) |
+| M25 | Espaçamento dos transdutores | Somente leitura: valor a usar na fixação |
+| M46 | Endereço Modbus | 1 (`ENDERECO_TUF`) |
+| M62 | Porta serial | 9600, 8N1 |
+| M63 | Protocolo | MODBUS-RTU |
+| M90 | Intensidade e qualidade do sinal | Somente leitura: conferência da instalação |
+
+&ensp;O endereço e a velocidade da porta estão definidos em `sensor_ultrassom.cpp` (`ENDERECO_TUF` e `BAUD`) e devem coincidir com o M46 e o M62. O totalizador do medidor deve estar em m³ ou em L; outras unidades são tratadas como falha.
+
+**Medições e telas**
+
+&ensp;O firmware lê o medidor a cada 10 s e grava em `/telemetria_ultrassom.csv`, com `sensor_id` igual a `TUF-2000M`:
+
+| `tipo_medicao` | Unidade | Conteúdo |
+|---|---|---|
+| `vazao_instantanea` | m3/h | Vazão instantânea |
+| `velocidade_fluxo` | m/s | Velocidade da água no tubo |
+| `qualidade_sinal` | 0-99 | Qualidade do sinal ultrassônico recebido |
+| `volume_periodo` | m3 | Diferença do totalizador do medidor entre dois ciclos |
+| `volume_acumulado` | m3 | Totalizador do medidor |
+
+&ensp;O totalizador fica no próprio medidor e continua contando com o ESP32 desligado; nada é restaurado do cartão, e a coluna `pulsos` permanece em 0. O primeiro ciclo após cada inicialização do ESP32 registra `volume_periodo` igual a 0. Se o totalizador diminuir, por exemplo após ser zerado no medidor, o período registra 0 e a serial exibe um aviso.
+
+| Tela | Linha 1 | Linha 2 |
+|---|---|---|
+| 1 | Volume do período (`P:0.0123m3`) e contador `1/3` | Volume acumulado (`T:12.345m3`) |
+| 2 | Vazão (`Q:1.234m3/h`) e contador `2/3` | Velocidade do fluxo (`V:0.512m/s`) |
+| 3 | Qualidade do sinal (`Sinal:85`) e contador `3/3` | Código de erro do medidor (`Erro:0000`) ou `Sem Modbus` |
+
+**Falhas**
+
+&ensp;O ciclo é marcado como `STATUS_SENSOR_FAULT`, e o LCD exibe `SEM LEITURA`, nas seguintes situações:
+
+| Situação | LEDs |
+|---|---|
+| Medidor sem resposta ao Modbus (prazo esgotado, CRC inválido, exceção ou resposta fora do formato) | Amarelo, vermelho e azul |
+| Erro grave informado pelo medidor (sem sinal, tubo vazio, hardware ou memória), unidade ou multiplicador do totalizador não aceitos, ou velocidade acima de 32 m/s | Vermelho |
+
+&ensp;Sinal baixo, sinal de baixa qualidade ou ajuste de ganho do receptor geram apenas aviso na serial. Na inicialização, a serial exibe `TUF-2000M (Modbus, endereco 1): totalizador em m3, multiplicador N` ou `!!! TUF-2000M nao respondeu`, seguido do motivo provável.
+
 ### Módulo microSD
 
 | Módulo | ESP32 |
@@ -281,7 +358,7 @@ O firmware lê a tensão do pino pelo conversor analógico-digital e aplica dois
 
 ## Preparar e gravar o firmware
 
-1. Instalar na Arduino IDE o pacote de placas **ESP32** e as bibliotecas **LiquidCrystal I2C**, de Frank de Brabander, **Adafruit AHTX0**, com as dependências **Adafruit Unified Sensor**, **Adafruit BusIO** e **Adafruit SH110X** (esta última exigida pelo pacote), e **VL53L0X**, de Pololu (necessária nos perfis com o sensor de presença). `SD`, `SPI`, `Wire`, `WiFi`, `WebServer`, `DNSServer` e `Preferences` acompanham o pacote ESP32.
+1. Instalar na Arduino IDE o pacote de placas **ESP32** e as bibliotecas **LiquidCrystal I2C**, de Frank de Brabander, **Adafruit AHTX0**, com as dependências **Adafruit Unified Sensor**, **Adafruit BusIO** e **Adafruit SH110X** (esta última exigida pelo pacote), e **VL53L0X**, de Pololu (necessária nos perfis com o sensor de presença). `SD`, `SPI`, `Wire`, `WiFi`, `WebServer`, `DNSServer` e `Preferences` acompanham o pacote ESP32. O TUF-2000M não utiliza biblioteca: a leitura Modbus RTU fica em `sensor_ultrassom.cpp`.
 2. Abrir [sketch/sketch.ino](../../src/firmware/prototipo-fisico/sketch/sketch.ino). Manter os arquivos `.h` e `.cpp` na mesma pasta.
 3. Copiar o `segredos.example.h` para `segredos.h`, na mesma pasta, e preencher os valores: a rede Wi-Fi reserva (`WIFI_SSID` e `WIFI_SENHA`), a senha da rede do portal de configuração (`SENHA_AP_PORTAL`, de 8 a 63 caracteres) e os dados do broker, conforme a [seção 3.4.3.22 da documentação](../documentacao.md#34322-configuração-do-broker-e-do-cliente-de-testes). O `segredos.h` não é versionado no Git, e a compilação não prossegue sem ele.
 4. Selecionar a placa correspondente e a porta USB. O padrão do projeto é **ESP32 Dev Module**.
@@ -296,11 +373,12 @@ O firmware lê a tensão do pino pelo conversor analógico-digital e aplica dois
    | `PERFIL_AMBIENTE` | AHT10 | `/telemetria_ambiente.csv` | Aceso fixo |
    | `PERFIL_PRESENCA` | VL53L0X | `/telemetria_presenca.csv` | Aceso fixo |
    | `PERFIL_VIBRACAO` | MPU-6050 | `/telemetria_vibracao.csv` | Aceso fixo |
-   | `PERFIL_DEV` (padrão) | YF-S201, SCT-013, ZMPT101B, vazamento, AHT10, VL53L0X e MPU-6050 | Os seis arquivos | Piscando (1 s) |
+   | `PERFIL_ULTRASSOM` | TUF-2000M | `/telemetria_ultrassom.csv` | Aceso fixo |
+   | `PERFIL_DEV` (padrão) | YF-S201, SCT-013, ZMPT101B, vazamento, AHT10, VL53L0X, MPU-6050 e TUF-2000M | Os sete arquivos | Piscando (1 s) |
 
-   O `PERFIL_DEV` exige todos os sensores montados, inclusive o VL53L0X e o MPU-6050. Um módulo ausente faz o sensor correspondente sinalizar falha. Para montar apenas parte dos sensores, usar o perfil correspondente.
+   O `PERFIL_DEV` exige todos os sensores montados, inclusive o VL53L0X, o MPU-6050 e o TUF-2000M. Um módulo ausente faz o sensor correspondente sinalizar falha. Para montar apenas parte dos sensores, usar o perfil correspondente.
 
-   O LCD mostra as telas dos sensores do perfil (duas para o YF-S201, três para a energia (SCT-013 e ZMPT101B), uma para o vazamento, uma para o sensor ambiental e uma para a presença), seguidas das telas reservadas aos sensores ainda sem firmware. O botão de troca de tela alterna entre elas.
+   O LCD mostra as telas dos sensores do perfil (duas para o YF-S201, três para a energia (SCT-013 e ZMPT101B), uma para o vazamento, uma para o sensor ambiental, uma para a presença e três para o medidor ultrassônico), seguidas das telas reservadas aos sensores ainda sem firmware. O botão de troca de tela alterna entre elas.
 6. Abrir o Monitor Serial em **115200 baud**. O ciclo está configurado para 10 s.
 
 Com `arduino-cli` e as dependências instaladas, executar a partir desta pasta:
@@ -419,6 +497,11 @@ Antes de passar água, conferir polaridade dos LEDs, alimentação, GND comum, f
 | Potência ativa negativa | Sentido do SCT-013 no condutor ou `SENTIDO_CORRENTE` |
 | Ambiente sempre `SEM LEITURA` | Alimentação da placa no 3,3 V, SDA no GPIO 16, SCL no GPIO 17 e pinos soldados na placa |
 | Presença sempre `SEM LEITURA` e LEDs amarelo, vermelho e azul acesos | VL53L0X montado (obrigatório no `PERFIL_DEV`), alimentação no 3,3 V, SDA no GPIO 16 e SCL no GPIO 17 |
+| `TUF-2000M nao respondeu` ou `Sem Modbus` no LCD | Medidor ligado, TXD do conversor no GPIO 14 e RXD no GPIO 15, fios A e B não invertidos, GND comum, endereço no M46, 9600 8N1 no M62 e Modbus RTU no M63 |
+| `CRC invalido` na serial | GND comum entre o ESP32 e o medidor, emendas dos fios A e B e configuração 9600 8N1 no M62 |
+| `excecao do medidor` na serial | Protocolo Modbus RTU no M63 |
+| Ultrassom com `SEM LEITURA` e LED vermelho, com o Modbus respondendo | Código de erro na terceira tela do medidor no LCD (`Erro:`): tubo sem água, transdutores sem gel ou fora do espaçamento do M25 |
+| `AVISO: TUF-2000M com sinal baixo/ruim` | Gel acoplante, alinhamento e espaçamento dos transdutores (M25) e qualidade do sinal no M90 |
 | LED não acende | Polaridade, resistor, GPIO e contato na protoboard |
 | Botão não troca a tela | Fechamento do primeiro período, ligação do R1 ao 3,3 V, GPIO 35 e posição do capacitor |
 | Um acionamento avança mais de uma tela | Valor do capacitor e ligação do R2 entre o botão e o GPIO 35 |
