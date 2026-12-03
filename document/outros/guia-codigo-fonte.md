@@ -40,6 +40,7 @@ Firmware do protótipo de bancada com os sensores reais do BOM (seção 3.1.7). 
 |---|---|
 | Microcontrolador | ESP32 (placa padrão `esp32:esp32:esp32`, core 3.3.12) |
 | Sensor | Fluxo de água YF-S201 no GPIO 27, com divisor de tensão (R1 interno de 10 kΩ e R2 externo de 20 kΩ) que reduz o sinal de 5 V para cerca de 3,3 V |
+| Medidor de vazão ultrassônico | TUF-2000M com transdutores externos TM-1. Comunica via Modbus RTU (9600 baud, 8N1, endereço 1) por RS485, com conversor TTL-RS485 XY-K485 de direção automática. O conversor usa 3,3 V e se conecta à UART2 do ESP32 (TXD no GPIO 14/RX, RXD no GPIO 15/TX). Disponível nos perfis `PERFIL_ULTRASSOM` e `PERFIL_DEV`. |
 | Sensor de energia | Corrente SCT-013 30A/1V, por jack P2: ponta no VN e manga no nó de polarização de cerca de 1,34 V, formado por divisor de 10 kΩ e 6,8 kΩ ligado ao 3,3 V, com capacitor de 10 µF. Não usa I2C |
 | Sensor de temperatura e umidade | Módulo AHT10, por I2C no segundo barramento (`Wire1`), separado do LCD e compartilhado com os sensores de presença e vibração: SDA no GPIO 16, SCL no GPIO 17 e VIN no 3,3 V, no endereço fixo `0x38` |
 | Sensor de presença | VL53L0X (distância a laser, endereço `0x29`), no segundo barramento I2C (`Wire1`), compartilhado com o AHT10 e o MPU-6050: SDA no GPIO 16, SCL no GPIO 17 e VIN no 3,3 V. XSHUT e GPIO1 sem ligação |
@@ -64,6 +65,7 @@ Firmware do protótipo de bancada com os sensores reais do BOM (seção 3.1.7). 
 | `sensor_ambiente.h` / `.cpp` | Sensor AHT10 no `Wire1`: temperatura e umidade relativa |
 | `sensor_presenca.h` / `.cpp` | Sensor VL53L0X no `Wire1`: contagem de passagens pelo feixe a cada período |
 | `sensor_vibracao.h` / `.cpp` | MPU-6050 no `Wire1`: leitura da FIFO em tarefa própria, amostragem a 500 Hz e cálculo da aceleração RMS por ciclo. |
+| `sensor_ultrassom.h` / `.cpp` | TUF-2000M na `Serial2` por Modbus RTU: leitura de vazão, velocidade, qualidade do sinal e volume pelo totalizador. |
 | `botao.h` / `.cpp` | Botão de troca de tela do LCD, com *debouncing* por hardware (filtro RC) e histerese na leitura por ADC |
 | `alerta.h` / `.cpp` | Alerta no dispositivo (verde aceso e amarelo piscando), ligado por comando MQTT ou pelo limiar local de temperatura |
 | `armazenamento.h` / `.cpp` | Cartão microSD: criação do CSV, gravação do ciclo e restauração da contagem |
@@ -97,7 +99,7 @@ O cliente MQTT do ESP-IDF foi escolhido no lugar do PubSubClient porque publica 
 
 Exemplo com os valores atuais: `jll/predio-01/bancada-01/status`. Para acompanhar tudo do dispositivo num cliente como o MQTTX Web, assine `jll/predio-01/bancada-01/#`.
 
-**Broker:** EMQX Cloud (plano Serverless, deployment `jll-ecofluxo`), só com TLS. A configuração do broker, os usuários, as permissões e o uso do MQTTX Web estão na seção 3.4.3.22 da [documentação](../documentacao.md), e os testes CT47, CT49, CT54 e CT55, na seção 3.4.3.27.
+**Broker:** EMQX Cloud (plano Serverless, deployment `jll-ecofluxo`), só com TLS. A configuração do broker, os usuários, as permissões e o uso do MQTTX Web estão na seção 3.4.3.22 da [documentação](../documentacao.md), e os testes CT47, CT49 e CT54, na seção 3.4.3.27.
 
 **Dados de acesso:** copie `sketch/segredos.example.h` para `sketch/segredos.h` e troque os valores de exemplo pelo Wi-Fi, pelo endereço do broker (`mqtts://...:8883`), pelo usuário e senha do dispositivo e pelo certificado da CA do broker, como descrito na seção 3.4.3.22. O `segredos.h` está no `.gitignore` (confira com `git check-ignore src/firmware/prototipo-fisico/sketch/segredos.h`), e nenhuma senha é impressa na serial. Sem esse arquivo, a compilação para com uma mensagem indicando o modelo.
 
