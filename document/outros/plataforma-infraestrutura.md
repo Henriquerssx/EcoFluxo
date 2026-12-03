@@ -2,7 +2,7 @@
 
 **Projeto:** EcoFluxo | **Grupo:** 1 — HydroVolt | **Parceiro de Negócio:** JLL  
 **Documentação Principal:** [documentacao.md](../documentacao.md#335-arquitetura-da-solução-sprint-3) | **Scripts SQL:** [`database/schema.sql`](../../database/schema.sql) e [`database/seeds.sql`](../../database/seeds.sql)  
-**Última atualização:** 18/11/2026 | **Versão:** 1.2 (Consolidação de Modelagem, Validação em Nuvem e Estrutura de Infraestrutura)
+**Última atualização:** 02/12/2026 | **Versão:** 1.3 (Inclusão da camada PWA offline e sincronização idempotente — cards `#187` e `#214`)
 
 ---
 
@@ -31,8 +31,9 @@
 
 Este documento consolida a especificação técnica das camadas de **Comunicação** e **Aplicação** da plataforma **EcoFluxo**, complementando a visão geral da arquitetura descrita na [seção 3.3.5 da documentação principal](../documentacao.md#335-arquitetura-da-solução-sprint-3):
 
-- **Persistência e APIs em Nuvem (Supabase / PostgreSQL 15):** armazenamento de séries temporais multi-sensor, controle de acesso por perfil (RBAC/RLS), consolidação diária D-1 para indicadores ESG e entrega em tempo real via WebSockets (`Supabase Realtime`).
+- **Persistência e APIs em Nuvem (Supabase / PostgreSQL 15):** armazenamento de séries temporais multi-sensor, controle de acesso por perfil (RBAC/RLS), verificação em 2 etapas **2FA/TOTP** (`public.user_mfa` com `AES-256-GCM` e RPCs atômicas em `database/migracao-mfa-2fa.sql`, card `#206`) e suporte à consolidação diária D-1 para indicadores ESG; a entrega em tempo real à interface é feita pelo backend Express via **Server-Sent Events (`SSE` em `/api/eventos`)**.
 - **Mensageria e Infraestrutura (Docker / Broker MQTT / Nuvem):** roteamento assíncrono de telemetrias e alertas via MQTT (`QoS 1`, TLS) e empacotamento dos serviços de borda/nuvem em containers.
+- **Cliente PWA e Sincronização Idempotente (`#187`):** interface Next.js instalável como **Progressive Web App (PWA)** (`manifest.webmanifest`, *Service Worker* `public/sw.js` com *Cache Storage* isolado por conta e fila offline em *IndexedDB* `ecofluxo-offline`), integrada ao backend (`idempotenciaService.js`) com `Idempotency-Key`, `X-EcoFluxo-Autor` e sondagem de conectividade em `/api/saude`.
 
 ---
 
@@ -42,7 +43,7 @@ Este documento consolida a especificação técnica das camadas de **Comunicaç�
 
 A plataforma **EcoFluxo** monitora continuamente ativos prediais críticos (HVAC, *chillers*, bombas, quadros elétricos e hidrômetros), acompanha o consumo de água e energia, detecta anomalias operacionais e calcula indicadores ESG nos edifícios gerenciados pela **JLL**. A modelagem apoia-se em quatro pilares:
 
-1. **Ingestão Multi-Sensor e Desduplicação de Séries Temporais (`RF03`, `RF04`, `RF05`, `RNF05`):** armazena fluxos contínuos de medições colhidas pelos sensores do ESP32 (`YF-S201`, `SCT-013-030`, `ZMPT101B`, `AHT10`, `VL53L0X`, sensor de vazamento e planejados `DS18B20`/`MPU-6050`), preservando os carimbos originais de coleta (`timestamp_coleta`, `boot_id`, `amostra`, `uptime_s`) e impedindo duplicidades durante o *flush* FIFO do cartão microSD ou retransmissões MQTT (`QoS 1`).
+1. **Ingestão Multi-Sensor e Desduplicação de Séries Temporais (`RF03`, `RF04`, `RF05`, `RNF05`):** armazena fluxos contínuos de medições colhidas pelos sensores do ESP32 (`YF-S201`, `SCT-013-030`, `ZMPT101B`, `AHT10`, `VL53L0X`, `MPU-6050` e sensor de vazamento), preservando os carimbos originais de coleta (`timestamp_coleta`, `boot_id`, `amostra`, `uptime_s`) e impedindo duplicidades durante o *flush* FIFO do cartão microSD ou retransmissões MQTT (`QoS 1`).
 2. **Isolamento de Falhas e Limiares Parametrizáveis (`RF06`, `RF08`, `RN08`, `RNF07`):** segrega leituras válidas (`STATUS_NORMAL`) de leituras fisicamente impossíveis ou corrompidas (`STATUS_SENSOR_FAULT`), mantendo os registros brutos para auditoria sem contaminar totalizadores, e permite ajustar limiares (`Atenção` e `Crítico`) sem regravar o firmware.
 3. **Segregação Operacional D-1, Benchmarking ESG e Coexistência (`RF09`, `RF10`, `RF12`, `RN01`, `RN02`, `RN05`):** separa a visão de campo em tempo real da base gerencial consolidada em **D-1** (`00:00 BRT`, com recálculo *upsert*), normalizada por ocupação (`colaboradores`) e por área construída útil (`m²`), sem criar fluxo paralelo ao sistema de Ordens de Serviço da JLL.
 4. **Conformidade Regulatória e Controle de Acesso no Servidor (`RF01`, `RNF06`, LGPD e Marco Civil):** aplica *Row Level Security* (RLS) em 100% das tabelas conforme os três perfis da solução (Quadro 3 do IoTDoc) e retém logs de acesso por 6 meses (Art. 15 da Lei Federal nº 12.965/2014).
@@ -326,7 +327,7 @@ erDiagram
 | `id` | `BIGSERIAL` | **PK** | Não | Auto-incremento | Chave sequencial de 64 bits para inserção rápida (*append-only*). |
 | `device_id` | `UUID` | **FK** / **UK** | Não | — | Aponta para `devices(id)` (`ON DELETE CASCADE`) (`RF05`). |
 | `asset_id` | `UUID` | **FK** | Sim | `NULL` | Aponta para `assets(id)` resolvido na ingestão (`RF02`, `RF05`). |
-| `sensor_id` | `VARCHAR(50)` | **UK** | Não | — | Identificador do sensor (`'YF-S201'`, `'SCT-013+ZMPT101B'`, `'NIVEL-AGUA'`, `'AHT10'`, `'VL53L0X'`; planejados: `'DS18B20'`, `'MPU-6050'`) (`RF04`, `RF05`). |
+| `sensor_id` | `VARCHAR(50)` | **UK** | Não | — | Identificador do sensor (`'YF-S201'`, `'SCT-013+ZMPT101B'`, `'NIVEL-AGUA'`, `'AHT10'`, `'VL53L0X'`, `'MPU-6050'`) (`RF04`, `RF05`). |
 | `tipo_medicao` | `VARCHAR(50)` | **UK** | Não | — | Grandeza física medida (`'vazao_instantanea'`, `'volume_periodo'`, `'volume_acumulado'`, `'corrente_rms'`, `'tensao_rms'`, `'potencia_ativa'`, `'energia_acumulada'`, `'sinal_vazamento'`, `'vazamento_detectado'`, `'temperatura_ambiente'`, `'umidade_relativa'`, `'passagens'`). |
 | `valor` | `NUMERIC(14,4)` | — | Não | — | Valor numérico quantificado da grandeza (`RF04`, `RF05`). |
 | `unidade` | `VARCHAR(20)` | — | Não | — | Unidade padronizada (`'L/min'`, `'L'`, `'A'`, `'V'`, `'W'`, `'Wh'`, `'mV'`, `'bool'`, `'C'`, `'%'`, `'un'`). |
@@ -449,7 +450,7 @@ Em conformidade com a modelagem da Seção 2, o banco foi provisionado no **Supa
 
 - **Motor:** PostgreSQL 15.6 na região `sa-east-1` (São Paulo, Brasil, latência média < 30 ms).
 - **Segurança:** RLS ativo em 100% das tabelas públicas e APIs RESTful nativas via **PostgREST** (`anon` e `service_role`).
-- **Tempo Real:** **Supabase Realtime** (WebSockets) para transmissão de telemetrias e alertas.
+- **Tempo Real:** o backend (`src/backend`, Express) entrega atualizações de telemetrias, estados e alertas à interface PWA via **Server-Sent Events (`SSE`, `/api/eventos`)**, mantendo o acesso ao banco restrito ao servidor (`service_role`).
 
 ### 3.2 Protocolo e Casos de Teste (`CT-BD-001` a `CT-BD-006`)
 
@@ -504,5 +505,5 @@ flowchart TD
 
 ### 4.2 Orquestração e Implantação em Nuvem
 
-- **Serviço:** Integração do Broker MQTT (EMQX Cloud) ao backend (`src/backend`), único serviço que grava no Supabase, e à aplicação web na Vercel.
-- **Documentação detalhada:** [infraestrutura em nuvem (#133)](infraestrutura_nuvem_card133.md).
+- **Serviço:** Integração do Broker MQTT (EMQX Cloud) ao backend Docker no **Render** (`src/backend`, blueprint `render.yaml`, cards `#188`/`#189`), único serviço que grava no Supabase e expõe REST, 2FA/TOTP (`mfaService.js`), SSE (`/api/eventos`), `/api/saude` e sincronização idempotente (`idempotenciaService.js`), e à aplicação web/mobile **PWA** na **Vercel** (`src/frontend`, `vercel.json`, `manifest.webmanifest`, `public/sw.js`, *IndexedDB* e rewrite *first-party* `/api/*` → `BACKEND_URL`).
+- **Documentação detalhada:** [infraestrutura em nuvem (#133 e #189)](infraestrutura_nuvem_card133.md).
