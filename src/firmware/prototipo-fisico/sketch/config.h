@@ -5,12 +5,13 @@
 // perfil entra no binario. Trocar o perfil exige recompilar e gravar de novo.
 #define PERFIL_AGUA            1
 #define PERFIL_ENERGIA         2   // so a energia: corrente SCT-013 e tensao ZMPT101B
-#define PERFIL_DEV             3   // todos os sensores implementados (agua, energia, vazamento, ambiente, presenca e vibracao)
+#define PERFIL_DEV             3   // todos os sensores implementados (agua, energia, vazamento, ambiente, presenca, vibracao e ultrassom)
 #define PERFIL_VAZAMENTO       4   // so o sensor de vazamento
 #define PERFIL_AGUA_VAZAMENTO  5   // agua e vazamento no mesmo ESP32
 #define PERFIL_AMBIENTE        6   // so o sensor ambiental AHT10
 #define PERFIL_PRESENCA        7   // so o sensor de distancia VL53L0X (passagens)
 #define PERFIL_VIBRACAO        8   // so o sensor de vibracao MPU-6050
+#define PERFIL_ULTRASSOM       9   // so o medidor de vazao ultrassonico TUF-2000M (Modbus RTU, RS485)
 
 #define PERFIL PERFIL_DEV
 
@@ -21,6 +22,7 @@
   #define USA_AMBIENTE   0
   #define USA_PRESENCA   0
   #define USA_VIBRACAO   0
+  #define USA_ULTRASSOM  0
   #define TITULO_LCD     "Medidor de agua "   // 16 colunas
 #elif PERFIL == PERFIL_ENERGIA
   #define USA_AGUA       0
@@ -29,14 +31,16 @@
   #define USA_AMBIENTE   0
   #define USA_PRESENCA   0
   #define USA_VIBRACAO   0
+  #define USA_ULTRASSOM  0
   #define TITULO_LCD     "Medidor energia "
 #elif PERFIL == PERFIL_DEV
-  #define USA_AGUA       1
+  #define USA_AGUA       0
   #define USA_ENERGIA    1
   #define USA_VAZAMENTO  1
   #define USA_AMBIENTE   1
   #define USA_PRESENCA   1
   #define USA_VIBRACAO   1
+  #define USA_ULTRASSOM  1
   #define TITULO_LCD     "Todos sensores  "
 #elif PERFIL == PERFIL_VAZAMENTO
   #define USA_AGUA       0
@@ -45,6 +49,7 @@
   #define USA_AMBIENTE   0
   #define USA_PRESENCA   0
   #define USA_VIBRACAO   0
+  #define USA_ULTRASSOM  0
   #define TITULO_LCD     "Sensor vazamento"
 #elif PERFIL == PERFIL_AGUA_VAZAMENTO
   #define USA_AGUA       1
@@ -53,6 +58,7 @@
   #define USA_AMBIENTE   0
   #define USA_PRESENCA   0
   #define USA_VIBRACAO   0
+  #define USA_ULTRASSOM  0
   #define TITULO_LCD     "Agua + vazamento"
 #elif PERFIL == PERFIL_AMBIENTE
   #define USA_AGUA       0
@@ -61,6 +67,7 @@
   #define USA_AMBIENTE   1
   #define USA_PRESENCA   0
   #define USA_VIBRACAO   0
+  #define USA_ULTRASSOM  0
   #define TITULO_LCD     "Temp. e umidade "
 #elif PERFIL == PERFIL_PRESENCA
   #define USA_AGUA       0
@@ -69,6 +76,7 @@
   #define USA_AMBIENTE   0
   #define USA_PRESENCA   1
   #define USA_VIBRACAO   0
+  #define USA_ULTRASSOM  0
   #define TITULO_LCD     "Passagens       "
 #elif PERFIL == PERFIL_VIBRACAO
   #define USA_AGUA       0
@@ -77,12 +85,22 @@
   #define USA_AMBIENTE   0
   #define USA_PRESENCA   0
   #define USA_VIBRACAO   1
+  #define USA_ULTRASSOM  0
   #define TITULO_LCD     "Vibracao        "
+#elif PERFIL == PERFIL_ULTRASSOM
+  #define USA_AGUA       0
+  #define USA_ENERGIA    0
+  #define USA_VAZAMENTO  0
+  #define USA_AMBIENTE   0
+  #define USA_PRESENCA   0
+  #define USA_VIBRACAO   0
+  #define USA_ULTRASSOM  1
+  #define TITULO_LCD     "Vazao ultrassom "
 #else
   #error "PERFIL invalido em config.h."
 #endif
 
-#define NUM_SENSORES (USA_AGUA + USA_ENERGIA + USA_VAZAMENTO + USA_AMBIENTE + USA_PRESENCA + USA_VIBRACAO)
+#define NUM_SENSORES (USA_AGUA + USA_ENERGIA + USA_VAZAMENTO + USA_AMBIENTE + USA_PRESENCA + USA_VIBRACAO + USA_ULTRASSOM)
 
 // Barramento I2C do LCD (Wire).
 const uint8_t PINO_SDA = 21;
@@ -93,6 +111,9 @@ const uint8_t PINO_SCL = 22;
 #define USA_WIRE1 (USA_AMBIENTE || USA_PRESENCA || USA_VIBRACAO)
 const uint8_t PINO_SDA_WIRE1 = 16;
 const uint8_t PINO_SCL_WIRE1 = 17;
+
+// O medidor ultrassonico TUF-2000M usa a UART2 (Serial2) nos GPIO 14 (RX) e 15 (TX), por um
+// modulo TTL-RS485 (pinos em sensor_ultrassom.cpp).
 
 // Buzzer ativo: GPIO 13, livre e fora dos pinos de strapping (0, 2, 5, 12, 15).
 // Acionamento ON/OFF por comando MQTT retido em {base}/comando/buzzer (saidas.h, comandos.cpp):

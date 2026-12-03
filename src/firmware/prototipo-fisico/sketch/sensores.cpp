@@ -18,6 +18,9 @@
 #if USA_VIBRACAO
 #include "sensor_vibracao.h"
 #endif
+#if USA_ULTRASSOM
+#include "sensor_ultrassom.h"
+#endif
 
 // A ordem desta lista e a ordem das telas do LCD.
 const Sensor* const SENSORES[NUM_SENSORES] = {
@@ -38,6 +41,11 @@ const Sensor* const SENSORES[NUM_SENSORES] = {
 #endif
 #if USA_VIBRACAO
   &sensorVibracao,
+#endif
+// Por ultimo: as leituras Modbus ocupam o loop() por ate ~0,4 s, e assim nao atrasam a captura
+// dos sensores que medem a janela (agua, por exemplo).
+#if USA_ULTRASSOM
+  &sensorUltrassom,
 #endif
 };
 
