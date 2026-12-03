@@ -31,7 +31,8 @@ mock.module('../services/motorAlertasService.js', {
     limiaresAtuais: async () => estado.limiares,
   },
 });
-mock.module('../services/eventosService.js', { namedExports: { emitir: () => {} } });
+const emitidos = [];
+mock.module('../services/eventosService.js', { namedExports: { emitir: (tipo, dados) => { emitidos.push({ tipo, dados }); } } });
 mock.module('../services/visaoGeralService.js', { namedExports: { invalidarCache: () => {} } });
 mock.module('../services/comparacaoService.js', { namedExports: { invalidarCache: () => {} } });
 mock.module('../services/syncService.js', { namedExports: { responderSync: async () => null } });
@@ -141,6 +142,18 @@ test('sync/pedido de outro tópico não muda o boot em curso do dispositivo', as
   publicar(leitura({ boot_id: 20, uptime_s: 100, hora_valida: false, timestamp_coleta: '' }));
   await ing.descarregar();
   assert.deepEqual(estado.alertas.map(l => l.boot_id), [20], 'a leitura ao vivo do boot 20 continua gerando alerta');
+});
+
+test('evento/buzzer: repassa o modo ao painel; modo inválido é rejeitado e outro tópico é ignorado', () => {
+  const buzzer = () => emitidos.filter(e => e.tipo === 'buzzer').map(e => e.dados);
+  emitidos.length = 0;
+  const rejAntes = ing.estadoIngestao.rejeitadas;
+  publicar({ device_id: 'esp32-bancada-01', modo: 'continuo', uptime_s: 1234 }, TOPICO + '/evento/buzzer');
+  publicar({ device_id: 'esp32-bancada-01', modo: 'aviso', uptime_s: 1240 }, TOPICO + '/evento/buzzer');
+  publicar({ device_id: 'esp32-bancada-01', modo: 'tocando' }, TOPICO + '/evento/buzzer');
+  publicar({ device_id: 'esp32-bancada-01', modo: 'desligado' }, 'jll/outro-predio/x/evento/buzzer');
+  assert.deepEqual(buzzer().map(d => [d.ativo, d.modo, d.uptime_s]), [['bancada-01', 'continuo', 1234], ['bancada-01', 'aviso', 1240]]);
+  assert.equal(ing.estadoIngestao.rejeitadas - rejAntes, 1, 'modo desconhecido conta como rejeitada');
 });
 
 test('RF06: rejeita JSON malformado, payload incompleto, status inválido e valor não numérico sem gravar', async () => {

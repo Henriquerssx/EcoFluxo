@@ -126,6 +126,9 @@ const prefixoDe = topico => topico.split('/').slice(0, 3).join('/');
 const guardar = (lista, item) => { lista.push(item); if (lista.length > MAX_REGISTRO) lista.shift(); };
 const chaveLeitura = l => [l.device_id, l.sensor_id, l.tipo_medicao, l.boot_id, l.amostra].join('|');
 
+// Modos de {base}/evento/buzzer: toque contínuo do alerta Crítico, aviso de 5 s em bipes ou silêncio.
+const MODOS_BUZZER = ['continuo', 'aviso', 'desligado'];
+
 /** Separa jll/{propriedade}/{ativo}/{subtopico...}. */
 function partesDoTopico(topico) {
   const p = topico.split('/');
@@ -146,6 +149,16 @@ export function receberMensagem(topico, payload) {
     return;
   }
   const prefixo = prefixoDe(topico);
+  if (t.subtopico === 'evento/buzzer') {
+    // O que o buzzer do ESP32 está tocando (retido, publicado na mudança): só repassa ao painel.
+    if (typeof obj?.device_id !== 'string' || !MODOS_BUZZER.includes(obj.modo)) { estadoIngestao.rejeitadas++; return; }
+    if (!origemConfere(obj.device_id, prefixo)) return;
+    emitir('buzzer', {
+      propriedade: t.propriedade, ativo: t.ativo, device_id: obj.device_id, modo: obj.modo,
+      uptime_s: Number.isInteger(obj.uptime_s) ? obj.uptime_s : null, em: new Date().toISOString(),
+    });
+    return;
+  }
   if (t.subtopico === 'evento/sd') {
     tratarEventoSd({ propriedade: t.propriedade, ativo: t.ativo, prefixo }, obj, { dispositivoPorCodigo, origemConfere })
       .catch(err => console.error('[cartão] ' + err.message));

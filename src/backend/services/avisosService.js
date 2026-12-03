@@ -32,7 +32,8 @@ export async function criarAviso(usuario, corpo, req) {
   await auditar(req, { usuarioId: usuario.id, acao: 'NOTICE_CREATED', resultado: 'SUCCESS', detalhes: { alerta: alerta.id, ativo: ativo.asset_code, nivel } });
   invalidarCache();
   emitir('alerta', { id: alerta.id, evento: 'novo', tipo: 'aviso', severidade: alerta.severity, titulo, ativo: ativo.name, predio: siteDoAtivo(ativo) });
-  // Bipes no ESP32 do ativo (2 em Atenção, 3 em Crítico): quem está no local percebe o aviso.
+  // Aviso sonoro de 5 s no ESP32 do ativo (grupos de 2 bipes em Atenção, 3 em Crítico): quem está no
+  // local percebe o aviso.
   import('./motorAlertasService.js')
     .then(m => m.comandoBipe(dispositivo, nivel, alerta.id))
     .catch(err => console.warn('[avisos] bipe: ' + err.message));

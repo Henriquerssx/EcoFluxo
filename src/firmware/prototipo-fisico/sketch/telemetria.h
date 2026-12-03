@@ -4,6 +4,7 @@
 #include "ciclo.h"
 #include "sensor.h"
 #include "armazenamento.h"
+#include "saidas.h"
 
 // Maior payload de uma mensagem individual (a telemetria tem cerca de 300 bytes).
 const size_t TAM_PAYLOAD_TELEMETRIA = 384;
@@ -60,3 +61,9 @@ bool publicarEventoSd(EstadoSd estado);
 
 // Publica o evento do botao com o numero do acionamento e a tela exibida no LCD.
 bool publicarEventoBotao(uint32_t acionamento, uint8_t tela, uint8_t totalTelas);
+
+// {base}/evento/buzzer (retido): o que o buzzer esta tocando, publicado so na mudanca (sketch.ino).
+//   {"device_id":"esp32-bancada-01","modo":"continuo","uptime_s":1234}
+// Modos: continuo (alerta Critico, 5 s), aviso (grupos de bipes, 5 s), desligado. Retorna false se
+// nao houver sessao com o broker (tentar de novo depois).
+bool publicarEventoBuzzer(ModoBuzzer modo);

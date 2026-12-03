@@ -273,11 +273,23 @@ static bool buzzerConcluido = false;
 static uint32_t inicioBuzzerMs = 0;
 static char alertaBuzzerAtual[48] = "";
 static char alertaBuzzerConcluido[48] = "";
-// Bipes de aviso: fases alternadas (ligado/desligado) de BIPE_MS.
+// Aviso sonoro (bipaAviso): por DURACAO_AVISO_MS, grupos de bipesPorGrupo bipes. Cada grupo tem
+// 2 x bipesPorGrupo fases: as pares ligadas (BIPE_MS), as impares desligadas (BIPE_MS), e a ultima
+// desligada dura PAUSA_GRUPO_MS.
 static bool bipando = false;
 static bool bipeAlto = false;
-static uint8_t fasesRestantes = 0;
+static uint8_t bipesPorGrupo = 0;
+static uint8_t faseGrupo = 0;
+static uint32_t inicioAvisoMs = 0;
 static uint32_t bipeFaseMs = 0;
+static uint32_t duracaoFaseMs = 0;
+
+// Tempo decorrido desde "desde". O loop() le millis() no inicio e so chama atualizaBuzzer() no fim:
+// um comando tratado no meio guarda um millis() mais novo que "agora", e a subtracao sem sinal daria
+// um valor enorme (desligaria o buzzer na hora). Nesse caso, conta como 0.
+static uint32_t decorrido(uint32_t agora, uint32_t desde) {
+  return (int32_t)(agora - desde) < 0 ? 0 : agora - desde;
+}
 
 static void copiaIdAlerta(char* destino, size_t tamanho, const char* origem) {
   if (!origem) {
@@ -339,19 +351,22 @@ bool acionaBuzzer(bool ligar, const char* alertaId) {
 // Desliga o buzzer automaticamente apos DURACAO_BUZZER_MS (5 s), sem bloquear o loop().
 // Memoriza o alerta atual para que uma reconexao MQTT com retain nao religue o mesmo alerta.
 void atualizaBuzzer(uint32_t agora) {
-  if (bipando && !estadoBuzzer && agora - bipeFaseMs >= BIPE_MS) {
-    bipeFaseMs = agora;
-    if (fasesRestantes == 0) {
+  if (bipando && !estadoBuzzer) {
+    if (decorrido(agora, inicioAvisoMs) >= DURACAO_AVISO_MS) {
       bipando = false;
       bipeAlto = false;
-    } else {
-      fasesRestantes--;
-      bipeAlto = !bipeAlto;
+      digitalWrite(PINO_BUZZER, LOW);
+    } else if (decorrido(agora, bipeFaseMs) >= duracaoFaseMs) {
+      uint8_t fasesPorGrupo = bipesPorGrupo * 2;
+      bipeFaseMs = agora;
+      faseGrupo = (faseGrupo + 1) % fasesPorGrupo;
+      bipeAlto = (faseGrupo % 2) == 0;
+      duracaoFaseMs = (faseGrupo == fasesPorGrupo - 1) ? PAUSA_GRUPO_MS : BIPE_MS;
+      digitalWrite(PINO_BUZZER, bipeAlto ? HIGH : LOW);
     }
-    digitalWrite(PINO_BUZZER, bipeAlto ? HIGH : LOW);
   }
   if (!estadoBuzzer) return;
-  if (agora - inicioBuzzerMs < DURACAO_BUZZER_MS) return;
+  if (decorrido(agora, inicioBuzzerMs) < DURACAO_BUZZER_MS) return;
   estadoBuzzer = false;
   digitalWrite(PINO_BUZZER, LOW);
   buzzerConcluido = true;
@@ -367,13 +382,23 @@ bool buzzerConcluidoAlerta() {
   return buzzerConcluido;
 }
 
+// O toque continuo tem prioridade: com ele ligado, o aviso nao toca (bipaAviso).
+ModoBuzzer modoBuzzer() {
+  if (buzzerLigado()) return BUZZER_CONTINUO;
+  if (bipando) return BUZZER_AVISO;
+  return BUZZER_DESLIGADO;
+}
+
 bool bipaAviso(uint8_t vezes) {
   if (estadoBuzzer || vezes == 0) return false;
   if (vezes > 5) vezes = 5;
   bipando = true;
   bipeAlto = true;
-  fasesRestantes = vezes * 2 - 2;   // depois desta fase ligada: desligada, ligada, ... ligada
-  bipeFaseMs = millis();
+  bipesPorGrupo = vezes;
+  faseGrupo = 0;                     // fase 0: primeiro bipe do grupo, ligado
+  inicioAvisoMs = millis();
+  bipeFaseMs = inicioAvisoMs;
+  duracaoFaseMs = BIPE_MS;
   digitalWrite(PINO_BUZZER, HIGH);
   return true;
 }

@@ -85,9 +85,9 @@ export async function comandoBuzzer(dispositivo, acao, alertaId = null) {
   return publicar(prefixo + '/comando/buzzer', payload, { retain: true });
 }
 /**
- * Bipes curtos de aviso no buzzer (cartão microSD em falha, aviso da gestão): 2 bipes para Atenção e
- * 3 para Crítico, diferentes do toque contínuo de 5 s do alerta Crítico de medição. Sem retain: é um
- * toque único na hora do aviso, que não substitui o último estado retido de {base}/comando/buzzer nem
+ * Aviso sonoro de 5 s no buzzer (cartão microSD em falha, falha de sensor, aviso da gestão): grupos de
+ * bipes curtos com pausa, 2 bipes por grupo para Atenção e 3 para Crítico, diferente do toque contínuo
+ * de 5 s do alerta Crítico de medição. Sem retain: é um toque único na hora do aviso, que não substitui o último estado retido de {base}/comando/buzzer nem
  * toca de novo quando o ESP32 reconecta.
  */
 export async function comandoBipe(dispositivo, nivel = 'atencao', alertaId = null) {
@@ -193,7 +193,7 @@ export async function avaliarLeituras(linhas, { ativosPorId, porId }, agoraMs = 
 
 // Falha de sensor (RN08): leitura com STATUS_SENSOR_FAULT fica fora dos totais e não abre alerta de
 // limite. Com FALHAS_PARA_AVISO ciclos seguidos do mesmo sensor (desconectado ou com defeito), abre o
-// aviso "Falha no sensor" no ativo da leitura, com 2 bipes no ESP32; a primeira leitura válida dele
+// aviso "Falha no sensor" no ativo da leitura, com o aviso sonoro de 5 s no ESP32 (grupos de 2 bipes); a primeira leitura válida dele
 // resolve o aviso sozinho. A contagem fica na memória: depois de um reinício do backend recomeça.
 export const FALHAS_PARA_AVISO = 3;
 const falhasSeguidas = new Map();   // device|sensor|medição -> { n, ativo }

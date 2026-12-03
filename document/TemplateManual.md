@@ -32,6 +32,8 @@
 | 30/11/2026 | 0.12 | Grupo HydroVolt | Atualização das Seções 1.2, 2.3 e 5 para incluir o buzzer ativo no `GPIO 13` (alerta sonoro contínuo ON/OFF por comando MQTT em alertas Críticos) |
 | 01/12/2026 | 0.13 | Grupo HydroVolt | Revisão completa da Seção 6 (Como Descartar Este Dispositivo) com linguagem voltada ao usuário final: análise de reutilização, reciclagem e descarte especial por componente, recomendações dos fabricantes, cuidados de segurança e limpeza de dados, pontos de coleta e referências normativas; adequação de linguagem da Seção 1.1 e remoção da minibomba |
 | 02/12/2026 | 0.14 | Grupo HydroVolt | Inclusão do buzzer ativo (`BZ1`) na Tabela 1 (Seção 1.1) e na tabela de descarte (Seção 6.3), esclarecimento sobre o carregador USB não incluído no kit na Seção 6.3 e atualização dos links diretos de conformidade ambiental da Espressif e da STMicroelectronics na Seção 6.6 |
+| 03/12/2026 | 0.15 | Grupo HydroVolt | Ajuste final das Seções 1, 2, 4 e 5 conforme a solução atual: buzzer (5 segundos em alerta Crítico e bipes curtos em avisos) com imagem na Tabela 1, no Passo 2 e no esquemático geral; conversor de nível na Tabela 1; reenvio automático das medições guardadas no cartão; painel publicado na Vercel; verificação em 2 etapas e instalação do app no celular (Seção 4.4); envio pendente no app de campo; linguagem simples nas Seções 1.1 e 1.2, com quadros "Para a TI do prédio" |
+| 03/12/2026 | 0.16 | Grupo HydroVolt | Correções da revisão do manual: medidor ultrassônico TUF-2000M, transdutores TM-1 e conversor XY-K485 na Tabela 1, no Guia de Montagem (novo Passo 11, Tabela 3, esquemático geral e perfil do software de bancada), na instalação (Seção 3.4.8 e Tabelas 6 e 7) e nos problemas comuns; bipes dos avisos descritos como grupos repetidos por 5 segundos (Tabelas 1, 3 e 9 e Seções 1.2.3 e 5.4) |
 
 ---
 
@@ -44,13 +46,13 @@
 
 ### 1.1. Componentes Externos
 
-A solução EcoFluxo integra sensores para monitoramento operacional dos ativos prediais, combinando diferentes abordagens de medição. É importante destacar que **nem todos os sensores da solução são não invasivos**: enquanto o sensoriamento elétrico adota medição não invasiva (transformador de corrente tipo *split-core* `SCT-013-030`, sem necessidade de seccionar cabos), a medição hidrométrica do protótipo atual utiliza o sensor de vazão em linha `YF-S201` (**invasivo**, rosqueado diretamente na tubulação de água), escolha adotada pela viabilidade econômica e custo de aquisição significativamente mais acessível para a bancada em comparação a medidores ultrassônicos externos (*clamp-on*).
+O EcoFluxo mede o consumo de água e de energia e o estado dos equipamentos do prédio, como bombas, motores e ar-condicionado. Quase todos os sensores são **não invasivos**: o sensor de corrente (`SCT-013-030`), por exemplo, abraça o fio sem cortar nada e sem desligar o equipamento. A exceção é o sensor de água (`YF-S201`), que é **invasivo**: ele é rosqueado no cano, no lugar de um trecho da tubulação. Ele foi escolhido para o protótipo por custar bem menos que os medidores que ficam por fora do cano. Um desses medidores, o ultrassônico `TUF-2000M`, também faz parte do kit: os dois transdutores dele (`TM-1`) são presos por fora do cano, com gel, sem cortar a tubulação.
 
-O sistema conta ainda com um controlador local responsável por ler e processar os dados no próprio ambiente (ESP32), um painel local de diagnóstico rápido e uma plataforma em nuvem acessível pelo celular ou computador. Abaixo estão detalhados os componentes físicos fornecidos no kit (Figura 1 e Tabela 1), os equipamentos utilizados por cada perfil de usuário e os serviços digitais que sustentam o funcionamento do sistema. Os nomes e os códigos entre parênteses correspondem aos da tabela de componentes da arquitetura ([seção 3.3.6 da documentação](documentacao.md#tabela-de-componentes-da-arquitetura-do-protótipo)); os detalhes elétricos de ligação (pinos, barramentos e resistores) ficam concentrados no **Guia de Montagem (Seção 2)**.
+O kit tem um módulo central (o `ESP32`), que lê os sensores e manda os dados pela internet, um display e luzes (LEDs) para consultar tudo no próprio local, e uma plataforma na nuvem, que se abre pelo celular ou pelo computador. A Figura 1 mostra o protótipo montado e a Tabela 1 lista cada peça do kit. Depois vêm o celular e o computador de cada perfil (Seção 1.1.1) e os serviços que funcionam por trás da plataforma (Seção 1.1.2). Os nomes e os códigos entre parênteses, como `U1`, são os mesmos da tabela de componentes da arquitetura ([seção 3.3.6 da documentação](documentacao.md#tabela-de-componentes-da-arquitetura-do-protótipo)) e do **Guia de Montagem (Seção 2)**, onde estão os pinos e as ligações de cada peça.
 
 <div align="center">
 
-*Figura 1: Protótipo de bancada da solução EcoFluxo na Sprint 3. Aparecem o ESP32, os LEDs, o botão, o display LCD, o leitor microSD, o sensor de vazão YF-S201, o sensor de vazamento, o sensor de tensão ZMPT101B, o sensor ambiental AHT10 e o sensor de distância VL53L0X. O MPU-6050, montado na Sprint 4, não aparece nesta foto (ver o Passo 10 da Seção 2).*
+*Figura 1: Protótipo de bancada da solução EcoFluxo na Sprint 3. Aparecem o ESP32, os LEDs, o botão, o display LCD, o leitor microSD, o sensor de vazão YF-S201, o sensor de vazamento, o sensor de tensão ZMPT101B, o sensor ambiental AHT10 e o sensor de distância VL53L0X. O MPU-6050, montado na Sprint 4, e o medidor ultrassônico TUF-2000M, com o conversor XY-K485, não aparecem nesta foto (ver os Passos 10 e 11 da Seção 2).*
 
 ![Figura 1 - Protótipo de bancada na Sprint 3](../assets/computacao/prototipo-mqtt/prototipo-completo.jpg)
 
@@ -73,7 +75,7 @@ O sistema conta ainda com um controlador local responsável por ler e processar 
 | **9** | Visor LCD 16×2 com Adaptador (`S07`) | <img src="../assets/manual/modulo-adaptador.png" alt="Display LCD 16x2 I2C" width="80"> | 1 conj. | **Painel local de diagnóstico rápido:** tela de duas linhas que permite ao técnico consultar no próprio local as leituras de cada sensor e o estado do dispositivo, sem depender de celular ou internet. |
 | **10** | Luzes Indicadoras — LEDs 5 mm (`S01`, `S02`, `S03`, `S04`, `S06`) | <img src="../assets/manual/leds-sinalizacao.png" alt="LEDs de sinalização" width="80"> | 5 (1 por cor) | **Sinalizadores visuais de estado:** verde (normal), amarelo (alerta, sem Wi-Fi ou cartão), vermelho (falha de sensor), azul (sem servidor e erros) e branco (modo de operação). As combinações estão no Guia de Instalação (Seção 3.6). |
 | **11** | Botão Tátil 6×6 mm (`BTN1`) | <img src="../assets/manual/botao-tactil.png" alt="Botão tátil" width="80"> | 1 | **Troca de tela e configuração do Wi-Fi:** um toque curto muda a tela do visor; segurar por 10 segundos abre o portal de configuração do Wi-Fi pelo celular (Seção 4). |
-| **12** | Leitor de Cartão microSD (`SD1`) + Cartão 16 GB | <img src="../assets/manual/leitor-cartao-sd.png" alt="Leitor microSD" width="80"> <img src="../assets/manual/cartao-microsd.png" alt="Cartão microSD" width="80"> | 1 conj. | **Gravação local de contingência:** grava automaticamente as medições em arquivos CSV no cartão de 16 GB, preservando o histórico durante quedas de Wi-Fi ou internet. O reenvio automático para a plataforma está previsto para versões futuras. |
+| **12** | Leitor de Cartão microSD (`SD1`) + Cartão 16 GB | <img src="../assets/manual/leitor-cartao-sd.png" alt="Leitor microSD" width="80"> <img src="../assets/manual/cartao-microsd.png" alt="Cartão microSD" width="80"> | 1 conj. | **Gravação local de contingência:** grava automaticamente as medições em arquivos CSV no cartão de 16 GB, preservando o histórico durante quedas de Wi-Fi ou internet. Quando a conexão volta, o dispositivo manda sozinho para a plataforma o que ficou guardado. |
 | **13** | Resistores de Apoio — Grupo 1 (`R1` a `R7`) | <img src="../assets/manual/resistor-10k.png" alt="Resistor 10 kΩ" width="80"> | 7 | **Proteção e adequação de sinais:** peças de apoio usadas para ajustar os sinais dos sensores de água, tensão, corrente e do botão para níveis seguros ao controlador. Os valores e ligações constam no Guia de Montagem (Seção 2). |
 | **14** | Resistor de Apoio — Grupo 2 (`R8`) | <img src="../assets/manual/resistor-6k8.png" alt="Resistor 6,8 kΩ" width="80"> | 1 | **Ajuste do sensor de corrente:** atua junto ao circuito de apoio do sensor de corrente para garantir leituras estáveis (detalhes na Seção 2). |
 | **15** | Resistores de Proteção dos LEDs (`R9` a `R13`) | <img src="../assets/manual/leds-sinalizacao.png" alt="Resistores dos LEDs" width="80"> | 5 | **Proteção das luzes indicadoras:** limitam a energia que chega a cada um dos cinco LEDs para evitar que queimem durante o uso contínuo (detalhes na Seção 2). |
@@ -82,31 +84,36 @@ O sistema conta ainda com um controlador local responsável por ler e processar 
 | **18** | Cabo de Força 2P (1,5 m) e Cabo USB de Dados | <img src="../assets/manual/cabo-plugue-2p.png" alt="Cabo com plugue 2P" width="80"> | 2 (1 de cada) | **Alimentação e atualização:** o cabo de força liga o sensor de tensão à tomada; o cabo USB alimenta o módulo central (ligado a um carregador de tomada 5 V) e permite atualizações pela equipe técnica. |
 | **19** | Placa de Encaixe — Protoboard (`PB1`) e Fios de Ligação | <img src="../assets/manual/protoboard-jumpers.png" alt="Protoboard e jumpers" width="80"> | 1 conj. | **Base de conexões do protótipo:** placa de encaixe e conjunto de fios (*jumpers*) que interligam todos os sensores ao módulo central sem necessidade de solda. |
 | **20** | Ajustador Giratório — Potenciômetro (`E06`) | <img src="../assets/manual/potenciometro.svg" alt="Potenciômetro 10 kΩ" width="80"> | 1 | **Simulação de carga em testes:** usado nos testes de bancada e na simulação do Wokwi para variar a carga de um equipamento. Não é lido no uso normal em campo, por isso não entra no Guia de Montagem. |
-| **21** | Sinalizador Sonoro — Buzzer Ativo (`BZ1`) | — | 1 | **Alerta sonoro local em situações críticas:** emite sinal sonoro por 5 segundos (desligamento automático) quando a plataforma dispara um alerta Crítico, sem atuar nos equipamentos prediais (detalhes na Seção 2.3 e na Seção 5.4). |
-| **22** | Sonda de Temperatura à Prova d'Água `DS18B20` (`T1`) *(Planejado)* | <img src="../assets/manual/sensor-temperatura-sonda.png" alt="Sonda DS18B20" width="80"> | 1 | **Monitoramento térmico por contato (planejado):** sonda em cápsula de aço inoxidável à prova d'água, com cabo de 1 m (faixa de -55 °C a +125 °C), prevista para dutos de climatização e tubulações. |
-| **23** | Sensor de Nível de Reservatório `HC-SR04` (`US1`) *(Planejado)* | <img src="../assets/manual/hc-sr04.png" alt="Sensor HC-SR04" width="80"> | 1 | **Medição de nível de reservatório (planejado):** sensor ultrassônico de distância (2 cm a 400 cm) previsto para acompanhar o nível de água em caixas d'água e reservatórios. |
+| **21** | Sinalizador Sonoro — Buzzer Ativo (`BZ1`) | <img src="../assets/manual/buzzer.svg" alt="Buzzer ativo" width="80"> | 1 | **Aviso sonoro no local:** toca por 5 segundos e para sozinho quando a plataforma abre um alerta Crítico, e, quando chega um aviso, repete grupos de bipes curtos por 5 segundos (2 bipes por grupo, ou 3 se o aviso for Crítico). Não mexe nos equipamentos do prédio (Seções 2.4 e 5.4). |
+| **22** | Conversor de Nível Lógico 3,3 V ↔ 5 V (bidirecional) | <img src="../assets/manual/conversor-nivel.svg" alt="Conversor de nível lógico" width="80"> | 1 | **Proteção do ESP32 na ligação do display:** fica entre o ESP32 (3,3 V) e o display (5 V), para que o display não mande 5 V para os pinos do ESP32 (Passo 4 da Seção 2). |
+| **23** | Medidor de Vazão Ultrassônico `TUF-2000M` com Transdutores `TM-1` (`UF1`) | <img src="../assets/manual/tuf-2000m.svg" alt="Medidor TUF-2000M com transdutores TM-1" width="80"> | 1 conj. | **Medição de água sem cortar o cano:** os dois transdutores `TM-1` são presos por fora do tubo (canos de DN50 a DN700), com gel acoplante, e o medidor calcula a vazão e o volume pelo ultrassom que atravessa a água. Conversa com o ESP32 pelo conversor `XY-K485` (Passo 11 da Seção 2 e Seção 3.4.8). |
+| **24** | Conversor TTL–RS485 `XY-K485` (`CV1`) | <img src="../assets/manual/xy-k485.svg" alt="Conversor XY-K485" width="80"> | 1 | **Ligação do medidor ultrassônico ao ESP32:** traduz os fios A e B do `TUF-2000M` para os pinos do ESP32. É alimentado no 3,3 V, nunca no 5 V (Passo 11 da Seção 2). |
+| **25** | Sonda de Temperatura à Prova d'Água `DS18B20` (`T1`) *(Planejado)* | <img src="../assets/manual/sensor-temperatura-sonda.png" alt="Sonda DS18B20" width="80"> | 1 | **Monitoramento térmico por contato (planejado):** sonda em cápsula de aço inoxidável à prova d'água, com cabo de 1 m (faixa de -55 °C a +125 °C), prevista para dutos de climatização e tubulações. |
+| **26** | Sensor de Nível de Reservatório `HC-SR04` (`US1`) *(Planejado)* | <img src="../assets/manual/hc-sr04.png" alt="Sensor HC-SR04" width="80"> | 1 | **Medição de nível de reservatório (planejado):** sensor ultrassônico de distância (2 cm a 400 cm) previsto para acompanhar o nível de água em caixas d'água e reservatórios. |
 
 <br>
 
-#### 1.1.1. Dispositivos de Acesso (Smartphones e Desktops)
+#### 1.1.1. Celular e Computador de Cada Perfil
 
-| Dispositivo | Perfil de Usuário | Finalidade Operacional |
+| Aparelho | Quem usa | Para que serve |
 | :--- | :--- | :--- |
-| **Smartphone (Android / iOS)** | Técnico de Manutenção Predial | Acesso móvel à fila operacional de alertas em tempo real e confirmação rápida de atendimento em campo (RF01, RF07). Também é usado para configurar o Wi-Fi do dispositivo (Seção 4). |
-| **Computador / Estação de Trabalho Desktop** | Coordenador de *Facilities* | Monitoramento consolidado D-1 de ativos prediais, identificação de anomalias operacionais e geração de relatórios de manutenção (RF01, RF10). |
-| **Computador / Estação de Trabalho Desktop** | Consultor de Sustentabilidade | Acompanhamento de indicadores ESG normalizados (EUI em kWh/m² e WUI em m³/m²), comparação entre edifícios e exportação de dados em `.csv` (RF01, RF12, RF13). |
+| **Celular (Android ou iPhone)** | Técnico(a) de manutenção | Receber os alertas na hora, registrar no local o que foi feito em cada atendimento e configurar o Wi-Fi do dispositivo (Seções 4 e 5.4). |
+| **Computador** | Gestor(a) de *facilities* | Acompanhar o consumo e o estado dos equipamentos do prédio, ver os alertas e quem está atendendo cada um e ajustar os limites de alerta (Seções 4.6 e 5.3). |
+| **Computador** | Consultor(a) de sustentabilidade | Ver o consumo de energia e de água por área do prédio, comparar prédios e baixar os dados em planilha (`.csv`) (Seção 5.3). |
 
 <br>
 
 #### 1.1.2. Serviços em Nuvem, Rede, Softwares e Ambientes de Desenvolvimento
 
+Quem usa o dispositivo não precisa configurar nenhum destes serviços: eles já funcionam por trás da plataforma. A lista serve para a equipe técnica e para a TI do prédio.
+
 | Serviço / Software | Tipo | Finalidade na Solução |
 | :--- | :--- | :--- |
 | **Rede Sem Fio / Ponto de Acesso Wi-Fi 2,4 GHz** | Rede do Edifício | Liga o dispositivo à internet. Os requisitos da rede estão na Seção 1.2.1. |
 | **Broker MQTT (EMQX Cloud Serverless)** | Servidor de Mensagens | Recebe e encaminha em tempo real as mensagens de medição enviadas pelos dispositivos e os comandos de alerta enviados pela plataforma. |
-| **Backend (Node.js / Express)** | Servidor da Plataforma | Recebe as medições do broker, grava no banco de dados e entrega os dados ao painel web e ao assistente Luna. |
-| **Banco de Dados (Supabase / PostgreSQL)** | Banco de Dados em Nuvem | Armazena o histórico de medições em PostgreSQL, com isolamento dos dados de cada cliente (*Row Level Security* - RLS). Também guarda as contas de acesso ao painel, com o perfil de cada pessoa. |
-| **Dashboard Web e Mobile (Next.js / React na Vercel)** | Painel da Plataforma | Aplicação web acessada pelo navegador do computador ou do celular, com login por perfil, visão geral, ativos, alertas e limites de alerta (Seções 4.4 a 4.6). A publicação na Vercel está em andamento. |
+| **Backend (Node.js / Express no Render)** | Servidor da Plataforma | Recebe as medições do broker, grava no banco de dados e entrega os dados ao painel web e ao assistente Luna. Fica publicado na nuvem, no Render. |
+| **Banco de Dados (Supabase / PostgreSQL)** | Banco de Dados em Nuvem | Guarda o histórico das medições e as contas de acesso ao painel, com o perfil de cada pessoa. Os dados de cada cliente ficam separados dos outros. |
+| **Dashboard Web e Mobile (Next.js / React na Vercel)** | Painel da Plataforma | Aplicação web acessada pelo navegador do computador ou do celular, com login por perfil, visão geral, ativos, alertas e limites de alerta (Seções 4.4 a 4.6). Fica publicado na nuvem, na Vercel, e pode ser instalado no celular como um app. O link é passado pela equipe técnica. |
 | **Google Gemini** | Assistente Luna | Responde às perguntas feitas ao assistente da plataforma, por texto ou por voz. |
 | **Arduino IDE 2.x / arduino-cli** | Ferramenta de Gravação e Manutenção | Programa usado pela equipe técnica para atualizar e gravar o software embarcado (firmware C++) nos ESP32, quando necessário. |
 
@@ -120,65 +127,82 @@ A v1 do manual é a versão 0.4, entregue na Sprint 3 (19/11/2026). Desde então
 * **Nomes e códigos:** todos os componentes passaram a usar os nomes e os códigos da tabela de componentes da arquitetura, os mesmos do Guia de Montagem.
 * **Itens agrupados como na tabela de componentes:** leitor e cartão microSD (item 12), capacitores (item 16) e cabos de força e USB (item 18). Os LEDs (item 10) e os resistores dos LEDs (item 15) passaram a ser itens separados.
 * **Potenciômetro (`E06`):** que antes só aparecia nas notas, entrou na tabela (item 20).
-* **Buzzer ativo (`BZ1`):** entrou na tabela de componentes (item 21) para o alerta sonoro local em alertas Críticos.
+* **Buzzer ativo (`BZ1`):** entrou na tabela de componentes (item 21) para o aviso sonoro no local.
+* **Conversor de nível lógico:** entrou na tabela (item 22). Ele é necessário para ligar o display ao ESP32 sem risco (Passo 4 da Seção 2).
+* **Medidor ultrassônico `TUF-2000M` (`UF1`) e conversor `XY-K485` (`CV1`):** entraram na tabela (itens 23 e 24). Eles medem a água por fora do cano, sem cortar a tubulação (Passo 11 da Seção 2).
 * **Serviços (Seção 1.1.2):** entraram a rede Wi-Fi do edifício e o banco de dados com o nome da tabela de componentes; o serviço de ingestão em Python saiu, porque o backend passou a receber as medições diretamente.
 * **Figura 1:** a legenda passou a indicar quais componentes a foto mostra.
+* **Linguagem:** a abertura da seção e a Seção 1.1.1 foram reescritas em linguagem simples, sem os códigos de requisito.
 
 ### 1.2. Requisitos de Conectividade
-*Esta seção detalha o tipo de rede sem fio, a necessidade de internet, os endereços e portas de comunicação, os navegadores compatíveis e as conexões locais necessários para instalar e operar a plataforma EcoFluxo de forma contínua e segura.*
+
+Esta seção mostra do que o dispositivo e a plataforma precisam para funcionar: o tipo de Wi-Fi, a internet, o que acontece quando a rede cai e quais navegadores abrem o painel. Cada parte começa pelo que o técnico precisa saber. Os endereços e as portas, que só a TI do prédio usa, ficam nos quadros **"Para a TI do prédio"**.
 
 #### 1.2.1. Rede Wi-Fi Suportada pelo Dispositivo
-- **Padrão e frequência:** O controlador ESP32 conecta-se exclusivamente a redes Wi-Fi na frequência de **2,4 GHz** (padrão **IEEE 802.11 b/g/n**). Redes que operam apenas em **5 GHz não são compatíveis** com o dispositivo.
-- **Tipo de autenticação:** A rede deve utilizar nome da rede (SSID) e senha padrão (**WPA2/WPA3 Pessoal**). Redes corporativas que exigem login individual com usuário e senha ou certificado digital (autenticação *Enterprise* / 802.1X) **não são aceitas**.
-- **Cobertura no local de instalação:** Antes de fixar o equipamento, confirme que o sinal Wi-Fi de 2,4 GHz chega com estabilidade até a sala técnica, casa de máquinas ou quadro elétrico onde o módulo será instalado.
 
-#### 1.2.2. Necessidade de Conexão com a Internet e Contingência Offline
-- **Conexão com a internet obrigatória para operação em nuvem:** **Sim**, a rede Wi-Fi utilizada pelo dispositivo precisa ter acesso ativo à internet para:
-1. Enviar em tempo real as medições coletadas para o servidor de mensagens (**broker MQTT**) na nuvem;
-2. Sincronizar automaticamente a data e a hora do dispositivo via internet (**NTP**), garantindo o registro correto dos horários de cada leitura no fuso de Brasília (UTC-3);
-3. Permitir que técnicos, coordenadores e consultores acessem o **painel web (dashboard)** e os dados armazenados na plataforma em nuvem.
-- **Funcionamento durante quedas de Wi-Fi ou internet (contingência local):** Se o Wi-Fi ou a internet falharem temporariamente, **a máquina monitorada continua operando normalmente** e o dispositivo não perde os registros: o ESP32 segue exibindo os valores no visor LCD local e gravando as medições em ordem cronológica no cartão **MicroSD (FAT32)** interno. *(A retransmissão automática desses dados gravados no cartão após o restabelecimento da conexão está prevista para versões futuras.)*
+* **Só Wi-Fi de 2,4 GHz.** Redes só de 5 GHz não funcionam. A maioria dos roteadores tem as duas faixas; na dúvida, pergunte à TI.
+* **Rede com nome e senha.** O dispositivo entra em redes comuns, em que basta escolher o nome da rede e digitar a senha. Não funcionam redes em que cada pessoa entra com o próprio usuário e senha, nem redes que abrem uma página de login antes de liberar a internet, como muitas redes de visitantes.
+* **Sinal no local.** O sinal precisa chegar até a sala técnica, a casa de máquinas ou o quadro elétrico onde o dispositivo vai ficar. O teste do sinal está na Tabela 5 (Seção 3.2).
 
-#### 1.2.3. Endereço e Porta do Broker MQTT (Comunicação em Tempo Real)
-- **Serviço utilizado:** **EMQX Cloud** (plano *Serverless*, instância `jll-ecofluxo`, hospedada na região AWS `us-east-1`), com comunicação criptografada (TLS/SSL) e usuário e senha individuais para cada dispositivo.
-- **Endereço e porta para o dispositivo (ESP32) e servidor da plataforma:** `mqtts://kf92b66e.ala.us-east-1.emqxsl.com`, **porta `8883`** (TCP sobre TLS/SSL, utilizando o certificado de autoridade `emqxsl-ca.crt` / DigiCert Global Root G2).
-- **Endereço e porta para acompanhamento técnico via navegador (MQTTX Web):** `wss://kf92b66e.ala.us-east-1.emqxsl.com` (caminho `/mqtt`), **porta `8084`** (WebSocket seguro / WSS).
-- **Comportamento de comunicação:** O dispositivo utiliza o protocolo **MQTT v3.1.1** com garantia de entrega **QoS 1** (o servidor confirma o recebimento de cada mensagem) e envia medições a cada **10 segundos** na configuração de bancada (com intervalo de 30 segundos previsto para operação contínua). Os comandos recebidos pelo equipamento destinam-se apenas à sinalização local — alerta luminoso nos LEDs (`led_alerta`) e alerta sonoro contínuo no buzzer ativo (`buzzer`, em alertas Críticos) — sem atuação direta nem desligamento de máquinas prediais.
-- **Estrutura de tópicos MQTT:**
-- **Telemetria contínua:** `jll/{propriedade_id}/{ativo_id}/telemetria` (campos: `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade`, `status`).
-- **Estado de conexão:** `jll/{propriedade_id}/{ativo_id}/status` (`online` ou `offline`).
-- **Evento do botão físico:** `jll/{propriedade_id}/{ativo_id}/evento/botao`.
-- **Comandos recebidos pelo dispositivo:** `jll/{propriedade_id}/{ativo_id}/comando` (`led_alerta`, retido) e `jll/{propriedade_id}/{ativo_id}/comando/buzzer` (`buzzer`, retido).
+> **Para a TI do prédio:** Wi-Fi IEEE 802.11 b/g/n em 2,4 GHz, com segurança WPA2 Pessoal (WPA2-PSK, senha compartilhada). Não há suporte a WPA2 Enterprise (802.1X) nem a portal cativo.
 
-#### 1.2.4. Resumo de Endereços e Portas para Liberação pela TI do Edifício
-Caso a rede predial possua bloqueios ou *firewall*, a equipe de TI deve liberar o acesso de saída (*outbound*) aos seguintes destinos:
+#### 1.2.2. Internet e o Que Acontece Quando a Rede Cai
 
-| Serviço / Finalidade | Endereço / Servidor | Protocolo e Porta | Quem Utiliza |
+**O Wi-Fi precisa ter internet.** É pela internet que:
+
+1. as medições chegam ao painel, a cada 10 segundos;
+2. o dispositivo acerta o relógio pelo horário de Brasília, para cada medição sair com a hora certa;
+3. os alertas da plataforma chegam ao dispositivo (LED amarelo e buzzer).
+
+**Se o Wi-Fi ou a internet cair**, o equipamento monitorado continua funcionando normalmente, porque o EcoFluxo só mede: ele não liga nem desliga nada. O dispositivo também continua medindo, mostrando os valores no display e guardando as medições no cartão de memória. Quando a conexão volta, ele manda sozinho para o painel o que ficou guardado, na ordem em que foi medido.
+
+> **Atenção: isso depende do cartão de memória.** Sem o cartão, ou com o aviso `SD!` no display, as medições feitas enquanto a rede estava fora se perdem. Confira o cartão na instalação (Seção 3.6, conferência 4).
+
+**Sem Wi-Fi ou sem servidor? Os LEDs mostram a diferença:**
+
+* **LED amarelo aceso:** o dispositivo não entrou no Wi-Fi. Confira se o Wi-Fi do prédio está funcionando e se a senha não mudou. Se mudou, refaça a Seção 4.2.
+* **LEDs amarelo e azul acesos:** o Wi-Fi funciona, mas o dispositivo não chega ao servidor. Confira se o Wi-Fi tem internet abrindo uma página qualquer no celular, conectado à mesma rede. Se tiver, peça à TI para liberar os endereços da Seção 1.2.4.
+
+#### 1.2.3. Servidor de Mensagens (Broker MQTT)
+
+O dispositivo manda as medições para um servidor de mensagens na nuvem, chamado **broker MQTT** (serviço EMQX Cloud). O endereço desse servidor já vem gravado no dispositivo, então **o técnico não precisa configurar nada**. A conexão é protegida por criptografia, e cada dispositivo tem o seu próprio usuário e senha.
+
+Pelo mesmo caminho, a plataforma manda ao dispositivo só dois tipos de sinal: acender o LED amarelo de alerta e tocar o buzzer (5 segundos num alerta Crítico e grupos de bipes curtos, repetidos por 5 segundos, num aviso). Ela **nunca liga nem desliga** os equipamentos do prédio.
+
+> **Para a TI do prédio:**
+> * Endereço do broker para o dispositivo e para o servidor da plataforma: `mqtts://kf92b66e.ala.us-east-1.emqxsl.com`, porta `8883` (MQTT v3.1.1 sobre TLS, QoS 1, certificado de autoridade DigiCert Global Root G2).
+> * Endereço para testes da equipe técnica pelo navegador (MQTTX Web): `wss://kf92b66e.ala.us-east-1.emqxsl.com:8084/mqtt`.
+> * Tópicos de cada dispositivo, dentro de `jll/{propriedade_id}/{ativo_id}/`: `telemetria` e `telemetria/lote` (medições), `status` (online ou offline), `evento/botao`, `evento/sd` (aviso do cartão), `sync/pedido` e `sync/resposta` (reenvio do que ficou no cartão), `comando` (LED), `comando/buzzer` (buzzer) e `evento/buzzer` (o que o buzzer está tocando agora).
+
+#### 1.2.4. Endereços e Portas para a TI Liberar
+
+Se a rede do prédio tiver bloqueios (*firewall*), a TI precisa liberar a saída para os endereços abaixo. O técnico só precisa entregar esta lista à TI.
+
+| Para que serve | Endereço | Porta | Quem usa |
 | :--- | :--- | :--- | :--- |
-| **Broker MQTT (Telemetria e Comandos)** | `kf92b66e.ala.us-east-1.emqxsl.com` | **TCP `8883`** (MQTT com TLS/SSL) | Dispositivo ESP32 e Backend |
-| **Broker MQTT (Diagnóstico Web - MQTTX)** | `kf92b66e.ala.us-east-1.emqxsl.com` (`/mqtt`) | **TCP `8084`** (WSS - WebSocket TLS) | Navegador da equipe técnica (testes) |
-| **Sincronização de Relógio (NTP)** | `pool.ntp.br` e `a.st1.ntp.br` | **UDP `123`** (NTP, fuso UTC-3) | Dispositivo ESP32 |
-| **Dashboard Web e APIs em Nuvem** | Plataforma Web (Vercel) e Banco (Supabase) | **TCP `443`** (HTTPS) | Navegador dos usuários e Servidor |
+| **Medições e alertas** (broker MQTT) | `kf92b66e.ala.us-east-1.emqxsl.com` | **`8883`** TCP (MQTT com TLS) | Dispositivo e servidor da plataforma |
+| **Acerto do relógio** (NTP) | `pool.ntp.br` e `a.st1.ntp.br` | **`123`** UDP | Dispositivo |
+| **Painel e servidor da plataforma** | Vercel, Render e Supabase | **`443`** TCP (HTTPS) | Navegador de quem usa o painel e servidor da plataforma |
+| **Testes da equipe técnica** (MQTTX Web, opcional) | `kf92b66e.ala.us-east-1.emqxsl.com` (`/mqtt`) | **`8084`** TCP (WebSocket com TLS) | Navegador da equipe técnica |
 
-#### 1.2.5. Navegadores e Requisitos para Acesso ao Dashboard Web
-- **Navegadores compatíveis (em uma das duas versões mais recentes de cada):**
-- **Computador (Windows, macOS ou Linux):** **Google Chrome** ou **Microsoft Edge**.
-- **Celular Android:** **Google Chrome**.
-- **iPhone (iOS):** **Safari**.
-- **Requisitos de acesso:** Conexão ativa com a internet (protocolo **HTTPS**, porta **443**), **cookies habilitados** no navegador (necessários para manter o login seguro da sessão) e tela com largura mínima de **360 px** (a interface adapta-se de celulares a monitores desktop sem rolagem horizontal).
-- **Endereço de acesso:** O painel web (hospedado na **Vercel**) deve ser acessado pelo link oficial do ambiente publicado fornecido pela equipe técnica ou coordenação responsável pela implantação.
+#### 1.2.5. Navegadores para Abrir o Painel
 
-#### 1.2.6. Checklist Rápido de Conectividade Antes da Instalação
-1. Confirmar que há rede Wi-Fi **2,4 GHz** com nome (SSID) e senha no local de instalação do sensor.
-2. Verificar se a rede possui **acesso à internet** e se as portas **8883 (TCP)**, **123 (UDP)** e **443 (TCP)** estão liberadas pela TI do edifício.
-3. Garantir que o usuário possui um dos **navegadores compatíveis** (Chrome, Edge ou Safari atualizados) com cookies habilitados para acessar o dashboard.
+* **Computador (Windows, macOS ou Linux):** Google Chrome ou Microsoft Edge.
+* **Celular Android:** Google Chrome.
+* **iPhone:** Safari.
 
-#### 1.2.7. Barramentos e Conexões Físicas Locais (Hardware do Dispositivo)
-- **Barramento I2C Principal (`Wire` - 100 kHz):** Comunicação entre o ESP32 e o Display LCD 16×2 (endereço `0x27`) utilizando `GPIO 21` (SDA) e `GPIO 22` (SCL).
-- **Barramento I2C Secundário (`Wire1` - 100 kHz):** Barramento dedicado para o sensor ambiental `AHT10` (endereço `0x38`), o sensor de distância `VL53L0X` (`0x29`) e o sensor de vibração `MPU-6050` (`0x68`) nos pinos `GPIO 16` (SDA) e `GPIO 17` (SCL).
-- **Barramento SPI (`VSPI`):** Linhas de leitura e escrita dedicadas (`CS = GPIO 5`, `SCK = GPIO 18`, `MISO = GPIO 19`, `MOSI = GPIO 23`) para comunicação direta com o módulo de cartão MicroSD.
-- **Entradas Analógicas (ADC) e Digitais:** `YF-S201` (`GPIO 27` com divisor `2 × 10 kΩ`), botão de troca de tela (`GPIO 35` com filtro RC `2 × 10 kΩ + 100 nF`), `SCT-013-030` (`GPIO 39`), `ZMPT101B` (`GPIO 36`) e sensor de vazamento (`GPIO 34`).
-- **Barramento 1-Wire (planejado):** Comunicação digital de fio único prevista para a sonda de temperatura blindada `DS18B20`.
+Use uma das duas versões mais recentes do navegador, com os cookies permitidos, porque são eles que mantêm você conectado. O painel se ajusta a qualquer tela, do celular ao monitor. O link do painel é passado pela equipe técnica ou pela coordenação (Seção 4.4).
+
+#### 1.2.6. Checklist Antes da Instalação
+
+1. Há Wi-Fi de **2,4 GHz**, com nome e senha, funcionando no ponto onde o dispositivo vai ficar.
+2. O Wi-Fi tem internet, e a TI liberou as portas **8883** (TCP), **123** (UDP) e **443** (TCP) (Seção 1.2.4).
+3. O cartão de memória está encaixado no dispositivo (Seção 1.2.2).
+4. Quem vai usar o painel tem um dos navegadores da Seção 1.2.5.
+
+#### 1.2.7. Ligações Dentro do Dispositivo
+
+As ligações entre o ESP32 e cada sensor (pinos, endereços e resistores) estão na Tabela 3 e no esquemático geral (Figura 2), no Guia de Montagem (Seção 2).
 
 ---
 
@@ -193,18 +217,20 @@ Este guia mostra como montar o dispositivo EcoFluxo na protoboard a partir dos c
 > **Cuidados que valem para toda a montagem:**
 > * **Nunca monte com energia ligada.** Antes de encaixar ou tirar qualquer fio, desconecte o cabo USB do `ESP32 DevKitC` e tire da tomada o cabo de força do `ZMPT101B`.
 > * **Confira a alimentação de cada módulo.** Alguns componentes usam **3,3 V** e outros usam **5 V** (Tabela 3). Ligar no 5 V um componente de 3,3 V pode queimar o componente ou o `ESP32`.
-> * **Confira a polaridade.** LEDs e o capacitor eletrolítico `C2` têm lado certo para encaixar (Passos 2 e 8).
+> * **Confira a polaridade.** LEDs, o buzzer e o capacitor eletrolítico `C2` têm lado certo para encaixar (Passos 2 e 8).
 > * **Use um GND comum.** Todos os componentes ligam ao mesmo trilho de GND.
 
 ### 2.1. Ferramentas e materiais
+
+Além dos componentes do kit, a montagem usa as ferramentas e os materiais da Tabela 2. Separe tudo antes de começar.
 
 **Tabela 2: Ferramentas e materiais para a montagem**
 
 | Item | Ferramenta / Material | Quantidade | Uso na montagem |
 | :---: | :--- | :---: | :--- |
-| **1** | Componentes do kit (Tabela 1) | 1 conj. | Itens montados nos Passos 1 a 10 (Figuras 3 a 17). |
+| **1** | Componentes do kit (Tabela 1) | 1 conj. | Itens montados nos Passos 1 a 11 (Figuras 3 a 18). |
 | **2** | Computador com porta USB | 1x | Alimentar o `ESP32 DevKitC` na primeira energização e acompanhar as mensagens do dispositivo. |
-| **3** | Multímetro | 1x | Conferir se não há curto-circuito entre os trilhos antes de ligar (Passo 11). |
+| **3** | Multímetro | 1x | Conferir se não há curto-circuito entre os trilhos antes de ligar (Passo 12). |
 | **4** | Chave de fenda pequena | 1x | Apertar o borne do primário do `ZMPT101B` e ajustar o contraste do display no trimpot do adaptador I2C. |
 | **5** | Alicate de corte | 1x | Cortar as pernas dos resistores e capacitores no comprimento certo para a protoboard. |
 | **6** | Fita isolante ou tubo termorretrátil | Conforme necessidade | Isolar o borne do primário do `ZMPT101B` (Passo 9). |
@@ -212,7 +238,7 @@ Este guia mostra como montar o dispositivo EcoFluxo na protoboard a partir dos c
 
 ### 2.2. Esquemático geral
 
-A Figura 2 mostra todas as ligações do dispositivo de uma vez: o `ESP32 DevKitC (U1)` no centro, a interface local à esquerda e os sensores à direita, com o pino de cada ligação escrito sobre a linha. Os Passos 1 a 10 detalham cada trecho.
+A Figura 2 mostra todas as ligações do dispositivo de uma vez: os componentes à esquerda, de cima para baixo, e o `ESP32 DevKitC (U1)` à direita, com o pino de cada ligação escrito sobre a linha. Os Passos 1 a 11 detalham cada trecho.
 
 <div align="center">
 
@@ -240,10 +266,10 @@ A Tabela 3 mostra onde ligar cada pino de cada componente. Os pinos do ESP32 sã
 | **LED Difuso 5 mm vermelho (`S03`)** | Ânodo (+) / cátodo (−) | `GPIO 26` pelo resistor `R11` (220 Ω) / GND | — |
 | **LED Difuso 5 mm azul (`S04`)** | Ânodo (+) / cátodo (−) | `GPIO 32` pelo resistor `R13` (100 Ω) / GND | Único LED com resistor de 100 Ω. |
 | **LED Difuso 5 mm branco (`S06`)** | Ânodo (+) / cátodo (−) | `GPIO 4` pelo resistor `R12` (220 Ω) / GND | — |
-| **Buzzer Ativo (`BZ1`)** | Positivo (+) / negativo (−) | `GPIO 13` / GND | Sinal sonoro contínuo (ON/OFF por comando MQTT em alertas Críticos; inicia desligado). |
+| **Buzzer Ativo (`BZ1`)** | Positivo (+) / negativo (−) | `GPIO 13` / GND | Ligado direto, sem resistor. O lado **+** vem marcado no corpo do buzzer e fica na perna mais longa. |
 | **Botão Tátil 6×6 mm (`BTN1`)** | Terminal 1 / terminal 2 | Fileira onde `R3` e `R4` se encontram / GND | `R3` (10 kΩ) vai do 3,3 V até essa fileira; `R4` (10 kΩ) vai dessa fileira ao `GPIO 35`; `C1` (100 nF) vai do `GPIO 35` ao GND. |
 | **Display LCD 16×2 (`HD44780`) + Adaptador I2C `PCF8574` (`S07`)** | VCC / GND / SDA / SCL | 5 V / GND / HV1 do conversor / HV2 do conversor | I2C principal (`Wire`), endereço `0x27`. SDA e SCL nunca vão direto ao ESP32: passam pelo conversor de nível. |
-| **Conversor de Nível Lógico 3,3 V ↔ 5 V (bidirecional)** | LV / HV / GND / LV1 / LV2 / HV1 / HV2 | 3,3 V / 5 V / GND / `GPIO 21` / `GPIO 22` / SDA do display / SCL do display | Mantém o lado do ESP32 em 3,3 V e o lado do display em 5 V. Ainda não consta na lista do kit (Tabela 1) e precisa ser providenciado. |
+| **Conversor de Nível Lógico 3,3 V ↔ 5 V (bidirecional)** | LV / HV / GND / LV1 / LV2 / HV1 / HV2 | 3,3 V / 5 V / GND / `GPIO 21` / `GPIO 22` / SDA do display / SCL do display | Mantém o lado do ESP32 em 3,3 V e o lado do display em 5 V (item 22 da Tabela 1). |
 | **Módulo Leitor microSD SPI (`SD1`) + Cartão 16 GB** | VCC / GND / CS / SCK / MOSI / MISO | 5 V / GND / `GPIO 5` / `GPIO 18` / `GPIO 23` / `GPIO 19` | SPI (`VSPI`), cartão em FAT32. |
 | **Sensor de Vazão de Água `YF-S201` (`FS1`)** | Fio vermelho / preto / amarelo | 5 V / GND / `GPIO 27` | `R1` e `R2` (10 kΩ cada, um em seguida do outro) vão do `GPIO 27` ao GND e reduzem o sinal para cerca de 3,3 V. O valor depende do resistor interno de 10 kΩ do sensor testado: numa peça de reposição, confira a saída antes de ligar (Passo 6). |
 | **Sensor de Vazamento / Nível de Água (`LK1`)** | + / − / S | 3,3 V / GND / `GPIO 34` | Sempre no 3,3 V. A placa sensora liga ao módulo pelos dois fios dela. |
@@ -252,10 +278,14 @@ A Tabela 3 mostra onde ligar cada pino de cada componente. Os pinos do ESP32 sã
 | **Sensor Ambiental `AHT10` (`ENV1`)** | VCC / GND / SDA / SCL | 3,3 V / GND / `GPIO 16` / `GPIO 17` | I2C secundário (`Wire1`), endereço `0x38`. Nunca no 5 V. |
 | **Sensor de Distância Laser ToF `VL53L0X` (`TOF1`)** | VIN / GND / SDA / SCL | 3,3 V / GND / `GPIO 16` / `GPIO 17` | I2C secundário (`Wire1`), endereço `0x29`. XSHUT e GPIO1 ficam sem ligação. |
 | **Acelerômetro e Giroscópio `MPU-6050 / GY-521` (`VIB1`)** | VCC / GND / SDA / SCL / AD0 | 3,3 V / GND / `GPIO 16` / `GPIO 17` / GND | I2C secundário (`Wire1`), endereço `0x68` (definido pelo AD0 no GND). INT, XDA e XCL ficam sem ligação. |
+| **Conversor TTL–RS485 `XY-K485` (`CV1`)** | VCC / GND / TXD / RXD | 3,3 V / GND / `GPIO 14` / `GPIO 15` | Sempre no **3,3 V**, nunca no 5 V. Pelo TXD o ESP32 recebe (`GPIO 14`) e pelo RXD ele envia (`GPIO 15`). O conversor troca sozinho entre enviar e receber: não tem pino DE/RE. |
+| **Medidor de Vazão Ultrassônico `TUF-2000M` (`UF1`)** | A(+) / B(−) / GND | A do `XY-K485` / B do `XY-K485` / GND | O GND do medidor vai ao mesmo GND do ESP32; sem ele, a comunicação falha. No medidor: endereço 1, 9600 bps, 8N1 e protocolo Modbus RTU (Seção 3.4.8). Alimentado à parte, conforme o manual do fabricante. |
 
-> **Buzzer ativo:** ligado entre o `GPIO 13` e o `GND`, começa desligado ao energizar o dispositivo e emite sinal sonoro contínuo quando recebe o comando `ON` (disparado automaticamente pela plataforma em alertas Críticos ou em testes via MQTT), desligando ao receber `OFF`.
+> **Buzzer ativo:** fica em silêncio ao ligar o dispositivo. Ele toca por **5 segundos** e para sozinho quando a plataforma abre um alerta **Crítico**. Quando chega um aviso, ele repete grupos de bipes curtos por **5 segundos**: **2 bipes** por grupo, ou **3** se o aviso for Crítico (Seção 5.4).
 
 > Distribuição dos sete resistores de 10 kΩ: `R1` e `R2` no `YF-S201`, `R3` e `R4` no botão, `R5` e `R6` no `ZMPT101B` e `R7` no *bias* do `SCT-013-030`.
+
+> **Software de bancada:** o dispositivo sai da bancada com o software que lê os sensores desta montagem, inclusive o `TUF-2000M`. Se algum deles não for montado, a tela dele mostra `SEM LEITURA` e os LEDs indicam falha (Tabela 7). Para montar só parte dos sensores, a equipe técnica grava o perfil de software que corresponde a eles (Seção 3.7).
 
 ### 2.4. Passo a passo
 
@@ -281,23 +311,24 @@ Cada passo diz onde ligar, mostra a figura das ligações e termina com uma conf
 
 > **Alimentação:** nunca ligue o trilho de 3,3 V ao de 5 V.
 
-#### Passo 2: Montar os LEDs de estado
+#### Passo 2: Montar os LEDs de estado e o buzzer
 
 1. Para cada LED, ligue o resistor do GPIO indicado na Figura 4 até a perna longa (ânodo, +) do LED.
 2. Ligue a perna curta (cátodo, −) de cada LED ao trilho de GND.
 3. O LED azul (`S04`) usa o resistor de **100 Ω** (`R13`); os outros quatro usam **220 Ω** (`R9` a `R12`).
+4. Ligue o lado **+** do buzzer (`BZ1`) ao `GPIO 13` e o lado **−** ao trilho de GND, direto, sem resistor. O **+** vem marcado no corpo do buzzer e fica na perna mais longa.
 
 <div align="center">
 
-*Figura 4: Passo 2 - Ligação dos cinco LEDs de estado.*
+*Figura 4: Passo 2 - Ligação dos cinco LEDs de estado e do buzzer.*
 
-![Figura 4 - LEDs de estado](../assets/manual/montagem/passo-02-leds.svg)
+![Figura 4 - LEDs de estado e buzzer](../assets/manual/montagem/passo-02-leds.svg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
 </div>
 
-**Confira antes de seguir:** cada LED tem o seu resistor; a perna longa está do lado do resistor; o LED azul está no resistor de 100 Ω (faixas marrom, preto e marrom).
+**Confira antes de seguir:** cada LED tem o seu resistor; a perna longa está do lado do resistor; o LED azul está no resistor de 100 Ω (faixas marrom, preto e marrom); o **+** do buzzer está no `GPIO 13`, e não no GND.
 
 > **Polaridade:** o LED só acende com a perna longa no lado do resistor.
 
@@ -329,9 +360,7 @@ O adaptador I2C do display (`S07`) é alimentado em 5 V e tem resistores que pux
 1. Encaixe o conversor de nível na protoboard. Do lado marcado **LV** (baixa tensão), ligue LV no **3,3 V**, GND no GND, LV1 no `GPIO 21` e LV2 no `GPIO 22`.
 2. Do lado marcado **HV** (alta tensão), ligue HV no **5 V**, GND no GND, HV1 no SDA do display e HV2 no SCL do display.
 3. Ligue o VCC do display no **5 V** e o GND no GND, como na Figura 6.
-4. Se no Passo 11 o fundo do display acender sem texto, gire devagar o trimpot azul do adaptador com a chave de fenda até as letras aparecerem.
-
-> O conversor de nível ainda não consta na lista do kit (Tabela 1) e precisa ser providenciado junto com os demais componentes.
+4. Se no Passo 12 o fundo do display acender sem texto, gire devagar o trimpot azul do adaptador com a chave de fenda até as letras aparecerem.
 
 <div align="center">
 
@@ -488,7 +517,7 @@ Essa redução só dá certo porque o sensor usado nos testes tem, por dentro, u
 
 **Confira antes de seguir:** o OUT não vai direto ao `GPIO 36`, e sim pelo `R5`; o borne do primário está apertado e isolado; nenhum fio do cabo de força encosta na protoboard.
 
-> **Rede elétrica:** o borne do primário fica na tensão da tomada (127 V). Não toque na placa com o cabo ligado, não ligue o GND do `ESP32` à rede e só coloque o cabo na tomada no fim do Passo 11.
+> **Rede elétrica:** o borne do primário fica na tensão da tomada (127 V). Não toque na placa com o cabo ligado, não ligue o GND do `ESP32` à rede e só coloque o cabo na tomada no fim do Passo 12.
 
 #### Passo 10: Ligar os três sensores que dividem os mesmos fios
 
@@ -523,13 +552,37 @@ Os três sensores deste passo usam os mesmos quatro fios (Figura 16). Separe qua
 
 > **Alimentação:** estes três sensores usam somente 3,3 V. Não ligue nenhum deles ao 5 V nem ao barramento do display (`GPIO 21` e `GPIO 22`).
 
-#### Passo 11: Conferir a montagem e ligar pela primeira vez
+#### Passo 11: Ligar o medidor ultrassônico TUF-2000M
+
+O medidor `TUF-2000M (UF1)` chega ao ESP32 por dois fios (A e B), passando pelo conversor `XY-K485 (CV1)` (Figura 18). Os transdutores `TM-1` só são presos no cano na hora da instalação (Seção 3.4.8).
+
+1. Ligue o VCC do conversor `XY-K485` ao trilho de **3,3 V** e o GND dele ao trilho de GND.
+2. Ligue o TXD do conversor ao `GPIO 14` e o RXD ao `GPIO 15`.
+3. Ligue o **A** do conversor ao **A(+)** do medidor e o **B** ao **B(−)**.
+4. Ligue um fio do GND do medidor ao trilho de GND da protoboard. Sem esse fio, a comunicação falha mesmo com A e B certos.
+5. O medidor é alimentado à parte, conforme o manual do fabricante. A montagem completa dele (gel, distância dos transdutores e menus) está no [guia de montagem do protótipo físico](outros/montagem-prototipo-fisico.md#medidor-de-vazão-ultrassônico-tuf-2000m).
+
+<div align="center">
+
+*Figura 18: Passo 11 - Ligação do medidor ultrassônico TUF-2000M pelo conversor XY-K485.*
+
+![Figura 18 - Medidor ultrassônico TUF-2000M e conversor XY-K485](../assets/manual/montagem/passo-11-tuf-2000m.svg)
+
+*Fonte: Elaborado pelos autores (2026).*
+
+</div>
+
+**Confira antes de seguir:** o VCC do conversor está no 3,3 V; o TXD está no `GPIO 14` e o RXD no `GPIO 15`; o A está no A(+) e o B no B(−); o GND do medidor está no trilho de GND.
+
+> **Alimentação:** ligue o VCC do `XY-K485` só no **3,3 V**. No 5 V, o conversor manda 5 V para o `GPIO 14` e pode queimar o ESP32.
+
+#### Passo 12: Conferir a montagem e ligar pela primeira vez
 
 1. Compare cada ligação com a Tabela 3 e com o esquemático geral (Figura 2).
 2. Com tudo desligado, coloque o multímetro em continuidade e confira que **não há** continuidade entre o trilho de 3,3 V e o GND, entre o de 5 V e o GND, nem entre o de 3,3 V e o de 5 V.
 3. Ligue o cabo USB do `ESP32 DevKitC` ao computador. Todos os LEDs devem acender juntos por cerca de 1 segundo, e o display deve mostrar `Todos sensores` e `SD: OK`. Se algo não acontecer, desligue o cabo e volte ao passo daquele componente.
-4. Por último, coloque o cabo de força do `ZMPT101B` na tomada.
-5. Siga a conferência da Seção 3.6 para confirmar que cada sensor está lendo. A Figura 1 mostra o protótipo montado na Sprint 3, antes da inclusão do `MPU-6050`, que entra no Passo 10.
+4. Por último, coloque o cabo de força do `ZMPT101B` na tomada e ligue a alimentação do `TUF-2000M`.
+5. Siga a conferência da Seção 3.6 para confirmar que cada sensor está lendo. A Figura 1 mostra o protótipo montado na Sprint 3, antes da inclusão do `MPU-6050` (Passo 10) e do `TUF-2000M` (Passo 11).
 
 > O dispositivo já sai da bancada com o software gravado. Gravar ou atualizar o software é tarefa da equipe técnica (Seção 3.7).
 
@@ -569,7 +622,7 @@ Confira estes itens antes de levar o dispositivo ao ponto de instalação:
 
 1. **Equipamento definido:** confirme com a coordenação de *facilities* qual equipamento este dispositivo vai monitorar. Quem cadastra o dispositivo na plataforma é a coordenação, e não o técnico.
 2. **Rede:** confirme que há Wi-Fi de **2,4 GHz** com senha no local e que a TI liberou as portas da Seção 1.2.4 (checklist da Seção 1.2.6).
-3. **Tomadas:** são necessárias duas tomadas perto do ponto de instalação, uma para o carregador USB do `ESP32 DevKitC` e outra para o plugue do `ZMPT101B`.
+3. **Tomadas:** são necessárias duas tomadas perto do ponto de instalação, uma para o carregador USB do `ESP32 DevKitC` e outra para o plugue do `ZMPT101B`. O medidor `TUF-2000M` também precisa de alimentação, conforme o manual do fabricante.
 4. **Cartão de memória:** confira se o cartão de memória de 16 GB está encaixado no leitor de cartão (`SD1`). Ele guarda as medições quando a rede cai, e só deve ser colocado ou retirado com o dispositivo desligado.
 5. **Material de fixação:** abraçadeiras de nylon, fita dupla face de alta fixação, fita veda-rosca, chave de grifo ou inglesa, luvas isolantes e um celular com acesso ao dashboard.
 
@@ -641,11 +694,21 @@ O módulo central é a protoboard (`PB1`) com o `ESP32 DevKitC (U1)`, o display 
 * **Como instalar:** limpe a superfície e prenda o sensor de forma **rígida**, com abraçadeira ou fita dupla face de alta fixação, sem furar o equipamento. Se o sensor ficar com folga, ele mede o balanço da própria placa, e não a vibração da máquina. Prenda também o cabo, para que ele não seja puxado pelo movimento.
 * **Observação:** o MPU-6050 é um sensor de bancada. Na instalação definitiva, ele deve ser trocado por um acelerômetro industrial.
 
+#### 3.4.8. Medidor de Vazão Ultrassônico TUF-2000M (UF1)
+
+* **Onde:** num trecho **reto** do cano de água, que fique sempre cheio, com diâmetro entre DN50 e DN700 (a faixa dos transdutores `TM-1`). O ideal é ter, em linha reta, pelo menos 10 vezes o diâmetro do cano antes dos transdutores e 5 vezes depois, longe de curvas, registros e bombas.
+* **Como instalar:** limpe a superfície do cano, passe gel acoplante em cada transdutor e prenda os dois por fora do tubo, sem cortar nada. A distância entre eles é a que o medidor mostra no menu **M25**, depois de preencher os dados do cano.
+* **Configuração no medidor:** diâmetro externo (M11), espessura da parede (M12), material (M14), fluido água (M20), transdutor TM-1 (M23) e montagem em V ou em Z (M24). Para conversar com o dispositivo: endereço 1 (M46), 9600 bps e 8N1 (M62) e protocolo MODBUS-RTU (M63).
+* **Conferência:** o menu **M90** mostra a qualidade do sinal. O mesmo número aparece no display do dispositivo (tela `Sinal:` do `TUF-2000M` na Tabela 6).
+* **Alimentação:** o medidor é alimentado à parte, conforme o manual do fabricante.
+
+O passo a passo completo, com a tabela de menus, está no [guia de montagem do protótipo físico](outros/montagem-prototipo-fisico.md#medidor-de-vazão-ultrassônico-tuf-2000m).
+
 > Os sensores `DS18B20` (temperatura por sonda) e `HC-SR04` (nível de reservatório) ainda estão planejados e não fazem parte desta instalação.
 
 ### 3.5. Ligar o dispositivo
 
-1. Confira se o cartão de memória está encaixado e se todos os sensores estão conectados.
+1. Confira se o cartão de memória está encaixado, se todos os sensores estão conectados e se o medidor `TUF-2000M` está ligado.
 2. Ligue o carregador USB na tomada. Todos os LEDs acendem juntos por cerca de 1 segundo (teste das lâmpadas).
 3. O display mostra `Todos sensores` na primeira linha e `SD: OK` na segunda. Se aparecer `SD: ERRO`, desligue o dispositivo, reencaixe o cartão e ligue de novo.
 4. Cerca de 10 segundos depois, o display passa a mostrar as medições.
@@ -682,6 +745,9 @@ O número no fim da primeira linha de algumas telas (por exemplo, `1/3`) mostra 
 | **9** | Vibração (`MPU-6050`) | Vibração total: `RMS:0.012g 1/3` / `Vibracao` | Com o equipamento ligado, o número deve ser maior do que com ele desligado. |
 | **10** | Vibração (`MPU-6050`) | Vibração em cada direção: `X:0.010 Y:0.008` / `Z:0.005g 2/3` | Nenhum teste: tela só para consulta. |
 | **11** | Vibração (`MPU-6050`) | Tela de ajuste: `G:1.00 T:28C 3/3` / `NORMAL` | Com o equipamento desligado, o número depois de `G:` deve ficar perto de **1,00**. Isso mostra que o sensor está lendo certo. |
+| **12** | Vazão ultrassônica (`TUF-2000M`) | Água desta leitura e total: `P:0.0123m3 1/3` / `T:12.345m3` | Com água passando no cano, o total (`T:`) deve subir aos poucos. |
+| **13** | Vazão ultrassônica (`TUF-2000M`) | Vazão e velocidade: `Q:1.234m3/h 2/3` / `V:0.512m/s` | Com água passando no cano, os dois números devem ficar acima de zero. |
+| **14** | Vazão ultrassônica (`TUF-2000M`) | Qualidade do sinal: `Sinal:85 3/3` / código de erro: `Erro:0000` | Quanto mais perto de 99 o sinal, melhor, e o erro deve ficar em `0000`. Se aparecer `Sem Modbus`, o dispositivo não está conversando com o medidor (Tabela 7). |
 
 > Se o aviso `SD!` aparecer no fim da segunda linha de qualquer tela, o cartão de memória não está gravando. Desligue o dispositivo e reencaixe o cartão.
 
@@ -711,11 +777,12 @@ Se as cinco conferências derem certo, a instalação está concluída. Deixe o 
 | Amarelo + azul | Com Wi-Fi, mas sem conexão com o servidor | Pedir à TI a liberação da porta 8883 e conferir se a rede tem internet. |
 | Verde + amarelo (e `SD!` no display) | Cartão de memória ausente ou com erro | Desligar, reencaixar o cartão e ligar de novo. |
 | Verde + azul | Display sem resposta | Conferir os cabos do display na protoboard. |
-| Amarelo + azul + vermelho piscando | Sensor ambiental, de distância ou de vibração sem resposta | Ver qual tela mostra `SEM LEITURA` e conferir os cabos desse sensor. |
+| Amarelo + azul + vermelho piscando | Sensor ambiental, de distância ou de vibração sem resposta, ou medidor ultrassônico sem comunicação (`Sem Modbus` na tela `Sinal:` do display) | Ver qual tela mostra `SEM LEITURA` e conferir os cabos desse sensor. No `TUF-2000M`, conferir também se ele está ligado, os fios A e B (sem inverter), o GND comum e os menus M46, M62 e M63 (Seção 3.4.8). |
+| Vermelho piscando | Sinal fora do esperado num sensor: energia, vazamento (sinal instável ou sensor solto), vibração, ou erro grave do medidor ultrassônico (sem sinal ou cano vazio) | Ver a tela desse sensor (Tabela 6) e conferir os cabos. No `TUF-2000M`, conferir se o cano está cheio, o gel e a distância entre os transdutores (Seção 3.4.8). |
 | Azul + vermelho piscando | Leitura acima do limite do sensor (vazão, corrente, tensão ou vibração) | Conferir se o sensor é adequado ao equipamento (Seção 3.4). |
 | Amarelo + vermelho piscando | Ciclo de medição atrasado | Desligar e ligar de novo. Se continuar, chamar a equipe técnica. |
 | Verde + vermelho piscando (e `SD: DESATIVADO` ao ligar) | O dispositivo reiniciou várias vezes seguidas | Chamar a equipe técnica. |
-| Verde + amarelo piscando | Alerta de medição, como temperatura alta ou um aviso enviado pela plataforma | Não é defeito de instalação (ver Seção 5). |
+| Verde + amarelo piscando | Alerta aberto pela plataforma ou temperatura alta na bancada (35 °C ou mais) | Não é defeito de instalação (ver Seção 5.4). |
 | Verde + azul piscando | Portal de configuração do Wi-Fi aberto | Terminar a configuração (Seção 4). |
 
 > Quando há mais de um problema ao mesmo tempo, as combinações se alternam a cada 2 segundos.
@@ -763,29 +830,19 @@ Nesta parte você coloca o dispositivo na internet e confere se os dados estão 
 ### 4.2. Ligar o dispositivo ao Wi-Fi do prédio
 
 1. Ligue o dispositivo (Seção 3.5) e espere uns 10 segundos, até aparecerem números no display.
-2. Aperte o botão e **segure por 10 segundos**, sem soltar. O display passa a mostrar `Wi-Fi EcoFluxo` e `4.3.2.1`, o LED verde fica aceso e o azul começa a piscar (Figura 18). O dispositivo continua medindo normalmente enquanto isso.
+2. Aperte o botão e **segure por 10 segundos**, sem soltar. O display passa a mostrar `Wi-Fi EcoFluxo` e `4.3.2.1`, o LED verde fica aceso e o azul começa a piscar (Figura 19). O dispositivo continua medindo normalmente enquanto isso.
 3. No celular, abra o Wi-Fi e entre na rede **EcoFluxo**, com a senha que a equipe técnica passou.
-4. A página de configuração abre sozinha (Figura 19). Se não abrir, abra o navegador do celular e digite `http://4.3.2.1`. Se aparecer "Procurando redes...", espere alguns segundos.
+4. A página de configuração abre sozinha (Figura 20). Se não abrir, abra o navegador do celular e digite `http://4.3.2.1`. Se aparecer "Procurando redes...", espere alguns segundos.
 5. Em **Rede encontrada**, escolha o Wi-Fi do prédio. O número ao lado do nome mostra a força do sinal: quanto mais perto de zero, mais forte (por exemplo, -58 é mais forte que -74). Se a rede não aparecer, toque em **Procurar redes de novo**. Se for uma rede escondida, digite o nome dela em **Ou digite o nome da rede**.
 6. Digite a senha do Wi-Fi em **Senha** e toque em **Salvar e conectar**.
-7. A página mostra **Rede salva** (Figura 20). Em uns 2 segundos, a rede EcoFluxo some e o dispositivo entra no Wi-Fi do prédio, sem precisar reiniciar. O celular volta sozinho para a rede dele.
+7. A página mostra **Rede salva** (Figura 21). Em uns 2 segundos, a rede EcoFluxo some e o dispositivo entra no Wi-Fi do prédio, sem precisar reiniciar. O celular volta sozinho para a rede dele.
 8. Olhe os LEDs: o azul para de piscar. Se o LED amarelo acender, o dispositivo não conseguiu entrar no Wi-Fi. As causas mais comuns são senha errada, rede de 5 GHz ou sinal fraco no local. Repita a partir do passo 2.
 
 <div align="center">
 
-*Figura 18: Display e LEDs com a configuração do Wi-Fi aberta.*
+*Figura 19: Display e LEDs com a configuração do Wi-Fi aberta.*
 
-![Figura 18 - Display com a configuração do Wi-Fi aberta](../assets/manual/configuracao/lcd-portal-aberto.svg)
-
-*Fonte: Elaborado pelos autores (2026).*
-
-</div>
-
-<div align="center">
-
-*Figura 19: Página de configuração do Wi-Fi no celular (reprodução com nomes de rede de exemplo).*
-
-![Figura 19 - Página de configuração do Wi-Fi](../assets/manual/configuracao/portal-pagina.png)
+![Figura 19 - Display com a configuração do Wi-Fi aberta](../assets/manual/configuracao/lcd-portal-aberto.svg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -793,9 +850,19 @@ Nesta parte você coloca o dispositivo na internet e confere se os dados estão 
 
 <div align="center">
 
-*Figura 20: Confirmação de que a rede foi salva.*
+*Figura 20: Página de configuração do Wi-Fi no celular (reprodução com nomes de rede de exemplo).*
 
-![Figura 20 - Rede salva](../assets/manual/configuracao/portal-rede-salva.png)
+![Figura 20 - Página de configuração do Wi-Fi](../assets/manual/configuracao/portal-pagina.png)
+
+*Fonte: Elaborado pelos autores (2026).*
+
+</div>
+
+<div align="center">
+
+*Figura 21: Confirmação de que a rede foi salva.*
+
+![Figura 21 - Rede salva](../assets/manual/configuracao/portal-rede-salva.png)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -826,18 +893,19 @@ Para saber se deu certo, olhe os LEDs e compare com a Tabela 8. O LED branco pis
 ### 4.4. Entrar no painel
 
 1. No celular ou no computador, abra o link do painel EcoFluxo. Use o Chrome ou o Edge no computador, o Chrome no Android ou o Safari no iPhone (Seção 1.2.5).
-2. Na tela de entrada (Figura 21), digite o seu **e-mail institucional** e a sua **senha** e toque em **Entrar**. O painel não tem cadastro: as contas são criadas pela equipe técnica, já com o perfil de cada pessoa.
-3. Se esqueceu a senha, toque em **Esqueceu a senha?** e siga o e-mail que você vai receber.
-4. Cada perfil entra direto na sua própria tela:
-   * **Gestor(a) de facilities:** a **Visão geral** (Figura 22), com o consumo, os alertas e o estado dos equipamentos do prédio.
+2. Na tela de entrada (Figura 22), digite o seu **e-mail institucional** e a sua **senha** e toque em **Entrar**. O painel não tem cadastro: as contas são criadas pela equipe técnica, já com o perfil de cada pessoa.
+3. Se a sua conta tiver a verificação em 2 etapas ligada (veja abaixo), o painel pede um código logo depois da senha. Abra o aplicativo autenticador no celular, digite o código de 6 dígitos que aparece nele e toque em **Verificar**. Sem o celular, toque em **Usar código de recuperação** e digite um dos seus códigos de recuperação.
+4. Se esqueceu a senha, toque em **Esqueceu a senha?** e siga o e-mail que você vai receber. Se aparecer o botão **Entrar com Google** e a sua conta Google estiver cadastrada na plataforma, você também pode entrar por ele.
+5. Cada perfil entra direto na sua própria tela:
+   * **Gestor(a) de facilities:** a **Visão geral** (Figura 23), com o consumo, os alertas e o estado dos equipamentos do prédio.
    * **Consultor(a) de sustentabilidade:** os **Indicadores de consumo**, com a comparação entre prédios e a exportação dos dados.
    * **Técnico(a) de manutenção:** a tela de campo, com os alertas que esperam atendimento.
 
 <div align="center">
 
-*Figura 21: Tela de entrada do painel EcoFluxo.*
+*Figura 22: Tela de entrada do painel EcoFluxo.*
 
-![Figura 21 - Tela de entrada do painel](../assets/manual/configuracao/painel-login.jpeg)
+![Figura 22 - Tela de entrada do painel](../assets/manual/configuracao/painel-login.jpeg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -845,13 +913,27 @@ Para saber se deu certo, olhe os LEDs e compare com a Tabela 8. O LED branco pis
 
 <div align="center">
 
-*Figura 22: Visão geral do painel, no perfil de gestor(a) de facilities.*
+*Figura 23: Visão geral do painel, no perfil de gestor(a) de facilities.*
 
-![Figura 22 - Visão geral do painel](../assets/manual/configuracao/painel-visao-geral.jpeg)
+![Figura 23 - Visão geral do painel](../assets/manual/configuracao/painel-visao-geral.jpeg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
 </div>
+
+**Proteger a conta com a verificação em 2 etapas (opcional, recomendado)**
+
+Com a verificação em 2 etapas, além da senha, o painel pede um código que só aparece no seu celular. Assim, ninguém entra na sua conta só com a senha. Para ligar:
+
+1. Instale no celular um aplicativo autenticador, como o Google Authenticator ou o Authy.
+2. Abra a tela **Segurança da conta (2FA)**. No computador, clique no círculo com as suas iniciais, no canto de cima à direita, e depois em **Segurança (2FA)**. No app de campo do técnico, abra a aba **Conta** e toque em **Segurança da conta (2FA)**.
+3. Toque em **Ativar verificação em 2 etapas**. Aparece um QR Code: leia o QR Code com o aplicativo autenticador.
+4. Digite o código de 6 dígitos que o aplicativo mostra e toque em **Confirmar e ativar 2FA**.
+5. O painel mostra **8 códigos de recuperação**, uma única vez. Toque em **Copiar os 8 códigos** e guarde-os em lugar seguro. Cada código vale uma vez e serve para entrar se você perder o celular.
+
+**Instalar o app no celular (opcional)**
+
+O painel pode ficar na tela inicial do celular, como um aplicativo. Ele abre direto, sem precisar digitar o link no navegador. No app de campo do técnico, se aparecer o botão **Instalar o app no celular** na aba **Conta**, toque nele e confirme. No computador, o botão **Instalar app** aparece no topo do painel. O botão só aparece quando o navegador permite a instalação. No iPhone, ele não aparece: use o Safari, toque em **Compartilhar** e depois em **Adicionar à Tela de Início**.
 
 ### 4.5. Encontrar o equipamento e conferir os dados
 
@@ -860,22 +942,22 @@ Para saber se deu certo, olhe os LEDs e compare com a Tabela 8. O LED branco pis
 3. Na coluna **Atualizado**, o horário deve ser de poucos segundos atrás, e o estado não pode ser `Desconectado`.
 4. Toque no equipamento para ver os detalhes. Confira se os valores batem com os do display do dispositivo.
 
-Se aparecer o aviso **"Bancada sem conexão"** na Visão geral (como na Figura 22) ou se o equipamento continuar como `Desconectado`, olhe os LEDs do dispositivo (Tabela 8) e confira o Wi-Fi do prédio. Se o equipamento nem aparecer na lista, peça à coordenação de *facilities* para cadastrar o dispositivo.
+Se aparecer o aviso **"Bancada sem conexão"** na Visão geral (como na Figura 23) ou se o equipamento continuar como `Desconectado`, olhe os LEDs do dispositivo (Tabela 8) e confira o Wi-Fi do prédio. Se o equipamento nem aparecer na lista, peça à coordenação de *facilities* para cadastrar o dispositivo.
 
 ### 4.6. Ajustar os limites de alerta (gestor)
 
 Os limites dizem a partir de que valor uma medição vira alerta. Só o perfil de gestor(a) pode mudar.
 
-1. No menu da esquerda, toque em **Limites de alerta** (Figura 23).
+1. No menu da esquerda, toque em **Limites de alerta** (Figura 24).
 2. Cada medição mostra uma barra com três faixas: verde (**Normal**, sem alerta), amarela (**Atenção**, alerta para o técnico) e vermelha (**Crítico**, alerta com prioridade).
 3. Toque em **Editar** na medição que quer mudar, ajuste os valores e salve.
 4. O valor novo já vale a partir da próxima leitura, sem mexer no dispositivo. Enquanto ninguém mudar, valem os valores-padrão das normas, que aparecem ao lado de cada medição.
 
 <div align="center">
 
-*Figura 23: Tela de limites de alerta, com as faixas de cada medição.*
+*Figura 24: Tela de limites de alerta, com as faixas de cada medição.*
 
-![Figura 23 - Limites de alerta](../assets/manual/configuracao/painel-limites.jpeg)
+![Figura 24 - Limites de alerta](../assets/manual/configuracao/painel-limites.jpeg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -905,7 +987,7 @@ O display e os LEDs funcionam **mesmo sem internet**. Por isso, em casas de máq
 
 * **Display:** cada toque curto no botão passa para a próxima tela. Cada sensor tem a sua tela, e o número no fim da primeira linha (por exemplo, `1/3`) mostra em qual tela daquele sensor você está. A lista de telas está na Tabela 6 (Seção 3.6).
 * **LEDs:** com tudo funcionando, só o verde fica aceso (o branco pisca o tempo todo nesta versão, e isso é normal). As outras combinações estão na Tabela 7 (Seção 3.6).
-* **Sem internet:** se o LED amarelo estiver aceso, o dispositivo está sem Wi-Fi. Ele continua medindo, mostrando os valores no display e guardando tudo no cartão de memória. Essas medições, porém, **não chegam ao painel** nesta versão: elas ficam só no cartão.
+* **Sem internet:** se o LED amarelo estiver aceso, o dispositivo está sem Wi-Fi. Ele continua medindo, mostrando os valores no display e guardando tudo no cartão de memória. Quando a conexão volta, ele manda sozinho para o painel o que ficou guardado. Por isso o cartão precisa estar funcionando: com o aviso `SD!` no display, o que for medido sem internet se perde.
 
 **Leitura certa ou falha?** Zero pode ser uma leitura certa: com a água parada, a vazão é zero; com o equipamento desligado, a corrente fica perto de zero. Uma falha sempre aparece como `SEM LEITURA`, `FALHA` no display ou LED vermelho piscando. A única exceção é o sensor de água: se o fio dele soltar, ele também mostra zero. Na dúvida, abra uma torneira do ramal: se a vazão continuar zero com a água passando, o sensor está com problema.
 
@@ -913,15 +995,15 @@ O display e os LEDs funcionam **mesmo sem internet**. Por isso, em casas de máq
 
 Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê uma tela diferente:
 
-* **Gestor(a) de facilities:** na **Visão geral** (Figura 22), o consumo de energia e de água das últimas 24 horas, os alertas abertos e quantos equipamentos estão fora do normal. Os **Alertas recentes** ficam à direita (Figura 24). Em **Ativos**, a lista de equipamentos com o estado de cada um; em **Alertas**, todos os alertas e avisos, com filtros. Um aviso como **"Bancada sem conexão"** no topo quer dizer que o painel parou de receber medições do dispositivo.
-* **Consultor(a) de sustentabilidade:** nos **Indicadores de consumo**, a energia e a água por hora e quantas leituras foram válidas (Figura 25). As leituras com falha de sensor ficam de fora dos totais. Em **Comparar edifícios** e **Exportar CSV**, a comparação entre prédios e o arquivo com os dados.
+* **Gestor(a) de facilities:** na **Visão geral** (Figura 23), o consumo de energia e de água das últimas 24 horas, os alertas abertos e quantos equipamentos estão fora do normal. Os **Alertas recentes** ficam à direita (Figura 25). Em **Ativos**, a lista de equipamentos com o estado de cada um; em **Alertas**, todos os alertas e avisos, com filtros. Um aviso como **"Bancada sem conexão"** no topo quer dizer que o painel parou de receber medições do dispositivo.
+* **Consultor(a) de sustentabilidade:** nos **Indicadores de consumo**, a energia e a água por hora e quantas leituras foram válidas (Figura 26). As leituras com falha de sensor ficam de fora dos totais. Em **Comparar edifícios** e **Exportar CSV**, a comparação entre prédios e o arquivo com os dados.
 * **Técnico(a) de manutenção:** o app de campo, explicado na Seção 5.4.
 
 <div align="center">
 
-*Figura 24: Visão geral do gestor, com o consumo de energia e os alertas recentes.*
+*Figura 25: Visão geral do gestor, com o consumo de energia e os alertas recentes.*
 
-![Figura 24 - Visão geral com alertas recentes](../assets/manual/operacao/painel-alertas-recentes.jpeg)
+![Figura 25 - Visão geral com alertas recentes](../assets/manual/operacao/painel-alertas-recentes.jpeg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -929,9 +1011,9 @@ Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê um
 
 <div align="center">
 
-*Figura 25: Indicadores de consumo do consultor, com a energia e a água por hora.*
+*Figura 26: Indicadores de consumo do consultor, com a energia e a água por hora.*
 
-![Figura 25 - Indicadores de consumo](../assets/manual/operacao/painel-indicadores.jpeg)
+![Figura 26 - Indicadores de consumo](../assets/manual/operacao/painel-indicadores.jpeg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -942,7 +1024,7 @@ Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê um
 **Como o alerta chega.** Quando uma medição passa do limite (Seção 4.6), a plataforma abre um alerta. Três coisas acontecem juntas:
 
 1. O alerta aparece na hora no app de campo do técnico responsável pelo prédio e no painel do gestor. Para receber na hora, **deixe o painel aberto no celular**: o alerta aparece na tela sem precisar recarregar a página.
-2. No dispositivo, o **LED verde fica aceso e o amarelo começa a piscar**; quando o alerta for **Crítico**, o **buzzer também toca** por **5 segundos** e para automaticamente (o LED continua piscando até a resolução do alerta, e o buzzer volta a tocar se surgir um novo alerta Crítico).
+2. No dispositivo, o **LED verde fica aceso e o amarelo começa a piscar**. Se o alerta for **Crítico**, o **buzzer também toca por 5 segundos** e para sozinho. O LED continua piscando até o alerta ser resolvido, e o buzzer só toca de novo se aparecer outro alerta Crítico.
 3. O alerta entra na fila **Alertas** do app, com os críticos primeiro e o ar-condicionado na frente dos outros equipamentos.
 
 **Como atender.** No app de campo:
@@ -950,17 +1032,21 @@ Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê um
 1. Abra **Alertas** e toque no alerta. Abre a **ficha do equipamento**, com o local, o que foi detectado, a leitura que disparou o alerta e o limite configurado.
 2. Toque em **Iniciar atendimento**. O alerta passa a ficar no seu nome, e o gestor vê que alguém está cuidando dele.
 3. Vá até o equipamento e resolva o problema.
-4. Toque em **Registrar correção**, escreva o que foi feito e o número da OS no sistema da JLL, e toque em **Concluir**. A plataforma só guarda o número da OS; ela não abre nem fecha OS.
-5. Quando o último alerta daquele dispositivo é resolvido, o LED amarelo para de piscar (e, ao resolver o último alerta Crítico, o buzzer desliga automaticamente).
+4. Toque em **Registrar correção**, escreva o que foi feito e o número da OS no sistema da JLL, e toque em **Concluir**. A plataforma só guarda o número da OS; ela não abre nem fecha OS. Se não houver sinal no local, pode registrar assim mesmo: o app guarda a correção no celular, mostra **Envio pendente** e envia sozinho quando a conexão voltar.
+5. Quando o último alerta daquele dispositivo é resolvido, o LED amarelo para de piscar.
 
-> **Atenção ao prazo:** um alerta de **Atenção** que ninguém assumir vira **Crítico** depois de um tempo (30 minutos, se o gestor não mudou o prazo em Limites de alerta). Se a medição piorar, o mesmo alerta também vira Crítico — nos dois casos, o buzzer é acionado.
+> **Atenção ao prazo:** um alerta de **Atenção** que ninguém assumir vira **Crítico** depois de um tempo (30 minutos, se o gestor não mudou o prazo em Limites de alerta). Se a medição piorar, o mesmo alerta também vira Crítico. Nos dois casos, o buzzer toca por 5 segundos.
 
 **Alerta, aviso ou teste?**
 
-* **Alerta:** algo passou do limite e precisa de ação. Acende o LED amarelo piscando no dispositivo (e liga o buzzer se for Crítico) e precisa de atendimento no app.
-* **Aviso de comunicação:** o painel ficou um tempo sem receber medições do dispositivo. É só informativo: não acende o LED e se resolve sozinho quando as medições voltam. Confira o Wi-Fi do local (Tabela 7).
-* **Aviso da gestão:** um recado do gestor para os técnicos do prédio. Aparece na fila como **"Aviso da gestão"** e é atendido do mesmo jeito que um alerta.
+* **Alerta:** algo passou do limite e precisa de ação. Acende o LED amarelo piscando no dispositivo (e, se for Crítico, o buzzer toca por 5 segundos) e precisa de atendimento no app.
+* **Aviso de comunicação:** o painel ficou um tempo sem receber medições do dispositivo. É só informativo: não acende o LED, não toca o buzzer e se resolve sozinho quando as medições voltam. Confira o Wi-Fi do local (Tabela 7).
+* **Aviso da gestão:** um recado do gestor para os técnicos do prédio. Aparece na fila como **"Aviso da gestão"** e é atendido do mesmo jeito que um alerta. O dispositivo repete grupos de **2 bipes curtos** (3, se o aviso for Crítico) por 5 segundos, sem acender o LED.
+* **Aviso do cartão de memória:** o cartão parou de gravar. Aparece na fila como **"Falha identificada no cartão microSD"**, e o dispositivo repete grupos de **2 bipes curtos** por 5 segundos. Siga a linha do `SD!` na Tabela 9. O aviso some sozinho quando o cartão volta a gravar.
+* **Aviso de falha no sensor:** um sensor ficou 3 leituras seguidas sem ler. Aparece na fila como **"Falha no sensor"**, com o nome do sensor, e o dispositivo repete grupos de **2 bipes curtos** por 5 segundos. Siga a linha do `SEM LEITURA` na Tabela 9. O aviso some sozinho quando o sensor volta a ler.
 * **Teste do LED:** a equipe técnica pode acender o LED amarelo de propósito, para testar o dispositivo. Se o LED estiver piscando e **não houver nenhum alerta aberto** para aquele equipamento no app, é um teste ou o alerta local de temperatura alta da bancada (35 °C ou mais). Não é preciso registrar atendimento: confirme com a equipe técnica.
+
+> **Bipes dos avisos:** cada aviso toca por 5 segundos, em grupos de bipes curtos com uma pausa entre um grupo e outro. Se o buzzer já estiver tocando por um alerta Crítico, o aviso não toca: o alerta Crítico tem prioridade.
 
 ### 5.5. Problemas comuns e o que fazer
 
@@ -972,8 +1058,10 @@ A Tabela 9 junta as situações mais comuns do dia a dia. Comece sempre pelo que
 | :--- | :--- | :--- |
 | LED verde aceso e amarelo piscando, com alerta no app | Alerta do equipamento: uma medição passou do limite | Atender pelo app (Seção 5.4). |
 | LED verde aceso e amarelo piscando, **sem** alerta no app | Teste do LED pela equipe técnica ou temperatura alta na bancada | Confirmar com a equipe técnica. Não precisa registrar atendimento. |
-| Buzzer tocando continuamente (com ou sem o LED amarelo piscando) | Alerta **Crítico** aberto no dispositivo ou teste manual do buzzer pela equipe técnica | Conferir o alerta Crítico no app e atender imediatamente (Seção 5.4); se não houver alerta Crítico aberto, confirmar teste com a equipe técnica. |
+| Buzzer tocando por uns 5 segundos e parando sozinho | Alerta **Crítico** aberto para este dispositivo | Abrir o alerta Crítico no app e atender na hora (Seção 5.4). Se não houver alerta Crítico aberto, confirmar com a equipe técnica, porque pode ser um teste. |
+| Grupos de 2 ou 3 bipes curtos, repetidos por uns 5 segundos | Chegou um aviso: da gestão, do cartão de memória ou de falha num sensor | Abrir a fila **Alertas** no app e ver o aviso (Seção 5.4). |
 | `SEM LEITURA` numa tela do display | O sensor daquela tela não está lendo | Desligar o dispositivo, conferir os fios daquele sensor (Seção 2) e ligar de novo. Se continuar, chamar a equipe técnica. |
+| `Sem Modbus` no display, na tela `Sinal:` do medidor ultrassônico | O dispositivo não está conversando com o medidor ultrassônico `TUF-2000M` | Conferir se o medidor está ligado, os fios A e B (sem inverter), o GND comum e os menus M46, M62 e M63 (Seção 3.4.8). Se continuar, chamar a equipe técnica. |
 | `SD!` no fim da segunda linha do display | O cartão de memória não está gravando | Desligar, tirar e recolocar o cartão, e ligar de novo. Se voltar, chamar a equipe técnica. Enquanto isso, nada fica guardado se a internet cair. |
 | LED amarelo aceso (sem piscar) | Sem Wi-Fi | Conferir se o Wi-Fi do prédio está funcionando. Se a senha ou a rede mudou, refazer a Seção 4.2. |
 | LEDs amarelo e azul acesos | Com Wi-Fi, mas sem chegar ao servidor | Conferir se o Wi-Fi tem internet. Se tiver, pedir à TI do prédio para liberar o acesso (Seção 4.3). |
