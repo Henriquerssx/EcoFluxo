@@ -32,6 +32,7 @@
 | 30/11/2026 | 0.12 | Grupo HydroVolt | Atualização das Seções 1.2, 2.3 e 5 para incluir o buzzer ativo no `GPIO 13` (alerta sonoro contínuo ON/OFF por comando MQTT em alertas Críticos) |
 | 01/12/2026 | 0.13 | Grupo HydroVolt | Revisão completa da Seção 6 (Como Descartar Este Dispositivo) com linguagem voltada ao usuário final: análise de reutilização, reciclagem e descarte especial por componente, recomendações dos fabricantes, cuidados de segurança e limpeza de dados, pontos de coleta e referências normativas; adequação de linguagem da Seção 1.1 e remoção da minibomba |
 | 02/12/2026 | 0.14 | Grupo HydroVolt | Inclusão do buzzer ativo (`BZ1`) na Tabela 1 (Seção 1.1) e na tabela de descarte (Seção 6.3), esclarecimento sobre o carregador USB não incluído no kit na Seção 6.3 e atualização dos links diretos de conformidade ambiental da Espressif e da STMicroelectronics na Seção 6.6 |
+| 03/12/2026 | 0.15 | Grupo HydroVolt | Ajuste final das Seções 1, 2, 4 e 5 conforme a solução atual: buzzer (5 segundos em alerta Crítico e bipes curtos em avisos) com imagem na Tabela 1, no Passo 2 e no esquemático geral; conversor de nível na Tabela 1; reenvio automático das medições guardadas no cartão; painel publicado na Vercel; verificação em 2 etapas e instalação do app no celular (Seção 4.4); envio pendente no app de campo; linguagem simples nas Seções 1.1 e 1.2, com quadros "Para a TI do prédio" |
 
 ---
 
@@ -940,7 +941,7 @@ O display e os LEDs funcionam **mesmo sem internet**. Por isso, em casas de máq
 
 * **Display:** cada toque curto no botão passa para a próxima tela. Cada sensor tem a sua tela, e o número no fim da primeira linha (por exemplo, `1/3`) mostra em qual tela daquele sensor você está. A lista de telas está na Tabela 6 (Seção 3.6).
 * **LEDs:** com tudo funcionando, só o verde fica aceso (o branco pisca o tempo todo nesta versão, e isso é normal). As outras combinações estão na Tabela 7 (Seção 3.6).
-* **Sem internet:** se o LED amarelo estiver aceso, o dispositivo está sem Wi-Fi. Ele continua medindo, mostrando os valores no display e guardando tudo no cartão de memória. Essas medições, porém, **não chegam ao painel** nesta versão: elas ficam só no cartão.
+* **Sem internet:** se o LED amarelo estiver aceso, o dispositivo está sem Wi-Fi. Ele continua medindo, mostrando os valores no display e guardando tudo no cartão de memória. Quando a conexão volta, ele manda sozinho para o painel o que ficou guardado. Por isso o cartão precisa estar funcionando: com o aviso `SD!` no display, o que for medido sem internet se perde.
 
 **Leitura certa ou falha?** Zero pode ser uma leitura certa: com a água parada, a vazão é zero; com o equipamento desligado, a corrente fica perto de zero. Uma falha sempre aparece como `SEM LEITURA`, `FALHA` no display ou LED vermelho piscando. A única exceção é o sensor de água: se o fio dele soltar, ele também mostra zero. Na dúvida, abra uma torneira do ramal: se a vazão continuar zero com a água passando, o sensor está com problema.
 
@@ -977,7 +978,7 @@ Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê um
 **Como o alerta chega.** Quando uma medição passa do limite (Seção 4.6), a plataforma abre um alerta. Três coisas acontecem juntas:
 
 1. O alerta aparece na hora no app de campo do técnico responsável pelo prédio e no painel do gestor. Para receber na hora, **deixe o painel aberto no celular**: o alerta aparece na tela sem precisar recarregar a página.
-2. No dispositivo, o **LED verde fica aceso e o amarelo começa a piscar**; quando o alerta for **Crítico**, o **buzzer também toca** por **5 segundos** e para automaticamente (o LED continua piscando até a resolução do alerta, e o buzzer volta a tocar se surgir um novo alerta Crítico).
+2. No dispositivo, o **LED verde fica aceso e o amarelo começa a piscar**. Se o alerta for **Crítico**, o **buzzer também toca por 5 segundos** e para sozinho. O LED continua piscando até o alerta ser resolvido, e o buzzer só toca de novo se aparecer outro alerta Crítico.
 3. O alerta entra na fila **Alertas** do app, com os críticos primeiro e o ar-condicionado na frente dos outros equipamentos.
 
 **Como atender.** No app de campo:
@@ -985,16 +986,18 @@ Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê um
 1. Abra **Alertas** e toque no alerta. Abre a **ficha do equipamento**, com o local, o que foi detectado, a leitura que disparou o alerta e o limite configurado.
 2. Toque em **Iniciar atendimento**. O alerta passa a ficar no seu nome, e o gestor vê que alguém está cuidando dele.
 3. Vá até o equipamento e resolva o problema.
-4. Toque em **Registrar correção**, escreva o que foi feito e o número da OS no sistema da JLL, e toque em **Concluir**. A plataforma só guarda o número da OS; ela não abre nem fecha OS.
-5. Quando o último alerta daquele dispositivo é resolvido, o LED amarelo para de piscar (e, ao resolver o último alerta Crítico, o buzzer desliga automaticamente).
+4. Toque em **Registrar correção**, escreva o que foi feito e o número da OS no sistema da JLL, e toque em **Concluir**. A plataforma só guarda o número da OS; ela não abre nem fecha OS. Se não houver sinal no local, pode registrar assim mesmo: o app guarda a correção no celular, mostra **Envio pendente** e envia sozinho quando a conexão voltar.
+5. Quando o último alerta daquele dispositivo é resolvido, o LED amarelo para de piscar.
 
-> **Atenção ao prazo:** um alerta de **Atenção** que ninguém assumir vira **Crítico** depois de um tempo (30 minutos, se o gestor não mudou o prazo em Limites de alerta). Se a medição piorar, o mesmo alerta também vira Crítico — nos dois casos, o buzzer é acionado.
+> **Atenção ao prazo:** um alerta de **Atenção** que ninguém assumir vira **Crítico** depois de um tempo (30 minutos, se o gestor não mudou o prazo em Limites de alerta). Se a medição piorar, o mesmo alerta também vira Crítico. Nos dois casos, o buzzer toca por 5 segundos.
 
 **Alerta, aviso ou teste?**
 
-* **Alerta:** algo passou do limite e precisa de ação. Acende o LED amarelo piscando no dispositivo (e liga o buzzer se for Crítico) e precisa de atendimento no app.
-* **Aviso de comunicação:** o painel ficou um tempo sem receber medições do dispositivo. É só informativo: não acende o LED e se resolve sozinho quando as medições voltam. Confira o Wi-Fi do local (Tabela 7).
-* **Aviso da gestão:** um recado do gestor para os técnicos do prédio. Aparece na fila como **"Aviso da gestão"** e é atendido do mesmo jeito que um alerta.
+* **Alerta:** algo passou do limite e precisa de ação. Acende o LED amarelo piscando no dispositivo (e, se for Crítico, o buzzer toca por 5 segundos) e precisa de atendimento no app.
+* **Aviso de comunicação:** o painel ficou um tempo sem receber medições do dispositivo. É só informativo: não acende o LED, não toca o buzzer e se resolve sozinho quando as medições voltam. Confira o Wi-Fi do local (Tabela 7).
+* **Aviso da gestão:** um recado do gestor para os técnicos do prédio. Aparece na fila como **"Aviso da gestão"** e é atendido do mesmo jeito que um alerta. O dispositivo dá **2 bipes curtos** (3, se o aviso for Crítico), sem acender o LED.
+* **Aviso do cartão de memória:** o cartão parou de gravar. Aparece na fila como **"Falha identificada no cartão microSD"**, e o dispositivo dá **2 bipes curtos**. Siga a linha do `SD!` na Tabela 9. O aviso some sozinho quando o cartão volta a gravar.
+* **Aviso de falha no sensor:** um sensor ficou 3 leituras seguidas sem ler. Aparece na fila como **"Falha no sensor"**, com o nome do sensor, e o dispositivo dá **2 bipes curtos**. Siga a linha do `SEM LEITURA` na Tabela 9. O aviso some sozinho quando o sensor volta a ler.
 * **Teste do LED:** a equipe técnica pode acender o LED amarelo de propósito, para testar o dispositivo. Se o LED estiver piscando e **não houver nenhum alerta aberto** para aquele equipamento no app, é um teste ou o alerta local de temperatura alta da bancada (35 °C ou mais). Não é preciso registrar atendimento: confirme com a equipe técnica.
 
 ### 5.5. Problemas comuns e o que fazer
@@ -1007,7 +1010,8 @@ A Tabela 9 junta as situações mais comuns do dia a dia. Comece sempre pelo que
 | :--- | :--- | :--- |
 | LED verde aceso e amarelo piscando, com alerta no app | Alerta do equipamento: uma medição passou do limite | Atender pelo app (Seção 5.4). |
 | LED verde aceso e amarelo piscando, **sem** alerta no app | Teste do LED pela equipe técnica ou temperatura alta na bancada | Confirmar com a equipe técnica. Não precisa registrar atendimento. |
-| Buzzer tocando continuamente (com ou sem o LED amarelo piscando) | Alerta **Crítico** aberto no dispositivo ou teste manual do buzzer pela equipe técnica | Conferir o alerta Crítico no app e atender imediatamente (Seção 5.4); se não houver alerta Crítico aberto, confirmar teste com a equipe técnica. |
+| Buzzer tocando por uns 5 segundos e parando sozinho | Alerta **Crítico** aberto para este dispositivo | Abrir o alerta Crítico no app e atender na hora (Seção 5.4). Se não houver alerta Crítico aberto, confirmar com a equipe técnica, porque pode ser um teste. |
+| 2 ou 3 bipes curtos | Chegou um aviso: da gestão, do cartão de memória ou de falha num sensor | Abrir a fila **Alertas** no app e ver o aviso (Seção 5.4). |
 | `SEM LEITURA` numa tela do display | O sensor daquela tela não está lendo | Desligar o dispositivo, conferir os fios daquele sensor (Seção 2) e ligar de novo. Se continuar, chamar a equipe técnica. |
 | `SD!` no fim da segunda linha do display | O cartão de memória não está gravando | Desligar, tirar e recolocar o cartão, e ligar de novo. Se voltar, chamar a equipe técnica. Enquanto isso, nada fica guardado se a internet cair. |
 | LED amarelo aceso (sem piscar) | Sem Wi-Fi | Conferir se o Wi-Fi do prédio está funcionando. Se a senha ou a rede mudou, refazer a Seção 4.2. |
