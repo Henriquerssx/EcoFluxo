@@ -16,7 +16,9 @@ export function adicionarCliente(res, usuario, aindaValida = () => true) {
  * Quem pode receber o evento (fail-closed: tipo não listado não vai para ninguém):
  * - alerta: gestor sempre; técnico só se o evento trouxer o prédio e ele for dele; consultor nunca;
  * - status, botão, cartão microSD e buzzer da bancada (tópico sem prédio cadastrado): só o gestor;
- * - telemetria (só a contagem de leituras gravadas): todos, para as telas se atualizarem.
+ * - telemetria (só a contagem de leituras gravadas): todos, para as telas se atualizarem;
+ * - sensor_agua (troca ou identificação pendente do sensor de água): só o gestor (cartão Medidor de água);
+ * - luz_alerta (comando manual da luz de alerta, CT55): só o gestor.
  */
 export function podeReceber(cliente, tipo, dados) {
   if (tipo === 'alerta') {
@@ -25,6 +27,9 @@ export function podeReceber(cliente, tipo, dados) {
   }
   if (tipo === 'status' || tipo === 'botao' || tipo === 'sd' || tipo === 'buzzer') return cliente.perfil === 'gestor';
   if (tipo === 'telemetria') return ['gestor', 'consultor', 'tecnico'].includes(cliente.perfil);
+  // Sensor de água identificado, trocado ou aguardando a gestão informar qual é (#218).
+  if (tipo === 'sensor_agua') return cliente.perfil === 'gestor';
+  if (tipo === 'luz_alerta') return cliente.perfil === 'gestor';
   return false;
 }
 /** Prédios do técnico: os atuais (relidos do Supabase Auth com cache curto) ou os do login. */

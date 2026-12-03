@@ -31,8 +31,8 @@ export const perfilDoPapel = papel => PERFIS[papel] ?? null;
  * o painel usa a lista para redirecionar, e o backend para conferir o aviso de acesso negado.
  */
 export const PAGINAS_DO_PERFIL = {
-  gestor: ['/', '/ativos', '/alertas', '/limites'],
-  consultor: ['/indicadores', '/comparar', '/exportar'],
+  gestor: ['/', '/ativos', '/alertas', '/limites', '/fechamento'],
+  consultor: ['/indicadores', '/comparar', '/faturas', '/exportar'],
   tecnico: ['/campo'],
 };
 const PAGINAS = new Set(Object.values(PAGINAS_DO_PERFIL).flat());

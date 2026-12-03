@@ -10,7 +10,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { entrar, verificar2FA } from '@/lib/sessao';
 import { inicioDo, podeAcessar, type Perfil } from '@/lib/acesso';
 import { esquemaLogin, type DadosLogin } from '@/lib/validacao';
-import { Icone, Palavras } from './ui';
+import { Palavras } from './ui';
 import { Aviso, CampoSenha, ErroCampo, LayoutAcesso } from './acesso/Layout';
 
 const ERROS_OAUTH: Record<string, string> = {
@@ -207,9 +207,6 @@ export default function Login() {
           <Link href="/recuperar-senha" className="red-link">Esqueceu a senha?</Link>
           <div style={{ display: 'flex', gap: 8 }}>
             <button className="btn btn--cta" type="submit" disabled={ocupado}>{ocupado ? <><span className="giro" aria-hidden="true" />Entrando…</> : 'Entrar'}</button>
-            {/* Atalho visual do mesmo envio: fora da ordem do teclado e oculto para leitores de tela, que
-                encontram um único botão "Entrar". */}
-            <button className="rb rb--accent" type="button" tabIndex={-1} aria-hidden="true" disabled={ocupado} onClick={() => void handleSubmit(enviar)()}><Icone n="ur" cls="sm" /></button>
           </div>
         </div>
 

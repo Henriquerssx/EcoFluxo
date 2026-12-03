@@ -1,7 +1,7 @@
 // Chamadas ao backend. As rotas /api/* são repassadas pelo Next (next.config.ts).
 // Sem resposta válida, as telas mostram o estado vazio ou de erro; as ações (atendimento, limites,
 // avisos) devolvem a mensagem do servidor. Resposta 401 (sessão expirada) leva de volta ao login.
-import type { Alertas, Ativos, Campo, Comparacao, DadosAviso, DadosLimite, FichaAlerta, Indicadores, Limites, ResultadoFatura, VisaoGeral } from './tipos';
+import type { AcaoLuz, ComandoLuz, LuzAlerta, Alertas, Ativos, Campo, Comparacao, ConsolidadoAgua, DadosAviso, Fechamentos, PerfilSensorAguaId, SensoresAgua, DadosLimite, FichaAlerta, Indicadores, Limites, ResultadoFatura, VisaoGeral } from './tipos';
 import { sessaoCaiu } from './sessao';
 
 export const URL_VISAO_GERAL = '/api/visao-geral';
@@ -58,6 +58,12 @@ export const buscarIndicadores = () => buscarJson<Indicadores>('/api/indicadores
 export const buscarCampo = () => buscarJson<Campo>('/api/campo');
 /** Indicadores ESG de cada edifício no período (consultor ESG): intensidades, índice e rastreabilidade. */
 export const buscarComparacao = (dias: '7' | '30' | '90') => buscarJson<Comparacao>('/api/comparacao?dias=' + dias);
+/** Fechamentos diários do consumo (D-1 e anteriores), para o gestor e o consultor. */
+export const buscarFechamentos = (dias = 7) => buscarJson<Fechamentos>('/api/fechamentos?dias=' + dias);
+/** Sensor de água de cada dispositivo (YF-S201 ou TUF-2000M) e as identificações pendentes. */
+export const buscarSensoresAgua = () => buscarJson<SensoresAgua>('/api/sensores-agua');
+/** Leituras de água consolidadas por sensor no período (exportação). */
+export const buscarConsolidadoAgua = (dias: number) => buscarJson<ConsolidadoAgua>('/api/sensores-agua/consolidado?dias=' + dias);
 /** Ficha do alerta (técnico): distingue alerta inexistente (ou de outro prédio) de falha de conexão. */
 export async function buscarFicha(id: string): Promise<{ ficha: FichaAlerta | null; erro: 'nao-encontrado' | 'rede' | null }> {
   try {
@@ -143,4 +149,23 @@ export async function validarFatura(dados: Record<string, string>): Promise<Resu
   if (!r.ok) throw new Error(r.status >= 500 && r.status !== 502 ? 'A plataforma não respondeu. Tente de novo.' : j.erro || 'Não foi possível conferir a fatura agora.');
   return j;
 }
+/** Gestão informa qual sensor de água o dispositivo usa (sensor_id não reconhecido). */
+export const informarSensorAgua = (dispositivo: string, sensorId: string, perfil: PerfilSensorAguaId) =>
+  enviar('/api/sensores-agua/identificar', 'POST', { dispositivo, sensorId, perfil });
 export const resolverAlerta = (id: string, dados: { descricao: string; os: string }) => acaoAlerta(id, 'resolver', dados);
+
+/** Luz de alerta (CT55): aparelhos, comunicação, estado pelos alertas e último comando manual. */
+export const buscarLuzAlerta = () => buscarJson<LuzAlerta>('/api/luz-alerta');
+/** Acende, apaga ou devolve ao automático. Devolve o comando com a confirmação do broker; erro com o motivo. */
+export async function comandarLuzAlerta(dispositivo: string, acao: AcaoLuz): Promise<ComandoLuz> {
+  let r: Response;
+  try {
+    r = await fetch('/api/luz-alerta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dispositivo, acao }) });
+  } catch {
+    throw new Error('Sem conexão com a plataforma. Tente de novo.');
+  }
+  if (r.status === 401) { sessaoCaiu(); throw new Error('Sua sessão terminou. Entre de novo.'); }
+  const j = (await r.json().catch(() => ({}))) as ComandoLuz & { erro?: string };
+  if (!r.ok) throw new Error(j.erro || 'Não foi possível enviar o comando agora.');
+  return j;
+}

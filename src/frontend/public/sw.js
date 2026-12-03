@@ -30,8 +30,8 @@ const TELAS_VALIDADE_MS = 6 * 60 * 60 * 1000;
 const ICONES = ['/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png', '/icons/favicon-32.png'];
 // Telas de cada perfil (as mesmas de lib/acesso.ts); a primeira é o início.
 const TELAS_DO_PERFIL = {
-  gestor: ['/', '/ativos', '/alertas', '/limites'],
-  consultor: ['/indicadores', '/comparar', '/exportar'],
+  gestor: ['/', '/ativos', '/alertas', '/limites', '/fechamento'],
+  consultor: ['/indicadores', '/comparar', '/faturas', '/exportar'],
   tecnico: ['/campo'],
 };
 
@@ -39,7 +39,7 @@ const TELAS_DO_PERFIL = {
 // perguntas à Luna não passam pelo cache.
 const DADOS_OFFLINE = [
   /^\/api\/auth\/sessao$/, /^\/api\/visao-geral$/, /^\/api\/ativos$/, /^\/api\/alertas$/, /^\/api\/alertas\/[^/]+$/,
-  /^\/api\/limites$/, /^\/api\/indicadores$/, /^\/api\/comparacao$/, /^\/api\/campo$/, /^\/api\/campo\/alertas\/[^/]+$/,
+  /^\/api\/limites$/, /^\/api\/indicadores$/, /^\/api\/comparacao$/, /^\/api\/fechamentos$/, /^\/api\/sensores-agua(\/consolidado)?$/, /^\/api\/campo$/, /^\/api\/campo\/alertas\/[^/]+$/,
 ];
 // Ações do técnico guardadas sem internet: POST /api/campo/alertas/:id/atendimento|resolver.
 const ACAO_OFFLINE = /^\/api\/campo\/alertas\/([^/]+)\/(atendimento|resolver)$/;

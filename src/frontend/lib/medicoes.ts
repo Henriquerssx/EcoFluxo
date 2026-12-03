@@ -10,9 +10,12 @@ export const MEDICOES: Record<string, { nome: string; grupo: Grupo }> = {
   potencia_ativa: { nome: 'Potência ativa', grupo: 'energia' },
   energia_acumulada: { nome: 'Energia acumulada', grupo: 'energia' },
   vazao_instantanea: { nome: 'Vazão', grupo: 'agua' },
+  velocidade_fluxo: { nome: 'Velocidade do fluxo', grupo: 'agua' },   // TUF-2000M (ultrassônico)
+  qualidade_sinal: { nome: 'Qualidade do sinal', grupo: 'agua' },     // TUF-2000M, 0 a 99
   volume_periodo: { nome: 'Volume no ciclo', grupo: 'agua' },
   volume_acumulado: { nome: 'Volume acumulado', grupo: 'agua' },
   sinal_vazamento: { nome: 'Sinal de vazamento', grupo: 'agua' },
+  horas_sem_fluxo: { nome: 'Hidrômetro sem registrar consumo', grupo: 'agua' },   // CT36: calculada pela plataforma
   vazamento_detectado: { nome: 'Vazamento detectado', grupo: 'agua' },
   temperatura_ambiente: { nome: 'Temperatura', grupo: 'ambiente' },
   umidade_relativa: { nome: 'Umidade relativa', grupo: 'ambiente' },
@@ -29,7 +32,10 @@ export const MEDICOES: Record<string, { nome: string; grupo: Grupo }> = {
 export const nomeMedicao = (m: string) => MEDICOES[m]?.nome ?? m.replace(/_/g, ' ');
 export const grupoMedicao = (m: string): Grupo | null => MEDICOES[m]?.grupo ?? null;
 
-const UNIDADE: Record<string, string> = { C: '°C', un: '' };
+// Unidades como o firmware publica -> como aparecem na tela (m3/h do TUF-2000M vira m³/h).
+export const UNIDADE: Record<string, string> = { C: '°C', un: '', m3: 'm³', 'm3/h': 'm³/h', '0-99': '/ 99' };
+/** Unidade para exibir. */
+export const unidadeTela = (u: string) => UNIDADE[u] ?? u;
 
 const EIXOS: Record<string, string> = { vibracao_rms_x: 'X', vibracao_rms_y: 'Y', vibracao_rms_z: 'Z' };
 
