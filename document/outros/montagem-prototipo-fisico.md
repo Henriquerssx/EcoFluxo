@@ -175,7 +175,7 @@ O adaptador I2C do LCD possui resistores de pull-up de cerca de 4,7 kΩ entre SD
 
 ### Sensor ambiental AHT10
 
-O AHT10 mede temperatura e umidade relativa e responde no endereço I2C fixo `0x38`. O firmware grava a cada 10 s, em `/telemetria_ambiente.csv`, a temperatura (`temperatura_ambiente`, em °C, unidade `C` no CSV) e a umidade relativa (`umidade_relativa`, em `%`). O LCD mostra `T:24.3C U:55%`. O sensor utiliza um barramento I2C próprio, separado do LCD, que permanece apenas em 3,3 V.
+O AHT10 mede temperatura e umidade relativa e responde no endereço I2C fixo `0x38`. O firmware grava a cada 10 s, em `/telemetria_ambiente.csv`, a temperatura (`temperatura_ambiente`, em °C, unidade `C` no CSV) e a umidade relativa (`umidade_relativa`, em `%`). O LCD mostra `T:24.3C U:55%`. O sensor usa o barramento I2C secundário `Wire1`, de 3,3 V, compartilhado com o VL53L0X e o MPU-6050 e separado do barramento do LCD.
 
 | AHT10 | Ligação |
 |---|---|
@@ -335,7 +335,7 @@ Na inicialização, o firmware mantém o `GPIO 13` em nível baixo (desligado). 
 
 &ensp;Nos avisos de cartão microSD, de falha de sensor e da gestão, a plataforma publica no mesmo tópico `{"comando":"buzzer","acao":"bipe","vezes":2}`, sem retenção. O buzzer toca então por **5 segundos** grupos de bipes curtos (100 ms ligado e 100 ms desligado), separados por pausas de 700 ms: 2 bipes por grupo em avisos de Atenção e 3 em avisos Críticos. O toque contínuo do alerta Crítico tem prioridade: com ele em curso, o aviso é ignorado.
 
-&ensp;A cada mudança, o ESP32 publica em `{base}/evento/buzzer`, com retenção, o que o buzzer está tocando (`{"device_id":"esp32-bancada-01","modo":"continuo","uptime_s":1234}`, com `modo` igual a `continuo`, `aviso` ou `desligado`). O backend repassa esse estado ao painel do gestor.
+&ensp;A cada mudança, o ESP32 publica em `{base}/evento/buzzer`, com retenção, o que o buzzer está tocando (`{"device_id":"esp32-bancada-01","modo":"continuo","uptime_s":1234}`, com `modo` igual a `continuo`, `aviso` ou `desligado`). O backend disponibiliza esse estado a clientes autenticados com perfil de gestor por meio do evento SSE `buzzer` na rota `/api/eventos`.
 
 ### Botão de troca de tela
 
@@ -382,7 +382,7 @@ O firmware lê a tensão do pino pelo conversor analógico-digital e aplica dois
 
    O `PERFIL_DEV` exige todos os sensores montados, inclusive o VL53L0X, o MPU-6050 e o TUF-2000M. Um módulo ausente faz o sensor correspondente sinalizar falha. Para montar apenas parte dos sensores, usar o perfil correspondente.
 
-   O LCD mostra as telas dos sensores do perfil (duas para o YF-S201, três para a energia (SCT-013 e ZMPT101B), uma para o vazamento, uma para o sensor ambiental, uma para a presença e três para o medidor ultrassônico), seguidas das telas reservadas aos sensores ainda sem firmware. O botão de troca de tela alterna entre elas.
+   O LCD mostra as telas dos sensores do perfil (duas para o YF-S201, três para a energia (SCT-013 e ZMPT101B), uma para o vazamento, uma para o sensor ambiental, uma para a presença, três para a vibração e três para o medidor ultrassônico), seguidas das telas reservadas aos sensores ainda sem firmware. O botão de troca de tela alterna entre elas.
 6. Abrir o Monitor Serial em **115200 baud**. O ciclo está configurado para 10 s.
 
 Com `arduino-cli` e as dependências instaladas, executar a partir desta pasta:
