@@ -9,6 +9,7 @@ import { agruparEixos, nomeMedicao, valorLeitura } from '@/lib/medicoes';
 import { statusConsumo } from '@/lib/luna';
 import { motivoSemConsumo, quando, semSinal, situacaoDispositivos } from '@/lib/comunicacao';
 import { Contador, GraficoEnergia, Medidor, unidadeEnergia } from './Graficos';
+import { SensorAgua } from './SensorAgua';
 import { EstadoIcone, Estado, Icone, LEITURA, LVL, Palavras, Rb, SIT, Segmentado, iconeDaMedicao, iconeDoTipo, type Aparencia, type NomeIcone } from './ui';
 
 /** Leitura antiga com o dispositivo sem comunicação: mostra o último valor, sem chamá-lo de válido. */
@@ -74,7 +75,7 @@ function ultimosDias(n: number) {
 }
 
 /** Sem backend ou sem banco, o painel recebe os dados vazios e mostra só "—" e os avisos de espera. */
-export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; edificio: string; e: EstadoVisao; acoes: AcoesVisao; gatilho: number }) {
+export function VisaoGeral({ d, edificio, e: est, acoes, gatilho, versao = 0, aviso }: { d: Dados; edificio: string; e: EstadoVisao; acoes: AcoesVisao; gatilho: number; versao?: number; aviso?: (m: string) => void }) {
   const scope = edificio;
   const en = d.energia, wa = d.agua, al = d.alertas, di = d.disponibilidade;
   const aguaL = !!wa && wa.total < 1;
@@ -138,6 +139,8 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho }: { d: Dados; 
           abrir={() => acoes.irPara('card-ativos')}
         />
       </div>
+
+      <SensorAgua perfil="gestor" versao={versao} aviso={aviso} />
 
       <div className="grid g21">
         <section className="card" aria-label="Consumo de energia nas últimas 24 horas">

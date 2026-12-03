@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 const D = { id: 'd1', device_code: 'esp32-bancada-01', asset_id: 'a1', location_id: 'l1', topico_mqtt: null };
 const HVAC = { id: 'a1', asset_type: 'HVAC', location_id: 'l1' };
 const estado = { inseridas: [], alertas: [], existentes: [], falhar: null, limiares: [], boots: [] };
+// Banco: só os repositórios simulados abaixo (a camada do sensor de água não consulta o Supabase real).
+mock.module('../database/supabase.js', { namedExports: { supabase: null, bancoAusente: ['teste'], exigirBanco: () => { throw new Error('sem banco nos testes'); }, verificar: x => x.data } });
 mock.module('../repositories/dispositivoRepository.js', { namedExports: { listarAtivos: async () => [D], registrarContato: async () => {} } });
 mock.module('../repositories/ativoRepository.js', {
   namedExports: { listarComLocal: async () => [HVAC], registrarComunicacao: async () => {} },

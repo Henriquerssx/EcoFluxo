@@ -32,7 +32,7 @@ export const perfilDoPapel = papel => PERFIS[papel] ?? null;
  */
 export const PAGINAS_DO_PERFIL = {
   gestor: ['/', '/ativos', '/alertas', '/limites'],
-  consultor: ['/indicadores', '/comparar', '/exportar'],
+  consultor: ['/indicadores', '/comparar', '/faturas', '/exportar'],
   tecnico: ['/campo'],
 };
 const PAGINAS = new Set(Object.values(PAGINAS_DO_PERFIL).flat());

@@ -20,14 +20,23 @@ export function paraM3(valor, unidade) {
  * Consumo de cada intervalo a partir do acumulado lido nas fronteiras.
  * fronteiras[i] é o último acumulado até o início do intervalo i (null se não houver leitura).
  * Uma queda do acumulado (reinício sem restauração) conta como zero, nunca como consumo negativo.
+ * Troca de sensor (#218): o contador do YF-S201 (ESP32, em L) e o totalizador do TUF-2000M (do medidor,
+ * em m³) não se comparam. O intervalo em que o sensor muda conta como zero, como um reinício.
+ * Salto impossível (#218): um aumento maior que o sensor consegue medir no intervalo (maximos[i], a
+ * vazão máxima do perfil × a duração) também conta como zero. Ex.: o totalizador do TUF-2000M publicado
+ * como 0 antes de ser lido e depois com o valor real (1.610 m³ numa hora).
  * @param {(number|null)[]} fronteiras  n + 1 valores
+ * @param {(string|null)[]} [origens]  sensor_id de cada fronteira (null = desconhecido)
+ * @param {(number|null)[]} [maximos]  n limites de consumo por intervalo (null = sem limite)
  * @returns {number[]} n consumos
  */
-export function consumoPorIntervalo(fronteiras) {
+export function consumoPorIntervalo(fronteiras, origens = null, maximos = null) {
   const r = [];
   for (let i = 0; i < fronteiras.length - 1; i++) {
     const a = fronteiras[i], b = fronteiras[i + 1];
-    r.push(a === null || b === null ? 0 : Math.max(0, b - a));
+    const trocou = !!origens?.[i] && !!origens?.[i + 1] && origens[i] !== origens[i + 1];
+    const impossivel = a !== null && b !== null && maximos?.[i] !== null && maximos?.[i] !== undefined && b - a > maximos[i];
+    r.push(a === null || b === null || trocou || impossivel ? 0 : Math.max(0, b - a));
   }
   return r;
 }

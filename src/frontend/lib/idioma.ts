@@ -4,10 +4,12 @@
 // reaplica a tradução quando o React atualiza a tela, e voltar para pt restaura o texto original.
 // Dados (nomes de ativos e edifícios, mensagens gravadas, respostas da Luna) ficam como vieram.
 
+import { DIC_EN, REGRAS_EN, numerosEn } from './traducoes';
+
 export type Idioma = 'pt' | 'en';
 const CHAVE = 'ecofluxo.idioma';
 
-const DIC: Record<string, string> = {
+const DIC_BASE: Record<string, string> = {
   // Navegação e cabeçalho
   'Visão geral': 'Overview', 'Visão geral do portfólio': 'Portfolio overview', 'Ativos': 'Assets', 'Alertas': 'Alerts',
   'Limites': 'Thresholds', 'Limites de alerta': 'Alert thresholds', 'Indicadores': 'Indicators', 'Indicadores de consumo': 'Consumption indicators',
@@ -147,11 +149,53 @@ const DIC: Record<string, string> = {
   'Voz da Luna': 'Luna\u2019s voice', 'Seguir o cursor com o olhar': 'Follow the cursor with her eyes', 'Entrada ao abrir a plataforma': 'Intro when opening the platform',
   'Responder com a IA (Google Gemini)': 'Answer with AI (Google Gemini)',
   // Acesso
+  // Fechamento automático do consumo de ontem (D-1)
+  'Fechamento de ontem': 'Yesterday’s closing', 'Fechamento do consumo de ontem': 'Yesterday’s consumption closing',
+  'Total do dia anterior (00:00 a 24:00), fechado automaticamente à meia-noite': 'Previous day total (00:00 to 24:00), closed automatically at midnight',
+  'Base do relatório ESG do dia: consumo, emissões de escopo 2 e custo estimado': 'Basis of the daily ESG report: consumption, scope 2 emissions and estimated cost',
+  'Medição completa': 'Complete metering', 'Medição parcial': 'Partial metering', 'Emissões (escopo 2)': 'Emissions (scope 2)', 'Custo estimado': 'Estimated cost',
+  'Emissões': 'Emissions', 'Completa': 'Complete', 'Sem medidores': 'No meters', 'Dia': 'Day', 'Detalhe do fechamento': 'Closing detail',
+  'sem base no dia anterior': 'no previous-day baseline', 'Carregando o fechamento de ontem…': 'Loading yesterday’s closing…',
+  'Não foi possível carregar o fechamento agora.': 'Could not load the closing right now.', 'Nenhum edifício cadastrado para fechar o dia.': 'No buildings registered to close the day.',
+  'Fechamentos diários (D-1)': 'Daily closings (D-1)', 'Totais fechados à meia-noite: consumo, emissões, custo e medição completa': 'Totals closed at midnight: consumption, emissions, cost and complete metering',
+  'Carregando os fechamentos diários…': 'Loading daily closings…', 'Não foi possível carregar os fechamentos agora. Tente “Atualizar agora”.': 'Could not load the closings right now. Try “Refresh now”.',
+  // Medidor de água: YF-S201 invasivo ou TUF-2000M ultrassônico (#218)
+  'Medidor de água': 'Water meter', 'O sensor é identificado a cada leitura: invasivo (YF-S201) ou ultrassônico (TUF-2000M)': 'The sensor is identified on every reading: invasive (YF-S201) or ultrasonic (TUF-2000M)',
+  'Verificando o sensor de água…': 'Checking the water sensor…', 'Não foi possível carregar o medidor de água agora.': 'Could not load the water meter right now.',
+  'identificado pelo sensor_id da leitura': 'identified by the reading’s sensor_id', 'identificado pelas medições e unidades da leitura': 'identified by the reading’s measurements and units',
+  'informado pela gestão': 'set by facilities management', 'Invasivo': 'Invasive', 'Ultrassônico': 'Ultrasonic', 'sensor de água': 'water sensor',
+  'Sensor de fluxo invasivo': 'Invasive flow sensor', 'Medidor ultrassônico não invasivo': 'Non-invasive ultrasonic meter',
+  'Turbina instalada dentro do cano; o ESP32 conta os pulsos (vazão em L/min, volume em L).': 'Turbine installed inside the pipe; the ESP32 counts the pulses (flow in L/min, volume in L).',
+  'Transdutores presos por fora do cano, lidos por Modbus RTU: vazão (m³/h), velocidade do fluxo, qualidade do sinal e o totalizador do próprio medidor.': 'Transducers clamped outside the pipe, read over Modbus RTU: flow (m³/h), flow velocity, signal quality and the meter’s own totalizer.',
+  'Troca de sensor detectada:': 'Sensor change detected:', '. O tratamento das leituras mudou sozinho, e o consumo não soma o salto entre o contador antigo e o novo.': '. Readings are now handled automatically for the new sensor, and consumption does not add the jump between the old and new counters.',
+  'Velocidade do fluxo': 'Flow velocity', 'Qualidade do sinal': 'Signal quality', 'Totalizador do medidor': 'Meter totalizer',
+  'medida pelo tempo de trânsito do ultrassom': 'measured by ultrasonic transit time', 'conta mesmo com o ESP32 desligado': 'keeps counting even with the ESP32 off',
+  'contado pelo ESP32 a partir dos pulsos': 'counted by the ESP32 from the pulses', 'leitura com falha, fora dos totais': 'faulty reading, excluded from totals',
+  'leitura com falha': 'faulty reading', 'falha': 'fault', 'Sinal baixo: conferir o acoplamento dos transdutores (gel) e o tubo cheio': 'Low signal: check transducer coupling (gel) and that the pipe is full',
+  'Aguardando leituras reconhecidas deste dispositivo.': 'Waiting for recognized readings from this device.', 'Qual sensor está instalado?': 'Which sensor is installed?',
+  'Sensor instalado': 'Installed sensor', 'Confirmar sensor': 'Confirm sensor', 'Não foi possível salvar agora.': 'Could not save right now.',
+  'Aguardando a gestão de facilities informar qual sensor está instalado.': 'Waiting for facilities management to say which sensor is installed.',
+  'Água por sensor': 'Water by sensor', 'Água por medição': 'Water by measurement',
+  'Invasivo (YF-S201) ou ultrassônico (TUF-2000M): volume, vazão e qualidade do sinal': 'Invasive (YF-S201) or ultrasonic (TUF-2000M): volume, flow and signal quality',
+  'Mínimo, média e máximo de cada medição, na unidade publicada e em L/min': 'Minimum, average and maximum of each measurement, in the published unit and in L/min',
+  'Consolidando as leituras de água…': 'Consolidating water readings…', 'Não foi possível consolidar as leituras de água agora. Tente “Atualizar agora”.': 'Could not consolidate water readings right now. Try “Refresh now”.',
+  // Hidrômetro parado (CT36) e luz de alerta comandada pelo painel (CT55)
+  'Hidrômetro sem registrar consumo': 'Water meter not recording consumption',
+  'Luz de alerta': 'Alert light', 'Teste à distância (CT55): acenda e apague a luz do aparelho pelo painel': 'Remote test (CT55): turn the device light on and off from the dashboard',
+  'A plataforma acende a luz sozinha quando nasce um alerta e apaga quando não sobra nenhum aberto. O aparelho não devolve confirmação:': 'The platform turns the light on when an alert opens and off when none is left. The device sends no confirmation:',
+  'confira na bancada (verde fixo com amarelo piscando = alerta). Ele também acende sozinho com a temperatura a partir de 35 °C.': 'check it on the bench (steady green with blinking yellow = alert). It also lights up on its own at 35 °C or more.',
+  'Carregando os aparelhos…': 'Loading devices…', 'Não foi possível carregar a luz de alerta agora.': 'Could not load the alert light right now.',
+  'Pelos alertas': 'From alerts', 'Último comando manual': 'Last manual command', 'Nenhum desde que o servidor ligou': 'None since the server started',
+  'Broker confirmou o recebimento': 'Broker confirmed receipt',
+  'Acender': 'Turn on', 'Apagar': 'Turn off', 'Voltar ao automático': 'Back to automatic',
+  'O aparelho está sem comunicação: o comando fica retido no broker e é aplicado quando ele reconectar.': 'The device is offline: the command is retained by the broker and applied when it reconnects.',
+  'A luz está em teste manual, diferente do estado dos alertas. Ao terminar o teste, use “Voltar ao automático”.': 'The light is in manual test mode, different from the alert state. When the test is over, use “Back to automatic”.',
+  'tópico ainda desconhecido (aguardando a primeira leitura)': 'topic not known yet (waiting for the first reading)',
   'Erro 403 · acesso negado': 'Error 403 · access denied', 'Esta área não pertence ao seu perfil': 'This area is not part of your profile',
 };
 
 // Textos montados em tempo de execução ("há 7 s", "30/11 às 14:57", "Exibindo 8 de 20").
-const REGRAS: [RegExp, string][] = [
+const REGRAS_BASE: [RegExp, string][] = [
   [/^há (\d+) (s|min|h|d)$/, '$1 $2 ago'],
   [/^Exibindo (\d+) de (\d+)$/, 'Showing $1 of $2'],
   [/^(\d+) de (\d+)$/, '$1 of $2'],
@@ -165,14 +209,52 @@ const REGRAS: [RegExp, string][] = [
   [/^Enviando (\d+) ações? salvas? no aparelho…$/, 'Sending $1 saved action(s)…'],
   [/^(\d+) ações ainda precisam ser enviadas\.$/, '$1 actions still need to be sent.'],
   [/^(\d+) ações enviadas\. Dados atualizados\.$/, '$1 actions sent. Data updated.'],
+  // Fechamento de ontem (D-1)
+  [/^Fechamento de ontem · (dom|seg|ter|qua|qui|sex|sáb), (\d\d\/\d\d)$/, 'Yesterday’s closing · $2'],
+  [/^([▲▼] )?([+-]?[\d.,]+)% vs\. dia anterior$/, '$1$2% vs. previous day'],
+  [/^energia (.+) · água (.+)$/, 'energy $1 · water $2'],
+  [/^(\d+) edifícios? · (\d+) medidor(es)?, todos com leitura no dia$/, '$1 building(s) · $2 meter(s), all read during the day'],
+  [/^Medição parcial: (.+) sem leitura de todos os medidores$/, 'Partial metering: $1 without readings from every meter'],
+  // Medidor de água (#218)
+  [/^Sinal bom \(mínimo confiável: (\d+)\)$/, 'Good signal (reliable minimum: $1)'],
+  [/^= ([\d.,]+) L\/min$/, '= $1 L/min'],
+  [/^(-[\d.,]+) L\/min: fluxo reverso ou ruído perto do zero$/, '$1 L/min: reverse flow or noise near zero'],
+  [/^· última leitura há (\d+) (s|min|h|d)$/, '· last reading $1 $2 ago'],
+  [/^· última leitura (.+)$/, '· last reading $1'],
+  [/^· identificado pelo sensor_id da leitura$/, '· identified by the reading’s sensor_id'],
+  [/^· identificado pelas medições e unidades da leitura$/, '· identified by the reading’s measurements and units'],
+  [/^· informado pela gestão$/, '· set by facilities management'],
+  [/^Não reconhecemos o sensor de água de$/, 'We did not recognize the water sensor of'],
+  [/^Ele publica como “$/, 'It publishes as “'],
+  [/^Sensor informado: (.+)\. As leituras guardadas entram na plataforma\.$/, 'Sensor set: $1. The held readings are now entering the platform.'],
+  [/^Identificar o sensor de água de (.+)$/, 'Identify the water sensor of $1'],
+  [/^Não reconhecemos o sensor de água de (.+)\.$/, 'We did not recognize the water sensor of $1.'],
+  [/^Fechado em (.+) · próximo fechamento em (.+?) · emissões com (.+?) kg CO₂e\/kWh \((.+)\)( · ainda não gravado no banco)?$/, 'Closed at $1 · next closing at $2 · emissions at $3 kg CO₂e/kWh ($4)$5'],
 ];
 
+// Dicionário e regras completos: os da base acima e os de lib/traducoes.ts (o resto da interface e os
+// textos fixos que vêm do backend). As regras da base valem primeiro.
+const DIC: Record<string, string> = { ...DIC_EN, ...DIC_BASE };
+type Regra = [RegExp, string | ((...m: string[]) => string)];
+const REGRAS: Regra[] = [...REGRAS_BASE, ...REGRAS_EN];
+
+/**
+ * Tradução de um texto da tela: dicionário, regras com variável e, por último, só os números no formato
+ * en (4,58 -> 4.58; 1.610,761 -> 1,610.761). Números dentro de textos traduzidos por regra também.
+ */
 function traduzir(s: string): string | null {
   const k = s.trim();
   if (!k) return null;
   let en = DIC[k];
-  if (en === undefined) for (const [re, r] of REGRAS) if (re.test(k)) { en = k.replace(re, r); break; }
-  return en === undefined || en === k ? null : s.replace(k, en);
+  if (en === undefined) {
+    for (const [re, r] of REGRAS) {
+      if (!re.test(k)) continue;
+      en = numerosEn(typeof r === 'string' ? k.replace(re, r) : k.replace(re, (...m) => r(...(m.slice(0, -2) as string[]))));
+      break;
+    }
+  }
+  if (en === undefined) en = numerosEn(k);
+  return en === k ? null : s.replace(k, en);
 }
 
 const ATRIBUTOS = ['aria-label', 'placeholder', 'title', 'data-tip'];
@@ -239,9 +321,26 @@ export function idiomaSalvo(): Idioma {
   try { return localStorage.getItem(CHAVE) === 'en' ? 'en' : 'pt'; } catch { return 'pt'; }
 }
 
+// Título da aba do navegador: "EcoFluxo · Visão geral" -> "EcoFluxo · Overview".
+let tituloOriginal: string | null = null, tituloEscrito: string | null = null, observadorTitulo: MutationObserver | null = null;
+function noTitulo() {
+  const t = document.title;
+  if (atual === 'pt') { if (tituloEscrito !== null && t === tituloEscrito && tituloOriginal !== null) document.title = tituloOriginal; tituloEscrito = null; return; }
+  if (t === tituloEscrito) return;
+  const partes = t.split(' · ');
+  const en = partes.map((p) => DIC[p] ?? p).join(' · ');
+  if (en === t) return;
+  tituloOriginal = t; tituloEscrito = en; document.title = en;
+}
+
 /** Aplica o idioma na página inteira e mantém aplicado enquanto a tela muda. */
 export function aplicarIdioma(idioma: Idioma) {
   atual = idioma;
+  noTitulo();
+  if (!observadorTitulo && document.head) {
+    observadorTitulo = new MutationObserver(() => noTitulo());
+    observadorTitulo.observe(document.head, { subtree: true, childList: true, characterData: true });
+  }
   try { localStorage.setItem(CHAVE, idioma); } catch { /* sem armazenamento: vale só nesta visita */ }
   document.documentElement.lang = idioma === 'en' ? 'en' : 'pt-BR';
   varrer(document.body);

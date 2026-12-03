@@ -13,7 +13,6 @@ import { dataHoraBrt, fDec, haQuanto } from '@/lib/formato';
 import { fmt, fmtPct, ORIGEM_HORA } from '@/lib/esg';
 import { nomeMedicao, valorLeitura } from '@/lib/medicoes';
 import { Cabecalho, Icone, Segmentado, iconeDaMedicao, type NomeIcone } from './ui';
-import { AlertasEsg, ValidarFatura } from './Faturas';
 
 type Ind = 'energia' | 'agua';
 type Base = 'ocupante' | 'area' | 'absoluto';
@@ -321,13 +320,6 @@ export function TelaComparar({ versao = 0 }: { versao?: number }) {
           </div>
         </section>
       </div>
-
-      {d && eds.length ? (
-        <div className="grid g2" style={{ alignItems: 'start' }}>
-          <AlertasEsg eds={eds} bench={d.metodologia.benchmark} />
-          <ValidarFatura edificios={todos.map((e) => e.nome)} tarifas={d.metodologia.tarifas} />
-        </div>
-      ) : null}
 
       {varios ? (
         <section className="card" aria-label="Indicadores por edifício">

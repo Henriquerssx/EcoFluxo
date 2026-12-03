@@ -12,7 +12,7 @@ export const COOKIE_SESSAO = 'ecofluxo_sessao';
  */
 export const ROTAS: Record<Perfil, readonly string[]> = {
   gestor: ['/', '/ativos', '/alertas', '/limites'],
-  consultor: ['/indicadores', '/comparar', '/exportar'],
+  consultor: ['/indicadores', '/comparar', '/faturas', '/exportar'],
   tecnico: ['/campo'],
 };
 

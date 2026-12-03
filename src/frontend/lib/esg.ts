@@ -1,7 +1,7 @@
 // Conjuntos de dados da consultoria ESG (comparação, consolidação diária, rastreabilidade e o consumo
 // hora a hora) no mesmo formato para a tela, o CSV e a planilha do Excel. Números ficam como número;
 // o CSV converte para vírgula decimal (pt-BR) na hora de gravar.
-import type { Comparacao, EdificioComparado, Indicadores } from './tipos';
+import type { Comparacao, ConsolidadoAgua, EdificioComparado, Fechamentos, Indicadores } from './tipos';
 import type { Aba, Valor } from './xlsx';
 import { dataHoraBrt, fAuto, fDec } from './formato';
 import { nomeMedicao } from './medicoes';
@@ -73,6 +73,17 @@ export function abaDiaria(c: Comparacao, eds: EdificioComparado[]): Aba {
   return { nome: 'Consumo diário', colunas, linhas };
 }
 
+/** Fechamentos automáticos do consumo D-1 (00:05 BRT): um registro por dia e por edifício. */
+export function abaFechamentos(f: Fechamentos): Aba {
+  const colunas = ['Dia (BRT)', 'Edifício', 'Energia (kWh)', 'Água (m³)', 'Emissões escopo 2 (kg CO2e)', 'Custo energia (R$)', 'Custo água (R$)', 'Medidores', 'Energia completa', 'Água completa', 'Fechado em (BRT)'];
+  const sim = (b: boolean) => (b ? 'Sim' : 'Não');
+  const linhas = f.fechamentos.flatMap((d) => d.edificios.map((e) => [
+    d.dia.split('-').reverse().join('/'), e.nome, arred(e.energiaKwh, 4), arred(e.aguaM3, 4), arred(e.emissaoKg, 3), arred(e.custoEnergia, 2), arred(e.custoAgua, 2),
+    e.dispositivos, sim(e.completo.energia), sim(e.completo.agua), dataHoraBrt(d.fechadoEm),
+  ] as Valor[]));
+  return { nome: 'Fechamentos diários', colunas, linhas };
+}
+
 /** Rastreabilidade: cada número até o ativo, o dispositivo, o sensor e a última leitura. */
 export function abaRastreabilidade(eds: EdificioComparado[]): Aba {
   const colunas = ['Edifício', 'Ativo (código)', 'Ativo', 'Dispositivo', 'Sensor', 'Medição', 'Última leitura', 'Unidade', 'Status da leitura', 'Recebida em (BRT)', 'Origem da hora', 'Consumo no período', 'Unidade do consumo', 'Dias com dados'];
@@ -98,7 +109,7 @@ export function abaHoraria(d: Indicadores, horas: 24 | 48, edificio: string): Ab
 }
 
 /** Metodologia (vai na planilha do Excel, para o relatório ESG citar a régua usada). */
-export function abaMetodologia(c: Comparacao | null): Aba {
+export function abaMetodologia(c: Comparacao | null, extras: Valor[][] = []): Aba {
   const m = c?.metodologia;
   const linhas: Valor[][] = [
     ['Gerado em (BRT)', dataHoraBrt(Date.now())],
@@ -115,8 +126,60 @@ export function abaMetodologia(c: Comparacao | null): Aba {
     ['Rastreabilidade', 'Cada consumo aponta o ativo, o dispositivo, o sensor e a última leitura de origem (aba Rastreabilidade)'],
     ['Origem da hora', 'Leituras reenviadas do cartão microSD sem relógio sincronizado têm a hora reconstruída pelo boot (erro menor que um ciclo) ou estimada após corte de energia; as demais usam o relógio do dispositivo (NTP)'],
   ];
-  return { nome: 'Metodologia', colunas: ['Item', 'Descrição'], linhas };
+  return { nome: 'Metodologia', subtitulo: 'Como cada número da planilha foi calculado', colunas: ['Item', 'Descrição'], linhas: [...linhas, ...extras] };
 }
+
+/* ===== Medidor de água por sensor (#218): YF-S201 invasivo ou TUF-2000M ultrassônico ===== */
+const TIPO_SENSOR: Record<string, string> = { invasivo: 'Invasivo', ultrassonico: 'Ultrassônico (não invasivo)' };
+const ORIGEM_AGUA: Record<string, string> = {
+  banco: 'agregado no banco (todas as leituras do período)',
+  backend: 'agregado no backend (todas as leituras do período)',
+  amostra: 'agregado no backend com as 20.000 leituras mais recentes de cada medição (aplique a migração do sensor ultrassônico para o período completo)',
+};
+/** Unidade como aparece no arquivo (m3/h vira m³/h, 0-99 fica como escala). */
+const un = (u: string | null) => (u === null ? '' : u.replace(/m3/g, 'm³'));
+const subAgua = (c: ConsolidadoAgua) => 'Últimos ' + c.dias + ' dia' + (c.dias === 1 ? '' : 's') + ' até ' + dataHoraBrt(c.geradoEm) + ' · ' + ORIGEM_AGUA[c.origem];
+
+/** Resumo por dispositivo e sensor: volume do período, vazão em L/min e qualidade do sinal. */
+export function abaAguaSensores(c: ConsolidadoAgua): Aba {
+  const colunas = ['Edifício', 'Dispositivo', 'Sensor', 'Tipo de sensor', 'Volume no período (m³)', 'Vazão média (L/min)', 'Vazão máxima (L/min)', 'Velocidade média (m/s)',
+    'Qualidade média do sinal (0-99)', 'Leituras com sinal abaixo de 60 (%)', 'Leituras válidas', 'Leituras com falha', 'Leituras válidas (%)', 'Última leitura (BRT)'];
+  const linhas = c.grupos.map((g) => {
+    const m = (t: string) => g.medicoes.find((x) => x.medicao === t);
+    const vz = m('vazao_instantanea'), vel = m('velocidade_fluxo');
+    const validas = g.medicoes.reduce((a, x) => a + x.validas, 0), falhas = g.medicoes.reduce((a, x) => a + x.falhas, 0);
+    const ultima = g.medicoes.map((x) => x.ultimaEm).filter(Boolean).sort().at(-1) ?? null;
+    return [
+      g.edificio ?? '', g.dispositivo, g.perfil?.nome ?? g.sensorId, g.perfil ? TIPO_SENSOR[g.perfil.tipo] : 'Não identificado',
+      arred(g.volumeM3, 6), arred(vz?.mediaRef, 4), arred(vz?.maximoRef, 4), arred(vel?.media, 4),
+      arred(g.qualidade?.media, 1), g.qualidade ? pct(g.qualidade.abaixoPct) : null,
+      validas, falhas, validas + falhas ? pct(validas / (validas + falhas)) : null, ultima ? dataHoraBrt(ultima) : '',
+    ] as Valor[];
+  });
+  return { nome: 'Água por sensor', subtitulo: subAgua(c), colunas, linhas };
+}
+
+/** Detalhe por medição: mínimo, média e máximo na unidade publicada e na de referência. */
+export function abaAguaMedicoes(c: ConsolidadoAgua): Aba {
+  const colunas = ['Edifício', 'Dispositivo', 'Sensor', 'Medição', 'Unidade publicada', 'Leituras válidas', 'Leituras com falha', 'Válidas (%)', 'Mínimo', 'Média', 'Máximo', 'Última leitura válida',
+    'Unidade de referência', 'Mínimo (referência)', 'Média (referência)', 'Máximo (referência)', 'Primeira leitura (BRT)', 'Última leitura (BRT)'];
+  const linhas = c.grupos.flatMap((g) => g.medicoes.map((x) => [
+    g.edificio ?? '', g.dispositivo, g.perfil?.nome ?? g.sensorId, nomeMedicao(x.medicao), un(x.unidade), x.validas, x.falhas, pct(x.pctValidas),
+    arred(x.minimo, 4), arred(x.media, 4), arred(x.maximo, 4), arred(x.ultimoValor, 4),
+    un(x.unidadeRef), arred(x.minimoRef, 4), arred(x.mediaRef, 4), arred(x.maximoRef, 4),
+    x.primeiraEm ? dataHoraBrt(x.primeiraEm) : '', x.ultimaEm ? dataHoraBrt(x.ultimaEm) : '',
+  ] as Valor[]));
+  return { nome: 'Água por medição', subtitulo: subAgua(c), colunas, linhas };
+}
+
+/** Linhas da metodologia sobre a água por sensor (entram na aba Metodologia quando exportadas). */
+export const metodologiaAgua: Valor[][] = [
+  ['Sensores de água', 'YF-S201: sensor de fluxo invasivo (turbina; vazão em L/min, volume em L contado pelo ESP32). TUF-2000M: medidor ultrassônico não invasivo (Modbus RTU; vazão em m³/h, velocidade do fluxo em m/s, qualidade do sinal de 0 a 99 e o totalizador do próprio medidor em m³)'],
+  ['Identificação do sensor', 'A cada leitura: pelo sensor_id, pela escolha da gestão ou pelas medições e unidades da leitura; sem reconhecimento, a leitura não entra até a gestão informar o sensor'],
+  ['Unidades de referência', 'Vazão em L/min (1 m³/h = 16,667 L/min) e volume em L/m³, para comparar os dois sensores e os limites de alerta (ABNT NBR 5626)'],
+  ['Volume no período', 'Soma do volume de cada ciclo (volume_periodo) das leituras válidas; na troca de sensor, o salto entre o contador antigo e o novo não conta como consumo'],
+  ['Qualidade do sinal (TUF-2000M)', 'A partir de 60 a medição é confiável (manual do fabricante); abaixo disso, conferir o acoplamento dos transdutores e o tubo cheio'],
+];
 
 /** Linhas para o CSV: número com vírgula decimal, sem separador de milhar. */
 export const linhasCsv = (a: Aba): string[][] => [a.colunas, ...a.linhas.map((l) => l.map((v) => (typeof v === 'number' ? String(v).replace('.', ',') : v ?? '')))];

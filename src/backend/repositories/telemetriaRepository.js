@@ -72,11 +72,12 @@ export async function estadoSincronizacao(deviceId, apos = {}) {
 
 /**
  * Último valor válido de uma medição até um instante (usado nos acumulados de energia e água).
- * @returns {Promise<{ valor: number, unidade: string, recorded_at: string } | null>}
+ * sensor_id: o consumo não é calculado entre leituras de sensores diferentes (troca de sensor, #218).
+ * @returns {Promise<{ valor: number, unidade: string, recorded_at: string, sensor_id: string } | null>}
  */
 export async function ultimoValorAte(deviceId, tipo, ateIso) {
   const r = await exigirBanco().from('telemetry')
-    .select('valor, unidade, recorded_at')
+    .select('valor, unidade, recorded_at, sensor_id')
     .eq('device_id', deviceId).eq('tipo_medicao', tipo).eq('status', 'STATUS_NORMAL')
     .neq('hora_origem', 'recepcao')   // hora ainda provisória: entra depois da reconstrução (até 30 s)
     .lte('recorded_at', ateIso)
@@ -165,7 +166,7 @@ export async function ultimasDosAtivos(assetIds, limite) {
 /** Primeira leitura válida de uma medição depois de um instante (início do consumo no gráfico). */
 export async function primeiroValorDesde(deviceId, tipo, desdeIso) {
   const r = await exigirBanco().from('telemetry')
-    .select('valor, unidade, recorded_at')
+    .select('valor, unidade, recorded_at, sensor_id')
     .eq('device_id', deviceId).eq('tipo_medicao', tipo).eq('status', 'STATUS_NORMAL')
     .neq('hora_origem', 'recepcao')
     .gt('recorded_at', desdeIso)
@@ -182,4 +183,76 @@ export async function leiturasDaMedicao(tipo, desdeIso, limite, ativoIds = null)
   if (ativoIds) q = q.in('asset_id', ativoIds.length ? ativoIds : ['00000000-0000-0000-0000-000000000000']);
   const r = await q.order('recorded_at', { ascending: true }).limit(limite);
   return verificar(r, 'ler histórico de ' + tipo) ?? [];
+}
+
+/**
+ * Leituras de uma medição desde um instante, de todos os dispositivos, paginadas (o Supabase devolve no
+ * máximo 1.000 linhas por consulta). Para em `maximo` leituras. Consolidação da água sem a função
+ * consolidar_agua no banco.
+ */
+export async function leiturasDaMedicaoPaginadas(tipo, desdeIso, maximo, pagina = 1000) {
+  const todas = [];
+  for (let de = 0; de < maximo; de += pagina) {
+    const r = await exigirBanco().from('telemetry')
+      .select('device_id, sensor_id, valor, unidade, status, recorded_at')
+      .eq('tipo_medicao', tipo).gte('recorded_at', desdeIso)
+      .order('recorded_at', { ascending: false }).order('id', { ascending: false })
+      .range(de, Math.min(de + pagina, maximo) - 1);
+    const linhas = verificar(r, 'ler ' + tipo) ?? [];
+    todas.push(...linhas);
+    if (linhas.length < Math.min(pagina, maximo - de)) break;
+  }
+  // Lê das mais novas para as mais antigas (no limite, fica a parte mais recente do período) e devolve
+  // em ordem cronológica.
+  return todas.reverse();
+}
+
+/**
+ * Desde quando um acumulado (ex.: volume_acumulado) está parado no mesmo valor, só com leituras válidas:
+ * a leitura mais recente, a última com valor diferente dela (o último registro de movimento) e, se o
+ * valor nunca mudou, a primeira leitura com esse valor. null se o dispositivo não tem a medição.
+ * @returns {Promise<{ valor: number, ultimaEm: string, asset_id: string|null, sensor_id: string, paradoDesde: string, mudouEm: string|null } | null>}
+ */
+export async function paradaDoAcumulado(deviceId, tipo) {
+  const base = () => exigirBanco().from('telemetry')
+    .select('valor, recorded_at, asset_id, sensor_id')
+    .eq('device_id', deviceId).eq('tipo_medicao', tipo).eq('status', 'STATUS_NORMAL')
+    .neq('hora_origem', 'recepcao');
+  const u = verificar(await base().order('recorded_at', { ascending: false }).limit(1), 'ler ' + tipo)?.[0];
+  if (!u) return null;
+  const mudou = verificar(await base().neq('valor', u.valor).order('recorded_at', { ascending: false }).limit(1), 'ler mudança de ' + tipo)?.[0] ?? null;
+  const primeira = mudou ? null : verificar(await base().eq('valor', u.valor).order('recorded_at', { ascending: true }).limit(1), 'ler início de ' + tipo)?.[0];
+  return {
+    valor: Number(u.valor), ultimaEm: u.recorded_at, asset_id: u.asset_id, sensor_id: u.sensor_id,
+    paradoDesde: mudou?.recorded_at ?? primeira?.recorded_at ?? u.recorded_at, mudouEm: mudou?.recorded_at ?? null,
+  };
+}
+
+/**
+ * Todas as leituras de um dispositivo num período (relatório de entrega dos testes de longa duração),
+ * paginadas de 1.000 em 1.000, em ordem cronológica. Para em `maximo` linhas.
+ */
+export async function leiturasDoDispositivo(deviceId, deIso, ateIso, maximo = 300000, pagina = 1000) {
+  const todas = [];
+  for (let de = 0; de < maximo; de += pagina) {
+    const r = await exigirBanco().from('telemetry')
+      .select('sensor_id, tipo_medicao, amostra, boot_id, status, recorded_at, hora_origem')
+      .eq('device_id', deviceId).gte('recorded_at', deIso).lt('recorded_at', ateIso)
+      .order('recorded_at', { ascending: true }).order('id', { ascending: true })
+      .range(de, Math.min(de + pagina, maximo) - 1);
+    const linhas = verificar(r, 'ler leituras do dispositivo') ?? [];
+    todas.push(...linhas);
+    if (linhas.length < Math.min(pagina, maximo - de)) break;
+  }
+  return todas;
+}
+
+/** Leituras mais recentes de algumas medições dos dispositivos, da mais nova para a mais antiga. */
+export async function ultimasLeiturasDe(deviceIds, tipos, limite) {
+  if (!deviceIds.length || !tipos.length) return [];
+  const r = await exigirBanco().from('telemetry')
+    .select(CAMPOS)
+    .in('device_id', deviceIds).in('tipo_medicao', tipos)
+    .order('recorded_at', { ascending: false }).limit(limite);
+  return verificar(r, 'ler últimas leituras de ' + tipos.join(', ')) ?? [];
 }

@@ -1,13 +1,15 @@
 // Motor de alertas (RF08): avalia as leituras válidas frente aos limiares, cria um alerta por
 // anomalia (com supressão de repetidos), agrava para Crítico o alerta de Atenção que piora, abre aviso
 // quando a bancada para de comunicar, escalona pendentes sem confirmação no prazo cadastrado, acende
-// o LED de alerta do ESP32 (CS02) e aciona o buzzer em alertas Críticos. Cada alerta criado, agravado
+// o LED de alerta do ESP32 (CS02), aciona o buzzer em alertas Críticos e avisa o hidrômetro parado (CT36). Cada alerta criado, agravado
 // ou escalonado vai para a auditoria e avisa o painel em tempo real.
 import { config } from '../config/index.js';
 import * as alertasRepo from '../repositories/alertaRepository.js';
 import * as dispositivosRepo from '../repositories/dispositivoRepository.js';
 import * as ativosRepo from '../repositories/ativoRepository.js';
+import * as telemetriaRepo from '../repositories/telemetriaRepository.js';
 import { REARME_MIN, avaliar, deveSuprimir, limiaresPara, precisaEscalonar, textoDoAlerta } from '../models/regrasAlerta.js';
+import { valorParaAlerta } from '../models/sensoresAgua.js';
 import { heartbeatDe, siteDoAtivo } from '../models/ativo.js';
 import { TIPOS_AVISO, nivelDoAlerta } from '../models/alerta.js';
 import { emitir } from './eventosService.js';
@@ -47,7 +49,7 @@ let ingestaoCarregada = null;
 const modIngestao = () => (ingestaoCarregada ??= import('./ingestaoService.js'));
 modIngestao().catch(() => { ingestaoCarregada = null; });
 
-async function prefixoMqtt(dispositivo) {
+export async function prefixoMqtt(dispositivo) {
   if (!dispositivo?.device_code) return null;
   const { prefixoDoDispositivo } = await modIngestao();
   return prefixoDoDispositivo(dispositivo.device_code) ?? config.mqtt.prefixoPadrao ?? null;
@@ -173,15 +175,17 @@ export async function avaliarLeituras(linhas, { ativosPorId, porId }, agoraMs = 
     if (!ativo) continue;
     const lims = limiaresPara(ativo, l.tipo_medicao, cadastrados);
     if (!lims.length) continue;
-    const r = avaliar(l.valor, lims);
+    // Água (#218): a vazão do TUF-2000M chega em m³/h e os limiares são em L/min: compara na referência.
+    const v = valorParaAlerta(l.tipo_medicao, l.valor, l.unidade);
+    const r = avaliar(v.valor, lims);
     if (!r) continue;
-    const chave = l.asset_id + '|' + l.tipo_medicao, atual = piores.get(chave), peso = pesoDaLeitura(r, l.valor);
-    if (!atual || maisGrave(peso, atual.peso) > 0) piores.set(chave, { l, r, ativo, peso });
+    const chave = l.asset_id + '|' + l.tipo_medicao, atual = piores.get(chave), peso = pesoDaLeitura(r, v.valor);
+    if (!atual || maisGrave(peso, atual.peso) > 0) piores.set(chave, { l, v, r, ativo, peso });
   }
-  for (const { l, r, ativo } of piores.values()) {
-    const { titulo, mensagem } = textoDoAlerta(l.tipo_medicao, l.valor, l.unidade, r, ativo);
+  for (const { l, v, r, ativo } of piores.values()) {
+    const { titulo, mensagem } = textoDoAlerta(l.tipo_medicao, v.valor, v.unidade, r, ativo);
     await criarAlerta({
-      ativo, dispositivo: porId.get(l.device_id) ?? { id: l.device_id }, tipo: l.tipo_medicao, valor: Number(l.valor), unidade: l.unidade,
+      ativo, dispositivo: porId.get(l.device_id) ?? { id: l.device_id }, tipo: l.tipo_medicao, valor: v.valor, unidade: v.unidade,
       severidade: r.severidade, titulo, mensagem, telemetriaId: l.id, supressaoMin: r.limiar.supressaoMin,
     });
   }
@@ -265,6 +269,47 @@ export async function verificarComunicacao(agoraMs = Date.now()) {
   }
 }
 
+/**
+ * Hidrômetro parado (CT36): o acumulado de água do dispositivo não muda há horas, com ele comunicando.
+ * As horas paradas viram a medição calculada 'horas_sem_fluxo' e passam pelos limites de alerta da água
+ * (padrão: Atenção a partir de 24 h, Crítico a partir de 72 h; ajustáveis em Limites de alerta), com o
+ * mesmo LED, buzzer, escalonamento e auditoria dos outros alertas. Dispositivo sem leitura recente fica
+ * de fora (é o aviso de comunicação). Quando o hidrômetro volta a registrar consumo, o alerta aberto é
+ * resolvido sozinho e o LED apaga se não sobrar outro alerta.
+ */
+export const MEDICAO_PARADO = 'horas_sem_fluxo';
+export async function verificarHidrometros(agoraMs = Date.now()) {
+  const [dispositivos, ativos, cadastrados] = await Promise.all([dispositivosRepo.listarAtivos(), ativosRepo.listarComLocal(), carregarLimiares()]);
+  const ativoPorId = new Map(ativos.map(a => [a.id, a]));
+  let abertos = null;
+  for (const d of dispositivos) {
+    const e = await telemetriaRepo.paradaDoAcumulado(d.id, 'volume_acumulado');
+    if (!e) continue;                                    // dispositivo sem hidrômetro
+    const ativo = ativoPorId.get(e.asset_id);
+    if (!ativo) continue;
+    if (agoraMs - Date.parse(e.ultimaEm) > heartbeatDe(d, config.ciclosHeartbeat, config.heartbeatPadraoS) * 1000) continue;
+    const horas = Math.round(Math.max(0, agoraMs - Date.parse(e.paradoDesde)) / 360000) / 10;   // 1 casa
+    const r = avaliar(horas, limiaresPara(ativo, MEDICAO_PARADO, cadastrados));
+    if (r) {
+      const { titulo, mensagem } = textoDoAlerta(MEDICAO_PARADO, horas, 'h', r, ativo);
+      await criarAlerta({ ativo, dispositivo: d, tipo: MEDICAO_PARADO, valor: horas, unidade: 'h', severidade: r.severidade, titulo, mensagem, supressaoMin: r.limiar.supressaoMin });
+      continue;
+    }
+    // Voltou a registrar consumo depois que o alerta abriu: resolve. (Subir o limite não resolve sozinho.)
+    abertos ??= await alertasRepo.listarAbertos();
+    for (const a of abertos.filter(x => x.tipo_medicao === MEDICAO_PARADO && x.asset_id === ativo.id)) {
+      if (!e.mudouEm || Date.parse(e.mudouEm) <= Date.parse(a.created_at)) continue;
+      const ok = await alertasRepo.atualizarSe(a.id, a.status, { status: 'RESOLVIDO', resolved_at: new Date(agoraMs).toISOString(), technical_notes: 'O hidrômetro voltou a registrar consumo.' });
+      if (!ok) continue;
+      await auditar(null, { acao: 'ALERT_RESOLVED', resultado: 'SUCCESS', detalhes: { alerta: a.id, de: a.status, para: 'RESOLVIDO', motivo: 'hidrômetro voltou a registrar consumo' } });
+      invalidarCache();
+      emitir('alerta', { id: a.id, evento: 'resolvido', situacao: 'RESOLVIDO', tipo: 'alerta', predio: siteDoAtivo(ativo) });
+      await talvezDesligarLed(d.id);
+      await talvezDesligarBuzzer(d.id);
+    }
+  }
+}
+
 /** Pendentes há mais do prazo de confirmação do limite (ack_timeout_minutes; 30 min sem cadastro) passam a Crítico (RF08). */
 export async function escalonar(agoraMs = Date.now()) {
   const candidatos = await alertasRepo.pendentesAntesDe(new Date(agoraMs - ACK_MIN_MINIMO * 60000).toISOString());
@@ -316,4 +361,7 @@ export function iniciarMotor() {
   setInterval(seguro('comunicação', () => verificarComunicacao()), 10000).unref();
   setInterval(seguro('escalonamento', () => escalonar()), 60000).unref();
   setTimeout(seguro('comunicação', () => verificarComunicacao()), 5000).unref();
+  // Hidrômetro parado (CT36): conferido a cada 5 min (o limite é em horas).
+  setInterval(seguro('hidrômetro parado', () => verificarHidrometros()), 5 * 60000).unref();
+  setTimeout(seguro('hidrômetro parado', () => verificarHidrometros()), 60000).unref();
 }

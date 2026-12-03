@@ -2,17 +2,18 @@
 // Indicadores de consumo de energia e água e a exportação em Excel (.xlsx) ou CSV (RF10 a RF13), tela
 // do consultor(a) de sustentabilidade ESG. Os dados vêm de /api/indicadores (consumo hora a
 // hora das últimas 48 h, sem dados operacionais). Horários em BRT.
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import type { Comparacao, Consumo, Indicadores } from '@/lib/tipos';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import type { Comparacao, ConsolidadoAgua, Consumo, Fechamentos, Indicadores } from '@/lib/tipos';
 import { casas, dataArquivo, fAuto, fDec } from '@/lib/formato';
 import { baixarCsv, montarCsv } from '@/lib/csv';
-import { buscarComparacao } from '@/lib/api';
-import { abaDiaria, abaHoraria, abaIndicadores, abaMetodologia, abaRastreabilidade, linhasCsv } from '@/lib/esg';
+import { buscarComparacao, buscarConsolidadoAgua, buscarFechamentos } from '@/lib/api';
+import { abaAguaMedicoes, abaAguaSensores, abaDiaria, abaFechamentos, abaHoraria, metodologiaAgua, abaIndicadores, abaMetodologia, abaRastreabilidade, linhasCsv } from '@/lib/esg';
 import { baixarArquivo, montarXlsx, TIPO_XLSX, type Aba, type Valor } from '@/lib/xlsx';
 import type { PeriodoEsg } from './Comparar';
 import { statusConsumo } from '@/lib/luna';
 import { motivoSemConsumo } from '@/lib/comunicacao';
 import { AvisoDispositivo } from './VisaoGeral';
+import { FechamentoOntem } from './Fechamento';
 import { Contador, GraficoConsumo, unidadeAgua, unidadeEnergia } from './Graficos';
 import { Cabecalho, Icone, Rb, Segmentado, type NomeIcone } from './ui';
 
@@ -80,6 +81,8 @@ export function TelaIndicadores({ d, edificio, gatilho, irExportar }: { d: Indic
         />
       </div>
 
+      <FechamentoOntem perfil="consultor" />
+
       {fora ? (
         <section className={'esg-dest esg-dest--um' + (fora.pct > 40 ? ' esg-dest--warn' : '')} aria-label="Energia fora do horário comercial">
           <div className={'esg-dest-it' + (fora.pct > 40 ? ' esg-dest-it--warn' : ' esg-dest-it--ok')}>
@@ -123,11 +126,14 @@ export function TelaIndicadores({ d, edificio, gatilho, irExportar }: { d: Indic
 }
 
 /* ===== Exportar dados ===== */
-type Conjunto = 'indicadores' | 'diario' | 'rastreabilidade' | 'horario';
+type Conjunto = 'indicadores' | 'diario' | 'fechamentos' | 'agua' | 'aguaMedicoes' | 'rastreabilidade' | 'horario';
 type Formato = 'xlsx' | 'csv';
 const CONJUNTOS: [Conjunto, string, string][] = [
   ['indicadores', 'Indicadores ESG por edifício', 'EUI, WUI, por ocupante, qualidade e índice ponderado'],
   ['diario', 'Consumo diário', 'Energia e água de cada dia, por edifício'],
+  ['fechamentos', 'Fechamentos diários (D-1)', 'Totais fechados à meia-noite: consumo, emissões, custo e medição completa'],
+  ['agua', 'Água por sensor', 'Invasivo (YF-S201) ou ultrassônico (TUF-2000M): volume, vazão e qualidade do sinal'],
+  ['aguaMedicoes', 'Água por medição', 'Mínimo, média e máximo de cada medição, na unidade publicada e em L/min'],
   ['rastreabilidade', 'Rastreabilidade', 'Ativo, dispositivo, sensor e última leitura'],
   ['horario', 'Consumo por hora', 'Últimas 24 h ou 48 h, hora a hora'],
 ];
@@ -141,6 +147,13 @@ export function TelaExportar({ d, edificio, voltar, aviso, versao = 0 }: { d: In
   const [carregando, setCarregando] = useState(false);
   const [arquivo, setArquivo] = useState<{ nome: string; csv: string | null; n: number; abas: number } | null>(null);
   const precisaCmp = sel.has('indicadores') || sel.has('diario') || sel.has('rastreabilidade');
+  const [fech, setFech] = useState<Fechamentos | null>(null);
+  const [carregandoFech, setCarregandoFech] = useState(false);
+  const precisaFech = sel.has('fechamentos');
+  const [agua, setAgua] = useState<ConsolidadoAgua | null>(null);
+  const fechPeriodo = useRef<string | null>(null), aguaPeriodo = useRef<string | null>(null);   // período dos dados na tela
+  const [carregandoAgua, setCarregandoAgua] = useState(false);
+  const precisaAgua = sel.has('agua') || sel.has('aguaMedicoes');
 
   useEffect(() => {
     if (!precisaCmp) return;
@@ -151,29 +164,57 @@ export function TelaExportar({ d, edificio, voltar, aviso, versao = 0 }: { d: In
     return () => { vivo = false; };
   }, [periodo, precisaCmp, versao]);
 
+  useEffect(() => {
+    if (!precisaFech) return;
+    let vivo = true;
+    setCarregandoFech(true);
+    // Leitura nova (versao) só atualiza: os dados do mesmo período ficam na tela até a resposta chegar.
+    if (fechPeriodo.current !== periodo) setFech(null);
+    fechPeriodo.current = periodo;
+    void buscarFechamentos(Number(periodo)).then((r) => { if (vivo) { setFech((f) => (r?.fechamentos ? r : f)); setCarregandoFech(false); } });
+    return () => { vivo = false; };
+  }, [periodo, precisaFech, versao]);
+
+  useEffect(() => {
+    if (!precisaAgua) return;
+    let vivo = true;
+    setCarregandoAgua(true);
+    if (aguaPeriodo.current !== periodo) setAgua(null);
+    aguaPeriodo.current = periodo;
+    void buscarConsolidadoAgua(Number(periodo)).then((r) => { if (vivo) { setAgua((a) => (r?.grupos ? r : a)); setCarregandoAgua(false); } });
+    return () => { vivo = false; };
+  }, [periodo, precisaAgua, versao]);
+
   const abas = useMemo(() => {
     const r: Aba[] = [];
     if (cmp && sel.has('indicadores')) r.push(abaIndicadores(cmp, cmp.edificios));
     if (cmp && sel.has('diario')) r.push(abaDiaria(cmp, cmp.edificios));
+    if (fech && sel.has('fechamentos')) r.push(abaFechamentos(fech));
+    if (agua && sel.has('agua')) r.push(abaAguaSensores(agua));
+    if (agua && sel.has('aguaMedicoes')) r.push(abaAguaMedicoes(agua));
     if (cmp && sel.has('rastreabilidade')) r.push(abaRastreabilidade(cmp.edificios));
     if (d && sel.has('horario')) r.push(abaHoraria(d, horas === '48' ? 48 : 24, edificio));
     return r;
-  }, [cmp, d, sel, horas, edificio]);
+  }, [cmp, fech, agua, d, sel, horas, edificio]);
   const registros = abas.reduce((a, b) => a + b.linhas.length, 0);
   const erro = !sel.size ? 'Selecione ao menos um conjunto de dados.'
     : formato === 'csv' && sel.size > 1 ? 'O CSV traz um conjunto por arquivo. Deixe só um marcado ou use o Excel (uma aba por conjunto).'
     : carregando && precisaCmp && !cmp ? 'Calculando os indicadores do período…'
     : precisaCmp && !cmp ? 'Não foi possível carregar os indicadores agora. Tente “Atualizar agora”.'
+    : carregandoFech && precisaFech && !fech ? 'Carregando os fechamentos diários…'
+    : precisaFech && !fech ? 'Não foi possível carregar os fechamentos agora. Tente “Atualizar agora”.'
+    : carregandoAgua && precisaAgua && !agua ? 'Consolidando as leituras de água…'
+    : precisaAgua && !agua ? 'Não foi possível consolidar as leituras de água agora. Tente “Atualizar agora”.'
     : !registros ? 'Ainda não há leituras para exportar.' : '';
   const mudar = (fn: () => void) => { fn(); setArquivo(null); };
   const alternar = (c: Conjunto) => mudar(() => setSel((s) => { const n = new Set(s); if (n.has(c)) n.delete(c); else n.add(c); return n; }));
 
   const gerar = () => {
     if (erro) return;
-    const sufixo = (precisaCmp ? periodo + 'd' : horas + 'h') + '_' + dataArquivo();
+    const sufixo = (precisaCmp || precisaFech || precisaAgua ? periodo + 'd' : horas + 'h') + '_' + dataArquivo();
     if (formato === 'xlsx') {
       const nome = 'ecofluxo_esg_' + sufixo + '.xlsx';
-      const ok = baixarArquivo(montarXlsx([...abas, abaMetodologia(precisaCmp ? cmp : null)]) as BlobPart, TIPO_XLSX, nome);
+      const ok = baixarArquivo(montarXlsx([...abas, abaMetodologia(precisaCmp ? cmp : null, precisaAgua ? metodologiaAgua : [])]) as BlobPart, TIPO_XLSX, nome);
       setArquivo({ nome, csv: null, n: registros, abas: abas.length + 1 });
       aviso(ok ? 'Planilha gerada: ' + registros + ' registros em ' + (abas.length + 1) + ' abas (com a metodologia).' : 'O navegador bloqueou o download. Tente em outro navegador.');
       return;
@@ -220,7 +261,7 @@ export function TelaExportar({ d, edificio, voltar, aviso, versao = 0 }: { d: In
               </div>
             </div></li>
             <li><span className="no">03</span><div><h4>Período</h4>
-              {precisaCmp ? (
+              {precisaCmp || precisaFech || precisaAgua ? (
                 <>
                   <label className="sr" htmlFor="exp-per">Período dos indicadores</label>
                   <select className="sel sel--soft" id="exp-per" value={periodo} onChange={(e) => mudar(() => setPeriodo(e.target.value as PeriodoEsg))}>
@@ -229,13 +270,13 @@ export function TelaExportar({ d, edificio, voltar, aviso, versao = 0 }: { d: In
                 </>
               ) : null}
               {sel.has('horario') ? (
-                <div style={{ marginTop: precisaCmp ? 10 : 0 }}>
+                <div style={{ marginTop: precisaCmp || precisaFech || precisaAgua ? 10 : 0 }}>
                   <Segmentado chave="exp-per-h" valor={horas} label="Período do consumo por hora" opcoes={[['24', 'Últimas 24 h'], ['48', 'Últimas 48 h']]} aoMudar={(v) => mudar(() => setHoras(v))} />
                 </div>
               ) : null}
             </div></li>
           </ol>
-          {erro ? <div className="err" role="alert"><Icone n={carregando ? 'clock' : 'oct'} cls="sm" />{erro}</div> : null}
+          {erro ? <div className="err" role="alert"><Icone n={carregando || carregandoFech || carregandoAgua ? 'clock' : 'oct'} cls="sm" />{erro}</div> : null}
           <button className="btn btn--cta" style={{ marginTop: 'auto', width: '100%' }} disabled={!!erro} onClick={gerar}><Icone n="download" cls="sm" />{formato === 'xlsx' ? 'Exportar planilha' : 'Exportar CSV'}</button>
         </section>
 
