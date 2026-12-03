@@ -7,7 +7,8 @@
 // Cada linha gravada e publicada no broker MQTT ({base}/telemetria, RF05) a partir do cartao, so
 // considerada enviada depois do PUBACK (envio.*); com o cartao em falha, o ciclo e publicado
 // direto da RAM e o estado do cartao vai, retido, em {base}/evento/sd (aviso na plataforma).
-// Cada toque no botao vai em {base}/evento/botao. O alerta nos LEDs liga por comando MQTT ({base}/comando) ou pelo
+// Cada toque no botao vai em {base}/evento/botao, e o que o buzzer esta tocando vai, retido, em
+// {base}/evento/buzzer. O alerta nos LEDs liga por comando MQTT ({base}/comando) ou pelo
 // limiar local de temperatura de bancada; os demais limites e alertas ficam na plataforma.
 // Hora real: NTP, iniciado com o primeiro IP. Sem hora valida, timestamp_coleta fica vazio
 // e o par boot_id + uptime_s permite ao backend reconstruir a hora depois.
@@ -25,6 +26,8 @@
 //   sensor_presenca.*   sensor de distancia VL53L0X (I2C): passagens pelo feixe (tarefa de leitura propria)
 //   sensor_vibracao.*   sensor de vibracao MPU-6050 (I2C): aceleracao RMS por eixo e resultante (tarefa de
 //                       leitura propria, FIFO do chip)
+//   sensor_ultrassom.*  medidor de vazao ultrassonico TUF-2000M (Modbus RTU, RS485): vazao, velocidade,
+//                       qualidade do sinal e volume pelo totalizador do medidor (leitor Modbus proprio)
 //   barramento.*        segundo barramento I2C (Wire1), trava de acesso dividida pelos sensores I2C
 //                       e recuperacao de barramento I2C preso (Wire1 e LCD)
 //   adc_compartilhado.* trava de acesso ao ADC dividida pelo botao, energia e vazamento
@@ -62,6 +65,9 @@
 //   | SDA -> GPIO 16 | SCL -> GPIO 17 | XSHUT e GPIO1 soltos
 // Sensor de vibracao MPU-6050 / GY-521 (I2C 0x68, mesmo barramento Wire1): VCC -> 3V3 | GND -> GND
 //   | SDA -> GPIO 16 | SCL -> GPIO 17 | AD0 -> GND | INT solto
+// Medidor ultrassonico TUF-2000M (Modbus RTU, 9600 8N1, endereco 1), por modulo TTL-RS485 com direcao
+//   automatica: TXD do modulo -> GPIO 14 | RXD do modulo -> GPIO 15 | VCC -> 3V3 | GND -> GND
+//   | A e B -> A(+) e B(-) do medidor (GND comum com o medidor)
 // Modulo microSD (SPI): CS -> GPIO 5 | SCK -> GPIO 18 | MOSI -> GPIO 23 | MISO -> GPIO 19
 //                       VCC -> 5V | GND -> GND
 // LEDs (cada um com resistor proprio, catodo no GND):
@@ -80,6 +86,7 @@
 //   dependencias "Adafruit Unified Sensor", "Adafruit BusIO" e "Adafruit SH110X" (esta ultima exigida
 //   pelo pacote; so nos perfis com o ambiente); "VL53L0X" (Pololu, so nos perfis com a presenca).
 //   O MPU-6050 nao usa biblioteca: os registradores sao lidos direto (sensor_vibracao.cpp).
+//   O TUF-2000M nao usa biblioteca: o Modbus RTU (funcao 03 e CRC16) fica em sensor_ultrassom.cpp.
 // SD, SPI, Wire, WiFi, esp_task_wdt, o cliente MQTT do ESP-IDF (mqtt_client.h) e o leitor de
 // JSON cJSON ja vem com o pacote ESP32.
 // Watchdog de tarefas (WDT_TIMEOUT_S): vigia o loop() e as tarefas do botao, da energia, da
@@ -95,13 +102,15 @@
 //          EN ou desligar (o V+A do cartao aparece junto)
 //   R+Z    falha de medicao: vazao acima de 30 L/min (agua), corrente acima de 30 A ou tensao acima de 250 V (energia)
 //          ou aceleracao no limite da escala de 16 g (vibracao)
-//   R      falha de medicao de sinal analogico: energia (corrente ou tensao fora da faixa do ADC ou
-//          bias fora do esperado), vazamento (sinal instavel, sensor solto, ou acima do maximo) ou
-//          vibracao (valor congelado, gravidade ou temperatura interna do chip fora da faixa)
+//   R      falha de medicao de sinal: energia (corrente ou tensao fora da faixa do ADC ou
+//          bias fora do esperado), vazamento (sinal instavel, sensor solto, ou acima do maximo),
+//          vibracao (valor congelado, gravidade ou temperatura interna do chip fora da faixa) ou
+//          ultrassom (erro grave do medidor, totalizador em unidade nao aceita ou fora da escala)
 //   A+R    falha de medicao: janela de medicao maior que 15 s
 //   A+R+Z  falha de medicao de um sensor I2C: ambiente (sem resposta ou leitura fora da faixa),
 //          presenca (sem resposta ou erro de leitura) ou vibracao (sem resposta, chip nao
-//          reconhecido, chip reiniciado, FIFO estourada ou poucas amostras)
+//          reconhecido, chip reiniciado, FIFO estourada ou poucas amostras); tambem o ultrassom
+//          sem resposta Modbus
 //   A      sem Wi-Fi: medicao e gravacao no cartao continuam
 //   A+Z    com Wi-Fi, mas sem conexao com o broker MQTT
 //   V+Z piscando  portal do Wi-Fi aberto (o azul pisca a cada 0,5 s; no V+Z do LCD ele fica
@@ -354,4 +363,9 @@ void loop() {
   tratarMensagemRecebida();   // comandos do broker: alerta nos LEDs e ON/OFF do buzzer ativo
   atualizaLeds(agora);
   atualizaBuzzer(agora);
+  // O que o buzzer esta tocando, para a plataforma ({base}/evento/buzzer, retido): publicado na
+  // mudanca e, se o broker estiver fora nesse momento, na proxima conexao.
+  static uint8_t buzzerPublicado = 0xFF;
+  ModoBuzzer modo = modoBuzzer();
+  if (modo != buzzerPublicado && publicarEventoBuzzer(modo)) buzzerPublicado = modo;
 }
