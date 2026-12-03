@@ -13,7 +13,11 @@ test('converte energia e volume para as unidades do painel', () => {
 test('consumo por intervalo usa a diferença do acumulado e ignora quedas e lacunas', () => {
   assert.deepEqual(consumoPorIntervalo([10, 12, 15]), [2, 3]);
   assert.deepEqual(consumoPorIntervalo([null, 5, 9]), [0, 4]);   // dispositivo começou no meio
-  assert.deepEqual(consumoPorIntervalo([10, 3, 4]), [0, 1]);     // reinício sem restauração
+  assert.deepEqual(consumoPorIntervalo([10, 3, 4]), [3, 1]);     // reinício: o contador recomeçou do zero e já tem 3
+  assert.deepEqual(consumoPorIntervalo([10, 9.9, 10.5]).map(v => +v.toFixed(6)), [0, 0.6]); // queda pequena (ruído): zero
+  // Caso real (03/12): TUF-2000M zerado no medidor de 1.611,386 m³ para 0; no fim da hora, 1,58 m³.
+  assert.deepEqual(consumoPorIntervalo([1610.915, 1.58], ['TUF-2000M', 'TUF-2000M'], [60]), [1.58]);
+  assert.deepEqual(consumoPorIntervalo([1610.915, 80], ['TUF-2000M', 'TUF-2000M'], [60]), [0]);   // reinício com salto impossível
 });
 
 test('soma as séries de vários dispositivos', () => {

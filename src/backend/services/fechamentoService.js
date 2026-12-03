@@ -21,6 +21,8 @@ const DIA_MS = 86400000;
 const OFFSET_BRT = '-03:00';               // Brasília sem horário de verão desde 2019 (config.fusoHorario)
 const HORA_FECHAMENTO_MIN = 5;             // 00:05 BRT: dá tempo de a última leitura do dia chegar
 export const DIAS_RECUPERACAO = 7;
+// Mês consolidado do consultor (RF12; RNF01: 30 dias de D-1 formam o mês): ao ligar, fecha os 30 dias.
+export const DIAS_MES = 30;
 export const MAX_DIAS_CONSULTA = 90;
 const TABELA = 'fechamentos_diarios';
 
@@ -123,6 +125,26 @@ export async function recuperarFaltantes(agora = new Date(), n = DIAS_RECUPERACA
   return fechados;
 }
 
+/** Recalcula fechamentos existentes quando chegam leituras atrasadas de dias já encerrados. */
+export async function recalcularDias(dias, agora = new Date()) {
+  const ate = ontem(agora), de = diaAnterior(ate, MAX_DIAS_CONSULTA - 1);
+  const unicos = [...new Set(dias)].filter(dia => typeof dia === 'string' && dia >= de && dia <= ate).sort();
+  const recalculados = [];
+  for (const dia of unicos) {
+    await fecharDia(dia, agora);
+    recalculados.push(dia);
+  }
+  return recalculados;
+}
+
+/** Reconstruções de hora podem mover amostras de qualquer um dos dias cobertos pela recuperação. */
+export async function recalcularRecentes(agora = new Date(), n = DIAS_RECUPERACAO) {
+  const ate = ontem(agora);
+  const quantidade = Math.min(Math.max(Math.trunc(Number(n)) || DIAS_RECUPERACAO, 1), MAX_DIAS_CONSULTA);
+  const dias = Array.from({ length: quantidade }, (_, i) => diaAnterior(ate, i));
+  return recalcularDias(dias, agora);
+}
+
 const somar = (ls, campo) => (ls.every(l => l[campo] === null || l[campo] === undefined) ? null : arred(ls.reduce((a, l) => a + Number(l[campo] ?? 0), 0), 4));
 const paraEdificio = l => ({
   nome: l.edificio,
@@ -184,7 +206,7 @@ export async function listarFechamentos(dias = 7, agora = new Date()) {
 export function iniciarFechamento() {
   const log = err => console.warn('[fechamento] ' + err.message);
   setTimeout(() => {
-    recuperarFaltantes().then(d => { if (d.length) console.log('[fechamento] recuperado(s): ' + d.join(', ')); }, log);
+    recuperarFaltantes(new Date(), DIAS_MES).then(d => { if (d.length) console.log('[fechamento] recuperado(s): ' + d.join(', ')); }, log);
   }, 45000).unref();
   let timer;
   const agendar = () => {

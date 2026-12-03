@@ -190,6 +190,12 @@ export async function situacaoSensores() {
       if (medicoes[l.tipo_medicao]) continue;
       medicoes[l.tipo_medicao] = { valor: Number(l.valor), unidade: l.unidade, status: l.status, em: l.recorded_at };
     }
+    // Volume do último minuto: soma do volume dos ciclos válidos nos 60 s antes do ciclo mais recente
+    // (o volume de um ciclo de 10 s pula muito; o minuto é estável e serve para testes de volume).
+    const ciclos = doPerfil.filter(l => l.tipo_medicao === 'volume_periodo' && l.status === 'STATUS_NORMAL');
+    const ref = ciclos.length ? Date.parse(ciclos[0].recorded_at) : null;
+    const janela = ref === null ? [] : ciclos.filter(l => ref - Date.parse(l.recorded_at) < 60000);
+    const litrosMinuto = janela.length ? janela.reduce((a, l) => a + (paraReferencia('volume_periodo', Number(l.valor), l.unidade) ?? 0), 0) : null;
     // Troca recente: há leituras de outro perfil entre as recentes do dispositivo.
     const anterior = ls.map(l => perfilDe(d.id, l.sensor_id)?.id).find(id => id && id !== perfil?.id) ?? null;
     const mem = atual.get(d.id);
@@ -202,6 +208,7 @@ export async function situacaoSensores() {
       perfilAnterior: anterior,
       ultimaLeitura: ls[0]?.recorded_at ?? null,
       medicoes,
+      ultimoMinuto: { litros: litrosMinuto, ciclos: janela.length },
     });
   }
   const pendentes = [...quarentena.values()].map(q => ({

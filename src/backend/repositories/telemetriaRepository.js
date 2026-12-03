@@ -46,7 +46,7 @@ export async function registrarBoots(boots) {
 
 /**
  * Reconstrói a hora das leituras sem hora de um dispositivo (função telemetria_reconstroi_horas).
- * @returns {Promise<{ atualizadas: number, restam: number }>}
+ * @returns {Promise<{ atualizadas: number, restam: number, dias_afetados?: string[] }>}
  */
 export async function reconstruirHoras(deviceId) {
   const r = await exigirBanco().rpc('telemetria_reconstroi_horas', { p_device: deviceId });

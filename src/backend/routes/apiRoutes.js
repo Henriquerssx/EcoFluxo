@@ -79,8 +79,9 @@ apiRoutes.post('/sensores-agua/identificar', exigirPerfil('gestor'), express.jso
 // Luz de alerta comandada pelo painel (CT55): acender, apagar ou voltar ao estado dos alertas.
 apiRoutes.get('/luz-alerta', exigirPerfil('gestor'), obterLuzAlerta);
 apiRoutes.post('/luz-alerta', exigirPerfil('gestor'), express.json({ limit: '1kb' }), comandarLuzAlerta);
-// Fechamento automático do consumo de ontem (D-1, 00:05 BRT): relatório do consultor (Indicadores e Exportar).
-apiRoutes.get('/fechamentos', exigirPerfil('consultor'), obterFechamentos);
+// Fechamento automático do consumo de ontem (D-1, 00:05 BRT): Visão geral do gestor e Indicadores/Exportar do
+// consultor (Quadro 3: painéis consolidados em D-1 para o Coordenador de Facilities e o Consultor).
+apiRoutes.get('/fechamentos', exigirPerfil('gestor', 'consultor'), obterFechamentos);
 apiRoutes.post('/faturas/validar', exigirPerfil('consultor'), express.json({ limit: '4kb' }), conferirFatura);
 // Técnico(a) de manutenção: fila de campo, ficha técnica e atendimento dos alertas (RF08 / RF09).
 apiRoutes.get('/campo', exigirPerfil('tecnico'), obterCampo);

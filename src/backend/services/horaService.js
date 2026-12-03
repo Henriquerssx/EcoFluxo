@@ -6,6 +6,7 @@
 import * as telemetria from '../repositories/telemetriaRepository.js';
 import { invalidarCache } from './visaoGeralService.js';
 import { invalidarCache as invalidarComparacao } from './comparacaoService.js';
+import { recalcularDias, recalcularRecentes } from './fechamentoService.js';
 
 const INTERVALO_MS = 30000;        // conferência dos pendentes
 const RELEITURA_MS = 10 * 60000;   // relê do banco os dispositivos pendentes (ex.: após reiniciar o backend)
@@ -31,11 +32,13 @@ export async function processarPendentes() {
       lidoEm = Date.now();
     }
     let mudou = false;
+    const diasAfetados = new Set();
     for (const id of [...pendentes]) {
       const r = await telemetria.reconstruirHoras(id);
       if (r.atualizadas > 0) {
         mudou = true;
         estadoHoras.atualizadas += r.atualizadas;
+        for (const dia of r.dias_afetados ?? []) diasAfetados.add(dia);
       }
       if (r.restam === 0) pendentes.delete(id);
     }
@@ -43,6 +46,8 @@ export async function processarPendentes() {
     if (mudou) {
       invalidarCache();
       invalidarComparacao();
+      const recalcular = diasAfetados.size ? recalcularDias([...diasAfetados]) : recalcularRecentes();
+      await recalcular.catch(err => console.error('[fechamento] ' + err.message));
     }
     estadoHoras.ultimoErro = null;
   } catch (err) {

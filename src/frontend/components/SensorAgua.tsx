@@ -6,7 +6,7 @@
 // e acumulado do ESP32). Quando o sensor não é reconhecido, a gestão responde qual está instalado e as
 // leituras guardadas entram na plataforma. Recarrega com a versão do painel (leitura nova) e ao
 // reconectar ('ecofluxo:atualizar').
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import type { DispositivoAgua, LeituraSensorAgua, PendenciaSensorAgua, PerfilSensorAgua, PerfilSensorAguaId, SensoresAgua } from '@/lib/tipos';
 import { buscarSensoresAgua, informarSensorAgua } from '@/lib/api';
 import { fAuto, fDec, haQuanto } from '@/lib/formato';
@@ -20,18 +20,27 @@ const POR: Record<string, string> = {
 };
 const TIPO: Record<string, string> = { invasivo: 'Invasivo', ultrassonico: 'Ultrassônico' };
 const LMIN_POR_M3H = 1000 / 60;
+const CICLO_S = 10;   // ciclo de medição da bancada (firmware: INTERVALO_MS)
+/** Volume do ciclo (em L) como vazão média do ciclo, em L/min. */
+const mediaLmin = (litros: number) => (litros / CICLO_S) * 60;
 
 const falhou = (l?: LeituraSensorAgua) => l?.status === 'STATUS_SENSOR_FAULT';
 const valor = (l: LeituraSensorAgua | undefined, dec?: number) => (!l ? '—' : falhou(l) ? 'falha' : dec === undefined ? fAuto(l.valor) : fDec(l.valor, dec));
 
-function Bloco({ icone, rotulo, l, dec, un, extra, aviso }: { icone: NomeIcone; rotulo: string; l?: LeituraSensorAgua; dec?: number; un?: string; extra?: React.ReactNode; aviso?: boolean }) {
+function Bloco({ icone, rotulo, l, dec, un, extra, aviso, unAbaixo }: { icone: NomeIcone; rotulo: string; l?: LeituraSensorAgua; dec?: number; un?: string; extra?: React.ReactNode; aviso?: boolean; unAbaixo?: boolean }) {
   const f = falhou(l);
+  const texto = valor(l, dec);
+  const unidade = l && !f ? un ?? unidadeTela(l.unidade) : '';
+  // Tamanho em caracteres (a unidade tem 62% da fonte do número): a fonte acompanha a largura do bloco.
+  // Com a unidade na linha de baixo (vazão em m³/h, velocidade em m/s), conta só o número.
+  const tamanho = texto.length + (unidade && !unAbaixo ? (unidade.length + 1) * 0.62 : 0);
   return (
     <div className={'agua-it' + (f || aviso ? ' agua-it--warn' : '')}>
       <span className="agua-ic" aria-hidden="true"><Icone n={f ? 'tri' : icone} cls="sm" /></span>
       <div>
         <small>{rotulo}</small>
-        <b className="num">{valor(l, dec)}{l && !f ? <i> {un ?? unidadeTela(l.unidade)}</i> : null}</b>
+        <b className="num agua-num" style={{ '--n': tamanho } as CSSProperties}>{texto}{unidade && !unAbaixo ? <i>{'\u00a0' + unidade}</i> : null}</b>
+        {unidade && unAbaixo ? <i className="num agua-un">{unidade}</i> : null}
         {f ? <span className="agua-sub">leitura com falha, fora dos totais</span> : extra}
       </div>
     </div>
@@ -53,7 +62,7 @@ function Qualidade({ l, minimo }: { l?: LeituraSensorAgua; minimo: number }) {
             <div className="agua-barra" role="meter" aria-valuemin={0} aria-valuemax={99} aria-valuenow={v} aria-label="Qualidade do sinal">
               <span style={{ width: (v / 99) * 100 + '%' }} /><i style={{ left: (minimo / 99) * 100 + '%' }} />
             </div>
-            <span className="agua-sub">{baixa ? 'Sinal baixo: conferir o acoplamento dos transdutores (gel) e o tubo cheio' : 'Sinal bom (mínimo confiável: ' + minimo + ')'}</span>
+            <span className="agua-sub">{baixa ? 'Sinal baixo: confira o gel e o cano cheio' : 'Sinal bom'}</span>
           </>
         ) : f ? <span className="agua-sub">leitura com falha</span> : null}
       </div>
@@ -64,6 +73,8 @@ function Qualidade({ l, minimo }: { l?: LeituraSensorAgua; minimo: number }) {
 function Medidor({ d }: { d: DispositivoAgua }) {
   const p = d.perfil, m = d.medicoes;
   const vz = m.vazao_instantanea;
+  // Volume do último minuto (backend): estável para acompanhar um teste de volume.
+  const minuto = d.ultimoMinuto && d.ultimoMinuto.litros !== null && d.ultimoMinuto.ciclos ? { litros: d.ultimoMinuto.litros, ciclos: d.ultimoMinuto.ciclos } : null;
   const lmin = vz && !falhou(vz) && /m3\/h|m³\/h/i.test(vz.unidade) ? vz.valor * LMIN_POR_M3H : null;
   return (
     <div className="agua-disp">
@@ -82,17 +93,21 @@ function Medidor({ d }: { d: DispositivoAgua }) {
       ) : null}
       {p?.id === 'TUF-2000M' ? (
         <div className="agua-grid">
-          <Bloco icone="drop" rotulo="Vazão" l={vz} dec={4}
-            extra={lmin !== null ? <span className="agua-sub">{(lmin < 0 ? '' : '= ') + fDec(lmin, 2) + ' L/min' + (lmin < 0 ? ': fluxo reverso ou ruído perto do zero' : '')}</span> : undefined} />
-          <Bloco icone="wave" rotulo="Velocidade do fluxo" l={m.velocidade_fluxo} dec={3} extra={<span className="agua-sub">medida pelo tempo de trânsito do ultrassom</span>} />
+          <Bloco icone="drop" rotulo="Vazão" l={vz} dec={4} unAbaixo
+            extra={lmin !== null ? <span className="agua-sub">{'= ' + fDec(lmin, 2) + ' L/min' + (lmin < 0 ? ' · sentido contrário' : '')}</span> : undefined} />
+          <Bloco icone="wave" rotulo="Velocidade do fluxo" l={m.velocidade_fluxo} dec={3} unAbaixo />
           <Qualidade l={m.qualidade_sinal} minimo={p.qualidadeMinima ?? 60} />
-          <Bloco icone="gauge" rotulo="Totalizador do medidor" l={m.volume_acumulado} dec={3} extra={<span className="agua-sub">conta mesmo com o ESP32 desligado</span>} />
-          <Bloco icone="clock" rotulo="Volume no ciclo" l={m.volume_periodo && !falhou(m.volume_periodo) ? { ...m.volume_periodo, valor: m.volume_periodo.valor * 1000, unidade: 'L' } : m.volume_periodo} dec={2} />
+          <Bloco icone="gauge" rotulo="Volume acumulado" l={m.volume_acumulado && !falhou(m.volume_acumulado) ? { ...m.volume_acumulado, valor: m.volume_acumulado.valor * 1000, unidade: 'L' } : m.volume_acumulado} dec={3}
+            extra={m.volume_acumulado && !falhou(m.volume_acumulado) ? <span className="agua-sub">{'= ' + fDec(m.volume_acumulado.valor, 4) + ' m³ no total'}</span> : undefined} />
+          <Bloco icone="clock" rotulo="Volume no último minuto" dec={3} un="L"
+            l={minuto ? { valor: minuto.litros, unidade: 'L', status: 'STATUS_NORMAL', em: d.ultimaLeitura ?? '' } : undefined}
+            extra={minuto ? <span className="agua-sub">{'soma dos últimos ' + minuto.ciclos * CICLO_S + ' s'}</span> : undefined} />
         </div>
       ) : p?.id === 'YF-S201' ? (
         <div className="agua-grid agua-grid--3">
           <Bloco icone="drop" rotulo="Vazão" l={vz} dec={2} />
-          <Bloco icone="clock" rotulo="Volume no ciclo" l={m.volume_periodo} dec={2} />
+          <Bloco icone="clock" rotulo="Volume no ciclo" l={m.volume_periodo} dec={2}
+            extra={m.volume_periodo && !falhou(m.volume_periodo) ? <span className="agua-sub">{'nos últimos 10 s · ≈ ' + fDec(mediaLmin(m.volume_periodo.valor), 1) + ' L/min'}</span> : undefined} />
           <Bloco icone="gauge" rotulo="Volume acumulado" l={m.volume_acumulado} dec={2} extra={<span className="agua-sub">contado pelo ESP32 a partir dos pulsos</span>} />
         </div>
       ) : (

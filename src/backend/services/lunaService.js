@@ -352,7 +352,7 @@ export const FOCO = {
 
 /* ---------- Contexto da tela e ajustes da pessoa ---------- */
 const TELAS = {
-  visao: 'Visão geral', ativos: 'Ativos', alertas: 'Central de alertas', limites: 'Limites de alerta',
+  visao: 'Visão geral', ativos: 'Ativos', alertas: 'Central de alertas', limites: 'Limites de alerta', fechamento: 'Fechamento de ontem',
   indicadores: 'Indicadores de consumo', comparar: 'Comparar edifícios', faturas: 'Validar fatura', exportar: 'Exportar dados',
   inicio: 'Início do app de campo', 'campo-alertas': 'Fila de alertas do app de campo', conta: 'Conta', ficha: 'Ficha do alerta',
 };
@@ -447,7 +447,7 @@ function cartoesDe(resultados) {
 }
 
 /* ---------- Ações: botões que navegam pela plataforma (não gastam chamada ao Gemini) ---------- */
-const TELAS_DO_PERFIL = { gestor: ['visao', 'ativos', 'alertas', 'limites'], consultor: ['indicadores', 'comparar', 'faturas', 'exportar'], tecnico: [] };
+const TELAS_DO_PERFIL = { gestor: ['visao', 'ativos', 'alertas', 'limites', 'fechamento'], consultor: ['indicadores', 'comparar', 'faturas', 'exportar'], tecnico: [] };
 const NOME_ACAO = { alertas: 'Abrir a Central de alertas', comparar: 'Abrir Comparar edifícios', exportar: 'Exportar o relatório (Excel ou CSV)', ativos: 'Abrir Ativos' };
 /** Até 3 ações para o perfil, a partir dos dados usados na resposta; só telas que o perfil acessa. */
 export function acoesDe(resultados, perfil, ctx = contextoValido({})) {

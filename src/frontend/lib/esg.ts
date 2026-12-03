@@ -115,7 +115,7 @@ export function abaMetodologia(c: Comparacao | null, extras: Valor[][] = []): Ab
     ['Gerado em (BRT)', dataHoraBrt(Date.now())],
     ['Fonte', 'Plataforma EcoFluxo: leituras do ESP32 da bancada (MQTT) gravadas no Supabase'],
     ['Período', c ? 'Últimos ' + c.dias + ' dias, em janelas de 24 h até ' + dataHoraBrt(c.atualizadoEm) : 'Consumo por hora das últimas 24 h ou 48 h'],
-    ['Consumo', 'Diferença do acumulado de energia (Wh -> kWh) e de água (L -> m³) entre as fronteiras de cada janela; queda do acumulado conta como zero'],
+    ['Consumo', 'Diferença do acumulado de energia (Wh -> kWh) e de água (L -> m³) entre as fronteiras de cada janela; se o contador recomeçou do zero (queda para a metade ou menos), conta o valor novo; queda pequena conta como zero'],
     ['Leituras válidas (RN08)', 'Leituras marcadas como falha de sensor (STATUS_SENSOR_FAULT) ficam fora de todos os cálculos'],
     ['Normalização (RN05)', 'EUI = kWh / área útil (m²); WUI = m³ / área útil; por ocupante = consumo / ocupantes cadastrados; anualizada = período × 365 / dias'],
     ['Índice ponderado', 'Inspirado no desempenho operacional do LEED v4.1 O+M (Arc): energia ' + (m ? m.pontosLeed.energia : 33) + ' pontos (½ kWh/m², ½ kWh/ocupante) e água ' + (m ? m.pontosLeed.agua : 15) + ' pontos (L/ocupante·dia); pesos ' + (m ? fDec(m.pesos.energia * 100, 1) + '% e ' + fDec(m.pesos.agua * 100, 1) + '%' : '68,8% e 31,3%')],

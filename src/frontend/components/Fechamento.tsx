@@ -1,13 +1,14 @@
 'use client';
-// Fechamento automático do consumo de ontem (D-1), no gestor (Visão geral) e no consultor
+// Fechamento automático do consumo de ontem (D-1), no gestor (menu lateral > Relatórios) e no consultor
 // (Indicadores): o backend fecha o dia às 00:05 BRT (services/fechamentoService.js) e a tela só lê o
 // que já está pronto. Mostra o total do portfólio, a comparação com o dia anterior, cada edifício e os
-// últimos 7 dias. Recarrega sozinho quando a conexão volta ('ecofluxo:atualizar').
+// últimos 7 dias; o consultor vê também o fechamento dos últimos 30 dias, o mês consolidado dos
+// indicadores ESG (RF12; RNF01). Recarrega sozinho quando a conexão volta ('ecofluxo:atualizar').
 import { useEffect, useState } from 'react';
 import type { Fechamento, Fechamentos, TotaisFechamento } from '@/lib/tipos';
 import { buscarFechamentos } from '@/lib/api';
 import { dataHoraBrt, fAuto, fDec } from '@/lib/formato';
-import { Icone, Segmentado, type NomeIcone } from './ui';
+import { Cabecalho, Icone, Segmentado, type NomeIcone } from './ui';
 
 const DIAS_SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 /** 2026-12-02 -> "ter, 02/12" */
@@ -53,25 +54,69 @@ const resumo = (f: Fechamento) => {
 };
 const qualidade = (f: Fechamento) => (f.completo.energia && f.completo.agua ? resumo(f) : 'Medição parcial: ' + [!f.completo.energia && 'energia', !f.completo.agua && 'água'].filter(Boolean).join(' e ') + ' sem leitura de todos os medidores');
 
+/** Soma de um total ao longo dos dias; null se nenhum dia tem o valor. */
+const somaDias = (fs: Fechamento[], campo: keyof TotaisFechamento) => (fs.every((x) => x.total[campo] === null) ? null : fs.reduce((a, x) => a + (x.total[campo] ?? 0), 0));
+const DIAS_MES = 30;
+
+function TabelaDias({ dias, total }: { dias: Fechamento[]; total?: TotaisFechamento }) {
+  return (
+    <table className="tbl">
+      <thead><tr><th>Dia</th><th className="r">Energia</th><th className="r">Água</th><th className="r">Emissões</th><th className="r">Custo estimado</th><th>Medição</th></tr></thead>
+      <tbody>
+        {total ? (
+          <tr className="fech-total">
+            <td><b>{'Total · ' + dias.length + ' dia' + (dias.length === 1 ? '' : 's')}</b></td>
+            <td className="r num"><b>{num(total.energiaKwh, 'kWh')}</b></td>
+            <td className="r num"><b>{num(total.aguaM3, 'm³')}</b></td>
+            <td className="r num"><b>{num(total.emissaoKg, 'kg')}</b></td>
+            <td className="r num"><b>{reais(custo(total))}</b></td>
+            <td><b>{dias.filter((x) => x.completo.energia && x.completo.agua).length + ' completos'}</b></td>
+          </tr>
+        ) : null}
+        {dias.map((x) => (
+          <tr key={x.dia}>
+            <td>{rotuloDia(x.dia)}</td>
+            <td className="r num">{num(x.total.energiaKwh, 'kWh')}</td>
+            <td className="r num">{num(x.total.aguaM3, 'm³')}</td>
+            <td className="r num">{num(x.total.emissaoKg, 'kg')}</td>
+            <td className="r num">{reais(custo(x.total))}</td>
+            <td>{x.completo.energia && x.completo.agua ? 'Completa' : 'Parcial'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export function FechamentoOntem({ perfil }: { perfil: 'gestor' | 'consultor' }) {
   const [d, setD] = useState<Fechamentos | null>(null);
   const [falhou, setFalhou] = useState(false);
-  const [aba, setAba] = useState<'edificios' | 'dias'>('edificios');
+  const [aba, setAba] = useState<'edificios' | 'dias' | 'mes'>('edificios');
+  // Gestor: o dia e a semana. Consultor: também o mês consolidado (30 dias) dos indicadores ESG.
+  const diasBusca = perfil === 'consultor' ? DIAS_MES : 7;
 
   useEffect(() => {
     let vivo = true;
-    const carregar = () => void buscarFechamentos(7).then((r) => { if (!vivo) return; if (r?.fechamentos) { setD(r); setFalhou(false); } else setFalhou(true); });
+    const carregar = () => void buscarFechamentos(diasBusca).then((r) => { if (!vivo) return; if (r?.fechamentos) { setD(r); setFalhou(false); } else setFalhou(true); });
     carregar();
     window.addEventListener('ecofluxo:atualizar', carregar);
     return () => { vivo = false; window.removeEventListener('ecofluxo:atualizar', carregar); };
-  }, []);
+  }, [diasBusca]);
 
   const f = d?.fechamentos.find((x) => x.dia === d.referencia) ?? null;
   const ant = d && f ? d.fechamentos.find((x) => x.dia < f.dia) : undefined;
   const titulo = 'Fechamento de ontem' + (f ? ' · ' + rotuloDia(f.dia) : '');
   const cap = perfil === 'gestor'
     ? 'Total do dia anterior (00:00 a 24:00), fechado automaticamente à meia-noite'
-    : 'Base do relatório ESG do dia: consumo, emissões de escopo 2 e custo estimado';
+    : 'Fechamento diário (D-1) e dos últimos 30 dias: consumo, emissões de escopo 2 e custo estimado, base do relatório ESG';
+  const mes = d ? d.fechamentos.slice(0, DIAS_MES) : [];
+  const totalMes: TotaisFechamento | undefined = d ? {
+    energiaKwh: somaDias(mes, 'energiaKwh'), aguaM3: somaDias(mes, 'aguaM3'), emissaoKg: somaDias(mes, 'emissaoKg'),
+    custoEnergia: somaDias(mes, 'custoEnergia'), custoAgua: somaDias(mes, 'custoAgua'),
+  } : undefined;
+  const opcoes: [typeof aba, string][] = perfil === 'consultor'
+    ? [['edificios', 'Por edifício'], ['dias', 'Últimos 7 dias'], ['mes', 'Últimos 30 dias']]
+    : [['edificios', 'Por edifício'], ['dias', 'Últimos 7 dias']];
 
   return (
     <section className="card fech" aria-label="Fechamento do consumo de ontem">
@@ -98,7 +143,7 @@ export function FechamentoOntem({ perfil }: { perfil: 'gestor' | 'consultor' }) 
 
           <div className="chead" style={{ marginTop: 14, marginBottom: 4 }}>
             <div className="cap">{qualidade(f)}</div>
-            <Segmentado chave={'fech-' + perfil} valor={aba} label="Detalhe do fechamento" opcoes={[['edificios', 'Por edifício'], ['dias', 'Últimos 7 dias']]} aoMudar={setAba} />
+            <Segmentado chave={'fech-' + perfil} valor={aba} label="Detalhe do fechamento" opcoes={opcoes} aoMudar={setAba} />
           </div>
           <div className="tw">
             {aba === 'edificios' ? (
@@ -117,22 +162,10 @@ export function FechamentoOntem({ perfil }: { perfil: 'gestor' | 'consultor' }) 
                   ))}
                 </tbody>
               </table>
+            ) : aba === 'dias' ? (
+              <TabelaDias dias={d.fechamentos.slice(0, 7)} />
             ) : (
-              <table className="tbl">
-                <thead><tr><th>Dia</th><th className="r">Energia</th><th className="r">Água</th><th className="r">Emissões</th><th className="r">Custo estimado</th><th>Medição</th></tr></thead>
-                <tbody>
-                  {d.fechamentos.map((x) => (
-                    <tr key={x.dia}>
-                      <td>{rotuloDia(x.dia)}</td>
-                      <td className="r num">{num(x.total.energiaKwh, 'kWh')}</td>
-                      <td className="r num">{num(x.total.aguaM3, 'm³')}</td>
-                      <td className="r num">{num(x.total.emissaoKg, 'kg')}</td>
-                      <td className="r num">{reais(custo(x.total))}</td>
-                      <td>{x.completo.energia && x.completo.agua ? 'Completa' : 'Parcial'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <TabelaDias dias={mes} total={totalMes} />
             )}
           </div>
           <div className="fech-rod">
@@ -144,5 +177,15 @@ export function FechamentoOntem({ perfil }: { perfil: 'gestor' | 'consultor' }) 
         </>
       )}
     </section>
+  );
+}
+
+/** Tela Fechamento de ontem (gestor, menu lateral > Relatórios): o fechamento D-1 de cada edifício. */
+export function TelaFechamento() {
+  return (
+    <>
+      <Cabecalho titulo="Fechamento de ontem" crumb="Fechamento de ontem" eyebrow="Consumo de energia e água do dia anterior, fechado automaticamente à meia-noite" />
+      <FechamentoOntem perfil="gestor" />
+    </>
   );
 }

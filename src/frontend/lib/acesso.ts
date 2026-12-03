@@ -11,7 +11,7 @@ export const COOKIE_SESSAO = 'ecofluxo_sessao';
  * PAGINAS_DO_PERFIL em src/backend/models/sessao.js.
  */
 export const ROTAS: Record<Perfil, readonly string[]> = {
-  gestor: ['/', '/ativos', '/alertas', '/limites'],
+  gestor: ['/', '/ativos', '/alertas', '/limites', '/fechamento'],
   consultor: ['/indicadores', '/comparar', '/faturas', '/exportar'],
   tecnico: ['/campo'],
 };

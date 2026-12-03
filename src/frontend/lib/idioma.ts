@@ -166,7 +166,7 @@ const DIC_BASE: Record<string, string> = {
   'informado pela gestão': 'set by facilities management', 'Invasivo': 'Invasive', 'Ultrassônico': 'Ultrasonic', 'sensor de água': 'water sensor',
   'Sensor de fluxo invasivo': 'Invasive flow sensor', 'Medidor ultrassônico não invasivo': 'Non-invasive ultrasonic meter',
   'Turbina instalada dentro do cano; o ESP32 conta os pulsos (vazão em L/min, volume em L).': 'Turbine installed inside the pipe; the ESP32 counts the pulses (flow in L/min, volume in L).',
-  'Transdutores presos por fora do cano, lidos por Modbus RTU: vazão (m³/h), velocidade do fluxo, qualidade do sinal e o totalizador do próprio medidor.': 'Transducers clamped outside the pipe, read over Modbus RTU: flow (m³/h), flow velocity, signal quality and the meter’s own totalizer.',
+  'Transdutores presos por fora do cano, lidos por Modbus RTU a cada segundo: vazão (m³/h), velocidade do fluxo e qualidade do sinal; o volume é a soma da vazão no tempo, feita pelo ESP32.': 'Transducers clamped outside the pipe, read over Modbus RTU every second: flow (m³/h), flow velocity and signal quality; the volume is the flow summed over time by the ESP32.',
   'Troca de sensor detectada:': 'Sensor change detected:', '. O tratamento das leituras mudou sozinho, e o consumo não soma o salto entre o contador antigo e o novo.': '. Readings are now handled automatically for the new sensor, and consumption does not add the jump between the old and new counters.',
   'Velocidade do fluxo': 'Flow velocity', 'Qualidade do sinal': 'Signal quality', 'Totalizador do medidor': 'Meter totalizer',
   'medida pelo tempo de trânsito do ultrassom': 'measured by ultrasonic transit time', 'conta mesmo com o ESP32 desligado': 'keeps counting even with the ESP32 off',

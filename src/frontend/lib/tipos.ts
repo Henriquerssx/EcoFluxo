@@ -371,6 +371,8 @@ export interface DispositivoAgua {
   perfilAnterior: string | null;
   ultimaLeitura: string | null;
   medicoes: Record<string, LeituraSensorAgua>;
+  /** Soma do volume dos ciclos válidos no último minuto, em litros (null sem ciclo válido). */
+  ultimoMinuto?: { litros: number | null; ciclos: number };
 }
 export interface PendenciaSensorAgua {
   dispositivo: string;

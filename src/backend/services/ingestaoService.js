@@ -13,6 +13,7 @@ import { invalidarCache } from './visaoGeralService.js';
 import { avaliarLeituras, limiaresAtuais } from './motorAlertasService.js';
 import { leituraEspuria, limiteFisicoPara } from '../models/regrasAlerta.js';
 import { invalidarCache as invalidarComparacao } from './comparacaoService.js';
+import { recalcularDias, diaBrt } from './fechamentoService.js';
 import { responderSync } from './syncService.js';
 import { tratarEventoSd } from './cartaoSdService.js';
 import { marcarPendentes } from './horaService.js';
@@ -291,6 +292,14 @@ export async function descarregar() {
     estadoIngestao.ultimoErro = null;
     invalidarCache();
     invalidarComparacao();
+    const agoraFechamento = new Date();
+    const diasAtrasados = [...new Set(gravadas
+      .filter(l => Number.isFinite(Date.parse(l.recorded_at)))
+      .map(l => diaBrt(new Date(l.recorded_at)))
+      .filter(dia => dia < diaBrt(agoraFechamento)))];
+    if (diasAtrasados.length) {
+      recalcularDias(diasAtrasados, agoraFechamento).catch(err => console.error('[fechamento] ' + err.message));
+    }
     emitir('telemetria', { gravadas: gravadas.length, em: agora });
     // Alertas: só leituras ao vivo (o backlog do cartão é histórico). Não seguram a gravação.
     const paraAlertas = gravadas.filter(g => g.hora_origem !== 'recepcao' || vivas.has(chaveLeitura(g)));

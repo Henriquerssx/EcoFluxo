@@ -61,7 +61,7 @@ export const PERFIS = {
     nome: 'TUF-2000M',
     tipo: 'ultrassonico',
     titulo: 'Medidor ultrassônico não invasivo',
-    descricao: 'Transdutores presos por fora do cano, lidos por Modbus RTU: vazão (m³/h), velocidade do fluxo, qualidade do sinal e o totalizador do próprio medidor.',
+    descricao: 'Transdutores presos por fora do cano, lidos por Modbus RTU a cada segundo: vazão (m³/h), velocidade do fluxo e qualidade do sinal; o volume é a soma da vazão no tempo, feita pelo ESP32.',
     medicoes: { vazao_instantanea: 'm3/h', velocidade_fluxo: 'm/s', qualidade_sinal: '0-99', volume_periodo: 'm3', volume_acumulado: 'm3' },
     // Vazão nos dois sentidos (negativa = fluxo reverso): até 60 m³/h (1.000 L/min), o que cobre
     // tubulação predial até DN50 a 8 m/s. Velocidade máxima do medidor: ±32 m/s.
@@ -69,7 +69,9 @@ export const PERFIS = {
       vazao_instantanea: [-1000, 1000], velocidade_fluxo: [-32, 32], qualidade_sinal: [0, 99],
       volume_periodo: [0, null], volume_acumulado: [0, null],
     },
-    acumuladoNoMedidor: true,
+    // Volume pela soma da vazão no ESP32 (03/12), não pelo totalizador do medidor: na bancada o
+    // totalizador saiu 5 a 10 vezes o volume real, conforme o multiplicador configurado no medidor.
+    acumuladoNoMedidor: false,
     // Manual do TUF-2000M: qualidade do sinal (Q) a partir de 60 dá medição confiável.
     qualidadeMinima: 60,
   },
@@ -159,8 +161,8 @@ export function saltoMaximoM3(sensorId, duracaoMs) {
  * Limite de consumo de cada intervalo do acumulado de água (para consumoPorIntervalo), a partir das
  * leituras usadas nas fronteiras: vazão máxima do perfil × o tempo entre as duas leituras comparadas
  * (não o tamanho da janela: com o ESP32 desligado 12 h, o totalizador do TUF-2000M soma as 12 h numa
- * leitura só). Totalizador do medidor em 0 não é base: é o valor publicado antes da primeira leitura
- * Modbus, e o salto até o valor real não é consumo.
+ * leitura só). Leituras inválidas já foram excluídas da consulta; 0 com STATUS_NORMAL é uma base
+ * válida. Sem leitura de base, `a` é null e o consumo continua desconhecido.
  * @param {({ valor: any, recorded_at: string, sensor_id?: string }|null)[]} lidos  n + 1 leituras
  * @param {Date[]} fronteiras  n + 1 instantes
  * @returns {(number|null)[]} n limites em m³ (null = sem limite)
@@ -170,7 +172,6 @@ export function maximosDoAcumulado(lidos, fronteiras) {
     const a = lidos[i], b = lidos[i + 1];
     const perfil = perfilPeloSensorId(b?.sensor_id);
     if (!perfil || !b) return null;
-    if (a && perfil.acumuladoNoMedidor && perfilPeloSensorId(a.sensor_id)?.id === perfil.id && Number(a.valor) === 0) return 0;
     const de = a ? Date.parse(a.recorded_at) : f.getTime();
     return saltoMaximoM3(b.sensor_id, Math.max(Date.parse(b.recorded_at) - de, fronteiras[i + 1].getTime() - f.getTime()));
   });

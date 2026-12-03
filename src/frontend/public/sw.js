@@ -30,7 +30,7 @@ const TELAS_VALIDADE_MS = 6 * 60 * 60 * 1000;
 const ICONES = ['/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png', '/icons/favicon-32.png'];
 // Telas de cada perfil (as mesmas de lib/acesso.ts); a primeira é o início.
 const TELAS_DO_PERFIL = {
-  gestor: ['/', '/ativos', '/alertas', '/limites'],
+  gestor: ['/', '/ativos', '/alertas', '/limites', '/fechamento'],
   consultor: ['/indicadores', '/comparar', '/faturas', '/exportar'],
   tecnico: ['/campo'],
 };

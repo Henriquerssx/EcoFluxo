@@ -38,6 +38,9 @@ mock.module('../services/motorAlertasService.js', { namedExports: {
 mock.module('../services/eventosService.js', { namedExports: { emitir: (tipo, dados) => estado.eventos.push({ tipo, ...dados }) } });
 mock.module('../services/visaoGeralService.js', { namedExports: { invalidarCache: () => {} } });
 mock.module('../services/comparacaoService.js', { namedExports: { invalidarCache: () => {} } });
+mock.module('../services/fechamentoService.js', { namedExports: {
+  recalcularDias: async () => [], diaBrt: d => new Date(d.getTime() - 3 * 3600000).toISOString().slice(0, 10),
+} });
 mock.module('../services/syncService.js', { namedExports: { responderSync: async () => null } });
 mock.module('../services/cartaoSdService.js', { namedExports: { tratarEventoSd: async () => null } });
 mock.module('../services/horaService.js', { namedExports: { marcarPendentes: () => {} } });
@@ -284,7 +287,7 @@ test('Consumo: salto maior que o sensor mede no intervalo não é consumo (total
   assert.deepEqual(consumoPorIntervalo([0, 0, 1610.761, 1610.9], ['TUF-2000M', 'TUF-2000M', 'TUF-2000M', 'TUF-2000M'], lim).map(v => +v.toFixed(3)), [0, 0, 0.139]);
 });
 
-test('Consumo: o limite do salto usa o tempo entre as leituras, e totalizador em 0 não é base', () => {
+test('Consumo: zero normal do totalizador é base válida; leitura ausente continua sem base', () => {
   const H = 3600000, t0 = Date.parse('2026-12-03T00:00:00Z');
   const fr = n => Array.from({ length: n + 1 }, (_, i) => new Date(t0 + i * H));
   const tuf = (valor, ms) => ({ valor, recorded_at: new Date(ms).toISOString(), sensor_id: 'TUF-2000M' });
@@ -293,10 +296,21 @@ test('Consumo: o limite do salto usa o tempo entre as leituras, e totalizador em
   const lim = modelo.maximosDoAcumulado(desligado, fr(13));
   assert.ok(lim[12] >= 70, 'limite pelas 12,5 h entre as leituras: ' + lim[12]);
   assert.deepEqual(consumoPorIntervalo(desligado.map(l => l.valor), desligado.map(l => l.sensor_id), lim).at(-1), 70);
-  // Medidor novo: totalizador publicado como 0 e, num dia, 800 m³ (abaixo dos 1.440 m³/dia): não é consumo.
+  // Totalizador zerado e normal: 0 -> 1 m³ em uma hora deve contar como consumo.
+  const primeiraHora = [tuf(0, t0 - 1000), tuf(1, t0 + H)];
+  const limitePrimeiraHora = modelo.maximosDoAcumulado(primeiraHora, fr(1));
+  assert.ok(limitePrimeiraHora[0] >= 1);
+  assert.deepEqual(consumoPorIntervalo([0, 1], ['TUF-2000M', 'TUF-2000M'], limitePrimeiraHora), [1]);
+  // Sem leitura de base, o limite existe, mas não inventa consumo.
+  const semBase = modelo.maximosDoAcumulado([null, tuf(1, t0 + H)], fr(1));
+  assert.ok(semBase[0] > 0);
+  assert.deepEqual(consumoPorIntervalo([null, 1], [null, 'TUF-2000M'], semBase), [0]);
+  // 800 m³ em um dia é plausível para o limite do perfil e conta desde o zero válido.
   const dia = [tuf(0, t0 - 1000), tuf(800, t0 + 23 * H)];
-  assert.deepEqual(modelo.maximosDoAcumulado(dia, [new Date(t0), new Date(t0 + 24 * H)]), [0]);
-  assert.deepEqual(consumoPorIntervalo([0, 800], ['TUF-2000M', 'TUF-2000M'], [0]), [0]);
+  const limiteDia = modelo.maximosDoAcumulado(dia, [new Date(t0), new Date(t0 + 24 * H)]);
+  assert.ok(limiteDia[0] >= 800);
+  assert.deepEqual(consumoPorIntervalo([0, 800], ['TUF-2000M', 'TUF-2000M'], limiteDia), [800]);
+  assert.deepEqual(consumoPorIntervalo([0, 80], ['TUF-2000M', 'TUF-2000M'], [60]), [0]);
   // YF-S201 (contador do ESP32) começa em 0 de verdade: sem a regra do zero.
   const yf = [{ valor: 0, recorded_at: new Date(t0).toISOString(), sensor_id: 'YF-S201' }, { valor: 0.5, recorded_at: new Date(t0 + H).toISOString(), sensor_id: 'YF-S201' }];
   assert.ok(Math.abs(modelo.maximosDoAcumulado(yf, fr(1))[0] - 3.6) < 1e-12);

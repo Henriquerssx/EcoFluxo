@@ -96,6 +96,15 @@ test('Idempotente: fechar o mesmo dia de novo não duplica; pedidos simultâneos
   assert.equal(tabela.size, 2);
 });
 
+test('Leitura atrasada: recalcula e substitui fechamento já gravado do dia afetado', async () => {
+  await svc.fecharDia('2026-12-02', MANHA);
+  consumo = () => ({ ...PADRAO(), aguaM3: 9, diasComDados: { energia: 1, agua: 1 } });
+  const dias = await svc.recalcularDias(['2026-12-02', '2026-12-02', '2026-12-03'], MANHA);
+  assert.deepEqual(dias, ['2026-12-02']);
+  assert.equal(tabela.get('2026-12-02|Torre A').agua_m3, 9);
+  assert.equal(upserts.length, 2);
+});
+
 test('Recuperação: ao ligar, fecha só os dias que faltam dos últimos 7', async () => {
   await svc.fecharDia('2026-12-02', MANHA);
   await svc.fecharDia('2026-11-29', MANHA);
@@ -141,9 +150,9 @@ test('Sem a tabela no banco (migração não aplicada): fechamentos na memória,
   avisos.mock.restore();
 });
 
-test('Rota: só o consultor lê os fechamentos (o cartão D-1 é da tela dele)', () => {
+test('Rota: gestor e consultor leem os fechamentos (Quadro 3; técnico não)', () => {
   const src = readFileSync(new URL('../routes/apiRoutes.js', import.meta.url), 'utf8');
-  assert.match(src, /apiRoutes\.get\('\/fechamentos', exigirPerfil\('consultor'\), obterFechamentos\)/);
+  assert.match(src, /apiRoutes\.get\('\/fechamentos', exigirPerfil\('gestor', 'consultor'\), obterFechamentos\)/);
 });
 
 test('Edifício sem medidor de um tipo não deixa o dia parcial (nada a medir)', () => {

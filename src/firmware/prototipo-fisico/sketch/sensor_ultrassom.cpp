@@ -4,6 +4,8 @@
 #if USA_ULTRASSOM
 
 #include <math.h>
+#include <esp_task_wdt.h>
+#include <esp_timer.h>
 #include "sensor_ultrassom.h"
 #include "saidas.h"
 
@@ -33,21 +35,26 @@
 //   0011-0012  totalizador positivo, fracao decimal (REAL)
 //   0072       codigo de erro (bits; 0 = sem erro)
 //   0092       etapa de trabalho (byte alto) e qualidade do sinal (byte baixo, 0 a 99)
-//   1438       unidade do totalizador (0 = m3, 1 = L; demais unidades nao sao aceitas)
-//   1440       multiplicador n do totalizador positivo: total = (N + Nf) x 10^(n - 3)
+//   1438-1442  unidade e multiplicadores do totalizador (so no diagnostico da inicializacao)
 //
 // Falha (STATUS_SENSOR_FAULT, RN08):
 //   - sem resposta Modbus (prazo, CRC, excecao ou quadro invalido);
-//   - codigo de erro grave do medidor (MASCARA_ERRO_GRAVE), unidade ou multiplicador do
-//     totalizador nao aceitos, ou valores fora da escala do medidor.
-//   Sinal baixo ou ruim e ajuste de ganho so geram aviso no Monitor Serial.
+//   - nenhuma amostra valida na janela: codigo de erro grave do medidor (MASCARA_ERRO_GRAVE) ou
+//     valores fora da escala do medidor.
+//   Sinal baixo ou ruim e ajuste de ganho geram aviso no Monitor Serial; abaixo de
+//   QUALIDADE_MIN_VOLUME a amostra continua valida para vazao e velocidade, mas nao soma volume.
 //
-// Volume: o volume_acumulado e o totalizador positivo do proprio medidor, que continua contando
-// com o ESP32 desligado. O volume_periodo e a diferenca do totalizador entre dois periodos lidos;
-// num periodo com falha ele fica em 0, e o volume totalizado pelo medidor durante um erro grave
-// dele nao entra em nenhum volume_periodo (RN08). Sem comunicacao, o volume do intervalo entra no
-// primeiro periodo valido seguinte. O primeiro periodo apos o boot tem volume_periodo 0. Nada e
-// restaurado do cartao: a coluna pulsos fica em 0.
+// Volume pela vazao (03/12): uma tarefa no nucleo 0 le a vazao a cada segundo (PERIODO_AMOSTRA_MS) e
+// soma vazao x tempo. So soma a amostra valida: com resposta Modbus, sem erro grave, sinal a partir
+// de QUALIDADE_MIN_VOLUME e vazao acima de CORTE_VAZAO_M3H (ruido do zero e fluxo no sentido
+// contrario nao somam). O volume_periodo e essa soma na janela, e o volume_acumulado e a soma desde a
+// instalacao, guardada em mL na coluna pulsos e restaurada do cartao apos um reinicio. O totalizador
+// do medidor nao e mais usado: na bancada, o volume dele saiu 5 a 10 vezes o da vazao, conforme o
+// multiplicador configurado no medidor, e um teste de 500 mL marcou 2,7 L. A vazao e a velocidade
+// publicadas sao a media das amostras validas da janela (antes, uma leitura so no fim dela).
+// Antes de medir, faca o zero do medidor (M42) com o tubo cheio e o registro fechado: com a agua
+// parada, a vazao lida deve ficar abaixo de CORTE_VAZAO_M3H; acima disso o ruido tambem soma.
+// So a tarefa usa o Modbus (Serial2) depois da inicializacao.
 
 // sensor_id (RF05): modelo do sensor, no padrao da tabela telemetry do banco.
 static const char SENSOR_ID[] = "TUF-2000M";
@@ -72,12 +79,27 @@ static const uint16_t MASCARA_ERRO_AVISO = (1u << 1) | (1u << 2) | (1u << 5);
 // Velocidade maxima de fluxo do medidor (+-32 m/s). Acima disso a leitura e tratada como falha.
 static const float VELOCIDADE_MAX_MS = 32.0f;
 
-// Blocos lidos a cada periodo.
+// Volume pela vazao. Valores provisorios, ajustar na bancada.
+static const uint32_t PERIODO_AMOSTRA_MS = 1000;   // leitura da vazao a cada 1 s
+// Corte de vazao minima: abaixo disso a amostra nao soma volume (ruido do zero). 0,03 m3/h = 0,5 L/min.
+static const float CORTE_VAZAO_M3H = 0.03f;
+// 1 com os transdutores no sentido da seta do fluxo; -1 se estiverem invertidos (montante e jusante
+// trocados), para a vazao a favor do fluxo sair positiva.
+static const float SENTIDO_VAZAO = 1.0f;
+// Qualidade minima do sinal (0 a 99) para somar volume (manual: a partir de 60 a medicao e confiavel).
+static const uint8_t QUALIDADE_MIN_VOLUME = 60;
+// Amostra com intervalo maior que isso (leitura atrasada) soma so um periodo, nunca o buraco inteiro.
+static const uint32_t INTERVALO_MAX_MS = 2500;
+static const uint32_t PILHA_TAREFA = 4096;        // bytes; conferir com uxTaskGetStackHighWaterMark
+static const UBaseType_t PRIORIDADE_TAREFA = 1;
+static const BaseType_t NUCLEO_TAREFA = 0;
+
+// Blocos lidos a cada amostra (vazao, velocidade, erro e sinal) e, na inicializacao, o totalizador.
 static const uint16_t END_MEDICOES = 0;      // registradores 0001 a 0012
 static const uint8_t QTD_MEDICOES = 12;
 static const uint16_t END_ESTADO = 71;       // registradores 0072 a 0092
 static const uint8_t QTD_ESTADO = 21;
-static const uint16_t END_TOTALIZADOR = 1437;   // registradores 1438 a 1440
+static const uint16_t END_TOTALIZADOR = 1437;   // registradores 1438 a 1440 (diagnostico)
 static const uint8_t QTD_TOTALIZADOR = 3;
 
 static const uint8_t MAX_REGISTRADORES = 21;     // maior bloco lido
@@ -94,15 +116,26 @@ enum ResultadoModbus : uint8_t {
 
 static uint8_t quadro[TAM_QUADRO];
 
-// Capturado no fim de cada janela e usado em fecha(). Em falha, ficam os ultimos valores validos.
+// Acumulado da janela: a tarefa soma, captura() le e zera. Protegido pela trava (dois nucleos).
+static portMUX_TYPE trava = portMUX_INITIALIZER_UNLOCKED;
+static double volumeJanelaM3 = 0.0;       // soma de vazao x tempo das amostras que somam volume
+static double somaVazaoJanela = 0.0;      // vazao media da janela (amostras validas)
+static double somaVelocidadeJanela = 0.0;
+static uint32_t somaQualidadeJanela = 0;  // qualidade media (amostras com resposta)
+static uint16_t amostrasValidasJanela = 0;   // com resposta e sem erro grave
+static uint16_t amostrasLidasJanela = 0;     // com resposta Modbus
+static uint16_t erroJanela = 0;              // OR dos codigos de erro da janela
+static ResultadoModbus resultadoJanela = MB_OK;
+static float velocidadeErroJanela = 0.0f;    // velocidade da ultima amostra lida (mensagem de erro)
+
+// Resultado do periodo (captura() -> fecha()). Em falha, vazao e velocidade ficam as ultimas validas.
 static float vazaoM3h = 0.0f;
 static float velocidadeMs = 0.0f;
-static float somFluidoMs = 0.0f;
 static uint8_t qualidade = 0;
 static uint16_t codigoErro = 0;
-static double totalM3 = 0.0;           // ultimo totalizador lido (m3)
-static bool temTotal = false;          // ja houve uma leitura do totalizador neste boot
 static double volumePeriodoM3 = 0.0;
+static double volumeDesdeBootM3 = 0.0;   // somado neste boot
+static double volumeBaseM3 = 0.0;        // restaurado do cartao (coluna pulsos do volume_acumulado, em mL)
 
 static bool falhaComunicacao = false;
 static bool falhaMedidor = false;
@@ -112,6 +145,7 @@ static bool falhaPeriodo = false;
 static ResultadoModbus resultadoAntes = MB_OK;
 static bool falhaMedidorAntes = false;
 static uint16_t avisoAntes = 0;
+static bool sinalBaixoAntes = false;
 
 // CRC16 do Modbus (polinomio 0xA001, inicio 0xFFFF).
 static uint16_t crc16(const uint8_t* dados, uint8_t n) {
@@ -178,12 +212,56 @@ static const char* textoResultado(ResultadoModbus r) {
   }
 }
 
-// Le os tres blocos. Na primeira falha, os seguintes nao sao lidos.
-static ResultadoModbus leMedidor(uint16_t* med, uint16_t* est, uint16_t* tot) {
-  ResultadoModbus r = leRegistradores(END_MEDICOES, QTD_MEDICOES, med);
-  if (r == MB_OK) r = leRegistradores(END_ESTADO, QTD_ESTADO, est);
-  if (r == MB_OK) r = leRegistradores(END_TOTALIZADOR, QTD_TOTALIZADOR, tot);
-  return r;
+// Tarefa no nucleo 0: le a vazao a cada segundo e soma o volume (vazao x tempo) da janela. Inscrita
+// no watchdog de tarefas e alimentada a cada amostra: se a tarefa parar, o ESP32 reinicia.
+static void tarefaUltrassom(void*) {
+  esp_task_wdt_add(NULL);
+  TickType_t ultimo = xTaskGetTickCount();
+  int64_t anteriorUs = 0;   // ultima amostra com resposta Modbus
+  for (;;) {
+    esp_task_wdt_reset();
+    uint16_t med[QTD_MEDICOES], est[QTD_ESTADO];
+    ResultadoModbus r = leRegistradores(END_MEDICOES, QTD_MEDICOES, med);
+    if (r == MB_OK) r = leRegistradores(END_ESTADO, QTD_ESTADO, est);
+    int64_t agoraUs = esp_timer_get_time();
+
+    bool lida = r == MB_OK, valida = false;
+    float vazao = 0.0f, velocidade = 0.0f;
+    uint8_t q = 0;
+    uint16_t erro = 0;
+    double volume = 0.0;
+    if (lida) {
+      vazao = regsParaFloat(med[0], med[1]) * SENTIDO_VAZAO;
+      velocidade = regsParaFloat(med[4], med[5]) * SENTIDO_VAZAO;
+      erro = est[0];
+      q = est[20] & 0xFF;
+      valida = isfinite(vazao) && isfinite(velocidade) && fabsf(velocidade) <= VELOCIDADE_MAX_MS &&
+               (erro & MASCARA_ERRO_GRAVE) == 0;
+      uint32_t dtMs = anteriorUs ? (uint32_t)((agoraUs - anteriorUs) / 1000) : PERIODO_AMOSTRA_MS;
+      if (dtMs > INTERVALO_MAX_MS) dtMs = PERIODO_AMOSTRA_MS;
+      if (valida && q >= QUALIDADE_MIN_VOLUME && vazao > CORTE_VAZAO_M3H) {
+        volume = (double)vazao / 3600.0 * (double)dtMs / 1000.0;   // m3/h x s -> m3
+      }
+      anteriorUs = agoraUs;
+    }
+
+    portENTER_CRITICAL(&trava);
+    resultadoJanela = r;
+    if (lida) {
+      amostrasLidasJanela++;
+      somaQualidadeJanela += q;
+      erroJanela |= erro;
+      velocidadeErroJanela = velocidade;
+    }
+    if (valida) {
+      amostrasValidasJanela++;
+      somaVazaoJanela += vazao;
+      somaVelocidadeJanela += velocidade;
+      volumeJanelaM3 += volume;
+    }
+    portEXIT_CRITICAL(&trava);
+    vTaskDelayUntil(&ultimo, pdMS_TO_TICKS(PERIODO_AMOSTRA_MS));
+  }
 }
 
 static void inicia() {
@@ -193,79 +271,85 @@ static void inicia() {
   uint16_t tot[QTD_TOTALIZADOR];
   ResultadoModbus r = leRegistradores(END_TOTALIZADOR, QTD_TOTALIZADOR, tot);
   if (r == MB_OK) {
-    Serial.printf("TUF-2000M (Modbus, endereco %u): totalizador em %s, multiplicador %u\n",
+    Serial.printf("TUF-2000M (Modbus, endereco %u): totalizador em %s, multiplicador %u (nao usado no volume)\n",
                   ENDERECO_TUF, tot[0] == 0 ? "m3" : tot[0] == 1 ? "L" : "unidade nao aceita",
                   tot[2]);
-    return;
+    // Diagnostico: registradores 1437 a 1442 (unidades e multiplicadores do totalizador do medidor).
+    uint16_t cfg[6];
+    if (leRegistradores(1436, 6, cfg) == MB_OK) {
+      Serial.printf("TUF-2000M registradores 1437-1442: %u %u %u %u %u %u\n", cfg[0], cfg[1], cfg[2], cfg[3], cfg[4], cfg[5]);
+    }
+  } else {
+    Serial.printf("!!! TUF-2000M nao respondeu: %s (RX GPIO %d, TX GPIO %d)\n",
+                  textoResultado(r), PINO_RX, PINO_TX);
   }
-  Serial.printf("!!! TUF-2000M nao respondeu: %s (RX GPIO %d, TX GPIO %d)\n",
-                textoResultado(r), PINO_RX, PINO_TX);
+  Serial.printf("TUF-2000M: volume pela vazao a cada %lu ms, corte %.3f m3/h, sinal minimo %u\n",
+                (unsigned long)PERIODO_AMOSTRA_MS, CORTE_VAZAO_M3H, QUALIDADE_MIN_VOLUME);
+  // A tarefa e criada mesmo sem resposta: ela tenta de novo a cada amostra.
+  BaseType_t ok = xTaskCreatePinnedToCore(tarefaUltrassom, "ultrassom", PILHA_TAREFA, NULL,
+                                          PRIORIDADE_TAREFA, NULL, NUCLEO_TAREFA);
+  if (ok != pdPASS) Serial.println("!!! Falha ao criar a tarefa do medidor ultrassonico");
 }
 
+// Fecha a janela: le e zera o que a tarefa somou e verifica as falhas.
 static void captura(uint32_t decorridoMs, bool janelaAtrasada) {
   (void)decorridoMs;
-  uint16_t med[QTD_MEDICOES], est[QTD_ESTADO], tot[QTD_TOTALIZADOR];
-  ResultadoModbus r = leMedidor(med, est, tot);
+  portENTER_CRITICAL(&trava);
+  double volume = volumeJanelaM3;
+  double somaVazao = somaVazaoJanela;
+  double somaVelocidade = somaVelocidadeJanela;
+  uint32_t somaQualidade = somaQualidadeJanela;
+  uint16_t validas = amostrasValidasJanela;
+  uint16_t lidas = amostrasLidasJanela;
+  uint16_t erro = erroJanela;
+  ResultadoModbus r = resultadoJanela;
+  float velocidadeErro = velocidadeErroJanela;
+  volumeJanelaM3 = 0.0;
+  somaVazaoJanela = 0.0;
+  somaVelocidadeJanela = 0.0;
+  somaQualidadeJanela = 0;
+  amostrasValidasJanela = 0;
+  amostrasLidasJanela = 0;
+  erroJanela = 0;
+  portEXIT_CRITICAL(&trava);
 
-  falhaComunicacao = r != MB_OK;
-  bool medidorOk = false;
-  volumePeriodoM3 = 0.0;
-
-  if (!falhaComunicacao) {
-    float vazao = regsParaFloat(med[0], med[1]);
-    float velocidade = regsParaFloat(med[4], med[5]);
-    float som = regsParaFloat(med[6], med[7]);
-    int32_t inteiro = regsParaLong(med[8], med[9]);
-    float fracao = regsParaFloat(med[10], med[11]);
-    codigoErro = est[0];
-    qualidade = est[20] & 0xFF;
-    uint16_t unidade = tot[0];
-    uint16_t multiplicador = tot[2];
-
-    bool configOk = (unidade == 0 || unidade == 1) && multiplicador <= 7;
-    bool valoresOk = isfinite(vazao) && isfinite(velocidade) && isfinite(fracao) &&
-                     fabsf(velocidade) <= VELOCIDADE_MAX_MS;
-    bool erroGrave = (codigoErro & MASCARA_ERRO_GRAVE) != 0;
-
-    if (configOk && valoresOk) {
-      double total = ((double)inteiro + fracao) * pow(10.0, (int)multiplicador - 3);
-      if (unidade == 1) total /= 1000.0;   // L -> m3
-      double delta = temTotal ? total - totalM3 : 0.0;
-      if (delta < 0.0) {
-        Serial.println("AVISO: totalizador do TUF-2000M diminuiu (zerado no medidor?)");
-        delta = 0.0;
-      }
-      medidorOk = !erroGrave;
-      // O totalizador e sempre atualizado; o delta so entra no volume_periodo sem erro grave (RN08).
-      if (medidorOk) volumePeriodoM3 = delta;
-      totalM3 = total;
-      temTotal = true;
-    }
-    if (medidorOk) {
-      vazaoM3h = vazao;
-      velocidadeMs = velocidade;
-      somFluidoMs = som;
-    }
-
-    uint16_t aviso = codigoErro & MASCARA_ERRO_AVISO;
-    if (aviso != avisoAntes) {
-      if (aviso) Serial.printf("AVISO: TUF-2000M com sinal baixo/ruim ou ajustando ganho (erro 0x%04X, Q=%u)\n",
-                               codigoErro, qualidade);
-      avisoAntes = aviso;
-    }
-    if (!medidorOk && !falhaMedidorAntes) {
-      Serial.printf("!!! TUF-2000M: erro 0x%04X, unidade %u, multiplicador %u, velocidade %.2f m/s\n",
-                    codigoErro, unidade, multiplicador, velocidade);
-    }
-  }
-
-  falhaMedidor = !falhaComunicacao && !medidorOk;
+  // Sem nenhuma resposta Modbus na janela: falha de comunicacao. Com resposta, mas nenhuma amostra
+  // valida (erro grave do medidor ou valor fora da escala): falha do medidor (RN08).
+  falhaComunicacao = lidas == 0;
+  falhaMedidor = !falhaComunicacao && validas == 0;
   falhaPeriodo = janelaAtrasada || falhaComunicacao || falhaMedidor;
+  if (!falhaComunicacao) {
+    codigoErro = erro;
+    qualidade = (uint8_t)((somaQualidade + lidas / 2) / lidas);
+  }
+  if (validas) {
+    vazaoM3h = (float)(somaVazao / validas);
+    velocidadeMs = (float)(somaVelocidade / validas);
+  }
+  // So amostras validas somam volume; o acumulado recebe tudo o que foi medido, mesmo numa janela
+  // atrasada (o volume_periodo dela vai com STATUS_SENSOR_FAULT e fica fora dos totais da plataforma).
+  volumePeriodoM3 = volume;
+  volumeDesdeBootM3 += volume;
 
   if (r != resultadoAntes) {
     if (r != MB_OK) Serial.printf("!!! TUF-2000M: %s\n", textoResultado(r));
     else Serial.println("TUF-2000M voltou a responder");
     resultadoAntes = r;
+  }
+  uint16_t aviso = erro & MASCARA_ERRO_AVISO;
+  if (!falhaComunicacao && aviso != avisoAntes) {
+    if (aviso) Serial.printf("AVISO: TUF-2000M com sinal baixo/ruim ou ajustando ganho (erro 0x%04X, Q=%u)\n",
+                             erro, qualidade);
+    avisoAntes = aviso;
+  }
+  bool sinalBaixo = !falhaComunicacao && qualidade < QUALIDADE_MIN_VOLUME;
+  if (sinalBaixo != sinalBaixoAntes) {
+    if (sinalBaixo) Serial.printf("AVISO: TUF-2000M com sinal %u (minimo %u): o volume nao soma ate o sinal voltar\n",
+                                  qualidade, QUALIDADE_MIN_VOLUME);
+    sinalBaixoAntes = sinalBaixo;
+  }
+  if (falhaMedidor && !falhaMedidorAntes) {
+    Serial.printf("!!! TUF-2000M: erro 0x%04X, velocidade %.2f m/s\n", erro, velocidadeErro);
   }
   if (falhaMedidorAntes && !falhaMedidor && !falhaComunicacao) Serial.println("TUF-2000M sem erro grave");
   if (!falhaComunicacao) falhaMedidorAntes = falhaMedidor;
@@ -273,22 +357,27 @@ static void captura(uint32_t decorridoMs, bool janelaAtrasada) {
 
 static void fecha(Leitura& r) {
   r.falha = falhaPeriodo;
+  double totalM3 = volumeBaseM3 + volumeDesdeBootM3;
+  // Acumulado em mL na coluna pulsos (restauracao apos reinicio): ate 4.294 m3 cabe em 32 bits.
+  double totalMl = totalM3 * 1e6;
+  uint32_t totalPulsos = totalMl >= 4294967295.0 ? 4294967295u : (uint32_t)llround(totalMl);
   // O volume_acumulado e sempre a ultima medicao do periodo (tipoRestauro).
   r.n = 5;
   r.med[0] = {"vazao_instantanea", "m3/h", vazaoM3h, 4, 0};
   r.med[1] = {"velocidade_fluxo", "m/s", velocidadeMs, 3, 0};
   r.med[2] = {"qualidade_sinal", "0-99", (float)qualidade, 0, 0};
-  r.med[3] = {"volume_periodo", "m3", (float)volumePeriodoM3, 4, 0};
-  r.med[4] = {"volume_acumulado", "m3", (float)totalM3, 3, 0};
+  // Volumes com 6 casas em m3 (resolucao de 1 mL), para testes pequenos como o de 500 mL.
+  r.med[3] = {"volume_periodo", "m3", (float)volumePeriodoM3, 6, 0};
+  r.med[4] = {"volume_acumulado", "m3", (float)totalM3, 6, totalPulsos};
 
-  // Tela 1: volume do periodo e acumulado. Tela 2: vazao e velocidade. Tela 3: diagnostico.
+  // Tela 1: volume do periodo e acumulado (em L). Tela 2: vazao e velocidade. Tela 3: diagnostico.
   r.nTelas = 3;
   char tmp[TAM_TEXTO_LCD];
   if (falhaPeriodo) {
     for (uint8_t t = 0; t < 3; t++) textoComContador(r.tela[t][0], "SEM LEITURA", LARGURA_CONTADOR_L1, t + 1, 3);
     snprintf(r.tela[1][1], TAM_TEXTO_LCD, "V:--");
   } else {
-    snprintf(tmp, sizeof(tmp), "P:%.4fm3", volumePeriodoM3);
+    snprintf(tmp, sizeof(tmp), "P:%.3fL", volumePeriodoM3 * 1000.0);
     textoComContador(r.tela[0][0], tmp, LARGURA_CONTADOR_L1, 1, 3);
     snprintf(tmp, sizeof(tmp), "Q:%.3fm3/h", vazaoM3h);
     textoComContador(r.tela[1][0], tmp, LARGURA_CONTADOR_L1, 2, 3);
@@ -296,13 +385,16 @@ static void fecha(Leitura& r) {
     snprintf(tmp, sizeof(tmp), "Sinal:%u", qualidade);
     textoComContador(r.tela[2][0], tmp, LARGURA_CONTADOR_L1, 3, 3);
   }
-  snprintf(r.tela[0][1], TAM_TEXTO_LCD, "T:%.3fm3", totalM3);
+  if (totalM3 < 1.0) snprintf(r.tela[0][1], TAM_TEXTO_LCD, "T:%.3fL", totalM3 * 1000.0);
+  else snprintf(r.tela[0][1], TAM_TEXTO_LCD, "T:%.1fL", totalM3 * 1000.0);
   if (falhaComunicacao) snprintf(r.tela[2][1], TAM_TEXTO_LCD, "Sem Modbus");
   else snprintf(r.tela[2][1], TAM_TEXTO_LCD, "Erro:%04X", codigoErro);
 }
 
-// Nada a restaurar: o totalizador fica no proprio medidor.
-static void restaura(uint32_t) {}
+// Recebe do cartao o volume acumulado gravado antes do reinicio (coluna pulsos, em mL).
+static void restaura(uint32_t pulsos) {
+  volumeBaseM3 = (double)pulsos / 1e6;
+}
 
 // Falha 0: sem resposta Modbus. Falha 1: erro grave, configuracao nao aceita ou valor fora da escala.
 static bool falhaAtiva(uint8_t i) {

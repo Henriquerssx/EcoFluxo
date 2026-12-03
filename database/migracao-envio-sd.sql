@@ -310,7 +310,7 @@ GRANT EXECUTE ON FUNCTION public.telemetria_sync(UUID, BIGINT, INTEGER, JSONB) T
 -- Boots sem hora só são encaixados quando um boot posterior já tem hora. Linhas atrasadas de um boot
 -- mudam o fim dele; por isso a gravação recalcula todos os boots da janela, e só reescreve as
 -- linhas cuja hora mudou. Linhas 'legado' (anteriores à migração) e boot_id negativo ficam fora.
--- Retorna {"atualizadas": n, "restam": n}: restam são as linhas ainda à espera de um boot com hora.
+-- Retorna atualizadas, restam e os dias BRT cujos fechamentos precisam ser recalculados.
 CREATE OR REPLACE FUNCTION public.telemetria_reconstroi_horas(p_device UUID)
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -327,6 +327,8 @@ DECLARE
     v_linhas INTEGER;
     v_atualizadas INTEGER := 0;
     v_restam INTEGER;
+    v_dias DATE[] := '{}';
+    v_dias_boot DATE[];
     ids INTEGER[] := '{}';
     maxup BIGINT[] := '{}';
     inicio TIMESTAMPTZ[] := '{}';
@@ -339,7 +341,7 @@ BEGIN
     SELECT MIN(boot_id) INTO v_min FROM public.telemetry
      WHERE device_id = p_device AND hora_origem = 'recepcao' AND uptime_s IS NOT NULL AND boot_id >= 0;
     IF v_min IS NULL THEN
-        RETURN jsonb_build_object('atualizadas', 0, 'restam', 0);
+        RETURN jsonb_build_object('atualizadas', 0, 'restam', 0, 'dias_afetados', '[]'::jsonb);
     END IF;
 
     -- Ponto de partida: o último boot com hora antes do primeiro boot pendente.
@@ -421,21 +423,29 @@ BEGIN
     --    as linhas cuja hora ou qualidade mudou.
     FOR i IN 1..n LOOP
         CONTINUE WHEN inicio[i] IS NULL;
-        UPDATE public.telemetry t
-           SET recorded_at = inicio[i] + t.uptime_s * INTERVAL '1 second',
-               hora_origem = qual[i],
-               hora_valida = (qual[i] = 'reconstruida')
-         WHERE t.device_id = p_device AND t.boot_id = ids[i]
-           AND t.hora_origem IN ('recepcao', 'reconstruida', 'estimada') AND t.uptime_s IS NOT NULL
-           AND (t.recorded_at IS DISTINCT FROM inicio[i] + t.uptime_s * INTERVAL '1 second'
-                OR t.hora_origem IS DISTINCT FROM qual[i]);
-        GET DIAGNOSTICS v_linhas = ROW_COUNT;
+        WITH alteradas AS (
+            UPDATE public.telemetry t
+               SET recorded_at = inicio[i] + t.uptime_s * INTERVAL '1 second',
+                   hora_origem = qual[i],
+                   hora_valida = (qual[i] = 'reconstruida')
+             WHERE t.device_id = p_device AND t.boot_id = ids[i]
+               AND t.hora_origem IN ('recepcao', 'reconstruida', 'estimada') AND t.uptime_s IS NOT NULL
+               AND (t.recorded_at IS DISTINCT FROM inicio[i] + t.uptime_s * INTERVAL '1 second'
+                    OR t.hora_origem IS DISTINCT FROM qual[i])
+            RETURNING (t.recorded_at AT TIME ZONE 'America/Sao_Paulo')::DATE AS dia
+        )
+        SELECT COUNT(*), array_agg(DISTINCT dia) INTO v_linhas, v_dias_boot FROM alteradas;
         v_atualizadas := v_atualizadas + v_linhas;
+        v_dias := v_dias || COALESCE(v_dias_boot, '{}'::DATE[]);
     END LOOP;
 
     SELECT COUNT(*) INTO v_restam FROM public.telemetry
      WHERE device_id = p_device AND hora_origem = 'recepcao' AND uptime_s IS NOT NULL AND boot_id >= 0;
-    RETURN jsonb_build_object('atualizadas', v_atualizadas, 'restam', v_restam);
+    RETURN jsonb_build_object(
+        'atualizadas', v_atualizadas,
+        'restam', v_restam,
+        'dias_afetados', to_jsonb(ARRAY(SELECT DISTINCT d FROM unnest(v_dias) d ORDER BY d))
+    );
 END;
 $$;
 REVOKE ALL ON FUNCTION public.telemetria_reconstroi_horas(UUID) FROM PUBLIC, anon, authenticated;
