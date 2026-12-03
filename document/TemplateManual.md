@@ -193,10 +193,12 @@ Este guia mostra como montar o dispositivo EcoFluxo na protoboard a partir dos c
 > **Cuidados que valem para toda a montagem:**
 > * **Nunca monte com energia ligada.** Antes de encaixar ou tirar qualquer fio, desconecte o cabo USB do `ESP32 DevKitC` e tire da tomada o cabo de força do `ZMPT101B`.
 > * **Confira a alimentação de cada módulo.** Alguns componentes usam **3,3 V** e outros usam **5 V** (Tabela 3). Ligar no 5 V um componente de 3,3 V pode queimar o componente ou o `ESP32`.
-> * **Confira a polaridade.** LEDs e o capacitor eletrolítico `C2` têm lado certo para encaixar (Passos 2 e 8).
+> * **Confira a polaridade.** LEDs, o buzzer e o capacitor eletrolítico `C2` têm lado certo para encaixar (Passos 2 e 8).
 > * **Use um GND comum.** Todos os componentes ligam ao mesmo trilho de GND.
 
 ### 2.1. Ferramentas e materiais
+
+Além dos componentes do kit, a montagem usa as ferramentas e os materiais da Tabela 2. Separe tudo antes de começar.
 
 **Tabela 2: Ferramentas e materiais para a montagem**
 
@@ -212,7 +214,7 @@ Este guia mostra como montar o dispositivo EcoFluxo na protoboard a partir dos c
 
 ### 2.2. Esquemático geral
 
-A Figura 2 mostra todas as ligações do dispositivo de uma vez: o `ESP32 DevKitC (U1)` no centro, a interface local à esquerda e os sensores à direita, com o pino de cada ligação escrito sobre a linha. Os Passos 1 a 10 detalham cada trecho.
+A Figura 2 mostra todas as ligações do dispositivo de uma vez: os componentes à esquerda, de cima para baixo, e o `ESP32 DevKitC (U1)` à direita, com o pino de cada ligação escrito sobre a linha. Os Passos 1 a 10 detalham cada trecho.
 
 <div align="center">
 
@@ -240,7 +242,7 @@ A Tabela 3 mostra onde ligar cada pino de cada componente. Os pinos do ESP32 sã
 | **LED Difuso 5 mm vermelho (`S03`)** | Ânodo (+) / cátodo (−) | `GPIO 26` pelo resistor `R11` (220 Ω) / GND | — |
 | **LED Difuso 5 mm azul (`S04`)** | Ânodo (+) / cátodo (−) | `GPIO 32` pelo resistor `R13` (100 Ω) / GND | Único LED com resistor de 100 Ω. |
 | **LED Difuso 5 mm branco (`S06`)** | Ânodo (+) / cátodo (−) | `GPIO 4` pelo resistor `R12` (220 Ω) / GND | — |
-| **Buzzer Ativo (`BZ1`)** | Positivo (+) / negativo (−) | `GPIO 13` / GND | Sinal sonoro contínuo (ON/OFF por comando MQTT em alertas Críticos; inicia desligado). |
+| **Buzzer Ativo (`BZ1`)** | Positivo (+) / negativo (−) | `GPIO 13` / GND | Ligado direto, sem resistor. O lado **+** vem marcado no corpo do buzzer e fica na perna mais longa. |
 | **Botão Tátil 6×6 mm (`BTN1`)** | Terminal 1 / terminal 2 | Fileira onde `R3` e `R4` se encontram / GND | `R3` (10 kΩ) vai do 3,3 V até essa fileira; `R4` (10 kΩ) vai dessa fileira ao `GPIO 35`; `C1` (100 nF) vai do `GPIO 35` ao GND. |
 | **Display LCD 16×2 (`HD44780`) + Adaptador I2C `PCF8574` (`S07`)** | VCC / GND / SDA / SCL | 5 V / GND / HV1 do conversor / HV2 do conversor | I2C principal (`Wire`), endereço `0x27`. SDA e SCL nunca vão direto ao ESP32: passam pelo conversor de nível. |
 | **Conversor de Nível Lógico 3,3 V ↔ 5 V (bidirecional)** | LV / HV / GND / LV1 / LV2 / HV1 / HV2 | 3,3 V / 5 V / GND / `GPIO 21` / `GPIO 22` / SDA do display / SCL do display | Mantém o lado do ESP32 em 3,3 V e o lado do display em 5 V. Ainda não consta na lista do kit (Tabela 1) e precisa ser providenciado. |
@@ -253,7 +255,7 @@ A Tabela 3 mostra onde ligar cada pino de cada componente. Os pinos do ESP32 sã
 | **Sensor de Distância Laser ToF `VL53L0X` (`TOF1`)** | VIN / GND / SDA / SCL | 3,3 V / GND / `GPIO 16` / `GPIO 17` | I2C secundário (`Wire1`), endereço `0x29`. XSHUT e GPIO1 ficam sem ligação. |
 | **Acelerômetro e Giroscópio `MPU-6050 / GY-521` (`VIB1`)** | VCC / GND / SDA / SCL / AD0 | 3,3 V / GND / `GPIO 16` / `GPIO 17` / GND | I2C secundário (`Wire1`), endereço `0x68` (definido pelo AD0 no GND). INT, XDA e XCL ficam sem ligação. |
 
-> **Buzzer ativo:** ligado entre o `GPIO 13` e o `GND`, começa desligado ao energizar o dispositivo e emite sinal sonoro contínuo quando recebe o comando `ON` (disparado automaticamente pela plataforma em alertas Críticos ou em testes via MQTT), desligando ao receber `OFF`.
+> **Buzzer ativo:** fica em silêncio ao ligar o dispositivo. Ele toca por **5 segundos** e para sozinho quando a plataforma abre um alerta **Crítico**, e dá **2 ou 3 bipes curtos** quando chega um aviso (Seção 5.4).
 
 > Distribuição dos sete resistores de 10 kΩ: `R1` e `R2` no `YF-S201`, `R3` e `R4` no botão, `R5` e `R6` no `ZMPT101B` e `R7` no *bias* do `SCT-013-030`.
 
@@ -281,23 +283,24 @@ Cada passo diz onde ligar, mostra a figura das ligações e termina com uma conf
 
 > **Alimentação:** nunca ligue o trilho de 3,3 V ao de 5 V.
 
-#### Passo 2: Montar os LEDs de estado
+#### Passo 2: Montar os LEDs de estado e o buzzer
 
 1. Para cada LED, ligue o resistor do GPIO indicado na Figura 4 até a perna longa (ânodo, +) do LED.
 2. Ligue a perna curta (cátodo, −) de cada LED ao trilho de GND.
 3. O LED azul (`S04`) usa o resistor de **100 Ω** (`R13`); os outros quatro usam **220 Ω** (`R9` a `R12`).
+4. Ligue o lado **+** do buzzer (`BZ1`) ao `GPIO 13` e o lado **−** ao trilho de GND, direto, sem resistor. O **+** vem marcado no corpo do buzzer e fica na perna mais longa.
 
 <div align="center">
 
-*Figura 4: Passo 2 - Ligação dos cinco LEDs de estado.*
+*Figura 4: Passo 2 - Ligação dos cinco LEDs de estado e do buzzer.*
 
-![Figura 4 - LEDs de estado](../assets/manual/montagem/passo-02-leds.svg)
+![Figura 4 - LEDs de estado e buzzer](../assets/manual/montagem/passo-02-leds.svg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
 </div>
 
-**Confira antes de seguir:** cada LED tem o seu resistor; a perna longa está do lado do resistor; o LED azul está no resistor de 100 Ω (faixas marrom, preto e marrom).
+**Confira antes de seguir:** cada LED tem o seu resistor; a perna longa está do lado do resistor; o LED azul está no resistor de 100 Ω (faixas marrom, preto e marrom); o **+** do buzzer está no `GPIO 13`, e não no GND.
 
 > **Polaridade:** o LED só acende com a perna longa no lado do resistor.
 
@@ -715,7 +718,7 @@ Se as cinco conferências derem certo, a instalação está concluída. Deixe o 
 | Azul + vermelho piscando | Leitura acima do limite do sensor (vazão, corrente, tensão ou vibração) | Conferir se o sensor é adequado ao equipamento (Seção 3.4). |
 | Amarelo + vermelho piscando | Ciclo de medição atrasado | Desligar e ligar de novo. Se continuar, chamar a equipe técnica. |
 | Verde + vermelho piscando (e `SD: DESATIVADO` ao ligar) | O dispositivo reiniciou várias vezes seguidas | Chamar a equipe técnica. |
-| Verde + amarelo piscando | Alerta de medição, como temperatura alta ou um aviso enviado pela plataforma | Não é defeito de instalação (ver Seção 5). |
+| Verde + amarelo piscando | Alerta aberto pela plataforma ou temperatura alta na bancada (35 °C ou mais) | Não é defeito de instalação (ver Seção 5.4). |
 | Verde + azul piscando | Portal de configuração do Wi-Fi aberto | Terminar a configuração (Seção 4). |
 
 > Quando há mais de um problema ao mesmo tempo, as combinações se alternam a cada 2 segundos.
