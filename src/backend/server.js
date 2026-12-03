@@ -18,7 +18,7 @@ const app = express();
 app.disable('x-powered-by');
 // O painel (Next.js) repassa /api/* para cá: confia no proxy da própria máquina ou da rede interna do
 // Docker para ler o IP real do navegador (limites por IP e auditoria).
-app.set('trust proxy', 'loopback, linklocal, uniquelocal');
+app.set('trust proxy', config.trustProxy);
 // Cabeçalhos de segurança padrão (helmet): sem MIME sniffing, sem iframe, HSTS e CSP restritiva.
 app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } } }));
 app.use('/api', apiRoutes);

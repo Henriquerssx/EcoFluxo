@@ -29,9 +29,46 @@ function origensPermitidas(urls) {
   return origens;
 }
 
+/**
+ * Política de confiança de proxy reverso (Express `trust proxy`):
+ * - Local/Docker (padrão): confia apenas em loopback/redes privadas.
+ * - Nuvem (Render/Vercel): defina TRUST_PROXY com o número de saltos (ex.: "1" ou "2").
+ *   Normaliza maiúsculas/minúsculas e nunca retorna `true` irrestrito (express-rate-limit).
+ */
+export function resolverTrustProxy(bruto = texto('TRUST_PROXY')) {
+  const valor = String(bruto ?? '').trim();
+  if (!valor) return 'loopback, linklocal, uniquelocal';
+  const lower = valor.toLowerCase();
+  if (lower === 'false' || lower === '0') return false;
+  if (lower === 'true') return 1;
+  if (/^\d+$/.test(valor)) return Math.min(10, Math.max(1, Number(valor)));
+  return valor;
+}
+
+/**
+ * Resolve porta, host e política de proxy a partir de um objeto de variáveis de ambiente
+ * (função pura: permite testes isolados mesmo quando existe `src/backend/.env` local).
+ */
+export function resolverRede(env = process.env) {
+  const lerTexto = (nome, padrao = '') => String(env[nome] ?? padrao).trim();
+  const lerNumero = (nome, padrao) => {
+    const v = Number(env[nome]);
+    return Number.isFinite(v) && v > 0 ? v : padrao;
+  };
+  return {
+    // Em PaaS em nuvem (Render, Railway, Cloud Run), o provedor injeta PORT e exige bind em 0.0.0.0.
+    porta: lerNumero('PORTA', lerNumero('PORT', 3000)),
+    host: lerTexto('HOST', env.PORT ? '0.0.0.0' : '127.0.0.1'),
+    trustProxy: resolverTrustProxy(lerTexto('TRUST_PROXY')),
+  };
+}
+
+const rede = resolverRede();
+
 export const config = {
-  porta: numero('PORTA', 3000),
-  host: texto('HOST', '127.0.0.1'),
+  porta: rede.porta,
+  host: rede.host,
+  trustProxy: rede.trustProxy,
   fusoHorario: 'America/Sao_Paulo', // BRT, RF10
   // RF07: Desconectado após 3 ciclos nominais sem telemetria. O ciclo vem de
   // devices.sampling_interval_s; este valor só vale para ativo sem dispositivo cadastrado
