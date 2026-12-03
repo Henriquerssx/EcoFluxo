@@ -44,7 +44,7 @@
 
 **2. Coleta segura e resiliente (RF02, RF03, RF04 / RN03, RN07)**
 - **Não invasiva:** sensores de contato e *split-core*, que preservam a garantia de *chillers*, bombas e quadros elétricos, com leituras a cada 30 s no MVP (10 s na bancada). No MVP, o ESP32 opera em redes Wi-Fi 2,4 GHz WPA2-PSK (SSID e senha, sem login individual 802.1X ou portal cativo externo).
-- **Contingência offline:** durante quedas de Wi-Fi ou broker, o ESP32 grava as leituras no cartão microSD (FAT32) e, ao reconectar, sincroniza e reenvia os dados em ordem cronológica (FIFO), sem duplicar registros no banco (`uq_telemetry_dedup`). O fluxo já está implementado e validado em testes automatizados, restando o reteste pós-migração em bancada (`CS05`) e o ensaio de 24 h (`RNF05`).
+- **Contingência offline:** durante quedas de Wi-Fi ou broker, o ESP32 grava as leituras no cartão microSD (FAT32) e, ao reconectar, sincroniza e reenvia os dados em ordem cronológica (FIFO), sem duplicar registros no banco (`uq_telemetry_dedup`). O fluxo está implementado, validado em testes automatizados e comprovado em bancada (`CS05`), restando o ensaio de 24 h (`RNF05`).
 
 **3. Filtro de dados espúrios (RF05, RF06 / RN08)**
 - Leituras fisicamente impossíveis ou de sensores desconectados recebem a marcação `STATUS_SENSOR_FAULT`.

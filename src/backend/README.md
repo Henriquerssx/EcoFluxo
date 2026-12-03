@@ -15,7 +15,7 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 ```
 
 1. O ESP32 publica uma medição por sensor a cada 10 s no tópico `jll/predio-01/bancada-01/telemetria`, no broker EMQX Cloud.
-2. O backend assina `jll/+/+/telemetria`, `telemetria/lote`, `status`, `evento/botao`, `evento/sd` e `sync/pedido`, confere se o JSON tem os campos obrigatórios e identifica o dispositivo pelo `device_id` (coluna `devices.device_code` no banco).
+2. O backend assina `jll/+/+/telemetria`, `telemetria/lote`, `status`, `evento/botao`, `evento/sd`, `evento/buzzer` e `sync/pedido`, confere se o JSON tem os campos obrigatórios e identifica o dispositivo pelo `device_id` (coluna `devices.device_code` no banco).
 3. Cada medição é gravada na tabela `telemetry`, no ativo do seu sensor:
 
    | Ativo | Sensores |
@@ -149,7 +149,8 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 - **Escalonamento:** alerta aberto sem atendimento passa para Crítico no prazo do limite (`ack_timeout_minutes`, ajustável em Limites; 30 minutos sem cadastro).
 - **Agravamento:** se um alerta está aberto em Atenção e chega uma leitura acima do limite crítico, o mesmo alerta passa a Crítico (não abre outro).
 - **Aviso de comunicação:** abre depois de 3 ciclos sem leitura e é resolvido sozinho quando a bancada volta a enviar (sem OS, porque não houve intervenção). Não acende o LED e não muda o estado do ativo.
-- **Níveis e buzzer:** Crítico (agir agora) acende o LED e toca o buzzer contínuo por 5 s; Atenção (verificar hoje) acende o LED; Aviso (informativo: comunicação, cartão microSD, falha de sensor e aviso da gestão) não acende o LED. O aviso do cartão, o de falha de sensor e o da gestão dão 2 bipes curtos no ESP32 (3 se o aviso da gestão for Crítico), sem retain.
+- **Níveis e buzzer:** Crítico (agir agora) acende o LED e toca o buzzer contínuo por 5 s; Atenção (verificar hoje) acende o LED; Aviso (informativo: comunicação, cartão microSD, falha de sensor e aviso da gestão) não acende o LED. O aviso do cartão, o de falha de sensor e o da gestão tocam no ESP32 um aviso sonoro de 5 s em grupos de 2 bipes curtos com pausa (3 bipes por grupo se o aviso da gestão for Crítico), sem retain.
+- **Estado do buzzer:** o ESP32 publica em `evento/buzzer`, com retenção e só na mudança, o que o buzzer está tocando: `continuo` (alerta Crítico), `aviso` (bipes de 5 s) ou `desligado`. O backend valida o `modo` e a origem do tópico e repassa ao painel pelo evento SSE `buzzer`, visível só para o gestor. Nada é gravado no banco.
 - **Aviso do cartão microSD:** abre quando o ESP32 publica falha em `evento/sd` (cartão ausente, erro ao abrir, gravação incompleta ou modo degradado). Só é resolvido depois de 5 minutos de cartão estável. Uma nova falha nesse intervalo mantém o mesmo aviso aberto, então um cartão com mau contato, que oscila entre falha e ok, não abre e resolve vários avisos seguidos.
 - **Escopo do técnico:** os prédios vêm de `app_metadata.predios` e são relidos a cada minuto. Se a gestão tirar um prédio, o técnico deixa de vê-lo em até 1 minuto, sem precisar sair.
 - **Tempo real por perfil:** alertas vão para o gestor e para o técnico do prédio; `status` e `botao` da bancada, só para o gestor; o consultor recebe só a contagem de leituras novas.
@@ -466,7 +467,7 @@ http://127.0.0.1:3000/api/saude  # responde { ok: true } quando o backend está 
 
 ```text
 [http] API em http://127.0.0.1:3000/api
-[mqtt] conectado ao broker; assinando jll/+/+/telemetria, jll/+/+/status, jll/+/+/evento/botao, jll/+/+/sync/pedido, jll/+/+/telemetria/lote, jll/+/+/evento/sd
+[mqtt] conectado ao broker; assinando jll/+/+/telemetria, jll/+/+/status, jll/+/+/evento/botao, jll/+/+/sync/pedido, jll/+/+/telemetria/lote, jll/+/+/evento/sd, jll/+/+/evento/buzzer
 ```
 
 &ensp; Para desenvolver com recarga automática, use `npm run dev` nas duas pastas no lugar de `npm start` (no painel, sem o `npm run build`).

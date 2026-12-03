@@ -29,11 +29,15 @@ void iniciaBuzzer();
 bool acionaBuzzer(bool ligar, const char* alertaId = nullptr);
 // Chamar no loop(): desliga o buzzer automaticamente apos DURACAO_BUZZER_MS (5 s), sem bloquear.
 void atualizaBuzzer(uint32_t agora);
-bool buzzerLigado();
+bool buzzerLigado();            // toque continuo do alerta Critico em curso
 bool buzzerConcluidoAlerta();
-// Bipes curtos de aviso (vezes de 1 a 5, BIPE_MS ligado e BIPE_MS desligado), sem bloquear o loop.
-// O toque continuo de alerta Critico tem prioridade: com ele ligado, o bipe e ignorado. Retorna
-// true se comecou a bipar.
+// O que o buzzer esta tocando agora, para a plataforma ({base}/evento/buzzer, telemetria.h).
+enum ModoBuzzer : uint8_t { BUZZER_DESLIGADO = 0, BUZZER_CONTINUO, BUZZER_AVISO };
+ModoBuzzer modoBuzzer();
+// Aviso sonoro de DURACAO_AVISO_MS: grupos de "vezes" bipes curtos (1 a 5, BIPE_MS ligado e
+// BIPE_MS desligado) separados por PAUSA_GRUPO_MS, repetidos ate o fim, sem bloquear o loop.
+// Um novo aviso durante outro recomeca a contagem. O toque continuo de alerta Critico tem
+// prioridade: com ele ligado, o aviso e ignorado. Retorna true se comecou a tocar.
 bool bipaAviso(uint8_t vezes);
 void iniciaLcd();
 void mostraInicio(bool sd);                    // tela de abertura do LCD

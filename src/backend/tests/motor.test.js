@@ -218,7 +218,7 @@ test('Buzzer: alerta Crítico envia ON retido em /comando/buzzer; agravamento e 
   assert.equal(await motor.comandoBuzzer({ id: 'x' }, 'on'), false, 'dispositivo sem código recusado');
 });
 
-test('Bipe de aviso: 2 bipes em Atenção e 3 em Crítico, sem retain (não substitui o estado retido do buzzer)', async () => {
+test('Aviso sonoro de 5 s: grupos de 2 bipes em Atenção e 3 em Crítico, sem retain (não substitui o estado retido do buzzer)', async () => {
   estado.publicados = [];
   await motor.comandoBipe(disp, 'atencao', 'av-1');
   await motor.comandoBipe(disp, 'critico');
@@ -229,7 +229,7 @@ test('Bipe de aviso: 2 bipes em Atenção e 3 em Crítico, sem retain (não subs
   assert.equal(await motor.comandoBipe({ id: 'x' }, 'atencao'), false, 'sem device_code não publica');
 });
 
-test('Falha de sensor: 3 ciclos seguidos abrem o aviso "Falha no sensor" com 2 bipes; leitura válida resolve', async () => {
+test('Falha de sensor: 3 ciclos seguidos abrem o aviso "Falha no sensor" com aviso sonoro (grupos de 2 bipes); leitura válida resolve', async () => {
   await new Promise(r => setTimeout(r, 20));
   estado.publicados = []; estado.inseridos = []; estado.atualizados = [];
   const falha = (i) => ({ ...leitura('temperatura_ambiente', 0), id: 900 + i, sensor_id: 'AHT10', status: 'STATUS_SENSOR_FAULT' });
@@ -243,7 +243,7 @@ test('Falha de sensor: 3 ciclos seguidos abrem o aviso "Falha no sensor" com 2 b
   assert.equal(estado.inseridos[0].severity, 'Atenção');
   assert.match(estado.inseridos[0].title, /Falha no sensor AHT10/);
   const bipe = estado.publicados.find(p => p.msg.acao === 'bipe');
-  assert.ok(bipe && bipe.msg.vezes === 2 && bipe.op.retain === false, '2 bipes, sem retain');
+  assert.ok(bipe && bipe.msg.vezes === 2 && bipe.op.retain === false, 'grupos de 2 bipes, sem retain');
   // Aviso (TIPOS_AVISO): só o bipe; nada do toque contínuo do Crítico para este alerta.
   assert.ok(!estado.publicados.some(p => p.msg.alerta_id === 'novo-' + estado.inseridos.length && p.msg.acao === 'on'), 'aviso não toca o Crítico');
   estado.abertos = [{ id: 'fs-1', status: 'PENDENTE', tipo_medicao: 'falha_sensor', asset_id: estado.inseridos[0].asset_id, device_id: 'd1' }];

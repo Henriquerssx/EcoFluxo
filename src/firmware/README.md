@@ -10,7 +10,7 @@
 ## Como funciona
 
 ```text
-  Sensores (I2C Wire1 / ADC / Pulso) ──► ESP32 (sketch.ino + tarefas FreeRTOS)
+  Sensores (I2C Wire1 / ADC / Pulso / RS485 Modbus) ──► ESP32 (sketch.ino + tarefas FreeRTOS)
                                              │
                                              ├──► Cartão microSD (FAT32 / CSV local)
                                              ├──► LCD 16×2 (I2C Wire) + 5 LEDs + Botão
@@ -59,6 +59,7 @@ src/firmware/
         ├── sensor_ambiente.h / .cpp  # Temperatura e umidade — AHT10 (I2C Wire1, 0x38)
         ├── sensor_presenca.h / .cpp  # Contagem de passagens — VL53L0X (I2C Wire1, 0x29)
         ├── sensor_vibracao.h / .cpp  # Aceleração RMS por eixo — MPU-6050 / GY-521 (I2C Wire1, 0x68)
+        ├── sensor_ultrassom.h / .cpp # Vazão e volume: TUF-2000M (Modbus RTU via TTL-RS485, RX GPIO 14 / TX GPIO 15)
         ├── barramento.h / .cpp       # Barramento I2C secundário (Wire1), mutex e recuperação de trava
         ├── adc_compartilhado.h / .cpp# Trava de acesso compartilhado ao ADC
         ├── armazenamento.h / .cpp    # Cartão microSD (SPI/FAT32): CSV e restauração de contadores
@@ -95,6 +96,8 @@ src/firmware/
 | **VL53L0X** | Pololu | **`1.3.1`** | Sensor de distância/presença VL53L0X (`sensor_presenca.cpp`) |
 
 > **Observação sobre o sensor de vibração (`MPU-6050`):** o módulo `sensor_vibracao.cpp` realiza leitura direta dos registradores e da FIFO via `Wire.h` e **não requer biblioteca externa**.
+
+> **Observação sobre o medidor ultrassônico (`TUF-2000M`):** o módulo `sensor_ultrassom.cpp` implementa um leitor Modbus RTU mínimo (função `03` e CRC16) sobre a `Serial2` e **não requer biblioteca externa**. No medidor, configurar `M62 = 9600 8N1`, `M63 = MODBUS-RTU`, `M46 = 1` e o totalizador em m³ ou L. Perfil: `PERFIL_ULTRASSOM` (ou `PERFIL_DEV`).
 
 ### 3. Bibliotecas nativas (já incluídas no pacote `esp32` `3.3.12`)
 

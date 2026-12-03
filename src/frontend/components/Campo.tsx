@@ -29,7 +29,8 @@ type Filtro = 'all' | 'aguardando' | 'andamento';
  * - Crítico: agir agora (alerta de medição: LED e buzzer contínuo por 5 s);
  * - Atenção: verificar hoje (LED);
  * - Aviso: informativo, sem urgência (comunicação, cartão microSD, falha de sensor, aviso da gestão).
- *   Cartão, sensor e aviso da gestão dão 2 bipes (3 se o aviso da gestão for Crítico).
+ *   Cartão, sensor e aviso da gestão tocam um aviso sonoro de 5 s em grupos de 2 bipes
+ *   (3 bipes por grupo se o aviso da gestão for Crítico).
  * Aviso da gestão marcado como Crítico entra em Crítico.
  */
 export type Secao = 'critico' | 'atencao' | 'aviso';

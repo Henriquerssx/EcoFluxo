@@ -51,7 +51,7 @@ static void executa(const MensagemComando& m) {
   const char* motivo = nullptr;
   TipoComando tipo = CMD_NENHUM;
   bool ligar = false;
-  uint8_t bipes = 0;   // acao "bipe": aviso com bipes curtos (sem retain)
+  uint8_t bipes = 0;   // acao "bipe": aviso de 5 s em grupos de bipes curtos (sem retain)
   char alertaId[48] = "";
 
   if (!cJSON_IsString(comando)) {
@@ -86,9 +86,9 @@ static void executa(const MensagemComando& m) {
     Serial.println(ligar ? "ligar" : "desligar");
   } else if (tipo == CMD_BUZZER && bipes) {
     bool tocou = bipaAviso(bipes);
-    Serial.print("Comando recebido: buzzer bipe x");
+    Serial.print("Comando recebido: buzzer aviso de 5 s, grupos de ");
     Serial.print(bipes);
-    Serial.println(tocou ? "" : " (ignorado: toque de alerta Critico em curso)");
+    Serial.println(tocou ? " bipes" : " bipes (ignorado: toque de alerta Critico em curso)");
   } else if (tipo == CMD_BUZZER) {
     bool mudou = acionaBuzzer(ligar, alertaId[0] ? alertaId : nullptr);
     Serial.print("Comando recebido: buzzer ");
