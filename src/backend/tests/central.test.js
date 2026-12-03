@@ -61,6 +61,9 @@ test('SSE fail-closed: evento sem prédio não vai para técnico; consultor não
   assert.equal(podeReceber({ perfil: 'consultor', predios: [] }, 'botao', {}), false);
   assert.equal(podeReceber(tec, 'status', {}), false, 'status e botão: tópico sem prédio, só o gestor');
   assert.equal(podeReceber({ perfil: 'gestor', predios: [] }, 'status', {}), true);
+  assert.equal(podeReceber({ perfil: 'gestor', predios: [] }, 'buzzer', {}), true, 'buzzer da bancada: só o gestor');
+  assert.equal(podeReceber(tec, 'buzzer', {}), false);
+  assert.equal(podeReceber({ perfil: 'consultor', predios: [] }, 'buzzer', {}), false);
   assert.equal(podeReceber({ perfil: 'gestor', predios: [] }, 'tipo-novo', {}), false, 'tipo desconhecido: negado');
   assert.equal(podeReceber({ perfil: 'tecnico', predios: () => ['Bancada de testes'] }, 'alerta', { predio: 'Bancada de testes' }), true, 'prédios atuais (função)');
 });

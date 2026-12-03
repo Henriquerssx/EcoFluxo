@@ -333,6 +333,10 @@ O buzzer ativo é ligado entre o `GPIO 13` e o `GND` (sinal contínuo em nível 
 
 Na inicialização, o firmware mantém o `GPIO 13` em nível baixo (desligado). O acionamento ON/OFF ocorre via comando MQTT retido no tópico `{base}/comando/buzzer` (`{"comando":"buzzer","acao":"on","alerta_id":"<id>"}` para ligar e `{"comando":"buzzer","acao":"off"}` para desligar; `alerta_id` é opcional e o firmware também aceita `"ON"`/`"OFF"`, `"ligar"`/`"desligar"` e mensagens no tópico `{base}/comando`), com verificação de estado para evitar reacionar se já estiver ligado ou desligar novamente se já estiver desligado. Ao receber `on`, o buzzer toca continuamente por **5 segundos** e desliga automaticamente (sem bloquear o `loop()`, mantendo o LED de alerta aceso até a resolução; se chegar `off` antes dos 5 s, desliga imediatamente). A plataforma dispara automaticamente o comando `on` retido em alertas de severidade **Crítico** e `off` retido quando não restam alertas Críticos abertos para o dispositivo, garantindo sincronização após quedas de rede ou reinício do ESP32 sem re-tocar o mesmo alerta em reconexões.
 
+&ensp;Nos avisos de cartão microSD, de falha de sensor e da gestão, a plataforma publica no mesmo tópico `{"comando":"buzzer","acao":"bipe","vezes":2}`, sem retenção. O buzzer toca então por **5 segundos** grupos de bipes curtos (100 ms ligado e 100 ms desligado), separados por pausas de 700 ms: 2 bipes por grupo em avisos de Atenção e 3 em avisos Críticos. O toque contínuo do alerta Crítico tem prioridade: com ele em curso, o aviso é ignorado.
+
+&ensp;A cada mudança, o ESP32 publica em `{base}/evento/buzzer`, com retenção, o que o buzzer está tocando (`{"device_id":"esp32-bancada-01","modo":"continuo","uptime_s":1234}`, com `modo` igual a `continuo`, `aviso` ou `desligado`). O backend repassa esse estado ao painel do gestor.
+
 ### Botão de troca de tela
 
 Cada toque curto no botão passa o LCD para a tela seguinte e, após a última, retorna à primeira. Manter o botão pressionado por 10 s abre o portal de configuração do Wi-Fi, descrito em [Configurar o Wi-Fi](#configurar-o-wi-fi). O circuito utiliza dois resistores de 10 kΩ e um capacitor de 100 nF, que formam um filtro RC contra a trepidação do contato:
@@ -419,8 +423,9 @@ A rede salva pelo portal fica gravada na memória não volátil do ESP32 (NVS) e
 | `{base}/sync/pedido` | ESP32 para plataforma | Pedido de sincronização, com `device_id` e `boot_id` |
 | `{base}/sync/resposta` | Plataforma para ESP32 | Último `boot_id` e, por sensor, a última `amostra` gravada e até 5 intervalos ausentes |
 | `{base}/evento/sd` | ESP32 para plataforma | Estado do cartão microSD, publicado com retenção |
+| `{base}/evento/buzzer` | ESP32 para plataforma | Modo atual do buzzer (`continuo`, `aviso` ou `desligado`), publicado com retenção |
 
-&ensp;O backend só aceita `sync/pedido`, `telemetria`, `telemetria/lote` e `evento/sd` de um `device_id` vindos do tópico do próprio dispositivo, cadastrado em `devices.topico_mqtt` (bancada: `jll/predio-01/bancada-01`). Ao trocar `MQTT_PROPRIEDADE` ou `MQTT_ATIVO`, atualize também o cadastro.
+&ensp;O backend só aceita `sync/pedido`, `telemetria`, `telemetria/lote`, `evento/sd` e `evento/buzzer` de um `device_id` vindos do tópico do próprio dispositivo, cadastrado em `devices.topico_mqtt` (bancada: `jll/predio-01/bancada-01`). Ao trocar `MQTT_PROPRIEDADE` ou `MQTT_ATIVO`, atualize também o cadastro.
 
 ### Sincronização com a plataforma
 
@@ -515,3 +520,4 @@ Antes de passar água, conferir polaridade dos LEDs, alimentação, GND comum, f
 | Arquivo `/antigo_*.csv` no cartão | Cartão vindo de outro dispositivo; copiar os arquivos antes de reutilizar o cartão |
 
 As explicações do ciclo de medição e da organização dos arquivos ficam na documentação principal. Os registros de execução dos testes também são mantidos nela.
+

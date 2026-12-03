@@ -7,7 +7,8 @@
 // Cada linha gravada e publicada no broker MQTT ({base}/telemetria, RF05) a partir do cartao, so
 // considerada enviada depois do PUBACK (envio.*); com o cartao em falha, o ciclo e publicado
 // direto da RAM e o estado do cartao vai, retido, em {base}/evento/sd (aviso na plataforma).
-// Cada toque no botao vai em {base}/evento/botao. O alerta nos LEDs liga por comando MQTT ({base}/comando) ou pelo
+// Cada toque no botao vai em {base}/evento/botao, e o que o buzzer esta tocando vai, retido, em
+// {base}/evento/buzzer. O alerta nos LEDs liga por comando MQTT ({base}/comando) ou pelo
 // limiar local de temperatura de bancada; os demais limites e alertas ficam na plataforma.
 // Hora real: NTP, iniciado com o primeiro IP. Sem hora valida, timestamp_coleta fica vazio
 // e o par boot_id + uptime_s permite ao backend reconstruir a hora depois.
@@ -362,4 +363,9 @@ void loop() {
   tratarMensagemRecebida();   // comandos do broker: alerta nos LEDs e ON/OFF do buzzer ativo
   atualizaLeds(agora);
   atualizaBuzzer(agora);
+  // O que o buzzer esta tocando, para a plataforma ({base}/evento/buzzer, retido): publicado na
+  // mudanca e, se o broker estiver fora nesse momento, na proxima conexao.
+  static uint8_t buzzerPublicado = 0xFF;
+  ModoBuzzer modo = modoBuzzer();
+  if (modo != buzzerPublicado && publicarEventoBuzzer(modo)) buzzerPublicado = modo;
 }

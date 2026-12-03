@@ -190,3 +190,14 @@ bool publicarEventoBotao(uint32_t acionamento, uint8_t tela, uint8_t totalTelas)
   if (n <= 0 || (size_t)n >= sizeof(payload)) return false;
   return publicaMqtt("evento/botao", payload) > 0;
 }
+
+bool publicarEventoBuzzer(ModoBuzzer modo) {
+  if (!mqttConectado()) return false;
+  static const char* const MODOS[] = {"desligado", "continuo", "aviso"};
+  if (modo > BUZZER_AVISO) return false;
+  char payload[96];
+  int n = snprintf(payload, sizeof(payload), "{\"device_id\":\"%s\",\"modo\":\"%s\",\"uptime_s\":%lu}",
+                   DEVICE_ID, MODOS[modo], (unsigned long)uptimeSegundos());
+  if (n <= 0 || (size_t)n >= sizeof(payload)) return false;
+  return publicaMqtt("evento/buzzer", payload, true) > 0;
+}
