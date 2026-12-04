@@ -378,9 +378,9 @@ O firmware lê a tensão do pino pelo conversor analógico-digital e aplica dois
    | `PERFIL_PRESENCA` | VL53L0X | `/telemetria_presenca.csv` | Aceso fixo |
    | `PERFIL_VIBRACAO` | MPU-6050 | `/telemetria_vibracao.csv` | Aceso fixo |
    | `PERFIL_ULTRASSOM` | TUF-2000M | `/telemetria_ultrassom.csv` | Aceso fixo |
-   | `PERFIL_DEV` (padrão) | YF-S201, SCT-013, ZMPT101B, vazamento, AHT10, VL53L0X, MPU-6050 e TUF-2000M | Os sete arquivos | Piscando (1 s) |
+   | `PERFIL_DEV` (padrão) | SCT-013, ZMPT101B, vazamento, AHT10, VL53L0X, MPU-6050 e TUF-2000M | Seis arquivos: energia, vazamento, ambiente, presença, vibração e ultrassom | Piscando (1 s) |
 
-   O `PERFIL_DEV` exige todos os sensores montados, inclusive o VL53L0X, o MPU-6050 e o TUF-2000M. Um módulo ausente faz o sensor correspondente sinalizar falha. Para montar apenas parte dos sensores, usar o perfil correspondente.
+   O `PERFIL_DEV` exige os sensores listados para esse perfil. Um módulo habilitado e ausente faz o sensor correspondente sinalizar falha. Para medir vazão com o YF-S201, selecione `PERFIL_AGUA` ou `PERFIL_AGUA_VAZAMENTO`. Para testar apenas o TUF-2000M, selecione `PERFIL_ULTRASSOM`.
 
    O LCD mostra as telas dos sensores do perfil (duas para o YF-S201, três para a energia (SCT-013 e ZMPT101B), uma para o vazamento, uma para o sensor ambiental, uma para a presença, três para a vibração e três para o medidor ultrassônico), seguidas das telas reservadas aos sensores ainda sem firmware. O botão de troca de tela alterna entre elas.
 6. Abrir o Monitor Serial em **115200 baud**. O ciclo está configurado para 10 s.

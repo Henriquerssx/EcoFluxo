@@ -32,7 +32,7 @@
 | 30/11/2026 | 0.12 | Grupo HydroVolt | Atualização das Seções 1.2, 2.3 e 5 para incluir o buzzer ativo no `GPIO 13` (alerta sonoro contínuo ON/OFF por comando MQTT em alertas Críticos) |
 | 01/12/2026 | 0.13 | Grupo HydroVolt | Revisão completa da Seção 6 (Como Descartar Este Dispositivo) com linguagem voltada ao usuário final: análise de reutilização, reciclagem e descarte especial por componente, recomendações dos fabricantes, cuidados de segurança e limpeza de dados, pontos de coleta e referências normativas; adequação de linguagem da Seção 1.1 e remoção da minibomba |
 | 02/12/2026 | 0.14 | Grupo HydroVolt | Inclusão do buzzer ativo (`BZ1`) na Tabela 1 (Seção 1.1) e na tabela de descarte (Seção 6.3), esclarecimento sobre o carregador USB não incluído no kit na Seção 6.3 e atualização dos links diretos de conformidade ambiental da Espressif e da STMicroelectronics na Seção 6.6 |
-| 03/12/2026 | 0.15 | Grupo HydroVolt | Ajuste final das Seções 1, 2, 4 e 5 conforme a solução atual: buzzer (5 segundos em alerta Crítico e bipes curtos em avisos) com imagem na Tabela 1, no Passo 2 e no esquemático geral; conversor de nível na Tabela 1; reenvio automático das medições guardadas no cartão; painel publicado na Vercel; verificação em 2 etapas e instalação do app no celular (Seção 4.4); envio pendente no app de campo; linguagem simples nas Seções 1.1 e 1.2, com quadros "Para a TI do prédio" |
+| 03/12/2026 | 0.15 | Grupo HydroVolt | Ajuste final das Seções 1, 2, 4 e 5 conforme a solução atual: buzzer (5 segundos em alerta Crítico e bipes curtos em avisos) com imagem na Tabela 1, no Passo 2 e no esquemático geral; conversor de nível na Tabela 1; reenvio automático das medições guardadas no cartão; painel com publicação na Vercel prevista; verificação em 2 etapas e instalação do app no celular (Seção 4.4); envio pendente no app de campo; linguagem simples nas Seções 1.1 e 1.2, com quadros "Para a TI do prédio" |
 | 03/12/2026 | 0.16 | Grupo HydroVolt | Correções da revisão do manual: medidor ultrassônico TUF-2000M, transdutores TM-1 e conversor XY-K485 na Tabela 1, no Guia de Montagem (novo Passo 11, Tabela 3, esquemático geral e perfil do software de bancada), na instalação (Seção 3.4.8 e Tabelas 6 e 7) e nos problemas comuns; bipes dos avisos descritos como grupos repetidos por 5 segundos (Tabelas 1, 3 e 9 e Seções 1.2.3 e 5.4) |
 
 ---
@@ -111,7 +111,7 @@ Quem usa o dispositivo não precisa configurar nenhum destes serviços: eles já
 | **Broker MQTT (EMQX Cloud Serverless)** | Servidor de Mensagens | Recebe e encaminha em tempo real as mensagens de medição enviadas pelos dispositivos e os comandos de alerta enviados pela plataforma. |
 | **Backend (Node.js / Express no Render)** | Servidor da Plataforma | Recebe as medições do broker, grava no banco de dados e entrega os dados ao painel web e ao assistente Luna. Fica publicado na nuvem, no Render. |
 | **Banco de Dados (Supabase / PostgreSQL)** | Banco de Dados em Nuvem | Guarda o histórico das medições e as contas de acesso ao painel, com o perfil de cada pessoa. Os dados de cada cliente ficam separados dos outros. |
-| **Dashboard Web e Mobile (Next.js / React na Vercel)** | Painel da Plataforma | Aplicação web acessada pelo navegador do computador ou do celular, com login por perfil, visão geral, ativos, alertas e limites de alerta (Seções 4.4 a 4.6). Fica publicado na nuvem, na Vercel, e pode ser instalado no celular como um app. O link é passado pela equipe técnica. |
+| **Dashboard Web e Mobile (Next.js / React)** | Painel da Plataforma | Aplicação web acessada pelo navegador do computador ou do celular, com login por perfil, visão geral, ativos, alertas e limites de alerta (Seções 4.4 a 4.6). A publicação na Vercel está pendente. Após a publicação, a equipe técnica fornecerá o link de acesso. Em navegadores compatíveis, o painel pode ser instalado como um app. |
 | **Google Gemini** | Assistente Luna | Responde às perguntas feitas ao assistente da plataforma, por texto ou por voz. |
 | **Arduino IDE 2.x / arduino-cli** | Ferramenta de Gravação e Manutenção | Programa usado pela equipe técnica para atualizar e gravar o software embarcado (firmware C++) nos ESP32, quando necessário. |
 
@@ -283,7 +283,7 @@ A Tabela 3 mostra onde ligar cada pino de cada componente. Os pinos do ESP32 sã
 
 > Distribuição dos sete resistores de 10 kΩ: `R1` e `R2` no `YF-S201`, `R3` e `R4` no botão, `R5` e `R6` no `ZMPT101B` e `R7` no *bias* do `SCT-013-030`.
 
-> **Software de bancada:** o dispositivo sai da bancada com o software que lê os sensores desta montagem, inclusive o `TUF-2000M`. Se algum deles não for montado, a tela dele mostra `SEM LEITURA` e os LEDs indicam falha (Tabela 7). Para montar só parte dos sensores, a equipe técnica grava o perfil de software que corresponde a eles (Seção 3.7).
+> **Software de bancada:** o perfil padrão (`PERFIL_DEV`) lê os sensores da bancada com o `TUF-2000M` como medidor de vazão. Se faltar um sensor habilitado, a tela dele pode mostrar `SEM LEITURA` e os LEDs podem indicar falha (Tabela 7). O `YF-S201` é lido nos perfis `PERFIL_AGUA` ou `PERFIL_AGUA_VAZAMENTO`. Para montar só parte dos sensores, a equipe técnica grava o perfil de software que corresponde a eles (Seção 3.7).
 
 ### 2.4. Passo a passo
 
@@ -704,7 +704,7 @@ O passo a passo completo, com a tabela de menus, está no [guia de montagem do p
 
 ### 3.5. Ligar o dispositivo
 
-1. Confira se o cartão de memória está encaixado, se todos os sensores estão conectados e se o medidor `TUF-2000M` está ligado.
+1. Confira se o cartão de memória está encaixado, se os sensores habilitados estão conectados e, no perfil padrão, se o medidor `TUF-2000M` está ligado.
 2. Ligue o carregador USB na tomada. Todos os LEDs acendem juntos por cerca de 1 segundo (teste das lâmpadas).
 3. O display mostra `Todos sensores` na primeira linha e `SD: OK` na segunda. Se aparecer `SD: ERRO`, desligue o dispositivo, reencaixe o cartão e ligue de novo.
 4. Cerca de 10 segundos depois, o display passa a mostrar as medições.
@@ -716,7 +716,7 @@ Faça as cinco conferências abaixo, na ordem. Cada uma diz onde olhar, o que es
 
 **1. LEDs**
 * **Onde olhar:** nos cinco LEDs do dispositivo.
-* **O que esperar:** o **LED verde aceso fixo** e o **LED branco piscando a cada 1 segundo**. O branco piscando é normal nesta versão: ele indica que o dispositivo está configurado para ler todos os sensores.
+* **O que esperar:** o **LED verde aceso fixo** e o **LED branco piscando a cada 1 segundo**. O branco piscando é normal nesta versão: ele indica que o dispositivo está usando o perfil padrão (`PERFIL_DEV`).
 * **Se estiver diferente:** procure a combinação na Tabela 7 e siga a coluna "O que fazer".
 
 **2. Telas do display**
@@ -728,22 +728,22 @@ Faça as cinco conferências abaixo, na ordem. Cada uma diz onde olhar, o que es
 
 O número no fim da primeira linha de algumas telas (por exemplo, `1/3`) mostra em qual tela daquele sensor você está: `1/3` é a primeira de três.
 
-| Tela | Sensor | O que aparece | Teste rápido |
+| Tela no perfil padrão | Sensor | O que aparece | Teste rápido |
 | :---: | :--- | :--- | :--- |
-| **1** | Vazão de água (`YF-S201`) | Água desta leitura e total: `P:0.000L 1/2` / `T:12.345 L` | Abra uma torneira do ramal: o número depois de `P:` deve subir. |
-| **2** | Vazão de água (`YF-S201`) | Vazão agora: `Vazao NORMAL 2/2` / `V:0.00L/min` | Com a torneira aberta, o número depois de `V:` deve ficar acima de zero. |
-| **3** | Energia (`SCT-013-030` e `ZMPT101B`) | Tensão e corrente: `127.0V 1.23A 1/3` / potência: `P:156.2W` | A tensão deve ficar perto de 127 V. Com o equipamento ligado, a corrente sobe e a potência deve ser **positiva** (sem sinal de menos). |
-| **4** | Energia (`SCT-013-030` e `ZMPT101B`) | Energia somada: `E:12.3Wh 2/3` / situação: `NORMAL` | A segunda linha deve mostrar `NORMAL`, e não `FALHA I`, `FALHA V` ou `FALHA I+V`. |
-| **5** | Energia (`SCT-013-030` e `ZMPT101B`) | Tela de ajuste: `DC I:1340 V:1000` / `mV:620-1380` | Tela da equipe técnica: não precisa conferir nada nela. |
-| **6** | Vazamento (`LK1`) | `SECO` / `Sem vazam.` | Pingue uma gota de água nas trilhas da placa: a tela muda para `MOLHADO` e `VAZAMENTO!`. Seque a placa depois, porque ela continua marcando vazamento enquanto estiver molhada. |
-| **7** | Temperatura e umidade (`AHT10`) | `T:24.3C U:55%` / `Ambiente` | Os valores devem ser parecidos com os de um termômetro da sala. |
-| **8** | Passagem de pessoas (`VL53L0X`) | `Passagens: 0` / distância: `D:1350mm` | Com a passagem livre, a distância (`D:`) deve ser maior que 1100 mm, ou aparecer como `D:--` se a parede do outro lado estiver longe. Passe na frente do sensor: a contagem sobe (ela volta a zero a cada 10 segundos). |
-| **9** | Vibração (`MPU-6050`) | Vibração total: `RMS:0.012g 1/3` / `Vibracao` | Com o equipamento ligado, o número deve ser maior do que com ele desligado. |
-| **10** | Vibração (`MPU-6050`) | Vibração em cada direção: `X:0.010 Y:0.008` / `Z:0.005g 2/3` | Nenhum teste: tela só para consulta. |
-| **11** | Vibração (`MPU-6050`) | Tela de ajuste: `G:1.00 T:28C 3/3` / `NORMAL` | Com o equipamento desligado, o número depois de `G:` deve ficar perto de **1,00**. Isso mostra que o sensor está lendo certo. |
-| **12** | Vazão ultrassônica (`TUF-2000M`) | Água desta leitura e total: `P:0.0123m3 1/3` / `T:12.345m3` | Com água passando no cano, o total (`T:`) deve subir aos poucos. |
-| **13** | Vazão ultrassônica (`TUF-2000M`) | Vazão e velocidade: `Q:1.234m3/h 2/3` / `V:0.512m/s` | Com água passando no cano, os dois números devem ficar acima de zero. |
-| **14** | Vazão ultrassônica (`TUF-2000M`) | Qualidade do sinal: `Sinal:85 3/3` / código de erro: `Erro:0000` | Quanto mais perto de 99 o sinal, melhor, e o erro deve ficar em `0000`. Se aparecer `Sem Modbus`, o dispositivo não está conversando com o medidor (Tabela 7). |
+| Alternativa (1/2) | Vazão de água (`YF-S201`) | Água desta leitura e total: `P:0.000L 1/2` / `T:12.345 L` | Abra uma torneira do ramal: o número depois de `P:` deve subir. |
+| Alternativa (2/2) | Vazão de água (`YF-S201`) | Vazão agora: `Vazao NORMAL 2/2` / `V:0.00L/min` | Com a torneira aberta, o número depois de `V:` deve ficar acima de zero. |
+| **1** | Energia (`SCT-013-030` e `ZMPT101B`) | Tensão e corrente: `127.0V 1.23A 1/3` / potência: `P:156.2W` | A tensão deve ficar perto de 127 V. Com o equipamento ligado, a corrente sobe e a potência deve ser **positiva** (sem sinal de menos). |
+| **2** | Energia (`SCT-013-030` e `ZMPT101B`) | Energia somada: `E:12.3Wh 2/3` / situação: `NORMAL` | A segunda linha deve mostrar `NORMAL`, e não `FALHA I`, `FALHA V` ou `FALHA I+V`. |
+| **3** | Energia (`SCT-013-030` e `ZMPT101B`) | Tela de ajuste: `DC I:1340 V:1000` / `mV:620-1380` | Tela da equipe técnica: não precisa conferir nada nela. |
+| **4** | Vazamento (`LK1`) | `SECO` / `Sem vazam.` | Pingue uma gota de água nas trilhas da placa: a tela muda para `MOLHADO` e `VAZAMENTO!`. Seque a placa depois, porque ela continua marcando vazamento enquanto estiver molhada. |
+| **5** | Temperatura e umidade (`AHT10`) | `T:24.3C U:55%` / `Ambiente` | Os valores devem ser parecidos com os de um termômetro da sala. |
+| **6** | Passagem de pessoas (`VL53L0X`) | `Passagens: 0` / distância: `D:1350mm` | Com a passagem livre, a distância (`D:`) deve ser maior que 1100 mm, ou aparecer como `D:--` se a parede do outro lado estiver longe. Passe na frente do sensor: a contagem sobe (ela volta a zero a cada 10 segundos). |
+| **7** | Vibração (`MPU-6050`) | Vibração total: `RMS:0.012g 1/3` / `Vibracao` | Com o equipamento ligado, o número deve ser maior do que com ele desligado. |
+| **8** | Vibração (`MPU-6050`) | Vibração em cada direção: `X:0.010 Y:0.008` / `Z:0.005g 2/3` | Nenhum teste: tela só para consulta. |
+| **9** | Vibração (`MPU-6050`) | Tela de ajuste: `G:1.00 T:28C 3/3` / `NORMAL` | Com o equipamento desligado, o número depois de `G:` deve ficar perto de **1,00**. Isso mostra que o sensor está lendo certo. |
+| **10** | Vazão ultrassônica (`TUF-2000M`) | Água desta leitura e total: `P:0.0123m3 1/3` / `T:12.345m3` | Com água passando no cano, o total (`T:`) deve subir aos poucos. |
+| **11** | Vazão ultrassônica (`TUF-2000M`) | Vazão e velocidade: `Q:1.234m3/h 2/3` / `V:0.512m/s` | Com água passando no cano, os dois números devem ficar acima de zero. |
+| **12** | Vazão ultrassônica (`TUF-2000M`) | Qualidade do sinal: `Sinal:85 3/3` / código de erro: `Erro:0000` | Quanto mais perto de 99 o sinal, melhor, e o erro deve ficar em `0000`. Se aparecer `Sem Modbus`, o dispositivo não está conversando com o medidor (Tabela 7). |
 
 > Se o aviso `SD!` aparecer no fim da segunda linha de qualquer tela, o cartão de memória não está gravando. Desligue o dispositivo e reencaixe o cartão.
 
@@ -801,7 +801,7 @@ Chame a equipe técnica responsável pelo dispositivo quando:
 
 ### 3.7. Software do dispositivo
 
-O dispositivo sai da bancada com o software gravado e configurado para ler todos os sensores, então **o instalador não precisa gravar nada**. A troca da rede Wi-Fi é feita pelo celular, sem regravar o software (Seção 4).
+O dispositivo sai da bancada com o software gravado. No perfil padrão (`PERFIL_DEV`), a vazão é medida pelo `TUF-2000M`. A equipe técnica seleciona `PERFIL_AGUA` ou `PERFIL_AGUA_VAZAMENTO` nas montagens com `YF-S201`. A troca da rede Wi-Fi é feita pelo celular, sem regravar o software (Seção 4).
 
 Gravar ou atualizar o software é tarefa da equipe técnica responsável. Isso é necessário, por exemplo, para trocar o conjunto de sensores lidos, ajustar o limite de distância do `VL53L0X` ou recalibrar a medição de energia. A gravação é feita pelo cabo USB, com o Arduino IDE 2.x ou o `arduino-cli`, seguindo o passo a passo do [guia do protótipo físico](outros/montagem-prototipo-fisico.md#preparar-e-gravar-o-firmware). A rede Wi-Fi salva continua gravada no dispositivo depois de uma nova gravação do software.
 
