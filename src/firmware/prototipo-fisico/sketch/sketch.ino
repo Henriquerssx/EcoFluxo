@@ -27,7 +27,7 @@
 //   sensor_vibracao.*   sensor de vibracao MPU-6050 (I2C): aceleracao RMS por eixo e resultante (tarefa de
 //                       leitura propria, FIFO do chip)
 //   sensor_ultrassom.*  medidor de vazao ultrassonico TUF-2000M (Modbus RTU, RS485): vazao, velocidade,
-//                       qualidade do sinal e volume pelo totalizador do medidor (leitor Modbus proprio)
+//                       qualidade do sinal e volume calculado pela vazao (leitor Modbus proprio)
 //   barramento.*        segundo barramento I2C (Wire1), trava de acesso dividida pelos sensores I2C
 //                       e recuperacao de barramento I2C preso (Wire1 e LCD)
 //   adc_compartilhado.* trava de acesso ao ADC dividida pelo botao, energia e vazamento
@@ -105,7 +105,7 @@
 //   R      falha de medicao de sinal: energia (corrente ou tensao fora da faixa do ADC ou
 //          bias fora do esperado), vazamento (sinal instavel, sensor solto, ou acima do maximo),
 //          vibracao (valor congelado, gravidade ou temperatura interna do chip fora da faixa) ou
-//          ultrassom (erro grave do medidor, totalizador em unidade nao aceita ou fora da escala)
+//          ultrassom (erro grave do medidor ou fora da escala)
 //   A+R    falha de medicao: janela de medicao maior que 15 s
 //   A+R+Z  falha de medicao de um sensor I2C: ambiente (sem resposta ou leitura fora da faixa),
 //          presenca (sem resposta ou erro de leitura) ou vibracao (sem resposta, chip nao

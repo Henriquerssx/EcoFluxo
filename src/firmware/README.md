@@ -97,7 +97,7 @@ src/firmware/
 
 > **Observação sobre o sensor de vibração (`MPU-6050`):** o módulo `sensor_vibracao.cpp` realiza leitura direta dos registradores e da FIFO via `Wire.h` e **não requer biblioteca externa**.
 
-> **Observação sobre o medidor ultrassônico (`TUF-2000M`):** o módulo `sensor_ultrassom.cpp` implementa um leitor Modbus RTU mínimo (função `03` e CRC16) sobre a `Serial2` e **não requer biblioteca externa**. No medidor, configurar `M62 = 9600 8N1`, `M63 = MODBUS-RTU`, `M46 = 1` e o totalizador em m³ ou L. Perfil: `PERFIL_ULTRASSOM` (ou `PERFIL_DEV`).
+> **Observação sobre o medidor ultrassônico (`TUF-2000M`):** o módulo `sensor_ultrassom.cpp` implementa um leitor Modbus RTU mínimo (função `03` e CRC16) sobre a `Serial2` e **não requer biblioteca externa**. No medidor, configurar `M62 = 9600 8N1`, `M63 = MODBUS-RTU` e `M46 = 1`; o volume é calculado pelo ESP32 a partir da vazão, sem usar o totalizador do medidor. Perfil: `PERFIL_ULTRASSOM` (ou `PERFIL_DEV`).
 
 ### 3. Bibliotecas nativas (já incluídas no pacote `esp32` `3.3.12`)
 

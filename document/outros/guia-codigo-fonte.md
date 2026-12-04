@@ -65,7 +65,7 @@ Firmware do protótipo de bancada com os sensores reais do BOM (seção 3.1.7). 
 | `sensor_ambiente.h` / `.cpp` | Sensor AHT10 no `Wire1`: temperatura e umidade relativa |
 | `sensor_presenca.h` / `.cpp` | Sensor VL53L0X no `Wire1`: contagem de passagens pelo feixe a cada período |
 | `sensor_vibracao.h` / `.cpp` | MPU-6050 no `Wire1`: leitura da FIFO em tarefa própria, amostragem a 500 Hz e cálculo da aceleração RMS por ciclo. |
-| `sensor_ultrassom.h` / `.cpp` | TUF-2000M na `Serial2` por Modbus RTU: leitura de vazão, velocidade, qualidade do sinal e volume pelo totalizador. |
+| `sensor_ultrassom.h` / `.cpp` | TUF-2000M na `Serial2` por Modbus RTU: leitura de vazão, velocidade e qualidade do sinal a cada 1 s e volume calculado pela vazão. |
 | `botao.h` / `.cpp` | Botão de troca de tela do LCD, com *debouncing* por hardware (filtro RC) e histerese na leitura por ADC |
 | `alerta.h` / `.cpp` | Alerta no dispositivo (verde aceso e amarelo piscando), ligado por comando MQTT ou pelo limiar local de temperatura |
 | `armazenamento.h` / `.cpp` | Cartão microSD: criação do CSV, gravação do ciclo e restauração da contagem |
