@@ -14,8 +14,9 @@ src/
             ├── sketch.ino, sketch.yaml, config.h, segredos.example.h
             ├── sensor.h, sensores.h/.cpp, sensor_agua.h/.cpp, sensor_energia.h/.cpp
             ├── sensor_vazamento.h/.cpp, sensor_ambiente.h/.cpp, sensor_presenca.h/.cpp
+            ├── sensor_vibracao.h/.cpp, sensor_ultrassom.h/.cpp
             ├── armazenamento.h/.cpp, saidas.h/.cpp, botao.h/.cpp, alerta.h/.cpp
-            ├── rede.h/.cpp, telemetria.h/.cpp, comandos.h/.cpp
+            ├── rede.h/.cpp, telemetria.h/.cpp, comandos.h/.cpp, envio.h/.cpp, portal.h/.cpp
             ├── barramento.h/.cpp, adc_compartilhado.h/.cpp, reinicio.h/.cpp
             └── hora.h/.cpp, ciclo.h
 ```
@@ -75,6 +76,8 @@ Firmware do protótipo de bancada com os sensores reais do BOM (seção 3.1.7). 
 | `rede.h` / `.cpp` | Wi-Fi e MQTT: conexão, reconexão automática e publicação com QoS 1, em tarefas próprias, fora do `loop()` |
 | `telemetria.h` / `.cpp` | Publicações MQTT do dispositivo (telemetria e evento do botão), todas com QoS 1 e payload JSON |
 | `comandos.h` / `.cpp` | Validação e execução dos comandos recebidos em `{base}/comando` |
+| `envio.h` / `.cpp` | Envio da telemetria a partir do cartão microSD: cada linha só conta como enviada depois do `PUBACK`, retoma de onde parou após uma queda e negocia as lacunas com a plataforma (`sync/pedido`, `sync/resposta` e `telemetria/lote`) |
+| `portal.h` / `.cpp` | Página do portal de configuração do Wi-Fi: DNS cativo, servidor web na porta 80 com a lista de redes encontradas e gravação da rede escolhida |
 | `barramento.h` / `.cpp` | Segundo barramento I2C (`Wire1`), só em 3,3 V, compartilhado entre os sensores de ambiente, presença e vibração |
 | `adc_compartilhado.h` / `.cpp` | Acesso ao ADC dividido entre tarefas (botão, energia e vazamento) |
 | `reinicio.h` / `.cpp` | Motivo do reinício, contador de reinícios seguidos por watchdog e verificação do heap |
@@ -95,13 +98,18 @@ O cliente MQTT do ESP-IDF foi escolhido no lugar do PubSubClient porque publica 
 | `telemetria` | ESP32 → broker | 1 | Não | JSON com os campos do RF05: `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade` e `status` (task #116) |
 | `evento/botao` | ESP32 → broker | 1 | Não | JSON com o número do acionamento e a tela exibida no LCD (task #116) |
 | `comando` | broker → ESP32 | 1 | Sim | JSON `{"comando":"led_alerta","acao":"ligar"\|"desligar"}` (task #116); também aceita `buzzer` para testes manuais |
-| `comando/buzzer` | broker → ESP32 | 1 | Sim | JSON `{"comando":"buzzer","acao":"on","alerta_id":"<id>"}` ou `{"comando":"buzzer","acao":"off"}` (também aceita `"ON"`/`"OFF"` e `"ligar"`/`"desligar"`, `alerta_id` opcional; card #207) |
+| `comando/buzzer` | broker → ESP32 | 1 | Sim | JSON `{"comando":"buzzer","acao":"on","alerta_id":"<id>"}` ou `{"comando":"buzzer","acao":"off"}` (também aceita `"ON"`/`"OFF"` e `"ligar"`/`"desligar"`, `alerta_id` opcional; card #207); aviso curto sem retain: `{"comando":"buzzer","acao":"bipe","vezes":2}` (2 bipes em Atenção, 3 em Crítico) |
+| `evento/buzzer` | ESP32 → broker | 1 | Sim | JSON com o modo do buzzer (`continuo`, `aviso` ou `desligado`), publicado a cada mudança |
+| `evento/sd` | ESP32 → broker | 1 | Sim | JSON com o estado do cartão (`ok` ou `falha`, com o motivo) |
+| `sync/pedido` | ESP32 → broker | 1 | Não | Pergunta qual a última amostra gravada de cada sensor |
+| `sync/resposta` | broker → ESP32 | 1 | Não | Última amostra gravada e até 5 intervalos que faltam, por sensor |
+| `telemetria/lote` | ESP32 → broker | 1 | Não | Várias linhas pendentes do cartão de um sensor numa só mensagem; o `PUBACK` confirma todas |
 
 Exemplo com os valores atuais: `jll/predio-01/bancada-01/status`. Para acompanhar tudo do dispositivo num cliente como o MQTTX Web, assine `jll/predio-01/bancada-01/#`.
 
 **Broker:** EMQX Cloud (plano Serverless, deployment `jll-ecofluxo`), só com TLS. A configuração do broker, os usuários, as permissões e o uso do MQTTX Web estão na seção 3.4.3.22 da [documentação](../documentacao.md), e os testes CT47, CT49 e CT54, na seção 3.4.3.27.
 
-**Dados de acesso:** copie `sketch/segredos.example.h` para `sketch/segredos.h` e troque os valores de exemplo pelo Wi-Fi, pelo endereço do broker (`mqtts://...:8883`), pelo usuário e senha do dispositivo e pelo certificado da CA do broker, como descrito na seção 3.4.3.22. O `segredos.h` está no `.gitignore` (confira com `git check-ignore src/firmware/prototipo-fisico/sketch/segredos.h`), e nenhuma senha é impressa na serial. Sem esse arquivo, a compilação para com uma mensagem indicando o modelo.
+**Dados de acesso:** copie `sketch/segredos.example.h` para `sketch/segredos.h` e troque os valores de exemplo pelo Wi-Fi (rede reserva, usada só enquanto nenhuma rede for salva pelo portal), pela senha da rede do portal de configuração (`SENHA_AP_PORTAL`, de 8 a 63 caracteres), pelo endereço do broker (`mqtts://...:8883`), pelo usuário e senha do dispositivo e pelo certificado da CA do broker, como descrito na seção 3.4.3.22. O `segredos.h` está no `.gitignore` (confira com `git check-ignore src/firmware/prototipo-fisico/sketch/segredos.h`), e nenhuma senha é impressa na serial. Sem esse arquivo, a compilação para com uma mensagem indicando o modelo.
 
 **Sinalização:** amarelo aceso indica que o ESP32 está sem Wi-Fi, e amarelo com azul, que há Wi-Fi mas não há conexão com o broker. Nos dois casos, a medição e a gravação no cartão continuam, e a reconexão é automática.
 
@@ -114,7 +122,7 @@ arduino-cli upload -p <PORTA> sketch
 
 Impacto em memória (perfil de água, compilação com a placa "ESP32 Dev Module"): 374.149 bytes de flash (28% do limite do perfil) e 25.680 bytes de RAM estática (7%).
 
-Limitações desta versão: a telemetria é publicada por MQTT e a hora vem do NTP, mas ainda não há envio da fila do cartão após uma queda. Também não há filtro de ruído nem detecção de fio rompido, pois um período sem pulsos é indistinguível de um período sem consumo. Se o cartão estiver ausente ou falhar, as medições do período não são retidas em memória.
+Limitações desta versão: a telemetria é publicada por MQTT, a hora vem do NTP e, após uma queda, as linhas pendentes do cartão são reenviadas com sincronização (seção 3.4.4.8 da documentação). Não há filtro de ruído nem detecção de fio rompido, pois um período sem pulsos é indistinguível de um período sem consumo. Se o cartão estiver ausente ou falhar, as medições do período não são retidas em memória.
 
 ## Próximas camadas
 

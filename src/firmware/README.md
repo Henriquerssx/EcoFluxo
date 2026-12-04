@@ -68,6 +68,7 @@ src/firmware/
         ├── rede.h / rede.cpp         # Wi-Fi 2,4 GHz, esp_mqtt (TLS/QoS 1), NTP, NVS e controle do portal
         ├── portal.h / portal.cpp     # Portal cativo Wi-Fi (AP EcoFluxo, DNS cativo e servidor web)
         ├── telemetria.h / .cpp       # Serialização JSON e publicação MQTT de medições e eventos
+        ├── envio.h / envio.cpp       # Envio da telemetria a partir do cartão (PUBACK, sync/pedido, sync/resposta e telemetria/lote)
         ├── comandos.h / comandos.cpp # Validação e execução de comandos recebidos via MQTT (led_alerta e buzzer ON/OFF)
         └── alerta.h / alerta.cpp     # Controle de LEDs de alerta por comando MQTT e limiar local
 ```
