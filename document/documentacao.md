@@ -1879,7 +1879,7 @@ _Vídeo de explicação sobre a arquitetura da solução:_ [▶ Assistir ao víd
 
 ### 3.3.6. Arquitetura do Protótipo (sprint 4)
 
-_Vídeo de explicação sobre a arquitetura do protótipo físico: (inserir link do vídeo)._
+_Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assistir ao vídeo EcoFluxo - Arquitetura do Protótipo](https://youtu.be/nBkLgg5lYvI)
 
 #### Visão de Tecnologia (RM-ODP)
 
