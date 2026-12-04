@@ -18,6 +18,8 @@ import { podeAcessar, type Perfil } from '@/lib/acesso';
 import { preferencias, usePreferencias } from '@/lib/preferencias';
 import { Icone, Pulso, useIndicador } from './ui';
 import { VisaoGeral, type Destino, type EstadoVisao } from './VisaoGeral';
+import { TelaFechamento } from './Fechamento';
+import { TelaFaturas } from './Faturas';
 import { TelaAtivos } from './Ativos';
 import { FormAviso } from './Avisos';
 import { TelaAlertas } from './Alertas';
@@ -143,13 +145,13 @@ function AvisoConexao({ pwa, atualizadoEm }: { pwa: EstadoPwa; atualizadoEm: str
   return null;
 }
 
-export type Tela = 'visao' | 'ativos' | 'alertas' | 'limites' | 'indicadores' | 'comparar' | 'exportar' | 'campo';
-const ROTA: Record<Tela, string> = { visao: '/', ativos: '/ativos', alertas: '/alertas', limites: '/limites', indicadores: '/indicadores', comparar: '/comparar', exportar: '/exportar', campo: '/campo' };
+export type Tela = 'visao' | 'ativos' | 'alertas' | 'limites' | 'fechamento' | 'indicadores' | 'comparar' | 'faturas' | 'exportar' | 'campo';
+const ROTA: Record<Tela, string> = { visao: '/', ativos: '/ativos', alertas: '/alertas', limites: '/limites', fechamento: '/fechamento', indicadores: '/indicadores', comparar: '/comparar', faturas: '/faturas', exportar: '/exportar', campo: '/campo' };
 const telaDaRota = (caminho: string): Tela => (Object.entries(ROTA).find(([, r]) => r !== '/' && caminho.startsWith(r))?.[0] as Tela | undefined) ?? 'visao';
 /** Abas de cada perfil, na ordem do cabeçalho. O técnico navega entre as telas do app de campo. */
 const ABAS: Record<Perfil, [string, string][]> = {
   gestor: [['visao', 'Visão geral'], ['ativos', 'Ativos'], ['alertas', 'Alertas'], ['limites', 'Limites']],
-  consultor: [['indicadores', 'Indicadores'], ['comparar', 'Comparar edifícios'], ['exportar', 'Exportar dados']],
+  consultor: [['indicadores', 'Indicadores'], ['comparar', 'Comparar edifícios'], ['faturas', 'Validar fatura'], ['exportar', 'Exportar dados']],
   tecnico: [['inicio', 'Início'], ['alertas', 'Alertas'], ['conta', 'Conta']],
 };
 
@@ -300,7 +302,9 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
     const abrir = () => {
       if (!vivo || !window.EventSource) return;
       es = new EventSource('/api/eventos');
-      ['telemetria', 'status'].forEach((t) => es?.addEventListener(t, agendar));
+      // sensor_agua: troca de sensor ou sensor de água aguardando identificação (#218).
+      // luz_alerta: comando manual da luz de alerta (CT55), para a tela de outro gestor aberto se atualizar.
+      ['telemetria', 'status', 'sensor_agua', 'luz_alerta'].forEach((t) => es?.addEventListener(t, agendar));
       // Alerta novo ou mudança de situação: recarrega na hora, sem a espera das leituras (RNF02).
       es.addEventListener('alerta', () => { clearTimeout(timers.current.recarga); ref.current.ultima = Date.now(); setVersao((v) => v + 1); void carregar(false); void carregarTela(ref.current.tela); });
       // Notificação na tela: alerta novo, escalonado ou aviso da gestão (o backend só manda ao gestor e
@@ -504,7 +508,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
             <Abas perfil={perfil} atual={abaAtual} contagem={contagem} ir={irAba} />
             <div className="acts">
               <StatusRede pwa={pwa} />
-              {pwa.podeInstalar ? <button className="btn btn--line btn--sm instalar" onClick={() => void instalarApp()}><Icone n="download" cls="sm" />Instalar app</button> : null}
+              {perfil === 'tecnico' && pwa.podeInstalar ? <button className="btn btn--line btn--sm instalar" onClick={() => void instalarApp()}><Icone n="download" cls="sm" />Instalar app</button> : null}
               <SeletorIdioma />
               {perfil === 'gestor' ? (
                 <form className={'gsearch' + (busca ? ' open' : '')} id="gs" role="search" onSubmit={buscar}>
@@ -537,14 +541,15 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
             <div className="lbl" style={estilo(i++)}>Atalhos</div>
             {perfil === 'gestor' ? (
               <>
-                <button className="sitem" style={estilo(i++)} onClick={() => irTela('alertas')}><Icone n="clock" />Aguardando ação<span className="meta">{D.alertas.pendentes}</span></button>
-                <button className="sitem" style={estilo(i++)} onClick={() => irTela('ativos')}><Icone n="off" />Sem comunicação<span className="meta">{D.disponibilidade.desconectados}</span></button>
-                <button className="sitem" style={estilo(i++)} onClick={() => irTela('limites')}><Icone n="sliders" />Limites de alerta</button>
+                <button className={'sitem' + (tela === 'limites' ? ' on' : '')} style={estilo(i++)} onClick={() => irTela('limites')}><Icone n="sliders" />Limites de alerta</button>
+                <div className="lbl" style={estilo(i++)}>Relatórios</div>
+                <button className={'sitem' + (tela === 'fechamento' ? ' on' : '')} style={estilo(i++)} onClick={() => irTela('fechamento')}><Icone n="doc" />Fechamento de ontem</button>
               </>
             ) : perfil === 'consultor' ? (
               <>
                 <button className="sitem" style={estilo(i++)} onClick={() => irTela('indicadores')}><Icone n="leaf" />Indicadores de consumo</button>
                 <button className="sitem" style={estilo(i++)} onClick={() => irTela('comparar')}><Icone n="compare" />Comparar edifícios</button>
+                <button className="sitem" style={estilo(i++)} onClick={() => irTela('faturas')}><Icone n="doc" />Validar fatura</button>
                 <button className="sitem" style={estilo(i++)} onClick={() => irTela('exportar')}><Icone n="download" />Exportar dados</button>
               </>
             ) : (
@@ -556,11 +561,13 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
           </aside>
           <main className={'panel' + (anim ? ' anim' : '')} id="main" ref={mainRef}>
             <AvisoConexao pwa={pwa} atualizadoEm={(perfil === 'gestor' ? (recebido ? D.atualizadoEm : null) : perfil === 'consultor' ? indD?.atualizadoEm : campoD?.atualizadoEm) ?? null} />
-            {tela === 'ativos' ? <TelaAtivos d={ativosD} aviso={aviso} aoMudar={() => void carregarTela('ativos')} />
+            {tela === 'ativos' ? <TelaAtivos d={ativosD} aviso={aviso} aoMudar={() => void carregarTela('ativos')} versao={versao} />
               : tela === 'alertas' ? <TelaAlertas d={alertasD} abrirId={alertaSel} aoAbrir={setAlertaSel} />
               : tela === 'limites' ? <TelaLimites aviso={aviso} />
+              : tela === 'fechamento' ? <TelaFechamento />
               : tela === 'indicadores' ? <TelaIndicadores d={indD} edificio={edificio} gatilho={gatilho} irExportar={() => irTela('exportar')} />
               : tela === 'comparar' ? <TelaComparar versao={versao} />
+              : tela === 'faturas' ? <TelaFaturas versao={versao} />
               : tela === 'exportar' ? <TelaExportar d={indD} edificio={edificio} voltar={() => irTela('indicadores')} aviso={aviso} versao={versao} />
               : tela === 'campo' ? (
                 <TelaCampo
@@ -571,7 +578,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
               )
               : (
                 <VisaoGeral
-                  d={D} edificio={edificio} e={visao} gatilho={gatilho}
+                  d={D} edificio={edificio} e={visao} gatilho={gatilho} versao={versao} aviso={aviso}
                   acoes={{ irPara, irCentral: (id) => { if (id) setAlertaSel(id); irTela('alertas'); }, avisar: () => { if (!ativosD) void buscarAtivos().then(setAtivosD); setAvisoAberto(true); }, mudar: (p) => setVisao((v) => ({ ...v, ...p })) }}
                 />
               )}

@@ -13,9 +13,12 @@ import { invalidarCache } from './visaoGeralService.js';
 import { avaliarLeituras, limiaresAtuais } from './motorAlertasService.js';
 import { leituraEspuria, limiteFisicoPara } from '../models/regrasAlerta.js';
 import { invalidarCache as invalidarComparacao } from './comparacaoService.js';
+import { recalcularDias, diaBrt } from './fechamentoService.js';
 import { responderSync } from './syncService.js';
 import { tratarEventoSd } from './cartaoSdService.js';
 import { marcarPendentes } from './horaService.js';
+import { aoLiberar, carregarEscolhas, verificarLeitura } from './sensorAguaService.js';
+import { faixaDoPerfil, paraReferencia } from '../models/sensoresAgua.js';
 
 const LOTE_MAX = 200;           // linhas por gravação
 const FILA_MAX = 5000;          // teto da fila em memória se o banco ficar fora do ar
@@ -193,6 +196,9 @@ function enfileirar(topico, dados, recebidoEm) {
   descartarExcesso();   // a cópia fica no cartão do ESP32 e volta na sincronização
 }
 
+// Leituras de água liberadas da quarentena (a gestão informou o sensor): voltam para a fila.
+aoLiberar(itens => { fila.push(...itens); descartarExcesso(); });
+
 /** Lote do backlog (telemetria/lote): cada linha vira uma leitura; linha inválida descarta só ela. */
 function receberLote(topico, obj) {
   const lote = itensDoLote(obj);
@@ -221,9 +227,11 @@ export async function descarregar() {
   gravando = true;
   const lote = fila.splice(0, LOTE_MAX);
   loteAtual = lote;
+  const retidas = new Set();   // água rejeitada ou na quarentena: não volta à fila se o banco falhar
   try {
     await atualizarCadastro();
     const cadastrados = await limiaresAtuais().catch(() => []);
+    await carregarEscolhas().catch(() => {});
     const linhas = [];
     const boots = new Map();   // motivo do reinício por boot (linha motivo_reinicio do cartão)
     const vivas = new Set();     // chaves das leituras ao vivo (as do backlog sem hora não disparam alerta)
@@ -239,12 +247,18 @@ export async function descarregar() {
         }
         continue;
       }
+      // Água (#218): identifica o sensor (YF-S201 invasivo ou TUF-2000M ultrassônico) e aplica o perfil;
+      // sem reconhecimento, a leitura é rejeitada no log e fica na quarentena até a gestão responder.
+      const sensor = verificarLeitura(item, d);
+      if (!sensor.aceitar) { estadoIngestao.rejeitadas++; retidas.add(item); continue; }
       const linha = paraLinha(item.dados, d, item.recebidoEm);
       linha.asset_id = ativoDaLeitura(linha.tipo_medicao, d, listaAtivos, ativosPorId);
       // RN08: valor fora da faixa física plausível não é leitura válida, mesmo que o firmware diga que é.
+      // Nas medições de água a faixa é a do perfil do sensor, comparada na unidade de referência (L/min, L).
       if (linha.status === 'STATUS_NORMAL') {
-        const faixa = limiteFisicoPara(ativosPorId.get(linha.asset_id), linha.tipo_medicao, cadastrados);
-        if (leituraEspuria(linha.valor, faixa)) {
+        const faixa = limiteFisicoPara(ativosPorId.get(linha.asset_id), linha.tipo_medicao, cadastrados, faixaDoPerfil(sensor.perfil, linha.tipo_medicao));
+        const comparado = sensor.perfil ? paraReferencia(linha.tipo_medicao, linha.valor, linha.unidade) : linha.valor;
+        if (leituraEspuria(comparado, faixa)) {
           linha.status = 'STATUS_SENSOR_FAULT';
           estadoIngestao.espurias++;
           console.warn('[instrumentação] leitura espúria de ' + linha.tipo_medicao + ' (' + item.dados.sensor_id + '): ' + linha.valor + ' fora de [' + faixa.map(x => x ?? '∞').join(', ') + ']; gravada como STATUS_SENSOR_FAULT');
@@ -278,6 +292,14 @@ export async function descarregar() {
     estadoIngestao.ultimoErro = null;
     invalidarCache();
     invalidarComparacao();
+    const agoraFechamento = new Date();
+    const diasAtrasados = [...new Set(gravadas
+      .filter(l => Number.isFinite(Date.parse(l.recorded_at)))
+      .map(l => diaBrt(new Date(l.recorded_at)))
+      .filter(dia => dia < diaBrt(agoraFechamento)))];
+    if (diasAtrasados.length) {
+      recalcularDias(diasAtrasados, agoraFechamento).catch(err => console.error('[fechamento] ' + err.message));
+    }
     emitir('telemetria', { gravadas: gravadas.length, em: agora });
     // Alertas: só leituras ao vivo (o backlog do cartão é histórico). Não seguram a gravação.
     const paraAlertas = gravadas.filter(g => g.hora_origem !== 'recepcao' || vivas.has(chaveLeitura(g)));
@@ -288,7 +310,8 @@ export async function descarregar() {
   } catch (err) {
     // Banco indisponível ou fora de versão: o lote volta para o início da fila e é tentado de novo.
     // A fila não para por um lote só: dado inválido é separado em gravar() (linha a linha).
-    fila.unshift(...lote);
+    // A água rejeitada ou guardada na quarentena fica de fora: senão entraria de novo a cada tentativa.
+    fila.unshift(...lote.filter(i => !retidas.has(i)));
     descartarExcesso();
     estadoIngestao.ultimoErro = err.message;
     if (falhaDeEstrutura(err) && falhasEstrutura++ % 60 === 0) {

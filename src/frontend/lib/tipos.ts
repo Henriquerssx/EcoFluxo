@@ -320,3 +320,97 @@ export interface AtivoLimites { id: string; codigo: string; nome: string; grupo:
 export interface Limites { atualizadoEm: string; ativos: AtivoLimites[] }
 export interface DadosLimite { sentido: Sentido; atencao: number | null; critico: number | null; ackMin: number; supressaoMin: number }
 export interface DadosAviso { ativoId: string; nivel: 'atencao' | 'critico'; titulo: string; mensagem: string }
+
+/** Fechamento automático do consumo de ontem (D-1, 00:05 BRT): GET /api/fechamentos. */
+export interface TotaisFechamento {
+  energiaKwh: number | null;
+  aguaM3: number | null;
+  emissaoKg: number | null;
+  custoEnergia: number | null;
+  custoAgua: number | null;
+}
+export interface EdificioFechado extends TotaisFechamento {
+  nome: string;
+  dispositivos: number;
+  completo: { energia: boolean; agua: boolean };
+}
+export interface Fechamento {
+  dia: string;              // AAAA-MM-DD (BRT)
+  fechadoEm: string;
+  total: TotaisFechamento;
+  completo: { energia: boolean; agua: boolean };
+  edificios: EdificioFechado[];
+}
+export interface Fechamentos {
+  referencia: string;       // o dia de ontem (D-1)
+  proximoFechamento: string;
+  persistido: boolean;
+  metodologia: { janela: string; regra: string; fatorEmissaoKgKwh: number; fonteEmissao: string; tarifaEnergia: number; tarifaAgua: number; fonteTarifas: string };
+  fechamentos: Fechamento[];
+}
+
+/** Sensor de água (#218): YF-S201 invasivo ou TUF-2000M ultrassônico. GET /api/sensores-agua. */
+export type PerfilSensorAguaId = 'YF-S201' | 'TUF-2000M';
+export interface PerfilSensorAgua {
+  id: PerfilSensorAguaId;
+  nome: string;
+  tipo: 'invasivo' | 'ultrassonico';
+  titulo: string;
+  descricao: string;
+  medicoes: string[];
+  acumuladoNoMedidor: boolean;
+  qualidadeMinima: number | null;
+}
+export interface LeituraSensorAgua { valor: number; unidade: string; status: string; em: string }
+export interface DispositivoAgua {
+  dispositivo: string;
+  perfil: PerfilSensorAgua | null;
+  identificadoPor: 'sensor_id' | 'assinatura' | 'usuario' | null;
+  sensorIdRecebido: string | null;
+  desde: string | null;
+  perfilAnterior: string | null;
+  ultimaLeitura: string | null;
+  medicoes: Record<string, LeituraSensorAgua>;
+  /** Soma do volume dos ciclos válidos no último minuto, em litros (null sem ciclo válido). */
+  ultimoMinuto?: { litros: number | null; ciclos: number };
+}
+export interface PendenciaSensorAgua {
+  dispositivo: string;
+  sensorId: string;
+  medicoes: string[];
+  unidades: string[];
+  quantas: number;
+  guardadas: number;
+  primeiraEm: string;
+  ultimaEm: string;
+  motivo: string;
+  exemplos: { medicao: string; valor: number; unidade: string }[];
+}
+export interface SensoresAgua { perfis: PerfilSensorAgua[]; dispositivos: DispositivoAgua[]; pendentes: PendenciaSensorAgua[]; persistido: boolean }
+
+// Luz de alerta comandada pelo painel (CT55).
+export type AcaoLuz = 'ligar' | 'desligar' | 'automatico';
+export interface ComandoLuz { acao: AcaoLuz; enviada: 'ligar' | 'desligar'; em: string; por: string; entregue: boolean; erro: string | null; topico: string }
+export interface DispositivoLuz {
+  dispositivo: string; ativo: string | null; topico: string | null; ultimaComunicacao: string | null; comunicando: boolean;
+  automatico: 'ligar' | 'desligar'; alertasAbertos: number; ultimoComando: ComandoLuz | null;
+}
+export interface LuzAlerta { dispositivos: DispositivoLuz[] }
+
+/** Leituras de água consolidadas por sensor no período: GET /api/sensores-agua/consolidado. */
+export interface MedicaoConsolidada {
+  medicao: string; unidade: string; validas: number; falhas: number; pctValidas: number | null;
+  minimo: number | null; media: number | null; maximo: number | null; ultimoValor: number | null;
+  primeiraEm: string | null; ultimaEm: string | null;
+  unidadeRef: string | null; minimoRef: number | null; mediaRef: number | null; maximoRef: number | null;
+}
+export interface GrupoConsolidadoAgua {
+  dispositivo: string;
+  edificio: string | null;
+  perfil: PerfilSensorAgua | null;
+  sensorId: string;
+  medicoes: MedicaoConsolidada[];
+  volumeM3: number | null;
+  qualidade: { media: number | null; minima: number | null; abaixoPct: number; limite: number } | null;
+}
+export interface ConsolidadoAgua { dias: number; desde: string; geradoEm: string; origem: 'banco' | 'backend' | 'amostra'; grupos: GrupoConsolidadoAgua[] }

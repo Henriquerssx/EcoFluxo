@@ -13,6 +13,7 @@ import * as telemetriaRepo from '../repositories/telemetriaRepository.js';
 import { ativoDaLeitura } from '../models/consolidacao.js';
 import { CADASTRO_REFERENCIA, PESOS, META_QUALIDADE, PONTOS_LEED, REFERENCIA_INTELI, alertasSustentabilidade, mediana, pontuar } from '../models/sustentabilidade.js';
 import { completarInicio, consumoPorIntervalo, paraKwh, paraM3 } from './calculos.js';
+import { maximosDoAcumulado } from '../models/sensoresAgua.js';
 
 const DIA_MS = 86400000;
 const CACHE_MS = 60000;          // validade sem leitura nova
@@ -61,7 +62,9 @@ async function consumoDoDispositivo(d, tipo, converter, fronteiras, fila) {
   }
   if (j < 0) return null;
   const lidaNoDia = i => !!lidos[i + 1] && new Date(lidos[i + 1].recorded_at) > fronteiras[i];
-  return { porDia: consumoPorIntervalo(valores), comDados: valores.slice(0, -1).map((v, i) => v !== null && valores[i + 1] !== null && lidaNoDia(i)) };
+  // Água (#218): sem somar a troca de sensor nem salto maior que o sensor mede entre as duas leituras.
+  const maximos = tipo === 'volume_acumulado' ? maximosDoAcumulado(lidos, fronteiras) : null;
+  return { porDia: consumoPorIntervalo(valores, lidos.map(l => l?.sensor_id ?? null), maximos), comDados: valores.slice(0, -1).map((v, i) => v !== null && valores[i + 1] !== null && lidaNoDia(i)) };
 }
 
 /** Fator de emissão do escopo 2: a referência do Inteli no código (MCTI, média anual do SIN de 2023). */

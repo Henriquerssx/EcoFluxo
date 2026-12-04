@@ -8,6 +8,7 @@ import { haQuanto } from '@/lib/formato';
 import { agruparEixos, nomeMedicao, valorLeitura } from '@/lib/medicoes';
 import { Cabecalho, ChipNivel, Icone, LEITURA, Paginador, Rb, Segmentado, iconeDaMedicao, type NomeIcone } from './ui';
 import { FormAviso } from './Avisos';
+import { LuzAlerta } from './LuzAlerta';
 
 const POR_PAGINA = 7;
 const ICONE_GRUPO: Record<GrupoAtivo, NomeIcone> = { agua: 'drop', energia: 'bolt', climatizacao: 'cpu', presenca: 'signal' };
@@ -80,7 +81,7 @@ function DetalheAtivo({ a, aoFechar, avisar }: { a: AtivoTela; aoFechar: () => v
   );
 }
 
-export function TelaAtivos({ d, aviso, aoMudar }: { d: Dados | null; aviso: (m: string) => void; aoMudar: () => void }) {
+export function TelaAtivos({ d, aviso, aoMudar, versao = 0 }: { d: Dados | null; aviso: (m: string) => void; aoMudar: () => void; versao?: number }) {
   const [grupo, setGrupo] = useState<Filtro>('all');
   const [busca, setBusca] = useState('');
   const [pagina, setPagina] = useState(1);
@@ -159,6 +160,7 @@ export function TelaAtivos({ d, aviso, aoMudar }: { d: Dados | null; aviso: (m: 
         </div>
         <Paginador pagina={pg} paginas={paginas} exibidos={pagLinhas.length} total={linhas.length} mudar={setPagina} />
       </section>
+      <LuzAlerta versao={versao} aviso={aviso} />
       {ativo && avisoDe === null ? <DetalheAtivo a={ativo} aoFechar={() => setAberto(null)} avisar={() => setAvisoDe(ativo.id)} /> : null}
       {avisoDe !== null ? (
         <FormAviso ativos={todos} ativoInicial={avisoDe || undefined} aoFechar={() => setAvisoDe(null)} aoEnviar={(m) => { aviso(m); setAberto(null); aoMudar(); }} />

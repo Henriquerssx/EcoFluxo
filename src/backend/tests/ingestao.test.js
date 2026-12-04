@@ -6,6 +6,9 @@ import assert from 'node:assert/strict';
 const D = { id: 'd1', device_code: 'esp32-bancada-01', asset_id: 'a1', location_id: 'l1', topico_mqtt: null };
 const HVAC = { id: 'a1', asset_type: 'HVAC', location_id: 'l1' };
 const estado = { inseridas: [], alertas: [], existentes: [], falhar: null, limiares: [], boots: [] };
+const diasRecalculados = [];
+// Banco: só os repositórios simulados abaixo (a camada do sensor de água não consulta o Supabase real).
+mock.module('../database/supabase.js', { namedExports: { supabase: null, bancoAusente: ['teste'], exigirBanco: () => { throw new Error('sem banco nos testes'); }, verificar: x => x.data } });
 mock.module('../repositories/dispositivoRepository.js', { namedExports: { listarAtivos: async () => [D], registrarContato: async () => {} } });
 mock.module('../repositories/ativoRepository.js', {
   namedExports: { listarComLocal: async () => [HVAC], registrarComunicacao: async () => {} },
@@ -33,6 +36,9 @@ const emitidos = [];
 mock.module('../services/eventosService.js', { namedExports: { emitir: (tipo, dados) => { emitidos.push({ tipo, dados }); } } });
 mock.module('../services/visaoGeralService.js', { namedExports: { invalidarCache: () => {} } });
 mock.module('../services/comparacaoService.js', { namedExports: { invalidarCache: () => {} } });
+mock.module('../services/fechamentoService.js', { namedExports: {
+  recalcularDias: async dias => { diasRecalculados.push(...dias); return dias; }, diaBrt: d => new Date(d.getTime() - 3 * 3600000).toISOString().slice(0, 10),
+} });
 mock.module('../services/syncService.js', { namedExports: { responderSync: async () => null } });
 mock.module('../services/cartaoSdService.js', { namedExports: { tratarEventoSd: async () => null } });
 mock.module('../services/horaService.js', { namedExports: { marcarPendentes: () => {} } });
@@ -46,7 +52,16 @@ const leitura = (o = {}) => ({
   valor: 24, unidade: 'C', status: 'STATUS_NORMAL', amostra: ++amostra, boot_id: 9, uptime_s: 1000, hora_valida: true, ...o,
 });
 const publicar = (o, topico = TOPICO + '/telemetria') => ing.receberMensagem(topico, Buffer.from(JSON.stringify(o)));
-const limpar = () => { estado.inseridas = []; estado.alertas = []; estado.existentes = []; estado.falhar = null; estado.limiares = []; };
+const limpar = () => { estado.inseridas = []; estado.alertas = []; estado.existentes = []; estado.falhar = null; estado.limiares = []; diasRecalculados.length = 0; };
+
+test('Fechamento diário: leitura nova com data de dia encerrado solicita recálculo daquele dia', async () => {
+  limpar();
+  const recordedAt = new Date(Date.now() - 48 * 3600000).toISOString();
+  publicar(leitura({ timestamp_coleta: recordedAt }));
+  await ing.descarregar();
+  const dia = new Date(Date.parse(recordedAt) - 3 * 3600000).toISOString().slice(0, 10);
+  assert.ok(diasRecalculados.includes(dia));
+});
 
 test('Origem: o device_id fica preso ao primeiro tópico; outro tópico é ignorado', async () => {
   limpar();

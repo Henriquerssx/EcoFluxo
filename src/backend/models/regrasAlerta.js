@@ -26,6 +26,7 @@ const CATEGORIA_DA_MEDICAO = {
   tensao_rms: 'energia',
   potencia_ativa: 'energia',
   vazao_instantanea: 'agua',
+  horas_sem_fluxo: 'agua',     // hidrômetro parado (CT36)
   vazamento_detectado: 'vazamento',
   vibracao_rms: 'vibracao',
   comunicacao: 'comunicacao',
@@ -56,6 +57,11 @@ export const LIMIARES_PADRAO = [
   { grupo: 'energia', tipo: 'tensao_rms', unidade: 'V', sentido: 'abaixo', atencao: 117, critico: 110, fonte: 'ANEEL PRODIST Módulo 8 (127 V)' },
   // ABNT NBR 5626: vazão de projeto de torneira de 9 L/min a 15 L/min; acima disso, consumo alto.
   { grupo: 'agua', tipo: 'vazao_instantanea', unidade: 'L/min', sentido: 'acima', atencao: 12, critico: 20, fonte: 'ABNT NBR 5626 (torneiras de 9 a 15 L/min)' },
+  // Hidrômetro parado (CT36): o acumulado de água não muda há horas, com o dispositivo comunicando.
+  // Num prédio comercial em uso sempre há consumo num dia (limpeza, copa, sanitários): 24 h sem registro
+  // indica medidor travado, sensor desligado do cano (o YF-S201 sem pulsos lê 0, como fluxo zero) ou
+  // registro fechado. Em prédio que fecha no fim de semana, a gestão sobe o limite em Limites de alerta.
+  { grupo: 'agua', tipo: 'horas_sem_fluxo', unidade: 'h', sentido: 'acima', atencao: 24, critico: 72, fonte: 'Prédio comercial em uso: consumo diário de água (CT36)' },
   // Água no piso é sempre crítico.
   { grupo: 'agua', tipo: 'vazamento_detectado', unidade: 'bool', sentido: 'acima', atencao: null, critico: 1, fonte: 'Sensor de nível no piso' },
 ];
@@ -72,12 +78,12 @@ export const REARME_MIN = 2;
 export const CONFIGURAVEIS = {
   climatizacao: ['temperatura_ambiente', 'umidade_relativa', 'vibracao_rms'],
   energia: ['corrente_rms', 'tensao_rms', 'potencia_ativa'],
-  agua: ['vazao_instantanea', 'vazamento_detectado'],
+  agua: ['vazao_instantanea', 'horas_sem_fluxo', 'vazamento_detectado'],
   presenca: ['passagens'],
 };
 export const UNIDADE_DA_MEDICAO = {
   temperatura_ambiente: 'C', umidade_relativa: '%', vibracao_rms: 'g', corrente_rms: 'A', tensao_rms: 'V',
-  potencia_ativa: 'W', vazao_instantanea: 'L/min', vazamento_detectado: 'bool', passagens: 'un',
+  potencia_ativa: 'W', vazao_instantanea: 'L/min', horas_sem_fluxo: 'h', vazamento_detectado: 'bool', passagens: 'un',
 };
 
 /**
@@ -93,13 +99,20 @@ export const LIMITES_FISICOS = {
   vibracao_rms: [0, 16], vibracao_rms_x: [0, 16], vibracao_rms_y: [0, 16], vibracao_rms_z: [0, 16],
   corrente_rms: [0, 100], tensao_rms: [0, 300], potencia_ativa: [0, 30000], energia_acumulada: [0, null],
   vazao_instantanea: [0, 60], volume_periodo: [0, null], volume_acumulado: [0, null], vazamento_detectado: [0, 1],
+  // TUF-2000M (#218): velocidade nos dois sentidos até ±32 m/s e qualidade do sinal de 0 a 99. As faixas
+  // da água por sensor ficam nos perfis (models/sensoresAgua.js), na unidade de referência.
+  velocidade_fluxo: [-32, 32], qualidade_sinal: [0, 99],
   passagens: [0, 1000],
+  horas_sem_fluxo: [0, 720],   // calculada pela plataforma (até 30 dias)
 };
 
-/** Faixa física de uma medição no ativo: o cadastro (se houver) ou o padrão. [min, max], null = sem limite. */
-export function limiteFisicoPara(ativo, tipo, cadastrados = []) {
+/**
+ * Faixa física de uma medição no ativo: o cadastro (se houver) ou o padrão. [min, max], null = sem limite.
+ * padrao: faixa do perfil do sensor (água), no lugar da tabela LIMITES_FISICOS.
+ */
+export function limiteFisicoPara(ativo, tipo, cadastrados = [], padrao = null) {
   const cad = cadastroDo(ativo, tipo, cadastrados);
-  const [min, max] = LIMITES_FISICOS[tipo] ?? [null, null];
+  const [min, max] = padrao ?? LIMITES_FISICOS[tipo] ?? [null, null];
   return [num(cad?.min_physical_limit) ?? min, num(cad?.max_physical_limit) ?? max];
 }
 
@@ -178,6 +191,7 @@ export function avaliar(valor, limiares) {
 const NOME = {
   temperatura_ambiente: 'Temperatura do ambiente', umidade_relativa: 'Umidade relativa', vibracao_rms: 'Vibração',
   corrente_rms: 'Corrente', potencia_ativa: 'Potência', tensao_rms: 'Tensão', vazao_instantanea: 'Vazão de água', passagens: 'Passagens de pessoas',
+  horas_sem_fluxo: 'Hidrômetro sem registrar consumo',
 };
 const UNIDADE = { C: '°C', bool: '' };
 const fmt = v => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
@@ -188,6 +202,13 @@ export function textoDoAlerta(tipo, valor, unidade, resultado, ativo) {
   const nomeAtivo = ativo?.name ?? 'ativo';
   if (tipo === 'vazamento_detectado') return { titulo: 'Vazamento detectado', mensagem: 'O sensor de nível detectou água no piso junto à ' + nomeAtivo.toLowerCase() + '.' };
   if (tipo === 'comunicacao') return { titulo: 'Bancada sem comunicação', mensagem: 'Nenhuma leitura há ' + duracao(valor) + '. Verifique a alimentação e o Wi-Fi da bancada.' };
+  if (tipo === 'horas_sem_fluxo') {
+    return {
+      titulo: 'Hidrômetro parado na ' + nomeAtivo.toLowerCase(),
+      mensagem: 'O hidrômetro não registra consumo de água há ' + duracao(valor * 60) + ' (limite de ' + fmt(resultado.valorLimite) + ' h), com o dispositivo comunicando normalmente. '
+        + 'Pode ser medidor travado, sensor desligado do cano ou registro fechado: confira no local. Referência: ' + resultado.limiar.fonte + '.',
+    };
+  }
   const u = UNIDADE[unidade] ?? unidade;
   const limite = fmt(resultado.valorLimite) + (u ? ' ' + u : '');
   const lido = fmt(valor) + (u ? ' ' + u : '');

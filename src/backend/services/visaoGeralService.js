@@ -13,6 +13,7 @@ import * as alertasRepo from '../repositories/alertaRepository.js';
 import { ESTADOS, dispositivoDoAtivo, estadoDeComunicacao, estadoDoAtivo, heartbeatDe, siteDoAtivo } from '../models/ativo.js';
 import { STATUS_ALERTA, nivelDoAlerta, TIPOS_AVISO } from '../models/alerta.js';
 import { grupoDoAtivo } from '../models/consolidacao.js';
+import { maximosDoAcumulado } from '../models/sensoresAgua.js';
 import { paraKwh, paraM3, consumoPorIntervalo, completarInicio, somarSeries, variacaoPercentual, rotuloHora, fronteirasHorarias, diaLocal, disponibilidade } from './calculos.js';
 
 const DIAS_MAPA = 14;
@@ -47,7 +48,9 @@ async function consumo48h(dispositivos, { tipo, converter }, agora) {
       const primeira = p ? { valor: converter(Number(p.valor), p.unidade), em: new Date(p.recorded_at) } : null;
       if (primeira && primeira.valor !== null) valores = completarInicio(valores, fronteiras, primeira);
     }
-    return consumoPorIntervalo(valores);
+    // Água (#218): sem somar a troca de sensor nem salto maior que o sensor mede entre as duas leituras.
+    const maximos = tipo === 'volume_acumulado' ? maximosDoAcumulado(lidos, fronteiras) : null;
+    return consumoPorIntervalo(valores, lidos.map(l => l?.sensor_id ?? null), maximos);
   }));
   if (!temDados) return null;
   const tudo = somarSeries(series, 48);

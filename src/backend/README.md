@@ -20,7 +20,7 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 
    | Ativo | Sensores |
    |---|---|
-   | Caixa d'água | vazão (YF-S201) e vazamento |
+   | Caixa d'água | vazão (YF-S201 invasivo ou TUF-2000M ultrassônico, veja "Sensores de água") e vazamento |
    | Caixa de energia | corrente (SCT-013) e tensão (ZMPT101B) |
    | Ar-condicionado | temperatura e umidade (AHT10) |
    | Presença de pessoas | VL53L0X |
@@ -43,8 +43,8 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 
 | Perfil (`profiles.role`) | Telas | Rotas da API |
 |---|---|---|
-| Gestor(a) de facilities (`facilities_coordinator`) | Visão geral (`/`), Ativos (`/ativos`, com avisos para os técnicos), Alertas (`/alertas`) e Limites de alerta (`/limites`) | `/api/visao-geral`, `/api/ativos`, `/api/alertas`, `/api/limites`, `/api/avisos` |
-| Consultor(a) de sustentabilidade ESG (`sustainability_consultant`) | Indicadores (`/indicadores`), Comparar edifícios (`/comparar`) e Exportar dados (`/exportar`) | `/api/indicadores`, `/api/comparacao` |
+| Gestor(a) de facilities (`facilities_coordinator`) | Visão geral (`/`), Ativos (`/ativos`, com avisos para os técnicos), Alertas (`/alertas`) e Limites de alerta (`/limites`) | `/api/visao-geral`, `/api/ativos`, `/api/alertas`, `/api/limites`, `/api/avisos`, `/api/fechamentos`, `/api/sensores-agua`, `/api/luz-alerta` |
+| Consultor(a) de sustentabilidade ESG (`sustainability_consultant`) | Indicadores (`/indicadores`), Comparar edifícios (`/comparar`), Validar fatura (`/faturas`) e Exportar dados (`/exportar`) | `/api/indicadores`, `/api/comparacao`, `/api/fechamentos` |
 | Técnico(a) de manutenção (`maintenance_technician`) | Fila de campo e ficha técnica (`/campo`) | `/api/campo` e `/api/campo/alertas/*` |
 
 - Sem sessão, qualquer página leva para `/login`, e a API responde 401.
@@ -59,11 +59,13 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
   - o cartão **LEED O+M**: as cinco categorias de desempenho do LEED v4.1 O+M e o que a plataforma comprova de cada uma, ou seja, energia (33 pontos) e água (15) medidas, experiência humana (20) em parte, transporte (14) e resíduos (8) fora. Também traz o **índice ponderado** (0 a 100): energia vale 33/48 (metade por m², metade por ocupante) e água 15/48 (L/ocupante·dia), e a menor intensidade entre os edifícios elegíveis recebe 100;
   - a **rastreabilidade** recolhida: ativo, dispositivo, sensor, última leitura e contribuição de cada fonte no período.
 
+  **Validar fatura** (`/faturas`) é uma tela própria do consultor: escolhe o edifício, o tipo (energia ou água), o período e os valores da fatura, e a plataforma compara com o consumo medido e a tarifa contratada (ou a referência do Inteli), com as fórmulas usadas (`POST /api/faturas/validar`; nada é gravado). Os alertas de sustentabilidade (critérios LEED, qualidade e completude dos dados) continuam calculados em `/api/comparacao` (campo `alertas` de cada edifício), mas não aparecem mais como cartão na tela.
+
   Valores pequenos mudam de unidade para ficarem legíveis (kWh → Wh, m³ → L, L → mL). Os critérios de comparação e a organização da tela estão na documentação (seção 3.4.4.3). A área e a ocupação da bancada vêm do Inteli: 10.000 m² de campus e 452 alunos matriculados, fixos no backend como referência de teste (`CADASTRO_REFERENCIA` em `models/sustentabilidade.js`). O valor de `locations`, quando cadastrado, tem prioridade.
 
   **Exportar dados** gera um Excel (`.xlsx`, uma aba por conjunto mais a aba Metodologia) ou um CSV (UTF-8 com BOM, `;`), com os indicadores ESG, o consumo diário, a rastreabilidade e o consumo por hora. A regra está em `models/sustentabilidade.js`.
 - **Leitura objetiva (gestor e técnico).** A ficha do alerta mostra o valor **No disparo** e o valor **Agora** (se voltou ao normal), a faixa configurada com a norma e, quando o Crítico vem do escalonamento, avisa que foi por tempo sem atendimento. As outras leituras do ativo ficam recolhidas, e os eixos X, Y e Z da vibração aparecem na linha da vibração RMS (documentação, seção 3.4.4.4).
-- **Idioma.** A tag **en · pt** no topo do painel troca os textos fixos da interface entre português e inglês (dicionário em `src/frontend/lib/idioma.ts`); os dados ficam como vieram.
+- **Idioma.** A tag **en · pt** no topo do painel troca a interface entre português e inglês: os textos fixos das telas (dicionário em `src/frontend/lib/idioma.ts` e `src/frontend/lib/traducoes.ts`), os textos montados com valores (regras com variáveis), os textos fixos que vêm do backend (títulos e mensagens de alerta, fontes dos limites, mensagens de erro, nomes dos ativos padrão), os números no formato inglês (4,58 → 4.58; 1.610,761 → 1,610.761) e o título da aba do navegador. A Luna responde em inglês pela IA; os nomes cadastrados (edifícios, ativos personalizados) e as planilhas exportadas ficam em português.
 - **Esqueceu a senha?** leva a `/recuperar-senha`. O Supabase envia um link que abre `/redefinir-senha`, onde a pessoa cria uma senha nova (10 a 128 caracteres, com letra e número). A resposta do pedido é sempre a mesma, exista o e-mail ou não. Cada link vale uma vez e por até 1 hora. Depois da troca, as sessões abertas daquela conta deixam de valer.
 
 <div align="center">
@@ -160,6 +162,35 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 - **LED de alerta:** ao abrir um alerta, a plataforma publica `{"comando":"led_alerta","acao":"ligar"}` em `{base}/comando`, e desliga o LED quando o último alerta do dispositivo é resolvido. Para isso, o usuário do backend no EMQX precisa de permissão de **Publish** em `jll/#` (além do Subscribe). O comando fica retido no broker, então o ESP32 recebe o último estado do LED ao reconectar. Logo depois de reiniciar o backend, antes da primeira mensagem do ESP32, o tópico usado é o de `MQTT_PREFIXO_PADRAO`.
 - **Buzzer ativo (alertas Críticos):** quando um alerta operacional nasce, agrava ou escalona para **Crítico**, a plataforma publica `{"comando":"buzzer","acao":"on","alerta_id":"<id>"}` com `retain: true` em `{base}/comando/buzzer` (tópico próprio, separado de `led_alerta` em `{base}/comando`), e publica `{"comando":"buzzer","acao":"off"}` (também retido) quando o último alerta Crítico do dispositivo é resolvido. Ao receber `on`, o ESP32 toca continuamente por **5 segundos** e desliga sozinho (ou antes, se receber `off`), mantendo o LED de alerta aceso até a resolução; com o comando retido e `alerta_id`, o estado permanece sincronizado após quedas de rede ou reinício sem repetir o som do mesmo alerta em reconexões. Alertas em **Atenção** e avisos de comunicação não acionam o buzzer.
 
+### Fechamento automático do consumo de ontem (D-1)
+
+&ensp; Toda noite, às **00:05 (BRT)**, o backend fecha o dia anterior sozinho (`services/fechamentoService.js`): soma a energia (kWh) e a água (m³) de cada edifício entre 00:00 e 24:00, pela mesma regra do painel e da comparação (diferença do acumulado entre as fronteiras do dia, só leituras válidas), e grava em `fechamentos_diarios` uma linha por dia e por edifício, com as emissões de escopo 2, o custo estimado (referência do Inteli em `models/sustentabilidade.js`) e se todos os medidores leram dentro do dia. De manhã o relatório já está pronto:
+
+- **Gestor(a) de facilities:** tela **Fechamento de ontem** (`/fechamento`), no menu lateral em **Relatórios**: total do portfólio, comparação com o dia anterior, cada edifício e os últimos 7 dias, para começar o dia sabendo como cada edifício fechou o anterior. Em **Atalhos** fica só **Limites de alerta**.
+- **Consultor(a) ESG:** o mesmo cartão em Indicadores, com o fechamento dos **últimos 30 dias** (total do mês consolidado e cada dia, base dos indicadores do RF12; o RNF01 confere esses 30 dias contra a planilha), e o conjunto **Fechamentos diários (D-1)** em Exportar dados (Excel ou CSV, 7, 30 ou 90 dias). Ao ligar, o backend fecha os 30 dias que faltarem.
+
+&ensp; Os dois perfis seguem o Quadro 3 da documentação (painéis de consumo consolidados em D-1 para o Coordenador de Facilities e o Consultor de Sustentabilidade).
+
+&ensp; A rotina é idempotente (chave única dia + edifício: fechar de novo só regrava a mesma linha). Se o servidor estava desligado à meia-noite (deploy, plano gratuito do Render que dorme), ao ligar ele fecha os dias que faltam dos últimos 7; e quem abre o relatório antes disso recebe o D-1 fechado na hora. Para gravar no banco, rode uma vez `database/fechamento-diario.sql` no SQL Editor; sem a tabela, os fechamentos ficam na memória do servidor e o log avisa.
+
+### Sensores de água: YF-S201 ou TUF-2000M (ultrassônico)
+
+&ensp; A caixa d'água pode ser medida por dois sensores com dados diferentes, e o backend identifica o sensor **a cada leitura** (`models/sensoresAgua.js` e `services/sensorAguaService.js`), antes da faixa física, da gravação e dos alertas:
+
+| Perfil | Tipo | Medições publicadas (unidade) |
+|---|---|---|
+| `YF-S201` | Invasivo (turbina no cano, pulsos contados pelo ESP32) | `vazao_instantanea` (L/min), `volume_periodo` (L), `volume_acumulado` (L) |
+| `TUF-2000M` | Ultrassônico não invasivo (Modbus RTU) | `vazao_instantanea` (m³/h, negativa = fluxo reverso ou ruído perto do zero), `velocidade_fluxo` (m/s), `qualidade_sinal` (0-99), `volume_periodo` (m³), `volume_acumulado` (m³, totalizador do próprio medidor) |
+
+1. **Pelo `sensor_id`** da leitura (aceita apelidos como `TUF2000M` e `YF_S201`).
+2. **Pela escolha da gestão** para aquele dispositivo e `sensor_id` (tabela `sensores_agua_escolhas`).
+3. **Pela assinatura** da leitura: medição que só um perfil publica (`velocidade_fluxo`, `qualidade_sinal`) ou unidade nativa (`m3/h` é TUF, `L/min` é YF).
+4. **Sem reconhecimento** (e com uma unidade que algum perfil aceita; unidade que nenhum aceita é payload inválido, sem pergunta): a leitura é rejeitada (log, contador `rejeitadas` em `/api/saude`) e guardada em quarentena na memória (até 300 leituras, 24 h). O cartão **Medidor de água** pergunta à gestão qual sensor está instalado; ao confirmar, a escolha é gravada e as leituras guardadas entram na plataforma.
+
+&ensp; O tratamento segue o perfil: a faixa física (RN08) e os limiares de alerta comparam o valor na unidade de referência (vazão em L/min, volume em L; 1 m³/h = 16,667 L/min), e a leitura é gravada como veio, com o `sensor_id` que o ESP32 publicou (a sincronização do cartão SD e a chave única usam esse valor; o perfil é resolvido na leitura, inclusive pela escolha da gestão). Payload inválido ou unidade não aceita para o perfil é rejeitado sem derrubar a ingestão. **Trocar o sensor não exige ajuste:** a próxima leitura já recebe o novo tratamento, o painel avisa a troca e o consumo não soma o salto entre o contador do ESP32 (L) e o totalizador do TUF (m³). Um aumento do acumulado maior do que o sensor consegue medir entre as duas leituras comparadas (vazão máxima do perfil × o tempo entre elas) também conta como zero, e o totalizador do TUF em 0 não serve de base: é o valor publicado antes da primeira leitura Modbus. A troca só é registrada (log e aviso ao painel) se o sensor anterior ficou ao menos 1 minuto; dois sensores alternando no mesmo dispositivo não inundam o log.
+
+&ensp; No painel, o cartão **Medidor de água** (Visão geral do gestor; o consultor usa só a exportação da água) muda com o sensor: o TUF-2000M mostra vazão com o equivalente em L/min, velocidade do fluxo, qualidade do sinal (barra com o mínimo confiável 60 do manual), totalizador e volume do ciclo; o YF-S201 continua com vazão, volume do ciclo e acumulado. Em **Exportar dados**, os conjuntos **Água por sensor** e **Água por medição** trazem as leituras consolidadas do período (7, 30 ou 90 dias) em Excel ou CSV: válidas e com falha, mínimo, média e máximo na unidade publicada e na de referência, volume (m³) e qualidade do sinal. A consolidação roda no banco (`consolidar_agua`); sem a função, o backend agrega as 20.000 leituras mais recentes de cada medição e a planilha informa a origem. O consolidado fica 1 minuto em cache no servidor. O Excel segue o layout EcoFluxo (faixa de título, cabeçalho azul-petróleo congelado com filtro, linhas alternadas e aba de metodologia), e o cabeçalho com os dados de cada aba é uma **Tabela do Excel** (`Tabela_Agua_por_sensor`, `Tabela_Metodologia`...): no Power BI ou no Power Query, escolha a tabela (não a aba) no navegador e o cabeçalho já vem certo, sem remover as linhas do título. No CSV (separador `;` e vírgula decimal), importe com a localidade Português (Brasil).
+
 ### Visão geral e Central de alertas (gestor)
 
 &ensp; Na **Visão geral** (`/`), o gestor vê:
@@ -187,6 +218,14 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 - **Escalonar para Crítico após** (5 min a 24 h) e **Após resolver, alertar de novo em** (padrão 2 min, até 24 h).
 
 &ensp; O valor é gravado em `asset_thresholds` no local do ativo e vale a partir da próxima leitura. **Voltar ao padrão** apaga o cadastro. Cada mudança vai para `audit_logs` (`THRESHOLD_UPDATED` com os valores de antes e depois, ou `THRESHOLD_RESET`).
+
+### Hidrômetro parado (CT36)
+
+&ensp; A cada 5 minutos o motor de alertas confere, em cada dispositivo com hidrômetro, desde quando o acumulado de água (`volume_acumulado`, YF-S201 ou totalizador do TUF-2000M) está no mesmo valor, só com leituras válidas e com o dispositivo comunicando (sem comunicação é o aviso "Bancada sem comunicação"). As horas paradas viram a medição `horas_sem_fluxo` da caixa d'água, configurável em **Limites** como as outras: padrão **Atenção a partir de 24 h** e **Crítico a partir de 72 h** (prédio comercial em uso tem consumo todo dia; num prédio que fecha no fim de semana, suba o limite). O alerta "Hidrômetro parado" acende o LED, toca o buzzer no Crítico, escalona e vai para a auditoria como os outros. Quando o hidrômetro volta a registrar consumo, o alerta é resolvido sozinho ("O hidrômetro voltou a registrar consumo") e o LED apaga se não sobrar outro alerta; subir o limite não resolve. O firmware não diferencia fluxo zero de sensor desligado (os dois chegam como 0 válido): é o tempo parado que denuncia o defeito.
+
+### Luz de alerta pelo painel (CT55)
+
+&ensp; Em **Ativos**, o cartão **Luz de alerta** mostra cada aparelho com o tópico de comando, se está comunicando, o estado que os alertas pedem (acesa com algum alerta aberto; avisos não contam) e o último comando manual. **Acender** e **Apagar** publicam `{"comando":"led_alerta","acao":"ligar"|"desligar"}` em `{base}/comando` (retido, QoS 1) e esperam a confirmação do broker (PUBACK): a tela diz "Broker confirmou o recebimento" ou o motivo de não ter entregado. O aparelho não devolve confirmação de execução, então a prova do CT55 é a luz na bancada (verde fixo com amarelo piscando = alerta; com outras falhas os padrões se alternam a cada 2 s). Ao terminar, **Voltar ao automático** manda o estado dos alertas. Cada comando vai para `audit_logs` (`ALERT_LIGHT_COMMAND`). O ESP32 também acende a luz sozinho com a temperatura a partir de 35 °C.
 
 ### Avisos para os técnicos (gestor)
 
@@ -225,7 +264,7 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 
 &ensp; O painel é um Progressive Web App: pode ser instalado no celular e no computador e abre sem internet, com os últimos dados recebidos.
 
-- **Instalar:** com a plataforma aberta pelo build de produção (`npm run build` e `npm start`), o navegador oferece **Instalar app** na barra de endereço. A própria plataforma também mostra o botão **Instalar app** no cabeçalho do computador e **Instalar o app no celular** na tela Conta do técnico. A instalação exige HTTPS ou `localhost`.
+- **Instalar (só o técnico):** o app instalável é o do técnico de campo. O manifest fica só na página `/campo`, então o navegador oferece **Instalar app** apenas ali (build de produção, `npm run build` e `npm start`), e os botões **Instalar app** (cabeçalho) e **Instalar o app no celular** (tela Conta) aparecem só para o técnico. Gestor e consultor usam o painel no navegador, sem a opção de instalar; o modo offline (service worker) continua valendo para todos. A instalação exige HTTPS ou `localhost`.
 - **Arquivos:**
   - `src/frontend/public/manifest.webmanifest` é o único manifest, ligado pelo `layout.tsx`, com os ícones da marca em `public/icons/` (192, 512 e maskable);
   - `src/frontend/public/sw.js` é o service worker;
@@ -331,6 +370,10 @@ cd g01
 5. Suba o backend novo (`npm start`) e grave o firmware novo no ESP32.
 
 &ensp; A migração mantém todas as leituras. Só apaga as cópias reais (o mesmo dado gravado duas vezes) e registra tudo o que mudou em `telemetry_migracao_sd`; o passo 5 desfaz. Ela também cadastra o tópico da bancada em `devices.topico_mqtt`. Para conferir a migração antes, rode os testes em PostgreSQL de `database/testes` (`npm install` e `npm test` nessa pasta).
+
+&ensp; **Fechamento diário (D-1):** em banco novo ou já em uso, rode também `database/fechamento-diario.sql` (idempotente). Ele cria a tabela `fechamentos_diarios`, onde o backend grava o consumo de ontem de cada edifício toda noite às 00:05 (BRT).
+
+&ensp; **Sensor ultrassônico (TUF-2000M):** rode também `database/migracao-sensor-ultrassonico.sql` (idempotente). Ele cria a tabela `sensores_agua_escolhas` (o sensor que a gestão informou para cada dispositivo) e a função `consolidar_agua`, que agrega as leituras de água no banco para a exportação. Sem a migração, a escolha fica na memória do servidor (o log avisa) e a consolidação é feita no backend.
 
 &ensp; Sem o dispositivo cadastrado, o backend recebe as mensagens, mas não grava: o `device_id` aparece no log do backend e em `naoCadastrados`, na rota `/api/saude` (com login de gestor(a)).
 
@@ -504,6 +547,16 @@ npm test
 
 &ensp; Os testes cobrem a validação da telemetria, o estado dos ativos, a consolidação por ativo, os cálculos do painel, a sessão (assinatura, expiração e cookie), o controle de acesso das rotas e da origem, o login (bloqueio por e-mail, revogação e troca de senha com link de uso único), a resposta de `/api/indicadores` e a Luna: o isolamento das ferramentas por perfil, a fila do técnico, a ficha do alerta, os indicadores ESG do consultor e a validação do contexto da tela e dos ajustes. Eles não usam o banco nem o broker, então rodam sem o `.env`. Para conferir os tipos do painel, use `npm run typecheck` em `src/frontend`.
 
+&ensp; **Testes de longa duração (1 h enviando sem falhas; 24 h sem internet):** o relatório de entrega lê o banco e confere, por sensor, os ciclos esperados e recebidos, os ciclos faltando na numeração (`amostra` de cada `boot_id`), os ciclos incompletos, os reinícios do aparelho e o maior intervalo entre ciclos, com o veredito do teste (sai com código 0 se aprovado):
+
+```sh
+cd src/backend
+npm run relatorio:entrega -- --dispositivo esp32-bancada-01 --horas 1
+npm run relatorio:entrega -- --dispositivo esp32-bancada-01 --de 2026-12-03T13:00:00-03:00 --ate 2026-12-04T13:00:00-03:00 --csv entrega-24h.csv
+```
+
+&ensp; Critérios: nenhum ciclo faltando, nenhum incompleto, nenhum reinício, ao menos 99% dos ciclos esperados e nenhum intervalo maior que dois ciclos (mais 5 s). Falha de sensor aparece no relatório, mas não reprova o envio (a leitura chegou). Para o teste de 24 h, rode o relatório depois que o aparelho voltou e terminou de reenviar o cartão (`descartadas` em `/api/saude` mostra se a fila do backend precisou descartar e pedir de novo ao cartão). Rode os testes com o backend acordado: no plano gratuito do Render o serviço dorme após 15 min sem acesso.
+
 ### 8. Validar o fluxo completo
 
 &ensp; Com o backend e o painel rodando e o login feito como gestor(a), ligue o ESP32 da bancada ou simule uma leitura pelo MQTTX Web:
@@ -550,6 +603,12 @@ npm test
 | `GET /api/alertas/:id` | Gestor(a) | Ficha somente leitura do alerta: histórico, responsável e registro do técnico (correção e OS) |
 | `GET /api/indicadores` | Consultor(a) ESG | Consumo de energia e água hora a hora (24 h e 24 h anteriores) e o resumo da conexão |
 | `GET /api/comparacao?dias=7\|30\|90` | Consultor(a) ESG | Por edifício no período, só com leituras válidas: energia (kWh), água (m³), EUI/WUI, consumo por ocupante, série diária, qualidade dos dados, emissões de escopo 2, índice ponderado, rastreabilidade (ativo, dispositivo, sensor) e alertas de sustentabilidade (critérios LEED O+M contra o benchmark, qualidade dos dados e tendência) |
+| `GET /api/luz-alerta` | Gestor(a) | Luz de alerta (CT55): cada aparelho com o tópico de comando, se está comunicando, o estado pelos alertas abertos e o último comando manual (com a confirmação do broker) |
+| `POST /api/luz-alerta` | Gestor(a) | `{ dispositivo, acao: "ligar" \| "desligar" \| "automatico" }`: publica o comando da luz (retido) e espera o PUBACK do broker; 503 com o motivo se o broker não confirmar. Auditoria `ALERT_LIGHT_COMMAND` |
+| `GET /api/fechamentos?dias=1..90` | Gestor(a) e consultor(a) ESG | Fechamentos automáticos do consumo diário (D-1 fechado às 00:05 BRT e os dias anteriores, do mais recente ao mais antigo): por dia, o total do portfólio e cada edifício com energia (kWh), água (m³), emissões de escopo 2 (kg CO2e), custo estimado (R$) e se a medição foi completa; mais o próximo fechamento e a metodologia. Padrão: 7 dias |
+| `GET /api/sensores-agua` | Gestor(a) | Perfis de sensor de água, cada dispositivo com o sensor identificado (e como: `sensor_id`, gestão ou assinatura), a troca de sensor, as últimas leituras de cada medição e as pendências (sensor não reconhecido, com as leituras guardadas) |
+| `POST /api/sensores-agua/identificar` | Gestor(a) | `{ dispositivo, sensorId, perfil: "YF-S201" \| "TUF-2000M" }`: informa o sensor instalado; grava a escolha (auditoria `WATER_SENSOR_SET`) e libera as leituras guardadas. 409 se o `sensor_id` já é reconhecido |
+| `GET /api/sensores-agua/consolidado?dias=1\|7\|30\|90` | Gestor(a) e consultor(a) ESG | Leituras de água consolidadas por dispositivo, sensor e medição no período: válidas, com falha, mínimo, média, máximo e última, na unidade publicada e na de referência, volume (m³) e qualidade do sinal. Padrão: 7 dias |
 | `POST /api/faturas/validar` | Consultor(a) ESG | Confere uma fatura de energia ou de água `{ edificio, tipo, inicio, fim, quantidade, valor, tarifaContratada? }` contra o consumo medido no período e a tarifa contratada: tarifa efetiva, desvio da tarifa (alerta acima de 15%, abusiva acima de 30%), desvio do consumo (alerta acima de 10%, com ao menos 75% dos dias medidos), valor esperado, cobrança excedente e as fórmulas. Nada é gravado |
 | `GET /api/campo` | Técnico(a) | Alertas abertos dos prédios do técnico (mais crítico primeiro) e estado de cada ativo |
 | `GET /api/campo/alertas/:id` | Técnico(a) | Ficha técnica do ativo, leitura do disparo, limite e histórico de eventos |

@@ -13,6 +13,7 @@ import { iniciarMotor } from './services/motorAlertasService.js';
 import { iniciarReconstrucaoHoras } from './services/horaService.js';
 import { carregarRevogacoes } from './services/authService.js';
 import { iniciarRetencaoAuditoria } from './services/auditoriaService.js';
+import { iniciarFechamento } from './services/fechamentoService.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -29,6 +30,7 @@ else {
   iniciarReconstrucaoHoras();
   iniciarMotor();
   iniciarRetencaoAuditoria();
+  iniciarFechamento();
   conectarMqtt(receberMensagem);
 }
 
