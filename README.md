@@ -66,10 +66,12 @@
 
 ## Link de demonstração
 
-&nbsp;&nbsp;&nbsp;&nbsp;A plataforma web publicada em nuvem (painel Next.js/PWA na Vercel integrado ao backend Docker no Render, EMQX Cloud e Supabase) está disponível em:
+&nbsp;&nbsp;&nbsp;&nbsp;A plataforma web está publicada na Vercel com proxy `/api/*` (`BACKEND_URL`) apontando para o backend HTTPS em produção e validado em `/api/saude` (`HTTP 200 {"ok":true}`), login (e-mail/senha e Google OAuth) e consultas ao Supabase:
 
-- **Plataforma web (produção / MVP):** https://ecofluxog1-wflc.vercel.app/
+- **Painel web publicado (Vercel):** https://ecofluxog1-wflc.vercel.app/ *(integrado ao backend HTTP em https://ecofluxog1.vercel.app/)*
 - **Simulação da Sprint 1 (Wokwi):** https://wokwi.com/projects/478420812394755073
+
+> **Status da integração MQTT em nuvem:** na publicação atual em modo *serverless* na Vercel, a interface web, a autenticação e os painéis sobre o Supabase estão operacionais, mas a **ingestão MQTT contínua (`EMQX Cloud :8883`) e a validação em produção de telemetria/alertas ao vivo da bancada** permanecem pendentes de um contêiner persistente (*always-on* no Render ou execução local via `docker compose up` / `npm start` durante o uso do ESP32).
 
 &nbsp;&nbsp;&nbsp;&nbsp;O vídeo de demonstração final da EcoFluxo será incluído na sprint 5.
 
@@ -135,9 +137,9 @@ src/
 
 | Componente web | Localização no repositório / serviço | Responsabilidade e guia dedicado |
 |---|---|---|
-| **Broker MQTT e Ingestão** | **EMQX Cloud Serverless** (broker gerenciado em nuvem via MQTT/TLS porta `8883`, QoS 1 — sem broker local por decisão do card `#180`) + cliente, ingestão e sincronização em `src/backend/services/` (`mqttService.js`, `ingestaoService.js`, `syncService.js`, `cartaoSdService.js`) e modelo de configuração em `src/backend/.env.example` | Recebe telemetria, status e eventos do ESP32 em `jll/+/+/+`, aplica desduplicação (`uq_telemetry_dedup`) e persiste no Supabase. Guias: [src/backend/README.md](src/backend/README.md) e [infraestrutura_nuvem_card133.md](document/outros/infraestrutura_nuvem_card133.md). |
+| **Broker MQTT e Ingestão** | **EMQX Cloud Serverless** (broker gerenciado em nuvem via MQTT/TLS porta `8883`, QoS 1 — sem broker local por decisão do card `#180`) + cliente, ingestão e sincronização em `src/backend/services/` (`mqttService.js`, `ingestaoService.js`, `syncService.js`, `cartaoSdService.js`) e modelo de configuração em `src/backend/.env.example` | Assina efetivamente (com `MQTT_TOPICO_BASE=jll`, em `mqttService.js`) os tópicos `jll/+/+/telemetria`, `jll/+/+/telemetria/lote`, `jll/+/+/status`, `jll/+/+/evento/botao`, `jll/+/+/evento/sd`, `jll/+/+/evento/buzzer` e `jll/+/+/sync/pedido`, aplica desduplicação (`uq_telemetry_dedup`) e persiste no Supabase. Guias: [src/backend/README.md](src/backend/README.md) e [infraestrutura_nuvem_card133.md](document/outros/infraestrutura_nuvem_card133.md). |
 | **Dashboard (Painel Web / PWA)** | Diretório dedicado [`src/frontend/`](src/frontend/) (`app/`, `components/`, `lib/`, `public/`, `middleware.ts`, `next.config.ts`, `vercel.json`, `Dockerfile`) | Interface web responsiva em Next.js 15 com controle de acesso por perfil (`RF01`), gráficos, fechamento D-1, indicadores ESG, exportação CSV/XLSX, agente IA Luna e modo offline/PWA. Guia: [src/frontend/README.md](src/frontend/README.md). |
-| **Sistema de Notificações, Alertas e Atuação** | Motor de regras, alertas, avisos, eventos em tempo real (SSE) e comandos MQTT (LED/buzzer) em `src/backend/` (`models/alerta.js`, `models/regrasAlerta.js`, `repositories/alertaRepository.js`, `services/motorAlertasService.js`, `services/alertasService.js`, `services/avisosService.js`, `services/eventosService.js`, `services/luzAlertaService.js`, `controllers/alertasController.js`, `controllers/eventosController.js`, `controllers/limitesController.js`, `controllers/luzAlertaController.js`) + interface de notificações em `src/frontend/components/` (`Alertas.tsx`, `Avisos.tsx`, `LuzAlerta.tsx`, `Campo.tsx`) | Avalia cada leitura contra os limiares (`RF08`), aplica histerese e escalonamento em 30 min, envia notificações ao vivo via SSE (`/api/eventos`) e publica comandos retidos de LED e buzzer para o ESP32 via MQTT. Guia: seção "Alertas e visão do técnico" em [src/backend/README.md](src/backend/README.md). |
+| **Sistema de Notificações, Alertas e Atuação** | Motor de regras, alertas, avisos, eventos em tempo real (SSE) e comandos MQTT (LED/buzzer) em `src/backend/` (`models/alerta.js`, `models/regrasAlerta.js`, `repositories/alertaRepository.js`, `services/motorAlertasService.js`, `services/alertasService.js`, `services/avisosService.js`, `services/eventosService.js`, `services/luzAlertaService.js`, `controllers/alertasController.js`, `controllers/eventosController.js`, `controllers/limitesController.js`, `controllers/luzAlertaController.js`) + interface de notificações em `src/frontend/components/` (`Alertas.tsx`, `Avisos.tsx`, `LuzAlerta.tsx`, `Campo.tsx`) | Avalia cada leitura contra os limiares (`RF08`), aplica histerese e escalonamento em 30 min, envia notificações ao vivo via SSE (`/api/eventos`) e publica comandos retidos de LED (`{base}/comando`) e buzzer (`{base}/comando/buzzer`) para o ESP32 via MQTT. Guia: seção "Alertas e visão do técnico" em [src/backend/README.md](src/backend/README.md). |
 
 ## Configuração para desenvolvimento e execução do código
 
@@ -255,17 +257,18 @@ docker compose down
 
 > Não execute o backend via `npm start` ao mesmo tempo que o Docker Compose: duas instâncias com o mesmo `MQTT_CLIENT_ID` derrubam uma à outra no broker EMQX Cloud. Para detalhes completos de variáveis, usuários de teste e arquitetura Docker, consulte [src/backend/README.md](src/backend/README.md) e [infraestrutura_docker_card132.md](document/outros/infraestrutura_docker_card132.md).
 
-### 6. Deploy em nuvem (Render + Vercel)
+### 6. Deploy em nuvem (Vercel + Render)
 
-&nbsp;&nbsp;&nbsp;&nbsp;A publicação em nuvem utiliza **Render** para o contêiner Docker do backend (`src/backend`, com conexão MQTT/TLS contínua e SSE) e **Vercel** para o dashboard Next.js/PWA (`src/frontend`, com HTTPS automático e rewrite `/api/*`). Como o repositório oficial está no GitLab institucional (`git.inteli.edu.br`), o deploy no Render e na Vercel pode ser feito via **repositório espelho no GitHub** contendo apenas `src/backend`, `src/frontend`, `render.yaml` e `docker-compose.yml` (sem credenciais), **ou** via imagem Docker (`linux/amd64`) no Docker Hub + Vercel CLI:
+&nbsp;&nbsp;&nbsp;&nbsp;A publicação do dashboard Next.js/PWA (`src/frontend`) roda na **Vercel** com HTTPS automático e rewrite `/api/*` direcionado para `BACKEND_URL`. Como o repositório oficial está no GitLab institucional (`git.inteli.edu.br`), o deploy é feito via **repositório espelho no GitHub** contendo apenas a solução web (sem credenciais), **ou** via imagem Docker (`linux/amd64`) no Docker Hub + Vercel CLI:
 
-1. **Backend no Render (Blueprint [`render.yaml`](render.yaml) ou Web Service Docker):**
+1. **Backend persistente no Render (`render.yaml`, recomendado para ingestão MQTT contínua 24/7):**
    - Conecte o repositório espelho no GitHub (ou publique a imagem `linux/amd64` no Docker Hub com `docker build --platform linux/amd64 -t <usuario>/ecofluxo-backend:latest ./src/backend && docker push <usuario>/ecofluxo-backend:latest`).
-   - Crie o **Web Service** no Render (plano gratuito, sem cartão) via **New > Blueprint** (`render.yaml`) ou **New > Web Service** com runtime **Docker**, *Root Directory* `src/backend` e *Health Check Path* `/api/saude`.
-   - Cadastre no cofre do Render as variáveis de ambiente (`SUPABASE_URL`, `SUPABASE_CHAVE_SERVICO`, `MQTT_URL`, `MQTT_USUARIO`, `MQTT_SENHA`, `MQTT_CLIENT_ID=ecofluxo-backend-cloud-01`, `SESSAO_SEGREDO`, `MFA_CHAVE_CRIPTO`, `TRUST_PROXY=1`, `PAINEL_URL` e opcionais).
+   - Crie o **Web Service** no Render via **New > Blueprint** (`render.yaml`) ou **New > Web Service** com runtime **Docker**, *Root Directory* `src/backend` e *Health Check Path* `/api/saude`.
+   - Cadastre no cofre do backend as variáveis de ambiente (`SUPABASE_URL`, `SUPABASE_CHAVE_SERVICO`, `MQTT_URL`, `MQTT_USUARIO`, `MQTT_SENHA`, `MQTT_CLIENT_ID=ecofluxo-backend-cloud-01`, `SESSAO_SEGREDO`, `MFA_CHAVE_CRIPTO`, `TRUST_PROXY=1`, `PAINEL_URL` e opcionais).
+   - *(Alternativa atualmente publicada para MVP web/API: backend HTTP em modo serverless na Vercel em https://ecofluxog1.vercel.app/, que atende `/api/*`, autenticação e leitura do Supabase, mantendo pendente um contêiner persistente para ingestão MQTT contínua em nuvem.)*
 2. **Dashboard na Vercel (`src/frontend`):**
-   - Importe o repositório na Vercel definindo **Root Directory** = `src/frontend` (ou publique direto pela CLI com `npx vercel --prod` dentro de `src/frontend`), configurando apenas a variável `BACKEND_URL=https://<seu-backend>.onrender.com` (sem barra no final).
-3. **Fechar a integração HTTPS:** atualize `PAINEL_URL` no Render com a URL gerada pela Vercel (`https://<seu-app>.vercel.app`), cadastre `https://<seu-app>.vercel.app/redefinir-senha` no Supabase (*Redirect URLs*) e, se usar login Google, `https://<seu-app>.vercel.app/api/auth/google/callback` no Google Cloud Console.
+   - Importe o repositório na Vercel definindo **Root Directory** = `src/frontend`, configure **`BACKEND_URL`** com o endereço HTTPS público do backend (sem barra no final; atualmente `https://ecofluxog1.vercel.app`) e faça **Redeploy sem cache** sempre que alterar `BACKEND_URL` (o Next.js grava o rewrite `/api/*` no build).
+3. **Fechar a integração HTTPS e validar:** atualize `PAINEL_URL` no backend com `https://ecofluxog1-wflc.vercel.app`, cadastre `https://ecofluxog1-wflc.vercel.app/redefinir-senha` no Supabase (*Redirect URLs*), cadastre `https://ecofluxog1-wflc.vercel.app/api/auth/google/callback` no Google Cloud Console (se usar login Google) e valide `https://ecofluxog1-wflc.vercel.app/api/saude` (`HTTP 200 {"ok":true}`).
 
 &nbsp;&nbsp;&nbsp;&nbsp;Passo a passo completo e checklist de validação pós-deploy em [infraestrutura_nuvem_card133.md](document/outros/infraestrutura_nuvem_card133.md).
 

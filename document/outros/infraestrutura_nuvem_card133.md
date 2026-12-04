@@ -121,11 +121,15 @@ A aplicação é servida como **Progressive Web App (PWA)** instalável diretame
 
 ## 5. Checklist de Validação Pós-Deploy
 
-- **URL publicada do painel (Vercel):** https://ecofluxog1-wflc.vercel.app/
+- **URL publicada do painel (Vercel):** https://ecofluxog1-wflc.vercel.app/ *(proxy `/api/*` configurado com `BACKEND_URL=https://ecofluxog1.vercel.app`)*
+- **Validações já concluídas em produção (04/12/2026):**
+  - `https://ecofluxog1-wflc.vercel.app/api/saude` respondendo **HTTP `200`** (`{"ok":true}`) via rewrite HTTPS para o backend.
+  - Redirecionamento para `/login`, autenticação de gestora (`facilities_coordinator`) inclusive via **Login com Google**, persistência de sessão após recarregamento, logout e novo login validados.
+- **Pendência explícita de produção (ingestão MQTT ao vivo):** na publicação atual em modo *serverless* na Vercel (sem contêiner persistente no Render), a assinatura contínua no EMQX Cloud (`8883`) não permanece ativa 24/7; portanto, o item 3 abaixo (recebimento ao vivo de telemetria e alertas vindos do ESP32 em nuvem) permanece pendente da subida do contêiner persistente (Render/Docker *always-on*) ou execução local do backend durante a bancada.
 
 1. Acessar https://ecofluxog1-wflc.vercel.app/ (redireciona para `/login` sobre HTTPS com cadeado válido).
 2. Testar login dos **três perfis** (`gestor`, `consultor` e `tecnico`) — e opcionalmente o botão **Entrar com Google** (`#205`) — confirmando que rotas de outro perfil retornam `403` (Acesso negado) e conferindo o `ip_address` registrado em `public.audit_logs` para decidir entre `TRUST_PROXY=1` ou `2`.
-3. Ligar o **ESP32** (ou publicar via MQTTX Web no EMQX Cloud) e verificar atualização ao vivo no dashboard e em `https://ecofluxog1-wflc.vercel.app/api/saude` (logado como gestor).
+3. Com o backend rodando em serviço persistente (Docker/Render), ligar o **ESP32** (ou publicar via MQTTX Web no EMQX Cloud) e verificar atualização ao vivo de telemetria e alertas no dashboard e em `https://ecofluxog1-wflc.vercel.app/api/saude` (logado como gestor).
 4. Abrir `/icons/icon-192.png`, `/icons/icon-512.png`, `/manifest.webmanifest` e **DevTools > Application > Manifest / Service Workers** (ou menu **Instalar aplicativo** no Chrome/Android) para confirmar a instalabilidade da PWA.
 
 ---
