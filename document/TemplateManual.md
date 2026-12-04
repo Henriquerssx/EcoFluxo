@@ -34,21 +34,17 @@
 | 02/12/2026 | 0.14 | Grupo HydroVolt | Inclusão do buzzer ativo (`BZ1`) na Tabela 1 (Seção 1.1) e na tabela de descarte (Seção 6.3), esclarecimento sobre o carregador USB não incluído no kit na Seção 6.3 e atualização dos links diretos de conformidade ambiental da Espressif e da STMicroelectronics na Seção 6.6 |
 | 03/12/2026 | 0.15 | Grupo HydroVolt | Ajuste final das Seções 1, 2, 4 e 5 conforme a solução atual: buzzer (5 segundos em alerta Crítico e bipes curtos em avisos) com imagem na Tabela 1, no Passo 2 e no esquemático geral; conversor de nível na Tabela 1; reenvio automático das medições guardadas no cartão; painel com publicação na Vercel prevista; verificação em 2 etapas e instalação do app no celular (Seção 4.4); envio pendente no app de campo; linguagem simples nas Seções 1.1 e 1.2, com quadros "Para a TI do prédio" |
 | 03/12/2026 | 0.16 | Grupo HydroVolt | Correções da revisão do manual: medidor ultrassônico TUF-2000M, transdutores TM-1 e conversor XY-K485 na Tabela 1, no Guia de Montagem (novo Passo 11, Tabela 3, esquemático geral e perfil do software de bancada), na instalação (Seção 3.4.8 e Tabelas 6 e 7) e nos problemas comuns; bipes dos avisos descritos como grupos repetidos por 5 segundos (Tabelas 1, 3 e 9 e Seções 1.2.3 e 5.4) |
+| 04/12/2026 | 0.17 | Grupo HydroVolt | Revisão final da Sprint 4: retirada dos sensores planejados `DS18B20` e `HC-SR04`; perfil padrão `PERFIL_DEV` com o `TUF-2000M` como medidor de vazão; novos textos do portal Wi-Fi (Seção 4.2); painel publicado na Vercel; potenciômetro só na simulação; conferência do painel por perfil (Seção 3.6); LEDs do cartão gravado em parte (Tabela 7); desligamento do `TUF-2000M` (Seções 5.1 e 6.2); `XY-K485` e devolução do `TUF-2000M` à JLL (Seção 6); nomes dos perfis iguais aos do painel |
 
 ---
 
 ## 1. Componentes e Recursos
 
-> **Cronograma de Preenchimento:**
-> * **Rascunho / Planejamento:** Sprint 3 - Definição dos componentes, sensores e arquitetura de rede.
-> * **Entrega Oficial e Consolidada:** Sprint 4.
-> * **Refinamento Final:** Sprint 5.
-
 ### 1.1. Componentes Externos
 
 O EcoFluxo mede o consumo de água e de energia e o estado dos equipamentos do prédio, como bombas, motores e ar-condicionado. Quase todos os sensores são **não invasivos**: o sensor de corrente (`SCT-013-030`), por exemplo, abraça o fio sem cortar nada e sem desligar o equipamento. A exceção é o sensor de água (`YF-S201`), que é **invasivo**: ele é rosqueado no cano, no lugar de um trecho da tubulação. Ele foi escolhido para o protótipo por custar bem menos que os medidores que ficam por fora do cano. Um desses medidores, o ultrassônico `TUF-2000M`, também faz parte do kit: os dois transdutores dele (`TM-1`) são presos por fora do cano, com gel, sem cortar a tubulação.
 
-O kit tem um módulo central (o `ESP32`), que lê os sensores e manda os dados pela internet, um display e luzes (LEDs) para consultar tudo no próprio local, e uma plataforma na nuvem, que se abre pelo celular ou pelo computador. A Figura 1 mostra o protótipo montado e a Tabela 1 lista cada peça do kit. Depois vêm o celular e o computador de cada perfil (Seção 1.1.1) e os serviços que funcionam por trás da plataforma (Seção 1.1.2). Os nomes e os códigos entre parênteses, como `U1`, são os mesmos da tabela de componentes da arquitetura ([seção 3.3.6 da documentação](documentacao.md#tabela-de-componentes-da-arquitetura-do-protótipo)) e do **Guia de Montagem (Seção 2)**, onde estão os pinos e as ligações de cada peça.
+O kit tem um módulo central (o `ESP32`), que lê os sensores e manda os dados pela internet, um display e luzes (LEDs) para consultar tudo no próprio local, e uma plataforma na nuvem, que se abre pelo celular ou pelo computador. A Figura 1 mostra o protótipo montado e a Tabela 1 lista cada peça do kit. Depois vêm o celular e o computador de cada perfil (Seção 1.1.1) e os serviços que funcionam por trás da plataforma (Seção 1.1.2). Os códigos entre parênteses, como `U1`, são os mesmos da tabela de componentes da arquitetura ([seção 3.3.6 da documentação](documentacao.md#tabela-de-componentes-da-arquitetura-do-protótipo)) e do **Guia de Montagem (Seção 2)**, onde estão os pinos e as ligações de cada peça.
 
 <div align="center">
 
@@ -70,7 +66,7 @@ O kit tem um módulo central (o `ESP32`), que lê os sensores e manda os dados p
 | **4** | Sensor de Tensão Elétrica `ZMPT101B` (`V1`) | <img src="../assets/manual/zmpt101b.png" alt="Sensor ZMPT101B" width="80"> | 1 | **Medição de tensão da rede elétrica:** módulo isolado (0 a 250 V) ligado à tomada e usado junto com o sensor de corrente para calcular a potência e o consumo de energia do equipamento. |
 | **5** | Sensor de Vazamento / Nível de Água (`LK1`) | <img src="../assets/manual/sensor-vazamento.png" alt="Sensor de vazamento" width="80"> | 1 | **Detecção de vazamentos em salas técnicas:** placa sensora colocada no piso que identifica presença de água ou gotejamento próximo a bombas, bandejas de condensado e tubulações. |
 | **6** | Sensor Ambiental `AHT10` (`ENV1`) | <img src="../assets/manual/sensor-ambiental.png" alt="Sensor AHT10" width="80"> | 1 | **Monitoramento climático das salas técnicas:** acompanha a temperatura (-40 a +85 °C) e a umidade relativa (0 a 100%) do ambiente, permitindo relacionar a sobrecarga do ar-condicionado às condições da sala. |
-| **7** | Sensor de Contagem de Passagens `VL53L0X` (`TOF1`) | <img src="../assets/manual/vl53l0x.png" alt="Sensor VL53L0X" width="80"> | 1 | **Contagem de passagens no ambiente:** sensor óptico a laser com alcance de até 2 m, instalado em portas ou corredores para contar passagens de pessoas sem uso de câmera, apoiando indicadores por ocupante (RF12). |
+| **7** | Sensor de Contagem de Passagens `VL53L0X` (`TOF1`) | <img src="../assets/manual/vl53l0x.png" alt="Sensor VL53L0X" width="80"> | 1 | **Contagem de passagens no ambiente:** sensor óptico a laser com alcance de até 2 m, instalado em portas ou corredores para contar passagens de pessoas sem uso de câmera, apoiando indicadores por ocupante. |
 | **8** | Sensor de Vibração `MPU-6050` (`VIB1`) | <img src="../assets/manual/acelerometro.png" alt="MPU-6050" width="80"> | 1 | **Medição de vibração mecânica (montado em bancada):** fixado na carcaça de motores ou bombas para medir a intensidade média da vibração a cada 10 segundos, ajudando a identificar desbalanceamento, folga ou desgaste de rolamentos. |
 | **9** | Visor LCD 16×2 com Adaptador (`S07`) | <img src="../assets/manual/modulo-adaptador.png" alt="Display LCD 16x2 I2C" width="80"> | 1 conj. | **Painel local de diagnóstico rápido:** tela de duas linhas que permite ao técnico consultar no próprio local as leituras de cada sensor e o estado do dispositivo, sem depender de celular ou internet. |
 | **10** | Luzes Indicadoras — LEDs 5 mm (`S01`, `S02`, `S03`, `S04`, `S06`) | <img src="../assets/manual/leds-sinalizacao.png" alt="LEDs de sinalização" width="80"> | 5 (1 por cor) | **Sinalizadores visuais de estado:** verde (normal), amarelo (alerta, sem Wi-Fi ou cartão), vermelho (falha de sensor), azul (sem servidor e erros) e branco (modo de operação). As combinações estão no Guia de Instalação (Seção 3.6). |
@@ -97,7 +93,7 @@ O kit tem um módulo central (o `ESP32`), que lê os sensores e manda os dados p
 | :--- | :--- | :--- |
 | **Celular (Android ou iPhone)** | Técnico(a) de manutenção | Receber os alertas na hora, registrar no local o que foi feito em cada atendimento e configurar o Wi-Fi do dispositivo (Seções 4 e 5.4). |
 | **Computador** | Gestor(a) de *facilities* | Acompanhar o consumo e o estado dos equipamentos do prédio, ver os alertas e quem está atendendo cada um e ajustar os limites de alerta (Seções 4.6 e 5.3). |
-| **Computador** | Consultor(a) de sustentabilidade | Ver o consumo de energia e de água por área do prédio, comparar prédios e baixar os dados em planilha (`.csv`) (Seção 5.3). |
+| **Computador** | Consultor(a) de sustentabilidade | Ver o consumo de energia e de água por área do prédio, comparar prédios e baixar os dados em planilha (`.xlsx` ou `.csv`) (Seção 5.3). |
 
 <br>
 
@@ -122,7 +118,7 @@ Quem usa o dispositivo não precisa configurar nenhum destes serviços: eles já
 A v1 do manual é a versão 0.4, entregue na Sprint 3 (19/11/2026). Desde então, a Seção 1.1 mudou nestes pontos:
 
 * **MPU-6050:** deixou de ser planejado e foi montado na bancada. Agora mede a vibração como aceleração RMS (item 8).
-* **Nomes e códigos:** todos os componentes passaram a usar os nomes e os códigos da tabela de componentes da arquitetura, os mesmos do Guia de Montagem.
+* **Nomes e códigos:** todos os componentes passaram a usar os códigos da tabela de componentes da arquitetura, os mesmos do Guia de Montagem, com nomes em linguagem simples.
 * **Itens agrupados como na tabela de componentes:** leitor e cartão microSD (item 12), capacitores (item 16) e cabos de força e USB (item 18). Os LEDs (item 10) e os resistores dos LEDs (item 15) passaram a ser itens separados.
 * **Potenciômetro (`E06`):** que antes só aparecia nas notas, entrou na tabela (item 20).
 * **Buzzer ativo (`BZ1`):** entrou na tabela de componentes (item 21) para o aviso sonoro no local.
@@ -131,6 +127,7 @@ A v1 do manual é a versão 0.4, entregue na Sprint 3 (19/11/2026). Desde então
 * **Serviços (Seção 1.1.2):** entraram a rede Wi-Fi do edifício e o banco de dados com o nome da tabela de componentes; o serviço de ingestão em Python saiu, porque o backend passou a receber as medições diretamente.
 * **Figura 1:** a legenda passou a indicar quais componentes a foto mostra.
 * **Linguagem:** a abertura da seção e a Seção 1.1.1 foram reescritas em linguagem simples, sem os códigos de requisito.
+* **Sensores planejados:** a sonda de temperatura `DS18B20` e o sensor de nível `HC-SR04`, que estavam na v1 como planejados, saíram do kit.
 
 ### 1.2. Requisitos de Conectividade
 
@@ -189,7 +186,7 @@ Se a rede do prédio tiver bloqueios (*firewall*), a TI precisa liberar a saída
 * **Celular Android:** Google Chrome.
 * **iPhone:** Safari.
 
-Use uma das duas versões mais recentes do navegador, com os cookies permitidos, porque são eles que mantêm você conectado. O painel se ajusta a qualquer tela, do celular ao monitor. O link do painel é passado pela equipe técnica ou pela coordenação (Seção 4.4).
+Use uma das duas versões mais recentes do navegador, com os cookies permitidos, porque são eles que mantêm você conectado. O painel se ajusta a qualquer tela, do celular ao monitor. O link do painel é passado pela equipe técnica ou pelo(a) gestor(a) de facilities (Seção 4.4).
 
 #### 1.2.6. Checklist Antes da Instalação
 
@@ -205,10 +202,6 @@ As ligações entre o ESP32 e cada sensor (pinos, endereços e resistores) estã
 ---
 
 ## 2. Guia de Montagem
-
-> **Cronograma de Preenchimento:**
-> * **Entrega Oficial e Consolidada:** Sprint 4 - O protótipo físico estará montado e integrado.
-> * **Refinamento Final:** Sprint 5.
 
 Este guia mostra como montar o dispositivo EcoFluxo na protoboard a partir dos componentes do kit (Seção 1.1), sem precisar abrir o código. A montagem segue uma ordem: primeiro a alimentação e a interface local (LEDs, botão, display e cartão de memória), depois os sensores. Cada passo tem uma figura com as ligações daquele trecho do circuito. Os nomes e os códigos entre parênteses, como `U1` e `R7`, são os mesmos da tabela de componentes da arquitetura ([seção 3.3.6 da documentação](documentacao.md#tabela-de-componentes-da-arquitetura-do-protótipo)).
 
@@ -588,10 +581,6 @@ O medidor `TUF-2000M (UF1)` chega ao ESP32 por dois fios (A e B), passando pelo 
 
 ## 3. Guia de Instalação
 
-> **Cronograma de Preenchimento:**
-> * **Entrega Oficial e Consolidada:** Sprint 4.
-> * **Refinamento Final:** Sprint 5.
-
 Este guia é para quem vai instalar o EcoFluxo no edifício, normalmente o técnico de manutenção predial. O dispositivo chega montado (Seção 2) e com o software já gravado: instalar significa escolher o local, fixar o módulo central, posicionar cada sensor no equipamento, ligar e conferir se está tudo funcionando. Nos edifícios da JLL, esses pontos ficam em casas de máquinas, salas técnicas e quadros elétricos, perto dos equipamentos monitorados (climatização, *chillers*, bombas e quadros).
 
 > **Segurança antes de começar:**
@@ -618,7 +607,7 @@ Este guia descreve a instalação do **protótipo de bancada**, que é a versão
 
 Confira estes itens antes de levar o dispositivo ao ponto de instalação:
 
-1. **Equipamento definido:** confirme com a coordenação de *facilities* qual equipamento este dispositivo vai monitorar. Quem cadastra o dispositivo na plataforma é a coordenação, e não o técnico.
+1. **Equipamento definido:** confirme com o(a) gestor(a) de facilities qual equipamento este dispositivo vai monitorar. Quem cadastra o dispositivo na plataforma é o(a) gestor(a), e não o técnico.
 2. **Rede:** confirme que há Wi-Fi de **2,4 GHz** com senha no local e que a TI liberou as portas da Seção 1.2.4 (checklist da Seção 1.2.6).
 3. **Tomadas:** são necessárias duas tomadas perto do ponto de instalação, uma para o carregador USB do `ESP32 DevKitC` e outra para o plugue do `ZMPT101B`. O medidor `TUF-2000M` também precisa de alimentação, conforme o manual do fabricante.
 4. **Cartão de memória:** confira se o cartão de memória de 16 GB está encaixado no leitor de cartão (`SD1`). Ele guarda as medições quando a rede cai, e só deve ser colocado ou retirado com o dispositivo desligado.
@@ -758,9 +747,9 @@ O número no fim da primeira linha de algumas telas (por exemplo, `1/3`) mostra 
 * **Se estiver diferente:** desligue o dispositivo, reencaixe o cartão e ligue de novo. Se o aviso voltar, chame a equipe técnica.
 
 **5. Painel**
-* **Onde olhar:** no painel da plataforma EcoFluxo, pelo celular ou pelo computador. Abra a aba **Ativos** e localize o equipamento monitorado.
-* **O que esperar:** a coluna **Atualizado** mostra poucos segundos atrás, e o estado não é `Desconectado`. Tocando no equipamento, o campo **Última comunicação** mostra o mesmo horário.
-* **Se estiver diferente:** se o equipamento continuar como `Desconectado`, confira o Wi-Fi do local (conferência 3). Se ele nem aparecer na lista, peça à coordenação de *facilities* para cadastrar o dispositivo.
+* **Onde olhar:** no painel da plataforma EcoFluxo, pelo celular ou pelo computador. No perfil do técnico, veja o card **Estado dos ativos** na tela **Início**; no perfil do gestor, abra a aba **Ativos** e localize o equipamento monitorado.
+* **O que esperar:** o equipamento não aparece como `Desconectado`, e a última leitura é de poucos segundos atrás (no técnico, ao lado do valor; no gestor, na coluna **Atualizado**). No gestor, tocando no equipamento, o campo **Comunicação** mostra o mesmo horário.
+* **Se estiver diferente:** se o equipamento continuar como `Desconectado`, confira o Wi-Fi do local (conferência 3). Se ele nem aparecer na lista, peça ao(à) gestor(a) de facilities para cadastrar o dispositivo.
 
 Se as cinco conferências derem certo, a instalação está concluída. Deixe o dispositivo funcionando por 2 minutos e confira se o LED verde continua aceso, sem nenhum LED vermelho piscando.
 
@@ -772,6 +761,7 @@ Se as cinco conferências derem certo, a instalação está concluída. Deixe o 
 | Amarelo | Sem Wi-Fi | Configurar a rede (Seção 4) ou melhorar o sinal no local. |
 | Amarelo + azul | Com Wi-Fi, mas sem conexão com o servidor | Pedir à TI a liberação da porta 8883 e conferir se a rede tem internet. |
 | Verde + amarelo (e `SD!` no display) | Cartão de memória ausente ou com erro | Desligar, reencaixar o cartão e ligar de novo. |
+| Verde + amarelo + azul | O cartão de memória gravou só parte das medições | Desligar, reencaixar o cartão e ligar de novo. Se continuar, chamar a equipe técnica. |
 | Verde + azul | Display sem resposta | Conferir os cabos do display na protoboard. |
 | Amarelo + azul + vermelho piscando | Sensor ambiental, de distância ou de vibração sem resposta, ou medidor ultrassônico sem comunicação (`Sem Modbus` na tela `Sinal:` do display) | Ver qual tela mostra `SEM LEITURA` e conferir os cabos desse sensor. No `TUF-2000M`, conferir também se ele está ligado, os fios A e B (sem inverter), o GND comum e os menus M46, M62 e M63 (Seção 3.4.8). |
 | Vermelho piscando | Sinal fora do esperado num sensor: energia, vazamento (sinal instável ou sensor solto), vibração, ou erro grave do medidor ultrassônico (sem sinal ou cano vazio) | Ver a tela desse sensor (Tabela 6) e conferir os cabos. No `TUF-2000M`, conferir se o cano está cheio, o gel e a distância entre os transdutores (Seção 3.4.8). |
@@ -809,10 +799,6 @@ Gravar ou atualizar o software é tarefa da equipe técnica responsável. Isso �
 
 ## 4. Guia de Configuração
 
-> **Cronograma de Preenchimento:**
-> * **Entrega Oficial e Consolidada:** Sprint 4.
-> * **Refinamento Final:** Sprint 5.
-
 Nesta parte você coloca o dispositivo na internet e confere se os dados estão chegando ao painel. Você só vai precisar de um celular. São quatro etapas: ligar o dispositivo ao Wi-Fi do prédio (4.2), conferir se ele chegou ao servidor (4.3), entrar no painel (4.4) e encontrar o equipamento (4.5). No fim, a Seção 4.6 mostra como o gestor ajusta os limites de alerta.
 
 ### 4.1. O que você precisa
@@ -821,7 +807,7 @@ Nesta parte você coloca o dispositivo na internet e confere se os dados estão 
 * Um celular com Wi-Fi.
 * O nome e a senha do Wi-Fi do prédio. A rede precisa ser de **2,4 GHz**. Redes só de 5 GHz e redes em que cada pessoa entra com o próprio usuário e senha não funcionam (Seção 1.2.1). Na dúvida, pergunte à TI do prédio.
 * A senha da rede **EcoFluxo**. É a rede que o próprio dispositivo cria durante a configuração. A equipe técnica entrega essa senha junto com o dispositivo; por segurança, ela não aparece neste manual.
-* O link do painel EcoFluxo e o seu login (e-mail e senha), que a equipe técnica ou a coordenação passam para você.
+* O link do painel EcoFluxo e o seu login (e-mail e senha), que a equipe técnica ou o(a) gestor(a) de facilities passam para você.
 
 ### 4.2. Ligar o dispositivo ao Wi-Fi do prédio
 
@@ -938,7 +924,7 @@ O painel pode ficar na tela inicial do celular, como um aplicativo. Ele abre dir
 3. Na coluna **Atualizado**, o horário deve ser de poucos segundos atrás, e o estado não pode ser `Desconectado`.
 4. Toque no equipamento para ver os detalhes. Confira se os valores batem com os do display do dispositivo.
 
-Se aparecer o aviso **"Bancada sem conexão"** na Visão geral (como na Figura 23) ou se o equipamento continuar como `Desconectado`, olhe os LEDs do dispositivo (Tabela 8) e confira o Wi-Fi do prédio. Se o equipamento nem aparecer na lista, peça à coordenação de *facilities* para cadastrar o dispositivo.
+Se aparecer o aviso **"Bancada sem conexão"** na Visão geral (como na Figura 23) ou se o equipamento continuar como `Desconectado`, olhe os LEDs do dispositivo (Tabela 8) e confira o Wi-Fi do prédio. Se o equipamento nem aparecer na lista, peça ao(à) gestor(a) de facilities para cadastrar o dispositivo.
 
 ### 4.6. Ajustar os limites de alerta (gestor)
 
@@ -963,16 +949,12 @@ Os limites dizem a partir de que valor uma medição vira alerta. Só o perfil d
 
 ## 5. Guia de Operação
 
-> **Cronograma de Preenchimento:**
-> * **Entrega Oficial e Consolidada:** Sprint 4.
-> * **Refinamento Final:** Sprint 5.
-
 Esta parte é para o dia a dia, depois que o dispositivo já está instalado e configurado (Seções 3 e 4). Ela mostra como ligar e desligar o dispositivo, como ler o display e o painel, como receber e atender um alerta e o que fazer quando algo sai do normal.
 
 ### 5.1. Ligar e desligar
 
 * **Para ligar:** coloque o cabo USB do dispositivo no carregador e o carregador na tomada. Por último, coloque na tomada o cabo de força do sensor de tensão (`ZMPT101B`). Em uns 10 segundos, o display começa a mostrar as medições.
-* **Para desligar:** tire da tomada o cabo de força do sensor de tensão e depois o carregador do dispositivo.
+* **Para desligar:** tire da tomada o cabo de força do sensor de tensão, desligue a alimentação do medidor ultrassônico (`TUF-2000M`) e, por último, tire o carregador do dispositivo.
 * **Depois de uma queda de energia:** não precisa fazer nada. O dispositivo volta sozinho quando a energia volta e continua somando a água e a energia de onde parou, porque os totais ficam guardados no cartão de memória.
 
 > **Atenção:** antes de mexer em qualquer fio ou sensor, desligue o dispositivo. O sensor de tensão fica ligado à tomada de 127 V.
@@ -992,7 +974,7 @@ O display e os LEDs funcionam **mesmo sem internet**. Por isso, em casas de máq
 Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê uma tela diferente:
 
 * **Gestor(a) de facilities:** na **Visão geral** (Figura 23), o consumo de energia e de água das últimas 24 horas, os alertas abertos e quantos equipamentos estão fora do normal. Os **Alertas recentes** ficam à direita (Figura 25). Em **Ativos**, a lista de equipamentos com o estado de cada um; em **Alertas**, todos os alertas e avisos, com filtros. Um aviso como **"Bancada sem conexão"** no topo quer dizer que o painel parou de receber medições do dispositivo.
-* **Consultor(a) de sustentabilidade:** nos **Indicadores de consumo**, a energia e a água por hora e quantas leituras foram válidas (Figura 26). As leituras com falha de sensor ficam de fora dos totais. Em **Comparar edifícios** e **Exportar CSV**, a comparação entre prédios e o arquivo com os dados.
+* **Consultor(a) de sustentabilidade:** nos **Indicadores de consumo**, a energia e a água por hora e quantas leituras foram válidas (Figura 26). As leituras com falha de sensor ficam de fora dos totais. Em **Comparar edifícios** e **Exportar dados**, a comparação entre prédios e o arquivo com os dados, em planilha do Excel (`.xlsx`) ou `.csv`.
 * **Técnico(a) de manutenção:** o app de campo, explicado na Seção 5.4.
 
 <div align="center">
@@ -1071,14 +1053,9 @@ A Tabela 9 junta as situações mais comuns do dia a dia. Comece sempre pelo que
 
 ## 6. Como Descartar Este Dispositivo
 
-> **Cronograma de Preenchimento:**
-> * **Rascunho / Planejamento:** Sprint 3 - Definição dos materiais do MVP, vida útil estimada, riscos de toxicidade e orientações práticas de descarte consciente.
-> * **Entrega Oficial e Consolidada:** Sprint 4 - Revisão das possibilidades de reutilização, reciclagem e descarte específico por componente, recomendações dos fabricantes e adequação da linguagem ao usuário final.
-> * **Refinamento Final:** Sprint 5.
-
 Alinhado aos compromissos socioambientais (ESG) da JLL e às certificações prediais (como o selo *LEED O+M - Operação e Manutenção*), **nenhum componente eletrônico da solução EcoFluxo deve ser descartado no lixo comum** ao final de sua vida útil.
 
-Este guia foi escrito para apoiar o **Técnico de Manutenção Predial** na retirada segura do equipamento em campo e orientar a **Coordenadora de *Facilities*** e o **Consultor de Sustentabilidade** na escolha correta entre **reutilizar**, **reciclar** ou encaminhar para **descarte especial de lixo eletrônico**. Todas as recomendações seguem a legislação brasileira de resíduos sólidos (**Lei Federal nº 12.305/2010**, **Decreto nº 10.240/2020** e **Decreto nº 10.936/2022**), a proteção de dados (**Lei nº 13.709/2018 — LGPD**) e a norma técnica **ABNT NBR 16156:2013**.
+Este guia foi escrito para apoiar o(a) **Técnico(a) de manutenção** na retirada segura do equipamento em campo e orientar o(a) **Gestor(a) de facilities** e o(a) **Consultor(a) de sustentabilidade** na escolha correta entre **reutilizar**, **reciclar** ou encaminhar para **descarte especial de lixo eletrônico**. Todas as recomendações seguem a legislação brasileira de resíduos sólidos (**Lei Federal nº 12.305/2010**, **Decreto nº 10.240/2020** e **Decreto nº 10.936/2022**), a proteção de dados (**Lei nº 13.709/2018 — LGPD**) e a norma técnica **ABNT NBR 16156:2013**.
 
 > **Sobre pilhas e baterias:** O equipamento atual **não utiliza pilhas nem baterias** — ele funciona ligado à energia elétrica por meio de cabo USB conectado a um carregador (fonte) USB de tomada (5 V). Caso versões futuras passem a usar baterias recarregáveis ou nobreak, elas deverão ser retiradas antes do descarte do aparelho e entregues separadamente em coletores próprios para pilhas e baterias (conforme a **Resolução CONAMA nº 401/2008**), evitando risco de incêndio e vazamento químico.
 
@@ -1095,7 +1072,7 @@ Descartar componentes eletrônicos no lixo comum ou submetê-los à queima irreg
 
 Antes de guardar uma peça para reaproveitamento ou encaminhá-la para descarte, o técnico de manutenção deve seguir estas etapas em campo:
 
-1. **Desenergização total:** Desligue da tomada o cabo de força do sensor de tensão elétrica (`ZMPT101B`) e o carregador USB do dispositivo, desconectando o cabo USB do controlador principal (`ESP32`) antes de manusear qualquer peça.
+1. **Desenergização total:** Desligue da tomada o cabo de força do sensor de tensão elétrica (`ZMPT101B`), a alimentação do medidor ultrassônico (`TUF-2000M`) e o carregador USB do dispositivo, desconectando o cabo USB do controlador principal (`ESP32`) antes de manusear qualquer peça.
 2. **Retirada segura do sensor de corrente (NR-10):** Utilize luvas isolantes para destravar e abrir a garra do sensor de corrente elétrica (`SCT-013-030`) no quadro de energia. Como o sensor apenas abraça o fio, não há necessidade de cortar cabos nem interromper o circuito principal.
 3. **Fechamento da água e secagem:** Feche o registro da tubulação antes de desrosquear o sensor de fluxo de água (`YF-S201`). Escoe toda a água restante e seque completamente as peças molhadas (incluindo o sensor de vazamento) antes de embalar.
 4. **Desmontagem cuidadosa para reaproveitamento:** Desencaixe os sensores e o visor da placa de conexões sem forçar os pinos, protegendo o vidro do visor LCD e a lente do sensor de contagem de passagens (`VL53L0X`).
@@ -1111,11 +1088,11 @@ Antes de descartar qualquer item, siga esta ordem de prioridade:
 2. **Reciclar:** separe eventuais embalagens ou peças puramente plásticas/metálicas (sem eletrônica) para a coleta seletiva.
 3. **Descarte especial (lixo eletrônico):** entregue todo item que contenha placas, fios, chips, visor ou carregador em um ponto oficial de coleta de eletrônicos.
 
-A tabela a seguir reúne o destino adequado dos itens do equipamento (correspondentes à Tabela 1, Seção 1.1), sinalizando também o carregador USB usado na alimentação (não incluído no kit) e os **sensores previstos para expansão**:
+A tabela a seguir reúne o destino adequado dos itens do equipamento (correspondentes à Tabela 1, Seção 1.1), sinalizando também o carregador USB usado na alimentação (não incluído no kit):
 
 | Material / Item do Kit | Vida Útil Estimada | Riscos do Descarte Incorreto | Reutilização e Reciclagem | Método de Descarte |
 | :--- | :--- | :--- | :--- | :--- |
-| **Controlador Principal e Sensores Eletrônicos**<br>*Controlador Wi-Fi (`ESP32`), sensor de temperatura e umidade (`AHT10`), sensor de contagem de passagens (`VL53L0X`), sensor de vibração (`MPU-6050`), sensor de tensão elétrica (`ZMPT101B`), sensor de vazamento e leitor de cartão de memória.*<br>*(Placas eletrônicas com metais, plástico e microchips)* | **5 a 10 anos**.<br>*Momento do descarte:* oxidação por umidade, perda definitiva de Wi-Fi, dano elétrico ou aviso contínuo de `SEM LEITURA` no visor (com LED vermelho piscando) após conferência das conexões. | **Risco tóxico e ambiental:** placas e soldas podem liberar metais (cobre, estanho e possíveis traços de metais pesados, como chumbo e cádmio) no solo e nos lençóis freáticos; se queimadas, emitem gases tóxicos (como dioxinas). | **Reutilização (Alta):** peças funcionais podem ser reaproveitadas em outros pontos ou no estoque de reposição.<br>**Reciclagem:** feita apenas por recicladoras de lixo eletrônico para recuperação de metais. | **Descarte Especial (Lixo Eletrônico).**<br>Confirmar a limpeza da memória do controlador, acondicionar em caixa ou embalagem seca e entregar em ponto de coleta (**Green Eletron**, **ABREE** ou **Ecoponto**). |
+| **Controlador Principal e Sensores Eletrônicos**<br>*Controlador Wi-Fi (`ESP32`), sensor de temperatura e umidade (`AHT10`), sensor de contagem de passagens (`VL53L0X`), sensor de vibração (`MPU-6050`), sensor de tensão elétrica (`ZMPT101B`), sensor de vazamento, leitor de cartão de memória e conversor RS485 (`XY-K485`).*<br>*(Placas eletrônicas com metais, plástico e microchips)* | **5 a 10 anos**.<br>*Momento do descarte:* oxidação por umidade, perda definitiva de Wi-Fi, dano elétrico ou aviso contínuo de `SEM LEITURA` no visor (com LED vermelho piscando) após conferência das conexões. | **Risco tóxico e ambiental:** placas e soldas podem liberar metais (cobre, estanho e possíveis traços de metais pesados, como chumbo e cádmio) no solo e nos lençóis freáticos; se queimadas, emitem gases tóxicos (como dioxinas). | **Reutilização (Alta):** peças funcionais podem ser reaproveitadas em outros pontos ou no estoque de reposição.<br>**Reciclagem:** feita apenas por recicladoras de lixo eletrônico para recuperação de metais. | **Descarte Especial (Lixo Eletrônico).**<br>Confirmar a limpeza da memória do controlador, acondicionar em caixa ou embalagem seca e entregar em ponto de coleta (**Green Eletron**, **ABREE** ou **Ecoponto**). |
 | **Visor LCD 16×2 (Painel Local de Leitura)**<br>*(Vidro com cristal líquido, iluminação interna e pequena placa eletrônica)* | **5 a 8 anos**.<br>*Momento do descarte:* tela ilegível, falha permanente de caracteres ou rachadura no vidro. | **Risco imediato (corte e químico):** a quebra do vidro oferece risco de ferimento e exposição ao cristal líquido, além de resíduos metálicos da placa. | **Reutilização (Alta):** enquanto o visor estiver íntegro, pode ser reaproveitado em outro conjunto.<br>**Reciclagem:** realizada em triagem especializada de eletrônicos. | **Descarte Especial (Lixo Eletrônico — Frágil).**<br>**Não quebrar o vidro.** Proteger em papelão ou caixa rígida e entregar em ponto de coleta de lixo eletrônico. |
 | **Sensor de Fluxo de Água (`YF-S201`)**<br>*(Corpo de plástico resistente, pequena hélice com ímã e circuito eletrônico interno)* | **3 a 5 anos**.<br>*Momento do descarte:* travamento irreversível da hélice por incrustação ou perda de precisão na medição. | **Contaminação e microplásticos:** o corpo plástico leva décadas a séculos para se decompor, e o circuito interno com ímã pode contaminar o solo em aterros comuns. | **Reutilização (Média):** se limpo e medindo corretamente, pode ser reutilizado em outra tubulação ou bancada.<br>**Reciclagem:** plástico, ímã e parte eletrônica são separados em recicladoras de eletrônicos. | **Descarte Especial (Lixo Eletrônico).**<br>Escoar toda a água, secar completamente e entregar em ponto de coleta de lixo eletrônico. |
 | **Sensor de Corrente Elétrica — Tipo Garra (`SCT-013-030`)**<br>*(Carcaça plástica, núcleo magnético, fio de cobre interno e cabo com conector)* | **10 a 15 anos** (sem partes móveis).<br>*Momento do descarte:* quebra da trava da garra (impedindo o fechamento completo) ou ressecamento/dano no cabo. | **Contaminação por metais e plástico:** desperdício e oxidação de cobre e núcleo magnético no solo, além de degradação lenta da carcaça plástica. | **Reutilização (Muito Alta):** longa vida útil; pode ser facilmente remanejado para outro quadro elétrico.<br>**Reciclagem:** alto aproveitamento do cobre e do núcleo metálico em pontos de lixo eletrônico. | **Descarte Especial (Lixo Eletrônico).**<br>Enrolar o cabo sem dobrar o conector e encaminhar a um ponto de coleta de lixo eletrônico. |
@@ -1123,6 +1100,8 @@ A tabela a seguir reúne o destino adequado dos itens do equipamento (correspond
 | **Carregador / Fonte USB de Tomada (5 V)** *(não incluído no kit, usado na alimentação do dispositivo)*<br>*(Carcaça plástica, transformador e componentes elétricos internos)* | **3 a 5 anos**.<br>*Momento do descarte:* aquecimento anormal, ruído estranho, deformação na carcaça ou falha na alimentação do dispositivo. | **Risco químico e elétrico imediato:** componentes internos (capacitores) podem vazar líquido químico corrosivo (eletrólito) e reter carga elétrica se a carcaça for aberta ou rompida. | **Reutilização (Alta):** enquanto íntegro e estável, pode alimentar outros dispositivos USB.<br>**Reciclagem:** cobre e plásticos recuperados na reciclagem de eletrônicos. | **Descarte Especial (Lixo Eletrônico — Atenção).**<br>**Nunca abrir a carcaça.** Entregar inteiro em ponto de coleta de eletrônicos ou loja parceira. |
 | **Pequenos Componentes do Circuito**<br>*Luzes indicadoras (LEDs), sinalizador sonoro — buzzer ativo (`BZ1`), botão de troca de tela, ajustador giratório (potenciômetro), conector do sensor de corrente e pequenas peças eletrônicas de apoio (resistores e capacitores).* | **5 a 10 anos**.<br>*Momento do descarte:* luz queimada, falha no buzzer ou no botão, ou oxidação/quebra dos terminais. | **Risco químico e ambiental:** pequenos capacitores podem vazar líquido químico corrosivo (eletrólito) se esmagados, e terminais metálicos e chips contaminam o solo em aterros. | **Reutilização (Alta):** peças intactas podem ser mantidas no estoque de reposição.<br>**Reciclagem:** processadas junto a pequenas sucatas eletrônicas. | **Descarte Especial (Lixo Eletrônico).**<br>Reunir as peças em embalagem ou recipiente fechado (sem esmagar os capacitores) e entregar junto ao lixo eletrônico. |
 | **Placa de Encaixe (Protoboard), Fios de Ligação e Cabos**<br>*Base plástica de encaixe com trilhas metálicas, fios de conexão, cabo USB e cabo de força do sensor de tensão (cobre e plástico PVC).* | **5 a 10 anos**.<br>*Momento do descarte:* encaixes frouxos causando mau contato ou danos no revestimento dos cabos. | **Risco atmosférico e ambiental:** a queima irregular de cabos de PVC libera gases tóxicos (como dioxinas); o cobre e os plásticos levam décadas a séculos para se degradar em aterros comuns. | **Reutilização (Muito Alta):** placa de encaixe, fios e cabo USB são facilmente reutilizados em novas montagens.<br>**Reciclagem:** alto aproveitamento do cobre em cooperativas ou pontos de lixo eletrônico. | **Descarte Especial (Lixo Eletrônico / Reciclagem de Cabos).**<br>Nunca queimar fios ou cabos. Entregar em pontos de lixo eletrônico ou cooperativas licenciadas de reciclagem de fiação. |
+
+O medidor de vazão ultrassônico `TUF-2000M`, com os transdutores `TM-1`, foi cedido pela JLL e não deve ser descartado junto com o kit: ao fim da vida útil ou do projeto, ele deve ser devolvido à JLL, que segue a própria política de descarte de equipamentos eletrônicos.
 
 ### 6.4. Orientações dos Fabricantes
 
@@ -1144,7 +1123,7 @@ Para realizar o descarte correto sem custo adicional e manter a rastreabilidade 
 3. **Priorização do reaproveitamento:**
    * Se apenas um sensor parar de funcionar, **não descarte o kit inteiro**. Separe as peças que continuam operando (controlador, visor, sensor de corrente, placa de encaixe e cabos) para o estoque de reposição técnica.
 4. **Registro para auditorias ambientais (LEED / ESG):**
-   * A Coordenadora de *Facilities* e o Consultor de Sustentabilidade devem arquivar a data da troca, o registro do que foi reutilizado ou descartado e o comprovante de entrega (ou CDF) do ponto de coleta, garantindo comprovação documental para auditorias de sustentabilidade (**LEED O+M**).
+   * O(A) gestor(a) de facilities e o(a) consultor(a) de sustentabilidade devem arquivar a data da troca, o registro do que foi reutilizado ou descartado e o comprovante de entrega (ou CDF) do ponto de coleta, garantindo comprovação documental para auditorias de sustentabilidade (**LEED O+M**).
 
 ### 6.6. Fontes e Referências Utilizadas
 
