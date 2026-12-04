@@ -521,7 +521,7 @@
 
 #### 3.1.6.5 Para quais finalidades os dados serão utilizados
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os dados coletados pela plataforma EcoFluxo possuem finalidades operacionais e de governança estritas, amparadas por bases legais específicas da LGPD [<sup>13</sup>](#r13) e do Marco Civil da Internet (Lei nº 12.965/2014):
+&nbsp;&nbsp;&nbsp;&nbsp;Os dados coletados pela plataforma EcoFluxo possuem finalidades operacionais e de governança estritas, amparadas por bases legais específicas da LGPD [<sup>13</sup>](#r13) e do Marco Civil da Internet (Lei nº 12.965/2014) [<sup>33</sup>](#r33):
 1. **Dados Operacionais de Telemetria (vazão, volume, vazamento, corrente, tensão, temperatura, umidade e ocupação):** Coletados sob a base legal do **Legítimo Interesse** (Art. 7º, IX da LGPD) e execução contratual com a JLL, com a finalidade exclusiva de monitorar o funcionamento de maquinários prediais críticos, analisar o balanço hídrico/energético, detectar precocemente vazamentos e anomalias mecânicas, disparar alertas técnicos e gerar relatórios de sustentabilidade e ESG.
 2. **Registros de Conexão e Acesso à Aplicação (endereço IP, navegador, data, horário, rotas acessadas e resultado):** Coletados sob a base legal de **Cumprimento de Obrigação Legal** (Art. 7º, II da LGPD c/c **Art. 15 da Lei nº 12.965/2014 — Marco Civil da Internet** [<sup>33</sup>](#r33)), com a finalidade estrita de rastrear acessos administrativos, mitigar incidentes de segurança cibernética, assegurar a integridade da plataforma e manter registro probatório de intervenções críticas nos equipamentos monitorados.
 
@@ -623,22 +623,22 @@
 <sub>Tabela 3 – Lista de componentes do protótipo de bancada</sub>
 </div>
 
-| Item | Qtd. | Referência | Código do componente (fabricante) | Fornecedor / Distribuidor | Data Cotação | Link / Referência da Cotação | Valor do componente (R$) | Valor unitário estimado (R$) |
+| Item | Qtd. | Referência | Código do componente (fabricante) | Fornecedor / Distribuidor | Data Cotação | Link / Referência da Cotação | Valor unitário (R$) | Valor total (R$) |
 | --- | ---: | --- | --- | --- | :---: | :--- | ---: | ---: |
 | **Microcontrolador** | | | | | | | | |
 | ESP32 DevKit (30/38 pinos) | 1 | U1 | ESP32-DevKitC / ESP-WROOM-32 | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/esp32](https://curtocircuito.com.br) | 50,00 | 50,00 |
-| *Somatório* | — | — | — | — | — | — | **50,00** | — |
+| *Somatório* | — | — | — | — | — | — | — | **50,00** |
 | **Sensores** | | | | | | | | |
 | Sensor de corrente não invasivo SCT-013-030 (30 A / 1 V) | 1 | SCT1 | SCT-013-030 (saída 1 V) | CurtoCircuito | 18/11/2026 | [curtocircuito.com.br/sct013-030](https://curtocircuito.com.br) | 55,00 | 55,00 |
 | Sensor de tensão AC ZMPT101B | 1 | V1 | ZMPT101B (0–250 V AC) | RoboCore | 18/11/2026 | [robocore.net/zmpt101b](https://robocore.net) | 19,90 | 19,90 |
 | Sensor de vazão de água YF-S201 (1/2") | 1 | FS1 | YF-S201 | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/yfs201](https://baudaeletronica.com.br) | 30,00 | 30,00 |
 | Sensor de vazamento (nível de água / chuva) | 1 | LK1 | Módulo sensor de água/chuva (LM393) | Eletrogate | 18/11/2026 | [eletrogate.com/sensor-chuva](https://eletrogate.com) | 9,90 | 9,90 |
 | Sensor de temperatura e umidade do ambiente AHT10 | 1 | ENV1 | AHT10 (I2C 0x38) | CurtoCircuito | 18/11/2026 | [curtocircuito.com.br/aht10](https://curtocircuito.com.br) | 12,50 | 12,50 |
-| Sensor de distância a laser VL53L0X (ToF) para contagem de passagens | 1 | TOF1 | VL53L0X (I2C 0x29) | Robocore | 28/10/2026 | [robocore.net/vl53l0x](https://robocore.net) | 70,00 | 70,00 |
+| Sensor de distância a laser VL53L0X (ToF) para contagem de passagens | 1 | TOF1 | VL53L0X (I2C 0x29) | RoboCore | 28/10/2026 | [robocore.net/vl53l0x](https://robocore.net) | 70,00 | 70,00 |
 | Acelerômetro/giroscópio MPU-6050 (GY-521) | 1 | VIB1 | MPU-6050 / GY-521 (I2C 0x68) | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/mpu6050](https://baudaeletronica.com.br) | 18,00 | 18,00 |
 | Medidor de vazão ultrassônico TUF-2000M com transdutores de fixação externa TM-1 (DN50 a DN700) | 1 | UF1 | TUF-2000M / TM-1 (RS485, Modbus RTU) | Mercado Livre | 02/12/2026 | [mercadolivre.com.br/tuf-2000m](https://produto.mercadolivre.com.br/MLB-2639827233-medidor-fluxo-vazo-ultrassnico-digital-tuf-2000m-50-700mm-_JM) | 1.280,00 | 1.280,00 |
 | Módulo conversor TTL para RS485 com controle automático de direção (interface do TUF-2000M) | 1 | CV1 | XY-K485 | CurtoCircuito | 02/12/2026 | [curtocircuito.com.br/xy-k485](https://curtocircuito.com.br/conversor-ttl-para-rs485-xy-k485.html) | 19,90 | 19,90 |
-| *Somatório* | — | — | — | — | — | — | **1.515,20** | — |
+| *Somatório* | — | — | — | — | — | — | — | **1.515,20** |
 | **Sinalização e interface** | | | | | | | | |
 | LED 5mm verde - S01 Normal | 1 | S01 | LED 5mm difuso verde | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-verde](https://curtocircuito.com.br) | 0,30 | 0,30 |
 | LED 5mm amarelo - S02 Alerta | 1 | S02 | LED 5mm difuso amarelo | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-amarelo](https://curtocircuito.com.br) | 0,30 | 0,30 |
@@ -650,11 +650,11 @@
 | Display LCD 16x2 (HD44780) | 1 | S07 | LCD 1602 (fundo azul) | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/lcd1602](https://curtocircuito.com.br) | 20,00 | 20,00 |
 | Módulo adaptador I2C para LCD (PCF8574) | 1 | S07 | PCF8574 backpack (I2C 0x27) | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/pcf8574](https://curtocircuito.com.br) | 8,00 | 8,00 |
 | Buzzer ativo para sinalização sonora | 1 | BZ1 | Buzzer ativo de 3 V com oscilador, bip contínuo | Mercado Livre | 03/12/2026 | [Mercado Livre – buzzer ativo de 3 V](https://www.mercadolivre.com.br/buzzer-continuo-com-oscilador-3v-pic-arduino/p/MLB2069100785?pdp_filters=item_id%3AMLB1386588709) | 12,69 | 12,69 |
-| *Somatório* | — | — | — | — | — | — | **45,79** | — |
+| *Somatório* | — | — | — | — | — | — | — | **45,79** |
 | **Armazenamento local** | | | | | | | | |
 | Módulo leitor de cartão microSD (SPI) | 1 | SD1 | Módulo micro SD card SPI | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/modulo-microsd](https://curtocircuito.com.br) | 50,00 | 50,00 |
 | Cartão microSD (16GB FAT32) | 1 | - | Cartão recebido pela equipe | Reaproveitamento / Equipe | 28/10/2026 | Material de Laboratório | 0,00 | 0,00 |
-| *Somatório* | — | — | — | — | — | — | **50,00** | — |
+| *Somatório* | — | — | — | — | — | — | — | **50,00** |
 | **Componentes passivos** | | | | | | | | |
 | Resistor 10kΩ 1/4W (divisores do YF-S201 e do ZMPT101B, filtro RC do botão e bias do SCT-013-030) | 7 | R1 a R7 | Resistor 10kΩ 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/res-10k](https://baudaeletronica.com.br) | 0,10 | 0,70 |
 | Resistor 6,8kΩ 1/4W (bias do SCT-013-030) | 1 | R8 | Resistor 6,8kΩ 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/res-6k8](https://baudaeletronica.com.br) | 0,10 | 0,10 |
@@ -662,7 +662,7 @@
 | Resistor 100Ω 1/4W (LED azul) | 1 | R13 | Resistor 100Ω 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/res-100r](https://baudaeletronica.com.br) | 0,10 | 0,10 |
 | Capacitor cerâmico 100nF (filtro RC do botão) | 1 | C1 | Capacitor disco cerâmico 100nF 50V (104) | Ryndack Componentes | 19/11/2026 | [ryndackcomponentes.com.br/capacitor-disco-ceramico-100nf](https://www.ryndackcomponentes.com.br/capacitor-disco-ceramico-100nf-50v-y5v-104.html) | 0,12 | 0,12 |
 | Capacitor eletrolítico 10µF 16V (bias do SCT-013-030) | 1 | C2 | Capacitor eletrolítico 10µF x 16V | Eletrogate | 19/11/2026 | [eletrogate.com/capacitor-eletrolitico-10uf-x-16v](https://www.eletrogate.com/capacitor-eletrolitico-10uf-x-16v) | 0,19 | 0,19 |
-| *Somatório* | — | — | — | — | — | — | **1,61** | — |
+| *Somatório* | — | — | — | — | — | — | — | **1,61** |
 | **Diversos e infraestrutura** | | | | | | | | |
 | Protoboard 830 pontos | 1 | PB1 | Protoboard 830 furos | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/protoboard-830](https://curtocircuito.com.br) | 20,00 | 20,00 |
 | Kit jumpers macho-macho (40 un) | 1 | - | Jumper M-M 20cm | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/jumpers-mm](https://curtocircuito.com.br) | 12,00 | 12,00 |
@@ -670,19 +670,19 @@
 | Conector P2 3,5mm fêmea (breakout) para SCT-013-030 | 1 | J1 | Jack P2 estéreo fêmea p/ protoboard | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/jack-p2](https://baudaeletronica.com.br) | 3,00 | 3,00 |
 | Cabo de alimentação com plugue 2P (para ZMPT101B) | 1 | - | Cabo força 2P 1,5m | CurtoCircuito | 18/11/2026 | [curtocircuito.com.br/cabo-forca](https://curtocircuito.com.br) | 12,00 | 12,00 |
 | Cabo USB para ESP32 (micro-USB ou USB-C) | 1 | - | Cabo USB dados | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/cabo-usb](https://curtocircuito.com.br) | 10,00 | 10,00 |
-| *Somatório* | — | — | — | — | — | — | **69,00** | — |
-| **TOTAL GERAL** | **43** | — | — | — | — | — | **R$ 1.731,60** | — |
+| *Somatório* | — | — | — | — | — | — | — | **69,00** |
+| **TOTAL GERAL** | **43** | — | — | — | — | — | — | **R$ 1.731,60** |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-*Nota metodológica sobre as cotações: Todos os valores unitários foram cotados entre 28/10/2026 e 03/12/2026 em distribuidores e fornecedores formais de componentes eletrônicos atuantes no mercado brasileiro (CurtoCircuito, Baú da Eletrônica, Robocore, Eletrogate, Ryndack Componentes, UsinaInfo e Mercado Livre), considerando preços à vista com incidência de tributos (ICMS e IPI). Os links indicados nas linhas da tabela registram a rastreabilidade da origem dos custos estimados para aquisição no território nacional.*
+*Nota metodológica sobre as cotações: Todos os valores unitários foram cotados entre 28/10/2026 e 03/12/2026 em distribuidores e fornecedores formais de componentes eletrônicos atuantes no mercado brasileiro (CurtoCircuito, Baú da Eletrônica, RoboCore, Eletrogate, Ryndack Componentes e Mercado Livre), considerando preços à vista com incidência de tributos (ICMS e IPI). Os links indicados nas linhas da tabela registram a rastreabilidade da origem dos custos estimados para aquisição no território nacional.*
 
 #### Observações
 
 - **Consumo de energia:** a corrente é medida pelo `SCT-013-030` (30 A / 1 V, com resistor *burden* interno, dispensando resistor externo de 33 Ω) e a tensão da rede pelo módulo `ZMPT101B` com cabo e plugue 2P, amostradas na mesma rotina do ESP32 para cálculo da tensão eficaz (RMS), potência ativa e energia ativa acumulada.
-- **Medição não invasiva de água:** o medidor ultrassônico `TUF-2000M` (`UF1`) mede a vazão e o volume por transdutores fixados na parede externa do tubo, sem corte da tubulação. Os transdutores `TM-1` atendem a tubos de DN50 a DN700. O medidor se comunica por RS485 com o protocolo Modbus RTU, e o módulo conversor `XY-K485` (`CV1`) adapta esse barramento à UART de 3,3 V do ESP32, alternando sozinho entre transmissão e recepção.
+- **Medição não invasiva de água:** o medidor ultrassônico `TUF-2000M` (`UF1`) mede a vazão e o volume por transdutores fixados na parede externa do tubo, sem corte da tubulação. Os transdutores `TM-1` atendem a tubos de DN50 a DN700. O medidor se comunica por RS485 com o protocolo Modbus RTU, e o módulo conversor `XY-K485` (`CV1`) adapta esse barramento à UART de 3,3 V do ESP32, alternando sozinho entre transmissão e recepção. No protótipo, o medidor foi cedido pela JLL; o valor da tabela é a cotação de mercado, para estimar o custo de replicar a solução.
 - **Armazenamento em caso de queda de rede (RF03):** é feito em um cartão microSD, por meio de um módulo leitor SPI ligado ao ESP32.
 - **Segurança:** o `SCT-013-030` é não invasivo e deve abraçar um único condutor de uma carga controlada. O módulo `ZMPT101B` é ligado à rede elétrica de 127 V via cabo com plugue 2P: o transformador do módulo isola o circuito do ESP32, e o primário deve ser montado com a tomada desenergizada e permanecer isolado.
 - **Passivos e botão do protótipo físico:** a lista de passivos reflete a montagem real em bancada (`7 × 10 kΩ`, `1 × 6,8 kΩ`, `4 × 220 Ω`, `1 × 100 Ω`, `1 × 100 nF` e `1 × 10 µF`), incluindo os `2 × 10 kΩ` em série no divisor do `YF-S201`, o divisor `10 kΩ` / `10 kΩ` do `ZMPT101B` e o filtro RC (`2 × 10 kΩ` + `100 nF`) do botão tátil de troca de tela (`BTN1`).
@@ -706,7 +706,7 @@
 | **Quem é no ecossistema** | **JLL Corporativa**, **Proprietários de Imóveis Comerciais** e **Gestores de Ativos Imobiliários**. | **Marcos Oliveira** (Técnico de Manutenção), **Juliana Ribeiro** (Coordenadora de Facilities) e **Pedro Vaz** (Consultor de Sustentabilidade). |
 | **Papel na tomada de decisão** | **Decisor Econômico e Estratégico:** Contrata a plataforma, aloca orçamento de implantação, define metas globais e homologa os níveis de serviço (SLA) com clientes corporativos. | **Operadores Técnicos e Táticos:** Utilizam a ferramenta no fluxo diário de trabalho para executar rondas, atender alertas no celular, despachar equipes e gerar relatórios. |
 | **Necessidades e Dores Centrais** | Redução da fatura de utilidades (contas de água e energia elétrica), prevenção de paradas não programadas em chillers que gerem multas contratuais, cumprimento de SLAs corporativos e comprovação de governança sustentável (ESG). | Falta de visibilidade prévia de falhas mecânicas, sobrecarga por anotações manuais em prancheta de papel, triplicidade de registros em sistemas legados, falta de sinal de rede em subsolos e ferramentas digitais complexas ou inadequadas para uso em campo com luvas. |
-| **Critérios de Sucesso e Valor** | Retorno sobre o Investimento (ROI), diminuição no consumo global de água ($m^3$) e energia ($kWh$), pontuação em auditorias de sustentabilidade (certificações LEED, AQUA-HQE e GHG Protocol) e preservação do patrimônio predial. | Facilidade de uso com luvas de proteção, alertas em tempo real com código semafórico de cores, confirmação de chamados em 1 toque, acesso a dados offline e emissão ágil de ficha técnica padronizada. |
+| **Critérios de Sucesso e Valor** | Retorno sobre o Investimento (ROI), diminuição no consumo global de água ($m^3$) e energia ($kWh$), pontuação em auditorias de sustentabilidade (certificações LEED e AQUA-HQE e inventário de emissões pelo GHG Protocol) e preservação do patrimônio predial. | Facilidade de uso com luvas de proteção, alertas em tempo real com código semafórico de cores, confirmação de chamados em 1 toque, acesso a dados offline e emissão ágil de ficha técnica padronizada. |
 | **Touchpoints e Frequência de Interação** | Relatórios executivos mensais consolidados, reuniões trimestrais de prestação de contas de facilities e auditorias anuais de sustentabilidade. | Smartphone móvel em campo (contínuo), display LCD local 16x2 dos dispositivos (em cada ronda), dashboard gerencial desktop (diário) e exportações analíticas em `.csv`. |
 
 <div align="center">
@@ -953,7 +953,7 @@
 **Rastreabilidade JLL: Insumos Coletados do Parceiro**
 - **Fonte Primária na JLL:** Reuniões de alinhamento com a liderança de *facilities*.
 - **Dores Reais Registradas da JLL:** Sobrecarga na gestão de múltiplos edifícios com sistemas heterogêneos, tempo excessivo despendido na triagem de alarmes falsos gerados por picos pontuais de demanda e ausência de uma visão unificada correlacionando anomalias térmicas/vibratórias em chillers com picos de consumo elétrico.
-- **Onde Entrou na Ficha:** Seções *Desafios e dores* (divisão de atenção entre múltiplos chamados e mensagens) e *Critérios de sucesso* (redução do tempo de resposta sem inundação de notificações repetitivas).
+- **Onde Entrou na Ficha:** Seções *Desafios e dores* (divisão de atenção entre múltiplos chamados e mensagens) e *Metas* (redução do tempo de resposta sem inundação de notificações repetitivas).
 - **Implicação Direta na Interface EcoFluxo:** Dashboard gerencial desktop com gráfico temporal integrado (sobreposição de anomalias sobre consumo físico), histerese de 60 minutos para supressão de alarmes redundantes e escala de criticidade Tier 1 para chillers e bombas (RF07, RF08 e RF11).
 
 #### Persona 3: Marcos Oliveira, Técnico de Manutenção Predial
@@ -1338,7 +1338,7 @@
    - **Quem interfere:** Juliana acompanha no painel que Marcos assumiu o chamado no prazo, cancelando o escalonamento automático sem necessidade de cobrança por telefone;
    - **Interação e resposta da plataforma:** Marcos clica no botão amplo *"Confirmar Atendimento"*. O EcoFluxo registra a confirmação, o temporizador de SLA é interrompido e o painel de Juliana Ribeiro é atualizado em tempo real ([RF01](#rf01), [RF08](#rf08)), dispensando mensagens paralelas;
    - **Funcionamento Sistêmico da Plataforma (Arquitetura em Ação):** Ao pressionar o botão de confirmação na interface móvel otimizada para toque com luvas (área de toque mínima de 48x48 dp), o aplicativo envia a confirmação à plataforma. O backend registra a assinatura temporal exata do aceite, congelando o cronômetro de escalonamento de 30 minutos (evitando chamadas e escalonamento desnecessário). Em seguida, um evento em tempo real (SSE) propaga a mudança de status para o dashboard desktop de facilities da Coordenadora Juliana Ribeiro, alterando o indicador no mapa sinótico predial para amarelo piscante de atendimento e registrando o operador responsável (Marcos) sem gerar tráfego de mensagens paralelas;
-   - **Relação com requisitos e testes:** Requisitos [**RF01**](#rf01) e [**RF08**](#rf08); Regras [**RN01**](#rn01), [**RN02**](#rn02), [**RP03**](#rp03), [**RP04**](#rp04) e [**RP08**](#rp08); Casos de Teste [**CT03**](#ct03) (confirmação no prazo cancelando aviso ao gestor), [**CT06**](#ct06) (assunção de evento crítico), [**CT07**](#ct07) (limite de 15 s com escalonamento), [**CT08**](#ct08) (prevenção de repetição de alerta), [**CT09**](#ct09) (confirmação dupla idempotente) e [**CT12**](#ct12) (confirmação sem ocorrência);
+   - **Relação com requisitos e testes:** Requisitos [**RF01**](#rf01) e [**RF08**](#rf08); Regras [**RN01**](#rn01), [**RN02**](#rn02), [**RP03**](#rp03), [**RP04**](#rp04) e [**RP08**](#rp08); Casos de Teste [**CT03**](#ct03) (confirmação no prazo cancelando aviso ao gestor), [**CT06**](#ct06) (assunção de evento crítico), [**CT07**](#ct07) (limite de 15 s com escalonamento, que no Wokwi representa os 30 minutos), [**CT08**](#ct08) (prevenção de repetição de alerta), [**CT09**](#ct09) (confirmação dupla idempotente) e [**CT12**](#ct12) (confirmação sem ocorrência);
    - **Sentimento e pensamento:** No controle (+2): *"Assumi com um toque. A coordenação já está alinhada e sei exatamente o que está acontecendo"*;
    - **Orientação visual:** Marcos junto ao painel, com um relógio ao lado marcando o prazo de confirmação;
    - *Legenda:* Cena 3: Marcos confirma o alerta e se desloca ao equipamento. Com um toque, Marcos assume o atendimento no celular, sincronizando o status com a coordenação sem mensagens paralelas.
@@ -1348,7 +1348,7 @@
    - **Ação e decisão da persona:** Marcos inspeciona direto o conjunto motor-correia do HVAC-01, sabendo previamente que o status é anomalia física real do maquinário (*Crítico*) e não falha instrumental de sensor (*STATUS_SENSOR_FAULT*), decidindo consultar o fornecedor;
    - **Quem interfere:** O fornecedor especializado orienta de forma assertiva sobre a peça a partir dos dados precisos repassados por Marcos, permitindo o reparo imediato sem espera por visita presencial;
    - **Interação e resposta da plataforma:** Com a oscilação de rede, o aplicativo ativa o modo contingencial com dados em cache local (*buffer offline*, [RF03](#rf03)). Marcos vê o estado *Crítico*, e não *Desconectado*, constata folga na correia de transmissão e executa o retensionamento mecânico, com os dados protegidos de perda ([RF06](#rf06));
-   - **Funcionamento Sistêmico da Plataforma (Arquitetura em Ação):** Ao entrar na casa de máquinas no subsolo ou em piso técnico blindado, o microcontrolador ESP32 detecta a perda de sinal do ponto de acesso Wi-Fi (`WiFi.status() != WL_CONNECTED`). Imediatamente, a máquina de estados do firmware entra no modo de contingência local: as leituras do sensor continuam sendo amostradas e são enfileiradas em um buffer FIFO no cartão microSD, com o horário original de coleta. Simultaneamente, o display LCD 16x2 acoplado via barramento I2C protegido contra travamentos (`Wire.setTimeOut(50)`) exibe localmente os dados vitais: `"HVAC-01: 28.4A / CRITICO"`. No celular, o aplicativo web progressivo (PWA) opera com *Service Worker* e *IndexedDB*, permitindo a Marcos consultar o último estado do equipamento e o histórico de eventos mesmo em offline absoluto, diagnosticando com precisão a folga mecânica na correia do rotor;
+   - **Funcionamento Sistêmico da Plataforma (Arquitetura em Ação):** Ao entrar na casa de máquinas do 12º andar, onde o sinal Wi-Fi oscila, o microcontrolador ESP32 detecta a perda de sinal do ponto de acesso Wi-Fi (`WiFi.status() != WL_CONNECTED`). Imediatamente, a máquina de estados do firmware entra no modo de contingência local: as leituras do sensor continuam sendo amostradas e são enfileiradas em um buffer FIFO no cartão microSD, com o horário original de coleta. Simultaneamente, o display LCD 16x2 acoplado via barramento I2C protegido contra travamentos (`Wire.setTimeOut(50)`) exibe localmente os dados vitais: `"HVAC-01: 28.4A / CRITICO"`. No celular, o aplicativo web progressivo (PWA) opera com *Service Worker* e *IndexedDB*, permitindo a Marcos consultar o último estado do equipamento e o histórico de eventos mesmo em offline absoluto, diagnosticando com precisão a folga mecânica na correia do rotor;
    - **Funcionamento Sistêmico após o reparo (Arquitetura em Ação):** Com a correia retensionada e o disjuntor rearmado, o motor elétrico é reinicializado. O firmware do ESP32 detecta o restabelecimento do sinal Wi-Fi e reconecta automaticamente ao broker MQTT. Antes de publicar a telemetria ao vivo, o algoritmo de sincronização executa o descarregamento (*flush*) sequencial das amostras armazenadas no buffer FIFO local, garantindo integridade temporal sem perda de pacotes ou duplicidades. Na sequência, a leitura em tempo real reporta corrente estabilizada em 17,6 A (nominal). O microcontrolador comuta o semáforo de status: o LED vermelho apaga e o LED verde acende, enquanto o display LCD I2C atualiza para `"STATUS: NORMAL / 17.6A"`. O backend recebe o pacote de estabilização, atualiza o banco de dados e calcula o tempo total de resposta e reparo (MTTR = 24 minutos);
    - **Relação com requisitos e testes:** Requisitos [**RF03**](#rf03), [**RF04**](#rf04), [**RF06**](#rf06) e [**RF07**](#rf07); Regras [**RN03**](#rn03), [**RN07**](#rn07), [**RN08**](#rn08), [**RP05**](#rp05), [**RP06**](#rp06), [**RP07**](#rp07), [**RP09**](#rp09) e [**RP14**](#rp14); Casos de Teste [**CT04**](#ct04) (reparo, retorno ao normal e cálculo do MTTR), [**CT11**](#ct11), [**CT14**](#ct14) e [**CT15**](#ct15) (isolamento de leitura em falha de sensor), [**CT16**](#ct16) e [**CT17**](#ct17) (recuperação de comunicação) e [**CT21**](#ct21) (normalização após intervenção);
    - **Sentimento e pensamento:** Seguro e focado (+1): *"Diagnóstico certeiro. O defeito era na correia e corrigi a tempo, antes de danificar o motor"*;
