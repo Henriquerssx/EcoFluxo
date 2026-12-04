@@ -68,8 +68,8 @@ O kit tem um módulo central (o `ESP32`), que lê os sensores e manda os dados p
 | **6** | Sensor Ambiental `AHT10` (`ENV1`) | <img src="../assets/manual/sensor-ambiental.png" alt="Sensor AHT10" width="80"> | 1 | **Monitoramento climático das salas técnicas:** acompanha a temperatura (-40 a +85 °C) e a umidade relativa (0 a 100%) do ambiente, permitindo relacionar a sobrecarga do ar-condicionado às condições da sala. |
 | **7** | Sensor de Contagem de Passagens `VL53L0X` (`TOF1`) | <img src="../assets/manual/vl53l0x.png" alt="Sensor VL53L0X" width="80"> | 1 | **Contagem de passagens no ambiente:** sensor óptico a laser com alcance de até 2 m, instalado em portas ou corredores para contar passagens de pessoas sem uso de câmera, apoiando indicadores por ocupante. |
 | **8** | Sensor de Vibração `MPU-6050` (`VIB1`) | <img src="../assets/manual/acelerometro.png" alt="MPU-6050" width="80"> | 1 | **Medição de vibração mecânica (montado em bancada):** fixado na carcaça de motores ou bombas para medir a intensidade média da vibração a cada 10 segundos, ajudando a identificar desbalanceamento, folga ou desgaste de rolamentos. |
-| **9** | Visor LCD 16×2 com Adaptador (`S07`) | <img src="../assets/manual/modulo-adaptador.png" alt="Display LCD 16x2 I2C" width="80"> | 1 conj. | **Painel local de diagnóstico rápido:** tela de duas linhas que permite ao técnico consultar no próprio local as leituras de cada sensor e o estado do dispositivo, sem depender de celular ou internet. |
-| **10** | Luzes Indicadoras (LEDs 5 mm) (`S01`, `S02`, `S03`, `S04`, `S06`) | <img src="../assets/manual/leds-sinalizacao.png" alt="LEDs de sinalização" width="80"> | 5 (1 por cor) | **Sinalizadores visuais de estado:** verde (normal), amarelo (alerta, sem Wi-Fi ou cartão), vermelho (falha de sensor), azul (sem servidor e erros) e branco (modo de operação). As combinações estão no Guia de Instalação (Seção 3.6). |
+| **9** | Visor LCD 16×2 com Adaptador (`S07`) | <img src="../assets/manual/modulo-adaptador.png" alt="Display LCD 16×2 I2C" width="80"> | 1 conj. | **Painel local de diagnóstico rápido:** tela de duas linhas que permite ao técnico consultar no próprio local as leituras de cada sensor e o estado do dispositivo, sem depender de celular ou internet. |
+| **10** | Luzes Indicadoras, LEDs 5 mm (`S01`, `S02`, `S03`, `S04`, `S06`) | <img src="../assets/manual/leds-sinalizacao.png" alt="LEDs de sinalização" width="80"> | 5 (1 por cor) | **Sinalizadores visuais de estado:** verde (normal), amarelo (alerta, sem Wi-Fi ou cartão), vermelho (falha de sensor), azul (sem servidor e erros) e branco (modo de operação). As combinações estão no Guia de Instalação (Seção 3.6). |
 | **11** | Botão Tátil 6×6 mm (`BTN1`) | <img src="../assets/manual/botao-tactil.png" alt="Botão tátil" width="80"> | 1 | **Troca de tela e configuração do Wi-Fi:** um toque curto muda a tela do visor; segurar por 10 segundos abre o portal de configuração do Wi-Fi pelo celular (Seção 4). |
 | **12** | Leitor de Cartão microSD (`SD1`) + Cartão 16 GB | <img src="../assets/manual/leitor-cartao-sd.png" alt="Leitor microSD" width="80"> <img src="../assets/manual/cartao-microsd.png" alt="Cartão microSD" width="80"> | 1 conj. | **Gravação local de contingência:** grava automaticamente as medições em arquivos CSV no cartão de 16 GB, preservando o histórico durante quedas de Wi-Fi ou internet. Quando a conexão volta, o dispositivo manda sozinho para a plataforma o que ficou guardado. |
 | **13** | Resistores de Apoio, Grupo 1 (`R1` a `R7`) | <img src="../assets/manual/resistor-10k.png" alt="Resistor 10 kΩ" width="80"> | 7 | **Proteção e adequação de sinais:** peças de apoio usadas para ajustar os sinais dos sensores de água, tensão, corrente e do botão para níveis seguros ao controlador. Os valores e ligações constam no Guia de Montagem (Seção 2). |
@@ -82,7 +82,7 @@ O kit tem um módulo central (o `ESP32`), que lê os sensores e manda os dados p
 | **20** | Ajustador Giratório, Potenciômetro (`E06`) | <img src="../assets/manual/potenciometro.svg" alt="Potenciômetro 10 kΩ" width="80"> | 1 | **Simulação de carga em testes:** usado na simulação do Wokwi para variar a carga de um equipamento. Não é lido no uso normal em campo, por isso não entra no Guia de Montagem. |
 | **21** | Sinalizador Sonoro, Buzzer Ativo (`BZ1`) | <img src="../assets/manual/buzzer.svg" alt="Buzzer ativo" width="80"> | 1 | **Aviso sonoro no local:** toca por 5 segundos e para sozinho quando a plataforma abre um alerta Crítico, e, quando chega um aviso, repete grupos de bipes curtos por 5 segundos (2 bipes por grupo, ou 3 se o aviso for Crítico). Não mexe nos equipamentos do prédio (Seções 2.4 e 5.4). |
 | **22** | Conversor de Nível Lógico 3,3 V ↔ 5 V (bidirecional) | <img src="../assets/manual/conversor-nivel.svg" alt="Conversor de nível lógico" width="80"> | 1 | **Proteção do ESP32 na ligação do display:** fica entre o ESP32 (3,3 V) e o display (5 V), para que o display não mande 5 V para os pinos do ESP32 (Passo 4 da Seção 2). |
-| **23** | Medidor de Vazão Ultrassônico `TUF-2000M` com Transdutores `TM-1` (`UF1`) | <img src="../assets/manual/tuf-2000m.svg" alt="Medidor TUF-2000M com transdutores TM-1" width="80"> | 1 conj. | **Medição de água sem cortar o cano:** os dois transdutores `TM-1` são presos por fora do tubo (canos de DN50 a DN700), com gel acoplante, e o medidor calcula a vazão e o volume pelo ultrassom que atravessa a água. Conversa com o ESP32 pelo conversor `XY-K485` (Passo 11 da Seção 2 e Seção 3.4.8). |
+| **23** | Medidor de Vazão Ultrassônico `TUF-2000M` com Transdutores `TM-1` (`UF1`) | <img src="../assets/manual/tuf-2000m.svg" alt="Medidor TUF-2000M com transdutores TM-1" width="80"> | 1 conj. | **Medição de água sem cortar o cano:** os dois transdutores `TM-1` são presos por fora do tubo (canos de DN50 a DN700), com gel acoplante, e o medidor calcula a vazão pelo ultrassom que atravessa a água; o dispositivo calcula o volume a partir dela. Conversa com o ESP32 pelo conversor `XY-K485` (Passo 11 da Seção 2 e Seção 3.4.8). |
 | **24** | Conversor TTL–RS485 `XY-K485` (`CV1`) | <img src="../assets/manual/xy-k485.svg" alt="Conversor XY-K485" width="80"> | 1 | **Ligação do medidor ultrassônico ao ESP32:** traduz os fios A e B do `TUF-2000M` para os pinos do ESP32. É alimentado no 3,3 V, nunca no 5 V (Passo 11 da Seção 2). |
 
 <br>
@@ -93,7 +93,7 @@ O kit tem um módulo central (o `ESP32`), que lê os sensores e manda os dados p
 | :--- | :--- | :--- |
 | **Celular (Android ou iPhone)** | Técnico(a) de manutenção | Receber os alertas na hora, registrar no local o que foi feito em cada atendimento e configurar o Wi-Fi do dispositivo (Seções 4 e 5.4). |
 | **Computador** | Gestor(a) de *facilities* | Acompanhar o consumo e o estado dos equipamentos do prédio, ver os alertas e quem está atendendo cada um e ajustar os limites de alerta (Seções 4.6 e 5.3). |
-| **Computador** | Consultor(a) de sustentabilidade | Ver o consumo de energia e de água por área do prédio, comparar prédios e baixar os dados em planilha (`.xlsx` ou `.csv`) (Seção 5.3). |
+| **Computador** | Consultor(a) de sustentabilidade ESG | Ver o consumo de energia e de água por área do prédio, comparar prédios e baixar os dados em planilha (`.xlsx` ou `.csv`) (Seção 5.3). |
 
 <br>
 
@@ -355,7 +355,7 @@ O adaptador I2C do display (`S07`) é alimentado em 5 V e tem resistores que pux
 
 <div align="center">
 
-*Figura 6: Passo 4 - Ligação do display LCD 16x2 pelo conversor de nível no barramento I2C principal.*
+*Figura 6: Passo 4 - Ligação do display LCD 16×2 pelo conversor de nível no barramento I2C principal.*
 
 ![Figura 6 - Display LCD](../assets/manual/montagem/passo-04-lcd.svg)
 
@@ -730,7 +730,7 @@ O número no fim da primeira linha de algumas telas (por exemplo, `1/3`) mostra 
 | **7** | Vibração (`MPU-6050`) | Vibração total: `RMS:0.012g 1/3` / `Vibracao` | Com o equipamento ligado, o número deve ser maior do que com ele desligado. |
 | **8** | Vibração (`MPU-6050`) | Vibração em cada direção: `X:0.010 Y:0.008` / `Z:0.005g 2/3` | Nenhum teste: tela só para consulta. |
 | **9** | Vibração (`MPU-6050`) | Tela de ajuste: `G:1.00 T:28C 3/3` / `NORMAL` | Com o equipamento desligado, o número depois de `G:` deve ficar perto de **1,00**. Isso mostra que o sensor está lendo certo. |
-| **10** | Vazão ultrassônica (`TUF-2000M`) | Água desta leitura e total: `P:0.0123m3 1/3` / `T:12.345m3` | Com água passando no cano, o total (`T:`) deve subir aos poucos. |
+| **10** | Vazão ultrassônica (`TUF-2000M`) | Água desta leitura e total: `P:12.300L 1/3` / `T:345.678L` | Com água passando no cano, o total (`T:`) deve subir aos poucos. |
 | **11** | Vazão ultrassônica (`TUF-2000M`) | Vazão e velocidade: `Q:1.234m3/h 2/3` / `V:0.512m/s` | Com água passando no cano, os dois números devem ficar acima de zero. |
 | **12** | Vazão ultrassônica (`TUF-2000M`) | Qualidade do sinal: `Sinal:85 3/3` / código de erro: `Erro:0000` | Quanto mais perto de 99 o sinal, melhor, e o erro deve ficar em `0000`. Se aparecer `Sem Modbus`, o dispositivo não está conversando com o medidor (Tabela 7). |
 
@@ -880,7 +880,7 @@ Para saber se deu certo, olhe os LEDs e compare com a Tabela 8. O LED branco pis
 4. Se esqueceu a senha, toque em **Esqueceu a senha?** e siga o e-mail que você vai receber. Se aparecer o botão **Entrar com Google** e a sua conta Google estiver cadastrada na plataforma, você também pode entrar por ele.
 5. Cada perfil entra direto na sua própria tela:
    * **Gestor(a) de facilities:** a **Visão geral** (Figura 23), com o consumo, os alertas e o estado dos equipamentos do prédio.
-   * **Consultor(a) de sustentabilidade:** os **Indicadores de consumo**, com a comparação entre prédios e a exportação dos dados.
+   * **Consultor(a) de sustentabilidade ESG:** os **Indicadores de consumo**, com a comparação entre prédios e a exportação dos dados.
    * **Técnico(a) de manutenção:** a tela de campo, com os alertas que esperam atendimento.
 
 <div align="center">
@@ -974,7 +974,7 @@ O display e os LEDs funcionam **mesmo sem internet**. Por isso, em casas de máq
 Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê uma tela diferente:
 
 * **Gestor(a) de facilities:** na **Visão geral** (Figura 23), o consumo de energia e de água das últimas 24 horas, os alertas abertos e quantos equipamentos estão fora do normal. Os **Alertas recentes** ficam à direita (Figura 25). Em **Ativos**, a lista de equipamentos com o estado de cada um; em **Alertas**, todos os alertas e avisos, com filtros. Um aviso como **"Bancada sem conexão"** no topo quer dizer que o painel parou de receber medições do dispositivo.
-* **Consultor(a) de sustentabilidade:** nos **Indicadores de consumo**, a energia e a água por hora e quantas leituras foram válidas (Figura 26). As leituras com falha de sensor ficam de fora dos totais. Em **Comparar edifícios** e **Exportar dados**, a comparação entre prédios e o arquivo com os dados, em planilha do Excel (`.xlsx`) ou `.csv`.
+* **Consultor(a) de sustentabilidade ESG:** nos **Indicadores de consumo**, a energia e a água por hora e quantas leituras foram válidas (Figura 26). As leituras com falha de sensor ficam de fora dos totais. Em **Comparar edifícios** e **Exportar dados**, a comparação entre prédios e o arquivo com os dados, em planilha do Excel (`.xlsx`) ou `.csv`.
 * **Técnico(a) de manutenção:** o app de campo, explicado na Seção 5.4.
 
 <div align="center">
@@ -1055,7 +1055,7 @@ A Tabela 9 junta as situações mais comuns do dia a dia. Comece sempre pelo que
 
 Alinhado aos compromissos socioambientais (ESG) da JLL e às certificações prediais (como o selo *LEED O+M - Operação e Manutenção*), **nenhum componente eletrônico da solução EcoFluxo deve ser descartado no lixo comum** ao final de sua vida útil.
 
-Este guia foi escrito para apoiar o(a) **Técnico(a) de manutenção** na retirada segura do equipamento em campo e orientar o(a) **Gestor(a) de facilities** e o(a) **Consultor(a) de sustentabilidade** na escolha correta entre **reutilizar**, **reciclar** ou encaminhar para **descarte especial de lixo eletrônico**. Todas as recomendações seguem a legislação brasileira de resíduos sólidos (**Lei Federal nº 12.305/2010**, **Decreto nº 10.240/2020** e **Decreto nº 10.936/2022**), a proteção de dados (**Lei nº 13.709/2018, LGPD**) e a norma técnica **ABNT NBR 16156:2013**.
+Este guia foi escrito para apoiar o(a) **Técnico(a) de manutenção** na retirada segura do equipamento em campo e orientar o(a) **Gestor(a) de facilities** e o(a) **Consultor(a) de sustentabilidade ESG** na escolha correta entre **reutilizar**, **reciclar** ou encaminhar para **descarte especial de lixo eletrônico**. Todas as recomendações seguem a legislação brasileira de resíduos sólidos (**Lei Federal nº 12.305/2010**, **Decreto nº 10.240/2020** e **Decreto nº 10.936/2022**), a proteção de dados (**Lei nº 13.709/2018, LGPD**) e a norma técnica **ABNT NBR 16156:2013**.
 
 > **Sobre pilhas e baterias:** O equipamento atual **não utiliza pilhas nem baterias**: ele funciona ligado à energia elétrica por meio de cabo USB conectado a um carregador (fonte) USB de tomada (5 V). Caso versões futuras passem a usar baterias recarregáveis ou nobreak, elas deverão ser retiradas antes do descarte do aparelho e entregues separadamente em coletores próprios para pilhas e baterias (conforme a **Resolução CONAMA nº 401/2008**), evitando risco de incêndio e vazamento químico.
 
@@ -1125,7 +1125,7 @@ Para realizar o descarte correto sem custo adicional e manter a rastreabilidade 
 3. **Priorização do reaproveitamento:**
    * Se apenas um sensor parar de funcionar, **não descarte o kit inteiro**. Separe as peças que continuam operando (controlador, visor, sensor de corrente, placa de encaixe e cabos) para o estoque de reposição técnica.
 4. **Registro para auditorias ambientais (LEED / ESG):**
-   * O(A) gestor(a) de facilities e o(a) consultor(a) de sustentabilidade devem arquivar a data da troca, o registro do que foi reutilizado ou descartado e o comprovante de entrega (ou CDF) do ponto de coleta, garantindo comprovação documental para auditorias de sustentabilidade (**LEED O+M**).
+   * O(A) gestor(a) de facilities e o(a) consultor(a) de sustentabilidade ESG devem arquivar a data da troca, o registro do que foi reutilizado ou descartado e o comprovante de entrega (ou CDF) do ponto de coleta, garantindo comprovação documental para auditorias de sustentabilidade (**LEED O+M**).
 
 ### 6.6. Fontes e referências utilizadas
 

@@ -120,7 +120,7 @@
 //   V+A+R+Z+B so no teste de lampadas, logo apos a inicializacao
 //   nenhum aceso: sem energia ou ESP32 travado
 // O branco (B) nao faz parte das combinacoes: indica o perfil compilado (config.h) e diz a quais
-// sensores as demais luzes se referem. Piscando (1 s): PERFIL_DEV (todos os sensores). Aceso fixo:
+// sensores as demais luzes se referem. Piscando (1 s): PERFIL_DEV (bancada completa). Aceso fixo:
 // qualquer outro perfil (o LCD mostra o titulo do perfil na inicializacao).
 // Vazamento detectado (sensor molhado) nao e falha: aparece so no LCD; o alerta vem da plataforma.
 // O vermelho pisca rapido (S03) dentro das combinacoes que o usam; os demais ficam fixos.
