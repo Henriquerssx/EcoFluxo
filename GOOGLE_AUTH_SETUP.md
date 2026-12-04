@@ -146,6 +146,23 @@ Em **Supabase → Authentication → URL Configuration → Redirect URLs**, mant
 
 > **Regra de ouro local:** ao testar o Login com Google localmente (seja com `npm start` ou `docker compose up`), abra **`http://localhost:3001`** no navegador (mesmo host de `PAINEL_URL=http://localhost:3001`). Abrir `http://127.0.0.1:3001` enquanto `PAINEL_URL` usa `localhost` faz o cookie `ecofluxo_oauth_google` ficar em `127.0.0.1` e falhar no callback em `localhost` com `INVALID_STATE`.
 
+### 4.3 Modo 100% Vercel (sem Render — 2 projetos do mesmo repositório)
+
+Se a equipe optar por publicar **somente na Vercel** (sem Render), crie **dois projetos** na Vercel apontando para o mesmo repositório (`laizafernandes/ecofluxog1`):
+
+1. **Projeto Backend (`ecofluxo-backend`):**
+   - **Root Directory:** `src/backend` *(usa automaticamente [`src/backend/api/index.js`](src/backend/api/index.js) e [`src/backend/vercel.json`](src/backend/vercel.json))*
+   - **Environment Variables:** `NODE_ENV=production`, `TRUST_PROXY=1`, `PAINEL_URL=https://ecofluxog1-wflc.vercel.app`, `SUPABASE_URL`, `SUPABASE_CHAVE_SERVICO`, `SESSAO_SEGREDO` (≥ 32 chars), `MFA_CHAVE_CRIPTO` (≥ 32 chars), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (e opcionalmente `GEMINI_API_KEY`).
+   - Copie a URL gerada (ex.: `https://ecofluxo-backend-xxxx.vercel.app`) e valide `https://ecofluxo-backend-xxxx.vercel.app/api/saude` → `{"ok":true}`.
+2. **Projeto Frontend (`ecofluxog1-wflc` — já existente):**
+   - **Root Directory:** `src/frontend`
+   - **Environment Variables:** `BACKEND_URL=https://ecofluxo-backend-xxxx.vercel.app` *(sem barra final)*
+   - Dispare um **Redeploy** (sem cache) do frontend para gravar o rewrite `/api/*` no build.
+
+> **Importante (Google Cloud):** mesmo no modo 100% Vercel, a *Authorized redirect URI* no Google Cloud continua sendo **exclusivamente** a URL do **frontend** (`https://ecofluxog1-wflc.vercel.app/api/auth/google/callback`) — nunca a URL do projeto backend — para que os cookies `HttpOnly; SameSite=Lax; Secure` permaneçam *first-party*.
+>
+> **Limitação conhecida do modo somente Vercel:** funções serverless encerram após cada requisição HTTP, portanto a ingestão MQTT contínua (`EMQX Cloud :8883`) não roda 24/7 na Vercel (para ingestão ao vivo da bancada ESP32, execute o backend local com `npm start` / Docker Compose ou em container persistente).
+
 ---
 
 ## 5. Como Executar e Validar
