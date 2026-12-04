@@ -109,9 +109,9 @@ Quem usa o dispositivo não precisa configurar nenhum destes serviços: eles já
 | :--- | :--- | :--- |
 | **Rede Sem Fio / Ponto de Acesso Wi-Fi 2,4 GHz** | Rede do Edifício | Liga o dispositivo à internet. Os requisitos da rede estão na Seção 1.2.1. |
 | **Broker MQTT (EMQX Cloud Serverless)** | Servidor de Mensagens | Recebe e encaminha em tempo real as mensagens de medição enviadas pelos dispositivos e os comandos de alerta enviados pela plataforma. |
-| **Backend (Node.js / Express no Render)** | Servidor da Plataforma | Recebe as medições do broker, grava no banco de dados e entrega os dados ao painel web e ao assistente Luna. Fica publicado na nuvem, no Render. |
+| **Backend (Node.js / Express)** | Servidor da Plataforma | Recebe as medições do broker, grava no banco de dados e entrega os dados ao painel web e ao assistente Luna. A parte que atende o painel fica publicada na nuvem, na Vercel; a parte que recebe as medições do broker precisa ficar em execução contínua num servidor, e a publicação dela na nuvem está prevista. |
 | **Banco de Dados (Supabase / PostgreSQL)** | Banco de Dados em Nuvem | Guarda o histórico das medições e as contas de acesso ao painel, com o perfil de cada pessoa. Os dados de cada cliente ficam separados dos outros. |
-| **Dashboard Web e Mobile (Next.js / React)** | Painel da Plataforma | Aplicação web acessada pelo navegador do computador ou do celular, com login por perfil, visão geral, ativos, alertas e limites de alerta (Seções 4.4 a 4.6). A publicação na Vercel está pendente. Após a publicação, a equipe técnica fornecerá o link de acesso. Em navegadores compatíveis, o painel pode ser instalado como um app. |
+| **Dashboard Web e Mobile (Next.js / React)** | Painel da Plataforma | Aplicação web acessada pelo navegador do computador ou do celular, com login por perfil, visão geral, ativos, alertas e limites de alerta (Seções 4.4 a 4.6). O painel está publicado na Vercel, e a equipe técnica fornece o link de acesso. Em navegadores compatíveis, o painel pode ser instalado como um app. |
 | **Google Gemini** | Assistente Luna | Responde às perguntas feitas ao assistente da plataforma, por texto ou por voz. |
 | **Arduino IDE 2.x / arduino-cli** | Ferramenta de Gravação e Manutenção | Programa usado pela equipe técnica para atualizar e gravar o software embarcado (firmware C++) nos ESP32, quando necessário. |
 
@@ -180,7 +180,7 @@ Se a rede do prédio tiver bloqueios (*firewall*), a TI precisa liberar a saída
 | :--- | :--- | :--- | :--- |
 | **Medições e alertas** (broker MQTT) | `kf92b66e.ala.us-east-1.emqxsl.com` | **`8883`** TCP (MQTT com TLS) | Dispositivo e servidor da plataforma |
 | **Acerto do relógio** (NTP) | `pool.ntp.br` e `a.st1.ntp.br` | **`123`** UDP | Dispositivo |
-| **Painel e servidor da plataforma** | Vercel, Render e Supabase | **`443`** TCP (HTTPS) | Navegador de quem usa o painel e servidor da plataforma |
+| **Painel e servidor da plataforma** | Vercel e Supabase | **`443`** TCP (HTTPS) | Navegador de quem usa o painel e servidor da plataforma |
 | **Testes da equipe técnica** (MQTTX Web, opcional) | `kf92b66e.ala.us-east-1.emqxsl.com` (`/mqtt`) | **`8084`** TCP (WebSocket com TLS) | Navegador da equipe técnica |
 
 #### 1.2.5. Navegadores para Abrir o Painel
