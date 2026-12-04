@@ -56,7 +56,9 @@ flowchart LR
 ### 3.3 Backend Docker no Render (`render.yaml`)
 O repositório inclui o Blueprint [`render.yaml`](../../render.yaml) na raiz, apontando para [`src/backend/Dockerfile`](../../src/backend/Dockerfile):
 
-1. Acesse [render.com](https://render.com/), conecte o repositório do projeto e escolha **New > Blueprint** (selecionando `render.yaml`) ou **New > Web Service** com runtime **Docker**, *Root Directory* vazio, *Dockerfile Path* `./src/backend/Dockerfile` e *Docker Build Context* `./src/backend`.
+> **Nota para o GitLab institucional (`git.inteli.edu.br`):** como o Render e a Vercel não conectam por OAuth diretamente em instâncias *self-hosted* do GitLab, o deploy pode ser feito conectando um **repositório espelho no GitHub** contendo apenas a solução web (`src/backend`, `src/frontend`, `render.yaml` e `docker-compose.yml`, sem arquivos `.env`) **ou** via imagem Docker (`linux/amd64`) no Docker Hub (*Existing Image*) combinada à **Vercel CLI** (`npx vercel --prod`).
+
+1. Acesse [render.com](https://render.com/), conecte o repositório web no GitHub e escolha **New > Blueprint** (selecionando `render.yaml`) ou **New > Web Service** com runtime **Docker** (*Root Directory* `src/backend`, ou vazio com *Dockerfile Path* `./src/backend/Dockerfile` e *Docker Build Context* `./src/backend`).
 2. O backend detecta automaticamente a variável `PORT` injetada pelo Render e faz bind em `0.0.0.0`.
 3. **Política de `TRUST_PROXY` (Vercel → Render → Express):**
    * Na topologia de produção existem **2 saltos** de proxy reverso (*Vercel Edge* → *Render Proxy* → *Express*).
@@ -119,9 +121,15 @@ A aplicação é servida como **Progressive Web App (PWA)** instalável diretame
 
 ## 5. Checklist de Validação Pós-Deploy
 
-1. Acessar `https://<seu-app>.vercel.app` (redireciona para `/login` sobre HTTPS com cadeado válido).
+- **URL publicada do painel (Vercel):** https://ecofluxog1-wflc.vercel.app/ *(proxy `/api/*` configurado com `BACKEND_URL=https://ecofluxog1.vercel.app`)*
+- **Validações já concluídas em produção (04/12/2026):**
+  - `https://ecofluxog1-wflc.vercel.app/api/saude` respondendo **HTTP `200`** (`{"ok":true}`) via rewrite HTTPS para o backend.
+  - Redirecionamento para `/login`, autenticação de gestora (`facilities_coordinator`) inclusive via **Login com Google**, persistência de sessão após recarregamento, logout e novo login validados.
+- **Pendência explícita de produção (ingestão MQTT ao vivo):** na publicação atual em modo *serverless* na Vercel (sem contêiner persistente no Render), a assinatura contínua no EMQX Cloud (`8883`) não permanece ativa 24/7; portanto, o item 3 abaixo (recebimento ao vivo de telemetria e alertas vindos do ESP32 em nuvem) permanece pendente da subida do contêiner persistente (Render/Docker *always-on*) ou execução local do backend durante a bancada.
+
+1. Acessar https://ecofluxog1-wflc.vercel.app/ (redireciona para `/login` sobre HTTPS com cadeado válido).
 2. Testar login dos **três perfis** (`gestor`, `consultor` e `tecnico`) — e opcionalmente o botão **Entrar com Google** (`#205`) — confirmando que rotas de outro perfil retornam `403` (Acesso negado) e conferindo o `ip_address` registrado em `public.audit_logs` para decidir entre `TRUST_PROXY=1` ou `2`.
-3. Ligar o **ESP32** (ou publicar via MQTTX Web no EMQX Cloud) e verificar atualização ao vivo no dashboard e em `https://<seu-app>.vercel.app/api/saude` (logado como gestor).
+3. Com o backend rodando em serviço persistente (Docker/Render), ligar o **ESP32** (ou publicar via MQTTX Web no EMQX Cloud) e verificar atualização ao vivo de telemetria e alertas no dashboard e em `https://ecofluxog1-wflc.vercel.app/api/saude` (logado como gestor).
 4. Abrir `/icons/icon-192.png`, `/icons/icon-512.png`, `/manifest.webmanifest` e **DevTools > Application > Manifest / Service Workers** (ou menu **Instalar aplicativo** no Chrome/Android) para confirmar a instalabilidade da PWA.
 
 ---
