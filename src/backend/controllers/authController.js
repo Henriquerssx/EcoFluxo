@@ -43,8 +43,9 @@ export async function obterSessao(req, res) {
 export async function sair(req, res) {
   const s = await sessaoDoPedido(req);
   const revogacao = encerrar(s);
-  // O id da sessão vai para a auditoria: no reinício do servidor, a revogação é remontada de lá.
-  if (s) auditar(req, { usuarioId: s.id, acao: 'LOGOUT', resultado: 'SUCCESS', detalhes: revogacao });
+  // Aguarda a gravação em public.audit_logs antes de responder (essencial em serverless/Vercel
+  // para que outra instância já aquecida recuse imediatamente a sessão revogada).
+  if (s) await auditar(req, { usuarioId: s.id, acao: 'LOGOUT', resultado: 'SUCCESS', detalhes: revogacao });
   res.set('Cache-Control', 'no-store').setHeader('Set-Cookie', cookieSessao('', 0, seguro(req)));
   res.status(204).end();
 }
@@ -76,9 +77,9 @@ export async function pedirRecuperacao(req, res, next) {
 export async function trocarSenha(req, res, next) {
   try {
     const { usuarioId } = await redefinirSenha(req.body);
-    // O hash SHA-256 do token vai na auditoria para que o uso único do link sobreviva a reinícios.
+    // Aguarda a gravação em public.audit_logs antes de responder para invalidar sessões e link_hash em todas as instâncias.
     const linkHash = typeof req.body?.token === 'string' && req.body.token ? hashDoToken(req.body.token) : undefined;
-    auditar(req, { usuarioId, acao: 'PASSWORD_RESET', resultado: 'SUCCESS', detalhes: linkHash ? { link_hash: linkHash } : undefined });
+    await auditar(req, { usuarioId, acao: 'PASSWORD_RESET', resultado: 'SUCCESS', detalhes: linkHash ? { link_hash: linkHash } : undefined });
     res.json({ mensagem: 'Senha alterada. Entre com a nova senha.' });
   } catch (err) {
     if (err.codigo) auditar(req, { acao: 'PASSWORD_RESET', resultado: err.codigo });
