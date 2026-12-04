@@ -56,7 +56,9 @@ flowchart LR
 ### 3.3 Backend Docker no Render (`render.yaml`)
 O repositório inclui o Blueprint [`render.yaml`](../../render.yaml) na raiz, apontando para [`src/backend/Dockerfile`](../../src/backend/Dockerfile):
 
-1. Acesse [render.com](https://render.com/), conecte o repositório do projeto e escolha **New > Blueprint** (selecionando `render.yaml`) ou **New > Web Service** com runtime **Docker**, *Root Directory* vazio, *Dockerfile Path* `./src/backend/Dockerfile` e *Docker Build Context* `./src/backend`.
+> **Nota para o GitLab institucional (`git.inteli.edu.br`):** como o Render e a Vercel não conectam por OAuth diretamente em instâncias *self-hosted* do GitLab, o deploy pode ser feito conectando um **repositório espelho no GitHub** contendo apenas a solução web (`src/backend`, `src/frontend`, `render.yaml` e `docker-compose.yml`, sem arquivos `.env`) **ou** via imagem Docker (`linux/amd64`) no Docker Hub (*Existing Image*) combinada à **Vercel CLI** (`npx vercel --prod`).
+
+1. Acesse [render.com](https://render.com/), conecte o repositório web no GitHub e escolha **New > Blueprint** (selecionando `render.yaml`) ou **New > Web Service** com runtime **Docker** (*Root Directory* `src/backend`, ou vazio com *Dockerfile Path* `./src/backend/Dockerfile` e *Docker Build Context* `./src/backend`).
 2. O backend detecta automaticamente a variável `PORT` injetada pelo Render e faz bind em `0.0.0.0`.
 3. **Política de `TRUST_PROXY` (Vercel → Render → Express):**
    * Na topologia de produção existem **2 saltos** de proxy reverso (*Vercel Edge* → *Render Proxy* → *Express*).
