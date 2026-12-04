@@ -829,7 +829,7 @@ Nesta parte você coloca o dispositivo na internet e confere se os dados estão 
 2. Aperte o botão e **segure por 10 segundos**, sem soltar. O display passa a mostrar `Wi-Fi EcoFluxo` e `4.3.2.1`, o LED verde fica aceso e o azul começa a piscar (Figura 19). O dispositivo continua medindo normalmente enquanto isso.
 3. No celular, abra o Wi-Fi e entre na rede **EcoFluxo**, com a senha que a equipe técnica passou.
 4. A página de configuração abre sozinha (Figura 20). Se não abrir, abra o navegador do celular e digite `http://4.3.2.1`. Se aparecer "Procurando redes...", espere alguns segundos.
-5. Em **Rede encontrada**, escolha o Wi-Fi do prédio. O número ao lado do nome mostra a força do sinal: quanto mais perto de zero, mais forte (por exemplo, -58 é mais forte que -74). Se a rede não aparecer, toque em **Procurar redes de novo**. Se for uma rede escondida, digite o nome dela em **Ou digite o nome da rede**.
+5. Em **Rede**, escolha o Wi-Fi do prédio. O número ao lado do nome mostra a força do sinal: quanto mais perto de zero, mais forte (por exemplo, -58 é mais forte que -74). Se a rede não aparecer, toque em **Procurar redes**.
 6. Digite a senha do Wi-Fi em **Senha** e toque em **Salvar e conectar**.
 7. A página mostra **Rede salva** (Figura 21). Em uns 2 segundos, a rede EcoFluxo some e o dispositivo entra no Wi-Fi do prédio, sem precisar reiniciar. O celular volta sozinho para a rede dele.
 8. Olhe os LEDs: o azul para de piscar. Se o LED amarelo acender, o dispositivo não conseguiu entrar no Wi-Fi. As causas mais comuns são senha errada, rede de 5 GHz ou sinal fraco no local. Repita a partir do passo 2.

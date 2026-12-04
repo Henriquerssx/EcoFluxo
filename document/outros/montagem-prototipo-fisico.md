@@ -401,7 +401,7 @@ O ESP32 conecta-se apenas a redes de 2,4 GHz protegidas por nome e senha. A rede
 1. Manter o botão pressionado por 10 s. O LCD passa a exibir `Wi-Fi EcoFluxo` e `4.3.2.1`, o LED verde permanece aceso e o azul pisca.
 2. No celular, conectar-se à rede `EcoFluxo`, com a senha definida em `SENHA_AP_PORTAL` no `segredos.h`.
 3. A página de configuração abre automaticamente. Caso não abra, acessar `http://4.3.2.1` no navegador.
-4. Escolher a rede na lista, ou digitar o nome no campo de rede oculta, informar a senha e tocar em **Salvar e conectar**. A senha fica vazia apenas em redes abertas. O link **Procurar redes de novo** atualiza a lista.
+4. Escolher a rede na lista **Rede**, informar a senha e tocar em **Salvar e conectar**. A senha fica vazia apenas em redes abertas. O botão **Procurar redes** atualiza a lista.
 5. Após a confirmação, a rede `EcoFluxo` sai do ar em cerca de 2 s, e o ESP32 conecta-se à rede escolhida sem reiniciar. O Monitor Serial exibe `Wi-Fi conectado: rede <nome>, IP <endereço>`.
 
 Sem uma rede salva, o portal fecha sozinho após 5 min, e o ESP32 volta a usar a rede anterior. Manter o botão pressionado por mais 10 s também fecha o portal. Enquanto o portal está aberto, a medição, a gravação no cartão e o LCD continuam em funcionamento, e os ciclos desse intervalo ficam gravados no cartão e são enviados à plataforma quando a conexão com o broker for restabelecida ([Envio dos dados à plataforma](#envio-dos-dados-à-plataforma)).

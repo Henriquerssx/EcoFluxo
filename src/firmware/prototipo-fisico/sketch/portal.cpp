@@ -72,24 +72,49 @@ static void abreHtml(Pagina& p, bool atualizaSozinha) {
   p.add("<!DOCTYPE html><html><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width,initial-scale=1'>");
   if (atualizaSozinha) p.add("<meta http-equiv='refresh' content='3'>");
+  // Visual da plataforma EcoFluxo (cores de src/frontend/app/hydrovolt.css). Tudo embutido: o celular
+  // ligado na rede do portal nao tem internet para baixar fontes ou imagens. A logo e o SVG da plataforma.
   p.add("<title>EcoFluxo - Wi-Fi</title><style>"
-        "body{font-family:sans-serif;max-width:420px;margin:24px auto;padding:0 16px;color:#222}"
-        "label{display:block;margin-top:14px}"
-        "select,input{width:100%;padding:10px;font-size:16px;box-sizing:border-box;margin-top:4px}"
-        "button{margin-top:18px;width:100%;padding:12px;font-size:16px}"
-        "small{color:#666}</style></head><body><h2>EcoFluxo &middot; Rede Wi-Fi</h2><p>Medidor <b>");
+        "*{box-sizing:border-box}"
+        "body{margin:0;font:16px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;background:#fff;color:#0C1C22}"
+        ".c{max-width:440px;margin:0 auto;padding:0 16px}"
+        "header{background:linear-gradient(140deg,#072F3A,#0B4A5A 60%,#0E8F85);color:#fff;padding:22px 0 26px}"
+        ".lg{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.04em}"
+        ".lg svg{width:34px;height:34px;border-radius:9px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}"
+        "h1{font-size:24px;margin:18px 0 4px;letter-spacing:-.02em}"
+        "header p{margin:0;color:#DCEEEE;font-size:14px}"
+        "main.c{padding-top:72px}"
+        "h2{font-size:19px;margin:0 0 8px}.e h2{color:#D5001C}.o h2{color:#13774A}"
+        "main p{margin:0 0 8px;color:#2B3D44}"
+        "label{display:block;font-size:13px;font-weight:600;color:#2B3D44;margin-top:16px}"
+        "label:first-child{margin-top:0}"
+        "select,input{width:100%;margin-top:6px;padding:12px 14px;font:inherit;border:1px solid #D3DBDE;"
+        "border-radius:12px;background:#F5F7F7;color:#0C1C22}"
+        "select:focus,input:focus{outline:2px solid #0E8F85;border-color:#0E8F85;background:#fff}"
+        "button{margin-top:22px;width:100%;padding:14px;font:600 16px system-ui,sans-serif;color:#fff;"
+        "background:#0B4A5A;border:0;border-radius:999px}"
+        "button:active{background:#083B48}"
+        ".b2{display:block;margin-top:12px;padding:12.5px;text-align:center;border:1.5px solid #0B4A5A;"
+        "border-radius:999px;color:#0B4A5A}.b2:active{background:#E9EEEF}"
+        "a{color:#0E8F85;font-weight:600;text-decoration:none}"
+        ".n{margin:20px 0 24px;color:#44575E;font-size:13px}.n p{margin:0 0 10px;color:#44575E}"
+        "</style></head><body><header><div class='c'><div class='lg'>"
+        "<svg viewBox='0 0 48 48'><rect width='48' height='48' rx='12' fill='#0B4A5A'/>"
+        "<path d='M14.5 22.5a11 11 0 0 1 11 11M14.5 13.5a20 20 0 0 1 20 20' fill='none' stroke='#fff' "
+        "stroke-width='4.4' stroke-linecap='round'/><circle cx='15.5' cy='32.5' r='4.4' fill='#E30613'/></svg>"
+        "EcoFluxo</div><h1>Configurar Wi-Fi</h1><p>Medidor <b>");
   p.add(DEVICE_ID);
-  p.add("</b></p>");
+  p.add("</b></p></div></header>");
 }
 
-// Pagina curta de resposta (erro ou confirmacao).
+// Pagina curta de resposta (erro ou confirmacao): titulo vermelho no erro, verde na confirmacao.
 static void enviaMensagem(int codigoHttp, const char* titulo, const char* texto, const char* ssid,
                           bool comVoltar) {
   Pagina p(codigoHttp);
   abreHtml(p, false);
-  p.add("<h3>");
+  p.add(codigoHttp >= 400 ? "<main class='c e'><h2>" : "<main class='c o'><h2>");
   p.add(titulo);
-  p.add("</h3><p>");
+  p.add("</h2><p>");
   p.add(texto);
   if (ssid) {
     p.add(" <b>");
@@ -98,7 +123,7 @@ static void enviaMensagem(int codigoHttp, const char* titulo, const char* texto,
   }
   p.add("</p>");
   if (comVoltar) p.add("<p><a href='/'>Voltar</a></p>");
-  p.add("</body></html>");
+  p.add("</main></body></html>");
 }
 
 // ---------- Rotas ----------
@@ -117,7 +142,7 @@ static void redirecionaParaPagina() {
   servidor.send(302, "text/plain", "");
 }
 
-// Pagina inicial: lista das redes encontradas, campo para rede oculta e senha.
+// Pagina inicial: lista das redes encontradas e senha.
 static void trataInicio() {
   int16_t qtd = WiFi.scanComplete();
   if (qtd == WIFI_SCAN_FAILED) procuraRedes();   // busca nao iniciada ou com erro: comeca outra
@@ -126,14 +151,14 @@ static void trataInicio() {
   Pagina p(200);
   abreHtml(p, procurando);
   if (procurando) {
-    p.add("<p>Procurando redes... a p&aacute;gina atualiza sozinha.</p></body></html>");
+    p.add("<main class='c'><p>Procurando redes... a p&aacute;gina atualiza sozinha.</p></main></body></html>");
     return;
   }
-  p.add("<form method='POST' action='/salvar'><label>Rede encontrada<select name='ssid'>");
+  p.add("<main class='c'><form method='POST' action='/salvar'><label>Rede<select name='ssid'>");
   uint8_t listadas = 0;
   for (int16_t i = 0; i < qtd && listadas < MAX_REDES_LISTA; i++) {
     const wifi_ap_record_t* r = (const wifi_ap_record_t*)WiFi.getScanInfoByIndex(i);
-    if (!r || r->ssid[0] == 0) continue;   // rede oculta: vai pelo campo de texto
+    if (!r || r->ssid[0] == 0) continue;   // rede oculta (sem nome): nao aparece na lista
     const char* nome = (const char*)r->ssid;
     bool repetida = false;   // a mesma rede com mais de um roteador aparece varias vezes
     for (int16_t j = 0; j < i && !repetida; j++) {
@@ -154,15 +179,12 @@ static void trataInicio() {
   }
   if (listadas == 0) p.add("<option value=''>Nenhuma rede encontrada</option>");
   p.add("</select></label>"
-        "<label>Ou digite o nome da rede <small>(rede oculta)</small>"
-        "<input name='ssid_manual' maxlength='32' autocomplete='off' autocapitalize='none'></label>"
-        "<label>Senha <small>(vazia para rede aberta)</small>"
-        "<input name='senha' type='password' maxlength='63'></label>"
-        "<button type='submit'>Salvar e conectar</button></form>"
-        "<p><a href='/procurar'>Procurar redes de novo</a></p>"
-        "<p><small>S&oacute; redes de 2,4 GHz. Ao salvar, a rede EcoFluxo sai do ar e o medidor "
-        "conecta na rede escolhida, sem reiniciar; a medi&ccedil;&atilde;o continua normalmente.</small></p>"
-        "</body></html>");
+        "<label>Senha<input name='senha' type='password' maxlength='63' placeholder='Vazia para rede aberta'>"
+        "</label><button type='submit'>Salvar e conectar</button></form>"
+        "<a class='b2' href='/procurar'>Procurar redes</a>"
+        "<div class='n'><p>S&oacute; redes de 2,4 GHz. Ao salvar, a rede EcoFluxo sai do ar e o medidor "
+        "conecta na rede escolhida, sem reiniciar; a medi&ccedil;&atilde;o continua normalmente.</p></div>"
+        "</main></body></html>");
 }
 
 // Recebe a rede e a senha. Os valores passam por String (API do WebServer) so durante o pedido
@@ -170,12 +192,9 @@ static void trataInicio() {
 static void trataSalvar() {
   char ssid[33];
   char senha[64];
-  String v = servidor.arg("ssid_manual");
-  v.trim();
-  if (v.length() == 0) v = servidor.arg("ssid");
+  String v = servidor.arg("ssid");
   if (v.length() < 1 || v.length() > 32) {
-    enviaMensagem(400, "Rede inv&aacute;lida",
-                  "Escolha uma rede da lista ou digite o nome (at&eacute; 32 caracteres).", nullptr, true);
+    enviaMensagem(400, "Rede inv&aacute;lida", "Escolha uma rede da lista.", nullptr, true);
     return;
   }
   snprintf(ssid, sizeof(ssid), "%s", v.c_str());
