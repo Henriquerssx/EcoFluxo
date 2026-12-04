@@ -51,7 +51,7 @@ flowchart LR
 * **Resiliência e Healthcheck:** `restart: unless-stopped` e sonda `GET http://127.0.0.1:3000/api/saude` a cada `15s` (`timeout: 5s`, `retries: 5`, `start_period: 10s`), garantindo que o frontend só inicie após a API responder (`condition: service_healthy`).
 * **Comportamento:**
   1. Conecta ao EMQX Cloud por MQTT/TLS (`MQTT_URL`, porta `8883`), com sessão persistente (`clean: false`) e client ID fixo.
-  2. Assina os tópicos `jll/+/+/telemetria`, `telemetria/lote`, `status`, `evento/botao`, `evento/sd` e `sync/pedido` com `QoS 1`.
+  2. Assina os tópicos `jll/+/+/telemetria`, `telemetria/lote`, `status`, `evento/botao`, `evento/sd`, `evento/buzzer` e `sync/pedido` com `QoS 1`.
   3. Valida o JSON de cada leitura (`RF05`), isola `STATUS_SENSOR_FAULT` dos totalizadores (`RF06` / `RN08`), grava em `public.telemetry` com desduplicação (`uq_telemetry_dedup`), executa o motor de alertas (`RF08`) e serve a API autenticada (`RF01` / `RNF06`).
 
 ### 3.2 Serviço `frontend` (`ecofluxo-frontend`)
