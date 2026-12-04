@@ -16,7 +16,7 @@ import { obterFechamentos } from '../controllers/fechamentoController.js';
 import { identificarSensorAgua, obterConsolidadoAgua, obterSensoresAgua } from '../controllers/sensorAguaController.js';
 import { falar, perguntar } from '../controllers/lunaController.js';
 import { entrarNaPlataforma, obterSessao, pedirRecuperacao, registrarPaginaNegada, sair, trocarSenha } from '../controllers/authController.js';
-import { callbackLoginGoogle, iniciarLoginGoogle } from '../controllers/googleOAuthController.js';
+import { callbackLoginGoogle, confirmarVinculoGoogle, iniciarLoginGoogle } from '../controllers/googleOAuthController.js';
 import { confirmarAtivacao2FA, desativar2FA, iniciarAtivacao2FA, obterStatus2FA, verificar2FA } from '../controllers/mfaController.js';
 import { autenticar, exigirPerfil, protegerOrigem } from '../middlewares/acesso.js';
 
@@ -40,6 +40,7 @@ apiRoutes.use(protegerOrigem);
 apiRoutes.post('/auth/entrar', limiteLogin, express.json({ limit: '4kb' }), entrarNaPlataforma);
 apiRoutes.get('/auth/google', limiteOAuth, iniciarLoginGoogle);
 apiRoutes.get('/auth/google/callback', limiteOAuth, callbackLoginGoogle);
+apiRoutes.post('/auth/google/vincular', limiteLogin, express.json({ limit: '4kb' }), confirmarVinculoGoogle);
 apiRoutes.post('/auth/2fa/verificar', limiteMfa, express.json({ limit: '2kb' }), verificar2FA);
 apiRoutes.get('/auth/sessao', obterSessao);
 apiRoutes.post('/auth/sair', sair);

@@ -1,4 +1,4 @@
-// Login, bloqueio, revogação, troca de senha e retenção de auditoria (RF01 / RNF06) com o Supabase simulado (sem rede).
+// Login, bloqueio, revogação (local e compartilhada entre instâncias serverless), troca de senha e retenção de auditoria (RF01 / RNF06) com o Supabase simulado (sem rede).
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -7,8 +7,11 @@ const contas = {
   'gestor@ex.com': { id: 'u-gestor', perfil: { id: 'u-gestor', full_name: 'Juliana Ribeiro', email: 'gestor@ex.com', role: 'facilities_coordinator' } },
   'consultor@ex.com': { id: 'u-consultor', perfil: { id: 'u-consultor', full_name: 'Rafael Moreira', email: 'consultor@ex.com', role: 'sustainability_consultant' } },
   'tecnico@ex.com': { id: 'u-tecnico', perfil: { id: 'u-tecnico', full_name: 'Carlos Lima', email: 'tecnico@ex.com', role: 'maintenance_technician' } },
+  'serverless1@ex.com': { id: 'u-serverless-1', perfil: { id: 'u-serverless-1', full_name: 'Instancia Um', email: 'serverless1@ex.com', role: 'maintenance_technician' } },
+  'serverless2@ex.com': { id: 'u-serverless-2', perfil: { id: 'u-serverless-2', full_name: 'Instancia Dois', email: 'serverless2@ex.com', role: 'facilities_coordinator' } },
 };
-let auditoria = [];                  // linhas de audit_logs devolvidas na partida
+let auditoria = [];                  // linhas de audit_logs devolvidas na consulta compartilhada e na partida
+let erroAuditoria = null;            // simula indisponibilidade ao consultar audit_logs (política fail-closed)
 let ultimoExpurgo = null;            // última data-limite passada em delete().lt('created_at', ...)
 let totalExpurgado = 0;
 const tokensSupabase = new Map();    // token do link -> usuário do Supabase Auth
@@ -26,7 +29,9 @@ const consulta = tabela => {
     maybeSingle: async () => ({ data: Object.values(contas).find(c => c.id === id)?.perfil ?? null, error: null }),
     then: (ok, erro) => Promise.resolve(apagando
       ? { count: totalExpurgado, error: null }
-      : { data: tabela === 'audit_logs' ? auditoria : [], error: null }).then(ok, erro),
+      : (tabela === 'audit_logs' && erroAuditoria
+        ? { data: null, error: erroAuditoria }
+        : { data: tabela === 'audit_logs' ? auditoria : [], error: null })).then(ok, erro),
   };
   return q;
 };
@@ -96,6 +101,52 @@ test('Revogações sobrevivem ao reinício: remontadas de audit_logs (LOGOUT e P
   assert.equal(await auth.sessaoDoPedido(pedido(a.token)), null, 'saída anterior ao reinício');
   assert.equal(await auth.sessaoDoPedido(pedido(b.token)), null, 'sessão anterior à troca de senha');
   auditoria = [];
+});
+
+test('Revogação compartilhada entre instâncias serverless: instância aquecida recusa LOGOUT, PASSWORD_RESET e link_hash gravados por outra instância sem reiniciar, e aplica fail-closed em erro do banco', async () => {
+  auditoria = [];
+  erroAuditoria = null;
+  const sessaoUm = await auth.entrar({ email: 'serverless1@ex.com', senha: SENHA });
+  const sessaoDois = await auth.entrar({ email: 'serverless2@ex.com', senha: SENHA });
+  assert.equal((await auth.sessaoDoPedido(pedido(sessaoUm.token)))?.id, 'u-serverless-1');
+  assert.equal((await auth.sessaoDoPedido(pedido(sessaoDois.token)))?.id, 'u-serverless-2');
+
+  // Outra instância serverless grava LOGOUT (sessaoUm) e PASSWORD_RESET (u-serverless-2) em audit_logs sem chamar encerrar() nem carregarRevogacoes() nesta instância.
+  auditoria = [
+    { action: 'LOGOUT', result: 'SUCCESS', user_id: 'u-serverless-1', details: { sessao: sessaoUm.sessao.sid, expira: sessaoUm.sessao.exp }, created_at: new Date().toISOString() },
+    { action: 'PASSWORD_RESET', result: 'SUCCESS', user_id: 'u-serverless-2', details: null, created_at: new Date(Date.now() + 2000).toISOString() },
+  ];
+  assert.equal(await auth.sessaoDoPedido(pedido(sessaoUm.token)), null, 'logout em outra instância precisa invalidar a sessão imediatamente');
+  assert.equal(await auth.sessaoDoPedido(pedido(sessaoDois.token)), null, 'troca de senha em outra instância precisa invalidar sessões antigas');
+
+  // Outra sessão do mesmo usuário (outro sid) continua válida mesmo com o LOGOUT da sessão anterior.
+  const sessaoUmNova = await auth.entrar({ email: 'serverless1@ex.com', senha: SENHA });
+  assert.equal((await auth.sessaoDoPedido(pedido(sessaoUmNova.token)))?.id, 'u-serverless-1');
+
+  // Uso único do link de redefinição gravado por outra instância (sem chamar carregarRevogacoes).
+  const tokenOutraInstancia = jwtFalso({ sub: 'u-serverless-1', amr: [{ method: 'otp' }], iat: agoraS(), exp: agoraS() + 3600 });
+  tokensSupabase.set(tokenOutraInstancia, { id: 'u-serverless-1', recovery_sent_at: new Date(Date.now() - 30000).toISOString() });
+  auditoria = [{
+    action: 'PASSWORD_RESET',
+    result: 'SUCCESS',
+    user_id: 'u-serverless-1',
+    details: { link_hash: auth.hashDoToken(tokenOutraInstancia) },
+    created_at: new Date().toISOString(),
+  }];
+  await assert.rejects(
+    auth.redefinirSenha({ token: tokenOutraInstancia, senha: 'OutraSenha2026' }),
+    e => e.status === 400 && e.codigo === 'INVALID_TOKEN',
+  );
+
+  // Política fail-closed: erro ao consultar revogações em audit_logs recusa a sessão até o banco responder.
+  auditoria = [];
+  erroAuditoria = { message: 'connection timeout' };
+  try {
+    assert.equal(await auth.sessaoDoPedido(pedido(sessaoUmNova.token)), null, 'erro no banco de revogações precisa recusar a sessão (fail-closed)');
+  } finally {
+    erroAuditoria = null;
+  }
+  assert.equal((await auth.sessaoDoPedido(pedido(sessaoUmNova.token)))?.id, 'u-serverless-1');
 });
 
 test('Recuperação: token amarrado ao pedido recente; amr password, pedido antigo ou token antigo são recusados', () => {

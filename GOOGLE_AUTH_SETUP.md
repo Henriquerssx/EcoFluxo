@@ -41,15 +41,19 @@ sequenceDiagram
 ### Decisões arquiteturais e de segurança
 1. **Fluxo 100% server-side com rewrite `/api/*` na Vercel:**
    - `GOOGLE_CLIENT_SECRET` existe **apenas** no backend (`src/backend` / cofre do Render) — nunca chega ao navegador.
-   - Os cookies `ecofluxo_oauth_google`, `ecofluxo_mfa_pendente` e `ecofluxo_sessao` trafegam como **first-party** no domínio do painel (`https://ecofluxog1-wflc.vercel.app` em produção; `http://localhost:3001` localmente), evitando bloqueios de cookies *third-party* no Safari/ITP e Chrome.
+   - Os cookies `ecofluxo_oauth_google`, `ecofluxo_oauth_vinculo`, `ecofluxo_mfa_pendente` e `ecofluxo_sessao` trafegam como **first-party** no domínio do painel (`https://ecofluxog1-wflc.vercel.app` em produção; `http://localhost:3001` localmente), evitando bloqueios de cookies *third-party* no Safari/ITP e Chrome.
    - Preserva integralmente `Cross-Origin-Opener-Policy: same-origin` e `Content-Security-Policy: form-action 'self'` definidos em `src/frontend/next.config.ts` (sem depender de popups nem One Tap client-side).
-2. **Identificação estável pelo `sub` imutável do Google (`OIDC Core 1.0 §5.7`):**
-   - No **1º login** de um usuário pré-cadastrado em `public.profiles`, após validar criptograficamente `id_token` (`RS256`, `iss`, `aud`, `azp`, `exp`, `nonce`, `sub`) e **`email_verified === true`**, o backend grava `google_sub` e `google_linked_at` na linha de `public.profiles`.
+2. **Identificação estável pelo `sub` imutável do Google (`OIDC Core 1.0 §5.7`) e proteção no 1º vínculo:**
+   - No **1º login** de um usuário pré-cadastrado em `public.profiles`, após validar criptograficamente `id_token` (`RS256`, `iss`, `aud`, `azp`, `exp`, `nonce`, `sub`) e **`email_verified === true`**, o vínculo automático de `google_sub` e `google_linked_at` ocorre apenas quando o Google é autoritativo sobre o domínio (`@gmail.com` / `@googlemail.com` ou Google Workspace com declaração `hd` igual ao domínio do e-mail).
+   - Para endereços de **domínios externos sem `hd`** (onde `email_verified` pode refletir verificação antiga), o backend **não** grava `google_sub` nem emite `ecofluxo_sessao`: redireciona para `/login?etapa=vincular-google` com cookie `HttpOnly` temporário (`ecofluxo_oauth_vinculo`) e exige confirmação da senha atual da conta EcoFluxo em `POST /api/auth/google/vincular` (com proteção CSRF, rate-limit e verificação de 2FA antes da sessão).
    - Nos **logins seguintes**, a busca ocorre **primeiro por `google_sub`**. Mesmo que o usuário altere o endereço de e-mail no Google Workspace, continua reconhecido sem duplicar contas.
    - Se outra conta Google (com `sub` diferente) tentar entrar com um e-mail já vinculado a outro `google_sub`, o acesso é bloqueado com **HTTP 403 (`GOOGLE_ACCOUNT_MISMATCH`)**.
-3. **Política corporativa *fail-closed* (`RF01` / `RNF06`):**
+3. **Revogação compartilhada entre instâncias serverless (`Vercel`):**
+   - `POST /api/auth/sair` e `POST /api/auth/redefinir` aguardam a persistência de `LOGOUT` / `PASSWORD_RESET` em `public.audit_logs` antes de responder ao cliente.
+   - `sessaoDoPedido()` consulta `public.audit_logs` no Supabase (com índice parcial `idx_audit_logs_revogacao_usuario` e política *fail-closed* em caso de erro) para que qualquer instância serverless já aquecida recuse imediatamente sessões revogadas por outra instância.
+4. **Política corporativa *fail-closed* (`RF01` / `RNF06`):**
    - Contas Google não pré-cadastradas em `public.profiles` com perfil RBAC válido (`facilities_coordinator`, `sustainability_consultant` ou `maintenance_technician`) são bloqueadas com **HTTP 403 (`NO_PROFILE`)** e auditadas sem criar registros indevidos.
-4. **Higienização de logs (`RNF06`):**
+5. **Higienização de logs (`RNF06`):**
    - `auditoriaService.js` remove a *query string* antes de gravar `audit_logs.route`, impedindo que `?code=...&state=...` do callback OAuth fiquem armazenados no banco de dados. Tokens, `code` e `client_secret` nunca são impressos em stdout/stderr.
 
 ---
@@ -89,7 +93,7 @@ Configure exatamente os campos abaixo usando os valores reais da plataforma:
 
 ### 3.1 Executar as migrações SQL obrigatórias
 No **Supabase Dashboard → SQL Editor**, execute (scripts 100% idempotentes):
-1. `database/migracao-google-oauth.sql` — cria `google_sub` (com índice `UNIQUE`), `google_linked_at`, índice único `lower(email)` e trigger de proteção contra alteração por usuários não-`service_role`.
+1. `database/migracao-google-oauth.sql` — cria `google_sub` (com índice `UNIQUE`), `google_linked_at`, índice único `lower(email)`, trigger de proteção contra alteração por usuários não-`service_role` e índice parcial `idx_audit_logs_revogacao_usuario` em `public.audit_logs` para consultas rápidas de revogação compartilhada entre instâncias serverless.
 2. `database/migracao-mfa-2fa.sql` — cria `public.user_mfa` e as funções atômicas de 2FA (**obrigatório**, pois a checagem de 2FA após login por senha e Google é *fail-closed* e devolve `mfa-indisponivel` se a tabela não existir).
 
 ### 3.2 Pré-cadastrar contas Google autorizadas (`public.profiles`)
@@ -222,4 +226,4 @@ npm run build
   ```sql
   UPDATE public.profiles SET google_sub = NULL, google_linked_at = NULL WHERE email = 'usuario@dominio.com';
   ```
-- **Auditoria periódica:** eventos `LOGIN_GOOGLE` (`SUCCESS`, `MFA_REQUIRED`, `OAUTH_CANCELLED`, `INVALID_STATE`, `NO_PROFILE`, `EMAIL_NOT_VERIFIED`, `GOOGLE_ACCOUNT_MISMATCH`, `TOKEN_EXCHANGE_FAILED`) ficam registrados em `public.audit_logs` com retenção legal de 180 dias (`database/retencao-auditoria.sql`).
+- **Auditoria periódica:** eventos `LOGIN_GOOGLE` (`SUCCESS`, `LINK_CONFIRMATION_REQUIRED`, `MFA_REQUIRED`, `OAUTH_CANCELLED`, `INVALID_STATE`, `NO_PROFILE`, `EMAIL_NOT_VERIFIED`, `GOOGLE_ACCOUNT_MISMATCH`, `TOKEN_EXCHANGE_FAILED`) e `LOGIN_GOOGLE_LINK` (`SUCCESS`, `MFA_REQUIRED`, `INVALID_CREDENTIALS`, `INVALID_LINK_CHALLENGE`, `GOOGLE_ACCOUNT_MISMATCH`) ficam registrados em `public.audit_logs` com retenção legal de 180 dias (`database/retencao-auditoria.sql`).

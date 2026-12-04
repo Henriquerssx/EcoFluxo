@@ -171,12 +171,99 @@ export async function entrar(corpo) {
   return { token, maxAgeS: duracaoS(), sessao: { ...sessao, exp: Date.now() + duracaoS() * 1000 } };
 }
 
-/** Sessão válida do pedido (JWT conferido, não encerrado e posterior à última troca de senha), ou null. */
+/**
+ * Consulta o armazenamento compartilhado (public.audit_logs no Supabase) para detectar revogações
+ * gravadas por outra instância (ex.: funções serverless concorrentes na Vercel).
+ * Política fail-closed: se o banco retornar erro ao consultar revogações, recusa a sessão.
+ */
+async function revogadaNoArmazenamentoCompartilhado(dados) {
+  if (!supabase) return false;
+  const tbl = supabase.from('audit_logs');
+  if (!tbl || typeof tbl.select !== 'function') return false;
+  const q = tbl.select('user_id, action, result, details, created_at');
+  if (
+    !q || typeof q.eq !== 'function' || typeof q.in !== 'function'
+    || typeof q.gte !== 'function' || typeof q.order !== 'function' || typeof q.limit !== 'function'
+  ) {
+    return false;
+  }
+  const desdeMs = Math.max(0, (Number.isFinite(dados.iat) ? dados.iat : Date.now() - duracaoS() * 1000) - 5000);
+  const desdeIso = new Date(desdeMs).toISOString();
+  try {
+    const { data, error } = await q
+      .eq('user_id', dados.id)
+      .in('action', ['LOGOUT', 'PASSWORD_RESET'])
+      .eq('result', 'SUCCESS')
+      .gte('created_at', desdeIso)
+      .order('created_at', { ascending: false })
+      .limit(500);
+    if (error) {
+      console.warn('[sessão] falha ao consultar revogações compartilhadas em audit_logs: ' + error.message);
+      return true; // fail-closed
+    }
+    for (const l of data ?? []) {
+      if (l.user_id && String(l.user_id) !== String(dados.id)) continue;
+      if (l.result && l.result !== 'SUCCESS') continue;
+      if (l.action === 'LOGOUT' && l.details?.sessao && String(l.details.sessao) === String(dados.sid)) {
+        guardar(revogadas, dados.sid, Number(l.details.expira) || dados.exp || Date.now() + duracaoS() * 1000);
+        return true;
+      }
+      if (l.action === 'PASSWORD_RESET') {
+        const em = new Date(l.created_at).getTime();
+        if (Number.isFinite(em)) {
+          const atual = revogadasAntes.get(dados.id) ?? 0;
+          if (em > atual) guardar(revogadasAntes, dados.id, em);
+          if (dados.iat < em) return true;
+        }
+      }
+    }
+    return false;
+  } catch (err) {
+    console.warn('[sessão] erro inesperado ao consultar revogações compartilhadas: ' + err.message);
+    return true; // fail-closed
+  }
+}
+
+/** Verifica no armazenamento compartilhado se um link de redefinição (link_hash) já foi usado em outra instância. */
+async function linkUsadoNoArmazenamentoCompartilhado(hash, agora = Date.now()) {
+  if (!supabase) return false;
+  const tbl = supabase.from('audit_logs');
+  if (!tbl || typeof tbl.select !== 'function') return false;
+  const q = tbl.select('action, result, details, created_at');
+  if (!q || typeof q.eq !== 'function' || typeof q.gte !== 'function' || typeof q.limit !== 'function') return false;
+  const desdeIso = new Date(agora - VALIDADE_LINK_MS).toISOString();
+  try {
+    const { data, error } = await q
+      .eq('action', 'PASSWORD_RESET')
+      .eq('result', 'SUCCESS')
+      .gte('created_at', desdeIso)
+      .limit(500);
+    if (error) {
+      console.warn('[senha] falha ao consultar links usados em audit_logs: ' + error.message);
+      return true; // fail-closed
+    }
+    for (const l of data ?? []) {
+      if (l.action && l.action !== 'PASSWORD_RESET') continue;
+      if (l.result && l.result !== 'SUCCESS') continue;
+      if (l.details?.link_hash && String(l.details.link_hash) === hash) {
+        guardar(linksUsados, hash, agora + VALIDADE_LINK_MS);
+        return true;
+      }
+    }
+    return false;
+  } catch (err) {
+    console.warn('[senha] erro inesperado ao consultar links usados: ' + err.message);
+    return true; // fail-closed
+  }
+}
+
+/** Sessão válida do pedido (JWT conferido, não encerrado e posterior à última troca de senha — inclusive entre instâncias serverless), ou null. */
 export async function sessaoDoPedido(req) {
   const dados = await lerToken(lerCookie(req.headers.cookie, COOKIE_SESSAO), segredo);
   if (!dados || revogadas.has(dados.sid)) return null;
   const corte = revogadasAntes.get(dados.id);
   if (corte && dados.iat < corte) return null;
+  if (await revogadaNoArmazenamentoCompartilhado(dados)) return null;
   return dados;
 }
 
@@ -262,7 +349,7 @@ export async function redefinirSenha(corpo) {
   const { token, senha } = validar(esquemaRedefinir, corpo);
   const invalido = () => falha('Este link de redefinição é inválido ou expirou. Peça um novo link.', 400, 'INVALID_TOKEN');
   const hash = hashDoToken(token);
-  if (linksUsados.has(hash)) throw invalido();
+  if (linksUsados.has(hash) || await linkUsadoNoArmazenamentoCompartilhado(hash)) throw invalido();
   const sb = exigirBanco();
   const { data, error } = await sb.auth.getUser(token);
   if (error || !data?.user) throw invalido();

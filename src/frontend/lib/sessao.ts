@@ -98,6 +98,31 @@ export async function entrar(email: string, senha: string): Promise<ResultadoLog
   return { requer2FA: false, usuario: j.usuario };
 }
 
+/** Confirma o 1º vínculo Google em domínio externo sem `hd` usando a senha atual da conta EcoFluxo. */
+export async function confirmarVinculoGoogle(senha: string): Promise<ResultadoLogin> {
+  let r: Response;
+  try {
+    r = await fetch('/api/auth/google/vincular', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha }),
+    });
+  } catch {
+    throw new Error('Sem conexão com a plataforma. Confira a internet e tente de novo.');
+  }
+  const j = (await r.json().catch(() => ({}))) as { requer2FA?: boolean; usuario?: Usuario; erro?: string };
+  if (r.ok && j.requer2FA) {
+    return { requer2FA: true, email: j.usuario?.email || '' };
+  }
+  if (!r.ok || !j.usuario) {
+    if (r.status >= 500 && r.status !== 503 && r.status !== 502) throw new Error('A plataforma não respondeu. Tente de novo em instantes.');
+    throw new Error(j.erro || 'Não foi possível confirmar o vínculo com o Google.');
+  }
+  atual = j.usuario;
+  avisar();
+  return { requer2FA: false, usuario: j.usuario };
+}
+
 /** Conclui a 2ª etapa do login (TOTP 6 dígitos ou código de recuperação de uso único). */
 export async function verificar2FA(codigo: string): Promise<Usuario> {
   let r: Response;

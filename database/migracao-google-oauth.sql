@@ -53,3 +53,9 @@ COMMENT ON COLUMN public.profiles.google_sub IS
     'Identificador imutável (subject / sub) da conta Google vinculada via OIDC após validação de email_verified=true (RF01/RNF06).';
 COMMENT ON COLUMN public.profiles.google_linked_at IS
     'Timestamp UTC da primeira vinculação bem-sucedida da conta Google ao perfil.';
+
+-- Índice parcial para consulta rápida de revogações compartilhadas (LOGOUT / PASSWORD_RESET)
+-- entre instâncias serverless (Vercel) em sessaoDoPedido().
+CREATE INDEX IF NOT EXISTS idx_audit_logs_revogacao_usuario
+    ON public.audit_logs (user_id, action, created_at DESC)
+    WHERE action IN ('LOGOUT', 'PASSWORD_RESET') AND result = 'SUCCESS';

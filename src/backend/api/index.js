@@ -13,6 +13,8 @@ app.disable('x-powered-by');
 app.set('trust proxy', process.env.TRUST_PROXY ? config.trustProxy : 1);
 app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } } }));
 
+// Cold start carrega bloqueios/revogações recentes; além disso, sessaoDoPedido() consulta
+// revogações (LOGOUT/PASSWORD_RESET) no armazenamento compartilhado (Supabase) a cada requisição.
 let revogacoesProntas = null;
 app.use(async (_req, _res, next) => {
   if (!revogacoesProntas) {

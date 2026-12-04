@@ -7,7 +7,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { entrar, verificar2FA } from '@/lib/sessao';
+import { confirmarVinculoGoogle, entrar, verificar2FA } from '@/lib/sessao';
 import { inicioDo, podeAcessar, type Perfil } from '@/lib/acesso';
 import { esquemaLogin, type DadosLogin } from '@/lib/validacao';
 import { Palavras } from './ui';
@@ -46,6 +46,10 @@ export default function Login() {
   const [codigo2FA, setCodigo2FA] = useState('');
   const [usandoBackup, setUsandoBackup] = useState(false);
   const [verificando2FA, setVerificando2FA] = useState(false);
+  // Etapa de confirmação de 1º vínculo Google para endereços fora do Gmail e sem claim `hd` do Google Workspace.
+  const [etapaVinculoGoogle, setEtapaVinculoGoogle] = useState(false);
+  const [senhaVinculo, setSenhaVinculo] = useState('');
+  const [confirmandoVinculo, setConfirmandoVinculo] = useState(false);
   // Login aceito: o formulário fica travado enquanto a página do perfil carrega. Estado explícito, porque
   // o isSubmitSuccessful do react-hook-form também vira true quando o erro é tratado no catch.
   const [redirecionando, setRedirecionando] = useState(false);
@@ -70,6 +74,11 @@ export default function Login() {
 
   useEffect(() => {
     const q = new URLSearchParams(location.search);
+    if (q.get('etapa') === 'vincular-google') {
+      setEtapaVinculoGoogle(true);
+      setAviso('Confirme a senha atual da sua conta EcoFluxo para autorizar o primeiro vínculo com o Google.');
+      return;
+    }
     if (q.get('etapa') === '2fa') {
       setEtapa2FA(true);
       setAviso('Digite o código do aplicativo autenticador ou um código de recuperação para concluir o acesso.');
@@ -135,17 +144,86 @@ export default function Login() {
     }
   };
 
+  const enviarConfirmacaoVinculo = async (e: FormEvent) => {
+    e.preventDefault();
+    setErroServidor('');
+    setAviso('');
+    setConfirmandoVinculo(true);
+    try {
+      const r = await confirmarVinculoGoogle(senhaVinculo);
+      setSenhaVinculo('');
+      if (r.requer2FA) {
+        setEtapaVinculoGoogle(false);
+        setEtapa2FA(true);
+        setEmail2FA(r.email);
+        setCodigo2FA('');
+        setUsandoBackup(false);
+        setAviso('Vínculo confirmado. Informe o código de 6 dígitos do seu autenticador para concluir o acesso.');
+        return;
+      }
+      setRedirecionando(true);
+      location.replace(destino(r.usuario.perfil));
+    } catch (err) {
+      setErroServidor((err as Error).message);
+      setSenhaVinculo('');
+    } finally {
+      setConfirmandoVinculo(false);
+    }
+  };
+
   const voltarAoLogin = () => {
     setEtapa2FA(false);
+    setEtapaVinculoGoogle(false);
+    setSenhaVinculo('');
     setEmail2FA('');
     setCodigo2FA('');
     setUsandoBackup(false);
     setErroServidor('');
     setAviso('');
     resetField('senha');
+    const q = new URLSearchParams(location.search);
+    if (q.has('etapa')) {
+      q.delete('etapa');
+      const novaQuery = q.toString();
+      history.replaceState(null, '', location.pathname + (novaQuery ? '?' + novaQuery : ''));
+    }
   };
 
-  const ocupado = isSubmitting || verificando2FA || redirecionando;
+  const ocupado = isSubmitting || verificando2FA || confirmandoVinculo || redirecionando;
+
+  if (etapaVinculoGoogle) {
+    return (
+      <LayoutAcesso>
+        <form id="login-vincular-google" noValidate onSubmit={enviarConfirmacaoVinculo} aria-busy={ocupado}>
+          <div className="anim"><h1><Palavras texto="Confirmar vínculo Google" /></h1></div>
+          <p className="lead">
+            Para proteger sua conta no primeiro acesso com Google em domínio externo, informe a senha atual da sua conta EcoFluxo. Nos próximos acessos você entrará direto pelo Google.
+          </p>
+
+          <CampoSenha
+            rotulo="Senha atual da EcoFluxo"
+            id="senha-vinculo-google"
+            placeholder="••••••••••••"
+            autoComplete="current-password"
+            value={senhaVinculo}
+            onChange={(e) => setSenhaVinculo(e.target.value)}
+            disabled={ocupado}
+            autoFocus
+            required
+          />
+
+          {erroServidor ? <Aviso tipo="erro">{erroServidor}</Aviso> : aviso ? <Aviso tipo="info">{aviso}</Aviso> : null}
+
+          <div className="row" style={{ justifyContent: 'flex-end', gap: 8 }}>
+            <button type="button" className="btn" disabled={ocupado} onClick={voltarAoLogin}>Voltar</button>
+            <button className="btn btn--cta" type="submit" disabled={ocupado || !senhaVinculo}>
+              {ocupado ? <><span className="giro" aria-hidden="true" />Confirmando…</> : 'Confirmar vínculo'}
+            </button>
+          </div>
+        </form>
+      </LayoutAcesso>
+    );
+  }
 
   if (etapa2FA) {
     return (
