@@ -66,7 +66,12 @@
 
 ## Link de demonstração
 
-&nbsp;&nbsp;&nbsp;&nbsp;O vídeo de demonstração do funcionamento da EcoFluxo será incluído na sprint 5. Até lá, o protótipo da sprint 1 pode ser executado no Wokwi: https://wokwi.com/projects/478420812394755073
+&nbsp;&nbsp;&nbsp;&nbsp;A plataforma web publicada em nuvem (painel Next.js/PWA na Vercel integrado ao backend Docker no Render, EMQX Cloud e Supabase) está disponível em:
+
+- **Plataforma web (produção / MVP):** https://ecofluxog1-wflc.vercel.app/
+- **Simulação da Sprint 1 (Wokwi):** https://wokwi.com/projects/478420812394755073
+
+&nbsp;&nbsp;&nbsp;&nbsp;O vídeo de demonstração final da EcoFluxo será incluído na sprint 5.
 
 ## Estrutura de pastas
 

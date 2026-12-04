@@ -121,9 +121,11 @@ A aplicação é servida como **Progressive Web App (PWA)** instalável diretame
 
 ## 5. Checklist de Validação Pós-Deploy
 
-1. Acessar `https://<seu-app>.vercel.app` (redireciona para `/login` sobre HTTPS com cadeado válido).
+- **URL publicada do painel (Vercel):** https://ecofluxog1-wflc.vercel.app/
+
+1. Acessar https://ecofluxog1-wflc.vercel.app/ (redireciona para `/login` sobre HTTPS com cadeado válido).
 2. Testar login dos **três perfis** (`gestor`, `consultor` e `tecnico`) — e opcionalmente o botão **Entrar com Google** (`#205`) — confirmando que rotas de outro perfil retornam `403` (Acesso negado) e conferindo o `ip_address` registrado em `public.audit_logs` para decidir entre `TRUST_PROXY=1` ou `2`.
-3. Ligar o **ESP32** (ou publicar via MQTTX Web no EMQX Cloud) e verificar atualização ao vivo no dashboard e em `https://<seu-app>.vercel.app/api/saude` (logado como gestor).
+3. Ligar o **ESP32** (ou publicar via MQTTX Web no EMQX Cloud) e verificar atualização ao vivo no dashboard e em `https://ecofluxog1-wflc.vercel.app/api/saude` (logado como gestor).
 4. Abrir `/icons/icon-192.png`, `/icons/icon-512.png`, `/manifest.webmanifest` e **DevTools > Application > Manifest / Service Workers** (ou menu **Instalar aplicativo** no Chrome/Android) para confirmar a instalabilidade da PWA.
 
 ---
