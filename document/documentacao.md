@@ -3909,12 +3909,6 @@ O módulo GY-521 com MPU-6050 foi instalado na protoboard do EcoFluxo para medir
 <sup>Fonte: fotografia do grupo (2026).</sup>
 </div>
 
-**Roteiro de verificação em bancada**
-
-1. Grave o firmware com `PERFIL_DEV` para a bancada completa ou `PERFIL_VIBRACAO` para isolar o teste. Confirme no monitor serial que o módulo foi reconhecido no endereço `0x68`.
-2. Compare ciclos com o módulo em repouso e sob vibração. Confira os campos `vibracao_rms_x`, `vibracao_rms_y`, `vibracao_rms_z` e `vibracao_rms`, identificados por `sensor_id` igual a `MPU-6050`, e registre a variação observada.
-3. Em um teste de falha, inicie a bancada sem o módulo conectado e confira a indicação `STATUS_SENSOR_FAULT`. Registre separadamente a leitura local e, quando disponível, o recebimento da telemetria pela plataforma.
-
 O [guia de montagem](outros/montagem-prototipo-fisico.md#sensor-de-vibração-mpu-6050-gy-521) detalha a ligação elétrica e a conferência inicial.
 
 #### 3.4.4.2. Medidor de vazão ultrassônico TUF-2000M
@@ -3962,7 +3956,7 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#medidor-de-vazão-ultra
 
 #### 3.4.4.3. Cenários de teste do sistema completo
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os cenários a seguir descrevem situações de uso da plataforma EcoFluxo como um todo, do sensor na bancada até a tela do usuário: o ESP32 mede e publica no broker EMQX Cloud, o backend grava as leituras no Supabase e o painel web mostra os ativos e os alertas (seção 3.3.5). Cada cenário parte da rotina de uma persona (seção 3.2.1) e de uma necessidade da JLL registrada nos requisitos (seções 3.3.1 a 3.3.3) ou na matriz de riscos (seção 3.1.5), e serve de base para os testes do protótipo online. São seis cenários, identificados pelo prefixo **CS** (cenário do sistema): três de sucesso, que mostram a operação normal, o alerta de uma leitura fora do limite e o registro do consumo de energia, e três de falha, que reproduzem o sensor desconectado, a queda do Wi-Fi e o broker indisponível.
+&nbsp;&nbsp;&nbsp;&nbsp;Os cenários a seguir descrevem situações de uso da plataforma EcoFluxo como um todo, do sensor na bancada até a tela do usuário: o ESP32 mede e publica no broker EMQX Cloud, o backend grava as leituras no Supabase e o painel web mostra os ativos e os alertas (seção 3.3.5). Cada cenário parte da rotina de uma persona (seção 3.2.1) e de uma necessidade da JLL registrada nos requisitos (seções 3.3.1 a 3.3.3) ou na matriz de riscos (seção 3.1.5), e serve de base para os testes do protótipo online. São seis cenários, identificados pelo prefixo **CS** (cenário do sistema): três de sucesso, que mostram a operação normal, o alerta de uma leitura fora do limite e a conferência da potência entre o LCD e o painel, e três de falha, que reproduzem o sensor desconectado, a queda do Wi-Fi e o broker indisponível.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os cenários de falha seguem os pontos fracos já conhecidos da solução: dados de sensores incompletos ou inconsistentes (ameaça A2), alertas incorretos (ameaça A5), o sinal fraco das casas de máquinas e subsolos, apontado pela JLL na Sprint Review 1, e a dependência de um broker externo no plano gratuito (seção 3.4.3.24). Em todos eles, a regra é a mesma: uma leitura com falha nunca pode aparecer como uma medição real ([**RN08**](#rn08)), e uma queda de comunicação não pode interromper a coleta ([**RN07**](#rn07)).
 
@@ -3970,7 +3964,7 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#medidor-de-vazão-ultra
 
 &nbsp;&nbsp;&nbsp;&nbsp;Salvo indicação contrária no próprio cenário, todos partem do ambiente abaixo:
 
-- **Dispositivo:** o mesmo ambiente da seção 3.4.3.25, com ESP32, firmware no `PERFIL_DEV` da versão usada no ensaio e cartão microSD inserido, publicando em `jll/predio-01/bancada-01` (Tabela 25). As fichas descrevem os sensores conferidos em cada cenário. O perfil atual também contempla o `MPU-6050` e o `TUF-2000M`, com roteiros próprios nas seções 3.4.4.1 e 3.4.4.2;
+- **Dispositivo:** o mesmo ambiente da seção 3.4.3.25, com ESP32, firmware no `PERFIL_DEV` da versão usada no ensaio e cartão microSD inserido, publicando em `jll/predio-01/bancada-01` (Quadro 7). As fichas descrevem os sensores conferidos em cada cenário. O perfil atual troca o `YF-S201` pelo `TUF-2000M` e inclui o `MPU-6050`, descritos nas seções 3.4.4.2 e 3.4.4.1;
 - **Plataforma:** backend em execução e conectado ao broker, com o local da bancada, os quatro ativos (`Caixa d'água`, `Caixa de energia`, `Ar-condicionado` e `Presença de pessoas`) e o dispositivo `esp32-bancada-01` cadastrados no Supabase, com ciclo de 10 s (`sampling_interval_s = 10`), conforme o [README do backend](../src/backend/README.md). Com esse ciclo, um ativo fica `Desconectado` depois de 3 ciclos sem leitura, ou seja, 30 s ([**RF07**](#rf07));
 - **Interfaces:** painel web aberto em um computador, como a coordenadora, e em um celular, como o técnico;
 - **Instrumentos:** MQTTX Web inscrito em `{base}/#` (Quadro 7), Monitor Serial em 115200 baud, acesso ao console do EMQX Cloud, cronômetro e celular para filmar. O ESP32 e o computador de teste ficam sincronizados por NTP, para comparar o `timestamp_coleta` com o horário em que a informação aparece no painel.
@@ -3983,7 +3977,7 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#medidor-de-vazão-ultra
 |:---:|---|:---:|---|---|---|:---:|
 | [CS01](#cs01) | Operação normal, do sensor ao painel | Sucesso | Juliana Ribeiro | Ver o estado real dos equipamentos sem ir até eles | RF04, RF05, RF07, RNF03 | Aprovado |
 | [CS02](#cs02) | Temperatura do ar-condicionado acima do limiar gera alerta | Sucesso | Marcos Oliveira | Saber na hora quando um ativo Tier 1 sai do normal | RF07, RF08, RN02, RN03, RNF02, RNF07 | Aprovado |
-| [CS03](#cs03) | Potência coletada refletida na plataforma e consistente com o LCD | Sucesso | Pedro Vaz | Conferir a tensão, a corrente e a potência ativa exibidas no painel | RF04, RF05, RF11, RNF01 | Aprovado |
+| [CS03](#cs03) | Potência coletada refletida na plataforma e consistente com o LCD | Sucesso | Pedro Vaz | Conferir a tensão, a corrente e a potência ativa exibidas no painel | RF04, RF05, RNF01 | Aprovado |
 | [CS04](#cs04) | Sensor de temperatura desconectado durante a operação | Falha | Marcos Oliveira | Não confundir falha de sensor com anomalia do equipamento | RF06, RF07, RF08, RN08 | Aprovado |
 | [CS05](#cs05) | Queda do Wi-Fi na casa de máquinas | Falha | Marcos Oliveira | Continuar coletando com sinal fraco e não confiar em dado parado | RF03, RF07, RN07, RNF05 | Aprovado |
 | [CS06](#cs06) | Broker indisponível com a rede do prédio funcionando | Falha | Juliana Ribeiro | Saber quando os dados pararam de chegar | RF03, RF05, RF07, RN07 | Aprovado |
@@ -3992,7 +3986,7 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#medidor-de-vazão-ultra
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os blocos abaixo seguem o formato da seção 3.4.3: situação de uso, configuração do ambiente, ação do usuário e resposta esperada do sistema, com o critério de aprovação. Nos casos já executados, os campos de resultado obtido, status e evidências estão preenchidos; os demais seguem como planejados.
+&nbsp;&nbsp;&nbsp;&nbsp;Os blocos abaixo seguem o formato da seção 3.4.3: situação de uso, configuração do ambiente, ação do usuário e resposta esperada do sistema, com o critério de aprovação. Os seis casos foram executados, com os campos de resultado obtido, status e evidências preenchidos.
 
 <a id="cs01"></a>
 
@@ -4046,8 +4040,8 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#medidor-de-vazão-ultra
 | **ID** | CS03 |
 | **Situação de uso** | O consultor Pedro Vaz usa os dados de energia dos edifícios para calcular os indicadores ESG. A tensão, a corrente e a potência que aparecem na plataforma precisam ser as mesmas medidas no local, para que o relatório não leve ao cliente um dado diferente do coletado. |
 | **Persona e necessidade de negócio** | Pedro Vaz (cenários "fechamento da apuração mensal" e "apresentação de resultados", seção 3.2.1) e Juliana Ribeiro. Os indicadores vão para relatórios ESG de clientes e investidores ([**RNF01**](#rnf01)). |
-| **Requisitos** | [**RF04**](#rf04), [**RF05**](#rf05), [**RF11**](#rf11), [**RNF01**](#rnf01). |
-| **Configuração do ambiente** | Ambiente padrão, montado na bancada do laboratório do Inteli, com o `SCT-013-030` abraçando um cabo azul da bancada e o `ZMPT101B` ligado a uma tomada da mesma bancada. Seguir as regras de segurança da seção 3.4.3.25. |
+| **Requisitos** | [**RF04**](#rf04), [**RF05**](#rf05), [**RNF01**](#rnf01). |
+| **Configuração do ambiente** | Ambiente padrão, montado na bancada do laboratório do Inteli, com o `SCT-013-030` preso em volta de um dos fios do cabo de alimentação da bancada e o `ZMPT101B` ligado a uma tomada da mesma bancada. Seguir as regras de segurança da seção 3.4.3.25. |
 | **Ação do usuário** | 1. Com o ESP32 em operação, abrir o painel e localizar o ativo `Caixa de energia`.<br>2. Verificar na plataforma se os sensores de energia aparecem conectados.<br>3. Durante 5 ciclos, comparar a cada ciclo a tela de energia do LCD (tensão, corrente e potência) com os valores do ativo `Caixa de energia` no painel. |
 | **Resposta esperada do sistema** | - A cada ciclo, o ESP32 coleta a tensão (`ZMPT101B`) e a corrente (`SCT-013-030`) na mesma janela, calcula a potência ativa a partir dessas amostras, exibe os três valores no LCD e os publica em `{base}/telemetria` como `tensao_rms` (V), `corrente_rms` (A) e `potencia_ativa` (W).<br>- No painel, a tensão, a corrente e a potência ativa do ativo `Caixa de energia` iguais às do LCD no mesmo ciclo, considerando o arredondamento de cada tela, e atualizadas a cada ciclo sem recarregar a página.<br>- Os sensores de energia exibidos como conectados na plataforma.<br>- Nenhuma leitura de energia com `STATUS_SENSOR_FAULT` no período.<br>**Critério de aprovação:** 5 ciclos seguidos com a tensão, a corrente e a potência do painel iguais às do LCD e os sensores de energia conectados na plataforma. |
 | **Resultado obtido** | Os sensores de energia apareceram conectados na plataforma. Em seguida, durante os 5 ciclos de observação, a tensão, a corrente e a potência ativa exibidas no painel para o ativo `Caixa de energia` foram iguais às do LCD no mesmo ciclo. |
@@ -4126,15 +4120,13 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#medidor-de-vazão-ultra
 
 **Como ler os diagramas**
 
-- **Participantes:** o **Usuário** é quem executa o teste; o **ESP32** é o dispositivo da bancada, com os sensores, o LCD, os LEDs e o cartão microSD; o **Broker EMQX Cloud** recebe e repassa as mensagens MQTT; o **Backend** grava as leituras, executa o motor de alertas e atende o painel; o **Supabase** é o banco de dados; e o **Painel web** é a tela aberta no computador ou no celular, com o perfil indicado entre parênteses.
+- **Participantes:** o **Usuário** é quem executa o teste; o **ESP32** é o dispositivo da bancada, com os sensores, o LCD, os LEDs e o cartão microSD; o **Broker EMQX Cloud** recebe e repassa as mensagens MQTT; o **Backend** grava as leituras, executa o motor de alertas e atende o painel; o **Supabase** é o banco de dados; o **Painel web** é a tela aberta no computador ou no celular, com o perfil indicado entre parênteses; e o **Console EMQX Cloud** é o painel de administração do broker, usado no CS06 para parar e iniciar o serviço.
 - **Seta contínua:** envio de uma mensagem ou de um pedido, como uma publicação MQTT ou uma requisição `GET`.
 - **Seta tracejada:** resposta ou aviso, como os dados devolvidos ao painel ou um evento SSE.
 - **Seta que volta ao mesmo participante:** processamento interno, como medir os sensores ou comparar uma leitura com o limiar.
-- **Seta terminada em X:** conexão perdida (CS06).
 - **Números:** a ordem das mensagens.
 - **Caixa `loop`:** trecho que se repete, com a quantidade indicada no título.
 - **Caixa `par`:** trechos que acontecem ao mesmo tempo, separados por uma linha tracejada (CS05 e CS06).
-- **Caixa `opt`:** trecho que acontece só em parte das vezes (CS03).
 - **Nota amarela:** condição de partida do teste ou observação.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os diagramas de sequência UML a seguir descrevem o fluxo de teste dos cenários de sucesso CS01 a CS03 (Quadro 9). Cada diagrama mostra, na ordem em que acontecem, as mensagens trocadas entre o usuário, o ESP32, o broker EMQX Cloud, o backend, o Supabase e o painel web, a partir da ação do usuário e da resposta esperada de cada cenário. Os tópicos, as rotas e os nomes das medições são os do firmware e do backend da `develop`: o ESP32 publica cada medição em `{base}/telemetria` com QoS 1, o backend assina `jll/+/+/telemetria`, grava as leituras no Supabase em lotes a cada 1 s e avisa o painel por *Server-Sent Events* (`/api/eventos`), e o painel, ao receber o aviso, busca de novo os dados da tela aberta.
@@ -4161,13 +4153,13 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#medidor-de-vazão-ultra
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-**CS03 - Consumo de energia de uma carga conhecida chega correto ao painel**
+**CS03 - Potência coletada refletida na plataforma e consistente com o LCD**
 
-&nbsp;&nbsp;&nbsp;&nbsp;O usuário anota o indicador "Energia nas últimas 24 h" e a `energia_acumulada` publicada antes e depois de 10 minutos com a carga ligada e compara os dois aumentos (Figura 26). Durante o período, a corrente do ativo `Caixa de energia` é conferida com a do LCD em 3 ciclos.
+&nbsp;&nbsp;&nbsp;&nbsp;O usuário confere se os sensores de energia aparecem conectados na plataforma e, durante 5 ciclos, compara a tensão, a corrente e a potência do LCD com as do ativo `Caixa de energia` no painel (Figura 26).
 
 <div align="center">
 <sub>Figura 26 – Diagrama de sequência do CS03</sub><br>
-<a href="../assets/computacao/prototipo-online/diagrama-sequencia-cs03.png"><img src="../assets/computacao/prototipo-online/diagrama-sequencia-cs03.png" alt="Diagrama de sequência do CS03: o usuário anota o indicador de energia da visão geral, liga a carga por 10 minutos, confere a corrente na tela de ativos e compara o aumento do indicador com o aumento da energia acumulada publicada" width="900"></a><br>
+<a href="../assets/computacao/prototipo-online/diagrama-sequencia-cs03.png"><img src="../assets/computacao/prototipo-online/diagrama-sequencia-cs03.png" alt="Diagrama de sequência do CS03: o usuário abre a tela de ativos e, em 5 ciclos de 10 s, o ESP32 mede a tensão e a corrente, calcula a potência, mostra os três valores no LCD e os publica, o backend grava as leituras e o painel é atualizado, e o usuário compara os valores do LCD com os do painel" width="900"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
@@ -4329,7 +4321,7 @@ O [guia de montagem](outros/montagem-prototipo-fisico.md#medidor-de-vazão-ultra
 
 #### 3.4.4.8. Envio da telemetria pelo cartão microSD: idempotência, sincronização e migração do banco
 
-&nbsp;&nbsp;&nbsp;&nbsp;Com o envio pelo cartão (#203), o ESP32 grava cada ciclo primeiro no microSD e publica as linhas a partir dele. Uma linha só conta como enviada depois da confirmação do broker (PUBACK). Assim, uma queda de rede, de broker ou de energia não perde dados: o que não foi confirmado volta no próximo envio ([**RF03**](#rf03), [**RN07**](#rn07)). O funcionamento no dispositivo está no [guia de montagem](outros/montagem-prototipo-fisico.md#envio-dos-dados-à-plataforma). Esta seção registra como a plataforma recebe esses dados sem duplicar nem perder leituras, e como o banco foi migrado.
+&nbsp;&nbsp;&nbsp;&nbsp;Com o envio pelo cartão, o ESP32 grava cada ciclo primeiro no microSD e publica as linhas a partir dele. Uma linha só conta como enviada depois da confirmação do broker (PUBACK). Assim, uma queda de rede, de broker ou de energia não perde dados: o que não foi confirmado volta no próximo envio ([**RF03**](#rf03), [**RN07**](#rn07)). O funcionamento no dispositivo está no [guia de montagem](outros/montagem-prototipo-fisico.md#envio-dos-dados-à-plataforma). Esta seção registra como a plataforma recebe esses dados sem duplicar nem perder leituras, e como o banco foi migrado.
 
 &nbsp;&nbsp;&nbsp;&nbsp;**Idempotência.** Cada leitura tem uma identidade fixa: dispositivo, sensor, medição, `boot_id` e `amostra`. Essa é a chave única da tabela `telemetry`. O mesmo dado reenviado do cartão, com hora ou sem hora, encontra a chave já gravada e é ignorado. Antes, a chave incluía a hora (`recorded_at`), e um reenvio sem relógio virava uma linha nova. Quando a chave se repete com outro valor, não se trata de reenvio, e sim de um `boot_id` e uma `amostra` reaproveitados. Nesse caso, a plataforma não grava a leitura nova e registra a colisão no log e na rota de saúde, para ela não passar despercebida.
 
