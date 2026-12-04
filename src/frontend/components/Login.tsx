@@ -15,6 +15,8 @@ import { Aviso, CampoSenha, ErroCampo, LayoutAcesso } from './acesso/Layout';
 
 const ERROS_OAUTH: Record<string, string> = {
   'nao-autorizado': 'Esta conta Google não está cadastrada na plataforma. Fale com o administrador.',
+  'email-nao-verificado': 'Sua conta Google precisa ter o e-mail verificado para entrar na plataforma.',
+  'conta-conflito': 'Esta conta já está vinculada a outra identidade Google. Fale com o administrador.',
   'oauth-cancelado': 'Login com Google cancelado.',
   'oauth-invalido': 'Sessão de autenticação Google expirada ou inválida. Tente novamente.',
   'google-indisponivel': 'Login com Google não está configurado neste ambiente. Entre com e-mail e senha.',
@@ -47,11 +49,24 @@ export default function Login() {
   // Login aceito: o formulário fica travado enquanto a página do perfil carrega. Estado explícito, porque
   // o isSubmitSuccessful do react-hook-form também vira true quando o erro é tratado no catch.
   const [redirecionando, setRedirecionando] = useState(false);
+  const [redirecionandoGoogle, setRedirecionandoGoogle] = useState(false);
   const { register, handleSubmit, setFocus, resetField, formState: { errors, isSubmitting } } = useForm<DadosLogin>({
     resolver: zodResolver(esquemaLogin),
     defaultValues: { email: '', senha: '' },
     reValidateMode: 'onChange',
   });
+
+  useEffect(() => {
+    // Chrome/Safari bfcache: se o usuário apertar "Voltar" na tela do Google, destrava o formulário.
+    const aoRestaurar = (e: PageTransitionEvent) => {
+      if (e.persisted) {
+        setRedirecionando(false);
+        setRedirecionandoGoogle(false);
+      }
+    };
+    window.addEventListener('pageshow', aoRestaurar);
+    return () => window.removeEventListener('pageshow', aoRestaurar);
+  }, []);
 
   useEffect(() => {
     const q = new URLSearchParams(location.search);
@@ -61,8 +76,13 @@ export default function Login() {
       return;
     }
     const erroOAuth = q.get('erro');
-    if (erroOAuth && ERROS_OAUTH[erroOAuth]) setErroServidor(ERROS_OAUTH[erroOAuth]);
-    else if (q.has('sair')) setAviso('Sua sessão terminou. Entre de novo para continuar.');
+    if (erroOAuth && ERROS_OAUTH[erroOAuth]) {
+      setErroServidor(ERROS_OAUTH[erroOAuth]);
+      // Remove ?erro= da URL preservando ?volta= para não reapresentar o erro ao recarregar.
+      q.delete('erro');
+      const novaQuery = q.toString();
+      history.replaceState(null, '', location.pathname + (novaQuery ? '?' + novaQuery : ''));
+    } else if (q.has('sair')) setAviso('Sua sessão terminou. Entre de novo para continuar.');
     else if (q.has('senha-alterada')) setAviso('Senha alterada. Entre com a nova senha.');
     setFocus('email');
   }, [setFocus]);
@@ -93,6 +113,7 @@ export default function Login() {
     setErroServidor('');
     setAviso('');
     setRedirecionando(true);
+    setRedirecionandoGoogle(true);
     const v = voltaSegura();
     location.assign('/api/auth/google' + (v ? '?volta=' + encodeURIComponent(v) : ''));
   };
@@ -206,7 +227,7 @@ export default function Login() {
         <div className="row">
           <Link href="/recuperar-senha" className="red-link">Esqueceu a senha?</Link>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button className="btn btn--cta" type="submit" disabled={ocupado}>{ocupado ? <><span className="giro" aria-hidden="true" />Entrando…</> : 'Entrar'}</button>
+            <button className="btn btn--cta" type="submit" disabled={ocupado}>{ocupado && !redirecionandoGoogle ? <><span className="giro" aria-hidden="true" />Entrando…</> : 'Entrar'}</button>
           </div>
         </div>
 
@@ -229,7 +250,7 @@ export default function Login() {
             <path fill="#FBBC05" d="M5.3 14.32A7.2 7.2 0 0 1 4.92 12c0-.8.14-1.58.38-2.32V6.58H1.3A12 12 0 0 0 0 12c0 1.94.46 3.77 1.3 5.42l4-3.1Z" />
             <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.6 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.3 6.58l4 3.1c.94-2.83 3.58-4.93 6.7-4.93Z" />
           </svg>
-          <span>Entrar com Google</span>
+          <span>{redirecionandoGoogle ? 'Redirecionando para o Google…' : 'Entrar com Google'}</span>
         </button>
       </form>
     </LayoutAcesso>

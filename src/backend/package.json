@@ -13,6 +13,7 @@
     "dev": "node --watch server.js",
     "test": "node --test --experimental-test-module-mocks \"tests/*.test.js\"",
     "usuarios:teste": "node scripts/usuariosTeste.js",
+    "usuario:google": "node scripts/cadastrarUsuarioGoogle.js",
     "relatorio:entrega": "node scripts/relatorioEntrega.js"
   },
   "dependencies": {

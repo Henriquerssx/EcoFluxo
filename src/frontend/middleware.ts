@@ -4,7 +4,7 @@ import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server
 import { COOKIE_SESSAO, PUBLICAS, inicioDo, perfilDoCookie, podeAcessar } from './lib/acesso';
 
 // Mesmo endereço do repasse de /api/* (next.config.ts), gravado no build.
-const BACKEND_URL = process.env.BACKEND_URL ?? 'http://127.0.0.1:3000';
+const BACKEND_URL = (process.env.BACKEND_URL ?? 'http://127.0.0.1:3000').trim().replace(/\/+$/, '');
 
 /**
  * Página de outro perfil: avisa o backend, que confere a sessão e grava ACCESS_DENIED em audit_logs

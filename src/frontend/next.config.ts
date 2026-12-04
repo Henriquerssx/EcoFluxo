@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next';
 
-const BACKEND_URL = process.env.BACKEND_URL ?? 'http://127.0.0.1:3000';
+const BACKEND_URL = (process.env.BACKEND_URL ?? 'http://127.0.0.1:3000').trim().replace(/\/+$/, '');
 const DEV = process.env.NODE_ENV !== 'production';
 
 // Política de segurança de conteúdo (CSP): a página só carrega código, dados e mídia da própria

@@ -6,8 +6,19 @@ import { estadoIngestao, tamanhoFila } from '../services/ingestaoService.js';
 import { bancoAusente } from '../database/supabase.js';
 import { totalClientes } from '../services/eventosService.js';
 import { estadoLuna, lunaConfigurada } from '../services/lunaService.js';
-import { config } from '../config/index.js';
+import { config, preenchido } from '../config/index.js';
 import { sessaoDoPedido } from '../services/authService.js';
+
+function statusGoogleOAuth() {
+  const redirectUri = (config.google?.redirectUri || (config.painelUrl + '/api/auth/google/callback')).trim().replace(/\/+$/, '');
+  let uriValida = false;
+  try {
+    const u = new URL(redirectUri);
+    uriValida = (u.protocol === 'https:' || u.protocol === 'http:') && u.pathname.endsWith('/api/auth/google/callback');
+  } catch { uriValida = false; }
+  const configurado = preenchido(config.google?.clientId) && preenchido(config.google?.clientSecret) && uriValida;
+  return { configurado, redirectUri: configurado ? redirectUri : null };
+}
 
 export async function obterSaude(req, res) {
   const s = await sessaoDoPedido(req);
@@ -21,6 +32,7 @@ export async function obterSaude(req, res) {
       ia: lunaConfigurada(), modelo: lunaConfigurada() ? config.gemini.modelo : null,
       cota: { chamadasHoje: estadoLuna.chamadasHoje, limiteDia: config.gemini.limiteDia, limiteMinuto: config.gemini.limiteMinuto, respostasDoCache: estadoLuna.respostasDoCache, semIAPorCota: estadoLuna.semIAPorCota },
     },
+    googleOAuth: statusGoogleOAuth(),
     paineisAbertos: totalClientes(),
     em: new Date().toISOString(),
   });

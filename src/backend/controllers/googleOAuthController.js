@@ -1,6 +1,7 @@
 // Rotas HTTP do login federado com Google (GET /api/auth/google e GET /api/auth/google/callback).
 import { auditar } from '../services/auditoriaService.js';
 import { cookieSessao } from '../models/sessao.js';
+import { emitirSessao } from '../services/authService.js';
 import { concluirFluxoGoogle, cookieOAuthGoogle, iniciarFluxoGoogle } from '../services/googleOAuthService.js';
 import { iniciarDesafioMfa, mfaAtivoParaUsuario } from '../services/mfaService.js';
 
@@ -19,49 +20,66 @@ export async function iniciarLoginGoogle(req, res) {
     return res.redirect(302, urlAutorizacao);
   } catch (err) {
     const erroTela = err.erroTela || 'oauth-falhou';
-    auditar(req, { acao: 'LOGIN_GOOGLE', resultado: err.codigo || 'OAUTH_ERROR' });
+    auditar(req, { rota: 'GET /api/auth/google', acao: 'LOGIN_GOOGLE', resultado: err.codigo || 'OAUTH_ERROR' });
     return res.redirect(302, '/login?erro=' + encodeURIComponent(erroTela));
   }
 }
 
-/** GET /api/auth/google/callback: valida o retorno do Google, confere public.profiles e aplica 2FA se ativo. */
+/** GET /api/auth/google/callback: valida o retorno do Google, confere public.profiles e aplica 2FA antes de emitir sessão. */
 export async function callbackLoginGoogle(req, res) {
   const ehSeguro = seguro(req);
   const limparOAuth = cookieOAuthGoogle('', 0, ehSeguro);
   res.set('Cache-Control', 'no-store');
   try {
-    const { token, maxAgeS, sessao, destinoFinal } = await concluirFluxoGoogle({
+    const resultado = await concluirFluxoGoogle({
       query: req.query ?? {},
       cookieHeader: req.headers.cookie ?? '',
+      emitirToken: false,
     });
-    if (await mfaAtivoParaUsuario(sessao.id)) {
-      const { cookie: cookieMfa } = await iniciarDesafioMfa(sessao, { amr: 'google', seguro: ehSeguro });
+    const identidade = resultado.usuario ?? resultado.sessao;
+    const { destinoFinal, vinculacao } = resultado;
+
+    if (await mfaAtivoParaUsuario(identidade.id)) {
+      const { cookie: cookieMfa } = await iniciarDesafioMfa(identidade, { amr: 'google', seguro: ehSeguro });
       res.setHeader('Set-Cookie', [limparOAuth, cookieMfa]);
       auditar(req, {
-        usuarioId: sessao.id,
+        rota: 'GET /api/auth/google/callback',
+        usuarioId: identidade.id,
         acao: 'LOGIN_GOOGLE',
         resultado: 'MFA_REQUIRED',
-        detalhes: { perfil: sessao.perfil },
+        detalhes: { perfil: identidade.perfil, ...(vinculacao ? { vinculacao } : {}) },
       });
       const volta = destinoFinal && destinoFinal !== '/' ? '&volta=' + encodeURIComponent(destinoFinal) : '';
       return res.redirect(302, '/login?etapa=2fa' + volta);
     }
-    res.setHeader('Set-Cookie', [limparOAuth, cookieSessao(token, maxAgeS, ehSeguro)]);
+
+    // Só assina e emite o JWT de sessão ecofluxo_sessao depois de passar pela checagem de 2FA.
+    const emitida = resultado.token
+      ? { token: resultado.token, maxAgeS: resultado.maxAgeS, sessao: resultado.sessao }
+      : await emitirSessao(identidade);
+
+    res.setHeader('Set-Cookie', [limparOAuth, cookieSessao(emitida.token, emitida.maxAgeS, ehSeguro)]);
     auditar(req, {
-      usuarioId: sessao.id,
+      rota: 'GET /api/auth/google/callback',
+      usuarioId: emitida.sessao.id,
       acao: 'LOGIN_GOOGLE',
       resultado: 'SUCCESS',
-      detalhes: { perfil: sessao.perfil },
+      detalhes: { perfil: emitida.sessao.perfil, ...(vinculacao ? { vinculacao } : {}) },
     });
     return res.redirect(302, destinoFinal);
   } catch (err) {
     const erroTela = err.erroTela || (err.codigo === 'MFA_CHECK_FAILED' ? 'mfa-indisponivel' : 'oauth-falhou');
     res.setHeader('Set-Cookie', limparOAuth);
+    const detalhes = {
+      ...(err.dominio ? { dominio: err.dominio } : {}),
+      ...(err.erroProvedor ? { erro_provedor: err.erroProvedor } : {}),
+    };
     auditar(req, {
+      rota: 'GET /api/auth/google/callback',
       usuarioId: err.usuarioId ?? null,
       acao: 'LOGIN_GOOGLE',
       resultado: err.codigo || 'OAUTH_ERROR',
-      detalhes: err.dominio ? { dominio: err.dominio } : undefined,
+      detalhes: Object.keys(detalhes).length ? detalhes : undefined,
     });
     return res.redirect(302, '/login?erro=' + encodeURIComponent(erroTela));
   }
