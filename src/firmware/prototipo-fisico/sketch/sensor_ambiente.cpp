@@ -14,7 +14,7 @@
 //
 // Fica no segundo barramento I2C do ESP32 (Wire1), separado do LCD: o adaptador do LCD tem
 // pull-ups para 5 V no seu barramento, e este fica so em 3,3 V. O Wire1 e iniciado no setup()
-// e dividido com o sensor de presenca, que o le numa tarefa propria: todo acesso ao Wire1 fica
+// e dividido com os sensores de presenca e de vibracao, que o leem em tarefas proprias: todo acesso ao Wire1 fica
 // entre travaWire1() e liberaWire1() (barramento.h).
 //
 // Ligacao: VCC -> 3V3 | GND -> GND | SDA -> GPIO 16 | SCL -> GPIO 17

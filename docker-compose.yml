@@ -1,52 +1,67 @@
 # ==============================================================================
 # PROJETO: EcoFluxo - HydroVolt | Parceria JLL
-# Orquestração Docker da Infraestrutura IoT (Card #132)
+# Orquestração Docker da plataforma (Cards #132, #180 e #188)
+# ==============================================================================
+# Fluxo: ESP32 -> EMQX Cloud (MQTT/TLS :8883) -> backend (ingestão, API, Luna) -> Supabase;
+#        painel web (Next.js) -> backend (via rede interna ecofluxo-net).
+# Um único serviço grava no banco: o backend (src/backend). Dois ingestores ao mesmo tempo
+# duplicariam leituras e alertas (#180). O MQTTX Web continua sendo o cliente de testes do broker.
+#
+# Uso (as variáveis ficam em src/backend/.env, copiado de src/backend/.env.example):
+#   docker compose config --quiet     # valida a sintaxe do arquivo
+#   docker compose up -d --build      # constrói imagens multi-stage e sobe backend + painel
+#   docker compose ps                 # confere o estado (healthy) dos containers
+#   docker compose logs -f backend    # acompanha a ingestão MQTT em tempo real
+#   docker compose down               # para e remove os containers
+# Painel: http://127.0.0.1:3001
+# Não rode o backend com "npm start" ao mesmo tempo: os dois usariam o mesmo client ID no broker.
 # ==============================================================================
 
 services:
-  mqtt-broker:
-    image: eclipse-mosquitto:2.0
-    container_name: ecofluxo-mqtt-broker
+  backend:
+    build:
+      context: ./src/backend
+      dockerfile: Dockerfile
+    container_name: ecofluxo-backend
     restart: unless-stopped
-    ports:
-      - "1883:1883"   # MQTT TCP (ESP32 / Clientes locais)
-      - "9001:9001"   # MQTT over WebSockets
-    volumes:
-      - ./infra/docker/mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
-      - mosquitto_data:/mosquitto/data
-      - mosquitto_log:/mosquitto/log
+    env_file:
+      - ./src/backend/.env
+    environment:
+      HOST: 0.0.0.0        # aceita conexões da rede interna do Docker (o painel)
+      PORTA: "3000"
     healthcheck:
-      test: ["CMD-SHELL", "mosquitto_pub -h localhost -t healthcheck -m ok || exit 1"]
-      interval: 10s
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/saude').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
       timeout: 5s
       retries: 5
-      start_period: 5s
+      start_period: 10s
     networks:
       - ecofluxo-net
 
-  telemetry-ingestor:
+  frontend:
     build:
-      context: ./src/ingestion
+      context: ./src/frontend
       dockerfile: Dockerfile
-    container_name: ecofluxo-telemetry-ingestor
+      args:
+        BACKEND_URL: http://backend:3000   # gravado no build do Next (repasse de /api/*)
+    container_name: ecofluxo-frontend
     restart: unless-stopped
-    depends_on:
-      mqtt-broker:
-        condition: service_healthy
-    env_file:
-      - .env
     environment:
-      MQTT_HOST: mqtt-broker
-      MQTT_PORT: "1883"
-      MQTT_USE_TLS: "false"
-      MQTT_TOPIC: "jll/+/+/telemetria"
+      BACKEND_URL: http://backend:3000     # disponível em runtime para o middleware do Next
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3001:3001"   # painel visível só nesta máquina; o acesso exige login (RF01)
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/login').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
     networks:
       - ecofluxo-net
 
 networks:
   ecofluxo-net:
     driver: bridge
-
-volumes:
-  mosquitto_data:
-  mosquitto_log:

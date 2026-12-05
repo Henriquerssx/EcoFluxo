@@ -1,9 +1,9 @@
 // Consolidação das leituras por ativo (RF02): cada medição publicada pelo ESP32 da bancada pertence a
 // um ativo predial, conforme os sensores reais da montagem (documentação, seção 3.4.3). São quatro
 // ativos separados, cada um com os seus sensores:
-//   - Caixa d'água: vazão e volume (YF-S201) e vazamento (sensor no piso, junto ao sistema de água);
+//   - Caixa d'água: vazão e volume (YF-S201 invasivo ou TUF-2000M ultrassônico) e vazamento (sensor no piso, junto ao sistema de água);
 //   - Caixa de energia: corrente (SCT-013), tensão (ZMPT101B), potência e energia acumulada;
-//   - Ar-condicionado: temperatura e umidade do ambiente (AHT10);
+//   - Ar-condicionado: temperatura e umidade do ambiente (AHT10) e vibração da carcaça (MPU-6050);
 //   - Presença de pessoas: passagens (VL53L0X).
 // O ar-condicionado se relaciona com a presença de pessoas e com o consumo de energia: o detalhe dele
 // mostra essas leituras como referência (relacionadas), mas elas continuam gravadas no ativo de origem.
@@ -14,7 +14,8 @@ export const GRUPOS = {
   agua: {
     nome: 'Água',
     ativo: "Caixa d'água",
-    medicoes: ['vazao_instantanea', 'volume_periodo', 'volume_acumulado', 'sinal_vazamento', 'vazamento_detectado'],
+    // velocidade_fluxo e qualidade_sinal: medidor ultrassônico TUF-2000M (#218, models/sensoresAgua.js).
+    medicoes: ['vazao_instantanea', 'velocidade_fluxo', 'qualidade_sinal', 'volume_periodo', 'volume_acumulado', 'sinal_vazamento', 'vazamento_detectado'],
     principal: 'vazao_instantanea',
     relacionadas: [],
     casa: /CAIXA_?D?_?AGUA|RESERVAT|HIDRO|AGUA|BOMBA|HIDRAUL/i,
@@ -30,7 +31,8 @@ export const GRUPOS = {
   climatizacao: {
     nome: 'Climatização',
     ativo: 'Ar-condicionado',
-    medicoes: ['temperatura_ambiente', 'umidade_relativa'],
+    // Vibração (MPU-6050): na carcaça de motores e compressores de climatização (documentação, Tabela 10).
+    medicoes: ['temperatura_ambiente', 'umidade_relativa', 'vibracao_rms', 'vibracao_rms_x', 'vibracao_rms_y', 'vibracao_rms_z'],
     principal: 'temperatura_ambiente',
     // Referência: presença de pessoas no ambiente e consumo de energia (lidos nos ativos de origem).
     relacionadas: ['passagens', 'potencia_ativa', 'energia_acumulada'],

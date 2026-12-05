@@ -1,0 +1,229 @@
+# EcoFluxo · Firmware (ESP32)
+
+&ensp;Esta pasta reúne o código completo do firmware da solução IoT **EcoFluxo** (Grupo HydroVolt · parceria JLL), dividido entre o **protótipo físico modular** (ESP32 em bancada com sensores reais, microSD, LCD, LEDs, portal Wi-Fi e MQTT sobre TLS) e o **protótipo simulado no Wokwi** (Sprint 1).
+
+* **Protótipo físico (`prototipo-fisico/sketch/`):** firmware C++ modular compilado na Arduino IDE 2.x ou `arduino-cli` (`esp32:esp32:esp32`), com seleção de perfil em `config.h`, gravação contínua em cartão microSD (FAT32), publicação MQTT com TLS (`QoS 1`), sincronização horária por NTP, portal cativo de configuração Wi-Fi e watchdog de tarefas.
+* **Protótipo simulado (`prototipo-wokwi/`):** versão de validação inicial para execução direta no simulador Wokwi.
+
+---
+
+## Como funciona
+
+```text
+  Sensores (I2C Wire1 / ADC / Pulso / RS485 Modbus) ──► ESP32 (sketch.ino + tarefas FreeRTOS)
+                                             │
+                                             ├──► Cartão microSD (FAT32 / CSV local + reenvio FIFO)
+                                             ├──► LCD 16×2 (I2C Wire) + 5 LEDs + Buzzer + Botão
+                                             └──► Wi-Fi 2,4 GHz ─► EMQX Cloud (MQTTS :8883, QoS 1)
+                                                                       │
+                                                                       ▼
+                                                        Backend EcoFluxo / Dashboard
+```
+
+1. A cada ciclo (`INTERVALO_MS = 10 s` em bancada; `30 s` previstos em operação), o `sketch.ino` lê todos os sensores do perfil escolhido em `config.h`.
+2. Leituras fisicamente impossíveis recebem `STATUS_SENSOR_FAULT` e são gravadas sem contaminar os acumulados (`RF04`, `RF06`, `RN08`).
+3. Cada medição é salva em arquivo `.csv` no cartão microSD (contingência offline, `RF03` / `RN07` / `RNF05`) e, quando há conexão ativa, publicada em JSON no broker MQTT (`jll/{propriedade}/{ativo}/telemetria` ou `telemetria/lote`, `RF05`) com confirmação `PUBACK`.
+4. O relógio é sincronizado por NTP (`pool.ntp.br` / `a.st1.ntp.br`, UTC-3). Enquanto não há hora válida, `boot_id` e `uptime_s` permitem reconstruir a cronologia.
+5. O botão físico (`GPIO 35`) tem duas funções: **toque curto** alterna a tela do LCD; **segurar por 10 s** abre ou fecha o portal cativo de configuração Wi-Fi (rede `EcoFluxo`, página `http://4.3.2.1`, credencial salva na NVS).
+6. O Watchdog (`esp_task_wdt`) monitora `loop()` e as tarefas dos sensores de energia, presença, vibração, ultrassom e botão; em caso de travamento, reinicia o ESP32 e restaura os contadores do microSD.
+
+> **Comportamento em queda de conexão (offline):** durante uma queda de Wi-Fi ou MQTT, o firmware continua operando localmente e **as leituras ficam gravadas no cartão microSD**, desde que a gravação no cartão esteja funcionando normalmente (cartão FAT32 inserido e sem falha de escrita/`SD!` no LCD). **Quando a conexão retorna, o módulo `envio.cpp` negocia o ponto de retomada com a plataforma (`sync/pedido` → `sync/resposta`) e reenvia automaticamente as leituras pendentes em ordem cronológica (FIFO)**, individualmente ou em lotes (`telemetria/lote`), avançando o cursor apenas após o `PUBACK` (`QoS 1`).
+
+---
+
+## Estrutura de pastas
+
+> **Importante:** todos os arquivos `.ino`, `.cpp` e `.h` dentro de `prototipo-fisico/sketch/` precisam permanecer na mesma pasta para que a Arduino IDE e o `arduino-cli` os compilem em conjunto.
+
+```text
+src/firmware/
+├── README.md                         # Este guia: compilação, gravação, bibliotecas e segurança
+├── prototipo-wokwi/                  # Simulação inicial (Sprint 1)
+│   ├── sketch.ino                    # Firmware da simulação
+│   ├── diagram.json                  # Circuito no Wokwi
+│   └── libraries.txt                 # Lista de bibliotecas do Wokwi (LiquidCrystal I2C)
+└── prototipo-fisico/                 # Protótipo físico modular (Sprints 2 a 4)
+    └── sketch/
+        ├── sketch.ino                # Esqueleto principal: setup, loop, ciclo e watchdog
+        ├── sketch.yaml               # Configuração padrão da placa (esp32:esp32:esp32)
+        ├── config.h                  # Seleção de perfil (#define PERFIL), pinos e parâmetros
+        ├── segredos.example.h        # Modelo de credenciais sem segredos reais (copiar para segredos.h)
+        ├── ciclo.h                   # Identificação de períodos fechados
+        ├── hora.h / hora.cpp         # Fuso horário (UTC-3) e carimbo NTP
+        ├── reinicio.h / reinicio.cpp # Motivo de reset, modo degradado e heap mínimo
+        ├── sensor.h                  # Contrato comum (struct Sensor)
+        ├── sensores.h / sensores.cpp # Registro dos sensores ativos por perfil
+        ├── sensor_agua.h / .cpp      # Vazão e volume — YF-S201 (GPIO 27)
+        ├── sensor_energia.h / .cpp   # Corrente e tensão RMS — SCT-013 30A/1V (GPIO 39) e ZMPT101B (GPIO 36)
+        ├── sensor_vazamento.h / .cpp # Detecção de vazamento analógico (GPIO 34)
+        ├── sensor_ambiente.h / .cpp  # Temperatura e umidade — AHT10 (I2C Wire1, 0x38)
+        ├── sensor_presenca.h / .cpp  # Contagem de passagens — VL53L0X (I2C Wire1, 0x29)
+        ├── sensor_vibracao.h / .cpp  # Aceleração RMS por eixo — MPU-6050 / GY-521 (I2C Wire1, 0x68)
+        ├── sensor_ultrassom.h / .cpp # Vazão e volume: TUF-2000M (Modbus RTU via TTL-RS485, RX GPIO 14 / TX GPIO 15)
+        ├── barramento.h / .cpp       # Barramento I2C secundário (Wire1), mutex e recuperação de trava
+        ├── adc_compartilhado.h / .cpp# Trava de acesso compartilhado ao ADC
+        ├── armazenamento.h / .cpp    # Cartão microSD (SPI/FAT32): CSV e restauração de contadores
+        ├── saidas.h / saidas.cpp     # Display LCD 16×2 (I2C Wire, 0x27), 5 LEDs de estado e buzzer ativo (GPIO 13)
+        ├── botao.h / botao.cpp       # Botão com filtro RC: troca de tela e abertura do portal Wi-Fi
+        ├── rede.h / rede.cpp         # Wi-Fi 2,4 GHz, esp_mqtt (TLS/QoS 1), NTP, NVS e controle do portal
+        ├── portal.h / portal.cpp     # Portal cativo Wi-Fi (AP EcoFluxo, DNS cativo e servidor web)
+        ├── telemetria.h / .cpp       # Serialização JSON e publicação MQTT de medições e eventos
+        ├── envio.h / envio.cpp       # Envio da telemetria a partir do cartão (PUBACK, sync/pedido, sync/resposta e telemetria/lote)
+        ├── comandos.h / comandos.cpp # Validação e execução de comandos recebidos via MQTT (led_alerta e buzzer ON/OFF)
+        └── alerta.h / alerta.cpp     # Controle de LEDs de alerta por comando MQTT e limiar local
+```
+
+---
+
+## Bibliotecas e versões
+
+### 1. Pacote de placas (Board Manager)
+
+| Pacote | Autor / Origem | Placa / FQBN | Versão |
+| :--- | :--- | :--- | :---: |
+| **esp32** | Espressif Systems | `ESP32 Dev Module` (`esp32:esp32:esp32`) | **`3.3.12`** |
+
+> **Índice de placas da Espressif:** caso o pacote `esp32` ainda não apareça no Gerenciador de Placas de uma instalação nova, utilize a URL oficial `https://espressif.github.io/arduino-esp32/package_esp32_index.json` (veja o passo a passo na seção de configuração abaixo).
+
+### 2. Bibliotecas externas (Arduino Library Manager)
+
+| Biblioteca | Autor | Versão de referência | Uso no firmware |
+| :--- | :--- | :---: | :--- |
+| **LiquidCrystal I2C** | Frank de Brabander | **`1.1.2`** | Display LCD 16×2 I2C (`saidas.cpp` e `prototipo-wokwi/sketch.ino`) |
+| **Adafruit AHTX0** | Adafruit | **`2.0.6`** | Sensor de temperatura e umidade AHT10 (`sensor_ambiente.cpp`) |
+| **Adafruit Unified Sensor** | Adafruit | **`1.1.15`** | Dependência da `Adafruit AHTX0` |
+| **Adafruit BusIO** | Adafruit | **`1.17.4`** | Dependência da `Adafruit AHTX0` |
+| **Adafruit SH110X** | Adafruit | **`2.1.15`** | Dependência exigida pelo pacote `Adafruit AHTX0` |
+| **VL53L0X** | Pololu | **`1.3.1`** | Sensor de distância/presença VL53L0X (`sensor_presenca.cpp`) |
+
+> **Observação sobre o sensor de vibração (`MPU-6050`):** o módulo `sensor_vibracao.cpp` realiza leitura direta dos registradores e da FIFO via `Wire.h` e **não requer biblioteca externa**.
+
+> **Observação sobre o medidor ultrassônico (`TUF-2000M`):** o módulo `sensor_ultrassom.cpp` implementa um leitor Modbus RTU mínimo (função `03` e CRC16) sobre a `Serial2` e **não requer biblioteca externa**. No medidor, configurar `M62 = 9600 8N1`, `M63 = MODBUS-RTU` e `M46 = 1`; o volume é calculado pelo ESP32 a partir da vazão, sem usar o totalizador do medidor. Perfil: `PERFIL_ULTRASSOM` (ou `PERFIL_DEV`).
+
+### 3. Bibliotecas nativas (já incluídas no pacote `esp32` `3.3.12`)
+
+Não exigem instalação separada: `Arduino.h`, `Wire.h`, `SPI.h`, `SD.h`, `WiFi.h`, `WebServer.h`, `DNSServer.h`, `Preferences.h`, `mqtt_client.h` (`esp_mqtt` do ESP-IDF), `cJSON.h`, `esp_task_wdt.h`, `esp_timer.h`, `esp_system.h`, `esp_heap_caps.h`, `esp_attr.h`, `esp_log.h` e `time.h`.
+
+---
+
+## Proteção de credenciais (`segredos.h` e `.gitignore`)
+
+Em conformidade com o **RNF06**, nenhuma senha de Wi-Fi, credencial do broker MQTT ou certificado real é versionado no GitLab:
+
+1. O repositório versiona apenas o arquivo modelo [`prototipo-fisico/sketch/segredos.example.h`](prototipo-fisico/sketch/segredos.example.h), contendo exclusivamente *placeholders*.
+2. O arquivo real `segredos.h` está bloqueado no [`.gitignore`](../../.gitignore) da raiz do repositório e **nunca** deve ser enviado ao Git.
+3. O módulo `rede.cpp` impede a compilação caso `segredos.h` não exista (`#if __has_include("segredos.h")`) e valida em tempo de compilação que `SENHA_AP_PORTAL` tenha entre 8 e 63 caracteres.
+
+**Campos a preencher no `segredos.h` local:**
+
+| Constante | Descrição |
+| :--- | :--- |
+| `WIFI_SSID` / `WIFI_SENHA` | Rede Wi-Fi 2,4 GHz reserva (usada enquanto nenhuma rede tiver sido salva pelo portal cativo). |
+| `SENHA_AP_PORTAL` | Senha WPA2 da rede `EcoFluxo` criada pelo portal cativo de configuração (8 a 63 caracteres). |
+| `MQTT_URI` | Endereço TLS do broker na porta `8883` (ex.: `mqtts://kf92b66e.ala.us-east-1.emqxsl.com:8883`). |
+| `MQTT_USUARIO` / `MQTT_SENHA` | Credencial individual do dispositivo criada no EMQX Cloud (*Access Control > Authentication*). |
+| `MQTT_CA_CERT` | Certificado CA do broker (`emqxsl-ca.crt`, formato PEM, disponível em *Deployment Overview*). |
+
+---
+
+## Configuração, compilação e gravação
+
+### Pré-requisitos
+* **Arduino IDE 2.x** ou **`arduino-cli`** instalado;
+* Cabo USB de dados conectado ao ESP32 (driver CP210x ou CH340, conforme a placa);
+* Cartão microSD formatado em **FAT32** (para gravação local de contingência);
+* Credenciais do broker EMQX Cloud obtidas conforme a [seção 3.4.3.22 da documentação](../../document/documentacao.md#34322-configuração-do-broker-e-do-cliente-de-testes).
+
+### 1. Criar o arquivo de credenciais local
+
+Copie o modelo para `segredos.h` na mesma pasta `sketch/` e preencha os valores reais:
+
+```sh
+cp src/firmware/prototipo-fisico/sketch/segredos.example.h \
+   src/firmware/prototipo-fisico/sketch/segredos.h
+```
+
+### 2. Escolher o perfil de sensores
+
+Abra [`prototipo-fisico/sketch/config.h`](prototipo-fisico/sketch/config.h) e ajuste `#define PERFIL` de acordo com os sensores ligados à bancada (a troca de perfil exige nova compilação e gravação).
+
+### 3. Compilar e gravar via Arduino IDE 2.x
+
+1. Caso o pacote **esp32** ainda não apareça em uma instalação nova da IDE, adicione antes o índice de placas da Espressif:
+   * Abra **Arquivo > Preferências** (no macOS, **Arduino IDE > Settings...**).
+   * No campo **URLs Adicionais para Gerenciadores de Placas** (*Additional Boards Manager URLs*), adicione:
+     ```text
+     https://espressif.github.io/arduino-esp32/package_esp32_index.json
+     ```
+     *(Se já houver outras URLs no campo, separe-as por vírgula ou insira uma por linha pelo ícone ao lado do campo.)*
+   * Clique em **OK**, abra **Ferramentas > Placa > Gerenciador de Placas...**, busque por **esp32** (*by Espressif Systems*) e instale a versão **`3.3.12`**.
+2. Em **Gerenciador de Bibliotecas**, instale:
+   * **LiquidCrystal I2C** (`1.1.2`, Frank de Brabander);
+   * **Adafruit AHTX0** (`2.0.6`, aceitando as dependências `Adafruit Unified Sensor`, `Adafruit BusIO` e `Adafruit SH110X`);
+   * **VL53L0X** (`1.3.1`, Pololu).
+3. Abra o arquivo [`src/firmware/prototipo-fisico/sketch/sketch.ino`](prototipo-fisico/sketch/sketch.ino).
+4. Selecione a placa **ESP32 Dev Module** e a porta serial USB conectada.
+5. Clique em **Verificar** (compilar) e depois em **Carregar** (gravar no ESP32).
+6. Abra o **Monitor Serial** em **`115200 baud`** para acompanhar o boot, a leitura dos sensores e a conexão Wi-Fi/MQTT.
+
+### 4. Compilar e gravar via `arduino-cli`
+
+Se o pacote `esp32` ainda não aparecer em uma instalação nova do `arduino-cli`, adicione o índice de placas da Espressif (execute `arduino-cli config init` antes caso ainda não exista um `arduino-cli.yaml`) e instale o core e as bibliotecas (apenas na primeira vez):
+
+```sh
+arduino-cli config add board_manager.additional_urls \
+  https://espressif.github.io/arduino-esp32/package_esp32_index.json
+arduino-cli core update-index
+arduino-cli core install esp32:esp32@3.3.12
+arduino-cli lib install "LiquidCrystal I2C@1.1.2"
+arduino-cli lib install "Adafruit AHTX0@2.0.6"
+arduino-cli lib install "Adafruit Unified Sensor@1.1.15"
+arduino-cli lib install "Adafruit BusIO@1.17.4"
+arduino-cli lib install "Adafruit SH110X@2.1.15"
+arduino-cli lib install "VL53L0X@1.3.1"
+```
+
+A partir de `src/firmware/prototipo-fisico/`, compile e grave usando o FQBN definido em [`sketch.yaml`](prototipo-fisico/sketch/sketch.yaml):
+
+```sh
+cd src/firmware/prototipo-fisico
+arduino-cli compile sketch
+arduino-cli upload -p <PORTA_SERIAL> sketch
+arduino-cli monitor -p <PORTA_SERIAL> -c baudrate=115200
+```
+
+*(Substitua `<PORTA_SERIAL>` pela porta do seu sistema, como `COM3` no Windows, `/dev/ttyUSB0` no Linux ou `/dev/cu.usbserial-*` no macOS.)*
+
+### 5. Configurar Wi-Fi em campo (Portal Cativo)
+
+Se precisar trocar a rede Wi-Fi sem regravar o firmware:
+1. Segure o botão físico (`GPIO 35`) por **10 segundos** até abrir a rede **`EcoFluxo`**.
+2. Conecte-se pelo celular ou computador usando a senha definida em `SENHA_AP_PORTAL` e acesse **`http://4.3.2.1`**.
+3. Escolha uma rede **Wi-Fi 2,4 GHz** (SSID e senha) e salve — o ESP32 armazena na NVS e conecta sem reiniciar. Sem salvar, o portal fecha automaticamente após 5 minutos.
+
+### 6. Executar o protótipo simulado (Wokwi)
+
+O simulador da Sprint 1 está disponível online em [wokwi.com/projects/478420812394755073](https://wokwi.com/projects/478420812394755073) e espelhado localmente em [`prototipo-wokwi/`](prototipo-wokwi/) (`sketch.ino`, `diagram.json` e `libraries.txt`).
+
+---
+
+## Referências relacionadas
+
+* [Guia de montagem do protótipo físico](../../document/outros/montagem-prototipo-fisico.md) — esquema elétrico, resistores, divisores de tensão e testes de bancada.
+* [Guia do código-fonte](../../document/outros/guia-codigo-fonte.md) — visão consolidada da arquitetura de firmware e software.
+* [Manual de Instruções (Seção 1.2 — Requisitos de Conectividade)](../../document/TemplateManual.md) — requisitos de Wi-Fi 2,4 GHz, portas de firewall, EMQX Cloud e dashboard.
+* [Documentação principal (Seção 3.4.3.22)](../../document/documentacao.md#34322-configuração-do-broker-e-do-cliente-de-testes) — configuração do broker EMQX Cloud, credenciais e ACLs.
+
+---
+
+## Problemas comuns
+
+| Sintoma | Causa e solução |
+| :--- | :--- |
+| Erro de compilação citando `segredos.h` ausente | Copie `segredos.example.h` para `segredos.h` dentro de `prototipo-fisico/sketch/` e preencha os campos. |
+| Erro `static_assert` em `SENHA_AP_PORTAL` | A senha do portal cativo (WPA2) precisa ter entre **8 e 63 caracteres**. |
+| Erro de compilação por biblioteca ausente (`Adafruit_SH110X.h`, `VL53L0X.h`, `LiquidCrystal_I2C.h`) | Instale todas as bibliotecas externas listadas na tabela acima (incluindo `Adafruit SH110X`, exigida pelo pacote `Adafruit AHTX0`). |
+| ESP32 não conecta ao Wi-Fi | Confirme que a rede é **2,4 GHz** com SSID e senha padrão (redes puras de 5 GHz, 802.1X corporativo e portal cativo externo não são suportados). |
+| Falha no upload via porta USB | Verifique o cabo de dados, instale o driver USB-Serial (CP210x/CH340) e, se necessário, mantenha o botão **BOOT** pressionado ao iniciar a gravação. |
+| Erro de cartão (`SD!`) no LCD | Formate o cartão microSD em **FAT32** e confira as conexões SPI (`CS=5`, `SCK=18`, `MISO=19`, `MOSI=23`). Enquanto houver falha de escrita no microSD, as leituras de períodos sem conexão não ficam salvas localmente. |
+| Desconexão frequente no MQTT | Verifique no firewall da rede a liberação das portas **TCP `8883`** (EMQX Cloud) e **UDP `123`** (NTP), e valide o certificado `MQTT_CA_CERT` em `segredos.h`. Durante quedas de conexão, as leituras continuam sendo gravadas no microSD (se o cartão estiver funcionando) e são sincronizadas e reenviadas automaticamente ao reconectar (`envio.cpp`). |

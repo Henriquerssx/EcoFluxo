@@ -1,5 +1,5 @@
 // Ativos (tabela assets) e dispositivos (tabela devices): edifício e estado exibido no painel (RF07).
-import { STATUS_ABERTOS, nivelDoAlerta } from './alerta.js';
+import { STATUS_ABERTOS, nivelDoAlerta, TIPOS_AVISO } from './alerta.js';
 
 /**
  * @typedef {Object} Ativo
@@ -38,7 +38,8 @@ export function estadoDeComunicacao(ultimoIso, agoraMs, heartbeatS) {
  */
 export function estadoDoAtivo(ativo, alertas, agoraMs, heartbeatS) {
   if (estadoDeComunicacao(ativo.last_communication_at, agoraMs, heartbeatS) === 'desconectado') return 'desconectado';
-  const abertos = alertas.filter(a => STATUS_ABERTOS.includes(a.status));
+  // Avisos (comunicação e avisos da gestão) são informativos: não mudam o estado nem a disponibilidade.
+  const abertos = alertas.filter(a => STATUS_ABERTOS.includes(a.status) && !TIPOS_AVISO.includes(a.tipo_medicao));
   if (abertos.some(a => nivelDoAlerta(a) === 'critico')) return 'critico';
   if (abertos.length) return 'atencao';
   return 'normal';

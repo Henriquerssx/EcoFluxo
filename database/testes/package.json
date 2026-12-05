@@ -1,0 +1,13 @@
+{
+  "name": "ecofluxo-testes-banco",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Testes do banco em PostgreSQL real (PGlite): migração do envio pelo cartão microSD, schema novo igual ao banco migrado, desfazer e limpeza.",
+  "type": "module",
+  "scripts": {
+    "test": "node testa_migracao.mjs ../.. schema-v1.1.sql && node testa_estrutura.mjs ../.. schema-v1.1.sql && node testa_limpeza.mjs ../.. && node testa_sensor_agua.mjs ../.."
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.2.17"
+  }
+}

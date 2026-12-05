@@ -77,15 +77,18 @@ static void fecha(Leitura& r) {
   r.med[1] = {"volume_periodo", "L", volPeriodo, 3, deltaPeriodo};
   r.med[2] = {"volume_acumulado", "L", volTotal, 3, totalPulsos};
 
-  // Tela 1: volume do periodo e acumulado. Tela 2: vazao instantanea.
+  // Tela 1: volume do periodo e acumulado. Tela 2: estado e vazao instantanea.
+  // Contador "n/2" no fim da linha 1 de cada tela.
   r.nTelas = 2;
+  char tmp[TAM_TEXTO_LCD];
   if (falhaPeriodo) {
-    snprintf(r.tela[0][0], TAM_TEXTO_LCD, "SEM LEITURA");
-    snprintf(r.tela[1][0], TAM_TEXTO_LCD, "SEM LEITURA");
+    textoComContador(r.tela[0][0], "SEM LEITURA", LARGURA_CONTADOR_L1, 1, 2);
+    textoComContador(r.tela[1][0], "SEM LEITURA", LARGURA_CONTADOR_L1, 2, 2);
     snprintf(r.tela[1][1], TAM_TEXTO_LCD, "V:--");
   } else {
-    snprintf(r.tela[0][0], TAM_TEXTO_LCD, "P:%.3fL NORMAL", volPeriodo);
-    snprintf(r.tela[1][0], TAM_TEXTO_LCD, "Vazao NORMAL");
+    snprintf(tmp, sizeof(tmp), "P:%.3fL", volPeriodo);
+    textoComContador(r.tela[0][0], tmp, LARGURA_CONTADOR_L1, 1, 2);
+    textoComContador(r.tela[1][0], "Vazao NORMAL", LARGURA_CONTADOR_L1, 2, 2);
     snprintf(r.tela[1][1], TAM_TEXTO_LCD, "V:%.2fL/min", vazaoPeriodo);   // cabe com " SD!"
   }
   snprintf(r.tela[0][1], TAM_TEXTO_LCD, "T:%.3f L", volTotal);

@@ -19,15 +19,30 @@ export function paraM3(valor, unidade) {
 /**
  * Consumo de cada intervalo a partir do acumulado lido nas fronteiras.
  * fronteiras[i] é o último acumulado até o início do intervalo i (null se não houver leitura).
- * Uma queda do acumulado (reinício sem restauração) conta como zero, nunca como consumo negativo.
+ * Reinício do contador: uma queda grande do acumulado (para a metade ou menos) é o contador recomeçando
+ * do zero (totalizador zerado no medidor, ESP32 sem o cartão); o consumo do intervalo é o valor novo,
+ * contado desde o zero. Ex.: TUF-2000M zerado às 16:45 de 1.611,386 m³ para 0 e em 1,58 m³ no fim da
+ * hora: a hora tem 1,58 m³, e não zero. Uma queda pequena (ruído do medidor) conta como zero, nunca
+ * como consumo negativo. O consumo de antes do reinício, dentro do mesmo intervalo, não é conhecido.
+ * Troca de sensor (#218): o contador do YF-S201 (ESP32, em L) e o totalizador do TUF-2000M (do medidor,
+ * em m³) não se comparam. O intervalo em que o sensor muda conta como zero, como um reinício.
+ * Salto impossível (#218): um aumento maior que o sensor consegue medir no intervalo (maximos[i], a
+ * vazão máxima do perfil × a duração) também conta como zero. Ex.: o totalizador do TUF-2000M publicado
+ * como 0 antes de ser lido e depois com o valor real (1.610 m³ numa hora).
  * @param {(number|null)[]} fronteiras  n + 1 valores
+ * @param {(string|null)[]} [origens]  sensor_id de cada fronteira (null = desconhecido)
+ * @param {(number|null)[]} [maximos]  n limites de consumo por intervalo (null = sem limite)
  * @returns {number[]} n consumos
  */
-export function consumoPorIntervalo(fronteiras) {
+export function consumoPorIntervalo(fronteiras, origens = null, maximos = null) {
   const r = [];
   for (let i = 0; i < fronteiras.length - 1; i++) {
     const a = fronteiras[i], b = fronteiras[i + 1];
-    r.push(a === null || b === null ? 0 : Math.max(0, b - a));
+    const trocou = !!origens?.[i] && !!origens?.[i + 1] && origens[i] !== origens[i + 1];
+    const reinicio = a !== null && b !== null && b < a && b <= a / 2;
+    const delta = a === null || b === null ? 0 : reinicio ? b : b - a;
+    const impossivel = a !== null && b !== null && maximos?.[i] !== null && maximos?.[i] !== undefined && delta > maximos[i];
+    r.push(a === null || b === null || trocou || impossivel ? 0 : Math.max(0, delta));
   }
   return r;
 }

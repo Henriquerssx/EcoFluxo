@@ -1,15 +1,28 @@
 #pragma once
 #include <stdint.h>
+#include <stdio.h>
 
 // Contrato entre o esqueleto (sketch, armazenamento, saidas) e cada sensor.
 // O esqueleto nao conhece nenhum sensor: so percorre a lista SENSORES (sensores.h).
 // Para incluir um sensor novo, basta criar sensor_xxx.* com uma constante Sensor
 // e acrescentar uma linha em sensores.cpp.
 
-const uint8_t MAX_MEDICOES = 4;        // medicoes (linhas do CSV) por sensor e periodo
+const uint8_t MAX_MEDICOES = 5;        // medicoes (linhas do CSV) por sensor e periodo
 const uint8_t MAX_FALHAS_SENSOR = 4;   // tipos de falha de medicao por sensor
 const uint8_t TAM_TEXTO_LCD = 24;
 const uint8_t MAX_TELAS_SENSOR = 3;    // telas do LCD por sensor (o botao alterna entre elas)
+
+// Contador "n/N" das telas de sensores com mais de uma tela. O texto ocupa as colunas
+// anteriores ao contador (completado com espacos ou cortado), e o contador fica sempre
+// visivel no fim: colunas 13 a 16 na linha 1; na linha 2, antes do espaco do aviso " SD!".
+const uint8_t LARGURA_CONTADOR_L1 = 12;   // 16 colunas - " n/N"
+const uint8_t LARGURA_CONTADOR_L2 = 8;    // 12 colunas livres com " SD!" - " n/N"
+
+// destino e texto devem ser buffers diferentes.
+inline void textoComContador(char* destino, const char* texto, uint8_t largura,
+                             uint8_t n, uint8_t total) {
+  snprintf(destino, TAM_TEXTO_LCD, "%-*.*s %u/%u", largura, largura, texto, n, total);
+}
 
 // Uma linha do CSV: tipo_medicao, valor, unidade e a coluna "pulsos".
 struct Medicao {

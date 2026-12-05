@@ -1,7 +1,7 @@
 // Dispositivos IoT (tabela devices): o device_code é o device_id publicado pelo ESP32.
 import { exigirBanco, verificar } from '../database/supabase.js';
 
-const CAMPOS = 'id, device_code, asset_id, location_id, sampling_interval_s, last_ping, is_active';
+const CAMPOS = 'id, device_code, asset_id, location_id, sampling_interval_s, last_ping, is_active, topico_mqtt';
 
 export async function listarAtivos() {
   return verificar(await exigirBanco().from('devices').select(CAMPOS).eq('is_active', true), 'listar dispositivos');

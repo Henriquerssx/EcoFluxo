@@ -5,11 +5,13 @@
 // perfil entra no binario. Trocar o perfil exige recompilar e gravar de novo.
 #define PERFIL_AGUA            1
 #define PERFIL_ENERGIA         2   // so a energia: corrente SCT-013 e tensao ZMPT101B
-#define PERFIL_DEV             3   // todos os sensores implementados (agua, energia, vazamento, ambiente e presenca)
+#define PERFIL_DEV             3   // bancada completa: energia, vazamento, ambiente, presenca, vibracao e ultrassom (o TUF-2000M substitui o YF-S201)
 #define PERFIL_VAZAMENTO       4   // so o sensor de vazamento
 #define PERFIL_AGUA_VAZAMENTO  5   // agua e vazamento no mesmo ESP32
 #define PERFIL_AMBIENTE        6   // so o sensor ambiental AHT10
 #define PERFIL_PRESENCA        7   // so o sensor de distancia VL53L0X (passagens)
+#define PERFIL_VIBRACAO        8   // so o sensor de vibracao MPU-6050
+#define PERFIL_ULTRASSOM       9   // so o medidor de vazao ultrassonico TUF-2000M (Modbus RTU, RS485)
 
 #define PERFIL PERFIL_DEV
 
@@ -19,6 +21,8 @@
   #define USA_VAZAMENTO  0
   #define USA_AMBIENTE   0
   #define USA_PRESENCA   0
+  #define USA_VIBRACAO   0
+  #define USA_ULTRASSOM  0
   #define TITULO_LCD     "Medidor de agua "   // 16 colunas
 #elif PERFIL == PERFIL_ENERGIA
   #define USA_AGUA       0
@@ -26,13 +30,17 @@
   #define USA_VAZAMENTO  0
   #define USA_AMBIENTE   0
   #define USA_PRESENCA   0
+  #define USA_VIBRACAO   0
+  #define USA_ULTRASSOM  0
   #define TITULO_LCD     "Medidor energia "
 #elif PERFIL == PERFIL_DEV
-  #define USA_AGUA       1
+  #define USA_AGUA       0
   #define USA_ENERGIA    1
   #define USA_VAZAMENTO  1
   #define USA_AMBIENTE   1
   #define USA_PRESENCA   1
+  #define USA_VIBRACAO   1
+  #define USA_ULTRASSOM  1
   #define TITULO_LCD     "Todos sensores  "
 #elif PERFIL == PERFIL_VAZAMENTO
   #define USA_AGUA       0
@@ -40,6 +48,8 @@
   #define USA_VAZAMENTO  1
   #define USA_AMBIENTE   0
   #define USA_PRESENCA   0
+  #define USA_VIBRACAO   0
+  #define USA_ULTRASSOM  0
   #define TITULO_LCD     "Sensor vazamento"
 #elif PERFIL == PERFIL_AGUA_VAZAMENTO
   #define USA_AGUA       1
@@ -47,6 +57,8 @@
   #define USA_VAZAMENTO  1
   #define USA_AMBIENTE   0
   #define USA_PRESENCA   0
+  #define USA_VIBRACAO   0
+  #define USA_ULTRASSOM  0
   #define TITULO_LCD     "Agua + vazamento"
 #elif PERFIL == PERFIL_AMBIENTE
   #define USA_AGUA       0
@@ -54,6 +66,8 @@
   #define USA_VAZAMENTO  0
   #define USA_AMBIENTE   1
   #define USA_PRESENCA   0
+  #define USA_VIBRACAO   0
+  #define USA_ULTRASSOM  0
   #define TITULO_LCD     "Temp. e umidade "
 #elif PERFIL == PERFIL_PRESENCA
   #define USA_AGUA       0
@@ -61,12 +75,32 @@
   #define USA_VAZAMENTO  0
   #define USA_AMBIENTE   0
   #define USA_PRESENCA   1
+  #define USA_VIBRACAO   0
+  #define USA_ULTRASSOM  0
   #define TITULO_LCD     "Passagens       "
+#elif PERFIL == PERFIL_VIBRACAO
+  #define USA_AGUA       0
+  #define USA_ENERGIA    0
+  #define USA_VAZAMENTO  0
+  #define USA_AMBIENTE   0
+  #define USA_PRESENCA   0
+  #define USA_VIBRACAO   1
+  #define USA_ULTRASSOM  0
+  #define TITULO_LCD     "Vibracao        "
+#elif PERFIL == PERFIL_ULTRASSOM
+  #define USA_AGUA       0
+  #define USA_ENERGIA    0
+  #define USA_VAZAMENTO  0
+  #define USA_AMBIENTE   0
+  #define USA_PRESENCA   0
+  #define USA_VIBRACAO   0
+  #define USA_ULTRASSOM  1
+  #define TITULO_LCD     "Vazao ultrassom "
 #else
   #error "PERFIL invalido em config.h."
 #endif
 
-#define NUM_SENSORES (USA_AGUA + USA_ENERGIA + USA_VAZAMENTO + USA_AMBIENTE + USA_PRESENCA)
+#define NUM_SENSORES (USA_AGUA + USA_ENERGIA + USA_VAZAMENTO + USA_AMBIENTE + USA_PRESENCA + USA_VIBRACAO + USA_ULTRASSOM)
 
 // Barramento I2C do LCD (Wire).
 const uint8_t PINO_SDA = 21;
@@ -74,12 +108,32 @@ const uint8_t PINO_SCL = 22;
 
 // Segundo barramento I2C (Wire1), so em 3,3 V, para os sensores I2C (ver barramento.h).
 // GPIO 16 e 17: livres no ESP32-WROOM-32U (sem PSRAM). Num modulo WROVER, eles sao da PSRAM.
-#define USA_WIRE1 (USA_AMBIENTE || USA_PRESENCA)
+#define USA_WIRE1 (USA_AMBIENTE || USA_PRESENCA || USA_VIBRACAO)
 const uint8_t PINO_SDA_WIRE1 = 16;
 const uint8_t PINO_SCL_WIRE1 = 17;
 
+// O medidor ultrassonico TUF-2000M usa a UART2 (Serial2) nos GPIO 14 (RX) e 15 (TX), por um
+// modulo TTL-RS485 (pinos em sensor_ultrassom.cpp).
+
+// Buzzer ativo: GPIO 13, livre e fora dos pinos de strapping (0, 2, 5, 12, 15).
+// Acionamento ON/OFF por comando MQTT retido em {base}/comando/buzzer (saidas.h, comandos.cpp):
+// toca continuamente por DURACAO_BUZZER_MS e desliga sozinho (ou antes, se receber OFF).
+const uint8_t PINO_BUZZER = 13;
+const uint32_t DURACAO_BUZZER_MS = 5000;
+// Avisos (cartao microSD, falha de sensor, aviso da gestao): sem retain, tocam por DURACAO_AVISO_MS
+// em grupos de bipes curtos separados por uma pausa, para distinguir pelo som do toque continuo do
+// alerta Critico de medicao. Bipes por grupo = campo "vezes" do comando: 2 = aviso de Atencao,
+// 3 = aviso Critico.
+//   Atencao: ##_##_______     (100/100/100/700 ms, ciclo de 1 s, 5 grupos em 5 s)
+//   Critico: ##_##_##_______  (100 ms x5 + 700 ms, ciclo de 1,2 s, cerca de 4 grupos em 5 s)
+const uint32_t DURACAO_AVISO_MS = 5000;
+const uint32_t BIPE_MS = 100;          // cada bipe e cada intervalo entre os bipes do grupo
+const uint32_t PAUSA_GRUPO_MS = 700;   // silencio depois do ultimo bipe do grupo
+
 // Periodo de registro (RP10, RP13): 10 s, como no prototipo do Wokwi.
 const uint32_t INTERVALO_MS = 10000;
+// Cartao em falha: espera maxima entre as tentativas de montar de novo (comeca em INTERVALO_MS e dobra).
+const uint32_t SD_ESPERA_MAX_MS = 300000;   // 5 min
 // Janela mais longa que isso indica loop travado ou amostra perdida (valor provisorio).
 const uint32_t TOLERANCIA_JANELA_MS = 15000;
 
@@ -97,8 +151,45 @@ const int MQTT_RECONEXAO_MS = 5000;     // intervalo entre tentativas de conexao
 const int MQTT_TIMEOUT_MS = 10000;      // limite de cada tentativa (TCP + TLS)
 const int MQTT_KEEPALIVE_S = 10;        // queda do broker detectada em ate ~1,5 x esse valor
 const uint32_t WIFI_REFORCO_MS = 10000; // sem Wi-Fi por mais que isso: pede nova tentativa
-// Mensagens a espera do PUBACK: ~4 ciclos de telemetria do PERFIL_DEV (cerca de 3,5 KB cada).
-const uint32_t MQTT_OUTBOX_MAX_BYTES = 16384;
+// Teto do outbox do esp_mqtt (mensagens a espera do PUBACK, no heap; so ocupa o que estiver em voo).
+// Cada telemetria ocupa cerca de 330 B (payload, topico e cabecalho) e cada lote cerca de 2,3 KB.
+// Com o cartao, o envio mantem no maximo ENVIO_JANELA mensagens em voo, das quais ate
+// ENVIO_JANELA_LOTE lotes (~9,2 KB), mais as copias de uma janela descartada por prazo, que o
+// esp_mqtt ainda retransmite ate expirar (~30 s): cerca de 18,4 KB no pior caso. Sem o cartao,
+// cobre ~3 ciclos do PERFIL_DEV publicados da RAM (cerca de 16 mensagens por ciclo).
+// Cheio, a publicacao falha e o envio tenta de novo depois. Valor a confirmar com
+// ESP.getFreeHeap() na bancada, com o backlog esvaziando.
+const uint32_t MQTT_OUTBOX_MAX_BYTES = 20480;
+
+// Envio a partir do cartao (envio.h). Valores provisorios, a medir na bancada.
+const uint8_t ENVIO_JANELA = 8;                 // mensagens aguardando PUBACK ao mesmo tempo
+const uint8_t ENVIO_LINHAS_POR_LOOP = 4;        // linhas lidas do cartao por chamada no loop()
+const uint32_t ENVIO_PRAZO_PUBACK_MS = 15000;   // sem PUBACK nesse prazo: reenvia a partir do cursor confirmado
+const uint32_t SYNC_REPETE_MS = 30000;          // sem resposta da sincronizacao: repete o pedido
+// Em dia com a plataforma: confere de novo a cada SYNC_PERIODICO_MS. Recupera o que o backend perdeu
+// depois do PUBACK (fila em memoria descartada ou backend reiniciado), sem esperar uma nova conexao.
+const uint32_t SYNC_PERIODICO_MS = 600000;      // 10 min
+// Envio em lote do backlog ({base}/telemetria/lote): com mais de ENVIO_LOTE_MIN linhas pendentes num
+// sensor, as linhas saem juntas num buffer estatico de ENVIO_LOTE_BYTES (cerca de 16 linhas).
+// Cada lote ocupa uma posicao da janela, com no maximo ENVIO_JANELA_LOTE lotes em voo (ate ~8 KB
+// no outbox). Com o backlog em dia, volta a mensagem individual.
+const uint16_t ENVIO_LOTE_MIN = 32;
+const uint16_t ENVIO_LOTE_BYTES = 2048;
+const uint8_t ENVIO_JANELA_LOTE = 4;
+// Buffer de saida do esp_mqtt (heap): precisa caber um lote inteiro com topico e cabecalho MQTT.
+const int MQTT_BUFFER_SAIDA = ENVIO_LOTE_BYTES + 256;
+
+// Portal de configuracao do Wi-Fi (portal.h): segurar o botao abre uma rede propria do ESP32
+// com uma pagina para escolher a rede e digitar a senha. A senha da rede do portal fica no
+// segredos.h (SENHA_AP_PORTAL).
+const uint32_t TEMPO_SEGURAR_PORTAL_MS = 10000;   // botao pressionado por esse tempo abre ou fecha o portal
+const uint32_t TEMPO_MAXIMO_PORTAL_MS = 300000;   // 5 min sem salvar: o portal fecha e volta para a rede salva
+const uint32_t ESPERA_APOS_SALVAR_MS = 2000;      // tempo para a pagina de confirmacao chegar ao celular
+#define NOME_AP_PORTAL "EcoFluxo"
+// IP da rede do portal. Fora das faixas privadas (e nao o 192.168.4.1 padrao) porque o
+// Android 12+ ignora o teste de internet quando o DNS responde um IP privado e nao mostra o
+// aviso "entrar na rede". O endereco so existe dentro da rede do portal.
+const uint8_t IP_AP_PORTAL[4] = {4, 3, 2, 1};
 
 // Hora (timestamp_coleta, RF05): fuso BRT (UTC-3, RF10) e servidores NTP do NIC.br.
 #define FUSO_BRT        "<-03>3"

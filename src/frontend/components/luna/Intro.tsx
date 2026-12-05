@@ -3,11 +3,19 @@
 // suave pela tela deixando um rastro de luz e pousa no canto, onde vira o botão flutuante.
 // Quem prefere menos movimento não vê a animação.
 import { useEffect } from 'react';
-import { USUARIO } from '@/lib/usuario';
+import { primeiroNome, usuarioAtual } from '@/lib/sessao';
 import { lunaMarkup } from './Avatar';
 import { preferencias } from '@/lib/preferencias';
 
 let jaRodou = false;
+// Frase da entrada conforme o perfil (o que a Luna faz por essa pessoa).
+const FRASE: Record<string, string> = {
+  gestor: 'Estou de olho nos ativos, nos alertas e no consumo.',
+  consultor: 'Acompanho o consumo e a saúde dos dados de cada prédio.',
+  tecnico: 'Posso dizer por onde começar a sua fila.',
+  '': 'Estou de olho nas leituras da bancada.',
+};
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 
 // Enquanto a Luna entra, a plataforma fica travada: sem clique, foco, teclado nem rolagem.
 // O atributo inert cobre clique, foco e leitores de tela; a rolagem é bloqueada pelos eventos, sem
@@ -41,7 +49,7 @@ async function introLuna() {
   el.innerHTML =
     '<span class="luna-rastro"></span><span class="luna-rastro"></span><span class="luna-rastro"></span>' +
     '<div class="luna-voo" style="width:' + T + 'px;height:' + T + 'px">' + lunaMarkup('fab', 'happy') + '</div>' +
-    '<div class="luna-fala">Oi, ' + USUARIO.name + '! Eu sou a <b>Luna</b>.<small>Estou de olho nas leituras da bancada.</small></div>';
+    '<div class="luna-fala">Oi, ' + esc(preferencias().tratamento || primeiroNome(usuarioAtual())) + '! Eu sou a <b>Luna</b>.<small>' + FRASE[usuarioAtual()?.perfil ?? ''] + '</small></div>';
   document.body.appendChild(el);
   document.body.classList.add('luna-intro-on');
   const voo = el.querySelector('.luna-voo') as HTMLElement, luna = el.querySelector('.luna') as HTMLElement;
@@ -134,7 +142,10 @@ export function IntroLuna() {
     if (jaRodou || location.hash === '#luna' || !podeAnimar() || !preferencias().entrada) return;
     travar(true);
     const t = setTimeout(() => {
-      if (jaRodou || document.querySelector('.mind')) { travar(false); return; }
+      // No celular do técnico, a Luna fica na barra inferior do app de campo: sem a entrada animada,
+      // que travaria a tela de quem está em atendimento.
+      const appDeCampo = !!document.querySelector('.app--tecnico') && matchMedia('(max-width:720px)').matches;
+      if (jaRodou || appDeCampo || document.querySelector('.mind')) { travar(false); return; }
       jaRodou = true;
       void introLuna();
     }, 700);

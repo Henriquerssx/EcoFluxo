@@ -12,7 +12,8 @@ const uint8_t LED_Z = 8;   // azul     (GPIO 32)
 // combinacoes de falha dos sensores.
 const uint8_t LED_B = 16;  // branco   (GPIO 4)
 // O alerta (comando MQTT ou limiar local, alerta.h) usa os LEDs existentes: verde aceso e
-// amarelo piscando, como mais uma combinacao (saidas.cpp).
+// amarelo piscando, como mais uma combinacao (saidas.cpp). O portal do Wi-Fi aberto (portal.h)
+// e verde aceso e azul piscando.
 
 // Janela de medicao atrasada: definida no sketch (quem controla o ciclo).
 extern bool falhaJanela;
@@ -20,6 +21,24 @@ extern bool falhaJanela;
 extern bool lcdOk;   // false quando o LCD nao responde no I2C
 
 void iniciaLeds();
+void iniciaBuzzer();
+// Liga (ON continuo por DURACAO_BUZZER_MS) ou desliga (OFF imediato) o buzzer ativo no GPIO 13.
+// alertaId identifica o alerta Critico que acionou o buzzer (opcional): se o ciclo de 5 s ja foi
+// concluido para esse mesmo alerta, uma reentrega retida no MQTT nao religa o buzzer, mas um novo
+// alerta Critico (outro alertaId) volta a tocar. Retorna true quando altera a saida.
+bool acionaBuzzer(bool ligar, const char* alertaId = nullptr);
+// Chamar no loop(): desliga o buzzer automaticamente apos DURACAO_BUZZER_MS (5 s), sem bloquear.
+void atualizaBuzzer(uint32_t agora);
+bool buzzerLigado();            // toque continuo do alerta Critico em curso
+bool buzzerConcluidoAlerta();
+// O que o buzzer esta tocando agora, para a plataforma ({base}/evento/buzzer, telemetria.h).
+enum ModoBuzzer : uint8_t { BUZZER_DESLIGADO = 0, BUZZER_CONTINUO, BUZZER_AVISO };
+ModoBuzzer modoBuzzer();
+// Aviso sonoro de DURACAO_AVISO_MS: grupos de "vezes" bipes curtos (1 a 5, BIPE_MS ligado e
+// BIPE_MS desligado) separados por PAUSA_GRUPO_MS, repetidos ate o fim, sem bloquear o loop.
+// Um novo aviso durante outro recomeca a contagem. O toque continuo de alerta Critico tem
+// prioridade: com ele ligado, o aviso e ignorado. Retorna true se comecou a tocar.
+bool bipaAviso(uint8_t vezes);
 void iniciaLcd();
 void mostraInicio(bool sd);                    // tela de abertura do LCD
 void iniciaTesteLampadas(uint32_t agora);      // todos os LEDs acesos por um instante
@@ -35,6 +54,8 @@ void verificaLcd();
 // Chamar do loop(), nunca de uma ISR nem da tarefa do botao: a escrita no LCD usa o I2C.
 void guardaTelas(const Leitura* leituras);
 void proximaTela();
+// Redesenha a tela atual (ex.: ao abrir ou fechar o portal do Wi-Fi, que tem tela propria).
+void redesenhaLcd();
 uint8_t telaLcd();         // tela exibida, a partir de 1 (0 antes do primeiro periodo)
 uint8_t totalTelasLcd();
 

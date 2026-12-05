@@ -12,9 +12,15 @@ export interface Preferencias {
   vozLuna: string;
   /** A Luna responde com a IA (Google Gemini) consultando os dados; desligado, usa as regras locais. */
   usarIA: boolean;
+  /** Tamanho das respostas: curtas (1 ou 2 frases) ou detalhadas (até 4 frases, explicando o dado). */
+  estiloResposta: 'curta' | 'detalhada';
+  /** A Luna termina a resposta com uma recomendação prática do próximo passo. */
+  recomendacoes: boolean;
+  /** Como a Luna chama a pessoa (vazio: o nome da conta). */
+  tratamento: string;
 }
 
-export const PADRAO: Preferencias = { seguirCursor: true, entrada: true, vozLuna: 'navegador', usarIA: true };
+export const PADRAO: Preferencias = { seguirCursor: true, entrada: true, vozLuna: 'navegador', usarIA: true, estiloResposta: 'curta', recomendacoes: false, tratamento: '' };
 const CHAVE = 'ecofluxo.luna.ajustes';
 
 let atual: Preferencias = PADRAO;

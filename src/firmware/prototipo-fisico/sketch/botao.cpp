@@ -2,6 +2,7 @@
 #include <esp_task_wdt.h>
 #include "botao.h"
 #include "adc_compartilhado.h"
+#include "config.h"
 
 // Circuito (debouncing por hardware):
 //
@@ -30,6 +31,12 @@
 // terminar sem nenhuma leitura, e o toque era perdido. Agora uma tarefa do FreeRTOS, com
 // prioridade maior que a do loop(), le o pino a cada PERIODO_LEITURA_MS e so conta os
 // toques; o loop() consome a contagem quando puder, sem perder nenhum.
+//
+// Toque curto ou longo: o tipo do toque so e decidido pelo tempo pressionado.
+//   - solto antes de TEMPO_SEGURAR_PORTAL_MS: conta um acionamento (troca de tela), na soltura;
+//   - pressionado por TEMPO_SEGURAR_PORTAL_MS: conta um pedido de portal (portal.h) na hora,
+//     sem esperar soltar; a soltura que vem depois nao conta como acionamento.
+// Assim, segurar o botao para abrir o portal nao troca a tela nem publica um evento de botao.
 
 // GPIO 35: somente entrada, do ADC1 e fora dos pinos de strapping (0, 2, 5, 12, 15). Nao
 // tem pull-up interno; o pull-up e o R1 externo.
@@ -48,15 +55,21 @@ static const uint16_t VOLTAS_WDT = 500;             // 500 x 2 ms: alimenta o wa
 static TaskHandle_t tarefa = NULL;
 static volatile uint32_t acionamentos = 0;   // so a tarefa escreve (32 bits: leitura atomica)
 static uint32_t consumidos = 0;              // so o loop() escreve
+static volatile uint32_t pedidosPortal = 0;  // so a tarefa escreve
+static uint32_t pedidosConsumidos = 0;       // so o loop() escreve
 
-// Le o no a cada PERIODO_LEITURA_MS e conta um acionamento na passagem de solto para
-// pressionado; segurar o botao conta uma vez.
+// Le o no a cada PERIODO_LEITURA_MS. Na soltura, conta um acionamento se o toque foi curto;
+// pressionado por TEMPO_SEGURAR_PORTAL_MS, conta um pedido de portal (uma vez por toque).
 // Inscrita no watchdog de tarefas: se parar de voltar ao inicio do laco, o ESP32 reinicia.
 static void tarefaBotao(void*) {
   esp_task_wdt_add(NULL);
   uint16_t mv = 0xFFFF;                 // sem leitura: considera solto
   leAdcMv(PINO_BOTAO, &mv);
-  bool pressionado = mv < LIMIAR_PRESSIONA_MV;   // nao conta no boot
+  bool pressionado = mv < LIMIAR_PRESSIONA_MV;
+  // Pressionado no boot: esse toque nao conta como acionamento nem abre o portal.
+  bool longo = pressionado;             // toque atual ja virou pedido de portal (ou e do boot)
+  TickType_t inicioToque = 0;
+  const TickType_t TICKS_PORTAL = pdMS_TO_TICKS(TEMPO_SEGURAR_PORTAL_MS);
   TickType_t espera = pdMS_TO_TICKS(PERIODO_LEITURA_MS);
   if (espera == 0) espera = 1;
   uint16_t voltas = 0;
@@ -71,9 +84,14 @@ static void tarefaBotao(void*) {
     if (!leAdcMv(PINO_BOTAO, &mv)) continue;
     if (!pressionado && mv < LIMIAR_PRESSIONA_MV) {
       pressionado = true;
-      acionamentos = acionamentos + 1;
+      longo = false;
+      inicioToque = xTaskGetTickCount();
     } else if (pressionado && mv > LIMIAR_SOLTA_MV) {
       pressionado = false;
+      if (!longo) acionamentos = acionamentos + 1;
+    } else if (pressionado && !longo && xTaskGetTickCount() - inicioToque >= TICKS_PORTAL) {
+      longo = true;
+      pedidosPortal = pedidosPortal + 1;
     }
   }
 }
@@ -94,6 +112,13 @@ void iniciaBotao() {
 bool lerBotao() {
   if (consumidos == acionamentos) return false;
   consumidos++;
+  return true;
+}
+
+// Devolve true uma vez para cada vez que o botao completou TEMPO_SEGURAR_PORTAL_MS pressionado.
+bool lerPedidoPortal() {
+  if (pedidosConsumidos == pedidosPortal) return false;
+  pedidosConsumidos++;
   return true;
 }
 

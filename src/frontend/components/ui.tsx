@@ -39,6 +39,24 @@ export const IC = {
   sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>',
   chat: '<path d="M4 5h16v11H9l-5 4z"/>',
   vol: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  logout: '<path d="M10 4H5v16h5"/><path d="M16 8l4 4-4 4M9 12h11"/>',
+  download: '<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/>',
+  leaf: '<path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19c3-5 6-8 10-10"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  arrowL: '<path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+  compare: '<path d="M7 4v16M17 4v16"/><path d="M3 8l4-4 4 4M13 16l4 4 4-4"/>',
+  thermo: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/>',
+  leak: '<path d="M12 3s5 6 5 9.5a5 5 0 0 1-10 0C7 9 12 3 12 3z"/><path d="M3 21h18M6 18h12"/>',
+  wrench: '<path d="M14.7 6.3a4 4 0 0 0-5.3 5.3L3 18l3 3 6.4-6.4a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.8-.7-.7-2.8z"/>',
+  printer: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>',
+  home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  megafone: '<path d="M3 10v4a1 1 0 0 0 1 1h3l8 5V4L7 9H4a1 1 0 0 0-1 1z"/><path d="M19 9a4 4 0 0 1 0 6"/>',
+  dl: '<path d="M17 7L7 17"/><path d="M16 17H7V8"/>',
 } as const;
 export type NomeIcone = keyof typeof IC;
 
@@ -52,7 +70,13 @@ export const LVL: Record<Nivel, { t: string; i: NomeIcone }> = {
   critico: { t: 'Crítico', i: 'oct' },
   desconectado: { t: 'Desconectado', i: 'off' },
 };
-export const SIT: Record<Situacao, string> = { PENDENTE: 'Pendente', CONFIRMADO: 'Reconhecido', RESOLVIDO: 'Resolvido' };
+export const SIT: Record<Situacao, string> = { PENDENTE: 'Aberto', CONFIRMADO: 'Em atendimento', RESOLVIDO: 'Resolvido' };
+
+/** Ícone de cada categoria de alerta (RF08). */
+export const ICONE_CATEGORIA: Record<string, NomeIcone> = {
+  temperatura: 'thermo', umidade: 'drop', energia: 'bolt', agua: 'drop', vazamento: 'leak', vibracao: 'wave', comunicacao: 'off', aviso: 'megafone', presenca: 'signal', sensor: 'cpu',
+};
+export const iconeDaCategoria = (c?: string): NomeIcone => ICONE_CATEGORIA[c ?? ''] ?? 'bell';
 export const EstadoIcone = ({ nivel }: { nivel: Nivel }) => (
   <span className={'st ' + nivel}><Icone n={LVL[nivel].i} />{LVL[nivel].t}</span>
 );
@@ -197,4 +221,30 @@ export function Cabecalho({ titulo, crumb, acoes, eyebrow }: { titulo: string; c
       {acoes ? <div className="actions">{acoes}</div> : null}
     </div>
   );
+}
+
+/**
+ * Comportamento de diálogo modal (drawer): foca o primeiro campo ao abrir (uma vez só, mesmo que o
+ * painel se atualize por trás), fecha com Esc, mantém o Tab dentro do diálogo e devolve o foco a quem
+ * abriu. aoFechar fica num ref: uma função nova a cada render não reinicia nada.
+ */
+export function useDialogo(ref: { current: HTMLElement | null }, aoFechar: () => void, seletorInicial = 'input, select, textarea, button') {
+  const fechar = useRef(aoFechar);
+  fechar.current = aoFechar;
+  useEffect(() => {
+    const anterior = document.activeElement as HTMLElement | null;
+    ref.current?.querySelector<HTMLElement>(seletorInicial)?.focus();
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { fechar.current(); return; }
+      if (e.key !== 'Tab' || !ref.current) return;
+      const focaveis = [...ref.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+      if (!focaveis.length) return;
+      const primeiro = focaveis[0], ultimo = focaveis[focaveis.length - 1];
+      if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus(); }
+      else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
+    };
+    document.addEventListener('keydown', tecla);
+    return () => { document.removeEventListener('keydown', tecla); anterior?.focus?.(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 }

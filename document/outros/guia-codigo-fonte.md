@@ -14,8 +14,9 @@ src/
             ├── sketch.ino, sketch.yaml, config.h, segredos.example.h
             ├── sensor.h, sensores.h/.cpp, sensor_agua.h/.cpp, sensor_energia.h/.cpp
             ├── sensor_vazamento.h/.cpp, sensor_ambiente.h/.cpp, sensor_presenca.h/.cpp
+            ├── sensor_vibracao.h/.cpp, sensor_ultrassom.h/.cpp
             ├── armazenamento.h/.cpp, saidas.h/.cpp, botao.h/.cpp, alerta.h/.cpp
-            ├── rede.h/.cpp, telemetria.h/.cpp, comandos.h/.cpp
+            ├── rede.h/.cpp, telemetria.h/.cpp, comandos.h/.cpp, envio.h/.cpp, portal.h/.cpp
             ├── barramento.h/.cpp, adc_compartilhado.h/.cpp, reinicio.h/.cpp
             └── hora.h/.cpp, ciclo.h
 ```
@@ -40,9 +41,11 @@ Firmware do protótipo de bancada com os sensores reais do BOM (seção 3.1.7). 
 |---|---|
 | Microcontrolador | ESP32 (placa padrão `esp32:esp32:esp32`, core 3.3.12) |
 | Sensor | Fluxo de água YF-S201 no GPIO 27, com divisor de tensão (R1 interno de 10 kΩ e R2 externo de 20 kΩ) que reduz o sinal de 5 V para cerca de 3,3 V |
+| Medidor de vazão ultrassônico | TUF-2000M com transdutores externos TM-1. Comunica via Modbus RTU (9600 baud, 8N1, endereço 1) por RS485, com conversor TTL-RS485 XY-K485 de direção automática. O conversor usa 3,3 V e se conecta à UART2 do ESP32 (TXD no GPIO 14/RX, RXD no GPIO 15/TX). Disponível nos perfis `PERFIL_ULTRASSOM` e `PERFIL_DEV`. |
 | Sensor de energia | Corrente SCT-013 30A/1V, por jack P2: ponta no VN e manga no nó de polarização de cerca de 1,34 V, formado por divisor de 10 kΩ e 6,8 kΩ ligado ao 3,3 V, com capacitor de 10 µF. Não usa I2C |
-| Sensor de temperatura e umidade | Módulo AHT10, por I2C no segundo barramento (`Wire1`), separado do LCD e compartilhado com o sensor de presença: SDA no GPIO 16, SCL no GPIO 17 e VIN no 3,3 V, no endereço fixo `0x38` |
-| Sensor de presença | VL53L0X (distância a laser, endereço `0x29`), no segundo barramento I2C (`Wire1`), compartilhado com o AHT10: SDA no GPIO 16, SCL no GPIO 17 e VIN no 3,3 V. XSHUT e GPIO1 sem ligação |
+| Sensor de temperatura e umidade | Módulo AHT10, por I2C no segundo barramento (`Wire1`), separado do LCD e compartilhado com os sensores de presença e vibração: SDA no GPIO 16, SCL no GPIO 17 e VIN no 3,3 V, no endereço fixo `0x38` |
+| Sensor de presença | VL53L0X (distância a laser, endereço `0x29`), no segundo barramento I2C (`Wire1`), compartilhado com o AHT10 e o MPU-6050: SDA no GPIO 16, SCL no GPIO 17 e VIN no 3,3 V. XSHUT e GPIO1 sem ligação |
+| Sensor de vibração | MPU-6050 (GY-521) no `Wire1`, endereço `0x68`. Usa `PERFIL_DEV` ou `PERFIL_VIBRACAO` e calcula a aceleração RMS por eixo e a resultante em g. |
 | Sensor de tensão | Módulo ZMPT101B, com VCC no 5 V (VIN) e saída OUT no pino VP (GPIO 36, ADC1) por divisor de 10 kΩ e 10 kΩ, com nível de cerca de 1 V no pino. Borne do primário ligado à fase e ao neutro da rede (127 V) por cabo com plugue |
 | Saídas | LCD 16x2 I2C (GPIO 21 e 22, endereço `0x27`), LEDs verde (33), amarelo (25), vermelho (26), azul (32) e branco (4, indica o perfil compilado) |
 | Armazenamento | Cartão microSD via SPI (CS 5, SCK 18, MOSI 23, MISO 19), formatado em FAT32 |
@@ -62,16 +65,20 @@ Firmware do protótipo de bancada com os sensores reais do BOM (seção 3.1.7). 
 | `sensor_vazamento.h` / `.cpp` | Sensor de vazamento (nível de água): estado seco ou molhado, com histerese, e falha de sinal instável |
 | `sensor_ambiente.h` / `.cpp` | Sensor AHT10 no `Wire1`: temperatura e umidade relativa |
 | `sensor_presenca.h` / `.cpp` | Sensor VL53L0X no `Wire1`: contagem de passagens pelo feixe a cada período |
+| `sensor_vibracao.h` / `.cpp` | MPU-6050 no `Wire1`: leitura da FIFO em tarefa própria, amostragem a 500 Hz e cálculo da aceleração RMS por ciclo. |
+| `sensor_ultrassom.h` / `.cpp` | TUF-2000M na `Serial2` por Modbus RTU: leitura de vazão, velocidade e qualidade do sinal a cada 1 s e volume calculado pela vazão. |
 | `botao.h` / `.cpp` | Botão de troca de tela do LCD, com *debouncing* por hardware (filtro RC) e histerese na leitura por ADC |
 | `alerta.h` / `.cpp` | Alerta no dispositivo (verde aceso e amarelo piscando), ligado por comando MQTT ou pelo limiar local de temperatura |
 | `armazenamento.h` / `.cpp` | Cartão microSD: criação do CSV, gravação do ciclo e restauração da contagem |
-| `saidas.h` / `.cpp` | LCD, LEDs de estado e lógica de combinação das falhas |
+| `saidas.h` / `.cpp` | LCD, LEDs de estado, buzzer ativo (ON/OFF no GPIO 13) e lógica de combinação das falhas |
 | `hora.h` / `.cpp` | Fuso horário (BRT) e montagem do `timestamp_coleta` |
 | `ciclo.h` | Identificação de um período fechado (amostra, uptime e hora) |
 | `rede.h` / `.cpp` | Wi-Fi e MQTT: conexão, reconexão automática e publicação com QoS 1, em tarefas próprias, fora do `loop()` |
 | `telemetria.h` / `.cpp` | Publicações MQTT do dispositivo (telemetria e evento do botão), todas com QoS 1 e payload JSON |
 | `comandos.h` / `.cpp` | Validação e execução dos comandos recebidos em `{base}/comando` |
-| `barramento.h` / `.cpp` | Segundo barramento I2C (`Wire1`), só em 3,3 V, dividido entre os sensores ambiente e presença |
+| `envio.h` / `.cpp` | Envio da telemetria a partir do cartão microSD: cada linha só conta como enviada depois do `PUBACK`, retoma de onde parou após uma queda e negocia as lacunas com a plataforma (`sync/pedido`, `sync/resposta` e `telemetria/lote`) |
+| `portal.h` / `.cpp` | Página do portal de configuração do Wi-Fi: DNS cativo, servidor web na porta 80 com a lista de redes encontradas e gravação da rede escolhida |
+| `barramento.h` / `.cpp` | Segundo barramento I2C (`Wire1`), só em 3,3 V, compartilhado entre os sensores de ambiente, presença e vibração |
 | `adc_compartilhado.h` / `.cpp` | Acesso ao ADC dividido entre tarefas (botão, energia e vazamento) |
 | `reinicio.h` / `.cpp` | Motivo do reinício, contador de reinícios seguidos por watchdog e verificação do heap |
 | `segredos.example.h` | Modelo dos dados de acesso do Wi-Fi e do broker, só com valores de exemplo; a cópia preenchida (`segredos.h`) fica fora do Git |
@@ -90,13 +97,19 @@ O cliente MQTT do ESP-IDF foi escolhido no lugar do PubSubClient porque publica 
 | `status` | ESP32 → broker | 1 | Sim | `online` ao conectar; `offline`, publicado pelo broker (*Last Will*), quando a conexão cai |
 | `telemetria` | ESP32 → broker | 1 | Não | JSON com os campos do RF05: `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade` e `status` (task #116) |
 | `evento/botao` | ESP32 → broker | 1 | Não | JSON com o número do acionamento e a tela exibida no LCD (task #116) |
-| `comando` | broker → ESP32 | 1 | Não | JSON `{"comando":"led_alerta","acao":"ligar"}` ou `"desligar"` (task #116) |
+| `comando` | broker → ESP32 | 1 | Sim | JSON `{"comando":"led_alerta","acao":"ligar"\|"desligar"}` (task #116); também aceita `buzzer` para testes manuais |
+| `comando/buzzer` | broker → ESP32 | 1 | Sim | JSON `{"comando":"buzzer","acao":"on","alerta_id":"<id>"}` ou `{"comando":"buzzer","acao":"off"}` (também aceita `"ON"`/`"OFF"` e `"ligar"`/`"desligar"`, `alerta_id` opcional; card #207); aviso curto sem retain: `{"comando":"buzzer","acao":"bipe","vezes":2}` (2 bipes em Atenção, 3 em Crítico) |
+| `evento/buzzer` | ESP32 → broker | 1 | Sim | JSON com o modo do buzzer (`continuo`, `aviso` ou `desligado`), publicado a cada mudança |
+| `evento/sd` | ESP32 → broker | 1 | Sim | JSON com o estado do cartão (`ok` ou `falha`, com o motivo) |
+| `sync/pedido` | ESP32 → broker | 1 | Não | Pergunta qual a última amostra gravada de cada sensor |
+| `sync/resposta` | broker → ESP32 | 1 | Não | Última amostra gravada e até 5 intervalos que faltam, por sensor |
+| `telemetria/lote` | ESP32 → broker | 1 | Não | Várias linhas pendentes do cartão de um sensor numa só mensagem; o `PUBACK` confirma todas |
 
 Exemplo com os valores atuais: `jll/predio-01/bancada-01/status`. Para acompanhar tudo do dispositivo num cliente como o MQTTX Web, assine `jll/predio-01/bancada-01/#`.
 
-**Broker:** EMQX Cloud (plano Serverless, deployment `jll-ecofluxo`), só com TLS. A configuração do broker, os usuários, as permissões e o uso do MQTTX Web estão na seção 3.4.3.22 da [documentação](../documentacao.md), e os testes CT47, CT49, CT54 e CT55, na seção 3.4.3.27.
+**Broker:** EMQX Cloud (plano Serverless, deployment `jll-ecofluxo`), só com TLS. A configuração do broker, os usuários, as permissões e o uso do MQTTX Web estão na seção 3.4.3.22 da [documentação](../documentacao.md), e os testes CT47, CT49 e CT54, na seção 3.4.3.27.
 
-**Dados de acesso:** copie `sketch/segredos.example.h` para `sketch/segredos.h` e troque os valores de exemplo pelo Wi-Fi, pelo endereço do broker (`mqtts://...:8883`), pelo usuário e senha do dispositivo e pelo certificado da CA do broker, como descrito na seção 3.4.3.22. O `segredos.h` está no `.gitignore` (confira com `git check-ignore src/firmware/prototipo-fisico/sketch/segredos.h`), e nenhuma senha é impressa na serial. Sem esse arquivo, a compilação para com uma mensagem indicando o modelo.
+**Dados de acesso:** copie `sketch/segredos.example.h` para `sketch/segredos.h` e troque os valores de exemplo pelo Wi-Fi (rede reserva, usada só enquanto nenhuma rede for salva pelo portal), pela senha da rede do portal de configuração (`SENHA_AP_PORTAL`, de 8 a 63 caracteres), pelo endereço do broker (`mqtts://...:8883`), pelo usuário e senha do dispositivo e pelo certificado da CA do broker, como descrito na seção 3.4.3.22. O `segredos.h` está no `.gitignore` (confira com `git check-ignore src/firmware/prototipo-fisico/sketch/segredos.h`), e nenhuma senha é impressa na serial. Sem esse arquivo, a compilação para com uma mensagem indicando o modelo.
 
 **Sinalização:** amarelo aceso indica que o ESP32 está sem Wi-Fi, e amarelo com azul, que há Wi-Fi mas não há conexão com o broker. Nos dois casos, a medição e a gravação no cartão continuam, e a reconexão é automática.
 
@@ -109,8 +122,8 @@ arduino-cli upload -p <PORTA> sketch
 
 Impacto em memória (perfil de água, compilação com a placa "ESP32 Dev Module"): 374.149 bytes de flash (28% do limite do perfil) e 25.680 bytes de RAM estática (7%).
 
-Limitações desta versão: a telemetria é publicada por MQTT e a hora vem do NTP, mas ainda não há envio da fila do cartão após uma queda. Também não há filtro de ruído nem detecção de fio rompido, pois um período sem pulsos é indistinguível de um período sem consumo. Se o cartão estiver ausente ou falhar, as medições do período não são retidas em memória.
+Limitações desta versão: a telemetria é publicada por MQTT, a hora vem do NTP e, após uma queda, as linhas pendentes do cartão são reenviadas com sincronização (seção 3.4.4.8 da documentação). Não há filtro de ruído nem detecção de fio rompido, pois um período sem pulsos é indistinguível de um período sem consumo. Se o cartão estiver ausente ou falhar, as medições do período não são retidas em memória.
 
 ## Próximas camadas
 
-O backend (`src/backend/`), o painel (`src/frontend/`) e o serviço de ingestão (`src/ingestion/`) já têm pastas próprias ao lado de `firmware/`; o backend tem um README com as instruções de execução.
+O backend (`src/backend/`), que recebe as mensagens do broker e é o único serviço que grava no banco, e o painel (`src/frontend/`) têm pastas próprias ao lado de `firmware/`; o backend tem um README com as instruções de execução.
