@@ -26,6 +26,7 @@ const configMock = {
   sessao: { segredo: SESSAO_SEGREDO, horas: 8 },
   mfa: { chaveCripto: 'm'.repeat(64) },
   google: { clientId: CLIENT_ID, clientSecret: CLIENT_SECRET, redirectUri: '' },
+  supabase: { url: 'https://test.supabase.co', chaveServico: 'service-key' },
 };
 const preenchido = v => !!v && !/SEU_GOOGLE_CLIENT_ID|SEU_GOOGLE_CLIENT_SECRET|TROQUE_/.test(v);
 

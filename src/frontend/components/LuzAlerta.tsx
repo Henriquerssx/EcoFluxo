@@ -1,5 +1,5 @@
 'use client';
-// Luz de alerta comandada pelo painel (CT55), na tela Ativos do gestor. Normalmente o motor de alertas
+// Luz de alerta comandada pelo painel (CT56), na tela Ativos do gestor. Normalmente o motor de alertas
 // acende a luz do aparelho quando nasce um alerta e apaga quando não sobra nenhum aberto. Aqui a gestão
 // acende e apaga à distância para testar o caminho painel -> backend -> broker MQTT -> ESP32 e depois
 // devolve ao automático. A tela mostra se o broker confirmou o comando; o aparelho não confirma a
@@ -85,7 +85,7 @@ export function LuzAlerta({ versao = 0, aviso }: { versao?: number; aviso?: (m: 
       <div className="chead">
         <div>
           <h3>Luz de alerta</h3>
-          <div className="cap">Teste à distância (CT55): acenda e apague a luz do aparelho pelo painel</div>
+          <div className="cap">Teste à distância (CT56): acenda e apague a luz do aparelho pelo painel</div>
         </div>
       </div>
       <p className="luz-nota">

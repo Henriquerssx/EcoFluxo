@@ -3,6 +3,8 @@
 **Projeto:** plataforma IoT de facilities, energia e água para a JLL
 **Versão:** 1 · **Data:** 22/10/2026
 
+> **Situação atual (04/12/2026):** a plataforma implementada adotou a identidade HydroVolt também nas telas, e não a paleta e a tipografia da JLL descritas abaixo: fontes Sora, Instrument Sans e Source Code Pro, vermelho `#E30613` e petróleo `#0B4A5A` (`src/frontend/app/hydrovolt.css`). O vermelho `#D5001C` ficou como cor de estado crítico.
+
 ---
 
 ## 1. Resumo

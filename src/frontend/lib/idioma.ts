@@ -179,9 +179,9 @@ const DIC_BASE: Record<string, string> = {
   'Invasivo (YF-S201) ou ultrassônico (TUF-2000M): volume, vazão e qualidade do sinal': 'Invasive (YF-S201) or ultrasonic (TUF-2000M): volume, flow and signal quality',
   'Mínimo, média e máximo de cada medição, na unidade publicada e em L/min': 'Minimum, average and maximum of each measurement, in the published unit and in L/min',
   'Consolidando as leituras de água…': 'Consolidating water readings…', 'Não foi possível consolidar as leituras de água agora. Tente “Atualizar agora”.': 'Could not consolidate water readings right now. Try “Refresh now”.',
-  // Hidrômetro parado (CT36) e luz de alerta comandada pelo painel (CT55)
+  // Hidrômetro parado (CT36) e luz de alerta comandada pelo painel (CT56)
   'Hidrômetro sem registrar consumo': 'Water meter not recording consumption',
-  'Luz de alerta': 'Alert light', 'Teste à distância (CT55): acenda e apague a luz do aparelho pelo painel': 'Remote test (CT55): turn the device light on and off from the dashboard',
+  'Luz de alerta': 'Alert light', 'Teste à distância (CT56): acenda e apague a luz do aparelho pelo painel': 'Remote test (CT56): turn the device light on and off from the dashboard',
   'A plataforma acende a luz sozinha quando nasce um alerta e apaga quando não sobra nenhum aberto. O aparelho não devolve confirmação:': 'The platform turns the light on when an alert opens and off when none is left. The device sends no confirmation:',
   'confira na bancada (verde fixo com amarelo piscando = alerta). Ele também acende sozinho com a temperatura a partir de 35 °C.': 'check it on the bench (steady green with blinking yellow = alert). It also lights up on its own at 35 °C or more.',
   'Carregando os aparelhos…': 'Loading devices…', 'Não foi possível carregar a luz de alerta agora.': 'Could not load the alert light right now.',

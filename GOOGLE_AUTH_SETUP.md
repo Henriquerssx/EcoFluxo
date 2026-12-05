@@ -3,6 +3,8 @@
 **Projeto:** EcoFluxo (HydroVolt · Parceria JLL)  
 **Requisitos atendidos:** `RF01` (Autenticação e RBAC), `RN01` (Isolamento de visões por perfil), `RNF06` (Segurança, auditoria e proteção de segredos)
 
+> **Situação atual (04/12/2026):** o painel e a API estão publicados na Vercel (modo *serverless*). A recepção contínua das medições MQTT ainda não está publicada na nuvem e roda localmente (`npm start` ou `docker compose`) durante o uso da bancada; as instruções do Render abaixo descrevem a publicação prevista para essa parte.
+
 ---
 
 ## 1. Arquitetura da Autenticação

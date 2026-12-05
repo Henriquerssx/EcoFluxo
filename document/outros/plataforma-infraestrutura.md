@@ -505,5 +505,5 @@ flowchart TD
 
 ### 4.2 Orquestração e Implantação em Nuvem
 
-- **Serviço:** Integração do Broker MQTT (EMQX Cloud) ao backend Docker no **Render** (`src/backend`, blueprint `render.yaml`, cards `#188`/`#189`), único serviço que grava no Supabase e expõe REST, 2FA/TOTP (`mfaService.js`), SSE (`/api/eventos`), `/api/saude` e sincronização idempotente (`idempotenciaService.js`), e à aplicação web/mobile **PWA** na **Vercel** (`src/frontend`, `vercel.json`, `manifest.webmanifest`, `public/sw.js`, *IndexedDB* e rewrite *first-party* `/api/*` → `BACKEND_URL`).
+- **Serviço:** Integração do Broker MQTT (EMQX Cloud) ao backend Docker em processo persistente (`src/backend`, local durante a bancada, com o blueprint `render.yaml` previsto, cards `#188`/`#189`), com a API publicada em modo *serverless* na **Vercel** (`src/backend/api/index.js`); o backend é o único serviço que grava no Supabase e expõe REST, 2FA/TOTP (`mfaService.js`), SSE (`/api/eventos`), `/api/saude` e sincronização idempotente (`idempotenciaService.js`), e à aplicação web/mobile **PWA** na **Vercel** (`src/frontend`, `vercel.json`, `manifest.webmanifest`, `public/sw.js`, *IndexedDB* e rewrite *first-party* `/api/*` → `BACKEND_URL`).
 - **Documentação detalhada:** [infraestrutura em nuvem (#133 e #189)](infraestrutura_nuvem_card133.md).

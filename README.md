@@ -60,9 +60,9 @@
 - **Consolidação D-1:** processada às 00:00 e disponibilizada às 06:00 (horário de Brasília).
 - **Falha × desperdício:** os gráficos sobrepõem as falhas dos equipamentos à curva de consumo, mostrando o impacto em kWh e m³, sem estimar custos em reais enquanto não houver tarifa oficial.
 - **Comparação justa:** a plataforma bloqueia comparações entre edifícios que usem bases diferentes (por exemplo, consumo por pessoa contra consumo por área).
-- **Exportação:** download completo em `.csv`, em UTF-8.
+- **Exportação:** download completo em planilha do Excel (`.xlsx`) ou em `.csv` (UTF-8).
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na sprint 1, a lógica de alertas foi validada em um protótipo no simulador Wokwi, com ESP32, botões, LEDs e display, que monitora um equipamento de ar-condicionado (HVAC-01) e um hidrômetro (AGUA-01). Na sprint 2, o medidor de água foi montado em bancada, com ESP32, sensor YF-S201, LCD, microSD e LEDs. Na sprint 3, a bancada recebeu os sensores de vazamento, corrente, tensão, ambiente e presença e passou a publicar as medições por MQTT no broker EMQX Cloud. A documentação completa está em [document/documentacao.md](document/documentacao.md).
+&nbsp;&nbsp;&nbsp;&nbsp;Na sprint 1, a lógica de alertas foi validada em um protótipo no simulador Wokwi, com ESP32, botões, LEDs e display, que monitora um equipamento de ar-condicionado (HVAC-01) e um hidrômetro (AGUA-01). Na sprint 2, o medidor de água foi montado em bancada, com ESP32, sensor YF-S201, LCD, microSD e LEDs. Na sprint 3, a bancada recebeu os sensores de vazamento, corrente, tensão, ambiente e presença e passou a publicar as medições por MQTT no broker EMQX Cloud. Na sprint 4, entraram o sensor de vibração MPU-6050, o medidor de vazão ultrassônico TUF-2000M, o portal de configuração do Wi-Fi, o buzzer de alerta e o reenvio das medições guardadas no cartão após uma queda; o sistema completo foi validado em seis cenários de teste (CS01 a CS06), e o painel e a API foram publicados na Vercel. A documentação completa está em [document/documentacao.md](document/documentacao.md).
 
 ## Link de demonstração
 
@@ -86,7 +86,6 @@
 ├── document/             # Documentação do projeto (documentacao.md e TemplateManual.md)
 │   └── outros/           # Guias de marca, plataforma/infraestrutura, Docker, nuvem, código-fonte e montagem
 ├── src/                  # Código-fonte completo da solução (web e firmware embarcado)
-├── .env.example          # Modelo das variáveis base do banco Supabase
 ├── .gitlab-ci.yml        # Pipeline CI: varredura de segredos, auditoria, testes do backend e typecheck do frontend
 ├── docker-compose.yml    # Orquestração Docker do backend (MQTT + API + notificações) e do dashboard
 ├── render.yaml           # Blueprint de deploy do backend Docker no Render (nuvem)

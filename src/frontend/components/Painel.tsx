@@ -303,7 +303,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
       if (!vivo || !window.EventSource) return;
       es = new EventSource('/api/eventos');
       // sensor_agua: troca de sensor ou sensor de água aguardando identificação (#218).
-      // luz_alerta: comando manual da luz de alerta (CT55), para a tela de outro gestor aberto se atualizar.
+      // luz_alerta: comando manual da luz de alerta (CT56), para a tela de outro gestor aberto se atualizar.
       ['telemetria', 'status', 'sensor_agua', 'luz_alerta'].forEach((t) => es?.addEventListener(t, agendar));
       // Alerta novo ou mudança de situação: recarrega na hora, sem a espera das leituras (RNF02).
       es.addEventListener('alerta', () => { clearTimeout(timers.current.recarga); ref.current.ultima = Date.now(); setVersao((v) => v + 1); void carregar(false); void carregarTela(ref.current.tela); });

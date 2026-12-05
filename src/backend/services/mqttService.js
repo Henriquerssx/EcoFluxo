@@ -18,7 +18,7 @@ export function publicar(topico, mensagem, opcoes = {}) {
 
 /**
  * Publica (QoS 1) e espera a confirmação do broker (PUBACK): para comandos em que a tela precisa dizer
- * se o comando foi entregue ao broker (teste da luz de alerta, CT55). O aparelho não confirma a
+ * se o comando foi entregue ao broker (teste da luz de alerta, CT56). O aparelho não confirma a
  * execução: ele recebe do broker quando está conectado (ou ao reconectar, se a mensagem for retida).
  * @returns {Promise<{ ok: boolean, erro?: string }>}
  */

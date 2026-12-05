@@ -118,6 +118,9 @@ mock.module('../services/googleOAuthService.js', {
   namedExports: {
     iniciarFluxoGoogle: async () => ({ urlAutorizacao: 'https://accounts.google.com/o/oauth2/v2/auth', cookie: 'ecofluxo_oauth_google=x; Path=/api/auth/google; HttpOnly' }),
     cookieOAuthGoogle: (v, maxAge, sec) => 'ecofluxo_oauth_google=' + encodeURIComponent(v) + '; Path=/api/auth/google; HttpOnly; SameSite=Lax; Max-Age=' + maxAge + (sec ? '; Secure' : ''),
+    cookieVinculoGoogle: (v, maxAge, sec) => 'ecofluxo_oauth_vinculo=' + encodeURIComponent(v) + '; Path=/api/auth/google/vincular; HttpOnly; SameSite=Lax; Max-Age=' + maxAge + (sec ? '; Secure' : ''),
+    iniciarConfirmacaoVinculoGoogle: async () => ({ cookie: 'ecofluxo_oauth_vinculo=x; Path=/api/auth/google/vincular; HttpOnly' }),
+    confirmarVinculoContaGoogle: async () => ({ sessao: null }),
     concluirFluxoGoogle: async () => resultadoGoogleMock,
   },
 });

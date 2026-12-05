@@ -6,6 +6,8 @@
 **Revisor(a) da Entrega:** Ana  
 **Data:** 17/11/2026 | **Versão:** 1.2 (atualizada em 25/11/2026 pelo card `#180` e em 01/12/2026 pelo card `#189`)
 
+> **Situação atual (04/12/2026):** o painel e a API estão publicados na Vercel (modo *serverless*). A recepção contínua das medições MQTT ainda não está publicada na nuvem e roda localmente (`npm start` ou `docker compose`) durante o uso da bancada; as instruções do Render abaixo descrevem a publicação prevista para essa parte.
+
 ---
 
 ## 1. Arquitetura em Nuvem e Topologia de Rede
