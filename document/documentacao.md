@@ -1407,7 +1407,7 @@
 
 #### Documentação do Uso de Inteligência Artificial nas Jornadas e no Storyboard da Solução
 
-&nbsp;&nbsp;&nbsp;&nbsp;Em conformidade com as diretrizes de transparência acadêmica do projeto, a equipe documenta que utilizou ferramentas de **Inteligência Artificial generativa** como recurso de apoio na construção do *storyboard* da solução (Card 4 da Sprint 2), distribuindo seu uso em duas frentes controladas:
+&nbsp;&nbsp;&nbsp;&nbsp;Em conformidade com as diretrizes de transparência acadêmica do projeto, a equipe documenta que utilizou ferramentas de **Inteligência Artificial generativa** como recurso de apoio na construção do *storyboard* da solução (Sprint 2), distribuindo seu uso em duas frentes controladas:
 
 1. **Geração das ilustrações visuais (Figura 10):** os quadros ilustrados das seis cenas foram gerados por síntese de imagem assistida por IA a partir de *prompts* descritivos elaborados pela equipe. Os comandos especificaram o personagem principal (Marcos Oliveira), o uniforme técnico, os cenários operacionais (casa de máquinas e computador do prédio), os elementos de interface (alertas mobile em vermelho e verde, semáforo de status no equipamento e ficha técnica no computador) e a progressão narrativa. Todas as imagens geradas passaram por rigorosa curadoria, refinamento e composição gráfica manual pela equipe para assegurar consistência visual e fidelidade à rotina predial da JLL;
 2. **Revisão gramatical e refinamento textual:** modelos de linguagem de grande porte (LLMs) foram empregados como apoio para revisão ortográfica, adequação gramatical e fluidez dos textos descritivos das cenas e das legendas do *storyboard*, garantindo coesão e padronização da linguagem acadêmica formal.
@@ -1556,7 +1556,7 @@
 &nbsp;&nbsp;&nbsp;&nbsp;No protótipo do Wokwi, os limites e prazos estão fixos no código do firmware, em constantes como `LIMITE_CONSUMO_ALTO_L` e `PRAZO_RECONHECIMENTO_MS` (seção 3.4.1.8), e mudar qualquer um deles exige recompilar e regravar o ESP32. Na plataforma, esses valores passam a ser configurados por tipo de ativo, e os testes a seguir verificam isso. A meta de 70% de cobertura fica entre os níveis considerados aceitável (60%) e louvável (75%) no Google [<sup>39</sup>](#r39), adequada a uma prova de conceito que concentra os testes nas regras de negócio, e os 5 minutos cobrem abrir o cadastro, alterar o limiar e enviar uma leitura de teste:
 
 - **(a) Limiares configuráveis:** com um dispositivo enviando leituras simuladas, um integrante que não escreveu o código altera, seguindo a documentação, o limiar de atenção do tipo HVAC e envia uma leitura que só ultrapassa o novo limiar. Meta: até 5 minutos entre o início da alteração e o alerta gerado com o novo valor, sem nenhuma mudança no repositório e com a mesma versão de firmware no dispositivo. O prazo de confirmação dos alertas ([**RF08**](#rf08)) é configurado e testado da mesma forma;
-- **(b) Testes automatizados:** relatório da ferramenta de cobertura da linguagem adotada. Meta: pelo menos 70% das linhas cobertas nos módulos de validação ([**RF06**](#rf06)), alertas ([**RF08**](#rf08)), consolidação ([**RF10**](#rf10)) e indicadores ([**RF12**](#rf12)), com todos os testes aprovados antes de cada *merge* na `develop`; e, após cada mudança no firmware, 100% dos casos de teste do protótipo aprovados (seção 3.4);
+- **(b) Testes automatizados:** relatório da ferramenta de cobertura da linguagem adotada. Meta: pelo menos 70% das linhas cobertas nos módulos de validação ([**RF06**](#rf06)), alertas ([**RF08**](#rf08)), consolidação ([**RF10**](#rf10)) e indicadores ([**RF12**](#rf12)), com todos os testes aprovados antes de cada integração ao ramo principal; e, após cada mudança no firmware, 100% dos casos de teste do protótipo aprovados (seção 3.4);
 - **(c) Implantação por módulos:** cadastrar um edifício só com HVAC, sem medidor de água. Meta: os alertas e o painel de HVAC funcionam, e as telas de água e de indicadores informam que não há medição, sem erro e sem mudança de código.
 
 #### 3.3.3.4. Roteiro de teste do RNF08 (portabilidade)
@@ -3149,7 +3149,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 &nbsp;&nbsp;&nbsp;&nbsp;O LCD I2C ganha telas para cada sensor, trocada por um botão com *debouncing* por hardware (filtro RC de 2 × 10 kΩ e 100 nF no `GPIO 35`), e o ESP32 se conecta ao Wi-Fi e a um broker MQTT, publica as leituras e o evento do botão e assina um tópico de comando que atua sobre um LED. As subseções 3.4.3.1 a 3.4.3.20 registram o objetivo, a ligação, o funcionamento e as limitações de cada sensor, e as subseções 3.4.3.21 a 3.4.3.24 fazem o mesmo para a comunicação MQTT. Os casos de teste, **CT39 a CT54**, continuam a numeração da seção 3.4.2 e descrevem a configuração do ambiente, a ação do usuário e a resposta esperada do sistema, em situações de sucesso e de falha.
 
-&nbsp;&nbsp;&nbsp;&nbsp;As situações partem da rotina das personas (seção 3.2.1). O técnico Marcos Oliveira precisa confiar no que o dispositivo mostra na casa de máquinas, mesmo com sinal fraco, e a JLL precisa que uma leitura com falha nunca seja confundida com uma medição real ([**RN08**](#rn08)) nem se perca quando a rede cai ([**RN07**](#rn07)). Cada caso indica a task do quadro do projeto e os requisitos que valida. Os casos executados registram o resultado obtido, o status e o vídeo de evidência.
+&nbsp;&nbsp;&nbsp;&nbsp;As situações partem da rotina das personas (seção 3.2.1). O técnico Marcos Oliveira precisa confiar no que o dispositivo mostra na casa de máquinas, mesmo com sinal fraco, e a JLL precisa que uma leitura com falha nunca seja confundida com uma medição real ([**RN08**](#rn08)) nem se perca quando a rede cai ([**RN07**](#rn07)). Cada caso indica a funcionalidade e os requisitos que valida. Os casos executados registram o resultado obtido, o status e o vídeo de evidência.
 
 #### 3.4.3.1. Objetivo do sensor de vazamento
 
@@ -3376,7 +3376,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 #### 3.4.3.21. Objetivo da comunicação MQTT
 
-&nbsp;&nbsp;&nbsp;&nbsp;A comunicação MQTT leva as leituras do dispositivo até a plataforma em nuvem ([**RF05**](#rf05)) e permite que os alertas cheguem aos usuários em tempo real ([**RF07**](#rf07)). Na task #115, o ESP32 passa a se conectar ao Wi-Fi e ao broker, com reconexão automática, e a convenção de tópicos é definida. Na task #116, o dispositivo passa a publicar as leituras de cada ciclo e o evento do botão e a assinar um tópico de comando, que liga e desliga um alerta nos LEDs.
+&nbsp;&nbsp;&nbsp;&nbsp;A comunicação MQTT leva as leituras do dispositivo até a plataforma em nuvem ([**RF05**](#rf05)) e permite que os alertas cheguem aos usuários em tempo real ([**RF07**](#rf07)). O ESP32 conecta-se ao Wi-Fi e ao broker, com reconexão automática e convenção de tópicos definida, publica as leituras de cada ciclo e o evento do botão e assina um tópico de comando, que liga e desliga um alerta nos LEDs.
 
 #### 3.4.3.22. Configuração do broker e do cliente de testes
 
@@ -3475,13 +3475,13 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 &nbsp;&nbsp;&nbsp;&nbsp;Salvo indicação contrária no próprio caso, todos os testes partem do ambiente abaixo:
 
-- **Firmware:** versão da `develop` com as tasks #108, #110, #112, #115, #116, #117 e #118 integradas, compilada com o `PERFIL_DEV`, com os sensores previstos na bancada da Sprint 3 (YF-S201, SCT-013, ZMPT101B, sensor de vazamento, AHT10 e VL53L0X). Um sensor habilitado e ausente sinaliza falha e interfere nos casos que observam os LEDs. Os dados de acesso do Wi-Fi e do broker ficam no arquivo de configuração fora do repositório (#115);
+- **Firmware:** versão integrada da Sprint 3, compilada com o `PERFIL_DEV`, com os sensores previstos na bancada da Sprint 3 (YF-S201, SCT-013, ZMPT101B, sensor de vazamento, AHT10 e VL53L0X). Um sensor habilitado e ausente sinaliza falha e interfere nos casos que observam os LEDs. Os dados de acesso do Wi-Fi e do broker ficam no arquivo de configuração fora do repositório;
 - **Montagem:** pinagem do [guia de montagem](outros/montagem-prototipo-fisico.md#materiais-e-conexões): `SCT-013-030` no `GPIO 39`, `ZMPT101B` no `GPIO 36`, sensor de vazamento alimentado em `3,3 V` com o sinal direto no `GPIO 34` (sem divisor de tensão), `AHT10` no barramento `Wire1` (`GPIO 16` e `17`, endereço `0x38`, alimentado em `3,3 V` e compartilhado com o `VL53L0X` no endereço `0x29`), LCD no barramento `Wire` (`GPIO 21` e `22`, endereço `0x27`), botão no `GPIO 35`, LEDs nos `GPIO 33` (verde), `25` (amarelo), `26` (vermelho), `32` (azul) e `4` (branco) e cartão microSD FAT32 inserido;
 - **Rede e broker:** roteador ou ponto de acesso do celular que possa ser desligado durante o teste, broker EMQX Cloud (seção 3.4.3.22) e um computador com o MQTTX Web inscrito em todos os tópicos do dispositivo (`{base}/#`);
 - **Instrumentos:** Monitor Serial em 115200 baud, multímetro, alicate amperímetro, carga resistiva conhecida (por exemplo, lâmpada incandescente ou aquecedor) ligada por uma extensão com o condutor de fase acessível, conta-gotas com água e celular para cronometrar e filmar;
 - **Segurança:** o primário do ZMPT101B e a extensão da carga ficam na tensão da rede (127 V). Montar e desmontar com a tomada desligada, não tocar nos bornes energizados e manter a água longe da eletrônica.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os tópicos e o formato do comando do Quadro 11 seguem a convenção documentada no [guia do código-fonte](outros/guia-codigo-fonte.md) (tasks #115 e #116). O prefixo `{base}` corresponde a `jll/{propriedade}/{ativo}`, a estrutura de tópicos do [**RF05**](#rf05).
+&nbsp;&nbsp;&nbsp;&nbsp;Os tópicos e o formato do comando do Quadro 11 seguem a convenção documentada no [guia do código-fonte](outros/guia-codigo-fonte.md). O prefixo `{base}` corresponde a `jll/{propriedade}/{ativo}`, a estrutura de tópicos do [**RF05**](#rf05).
 
 <div align="center">
 <sub>Quadro 11 – Tópicos e mensagens MQTT de referência para os testes</sub>
@@ -3506,30 +3506,30 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 #### 3.4.3.26. Resumo dos casos de teste
 
-&nbsp;&nbsp;&nbsp;&nbsp;O Quadro 12 resume os casos e liga cada um à funcionalidade e à task que valida. São 11 casos de sucesso e 5 de falha, cobrindo os seis sensores, o botão, os LEDs, o display e o MQTT (publicação e assinatura). Os sensores de presença (`VL53L0X`) e de tensão (`ZMPT101B`) aparecem nos CT48 e CT50, mas não têm caso de teste dedicado.
+&nbsp;&nbsp;&nbsp;&nbsp;O Quadro 12 resume os casos e liga cada um à funcionalidade e aos requisitos que valida. São 11 casos de sucesso e 5 de falha, cobrindo os seis sensores, o botão, os LEDs, o display e o MQTT (publicação e assinatura). Os sensores de presença (`VL53L0X`) e de tensão (`ZMPT101B`) aparecem nos CT48 e CT50, mas não têm caso de teste dedicado.
 
 <div align="center">
 <sub>Quadro 12 – Casos de teste do protótipo com MQTT e I2C</sub>
 </div>
 
-| CT | Cenário | Tipo | Funcionalidade (task) | Requisitos | Status |
+| CT | Cenário | Tipo | Funcionalidade | Requisitos | Status |
 |:---:|---|:---:|---|---|:---:|
-| [CT39](#ct39) | Identificação do perfil com todos os sensores (LED branco e display) | Sucesso | LEDs e perfis (#107, #108, #118) | RF04 | Aprovado |
-| [CT40](#ct40) | Inicialização com os três sensores | Sucesso | Integração dos sensores (#113, #114) | RF04, RN08 | Aprovado |
-| [CT41](#ct41) | Corrente com carga em relação ao alicate amperímetro | Sucesso | Sensor de energia (#107, #108) | RF04 | Aprovado |
-| [CT42](#ct42) | Temperatura e umidade do ambiente | Sucesso | Sensor de temperatura (#109, #110) | RF04 | Aprovado |
-| [CT43](#ct43) | Vazamento detectado e encerrado | Sucesso | Sensor de vazamento (#111, #112) | RF04, RF08 | Aprovado |
-| [CT44](#ct44) | Troca de tela com 50 acionamentos do botão | Sucesso | Botão (#117) | RNF04 | Aprovado |
-| [CT45](#ct45) | Telas do display I2C atualizadas a cada ciclo | Sucesso | Display LCD I2C (#117) | RF07 | Aprovado |
-| [CT46](#ct46) | Publicação do evento do botão | Sucesso | MQTT: *publish* (#116, #117) | RF05 | Aprovado |
-| [CT47](#ct47) | Conexão ao Wi-Fi e ao broker | Sucesso | MQTT: conexão (#115) | RF03, RF05 | Aprovado |
-| [CT48](#ct48) | Publicação da telemetria dos três sensores | Sucesso | MQTT: *publish* (#116) | RF05, RN07, RN08, RNF03 | Aprovado |
-| [CT49](#ct49) | Broker indisponível e reconexão | Falha | MQTT: reconexão (#115) | RF05, RN07 | Aprovado |
-| [CT50](#ct50) | Operação contínua por 2 minutos | Sucesso | Integração completa (#113, #114, #116) | RF04, RF05, RNF05 | Aprovado |
-| [CT51](#ct51) | Sensor de temperatura desconectado e reconectado | Falha | Tratamento de erro (#110, #114) | RF06, RN08 | Aprovado |
-| [CT52](#ct52) | Sensor de corrente desconectado e reconectado | Falha | Tratamento de erro (#108, #114) | RF06, RN08 | Aprovado |
-| [CT53](#ct53) | Fio de sinal do sensor de vazamento desconectado | Falha | Tratamento de erro (#112, #113) | RF06 | Aprovado |
-| [CT54](#ct54) | Queda do Wi-Fi e reconexão | Falha | MQTT: reconexão (#115) | RF03, RN07, RNF05 | Aprovado |
+| [CT39](#ct39) | Identificação do perfil com todos os sensores (LED branco e display) | Sucesso | LEDs e perfis | RF04 | Aprovado |
+| [CT40](#ct40) | Inicialização com os três sensores | Sucesso | Integração dos sensores | RF04, RN08 | Aprovado |
+| [CT41](#ct41) | Corrente com carga em relação ao alicate amperímetro | Sucesso | Sensor de energia | RF04 | Aprovado |
+| [CT42](#ct42) | Temperatura e umidade do ambiente | Sucesso | Sensor de temperatura | RF04 | Aprovado |
+| [CT43](#ct43) | Vazamento detectado e encerrado | Sucesso | Sensor de vazamento | RF04, RF08 | Aprovado |
+| [CT44](#ct44) | Troca de tela com 50 acionamentos do botão | Sucesso | Botão | RNF04 | Aprovado |
+| [CT45](#ct45) | Telas do display I2C atualizadas a cada ciclo | Sucesso | Display LCD I2C | RF07 | Aprovado |
+| [CT46](#ct46) | Publicação do evento do botão | Sucesso | MQTT: *publish* | RF05 | Aprovado |
+| [CT47](#ct47) | Conexão ao Wi-Fi e ao broker | Sucesso | MQTT: conexão | RF03, RF05 | Aprovado |
+| [CT48](#ct48) | Publicação da telemetria dos três sensores | Sucesso | MQTT: *publish* | RF05, RN07, RN08, RNF03 | Aprovado |
+| [CT49](#ct49) | Broker indisponível e reconexão | Falha | MQTT: reconexão | RF05, RN07 | Aprovado |
+| [CT50](#ct50) | Operação contínua por 2 minutos | Sucesso | Integração completa | RF04, RF05, RNF05 | Aprovado |
+| [CT51](#ct51) | Sensor de temperatura desconectado e reconectado | Falha | Tratamento de erro | RF06, RN08 | Aprovado |
+| [CT52](#ct52) | Sensor de corrente desconectado e reconectado | Falha | Tratamento de erro | RF06, RN08 | Aprovado |
+| [CT53](#ct53) | Fio de sinal do sensor de vazamento desconectado | Falha | Tratamento de erro | RF06 | Aprovado |
+| [CT54](#ct54) | Queda do Wi-Fi e reconexão | Falha | MQTT: reconexão | RF03, RN07, RNF05 | Aprovado |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -3548,7 +3548,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 |---|---|
 | **ID** | CT39 - PERFIL |
 | **Descrição** | Ligar o sistema com o `PERFIL_DEV` (todos os sensores) e conferir que o display indica o perfil com todos os sensores e que o LED branco pisca. |
-| **Objetivo** | Validar a identificação do perfil `PERFIL_DEV` pelo display e pelo LED branco (#118); [**RF04**](#rf04). |
+| **Objetivo** | Validar a identificação do perfil `PERFIL_DEV` pelo display e pelo LED branco; [**RF04**](#rf04). |
 | **Pré-condição** | Firmware compilado com `PERFIL_DEV` em `config.h`, cartão inserido e todos os sensores montados. |
 | **Procedimento de teste** | 1. Ligar o sistema com o `PERFIL_DEV`.<br>2. Observar o display e o LED branco. |
 | **Pós-condição / Resultado esperado** | - Display indicando o perfil com todos os sensores.<br>- LED branco piscando.<br>**Critério de aprovação:** Display e LED branco coerentes com o `PERFIL_DEV`. |
@@ -3571,7 +3571,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 |---|---|
 | **ID** | CT40 - SENSORES |
 | **Descrição** | Ligar o ESP32 recém-instalado, com os três sensores integrados, e observar a inicialização pelos LEDs, pelo LCD e pelo Monitor Serial, sem consultar o computador. |
-| **Objetivo** | Validar a inicialização do dispositivo com os três sensores no mesmo ESP32 (#113, #114); [**RF04**](#rf04), [**RN08**](#rn08). |
+| **Objetivo** | Validar a inicialização do dispositivo com os três sensores no mesmo ESP32; [**RF04**](#rf04), [**RN08**](#rn08). |
 | **Pré-condição** | Ambiente padrão, com o broker ativo, o ESP32 desligado, a sonda de vazamento seca e nenhuma carga no SCT-013-030. |
 | **Procedimento de teste** | 1. Ligar o ESP32 pelo USB.<br>2. Observar os LEDs, o LCD e o Monitor Serial nos primeiros 30 s (3 ciclos). |
 | **Pós-condição / Resultado esperado** | - Monitor Serial com `Reinicio: energia ligada`, o sensor ambiental `AHT10` no endereço `0x38` e `SD iniciado`.<br>- Teste de lâmpadas com os 5 LEDs acesos por cerca de 1 s; em seguida, verde aceso e branco piscando a cada 1 s (`PERFIL_DEV`) ou aceso fixo (outro perfil).<br>- LCD com a tela de abertura e `SD: OK`, trocando para a primeira tela de sensor ao fechar o 1º ciclo (10 s).<br>- A partir do 1º ciclo, uma linha por ciclo no serial com `[energia]`, `[vazamento]` e `[ambiente]` em `STATUS_NORMAL`, `SD=OK` e `LCD=OK`.<br>**Critério de aprovação:** Todos os itens atendidos e nenhuma combinação de falha nos LEDs. |
@@ -3593,7 +3593,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | Campo | Descrição |
 |---|---|
 | **ID** | CT41 - ENERGIA |
-| **Funcionalidade validada** | Leitura de corrente (#107, #108); [**RF04**](#rf04). |
+| **Funcionalidade validada** | Leitura de corrente; [**RF04**](#rf04). |
 | **Situação de uso** | A coordenadora Juliana Ribeiro compara o consumo de energia entre edifícios, por isso a corrente medida precisa ser compatível com a de um instrumento de referência. |
 | **Configuração do ambiente** | Ambiente padrão, com o SCT-013 abraçando só o condutor de fase da extensão, carga ligada e o alicate amperímetro na mesma fase, na escala de 200 A. |
 | **Ação do usuário** | 1. Com a carga ligada, anotar a `corrente_rms` do sensor durante 3 ciclos seguidos.<br>2. Anotar, nos mesmos ciclos, a leitura do alicate amperímetro. |
@@ -3617,7 +3617,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 |---|---|
 | **ID** | CT42 - AMBIENTE |
 | **Descrição** | Registrar a temperatura e a umidade do ambiente em 6 ciclos seguidos, soprando sobre o sensor para deixar o ar mais quente e depois mais frio, e conferir os valores no LCD e no Monitor Serial. |
-| **Objetivo** | Validar a leitura de temperatura e umidade do ambiente (#109, #110); [**RF04**](#rf04). A temperatura do ambiente é usada para relacionar o consumo da climatização às condições da sala. |
+| **Objetivo** | Validar a leitura de temperatura e umidade do ambiente; [**RF04**](#rf04). A temperatura do ambiente é usada para relacionar o consumo da climatização às condições da sala. |
 | **Pré-condição** | Ambiente padrão, com o sensor `AHT10` ligado e estabilizado antes dos sopros. |
 | **Procedimento de teste** | 1. Registrar a temperatura e a umidade de 6 ciclos seguidos (1 minuto) no Monitor Serial.<br>2. Durante os ciclos, soprar sobre o sensor tentando deixar o ar mais quente e depois mais frio.<br>3. Conferir a tela do ambiente no LCD em relação ao Monitor Serial. |
 | **Pós-condição / Resultado esperado** | - Temperatura e umidade registradas nos 6 ciclos seguidos.<br>- Os valores mudam com os sopros, mostrando que o sensor responde à variação do ar.<br>- LCD com `T:xx.xC U:xx%` igual ao serial do mesmo ciclo.<br>**Critério de aprovação:** Todos os itens atendidos. O caso verifica a resposta do sensor, sem comparação com um termômetro de referência. |
@@ -3640,10 +3640,10 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 |---|---|
 | **ID** | CT43 - VAZAMENTO |
 | **Descrição** | Molhar a sonda de vazamento com água, observar a detecção e, depois de secá-la, observar o retorno ao estado normal. Um vazamento sob uma bomba molha a sonda: o técnico precisa ser avisado logo e o aviso precisa sumir depois que a área seca. |
-| **Objetivo** | Validar a detecção e o encerramento do vazamento (#111, #112); [**RF04**](#rf04), [**RF08**](#rf08). |
+| **Objetivo** | Validar a detecção e o encerramento do vazamento; [**RF04**](#rf04), [**RF08**](#rf08). |
 | **Pré-condição** | Ambiente padrão, com a sonda seca, os limiares `LIMIAR_MOLHADO_MV` e `LIMIAR_SECO_MV` já calibrados, conta-gotas com água e cronômetro. |
 | **Procedimento de teste** | 1. Observar 2 ciclos com a sonda seca.<br>2. Pingar 2 gotas de água sobre as trilhas da sonda e iniciar o cronômetro.<br>3. Secar a sonda com um tecido e observar 2 ciclos. |
-| **Pós-condição / Resultado esperado** | - Sonda seca: LCD com `SECO` e `Sem vazam.`.<br>- Sonda molhada: `Vazamento: sensor MOLHADO` no serial em até 10 s após a gota, no fechamento do ciclo (#112); no mesmo ciclo, LCD com `MOLHADO` e `VAZAMENTO!`.<br>- Após secar: o LCD volta a `SECO` em até 2 ciclos.<br>**Critério de aprovação:** Todos os itens atendidos. |
+| **Pós-condição / Resultado esperado** | - Sonda seca: LCD com `SECO` e `Sem vazam.`.<br>- Sonda molhada: `Vazamento: sensor MOLHADO` no serial em até 10 s após a gota, no fechamento do ciclo; no mesmo ciclo, LCD com `MOLHADO` e `VAZAMENTO!`.<br>- Após secar: o LCD volta a `SECO` em até 2 ciclos.<br>**Critério de aprovação:** Todos os itens atendidos. |
 | **Resultado obtido** | Com a sonda seca, o sistema permaneceu no estado normal. Ao molhar a sonda, o sistema identificou e sinalizou o vazamento, aguardando-se o tempo previsto. O LCD exibiu as indicações conforme o esperado. Após a secagem da sonda, o sistema retornou ao estado normal. |
 | **Status** | Aprovado |
 | **Observações** | Tipo: Sucesso. Evidências: vídeo. |
@@ -3663,7 +3663,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 |---|---|
 | **ID** | CT44 - BOTÃO |
 | **Descrição** | Apertar o botão 50 vezes e conferir se o Monitor Serial registra cada acionamento. O técnico, às vezes de luvas, aperta o botão para ver cada sensor; um toque não pode pular nem repetir telas. |
-| **Objetivo** | Validar o botão com *debouncing* por hardware (#117); [**RNF04**](#rnf04). |
+| **Objetivo** | Validar o botão com *debouncing* por hardware; [**RNF04**](#rnf04). |
 | **Pré-condição** | Ambiente padrão, com pelo menos 1 ciclo já fechado (telas do LCD prontas) e o Monitor Serial aberto. |
 | **Procedimento de teste** | 1. Apertar o botão 50 vezes, com cerca de 1 s entre os toques, contando os toques.<br>2. Acompanhar a contagem das linhas `botao=` no Monitor Serial. |
 | **Pós-condição / Resultado esperado** | - Exatamente 50 linhas `botao=` no serial, numeradas de 1 a 50, sem número repetido ou pulado.<br>**Critério de aprovação:** 50 toques geram 50 eventos. |
@@ -3686,7 +3686,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 |---|---|
 | **ID** | CT45 - DISPLAY |
 | **Descrição** | Percorrer as telas do display LCD pelo botão e conferir a atualização dos valores a cada ciclo. Sem celular à mão, o técnico confere no próprio dispositivo os valores atuais de cada sensor. |
-| **Objetivo** | Validar o display LCD 16×2 I2C com as telas de cada sensor (#117); [**RF07**](#rf07). |
+| **Objetivo** | Validar o display LCD 16×2 I2C com as telas de cada sensor; [**RF07**](#rf07). |
 | **Pré-condição** | Ambiente padrão, com a carga ligada ao SCT-013 e o Monitor Serial aberto. |
 | **Procedimento de teste** | 1. Percorrer todas as telas com o botão, anotando o conteúdo de cada uma.<br>2. Parar na tela 1 da energia e observar 3 ciclos.<br>3. Comparar os valores da tela com a linha do serial do mesmo ciclo. |
 | **Pós-condição / Resultado esperado** | - Telas presentes: água (2 telas), energia (3 telas: tensão e corrente; energia e estado; nível DC), vazamento (1 tela), ambiente (1 tela) e presença (1 tela), seguidas da tela reservada de vibração com `sem sensor`.<br>- Cada linha com até 16 caracteres, sem caracteres estranhos nem restos da tela anterior.<br>- Na tela parada, valor atualizado a cada ciclo (10 s) e igual ao do serial da mesma `amostra`.<br>- `LCD=OK` em todos os ciclos.<br>**Critério de aprovação:** Todos os itens atendidos. |
@@ -3708,7 +3708,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | Campo | Descrição |
 |---|---|
 | **ID** | CT46 - MQTT |
-| **Funcionalidade validada** | *Publish* do evento do botão (#116, #117); [**RF05**](#rf05). |
+| **Funcionalidade validada** | *Publish* do evento do botão; [**RF05**](#rf05). |
 | **Situação de uso** | O acionamento local do dispositivo fica registrado na plataforma, por exemplo, para saber quando o técnico Marcos Oliveira conferiu o equipamento. |
 | **Configuração do ambiente** | Ambiente padrão, conectado, com o celular filmando a tela do computador e o botão. |
 | **Ação do usuário** | 1. Apertar o botão 10 vezes, com cerca de 2 s entre os toques. |
@@ -3731,7 +3731,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | Campo | Descrição |
 |---|---|
 | **ID** | CT47 - MQTT |
-| **Funcionalidade validada** | Conexão Wi-Fi e MQTT (#115); [**RF03**](#rf03), [**RF05**](#rf05). |
+| **Funcionalidade validada** | Conexão Wi-Fi e MQTT; [**RF03**](#rf03), [**RF05**](#rf05). |
 | **Situação de uso** | Na instalação, o dispositivo precisa entrar sozinho na rede do prédio e avisar a plataforma que está ativo. |
 | **Configuração do ambiente** | Ambiente padrão, com o MQTTX Web conectado ao broker e inscrito em `{base}/#`, o ESP32 desligado e um cronômetro. |
 | **Ação do usuário** | 1. Ligar o ESP32 e iniciar o cronômetro.<br>2. Acompanhar o Monitor Serial e o MQTTX Web. |
@@ -3754,7 +3754,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | Campo | Descrição |
 |---|---|
 | **ID** | CT48 - MQTT |
-| **Funcionalidade validada** | *Publish* dos sensores (#116); [**RF05**](#rf05), [**RN07**](#rn07), [**RN08**](#rn08), [**RNF03**](#rnf03). |
+| **Funcionalidade validada** | *Publish* dos sensores; [**RF05**](#rf05), [**RN07**](#rn07), [**RN08**](#rn08), [**RNF03**](#rnf03). |
 | **Situação de uso** | A plataforma precisa receber cada leitura com a origem, a unidade e o status para registrar o consumo e isolar as falhas, base dos indicadores que o consultor Pedro Vaz acompanha. |
 | **Configuração do ambiente** | Ambiente padrão, com o CT47 aprovado e a carga ligada ao SCT-013. |
 | **Ação do usuário** | 1. Acompanhar `{base}/telemetria` no MQTTX Web por 1 minuto e 10 segundos (cerca de 7 ciclos).<br>2. Em 3 desses ciclos, comparar os payloads com a linha do serial da mesma amostra. |
@@ -3777,7 +3777,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | Campo | Descrição |
 |---|---|
 | **ID** | CT49 - MQTT |
-| **Funcionalidade validada** | Reconexão automática ao broker (#115); [**RF05**](#rf05), [**RN07**](#rn07). |
+| **Funcionalidade validada** | Reconexão automática ao broker; [**RF05**](#rf05), [**RN07**](#rn07). |
 | **Situação de uso** | O servidor do broker para sem a rede do prédio cair; o dispositivo continua medindo e volta sozinho. |
 | **Configuração do ambiente** | Ambiente padrão, conectado, com o Wi-Fi mantido e o broker EMQX Cloud ativo, com acesso ao console. |
 | **Ação do usuário** | 1. Parar o broker pelo botão *Stop* do console do EMQX Cloud por pelo menos 60 s.<br>2. Religar pelo botão *Start* e cronometrar até a mensagem `online`. |
@@ -3796,7 +3796,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | Campo | Descrição |
 |---|---|
 | **ID** | CT50 - MQTT |
-| **Funcionalidade validada** | Integração completa com MQTT (#113, #114, #116); [**RF04**](#rf04), [**RF05**](#rf05), [**RNF05**](#rnf05). |
+| **Funcionalidade validada** | Integração completa com MQTT; [**RF04**](#rf04), [**RF05**](#rf05), [**RNF05**](#rnf05). |
 | **Situação de uso** | Durante uma verificação de bancada, o dispositivo deve medir, exibir e publicar continuamente enquanto o técnico alterna as telas. |
 | **Configuração do ambiente** | Ambiente padrão, conectado, com a carga ligada, os sensores de vazão de água (YF-S201), passagem (VL53L0X) e temperatura ambiente (AHT10) habilitados e o cliente MQTT gravando o histórico. |
 | **Ação do usuário** | 1. Deixar o sistema funcionando por 2 minutos, apertando o botão uma vez por minuto.<br>2. Durante a janela, fazer água passar pelo sensor de vazão, realizar uma passagem diante do sensor de distância e acompanhar a leitura da temperatura ambiente.<br>3. Conferir as leituras no Monitor Serial e no histórico do cliente MQTT. |
@@ -3815,7 +3815,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | Campo | Descrição |
 |---|---|
 | **ID** | CT51 - FALHA |
-| **Funcionalidade validada** | Tratamento de erro do sensor de temperatura (#110, #114); [**RF06**](#rf06), [**RN08**](#rn08). |
+| **Funcionalidade validada** | Tratamento de erro do sensor de temperatura; [**RF06**](#rf06), [**RN08**](#rn08). |
 | **Situação de uso** | Um fio solto no sensor não pode virar uma temperatura errada na base: a leitura precisa sair marcada como falha e voltar sozinha quando o fio é recolocado. |
 | **Configuração do ambiente** | Ambiente padrão, com o sensor ambiente em `STATUS_NORMAL`. |
 | **Ação do usuário** | 1. Com o ESP32 ligado, retirar o jumper de SDA (GPIO 16) do sensor.<br>2. Observar 3 ciclos.<br>3. Recolocar o jumper e observar 3 ciclos. |
@@ -3834,7 +3834,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | Campo | Descrição |
 |---|---|
 | **ID** | CT52 - FALHA |
-| **Funcionalidade validada** | Tratamento de erro do sensor de corrente (#108, #114); [**RF06**](#rf06), [**RN08**](#rn08). |
+| **Funcionalidade validada** | Tratamento de erro do sensor de corrente; [**RF06**](#rf06), [**RN08**](#rn08). |
 | **Situação de uso** | O SCT-013 se solta do conector no quadro elétrico; o sistema deve sinalizar a falha e preservar a energia acumulada até a leitura ser restabelecida. |
 | **Configuração do ambiente** | Ambiente padrão, com a carga ligada e a energia em `STATUS_NORMAL`. |
 | **Ação do usuário** | 1. Com o ESP32 ligado, retirar o plugue do SCT-013 do jack P2.<br>2. Observar 3 ciclos.<br>3. Recolocar o plugue e observar 3 ciclos. |
@@ -3853,7 +3853,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | Campo | Descrição |
 |---|---|
 | **ID** | CT53 - FALHA |
-| **Funcionalidade validada** | Tratamento de erro do sensor de vazamento (#112, #113); [**RF06**](#rf06). |
+| **Funcionalidade validada** | Tratamento de erro do sensor de vazamento; [**RF06**](#rf06). |
 | **Situação de uso** | O fio de sinal da sonda se solta; o dispositivo não pode gerar um vazamento falso nem travar. |
 | **Configuração do ambiente** | Ambiente padrão, com a sonda seca e o módulo alimentado em 3,3 V, com o sinal S ligado direto ao GPIO 34, sem divisor de tensão. |
 | **Ação do usuário** | 1. Com o ESP32 ligado, retirar o fio S do GPIO 34, deixando o pino sem ligação.<br>2. Pingar água na sonda e observar 3 ciclos.<br>3. Reconectar o fio, secar a sonda e repetir a gota do [CT43](#ct43). |
@@ -3872,7 +3872,7 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 | Campo | Descrição |
 |---|---|
 | **ID** | CT54 - MQTT |
-| **Funcionalidade validada** | Reconexão automática ao Wi-Fi (#115); [**RF03**](#rf03), [**RN07**](#rn07), [**RNF05**](#rnf05). |
+| **Funcionalidade validada** | Reconexão automática ao Wi-Fi; [**RF03**](#rf03), [**RN07**](#rn07), [**RNF05**](#rnf05). |
 | **Situação de uso** | O sinal some no subsolo: o dispositivo não pode parar de medir e precisa voltar sozinho à rede. |
 | **Configuração do ambiente** | Ambiente padrão, conectado, com o ponto de acesso que pode ser desligado, o MQTTX Web aberto e um cronômetro. |
 | **Ação do usuário** | 1. Anotar a última `amostra` publicada e desligar o ponto de acesso.<br>2. Manter desligado por 60 s (6 ciclos).<br>3. Religar o ponto de acesso e cronometrar até a mensagem `online`. |

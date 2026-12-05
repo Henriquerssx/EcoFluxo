@@ -361,7 +361,7 @@ cd g01
 1. `database/schema.sql`: cria as tabelas, os tipos e as regras de acesso.
 2. `database/seeds.sql`: cadastra o local da bancada, os 4 ativos (caixa d'água, caixa de energia, ar-condicionado e presença de pessoas) e o dispositivo `esp32-bancada-01`. Antes de executar, troque o `mac_address` de exemplo (`AA:BB:CC:DD:EE:FF`) pelo MAC real do ESP32. O script pode ser executado de novo sem duplicar nada.
 
-&ensp; **Banco que já estava em uso (antes do envio pelo cartão microSD, #203):** não rode o `schema.sql` nem o `seeds.sql`. Rode só `database/migracao-envio-sd.sql`, nesta ordem:
+&ensp; **Banco que já estava em uso (antes do envio pelo cartão microSD):** não rode o `schema.sql` nem o `seeds.sql`. Rode só `database/migracao-envio-sd.sql`, nesta ordem:
 
 1. Pare o backend. Banco e backend mudam juntos: backend novo com banco antigo, ou o contrário, falha em todo lote de telemetria. Com o backend parado, o ESP32 guarda as leituras no cartão e as reenvia depois.
 2. No SQL Editor, rode o **passo 1** da migração (só conferência) e leia os números.
@@ -535,7 +535,7 @@ docker compose down               # parar
 
 1. **Backend no Render (`render.yaml`):** crie um serviço via **New > Blueprint** (usando [`render.yaml`](../../render.yaml) na raiz) ou **New > Web Service (Docker)** apontando para `./src/backend/Dockerfile` (contexto `./src/backend`, *healthcheck* `/api/saude`). O backend lê automaticamente `PORT` do Render com bind em `0.0.0.0` e aceita `TRUST_PROXY` (`1` por padrão para evitar *spoofing* em acesso direto ao Render; ajuste para `2` se validar que todo tráfego passa exclusivamente por Vercel → Render). Cadastre no cofre do Render `SUPABASE_URL`, `SUPABASE_CHAVE_SERVICO`, `MQTT_URL`, `MQTT_USUARIO`, `MQTT_SENHA`, `SESSAO_SEGREDO` e `MFA_CHAVE_CRIPTO` (ou `generateValue`), `PAINEL_URL` e, opcionalmente, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` e `GEMINI_API_KEY`.
 2. **Frontend na Vercel (`src/frontend`):** importe o repositório com **Root Directory** = `src/frontend` (configurado com [`src/frontend/vercel.json`](../frontend/vercel.json)) e defina apenas `BACKEND_URL=https://<seu-backend>.onrender.com` (sem barra no final). Toda chamada `/api/*` passa pelo rewrite HTTPS da Vercel no mesmo domínio.
-3. **Fechar a integração HTTPS e OAuth:** copie a URL pública da Vercel (`https://<seu-app>.vercel.app`), configure-a em `PAINEL_URL` no Render, adicione `https://<seu-app>.vercel.app/redefinir-senha` em **Supabase > Authentication > URL Configuration > Redirect URLs** e, se usar o Login com Google (`#205`), cadastre `https://<seu-app>.vercel.app/api/auth/google/callback` no **Google Cloud Console**.
+3. **Fechar a integração HTTPS e OAuth:** copie a URL pública da Vercel (`https://<seu-app>.vercel.app`), configure-a em `PAINEL_URL` no Render, adicione `https://<seu-app>.vercel.app/redefinir-senha` em **Supabase > Authentication > URL Configuration > Redirect URLs** e, se usar o Login com Google, cadastre `https://<seu-app>.vercel.app/api/auth/google/callback` no **Google Cloud Console**.
 4. **Validar online e instalar a PWA:** acesse `https://<seu-app>.vercel.app`, teste o login dos três perfis (`RF01`), confirme a telemetria ao vivo do ESP32 no painel e verifique `/icons/icon-192.png`, `/icons/icon-512.png`, `/manifest.webmanifest` e a instalação da PWA. O guia completo está em [`document/outros/infraestrutura_nuvem_card133.md`](../../document/outros/infraestrutura_nuvem_card133.md).
 
 ### 7. Executar os testes

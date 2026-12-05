@@ -95,10 +95,10 @@ O cliente MQTT do ESP-IDF foi escolhido no lugar do PubSubClient porque publica 
 | Subtópico | Sentido | QoS | Retido | Conteúdo |
 |---|---|:---:|:---:|---|
 | `status` | ESP32 → broker | 1 | Sim | `online` ao conectar; `offline`, publicado pelo broker (*Last Will*), quando a conexão cai |
-| `telemetria` | ESP32 → broker | 1 | Não | JSON com os campos do RF05: `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade` e `status` (task #116) |
-| `evento/botao` | ESP32 → broker | 1 | Não | JSON com o número do acionamento e a tela exibida no LCD (task #116) |
-| `comando` | broker → ESP32 | 1 | Sim | JSON `{"comando":"led_alerta","acao":"ligar"\|"desligar"}` (task #116); também aceita `buzzer` para testes manuais |
-| `comando/buzzer` | broker → ESP32 | 1 | Sim | JSON `{"comando":"buzzer","acao":"on","alerta_id":"<id>"}` ou `{"comando":"buzzer","acao":"off"}` (também aceita `"ON"`/`"OFF"` e `"ligar"`/`"desligar"`, `alerta_id` opcional; card #207); aviso curto sem retain: `{"comando":"buzzer","acao":"bipe","vezes":2}` (2 bipes em Atenção, 3 em Crítico) |
+| `telemetria` | ESP32 → broker | 1 | Não | JSON com os campos do RF05: `device_id`, `sensor_id`, `timestamp_coleta`, `tipo_medicao`, `valor`, `unidade` e `status` |
+| `evento/botao` | ESP32 → broker | 1 | Não | JSON com o número do acionamento e a tela exibida no LCD |
+| `comando` | broker → ESP32 | 1 | Sim | JSON `{"comando":"led_alerta","acao":"ligar"\|"desligar"}`; também aceita `buzzer` para testes manuais |
+| `comando/buzzer` | broker → ESP32 | 1 | Sim | JSON `{"comando":"buzzer","acao":"on","alerta_id":"<id>"}` ou `{"comando":"buzzer","acao":"off"}` (também aceita `"ON"`/`"OFF"` e `"ligar"`/`"desligar"`, `alerta_id` opcional); aviso curto sem retain: `{"comando":"buzzer","acao":"bipe","vezes":2}` (2 bipes em Atenção, 3 em Crítico) |
 | `evento/buzzer` | ESP32 → broker | 1 | Sim | JSON com o modo do buzzer (`continuo`, `aviso` ou `desligado`), publicado a cada mudança |
 | `evento/sd` | ESP32 → broker | 1 | Sim | JSON com o estado do cartão (`ok` ou `falha`, com o motivo) |
 | `sync/pedido` | ESP32 → broker | 1 | Não | Pergunta qual a última amostra gravada de cada sensor |

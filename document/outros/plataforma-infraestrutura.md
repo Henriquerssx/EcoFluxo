@@ -2,7 +2,7 @@
 
 **Projeto:** EcoFluxo | **Grupo:** 1 — HydroVolt | **Parceiro de Negócio:** JLL  
 **Documentação Principal:** [documentacao.md](../documentacao.md#335-arquitetura-da-solução-sprint-3) | **Scripts SQL:** [`database/schema.sql`](../../database/schema.sql) e [`database/seeds.sql`](../../database/seeds.sql)  
-**Última atualização:** 02/12/2026 | **Versão:** 1.3 (Inclusão da camada PWA offline e sincronização idempotente — cards `#187` e `#214`)
+**Última atualização:** 02/12/2026 | **Versão:** 1.3 (Inclusão da camada PWA offline e sincronização idempotente)
 
 ---
 
@@ -31,9 +31,9 @@
 
 Este documento consolida a especificação técnica das camadas de **Comunicação** e **Aplicação** da plataforma **EcoFluxo**, complementando a visão geral da arquitetura descrita na [seção 3.3.5 da documentação principal](../documentacao.md#335-arquitetura-da-solução-sprint-3):
 
-- **Persistência e APIs em Nuvem (Supabase / PostgreSQL 15):** armazenamento de séries temporais multi-sensor, controle de acesso por perfil (RBAC/RLS), verificação em 2 etapas **2FA/TOTP** (`public.user_mfa` com `AES-256-GCM` e RPCs atômicas em `database/migracao-mfa-2fa.sql`, card `#206`) e suporte à consolidação diária D-1 para indicadores ESG; a entrega em tempo real à interface é feita pelo backend Express via **Server-Sent Events (`SSE` em `/api/eventos`)**.
+- **Persistência e APIs em Nuvem (Supabase / PostgreSQL 15):** armazenamento de séries temporais multi-sensor, controle de acesso por perfil (RBAC/RLS), verificação em 2 etapas **2FA/TOTP** (`public.user_mfa` com `AES-256-GCM` e RPCs atômicas em `database/migracao-mfa-2fa.sql`) e suporte à consolidação diária D-1 para indicadores ESG; a entrega em tempo real à interface é feita pelo backend Express via **Server-Sent Events (`SSE` em `/api/eventos`)**.
 - **Mensageria e Infraestrutura (Docker / Broker MQTT / Nuvem):** roteamento assíncrono de telemetrias e alertas via MQTT (`QoS 1`, TLS) e empacotamento dos serviços de borda/nuvem em containers.
-- **Cliente PWA e Sincronização Idempotente (`#187`):** interface Next.js instalável como **Progressive Web App (PWA)** (`manifest.webmanifest`, *Service Worker* `public/sw.js` com *Cache Storage* isolado por conta e fila offline em *IndexedDB* `ecofluxo-offline`), integrada ao backend (`idempotenciaService.js`) com `Idempotency-Key`, `X-EcoFluxo-Autor` e sondagem de conectividade em `/api/saude`.
+- **Cliente PWA e Sincronização Idempotente:** interface Next.js instalável como **Progressive Web App (PWA)** (`manifest.webmanifest`, *Service Worker* `public/sw.js` com *Cache Storage* isolado por conta e fila offline em *IndexedDB* `ecofluxo-offline`), integrada ao backend (`idempotenciaService.js`) com `Idempotency-Key`, `X-EcoFluxo-Autor` e sondagem de conectividade em `/api/saude`.
 
 ---
 
@@ -500,10 +500,10 @@ flowchart TD
 
 ### 4.1 Broker MQTT e Containerização (Docker)
 
-- **Broker em uso:** EMQX Cloud (plano Serverless), com TLS na porta `8883`, QoS 1 e ACL por usuário (seção 3.4.3.22 da documentação). Não há broker local: o Docker sobe só o backend e o painel (card #180).
-- **Documentação detalhada:** [infraestrutura Docker (#132)](infraestrutura_docker_card132.md).
+- **Broker em uso:** EMQX Cloud (plano Serverless), com TLS na porta `8883`, QoS 1 e ACL por usuário (seção 3.4.3.22 da documentação). Não há broker local: o Docker sobe só o backend e o painel.
+- **Documentação detalhada:** [infraestrutura Docker](infraestrutura_docker_card132.md).
 
 ### 4.2 Orquestração e Implantação em Nuvem
 
-- **Serviço:** Integração do Broker MQTT (EMQX Cloud) ao backend Docker em processo persistente (`src/backend`, local durante a bancada, com o blueprint `render.yaml` previsto, cards `#188`/`#189`), com a API publicada em modo *serverless* na **Vercel** (`src/backend/api/index.js`); o backend é o único serviço que grava no Supabase e expõe REST, 2FA/TOTP (`mfaService.js`), SSE (`/api/eventos`), `/api/saude` e sincronização idempotente (`idempotenciaService.js`), e à aplicação web/mobile **PWA** na **Vercel** (`src/frontend`, `vercel.json`, `manifest.webmanifest`, `public/sw.js`, *IndexedDB* e rewrite *first-party* `/api/*` → `BACKEND_URL`).
-- **Documentação detalhada:** [infraestrutura em nuvem (#133 e #189)](infraestrutura_nuvem_card133.md).
+- **Serviço:** Integração do Broker MQTT (EMQX Cloud) ao backend Docker em processo persistente (`src/backend`, local durante a bancada, com o blueprint `render.yaml` previsto), com a API publicada em modo *serverless* na **Vercel** (`src/backend/api/index.js`); o backend é o único serviço que grava no Supabase e expõe REST, 2FA/TOTP (`mfaService.js`), SSE (`/api/eventos`), `/api/saude` e sincronização idempotente (`idempotenciaService.js`), e à aplicação web/mobile **PWA** na **Vercel** (`src/frontend`, `vercel.json`, `manifest.webmanifest`, `public/sw.js`, *IndexedDB* e rewrite *first-party* `/api/*` → `BACKEND_URL`).
+- **Documentação detalhada:** [infraestrutura em nuvem](infraestrutura_nuvem_card133.md).
