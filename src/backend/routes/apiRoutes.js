@@ -77,7 +77,7 @@ apiRoutes.get('/comparacao', exigirPerfil('consultor'), obterComparacao);
 apiRoutes.get('/sensores-agua', exigirPerfil('gestor'), obterSensoresAgua);   // cartão Medidor de água (Visão geral do gestor)
 apiRoutes.get('/sensores-agua/consolidado', exigirPerfil('gestor', 'consultor'), obterConsolidadoAgua);
 apiRoutes.post('/sensores-agua/identificar', exigirPerfil('gestor'), express.json({ limit: '2kb' }), identificarSensorAgua);
-// Luz de alerta comandada pelo painel (CT55): acender, apagar ou voltar ao estado dos alertas.
+// Luz de alerta comandada pelo painel (CT56): acender, apagar ou voltar ao estado dos alertas.
 apiRoutes.get('/luz-alerta', exigirPerfil('gestor'), obterLuzAlerta);
 apiRoutes.post('/luz-alerta', exigirPerfil('gestor'), express.json({ limit: '1kb' }), comandarLuzAlerta);
 // Fechamento automático do consumo de ontem (D-1, 00:05 BRT): Visão geral do gestor e Indicadores/Exportar do

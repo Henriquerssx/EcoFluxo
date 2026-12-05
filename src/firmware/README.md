@@ -12,8 +12,8 @@
 ```text
   Sensores (I2C Wire1 / ADC / Pulso / RS485 Modbus) ──► ESP32 (sketch.ino + tarefas FreeRTOS)
                                              │
-                                             ├──► Cartão microSD (FAT32 / CSV local)
-                                             ├──► LCD 16×2 (I2C Wire) + 5 LEDs + Botão
+                                             ├──► Cartão microSD (FAT32 / CSV local + reenvio FIFO)
+                                             ├──► LCD 16×2 (I2C Wire) + 5 LEDs + Buzzer + Botão
                                              └──► Wi-Fi 2,4 GHz ─► EMQX Cloud (MQTTS :8883, QoS 1)
                                                                        │
                                                                        ▼
@@ -22,12 +22,12 @@
 
 1. A cada ciclo (`INTERVALO_MS = 10 s` em bancada; `30 s` previstos em operação), o `sketch.ino` lê todos os sensores do perfil escolhido em `config.h`.
 2. Leituras fisicamente impossíveis recebem `STATUS_SENSOR_FAULT` e são gravadas sem contaminar os acumulados (`RF04`, `RF06`, `RN08`).
-3. Cada medição é salva em arquivo `.csv` no cartão microSD (contingência offline, `RF03` / `RN07` / `RNF05`) e, quando há conexão ativa, publicada em JSON no broker MQTT (`jll/{propriedade}/{ativo}/telemetria`, `RF05`).
+3. Cada medição é salva em arquivo `.csv` no cartão microSD (contingência offline, `RF03` / `RN07` / `RNF05`) e, quando há conexão ativa, publicada em JSON no broker MQTT (`jll/{propriedade}/{ativo}/telemetria` ou `telemetria/lote`, `RF05`) com confirmação `PUBACK`.
 4. O relógio é sincronizado por NTP (`pool.ntp.br` / `a.st1.ntp.br`, UTC-3). Enquanto não há hora válida, `boot_id` e `uptime_s` permitem reconstruir a cronologia.
 5. O botão físico (`GPIO 35`) tem duas funções: **toque curto** alterna a tela do LCD; **segurar por 10 s** abre ou fecha o portal cativo de configuração Wi-Fi (rede `EcoFluxo`, página `http://4.3.2.1`, credencial salva na NVS).
-6. O Watchdog (`esp_task_wdt`) monitora `loop()` e as tarefas dos sensores de energia, presença, vibração e botão; em caso de travamento, reinicia o ESP32 e restaura os contadores do microSD.
+6. O Watchdog (`esp_task_wdt`) monitora `loop()` e as tarefas dos sensores de energia, presença, vibração, ultrassom e botão; em caso de travamento, reinicia o ESP32 e restaura os contadores do microSD.
 
-> **Comportamento em queda de conexão (offline):** durante uma queda de Wi-Fi ou MQTT, o firmware continua operando localmente e **as leituras ficam gravadas no cartão microSD**, desde que a gravação no cartão esteja funcionando normalmente (cartão FAT32 inserido e sem falha de escrita/`SD!` no LCD). **Esta versão do firmware ainda não reenvia automaticamente essas leituras para o broker MQTT quando a conexão retorna** — os registros do período offline permanecem salvos nos arquivos `.csv` do cartão.
+> **Comportamento em queda de conexão (offline):** durante uma queda de Wi-Fi ou MQTT, o firmware continua operando localmente e **as leituras ficam gravadas no cartão microSD**, desde que a gravação no cartão esteja funcionando normalmente (cartão FAT32 inserido e sem falha de escrita/`SD!` no LCD). **Quando a conexão retorna, o módulo `envio.cpp` negocia o ponto de retomada com a plataforma (`sync/pedido` → `sync/resposta`) e reenvia automaticamente as leituras pendentes em ordem cronológica (FIFO)**, individualmente ou em lotes (`telemetria/lote`), avançando o cursor apenas após o `PUBACK` (`QoS 1`).
 
 ---
 
@@ -226,4 +226,4 @@ O simulador da Sprint 1 está disponível online em [wokwi.com/projects/47842081
 | ESP32 não conecta ao Wi-Fi | Confirme que a rede é **2,4 GHz** com SSID e senha padrão (redes puras de 5 GHz, 802.1X corporativo e portal cativo externo não são suportados). |
 | Falha no upload via porta USB | Verifique o cabo de dados, instale o driver USB-Serial (CP210x/CH340) e, se necessário, mantenha o botão **BOOT** pressionado ao iniciar a gravação. |
 | Erro de cartão (`SD!`) no LCD | Formate o cartão microSD em **FAT32** e confira as conexões SPI (`CS=5`, `SCK=18`, `MISO=19`, `MOSI=23`). Enquanto houver falha de escrita no microSD, as leituras de períodos sem conexão não ficam salvas localmente. |
-| Desconexão frequente no MQTT | Verifique no firewall da rede a liberação das portas **TCP `8883`** (EMQX Cloud) e **UDP `123`** (NTP), e valide o certificado `MQTT_CA_CERT` em `segredos.h`. Durante quedas de conexão, as leituras continuam sendo gravadas no microSD (se o cartão estiver funcionando), mas esta versão do firmware ainda não as reenvia automaticamente ao reconectar. |
+| Desconexão frequente no MQTT | Verifique no firewall da rede a liberação das portas **TCP `8883`** (EMQX Cloud) e **UDP `123`** (NTP), e valide o certificado `MQTT_CA_CERT` em `segredos.h`. Durante quedas de conexão, as leituras continuam sendo gravadas no microSD (se o cartão estiver funcionando) e são sincronizadas e reenviadas automaticamente ao reconectar (`envio.cpp`). |

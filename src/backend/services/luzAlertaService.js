@@ -1,4 +1,4 @@
-// Luz de alerta do aparelho comandada pelo painel (CT55). Normalmente quem acende e apaga a luz é o motor
+// Luz de alerta do aparelho comandada pelo painel (CT56). Normalmente quem acende e apaga a luz é o motor
 // de alertas (acende quando nasce um alerta, apaga quando não sobra nenhum aberto). Esta camada deixa a
 // gestão de facilities acender e apagar a luz à distância para testar o caminho completo
 // (painel -> backend -> broker MQTT -> ESP32) e depois devolver ao automático.

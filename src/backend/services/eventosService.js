@@ -18,7 +18,7 @@ export function adicionarCliente(res, usuario, aindaValida = () => true) {
  * - status, botão, cartão microSD e buzzer da bancada (tópico sem prédio cadastrado): só o gestor;
  * - telemetria (só a contagem de leituras gravadas): todos, para as telas se atualizarem;
  * - sensor_agua (troca ou identificação pendente do sensor de água): só o gestor (cartão Medidor de água);
- * - luz_alerta (comando manual da luz de alerta, CT55): só o gestor.
+ * - luz_alerta (comando manual da luz de alerta, CT56): só o gestor.
  */
 export function podeReceber(cliente, tipo, dados) {
   if (tipo === 'alerta') {
