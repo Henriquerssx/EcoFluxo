@@ -1,7 +1,6 @@
-# Validação de Segurança e Conformidade RNF06 — Card #204
+# Validação de Segurança e Conformidade RNF06
 
 **Projeto:** EcoFluxo | **Grupo:** HydroVolt (Grupo 1) | **Parceiro:** JLL  
-**Card:** `#204 — SP4 - Adequação de segurança e conformidade RNF06 da plataforma`  
 **Requisitos vinculados:** `RF01`, `RN01`, `RNF06`, `RNF07`  
 **Data:** 01/12/2026
 
@@ -9,11 +8,11 @@
 
 ## 1. Matriz de Conformidade do RNF06 (Critérios a–f)
 
-Consolidação da auditoria técnica realizada sobre a branch `develop` frente aos seis critérios definidos na **Seção 3.3.3.2** de [`document/documentacao.md`](../documentacao.md):
+Consolidação da auditoria técnica realizada na plataforma frente aos seis critérios definidos na **Seção 3.3.3.2** de [`document/documentacao.md`](../documentacao.md):
 
 | Critério RNF06 | Meta da Documentação | Implementação e Evidência no Repositório | Status |
 | :--- | :--- | :--- | :---: |
-| **(a) Acesso por perfil (RBAC)** | 100% das rotas fora do perfil retornam `HTTP 403` sem dados; sem sessão retornam `HTTP 401` ou redirecionam ao `/login`; áreas alinhadas ao **Quadro 3**. | `src/backend/middlewares/acesso.js` (`autenticar`, `exigirPerfil`, `protegerOrigem`), `src/backend/routes/apiRoutes.js`, `src/backend/models/sessao.js`, `src/frontend/lib/acesso.ts`, `src/frontend/middleware.ts`. Testes automatizados em `src/backend/tests/sessao.test.js`. Divergências residuais em `document/documentacao.md` (`RF01`, `Tabela 9` RTM para `RF01`/`RF12`/`RF13`) alinhadas ao **Quadro 3** neste card. | **Atendido** |
+| **(a) Acesso por perfil (RBAC)** | 100% das rotas fora do perfil retornam `HTTP 403` sem dados; sem sessão retornam `HTTP 401` ou redirecionam ao `/login`; áreas alinhadas ao **Quadro 3**. | `src/backend/middlewares/acesso.js` (`autenticar`, `exigirPerfil`, `protegerOrigem`), `src/backend/routes/apiRoutes.js`, `src/backend/models/sessao.js`, `src/frontend/lib/acesso.ts`, `src/frontend/middleware.ts`. Testes automatizados em `src/backend/tests/sessao.test.js`. Divergências residuais em `document/documentacao.md` (`RF01`, `Tabela 9` RTM para `RF01`/`RF12`/`RF13`) alinhadas ao **Quadro 3**. | **Atendido** |
 | **(b) Senhas** | 100% em hash bcrypt (`$2...`) no Supabase Auth; zero senhas de teste no repositório e nos logs. | Autenticação delegada ao Supabase Auth (`src/backend/services/authService.js`); política de senha forte (`10–128` chars, letra e número) validada com `zod`; `usuariosTeste.js` lê `SENHA_TESTE_*` apenas do `.env` local; `.gitlab-ci.yml` (`secret_scan`) bloqueia commit de `.env`, `segredos.h` e chaves privadas. | **Atendido** |
 | **(c) Sessão** | Cookie `ecofluxo_sessao` com `HttpOnly`, `Secure` (em HTTPS) e `SameSite=Lax`, inacessível via `document.cookie`; sessão assinada no servidor. | JWT HS256 (`jose`) emitido exclusivamente pelo backend Express (`src/backend/models/sessao.js`, `authController.js`); validação *fail-fast* de `SESSAO_SEGREDO` (≥ 32 chars) em `NODE_ENV=production` adicionada em `authService.js`; revogações (`LOGOUT`, `PASSWORD_RESET`), bloqueio por força bruta (`tentativas`) e uso único de link de recuperação (`linksUsados`) remontados de `public.audit_logs` na inicialização (`carregarRevogacoes`). | **Atendido** |
 | **(d) Comunicação** | Redirecionamento `HTTP → HTTPS` com certificado válido; MQTT exclusivamente por TLS (`8883`) com credencial individual e ACL por tópico. | **MQTT/TLS:** validado no EMQX Cloud (`mqtts://kf92b66e.ala.us-east-1.emqxsl.com:8883`, `emqxsl-ca.crt`, ACL por dispositivo — Seção 3.4.3.22). **HTTPS da plataforma web:** `HSTS` e detecção de `x-forwarded-proto=https` prontos no código (`next.config.ts`, `authController.js`); validado em produção na Vercel em 04/12/2026: `http://` redireciona para `https://` (HTTP 308), com certificado válido e o cabeçalho `Strict-Transport-Security`. | **Atendido** |
@@ -40,7 +39,7 @@ Consolidação da auditoria técnica realizada sobre a branch `develop` frente a
   * `Referrer-Policy: strict-origin-when-cross-origin`
   * `Permissions-Policy: microphone=(self), camera=(), geolocation=(), payment=(), usb=()`
   * `Strict-Transport-Security: max-age=63072000; includeSubDomains`
-  * `Cross-Origin-Opener-Policy: same-origin` *(Nota para `#205`: o fluxo de Login com Google deverá usar redirect server-side para preservar `COOP: same-origin` sem precisar liberar popups.)*
+  * `Cross-Origin-Opener-Policy: same-origin` *(Nota técnica: o fluxo de Login com Google utiliza redirect server-side para preservar `COOP: same-origin` sem precisar liberar popups.)*
 * Páginas públicas de autenticação (`/login`, `/recuperar-senha`, `/redefinir-senha`) recebem `Cache-Control: no-store` e `X-Robots-Tag: noindex, nofollow`.
 
 ---
@@ -58,8 +57,8 @@ cd ../frontend && npm ci && npm run typecheck
 2. Confirme a criação da função `public.expurgar_audit_logs(180)` (e do job `expurgo_audit_logs_180d` caso `pg_cron` esteja ativo).
 3. Para evidenciar o critério `(f)` do `RNF06`, execute as consultas de validação comentadas no bloco **3** do próprio arquivo SQL (inserção de linha de teste com `181 dias` → `SELECT public.expurgar_audit_logs(180);` → confirmação de remoção).
 
-### 3.3. Checklist final pós-deploy em nuvem (dependência `#189`)
-Assim que o deploy em nuvem (`#189`) estiver publicado:
+### 3.3. Checklist final pós-deploy em nuvem
+Assim que o deploy em nuvem estiver publicado:
 - [ ] Confirmar que `NODE_ENV=production` e `SESSAO_SEGREDO` (≥ 32 caracteres aleatórios) estão configurados no ambiente de nuvem.
 - [ ] Verificar redirecionamento `http:// → https://` com certificado TLS válido (`curl -I http://<dominio>`).
 - [ ] Confirmar no DevTools do navegador que `ecofluxo_sessao` exibe `HttpOnly`, `Secure` e `SameSite=Lax`, e que `document.cookie` não expõe o token.

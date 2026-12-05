@@ -130,13 +130,13 @@ src/
     └── prototipo-fisico/        # Sprint 2 em diante: ESP32 em bancada com sensores reais (seções 3.4.2 a 3.4.5)
 ```
 
-### Organização dos componentes da solução web (`ART 12`)
+### Organização dos componentes da solução web
 
-&nbsp;&nbsp;&nbsp;&nbsp;Para evitar duplicação de ingestão no banco (`#180`) e manter uma arquitetura limpa para Docker e nuvem, os três componentes centrais da solução web estão organizados e documentados da seguinte forma:
+&nbsp;&nbsp;&nbsp;&nbsp;Para evitar duplicação de ingestão no banco e manter uma arquitetura limpa para Docker e nuvem, os três componentes centrais da solução web estão organizados e documentados da seguinte forma:
 
 | Componente web | Localização no repositório / serviço | Responsabilidade e guia dedicado |
 |---|---|---|
-| **Broker MQTT e Ingestão** | **EMQX Cloud Serverless** (broker gerenciado em nuvem via MQTT/TLS porta `8883`, QoS 1 — sem broker local por decisão do card `#180`) + cliente, ingestão e sincronização em `src/backend/services/` (`mqttService.js`, `ingestaoService.js`, `syncService.js`, `cartaoSdService.js`) e modelo de configuração em `src/backend/.env.example` | Assina efetivamente (com `MQTT_TOPICO_BASE=jll`, em `mqttService.js`) os tópicos `jll/+/+/telemetria`, `jll/+/+/telemetria/lote`, `jll/+/+/status`, `jll/+/+/evento/botao`, `jll/+/+/evento/sd`, `jll/+/+/evento/buzzer` e `jll/+/+/sync/pedido`, aplica desduplicação (`uq_telemetry_dedup`) e persiste no Supabase. Guias: [src/backend/README.md](src/backend/README.md) e [infraestrutura_nuvem_card133.md](document/outros/infraestrutura_nuvem_card133.md). |
+| **Broker MQTT e Ingestão** | **EMQX Cloud Serverless** (broker gerenciado em nuvem via MQTT/TLS porta `8883`, QoS 1 — sem broker local) + cliente, ingestão e sincronização em `src/backend/services/` (`mqttService.js`, `ingestaoService.js`, `syncService.js`, `cartaoSdService.js`) e modelo de configuração em `src/backend/.env.example` | Assina efetivamente (com `MQTT_TOPICO_BASE=jll`, em `mqttService.js`) os tópicos `jll/+/+/telemetria`, `jll/+/+/telemetria/lote`, `jll/+/+/status`, `jll/+/+/evento/botao`, `jll/+/+/evento/sd`, `jll/+/+/evento/buzzer` e `jll/+/+/sync/pedido`, aplica desduplicação (`uq_telemetry_dedup`) e persiste no Supabase. Guias: [src/backend/README.md](src/backend/README.md) e [infraestrutura_nuvem_card133.md](document/outros/infraestrutura_nuvem_card133.md). |
 | **Dashboard (Painel Web / PWA)** | Diretório dedicado [`src/frontend/`](src/frontend/) (`app/`, `components/`, `lib/`, `public/`, `middleware.ts`, `next.config.ts`, `vercel.json`, `Dockerfile`) | Interface web responsiva em Next.js 15 com controle de acesso por perfil (`RF01`), gráficos, fechamento D-1, indicadores ESG, exportação CSV/XLSX, agente IA Luna e modo offline/PWA. Guia: [src/frontend/README.md](src/frontend/README.md). |
 | **Sistema de Notificações, Alertas e Atuação** | Motor de regras, alertas, avisos, eventos em tempo real (SSE) e comandos MQTT (LED/buzzer) em `src/backend/` (`models/alerta.js`, `models/regrasAlerta.js`, `repositories/alertaRepository.js`, `services/motorAlertasService.js`, `services/alertasService.js`, `services/avisosService.js`, `services/eventosService.js`, `services/luzAlertaService.js`, `controllers/alertasController.js`, `controllers/eventosController.js`, `controllers/limitesController.js`, `controllers/luzAlertaController.js`) + interface de notificações em `src/frontend/components/` (`Alertas.tsx`, `Avisos.tsx`, `LuzAlerta.tsx`, `Campo.tsx`) | Avalia cada leitura contra os limiares (`RF08`), aplica histerese e escalonamento em 30 min, envia notificações ao vivo via SSE (`/api/eventos`) e publica comandos retidos de LED (`{base}/comando`) e buzzer (`{base}/comando/buzzer`) para o ESP32 via MQTT. Guia: seção "Alertas e visão do técnico" em [src/backend/README.md](src/backend/README.md). |
 
@@ -225,7 +225,7 @@ cd ../frontend && npm run typecheck    # verificação de tipos TypeScript
 
 ### 5. Executar a plataforma completa com Docker Compose
 
-&nbsp;&nbsp;&nbsp;&nbsp;O arquivo [`docker-compose.yml`](docker-compose.yml) sobe o **backend** (`src/backend`, responsável pela ingestão MQTT no EMQX Cloud, persistência no Supabase, motor de notificações/alertas, API e Luna) e o **dashboard** (`src/frontend`, Next.js) integrados na rede privada `ecofluxo-net`, com imagens *multi-stage*, *healthcheck* e reinício automático (`restart: unless-stopped`). Conforme definido no card `#180`, o broker oficial é o EMQX Cloud Serverless (MQTT/TLS na porta `8883`) e apenas o backend grava no banco, evitando duplicação de telemetria.
+&nbsp;&nbsp;&nbsp;&nbsp;O arquivo [`docker-compose.yml`](docker-compose.yml) sobe o **backend** (`src/backend`, responsável pela ingestão MQTT no EMQX Cloud, persistência no Supabase, motor de notificações/alertas, API e Luna) e o **dashboard** (`src/frontend`, Next.js) integrados na rede privada `ecofluxo-net`, com imagens *multi-stage*, *healthcheck* e reinício automático (`restart: unless-stopped`). O broker oficial é o EMQX Cloud Serverless (MQTT/TLS na porta `8883`) e apenas o backend grava no banco, evitando duplicação de telemetria.
 
 1. Copie o arquivo de variáveis de ambiente do backend e preencha suas credenciais (o `.env` é ignorado pelo Git e pelo `.dockerignore`, nunca entrando nas imagens):
 
@@ -233,7 +233,7 @@ cd ../frontend && npm run typecheck    # verificação de tipos TypeScript
 cp src/backend/.env.example src/backend/.env
 ```
 
-> **Obrigatório no Docker (`#204` / `#206` / `RNF06`):** como o contêiner `ecofluxo-backend` roda com `NODE_ENV=production`, a validação *fail-fast* exige `SESSAO_SEGREDO` (e `MFA_CHAVE_CRIPTO` para 2FA/MFA) preenchidos com **no mínimo 32 caracteres** e diferentes dos valores de exemplo. Sem isso, o backend não inicializa nem atinge o estado `healthy`, impedindo o `ecofluxo-frontend` de subir. Gere segredos seguros com:
+> **Obrigatório no Docker (`RNF06`):** como o contêiner `ecofluxo-backend` roda com `NODE_ENV=production`, a validação *fail-fast* exige `SESSAO_SEGREDO` (e `MFA_CHAVE_CRIPTO` para 2FA/MFA) preenchidos com **no mínimo 32 caracteres** e diferentes dos valores de exemplo. Sem isso, o backend não inicializa nem atinge o estado `healthy`, impedindo o `ecofluxo-frontend` de subir. Gere segredos seguros com:
 > ```sh
 > node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 > ```
@@ -276,7 +276,7 @@ docker compose down
 - 0.1.0 — 23/10/2026 — Entendimento do negócio e do usuário: contexto da indústria, 5 Forças de Porter, SWOT, Canvas de proposta de valor, matriz de riscos, política de privacidade, BOM e personas; requisitos funcionais, regras de negócio e matriz de rastreabilidade; e protótipo inicial no Wokwi.
 - 0.2.0 — 06/11/2026 — Jornada do usuário e storyboard, requisitos não funcionais, protótipo físico offline e casos de teste de bancada.
 - 0.3.0 — 20/11/2026 — Metodologia RM-ODP, arquitetura da solução, protótipo com MQTT e I2C, Manual de Instruções (versão inicial) e anexo do circuito RC.
-- 0.4.0 — 04/12/2026 — Solução web completa no GitLab (`ART 12`): backend Express com ingestão MQTT/TLS, motor de alertas/notificações em tempo real (SSE + LED/buzzer), fechamento D-1, suporte ao sensor ultrassônico TUF-2000M, autenticação RBAC + Google OAuth + 2FA/MFA, agente IA Luna, dashboard Next.js/PWA offline, Docker Compose multi-stage e deploy em nuvem (Render + Vercel).
+- 0.4.0 — 04/12/2026 — Solução web completa no GitLab: backend Express com ingestão MQTT/TLS, motor de alertas/notificações em tempo real (SSE + LED/buzzer), fechamento D-1, suporte ao sensor ultrassônico TUF-2000M, autenticação RBAC + Google OAuth + 2FA/MFA, agente IA Luna, dashboard Next.js/PWA offline, Docker Compose multi-stage e deploy em nuvem (Render + Vercel).
 
 ## Licença
 
