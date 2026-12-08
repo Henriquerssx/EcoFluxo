@@ -157,7 +157,7 @@ Em **Supabase → Authentication → URL Configuration → Redirect URLs**, mant
 Se a equipe optar por publicar **somente na Vercel** (sem Render), crie **dois projetos** na Vercel apontando para o mesmo repositório (`laizafernandes/ecofluxog1`):
 
 1. **Projeto Backend (`ecofluxo-backend`):**
-   - **Root Directory:** `src/backend` *(usa automaticamente [`src/backend/api/index.js`](src/backend/api/index.js) e [`src/backend/vercel.json`](src/backend/vercel.json))*
+   - **Root Directory:** `src/backend` *(usa automaticamente [`src/backend/api/index.js`](../../src/backend/api/index.js) e [`src/backend/vercel.json`](../../src/backend/vercel.json))*
    - **Environment Variables:** `NODE_ENV=production`, `TRUST_PROXY=1`, `PAINEL_URL=https://ecofluxog1-wflc.vercel.app`, `SUPABASE_URL`, `SUPABASE_CHAVE_SERVICO`, `SESSAO_SEGREDO` (≥ 32 chars), `MFA_CHAVE_CRIPTO` (≥ 32 chars), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (e opcionalmente `GEMINI_API_KEY`).
    - Copie a URL gerada (ex.: `https://ecofluxo-backend-xxxx.vercel.app`) e valide `https://ecofluxo-backend-xxxx.vercel.app/api/saude` → `{"ok":true}`.
 2. **Projeto Frontend (`ecofluxog1-wflc` — já existente):**

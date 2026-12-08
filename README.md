@@ -16,7 +16,9 @@
   <img src="./assets/readme/final.png" alt="HydroVolt e Inteli">
 </div>
 
-## Professores:
+# EcoFluxo — Grupo HydroVolt
+
+## Professores
 
 ### Orientadora
 
@@ -32,37 +34,31 @@
 
 ## Descrição
 
-&nbsp;&nbsp;&nbsp;&nbsp;A EcoFluxo é uma plataforma de Internet das Coisas (IoT) para a gestão predial, desenvolvida pelo grupo HydroVolt em parceria com a JLL, empresa global de serviços imobiliários e de gestão de *facilities*. Hoje, na maioria dos edifícios gerenciados pela JLL, o consumo de água e energia é apurado de forma manual e a manutenção segue cronogramas fixos, o que gera falhas descobertas tarde, manutenções desnecessárias e dificuldade para comparar edifícios e comprovar metas de sustentabilidade.
+&nbsp;&nbsp;&nbsp;&nbsp;A **EcoFluxo** é uma plataforma de Internet das Coisas (IoT) para gestão predial, desenvolvida pelo grupo **HydroVolt** em parceria com a **JLL**, empresa global de serviços imobiliários e *facilities*. Na maioria dos edifícios operados pela JLL, o acompanhamento de água, energia e equipamentos críticos ainda depende de leituras manuais e manutenção baseada em calendário, o que atrasa a detecção de falhas, gera intervenções desnecessárias e dificulta o *benchmarking* e a comprovação de metas ESG.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A EcoFluxo reúne em um só lugar o monitoramento dos equipamentos críticos, o consumo de água e energia e os indicadores ESG, e se organiza em cinco pilares.
+&nbsp;&nbsp;&nbsp;&nbsp;A solução integra sensores em campo, comunicação MQTT segura, persistência em nuvem e painéis web/PWA em cinco pilares:
 
-**1. Perfis e visões separadas (RF01 / RN01)**
-- **Técnico de Manutenção (celular):** vê apenas a fila operacional de alertas em tempo real.
-- **Coordenador de Facilities (computador):** acessa painéis e relatórios consolidados em D-1 (fechamento do dia anterior).
-- **Consultor de Sustentabilidade (computador):** acessa os indicadores ESG, a comparação entre edifícios e a exportação dos dados.
-- Qualquer tentativa de acessar a rota de outro perfil é bloqueada com erro HTTP 403.
+**1. Perfis e acesso seguro (RF01 / RN01 / RNF06)**
+- **Técnico de Manutenção (mobile/PWA):** acessa exclusivamente a fila operacional de alertas em tempo real.
+- **Coordenador de Facilities (desktop):** acompanha ativos, alertas e relatórios consolidados em D-1.
+- **Consultor de Sustentabilidade (desktop):** consulta indicadores ESG (LEED O+M), compara edifícios e exporta dados.
+- Rotas de outros perfis são bloqueadas com HTTP 403, com suporte a login por senha, Google OAuth 2.0 e 2FA/MFA.
 
-**2. Coleta segura e resiliente (RF02, RF03, RF04 / RN03, RN07)**
-- **Não invasiva:** sensores de contato e *split-core*, que preservam a garantia de *chillers*, bombas e quadros elétricos, com leituras a cada 30 s no MVP (10 s na bancada). No MVP, o ESP32 opera em redes Wi-Fi 2,4 GHz WPA2-PSK (SSID e senha, sem login individual 802.1X ou portal cativo externo).
-- **Contingência offline:** durante quedas de Wi-Fi ou broker, o ESP32 grava as leituras no cartão microSD (FAT32) e, ao reconectar, sincroniza e reenvia os dados em ordem cronológica (FIFO), sem duplicar registros no banco (`uq_telemetry_dedup`). O fluxo está implementado, validado em testes automatizados e comprovado em bancada (`CS05`), restando o ensaio de 24 h (`RNF05`).
+**2. Coleta não invasiva e contingência offline (RF02–RF04 / RN03, RN07)**
+- Sensores de contato, *split-core* e ultrassônico (`TUF-2000M`) preservam a garantia de *chillers*, bombas e quadros, com ciclos de 30 s no MVP (10 s em bancada) sobre Wi-Fi 2,4 GHz WPA2-PSK (sem 802.1X).
+- Em quedas de Wi-Fi ou broker, o ESP32 armazena medições no cartão microSD (FAT32) e reenvia em ordem cronológica (FIFO) ao reconectar, sem duplicidade no banco (`uq_telemetry_dedup`).
 
 **3. Filtro de dados espúrios (RF05, RF06 / RN08)**
-- Leituras fisicamente impossíveis ou de sensores desconectados recebem a marcação `STATUS_SENSOR_FAULT`.
-- Elas ficam salvas para auditoria, mas são obrigatoriamente excluídas das médias e do cálculo de consumo de água e energia.
+- Leituras fisicamente impossíveis ou de sensores desconectados recebem `STATUS_SENSOR_FAULT`: ficam gravadas para auditoria, mas são excluídas das médias e dos cálculos de consumo.
 
-**4. Alertas e respeito ao sistema legado (RF07, RF08, RF09 / RN02, RN03)**
-- **Limites de alerta (HVAC, criticidade máxima):** desvio de +10% gera Atenção; desvio de +15% ou temperatura acima de 85 °C gera Crítico; 90 segundos sem sinal deixam o equipamento como Desconectado.
-- **Supressão:** uma janela de 60 minutos evita notificações repetidas da mesma falha.
-- **Confirmação:** o técnico confirma que recebeu o alerta; se ninguém confirmar em 30 minutos, o alerta passa a Crítico e o Coordenador de Facilities é avisado.
-- **Sem ordens de serviço próprias:** a plataforma gera uma ficha técnica em PDF para impressão, mas não abre chamados, para não conflitar com o sistema de chamados que a JLL já usa.
+**4. Alertas e integração sem conflito com o legado (RF07–RF09 / RN02, RN03)**
+- Desvio de +10% gera **Atenção**; +15% ou temperatura acima de 85 °C gera **Crítico**; 90 s sem sinal marca o ativo como **Desconectado**, com supressão de 60 min e escalonamento automático ao Coordenador se não houver confirmação em 30 min.
+- A plataforma gera ficha técnica em PDF para impressão sem abrir ordens de serviço próprias, preservando o sistema de chamados da JLL.
 
-**5. Indicadores ESG e dashboards (RF10, RF11, RF12, RF13 / RN05, RN06)**
-- **Consolidação D-1:** processada às 00:00 e disponibilizada às 06:00 (horário de Brasília).
-- **Falha × desperdício:** os gráficos sobrepõem as falhas dos equipamentos à curva de consumo, mostrando o impacto em kWh e m³, sem estimar custos em reais enquanto não houver tarifa oficial.
-- **Comparação justa:** a plataforma bloqueia comparações entre edifícios que usem bases diferentes (por exemplo, consumo por pessoa contra consumo por área).
-- **Exportação:** download completo em planilha do Excel (`.xlsx`) ou em `.csv` (UTF-8).
+**5. Indicadores ESG, dashboards e assistente IA (RF10–RF13 / RN05, RN06)**
+- Consolidação diária D-1 às 00:00 (disponível às 06:00 BRT), correlação entre falhas e desperdício (kWh e m³), bloqueio de comparações entre bases incompatíveis, exportação em `.xlsx`/`.csv` e assistente IA **Luna** contextualizada por perfil.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na sprint 1, a lógica de alertas foi validada em um protótipo no simulador Wokwi, com ESP32, botões, LEDs e display, que monitora um equipamento de ar-condicionado (HVAC-01) e um hidrômetro (AGUA-01). Na sprint 2, o medidor de água foi montado em bancada, com ESP32, sensor YF-S201, LCD, microSD e LEDs. Na sprint 3, a bancada recebeu os sensores de vazamento, corrente, tensão, ambiente e presença e passou a publicar as medições por MQTT no broker EMQX Cloud. Na sprint 4, entraram o sensor de vibração MPU-6050, o medidor de vazão ultrassônico TUF-2000M, o portal de configuração do Wi-Fi, o buzzer de alerta e o reenvio das medições guardadas no cartão após uma queda; o sistema completo foi validado em seis cenários de teste (CS01 a CS06), e o painel e a API foram publicados na Vercel. A documentação completa está em [document/documentacao.md](document/documentacao.md).
+&nbsp;&nbsp;&nbsp;&nbsp;O projeto evoluiu da simulação de alertas no Wokwi (Sprint 1) ao protótipo físico offline com microSD (Sprint 2), à telemetria multi-sensor via MQTT/EMQX Cloud (Sprint 3), à integração completa em bancada com `MPU-6050`, `TUF-2000M`, portal Wi-Fi, buzzer e plataforma web/PWA na Vercel (Sprint 4) e ao refinamento final de usabilidade, arquitetura e critérios de publicação (Sprint 5). A documentação completa está em [document/documentacao.md](document/documentacao.md).
 
 ## Link de demonstração
 
@@ -84,7 +80,7 @@
 ├── assets/               # Imagens usadas na documentação, no manual e no README
 ├── database/             # Scripts SQL do banco Supabase (schema, seeds, migrações, retenção e testes)
 ├── document/             # Documentação do projeto (documentacao.md e TemplateManual.md)
-│   └── outros/           # Guias de marca, plataforma/infraestrutura, Docker, nuvem, código-fonte e montagem
+│   └── outros/           # Guias de marca, infraestrutura, Google OAuth, Docker, nuvem, código-fonte e montagem
 ├── src/                  # Código-fonte completo da solução (web e firmware embarcado)
 ├── .gitlab-ci.yml        # Pipeline CI: varredura de segredos, auditoria, testes do backend e typecheck do frontend
 ├── docker-compose.yml    # Orquestração Docker do backend (MQTT + API + notificações) e do dashboard
@@ -146,7 +142,7 @@ src/
 - **Firmware ESP32:** [src/firmware/README.md](src/firmware/README.md) e [guia de montagem](document/outros/montagem-prototipo-fisico.md)
 - **Backend, MQTT e Sistema de Notificações:** [src/backend/README.md](src/backend/README.md)
 - **Dashboard (Painel Web / PWA):** [src/frontend/README.md](src/frontend/README.md)
-- **Docker e Infraestrutura em Nuvem (Render + Vercel):** [infraestrutura_docker_card132.md](document/outros/infraestrutura_docker_card132.md) e [infraestrutura_nuvem_card133.md](document/outros/infraestrutura_nuvem_card133.md)
+- **Docker, Autenticação Google OAuth e Infraestrutura em Nuvem (Render + Vercel):** [infraestrutura_docker_card132.md](document/outros/infraestrutura_docker_card132.md), [infraestrutura_nuvem_card133.md](document/outros/infraestrutura_nuvem_card133.md) e [google-auth-setup.md](document/outros/google-auth-setup.md)
 - **Manual de Instruções:** [document/TemplateManual.md](document/TemplateManual.md)
 
 ### Pré-requisitos e dependências
@@ -277,9 +273,10 @@ docker compose down
 - 0.2.0 — 06/11/2026 — Jornada do usuário e storyboard, requisitos não funcionais, protótipo físico offline e casos de teste de bancada.
 - 0.3.0 — 20/11/2026 — Metodologia RM-ODP, arquitetura da solução, protótipo com MQTT e I2C, Manual de Instruções (versão inicial) e anexo do circuito RC.
 - 0.4.0 — 04/12/2026 — Solução web completa no GitLab: backend Express com ingestão MQTT/TLS, motor de alertas/notificações em tempo real (SSE + LED/buzzer), fechamento D-1, suporte ao sensor ultrassônico TUF-2000M, autenticação RBAC + Google OAuth + 2FA/MFA, agente IA Luna, dashboard Next.js/PWA offline, Docker Compose multi-stage e deploy em nuvem (Render + Vercel).
+- 0.5.0 — 18/12/2026 — Consolidação final para publicação: refinamento da arquitetura (seção 3.3.7), melhorias de usabilidade no protótipo físico e no painel web (seção 3.4.5), consolidação do Manual de Instruções (Troubleshooting), revisão final da documentação e adequação integral do repositório aos critérios de publicação do GitLab.
 
 ## Licença
 
-<a href="https://git.inteli.edu.br/graduacao/2026-2b/t26/g01.git">EcoFluxo</a> ©️ 2026 by <a href="https://git.inteli.edu.br/graduacao/2026-2b/t26/g01.git">INTELI</a>, <a href="https://www.linkedin.com/in/ana-clara-silvestre-328706326/">Ana Clara da Silva Silvestre</a>, <a href="https://www.linkedin.com/in/fabianadsouza/">Fabiana Dias de Souza</a>, <a href="https://www.linkedin.com/in/heitor-goulart/">Heitor de Camargo Goulart</a>, <a href="https://www.linkedin.com/in/jos%C3%A9-henrique-sant-ana-arruda-25568835a/">José Henrique Sant Ana Arruda</a>, <a href="https://www.linkedin.com/in/laizaguimaraes/">Laiza Fernandes Guimarães</a>, <a href="https://www.linkedin.com/in/lorena-cordeiro-kopke/">Lorena Cordeiro Kopke</a>, <a href="https://www.linkedin.com/in/nathielegoncalves/">Nathiele Laisa de Mello Gonçalves</a> is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
+<a href="https://git.inteli.edu.br/graduacao/2026-2b/t26/g01.git">EcoFluxo</a> ©️ 2026 by <a href="https://git.inteli.edu.br/graduacao/2026-2b/t26/g01.git">INTELI</a> e <strong>Grupo HydroVolt</strong> (<a href="https://www.linkedin.com/in/ana-clara-silvestre-328706326/">Ana Clara da Silva Silvestre</a>, <a href="https://www.linkedin.com/in/fabianadsouza/">Fabiana Dias de Souza</a>, <a href="https://www.linkedin.com/in/heitor-goulart/">Heitor de Camargo Goulart</a>, <a href="https://www.linkedin.com/in/jos%C3%A9-henrique-sant-ana-arruda-25568835a/">José Henrique Sant Ana Arruda</a>, <a href="https://www.linkedin.com/in/laizaguimaraes/">Laiza Fernandes Guimarães</a>, <a href="https://www.linkedin.com/in/lorena-cordeiro-kopke/">Lorena Cordeiro Kopke</a>, <a href="https://www.linkedin.com/in/nathielegoncalves/">Nathiele Laisa de Mello Gonçalves</a>) is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
 
 &nbsp;&nbsp;&nbsp;&nbsp;A licença vale apenas para o material produzido pelo grupo. Marcas, dados e documentos da JLL pertencem à empresa e não estão incluídos nela.
