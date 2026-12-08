@@ -39,7 +39,8 @@
 src/firmware/
 ├── README.md                         # Este guia: compilação, gravação, bibliotecas e segurança
 ├── prototipo-wokwi/                  # Simulação inicial (Sprint 1)
-│   ├── sketch.ino                    # Firmware da simulação
+│   ├── prototipo-wokwi.ino           # Firmware da simulação (compatível com Arduino IDE e Wokwi)
+│   ├── sketch.yaml                   # Configuração padrão da placa (esp32:esp32:esp32)
 │   ├── diagram.json                  # Circuito no Wokwi
 │   └── libraries.txt                 # Lista de bibliotecas do Wokwi (LiquidCrystal I2C)
 └── prototipo-fisico/                 # Protótipo físico modular (Sprints 2 a 4)
@@ -89,7 +90,7 @@ src/firmware/
 
 | Biblioteca | Autor | Versão de referência | Uso no firmware |
 | :--- | :--- | :---: | :--- |
-| **LiquidCrystal I2C** | Frank de Brabander | **`1.1.2`** | Display LCD 16×2 I2C (`saidas.cpp` e `prototipo-wokwi/sketch.ino`) |
+| **LiquidCrystal I2C** | Frank de Brabander | **`1.1.2`** | Display LCD 16×2 I2C (`saidas.cpp` e `prototipo-wokwi/prototipo-wokwi.ino`) |
 | **Adafruit AHTX0** | Adafruit | **`2.0.6`** | Sensor de temperatura e umidade AHT10 (`sensor_ambiente.cpp`) |
 | **Adafruit Unified Sensor** | Adafruit | **`1.1.15`** | Dependência da `Adafruit AHTX0` |
 | **Adafruit BusIO** | Adafruit | **`1.17.4`** | Dependência da `Adafruit AHTX0` |
@@ -112,7 +113,7 @@ Em conformidade com o **RNF06**, nenhuma senha de Wi-Fi, credencial do broker MQ
 
 1. O repositório versiona apenas o arquivo modelo [`prototipo-fisico/sketch/segredos.example.h`](prototipo-fisico/sketch/segredos.example.h), contendo exclusivamente *placeholders*.
 2. O arquivo real `segredos.h` está bloqueado no [`.gitignore`](../../.gitignore) da raiz do repositório e **nunca** deve ser enviado ao Git.
-3. O módulo `rede.cpp` impede a compilação caso `segredos.h` não exista (`#if __has_include("segredos.h")`) e valida em tempo de compilação que `SENHA_AP_PORTAL` tenha entre 8 e 63 caracteres.
+3. Caso `segredos.h` ainda não tenha sido criado localmente, `rede.cpp` emite um aviso de compilação (`#warning`) e utiliza automaticamente `segredos.example.h` (apenas *placeholders*) para permitir verificar o firmware na Arduino IDE sem expor credenciais, validando em tempo de compilação que `SENHA_AP_PORTAL` tenha entre 8 e 63 caracteres. Antes de gravar no hardware físico, copie `segredos.example.h` para `segredos.h` e preencha os dados reais.
 
 **Campos a preencher no `segredos.h` local:**
 
@@ -203,7 +204,7 @@ Se precisar trocar a rede Wi-Fi sem regravar o firmware:
 
 ### 6. Executar o protótipo simulado (Wokwi)
 
-O simulador da Sprint 1 está disponível online em [wokwi.com/projects/478420812394755073](https://wokwi.com/projects/478420812394755073) e espelhado localmente em [`prototipo-wokwi/`](prototipo-wokwi/) (`sketch.ino`, `diagram.json` e `libraries.txt`).
+O simulador da Sprint 1 está disponível online em [wokwi.com/projects/478420812394755073](https://wokwi.com/projects/478420812394755073) e espelhado localmente em [`prototipo-wokwi/`](prototipo-wokwi/) (`prototipo-wokwi.ino`, `sketch.yaml`, `diagram.json` e `libraries.txt`), podendo também ser verificado diretamente na Arduino IDE ou com `arduino-cli compile src/firmware/prototipo-wokwi`.
 
 ---
 
@@ -220,7 +221,7 @@ O simulador da Sprint 1 está disponível online em [wokwi.com/projects/47842081
 
 | Sintoma | Causa e solução |
 | :--- | :--- |
-| Erro de compilação citando `segredos.h` ausente | Copie `segredos.example.h` para `segredos.h` dentro de `prototipo-fisico/sketch/` e preencha os campos. |
+| Aviso de compilação citando `segredos.h` ausente | A verificação na IDE conclui com *placeholders* (`segredos.example.h`), mas para gravar e conectar no hardware real copie `segredos.example.h` para `segredos.h` dentro de `prototipo-fisico/sketch/` e preencha os campos. |
 | Erro `static_assert` em `SENHA_AP_PORTAL` | A senha do portal cativo (WPA2) precisa ter entre **8 e 63 caracteres**. |
 | Erro de compilação por biblioteca ausente (`Adafruit_SH110X.h`, `VL53L0X.h`, `LiquidCrystal_I2C.h`) | Instale todas as bibliotecas externas listadas na tabela acima (incluindo `Adafruit SH110X`, exigida pelo pacote `Adafruit AHTX0`). |
 | ESP32 não conecta ao Wi-Fi | Confirme que a rede é **2,4 GHz** com SSID e senha padrão (redes puras de 5 GHz, 802.1X corporativo e portal cativo externo não são suportados). |
