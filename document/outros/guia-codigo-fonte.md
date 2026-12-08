@@ -6,7 +6,8 @@ Código do projeto EcoFluxo, organizado por camada e, dentro de cada camada, por
 src/
 └── firmware/
     ├── prototipo-wokwi/     # Sprint 1 · seção 3.4.1 · simulação no Wokwi
-    │   ├── sketch.ino
+    │   ├── prototipo-wokwi.ino
+    │   ├── sketch.yaml
     │   ├── diagram.json
     │   └── libraries.txt
     └── prototipo-fisico/    # Sprint 2 em diante · seções 3.4.2 a 3.4.5 · ESP32 em bancada
@@ -27,7 +28,8 @@ Protótipo inicial no simulador Wokwi: um ESP32 DevKit monitora um equipamento d
 
 | Arquivo | Conteúdo |
 |---|---|
-| `sketch.ino` | Firmware do ESP32 (classes `Botao`, `Led`, `MonitorHVAC` e `MedidorAgua`) |
+| `prototipo-wokwi.ino` | Firmware do ESP32 (classes `Botao`, `Led`, `MonitorHVAC` e `MedidorAgua`) |
+| `sketch.yaml` | Configuração padrão da placa (`esp32:esp32:esp32`) |
 | `diagram.json` | Circuito montado no Wokwi (componentes e ligações) |
 | `libraries.txt` | Bibliotecas que o Wokwi instala ao abrir o projeto (`LiquidCrystal I2C`) |
 

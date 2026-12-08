@@ -120,7 +120,8 @@ src/
 └── firmware/
     ├── README.md                # Compilação, gravação, bibliotecas e proteção de credenciais do firmware
     ├── prototipo-wokwi/         # Sprint 1: simulação no Wokwi (seção 3.4.1)
-    │   ├── sketch.ino           # Firmware do ESP32
+    │   ├── prototipo-wokwi.ino  # Firmware do ESP32 (compatível com Arduino IDE e Wokwi)
+    │   ├── sketch.yaml          # Configuração da placa (esp32:esp32:esp32)
     │   ├── diagram.json         # Circuito montado no Wokwi
     │   └── libraries.txt        # Bibliotecas usadas pelo Wokwi
     └── prototipo-fisico/        # Sprint 2 em diante: ESP32 em bancada com sensores reais (seções 3.4.2 a 3.4.5)
@@ -165,7 +166,7 @@ cd g01
 1. Acesse o projeto no Wokwi: https://wokwi.com/projects/478420812394755073
 2. Clique no botão verde de iniciar a simulação.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Para rodar a partir do repositório, crie um projeto ESP32 no Wokwi e substitua `sketch.ino`, `diagram.json` e `libraries.txt` pelos arquivos de `src/firmware/prototipo-wokwi/`. O firmware usa a placa ESP32 DevKit e as bibliotecas `Wire` e `LiquidCrystal_I2C`.
+&nbsp;&nbsp;&nbsp;&nbsp;Para rodar a partir do repositório, crie um projeto ESP32 no Wokwi e substitua `sketch.ino`, `diagram.json` e `libraries.txt` pelos arquivos de `src/firmware/prototipo-wokwi/` (`prototipo-wokwi.ino` no lugar de `sketch.ino`). O firmware usa a placa ESP32 DevKit e as bibliotecas `Wire` e `LiquidCrystal_I2C`.
 
 ### 3. Testar o protótipo simulado
 
