@@ -60,3 +60,10 @@ GEMINI.md
 CLAUDE.md
 pendentes/
 contexto/
+
+# Placas de circuito (src/hardware/pcb): arquivos gerados pelos scripts e locais
+__pycache__/
+.history/
+*.kicad_prl
+src/hardware/pcb/**/roteamento/
+src/hardware/pcb/**/fabricacao/
