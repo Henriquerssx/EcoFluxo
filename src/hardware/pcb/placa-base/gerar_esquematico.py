@@ -45,7 +45,7 @@ CONECTORES = [
         "GND", "SD_MOSI", "LCD_SCL", NC, NC, "LCD_SDA", "GND", "SD_MISO", "SD_SCK", "SD_CS",
         "I2C1_SCL", "I2C1_SDA", "LED_BRANCO", NC, NC, "RS485_TX", NC, NC, NC]),
     ("J3", "Modulo microSD", FP_SOQUETE, (187.96, 45.72), [
-        "SD_CS", "SD_SCK", "SD_MOSI_SD", "SD_MISO", "+5V_SD", "GND"]),
+        "SD_CS", "SD_SCK", "SD_MOSI_SD", "SD_MISO", "+5V", "GND"]),
     ("J4", "Buzzer", FP_SOQUETE, (187.96, 76.2), [
         "BUZZER", "GND"]),
     ("J5", "Modulo interface (LEDs, botao, LCD)", FP_SOQUETE, (55.88, 144.78), [
@@ -53,20 +53,26 @@ CONECTORES = [
         "LED_BRANCO", "LCD_SDA", "LCD_SCL", "GND"]),
     ("J6", "Modulo energia (SCT-013, ZMPT101B)", FP_SOQUETE, (121.92, 139.7), [
         "+5V", "+3V3", "V_AC", "GND", "I_AC"]),
-    ("J7", "Modulo ultrassom (XY-K485)", FP_SOQUETE, (187.96, 139.7), [
+    # J7 e J9 recebem jumpers direto do sensor (sem placa de modulo). O J9 segue a ordem do sensor (- + S).
+    # O J7 nao segue a ordem do XY-K485 (VCC TXD RXD GND) porque nessa ordem uma ligacao nao cabe sem
+    # jumper de fio: ligar TXD do XY-K485 no RX (pino 4) e RXD no TX (pino 3).
+    ("J7", "XY-K485 por jumpers (GND VCC RXD TXD)", FP_SOQUETE, (187.96, 139.7), [
         "GND", "+3V3_DIR", "RS485_TX", "RS485_RX"]),
     ("J8", "Modulo ambiente I2C (Wire1)", FP_SOQUETE, (254.0, 45.72), [
         "GND", "+3V3_DIR", "I2C1_SCL", "I2C1_SDA"]),
-    ("J9", "Modulo vazamento", FP_SOQUETE, (254.0, 76.2), [
-        "GND", "+3V3_VAZ", "VAZAMENTO", "GND"]),
+    ("J9", "Sensor de vazamento por jumpers (- + S)", FP_SOQUETE, (254.0, 76.2), [
+        "GND", "+3V3_VAZ", "VAZAMENTO"]),
     ("J10", "Modulo agua por pulso (YF-S201)", FP_SOQUETE, (254.0, 139.7), [
         "GND", "+5V", "PULSO_AGUA_J10"]),
+    # O 5 V do microSD (J3) vai por trilha, sem jumper. Essa trilha divide a area de GND em duas partes:
+    # uma com J2.1, J2.7 e J5.11, outra com J1.14 e o resto. As duas encostam em pinos GND do ESP32, e o
+    # DevKitC liga todos os GND na propria placa: com o ESP32 encaixado o GND fica continuo (o DRC aponta
+    # essa ligacao como faltando; e esperado).
     # Jumpers de fio (face unica): ligam pontos da mesma ligacao que nao cabem sem cruzar trilhas.
     # As redes com sufixo (_DIR, _VAZ, _SD, _J10) sao o mesmo sinal, so do outro lado do fio.
     ("JP1", "Jumper 3V3 para o lado direito (J7, J8)", FP_JUMPER, (55.88, 180.34), ["+3V3", "+3V3_DIR"]),
     ("JP2", "Jumper MOSI do microSD", FP_JUMPER, (121.92, 180.34), ["SD_MOSI", "SD_MOSI_SD"]),
     ("JP3", "Jumper 3V3 do vazamento (J9)", FP_JUMPER, (187.96, 180.34), ["+3V3", "+3V3_VAZ"]),
-    ("JP4", "Jumper 5V do microSD", FP_JUMPER, (254.0, 180.34), ["+5V", "+5V_SD"]),
     ("JP5", "Jumper pulso da agua (J10)", FP_JUMPER, (254.0, 106.68), ["PULSO_AGUA", "PULSO_AGUA_J10"]),
 ]
 

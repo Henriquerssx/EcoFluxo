@@ -1,5 +1,7 @@
 """Especificacao das placas dos modulos: componentes, ligacoes (redes por pino) e posicoes.
 
+O sensor de vazamento e o XY-K485 (ultrassom) nao tem placa de modulo: ligam por jumpers direto nos
+conectores J9 e J7 da placa-base (decisao da equipe, 2026-12-08).
 Cada modulo liga na placa-base por jumpers macho-femea, pino 1 com pino 1: a base tem barra de pinos
 femea e o modulo, barra de pinos macho (decisao da equipe, 2026-12-08).
 O conector J1 de cada modulo tem a MESMA ordem de pinos do conector correspondente da placa-base
@@ -68,7 +70,7 @@ for i, (d, cor, rede, r, valor, x) in enumerate(_LEDS):
 
 # ------------------------------------------------------------------ placas prontas e cabos externos
 # As placas prontas dos sensores encaixam em soquetes (barra de pinos femea), e os cabos que saem da
-# caixa (YF-S201 e sensor de vazamento) entram em bornes de parafuso (decisao da equipe, 2026-12-08).
+# caixa (YF-S201) entram em bornes de parafuso (decisao da equipe, 2026-12-08).
 # A ordem dos pinos de cada placa pronta foi lida pela equipe nas pecas usadas. O pino 1 do soquete
 # (pad quadrado) recebe o primeiro pino da lista.
 FP_SOQUETE = "Connector_PinSocket_2.54mm:PinSocket_1x{n:02d}_P2.54mm_Vertical"
@@ -111,16 +113,6 @@ _agua = [
     peca("R2", "10k", "Device:R", FP_R, ["PULSO_AGUA", "GND"], (101.6, 101.6), (25.0, 14.0, 0)),
 ]
 
-# ------------------------------------------------------------------ ultrassom (TUF-2000M via XY-K485)
-# sensor_ultrassom.cpp: TXD do modulo -> GPIO 14 (RS485_RX) | RXD do modulo -> GPIO 15 (RS485_TX).
-# O A/B vai do borne do proprio XY-K485 ao medidor.
-_ultrassom = [
-    conector("J1", "Placa-base (J7)", FP_BARRA, ["GND", "+3V3", "RS485_TX", "RS485_RX"], (50.8, 50.8),
-             (6.0, 20.0, 90)),
-    soquete("U1", "XY-K485 (VCC TXD RXD GND)", ["+3V3", "RS485_RX", "RS485_TX", "GND"], (101.6, 50.8),
-            (24.0, 5.0, 0)),
-]
-
 # ------------------------------------------------------------------ ambiente I2C (Wire1)
 # AHT10, VL53L0X e MPU-6050 (GY-521) na mesma placa, no barramento Wire1 em 3,3 V.
 # VL53L0X: XSHUT e GPIO1 soltos. GY-521: AD0 no GND (endereco 0x68); INT, XCL e XDA soltos.
@@ -133,15 +125,6 @@ _ambiente = [
             (152.4, 50.8), (26.0, 5.0, 0)),
     soquete("U3", "GY-521 (INT AD0 XCL XDA SDA SCL GND VCC)",
             [NC, "GND", NC, NC, "I2C1_SDA", "I2C1_SCL", "GND", "+3V3"], (203.2, 50.8), (46.0, 5.0, 0)),
-]
-
-# ------------------------------------------------------------------ vazamento
-# Sensor de agua (pinos - + S) em 3,3 V, sinal direto no GPIO 34 (sensor_vazamento.cpp), por borne.
-_vazamento = [
-    conector("J1", "Placa-base (J9)", FP_BARRA, ["GND", "+3V3", "VAZAMENTO", "GND"], (50.8, 50.8),
-             (6.0, 20.0, 90)),
-    conector("J2", "Sensor de vazamento (- + S)", FP_BORNE3, ["GND", "+3V3", "VAZAMENTO"], (101.6, 50.8),
-             (6.0, 7.0, 0)),
 ]
 
 MODULOS = {
@@ -166,25 +149,11 @@ MODULOS = {
         "componentes": _agua,
         "jumpers": {},
     },
-    "ultrassom": {
-        "titulo": "EcoFluxo - Modulo ultrassom (XY-K485 para TUF-2000M)",
-        "comentario": "Liga no J7 da placa-base",
-        "tamanho": (30.0, 26.0),
-        "componentes": _ultrassom,
-        "jumpers": {},
-    },
     "ambiente": {
         "titulo": "EcoFluxo - Modulo ambiente I2C (AHT10, VL53L0X, MPU-6050)",
         "comentario": "Liga no J8 da placa-base",
         "tamanho": (60.0, 36.0),
         "componentes": _ambiente,
-        "jumpers": {},
-    },
-    "vazamento": {
-        "titulo": "EcoFluxo - Modulo vazamento",
-        "comentario": "Liga no J9 da placa-base",
-        "tamanho": (30.0, 26.0),
-        "componentes": _vazamento,
         "jumpers": {},
     },
 }

@@ -1,4 +1,5 @@
-"""Junta em src/hardware/cnc/ so os arquivos que vao para a CNC: um Gerber e um .drl por placa.
+"""Junta em src/hardware/cnc/ so os arquivos que vao para a CNC: um Gerber e um .drl por placa
+(e o contorno do painel dos modulos).
 
 Uso (qualquer Python 3, depois de gerar as placas):
     python juntar_arquivos_cnc.py
@@ -10,9 +11,13 @@ import shutil
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 DESTINO = os.path.join(AQUI, "..", "cnc")
-PLACAS = {"placa-base": os.path.join(AQUI, "placa-base", "fabricacao")}
-for m in ("interface", "energia", "agua", "ultrassom", "ambiente", "vazamento"):
-    PLACAS["modulo-" + m] = os.path.join(AQUI, "modulos", m, "fabricacao")
+# Os 4 modulos (interface, energia, agua, ambiente) vao juntos num painel unico (painel-modulos/).
+PLACAS = {
+    "placa-base": os.path.join(AQUI, "placa-base", "fabricacao"),
+    "painel-modulos": os.path.join(AQUI, "painel-modulos", "fabricacao"),
+}
+# O painel leva tambem o contorno: sao 4 placas separadas para a CNC recortar.
+COM_CONTORNO = {"painel-modulos"}
 
 
 def main():
@@ -21,7 +26,10 @@ def main():
     for placa, origem in PLACAS.items():
         pasta = os.path.join(DESTINO, placa)
         os.makedirs(pasta)
-        for sufixo in ("-cobre-espelhado.gbl", "-furos-espelhado.drl"):
+        sufixos = ["-cobre-espelhado.gbl", "-furos-espelhado.drl"]
+        if placa in COM_CONTORNO:
+            sufixos.append("-contorno-espelhado.gm1")
+        for sufixo in sufixos:
             shutil.copy2(os.path.join(origem, placa + sufixo), pasta)
         print(placa, sorted(os.listdir(pasta)))
 

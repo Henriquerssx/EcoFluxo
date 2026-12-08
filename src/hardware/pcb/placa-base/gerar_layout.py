@@ -49,12 +49,12 @@ POSICOES = {
     "J2": (ESP_X_DIR, ESP_Y_PINO1, 0),
     "J5": (37.5, 9.0, 90),            # interface, borda de cima, acima do ESP32
     "J6": (6.0, 15.0, 0),            # energia, borda esquerda em cima
-    "J9": (6.0, 32.0, 0),            # vazamento, borda esquerda
+    "J9": (6.0, 32.0, 0),            # sensor de vazamento por jumpers, borda esquerda
     "J10": (6.0, 46.0, 0),           # agua por pulso, borda esquerda
     "J4": (12.0, 74.0, 90),           # buzzer, canto de baixo a esquerda
     "J3": (94.0, y_esp(10) - 2.0, 180),  # microSD, borda direita (GND em cima, CS embaixo)
     "J8": (94.0, y_esp(11) + 2.0, 0),  # ambiente I2C, borda direita
-    "J7": (94.0, y_esp(16) + 3.0, 0),  # ultrassom, borda direita embaixo
+    "J7": (94.0, y_esp(16) + 3.0, 0),  # XY-K485 por jumpers, borda direita embaixo
 }
 
 # Jumpers de fio: posicao (mm) de cada um dos dois furos. O fio passa por cima da placa, do lado dos
@@ -63,7 +63,6 @@ JUMPERS = {
     "JP1": ((30.0, 13.0), (86.0, 60.0)),   # 3V3 do topo esquerdo ate J8/J7 (lado direito)
     "JP2": ((67.0, 27.0), (88.0, 37.8)),   # MOSI: do ESP32 ate o pino 3 do microSD
     "JP3": ((11.0, 17.5), (11.0, 34.5)),   # 3V3: do J6 ate o J9
-    "JP4": ((60.0, 4.5), (88.0, 27.0)),    # 5V: do topo ate o microSD
     "JP5": ((25.0, 47.5), (6.0, 56.0)),    # pulso da agua: do ESP32 ate o J10
 }
 PAD_JUMPER, FURO_JUMPER = 1.8, 0.8
