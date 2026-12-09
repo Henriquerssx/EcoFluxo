@@ -245,7 +245,7 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 &ensp; Ao tocar num alerta, abre a ficha do equipamento. O atendimento segue três passos:
 
 1. **Aberto:** o alerta acabou de ser criado.
-2. **Em atendimento:** o técnico toca em "Iniciar atendimento". O alerta fica no nome dele (`acknowledged_by`).
+2. **Em atendimento:** o técnico toca em "Confirmar atendimento". O alerta fica no nome dele (`acknowledged_by`).
 3. **Resolvido:** o técnico toca em "Registrar correção", descreve o que foi feito e informa o número da OS no sistema da JLL. A plataforma não abre nem fecha OS (RN02); guarda só a referência em `technical_notes`.
 
 &ensp; Cada mudança, inclusive a criação e o escalonamento pela plataforma, fica em `audit_logs`, com o usuário e o horário.

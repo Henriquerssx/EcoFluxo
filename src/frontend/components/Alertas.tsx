@@ -12,7 +12,7 @@ import { dur } from '@/lib/formato';
 import { quando } from '@/lib/comunicacao';
 import { agruparEixos, nomeMedicao, valorLeitura } from '@/lib/medicoes';
 import { leituraDoAlerta } from '@/lib/leituraAlerta';
-import { Cabecalho, ChipNivel, Estado, Icone, LEITURA, Paginador, Rb, SIT, Segmentado, iconeDaCategoria, useDialogo, type NomeIcone } from './ui';
+import { Cabecalho, ChipNivel, Estado, Icone, LEITURA, Paginador, Rb, SIT, Segmentado, SeloNatureza, iconeDaCategoria, useDialogo, type NomeIcone } from './ui';
 
 const POR_PAGINA = 8;
 type Tipo = 'alerta' | 'aviso';
@@ -61,6 +61,7 @@ function DetalheAlerta({ id, aoFechar }: { id: string; aoFechar: () => void }) {
         {a && at && f ? (
           <>
             <div className="meta-chips">
+              <SeloNatureza a={a} />
               <ChipNivel nivel={a.nivel} />
               <span className={'chip ' + classeSituacao(a.situacao)}>{SIT[a.situacao]}</span>
               {a.hvac ? <span className="chip chip--esc">HVAC</span> : null}
@@ -167,7 +168,7 @@ export function TelaAlertas({ d, abrirId, aoAbrir }: { d: Dados | null; abrirId?
                   <td>
                     <div className="who">
                       <span className={'av ' + (ehAviso ? 'lv-aviso' : 'lv-' + a.nivel)} title={a.nomeCategoria}><Icone n={iconeDaCategoria(a.categoria)} /></span>
-                      <div><b>{a.titulo}</b><small>{(a.nomeCategoria ?? '') + (a.leitura && !ehAviso ? ' · ' + nomeMedicao(a.medicao) + ' ' + valorLeitura(a.leitura) : '')}</small></div>
+                      <div><b>{a.titulo}</b><SeloNatureza a={a} /><small>{(a.nomeCategoria ?? '') + (a.leitura && !ehAviso ? ' · ' + nomeMedicao(a.medicao) + ' ' + valorLeitura(a.leitura) : '')}</small></div>
                     </div>
                   </td>
                   <td><span className="meta-chips"><ChipNivel nivel={a.nivel} />{a.hvac && !ehAviso ? <span className="chip chip--esc" title="RN03: climatização tem prioridade">HVAC</span> : null}</span></td>
