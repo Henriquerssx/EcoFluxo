@@ -2019,7 +2019,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 #### 3.3.7.1. Visão Geral da Revisão e Evolução Arquitetural
 
-&nbsp;&nbsp;&nbsp;&nbsp;A arquitetura refinada da solução **EcoFluxo** consolida, na Sprint 5, a evolução técnica conduzida desde a arquitetura inicial da solução (seção 3.3.5, Figuras 11 e 11b) e a arquitetura física do protótipo (seção 3.3.6, Figura 11c e Tabela 11) até a topologia integrada de borda e nuvem apresentada na **Figura 11d**. O refinamento preserva a organização em quatro camadas (**Percepção**, **Processamento na Borda**, **Comunicação** e **Aplicação e Dados**), a aderência integral às cinco visões da metodologia **RM-ODP (ISO/IEC 10746)** (seção 2) e o princípio inegociável de **monitoramento exclusivamente passivo** ([**RN02**](#rn02), [**RN03**](#rn03)), sem atuadores em ativos prediais da JLL e sem abertura paralela de Ordens de Serviço.
+&nbsp;&nbsp;&nbsp;&nbsp;A arquitetura refinada da solução **EcoFluxo** consolida, na Sprint 5, a evolução técnica conduzida desde a arquitetura inicial da solução (seção 3.3.5, Figuras 11 e 11b) e a arquitetura física do protótipo (seção 3.3.6, Figura 11c e Tabela 11) até a topologia integrada de borda e nuvem apresentada na **Figura 11d (Partes A e B)**. O refinamento preserva a organização em quatro camadas (**Percepção**, **Processamento na Borda**, **Comunicação** e **Aplicação e Dados**), a aderência integral às cinco visões da metodologia **RM-ODP (ISO/IEC 10746)** (seção 2) e o princípio inegociável de **monitoramento exclusivamente passivo**, sem atuadores em ativos prediais da JLL e sem abertura paralela de Ordens de Serviço ([**RN02**](#rn02)).
 
 &nbsp;&nbsp;&nbsp;&nbsp;O principal avanço arquitetural da Sprint 5 frente à Sprint 4 está na **consolidação da topologia de nuvem com backend persistente em contêiner Docker no Render** (`render.yaml`, `src/backend/Dockerfile`), eliminando a fragmentação anterior entre a API *serverless* na Vercel e a execução local do assinante MQTT durante a bancada. Com essa revisão, o fluxo operacional ponta a ponta passa a operar de forma unificada em nuvem:
 
@@ -2030,15 +2030,21 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 &nbsp;&nbsp;&nbsp;&nbsp;Em paralelo à nuvem, o arquivo `docker-compose.yml` mantém paridade integral dessa mesma topologia de dois serviços (`backend` + `frontend` na rede isolada `ecofluxo-net`, com *healthchecks* em `/api/saude` e `/login` e imagens *multi-stage*), assegurando validação local determinística e portabilidade para a infraestrutura da JLL ([**RNF08**](#rnf08)). No ambiente de MVP em nuvem, o Blueprint `render.yaml` parte do plano gratuito (sujeito a *spin-down* após inatividade HTTP, amortecido pelo buffer `microSD` + `QoS 1` do EMQX) e documenta `TRUST_PROXY="1"` de forma defensiva até a confirmação de tráfego exclusivo via Vercel Edge (`TRUST_PROXY="2"`), enquanto a operação 24/7 na JLL exige plano *always-on* ou contêiner dedicado.
 
 <div align="center">
-<sub>Figura 11d – Arquitetura refinada da solução EcoFluxo (Sprint 5): camadas, topologia consolidada em nuvem (EMQX → Render → Supabase ↔ Vercel PWA) e fluxos operacionais</sub><br>
-<a href="../assets/computacao/arquitetura-refinada-solucao.png"><img src="../assets/computacao/arquitetura-refinada-solucao.png" alt="Diagrama da arquitetura refinada da solução EcoFluxo na Sprint 5 em quatro camadas, com todos os 8 sensores, ESP32, microSD FIFO, LCD, LEDs, buzzer, Wi-Fi WPA2-PSK, EMQX Cloud, backend Docker persistente no Render, Supabase PostgreSQL com RLS, painel Next.js PWA na Vercel repassando /api/* e SSE, Docker Compose e fluxos operacionais" width="960"></a><br>
+<sub>Figura 11d (Parte A) – Arquitetura refinada da solução EcoFluxo (Sprint 5): detalhamento das quatro camadas (Percepção, Processamento na Borda, Comunicação e Aplicação e Dados)</sub><br>
+<a href="../assets/computacao/arquitetura-refinada-solucao-parte-a.png"><img src="../assets/computacao/arquitetura-refinada-solucao-parte-a.png" alt="Diagrama da arquitetura refinada da solução EcoFluxo na Sprint 5 (Parte A) detalhando as quatro camadas: Percepção com os 8 sensores, Processamento na Borda com ESP32, microSD FIFO, LCD, botão RC, LEDs e buzzer, Comunicação com Wi-Fi WPA2-PSK, NTP, EMQX Cloud e Docker Compose, e Aplicação e Dados com backend Docker persistente no Render, Supabase PostgreSQL com RLS e painel Next.js PWA na Vercel" width="100%"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;O **Quadro 10b** sintetiza as decisões de refino arquitetural acumuladas entre o desenho da Sprint 3 (seção 3.3.5), o protótipo da Sprint 4 (seção 3.3.6) e a arquitetura refinada entregue na Sprint 5.
+<div align="center">
+<sub>Figura 11d (Parte B) – Arquitetura refinada da solução EcoFluxo (Sprint 5): topologia consolidada em nuvem (EMQX → Render → Supabase ↔ Vercel PWA), comandos locais passivos e fluxos operacionais</sub><br>
+<a href="../assets/computacao/arquitetura-refinada-solucao-parte-b.png"><img src="../assets/computacao/arquitetura-refinada-solucao-parte-b.png" alt="Diagrama da arquitetura refinada da solução EcoFluxo na Sprint 5 (Parte B) apresentando a topologia consolidada ponta a ponta entre ESP32, EMQX Cloud, backend Docker persistente no Render, Supabase PostgreSQL, painel Next.js PWA na Vercel repassando /api/* e SSE, serviços externos OAuth e Gemini, e os três fluxos operacionais" width="100%"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;O **Quadro 10a** sintetiza as decisões de refino arquitetural acumuladas entre o desenho da Sprint 3 (seção 3.3.5), o protótipo da Sprint 4 (seção 3.3.6) e a arquitetura refinada entregue na Sprint 5.
 
 <div align="center">
-<sub>Quadro 10b – Evolução das decisões arquiteturais da EcoFluxo entre as Sprints 3, 4 e 5</sub>
+<sub>Quadro 10a – Evolução das decisões arquiteturais da EcoFluxo entre as Sprints 3, 4 e 5</sub>
 </div>
 
 | Dimensão arquitetural | Sprint 3 (Seção 3.3.5) | Sprint 4 (Seção 3.3.6) | Sprint 5 — Arquitetura Refinada (Seção 3.3.7) |
@@ -2055,18 +2061,24 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 #### 3.3.7.2. Visão de Arquitetura Consolidada nas Cinco Visões do RM-ODP
 
-&nbsp;&nbsp;&nbsp;&nbsp;Em estrita correspondência com a metodologia **RM-ODP (ISO/IEC 10746-3)** detalhada na seção 2, a **Figura 11e** apresenta o mapeamento arquitetural refinado da Sprint 5, integrando a decomposição lógica (**Visão Computacional** — objetos `OC1` a `OC8` e interfaces tipadas), a distribuição física, canais e tolerância a falhas (**Visão de Engenharia** — nós `Nó 1` a `Nó 5` com o backend persistente no Render e canais `C1` a `C4`), a consolidação das **cinco visões** e a transição entre bancada e escala multi-edifício.
+&nbsp;&nbsp;&nbsp;&nbsp;Em estrita correspondência com a metodologia **RM-ODP (ISO/IEC 10746-3)** detalhada na seção 2, a **Figura 11e (Partes A e B)** apresenta o mapeamento arquitetural refinado da Sprint 5, integrando a decomposição lógica (**Visão Computacional** — objetos `OC1` a `OC8` e interfaces tipadas) e a consolidação das **cinco visões** (**Parte A**), além da distribuição física, canais e tolerância a falhas (**Visão de Engenharia** — nós `Nó 1` a `Nó 5` com o backend persistente no Render e canais `C1` a `C4`) e da transição entre bancada e escala multi-edifício (**Parte B**).
 
 <div align="center">
-<sub>Figura 11e – Mapeamento arquitetural refinado no RM-ODP (Sprint 5): objetos computacionais (OC1–OC8), nós distribuídos (Nó 1–Nó 5), canais (C1–C4), consolidação das cinco visões e escala multi-edifício</sub><br>
-<a href="../assets/computacao/arquitetura-refinada-rm-odp.png"><img src="../assets/computacao/arquitetura-refinada-rm-odp.png" alt="Mapeamento arquitetural refinado no RM-ODP da plataforma EcoFluxo na Sprint 5, mostrando Visão Computacional com OC1 a OC8 e interfaces tipadas, Visão de Engenharia com Nó 1 ESP32, Nó 2 EMQX Cloud, Nó 3 Backend Docker persistente no Render, Nó 4 Supabase PostgreSQL e Nó 5 Vercel Next.js PWA, canais C1 a C4, consolidação das 5 visões RM-ODP e evolução de bancada para escala multi-edifício JLL" width="960"></a><br>
+<sub>Figura 11e (Parte A) – Mapeamento arquitetural refinado no RM-ODP (Sprint 5): Visão Computacional (objetos lógicos OC1–OC8 e interfaces tipadas) e consolidação das cinco visões (ISO/IEC 10746-3)</sub><br>
+<a href="../assets/computacao/arquitetura-refinada-rm-odp-parte-a.png"><img src="../assets/computacao/arquitetura-refinada-rm-odp-parte-a.png" alt="Mapeamento arquitetural refinado no RM-ODP da plataforma EcoFluxo na Sprint 5 (Parte A), mostrando a Visão Computacional com os objetos lógicos OC1 a OC8 e interfaces tipadas de Fluxo, Sinal e Operacionais, e a consolidação das cinco visões RM-ODP" width="100%"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;Cada uma das cinco visões da norma ISO/IEC 10746-3 desempenha papel delimitado e rastreável na versão refinada da **EcoFluxo**, sem mistura indevida entre conceitos de domínio, abstração lógica, engenharia distribuída e tecnologia concreta (**Quadro 10c**):
+<div align="center">
+<sub>Figura 11e (Parte B) – Mapeamento arquitetural refinado no RM-ODP (Sprint 5): Visão de Engenharia (nós distribuídos Nó 1–Nó 5, canais C1–C4, tolerância a falhas) e evolução para escala multi-edifício (JLL)</sub><br>
+<a href="../assets/computacao/arquitetura-refinada-rm-odp-parte-b.png"><img src="../assets/computacao/arquitetura-refinada-rm-odp-parte-b.png" alt="Mapeamento arquitetural refinado no RM-ODP da plataforma EcoFluxo na Sprint 5 (Parte B), mostrando a Visão de Engenharia com Nó 1 ESP32, Nó 2 EMQX Cloud, Nó 3 Backend Docker persistente no Render, Nó 4 Supabase PostgreSQL e Nó 5 Vercel Next.js PWA, comportamento diante de falhas, canais C1 a C4 e evolução de bancada para escala multi-edifício JLL" width="100%"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;Cada uma das cinco visões da norma ISO/IEC 10746-3 desempenha papel delimitado e rastreável na versão refinada da **EcoFluxo**, sem mistura indevida entre conceitos de domínio, abstração lógica, engenharia distribuída e tecnologia concreta (**Quadro 10b**):
 
 <div align="center">
-<sub>Quadro 10c – Consolidação das cinco visões do RM-ODP (ISO/IEC 10746-3) na arquitetura refinada da EcoFluxo</sub>
+<sub>Quadro 10b – Consolidação das cinco visões do RM-ODP (ISO/IEC 10746-3) na arquitetura refinada da EcoFluxo</sub>
 </div>
 
 | Visão RM-ODP | Pergunta central (Seção 2.2) | Especificação refinada na plataforma EcoFluxo (Sprint 5) | Correspondência com artefatos e código |
@@ -2085,10 +2097,10 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 #### 3.3.7.3. Protótipo de Bancada (MVP) versus Arquitetura Alvo de Produção e Escala Multi-Edifício (JLL)
 
-&nbsp;&nbsp;&nbsp;&nbsp;Para garantir transparência técnica entre o que foi validado em laboratório e o que sustenta a operação corporativa no portfólio da JLL, o **Quadro 10d** delimita explicitamente o **escopo do protótipo de bancada (MVP)** em comparação à **arquitetura alvo de produção em escala multi-edifício**, detalhando os mecanismos de portabilidade, parametrização multi-tenant e evolução de conectividade já preparados na arquitetura refinada.
+&nbsp;&nbsp;&nbsp;&nbsp;Para garantir transparência técnica entre o que foi validado em laboratório e o que sustenta a operação corporativa no portfólio da JLL, o **Quadro 10c** delimita explicitamente o **escopo do protótipo de bancada (MVP)** em comparação à **arquitetura alvo de produção em escala multi-edifício**, detalhando os mecanismos de portabilidade, parametrização multi-tenant e evolução de conectividade já preparados na arquitetura refinada.
 
 <div align="center">
-<sub>Quadro 10d – Delimitação entre o protótipo de bancada (MVP) e a arquitetura alvo de produção multi-edifício na JLL</sub>
+<sub>Quadro 10c – Delimitação entre o protótipo de bancada (MVP) e a arquitetura alvo de produção multi-edifício na JLL</sub>
 </div>
 
 | Eixo de evolução | Escopo do Protótipo de Bancada (Sprint 5 — MVP) | Arquitetura Alvo de Produção / Escala Multi-Edifício (JLL) | Mecanismo já preparado na arquitetura atual |
