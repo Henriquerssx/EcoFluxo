@@ -1,4 +1,4 @@
-// Luz de alerta comandada pelo painel (CT55): a gestão acende, apaga ou devolve ao automático.
+// Luz de alerta comandada pelo painel (CT56): a gestão acende, apaga ou devolve ao automático.
 import { comandarLuz, situacaoLuz } from '../services/luzAlertaService.js';
 import { auditar } from '../services/auditoriaService.js';
 

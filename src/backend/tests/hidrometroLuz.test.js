@@ -1,4 +1,4 @@
-// Hidrômetro parado (CT36) e luz de alerta comandada pelo painel (CT55), com banco e broker simulados.
+// Hidrômetro parado (CT36) e luz de alerta comandada pelo painel (CT56), com banco e broker simulados.
 import { test, mock, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -120,7 +120,7 @@ test('CT36: subir o limite não resolve o alerta (o hidrômetro continua parado)
   assert.equal(estado.atualizados.length, 0);
 });
 
-test('CT55: acender e apagar pelo painel publica o comando retido e espera a confirmação do broker', async () => {
+test('CT56: acender e apagar pelo painel publica o comando retido e espera a confirmação do broker', async () => {
   silenciar(); luz._reiniciar();
   const r = await luz.comandarLuz({ dispositivo: 'esp32-bancada-01', acao: 'ligar' }, { nome: 'Gestora' });
   assert.deepEqual([r.acao, r.enviada, r.entregue, r.topico, r.por], ['ligar', 'ligar', true, 'jll/predio-01/bancada-01/comando', 'Gestora']);
@@ -133,7 +133,7 @@ test('CT55: acender e apagar pelo painel publica o comando retido e espera a con
   assert.deepEqual([s.dispositivos[0].comunicando, s.dispositivos[0].automatico, s.dispositivos[0].ultimoComando.acao], [true, 'desligar', 'desligar']);
 });
 
-test('CT55: voltar ao automático manda o estado dos alertas (avisos não acendem a luz)', async () => {
+test('CT56: voltar ao automático manda o estado dos alertas (avisos não acendem a luz)', async () => {
   silenciar(); luz._reiniciar();
   estado.abertos = [{ id: 'x', device_id: 'd1', tipo_medicao: 'comunicacao', status: 'PENDENTE' }];
   const a = await luz.comandarLuz({ dispositivo: 'esp32-bancada-01', acao: 'automatico' }, {});
@@ -145,7 +145,7 @@ test('CT55: voltar ao automático manda o estado dos alertas (avisos não acende
   assert.equal((await luz.situacaoLuz(AGORA)).dispositivos[0].alertasAbertos, 1);
 });
 
-test('CT55: broker sem confirmar devolve 503 com o motivo; entradas inválidas são recusadas', async () => {
+test('CT56: broker sem confirmar devolve 503 com o motivo; entradas inválidas são recusadas', async () => {
   silenciar(); luz._reiniciar();
   estado.brokerFalha = 'o broker não confirmou em 5 s';
   await assert.rejects(luz.comandarLuz({ dispositivo: 'esp32-bancada-01', acao: 'ligar' }, {}), e => e.status === 503 && /não confirmou/.test(e.message) && e.registro.entregue === false);

@@ -621,9 +621,17 @@ void setup() {
   Serial.begin(115200);
   delay(200);
 
-  // 1. Configuração do Watchdog Timer (Timeout de 5 segundos)
+  // 1. Configuração do Watchdog Timer (Timeout de 5 segundos; compatível com ESP32 Core 2.x e 3.x)
   Serial.println(F("[INIT] Configurando Watchdog Timer do ESP32..."));
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  esp_task_wdt_config_t cfg = {};
+  cfg.timeout_ms = WDT_TIMEOUT_S * 1000;
+  cfg.idle_core_mask = 0;
+  cfg.trigger_panic = true;
+  if (esp_task_wdt_reconfigure(&cfg) != ESP_OK) esp_task_wdt_init(&cfg);
+#else
   esp_task_wdt_init(WDT_TIMEOUT_S, true);
+#endif
   esp_task_wdt_add(NULL); // Adiciona loopTask ao monitoramento do WDT
   Serial.println(F("[INIT] Watchdog Timer ativo (5 s)."));
 

@@ -16,7 +16,7 @@ import { obterFechamentos } from '../controllers/fechamentoController.js';
 import { identificarSensorAgua, obterConsolidadoAgua, obterSensoresAgua } from '../controllers/sensorAguaController.js';
 import { falar, perguntar } from '../controllers/lunaController.js';
 import { entrarNaPlataforma, obterSessao, pedirRecuperacao, registrarPaginaNegada, sair, trocarSenha } from '../controllers/authController.js';
-import { callbackLoginGoogle, iniciarLoginGoogle } from '../controllers/googleOAuthController.js';
+import { callbackLoginGoogle, confirmarVinculoGoogle, iniciarLoginGoogle } from '../controllers/googleOAuthController.js';
 import { confirmarAtivacao2FA, desativar2FA, iniciarAtivacao2FA, obterStatus2FA, verificar2FA } from '../controllers/mfaController.js';
 import { autenticar, exigirPerfil, protegerOrigem } from '../middlewares/acesso.js';
 
@@ -40,6 +40,7 @@ apiRoutes.use(protegerOrigem);
 apiRoutes.post('/auth/entrar', limiteLogin, express.json({ limit: '4kb' }), entrarNaPlataforma);
 apiRoutes.get('/auth/google', limiteOAuth, iniciarLoginGoogle);
 apiRoutes.get('/auth/google/callback', limiteOAuth, callbackLoginGoogle);
+apiRoutes.post('/auth/google/vincular', limiteLogin, express.json({ limit: '4kb' }), confirmarVinculoGoogle);
 apiRoutes.post('/auth/2fa/verificar', limiteMfa, express.json({ limit: '2kb' }), verificar2FA);
 apiRoutes.get('/auth/sessao', obterSessao);
 apiRoutes.post('/auth/sair', sair);
@@ -76,7 +77,7 @@ apiRoutes.get('/comparacao', exigirPerfil('consultor'), obterComparacao);
 apiRoutes.get('/sensores-agua', exigirPerfil('gestor'), obterSensoresAgua);   // cartão Medidor de água (Visão geral do gestor)
 apiRoutes.get('/sensores-agua/consolidado', exigirPerfil('gestor', 'consultor'), obterConsolidadoAgua);
 apiRoutes.post('/sensores-agua/identificar', exigirPerfil('gestor'), express.json({ limit: '2kb' }), identificarSensorAgua);
-// Luz de alerta comandada pelo painel (CT55): acender, apagar ou voltar ao estado dos alertas.
+// Luz de alerta comandada pelo painel (CT56): acender, apagar ou voltar ao estado dos alertas.
 apiRoutes.get('/luz-alerta', exigirPerfil('gestor'), obterLuzAlerta);
 apiRoutes.post('/luz-alerta', exigirPerfil('gestor'), express.json({ limit: '1kb' }), comandarLuzAlerta);
 // Fechamento automático do consumo de ontem (D-1, 00:05 BRT): Visão geral do gestor e Indicadores/Exportar do

@@ -11,7 +11,8 @@
 #if __has_include("segredos.h")
   #include "segredos.h"
 #else
-  #error "Os segredos não estão definidos, preencha os dados de acesso no segredos.h."
+  #warning "segredos.h ausente: compilando com segredos.example.h (placeholders). Copie segredos.example.h para segredos.h antes de gravar no hardware."
+  #include "segredos.example.h"
 #endif
 #ifndef SENHA_AP_PORTAL
   #error "Defina SENHA_AP_PORTAL no segredos.h (modelo em segredos.example.h)."

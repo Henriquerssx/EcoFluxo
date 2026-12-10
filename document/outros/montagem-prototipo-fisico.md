@@ -259,25 +259,25 @@ GND ───────────────── GND ┘ ─────�
 | M63 | Protocolo | MODBUS-RTU |
 | M90 | Intensidade e qualidade do sinal | Somente leitura: conferência da instalação |
 
-&ensp;O endereço e a velocidade da porta estão definidos em `sensor_ultrassom.cpp` (`ENDERECO_TUF` e `BAUD`) e devem coincidir com o M46 e o M62. O totalizador do medidor deve estar em m³ ou em L; outras unidades são tratadas como falha.
+&ensp;O endereço e a velocidade da porta estão definidos em `sensor_ultrassom.cpp` (`ENDERECO_TUF` e `BAUD`) e devem coincidir com o M46 e o M62.
 
 **Medições e telas**
 
-&ensp;O firmware lê o medidor a cada 10 s e grava em `/telemetria_ultrassom.csv`, com `sensor_id` igual a `TUF-2000M`:
+&ensp;O firmware lê o medidor a cada 1 s e, a cada ciclo de 10 s, grava em `/telemetria_ultrassom.csv`, com `sensor_id` igual a `TUF-2000M`:
 
 | `tipo_medicao` | Unidade | Conteúdo |
 |---|---|---|
 | `vazao_instantanea` | m3/h | Vazão instantânea |
 | `velocidade_fluxo` | m/s | Velocidade da água no tubo |
 | `qualidade_sinal` | 0-99 | Qualidade do sinal ultrassônico recebido |
-| `volume_periodo` | m3 | Diferença do totalizador do medidor entre dois ciclos |
-| `volume_acumulado` | m3 | Totalizador do medidor |
+| `volume_periodo` | m3 | Volume calculado pela vazão durante o ciclo |
+| `volume_acumulado` | m3 | Soma do volume calculado desde a instalação |
 
-&ensp;O totalizador fica no próprio medidor e continua contando com o ESP32 desligado; nada é restaurado do cartão, e a coluna `pulsos` permanece em 0. O primeiro ciclo após cada inicialização do ESP32 registra `volume_periodo` igual a 0. Se o totalizador diminuir, por exemplo após ser zerado no medidor, o período registra 0 e a serial exibe um aviso.
+&ensp;O volume acumulado fica gravado em mL na coluna `pulsos` do cartão microSD e é restaurado após cada reinício do ESP32, de modo que a contagem não recomeça do zero quando o dispositivo é desligado. O `volume_periodo` soma apenas as amostras válidas do ciclo: leituras com erro grave, sinal abaixo do mínimo ou vazão abaixo do corte de ruído, como com a água parada, não entram na soma.
 
 | Tela | Linha 1 | Linha 2 |
 |---|---|---|
-| 1 | Volume do período (`P:0.0123m3`) e contador `1/3` | Volume acumulado (`T:12.345m3`) |
+| 1 | Volume do período (`P:12.300L`) e contador `1/3` | Volume acumulado (`T:345.678L`) |
 | 2 | Vazão (`Q:1.234m3/h`) e contador `2/3` | Velocidade do fluxo (`V:0.512m/s`) |
 | 3 | Qualidade do sinal (`Sinal:85`) e contador `3/3` | Código de erro do medidor (`Erro:0000`) ou `Sem Modbus` |
 
@@ -288,9 +288,9 @@ GND ───────────────── GND ┘ ─────�
 | Situação | LEDs |
 |---|---|
 | Medidor sem resposta ao Modbus (prazo esgotado, CRC inválido, exceção ou resposta fora do formato) | Amarelo, vermelho e azul |
-| Erro grave informado pelo medidor (sem sinal, tubo vazio, hardware ou memória), unidade ou multiplicador do totalizador não aceitos, ou velocidade acima de 32 m/s | Vermelho |
+| Erro grave informado pelo medidor (sem sinal, tubo vazio, hardware ou memória) ou velocidade acima de 32 m/s | Vermelho |
 
-&ensp;Sinal baixo, sinal de baixa qualidade ou ajuste de ganho do receptor geram apenas aviso na serial. Na inicialização, a serial exibe `TUF-2000M (Modbus, endereco 1): totalizador em m3, multiplicador N` ou `!!! TUF-2000M nao respondeu`, seguido do motivo provável.
+&ensp;Sinal baixo, sinal de baixa qualidade ou ajuste de ganho do receptor geram apenas aviso na serial. Na inicialização, a serial exibe `TUF-2000M (Modbus, endereco 1): totalizador em m3, multiplicador N (nao usado no volume)` ou `!!! TUF-2000M nao respondeu`, seguido do motivo provável, e depois `TUF-2000M: volume pela vazao a cada 1000 ms`, com o corte de vazão e o sinal mínimo.
 
 ### Módulo microSD
 

@@ -12,8 +12,8 @@
 ```text
   Sensores (I2C Wire1 / ADC / Pulso / RS485 Modbus) ──► ESP32 (sketch.ino + tarefas FreeRTOS)
                                              │
-                                             ├──► Cartão microSD (FAT32 / CSV local)
-                                             ├──► LCD 16×2 (I2C Wire) + 5 LEDs + Botão
+                                             ├──► Cartão microSD (FAT32 / CSV local + reenvio FIFO)
+                                             ├──► LCD 16×2 (I2C Wire) + 5 LEDs + Buzzer + Botão
                                              └──► Wi-Fi 2,4 GHz ─► EMQX Cloud (MQTTS :8883, QoS 1)
                                                                        │
                                                                        ▼
@@ -22,12 +22,12 @@
 
 1. A cada ciclo (`INTERVALO_MS = 10 s` em bancada; `30 s` previstos em operação), o `sketch.ino` lê todos os sensores do perfil escolhido em `config.h`.
 2. Leituras fisicamente impossíveis recebem `STATUS_SENSOR_FAULT` e são gravadas sem contaminar os acumulados (`RF04`, `RF06`, `RN08`).
-3. Cada medição é salva em arquivo `.csv` no cartão microSD (contingência offline, `RF03` / `RN07` / `RNF05`) e, quando há conexão ativa, publicada em JSON no broker MQTT (`jll/{propriedade}/{ativo}/telemetria`, `RF05`).
+3. Cada medição é salva em arquivo `.csv` no cartão microSD (contingência offline, `RF03` / `RN07` / `RNF05`) e, quando há conexão ativa, publicada em JSON no broker MQTT (`jll/{propriedade}/{ativo}/telemetria` ou `telemetria/lote`, `RF05`) com confirmação `PUBACK`.
 4. O relógio é sincronizado por NTP (`pool.ntp.br` / `a.st1.ntp.br`, UTC-3). Enquanto não há hora válida, `boot_id` e `uptime_s` permitem reconstruir a cronologia.
 5. O botão físico (`GPIO 35`) tem duas funções: **toque curto** alterna a tela do LCD; **segurar por 10 s** abre ou fecha o portal cativo de configuração Wi-Fi (rede `EcoFluxo`, página `http://4.3.2.1`, credencial salva na NVS).
-6. O Watchdog (`esp_task_wdt`) monitora `loop()` e as tarefas dos sensores de energia, presença, vibração e botão; em caso de travamento, reinicia o ESP32 e restaura os contadores do microSD.
+6. O Watchdog (`esp_task_wdt`) monitora `loop()` e as tarefas dos sensores de energia, presença, vibração, ultrassom e botão; em caso de travamento, reinicia o ESP32 e restaura os contadores do microSD.
 
-> **Comportamento em queda de conexão (offline):** durante uma queda de Wi-Fi ou MQTT, o firmware continua operando localmente e **as leituras ficam gravadas no cartão microSD**, desde que a gravação no cartão esteja funcionando normalmente (cartão FAT32 inserido e sem falha de escrita/`SD!` no LCD). **Esta versão do firmware ainda não reenvia automaticamente essas leituras para o broker MQTT quando a conexão retorna** — os registros do período offline permanecem salvos nos arquivos `.csv` do cartão.
+> **Comportamento em queda de conexão (offline):** durante uma queda de Wi-Fi ou MQTT, o firmware continua operando localmente e **as leituras ficam gravadas no cartão microSD**, desde que a gravação no cartão esteja funcionando normalmente (cartão FAT32 inserido e sem falha de escrita/`SD!` no LCD). **Quando a conexão retorna, o módulo `envio.cpp` negocia o ponto de retomada com a plataforma (`sync/pedido` → `sync/resposta`) e reenvia automaticamente as leituras pendentes em ordem cronológica (FIFO)**, individualmente ou em lotes (`telemetria/lote`), avançando o cursor apenas após o `PUBACK` (`QoS 1`).
 
 ---
 
@@ -39,7 +39,8 @@
 src/firmware/
 ├── README.md                         # Este guia: compilação, gravação, bibliotecas e segurança
 ├── prototipo-wokwi/                  # Simulação inicial (Sprint 1)
-│   ├── sketch.ino                    # Firmware da simulação
+│   ├── prototipo-wokwi.ino           # Firmware da simulação (compatível com Arduino IDE e Wokwi)
+│   ├── sketch.yaml                   # Configuração padrão da placa (esp32:esp32:esp32)
 │   ├── diagram.json                  # Circuito no Wokwi
 │   └── libraries.txt                 # Lista de bibliotecas do Wokwi (LiquidCrystal I2C)
 └── prototipo-fisico/                 # Protótipo físico modular (Sprints 2 a 4)
@@ -68,6 +69,7 @@ src/firmware/
         ├── rede.h / rede.cpp         # Wi-Fi 2,4 GHz, esp_mqtt (TLS/QoS 1), NTP, NVS e controle do portal
         ├── portal.h / portal.cpp     # Portal cativo Wi-Fi (AP EcoFluxo, DNS cativo e servidor web)
         ├── telemetria.h / .cpp       # Serialização JSON e publicação MQTT de medições e eventos
+        ├── envio.h / envio.cpp       # Envio da telemetria a partir do cartão (PUBACK, sync/pedido, sync/resposta e telemetria/lote)
         ├── comandos.h / comandos.cpp # Validação e execução de comandos recebidos via MQTT (led_alerta e buzzer ON/OFF)
         └── alerta.h / alerta.cpp     # Controle de LEDs de alerta por comando MQTT e limiar local
 ```
@@ -88,7 +90,7 @@ src/firmware/
 
 | Biblioteca | Autor | Versão de referência | Uso no firmware |
 | :--- | :--- | :---: | :--- |
-| **LiquidCrystal I2C** | Frank de Brabander | **`1.1.2`** | Display LCD 16×2 I2C (`saidas.cpp` e `prototipo-wokwi/sketch.ino`) |
+| **LiquidCrystal I2C** | Frank de Brabander | **`1.1.2`** | Display LCD 16×2 I2C (`saidas.cpp` e `prototipo-wokwi/prototipo-wokwi.ino`) |
 | **Adafruit AHTX0** | Adafruit | **`2.0.6`** | Sensor de temperatura e umidade AHT10 (`sensor_ambiente.cpp`) |
 | **Adafruit Unified Sensor** | Adafruit | **`1.1.15`** | Dependência da `Adafruit AHTX0` |
 | **Adafruit BusIO** | Adafruit | **`1.17.4`** | Dependência da `Adafruit AHTX0` |
@@ -97,7 +99,7 @@ src/firmware/
 
 > **Observação sobre o sensor de vibração (`MPU-6050`):** o módulo `sensor_vibracao.cpp` realiza leitura direta dos registradores e da FIFO via `Wire.h` e **não requer biblioteca externa**.
 
-> **Observação sobre o medidor ultrassônico (`TUF-2000M`):** o módulo `sensor_ultrassom.cpp` implementa um leitor Modbus RTU mínimo (função `03` e CRC16) sobre a `Serial2` e **não requer biblioteca externa**. No medidor, configurar `M62 = 9600 8N1`, `M63 = MODBUS-RTU`, `M46 = 1` e o totalizador em m³ ou L. Perfil: `PERFIL_ULTRASSOM` (ou `PERFIL_DEV`).
+> **Observação sobre o medidor ultrassônico (`TUF-2000M`):** o módulo `sensor_ultrassom.cpp` implementa um leitor Modbus RTU mínimo (função `03` e CRC16) sobre a `Serial2` e **não requer biblioteca externa**. No medidor, configurar `M62 = 9600 8N1`, `M63 = MODBUS-RTU` e `M46 = 1`; o volume é calculado pelo ESP32 a partir da vazão, sem usar o totalizador do medidor. Perfil: `PERFIL_ULTRASSOM` (ou `PERFIL_DEV`).
 
 ### 3. Bibliotecas nativas (já incluídas no pacote `esp32` `3.3.12`)
 
@@ -111,7 +113,7 @@ Em conformidade com o **RNF06**, nenhuma senha de Wi-Fi, credencial do broker MQ
 
 1. O repositório versiona apenas o arquivo modelo [`prototipo-fisico/sketch/segredos.example.h`](prototipo-fisico/sketch/segredos.example.h), contendo exclusivamente *placeholders*.
 2. O arquivo real `segredos.h` está bloqueado no [`.gitignore`](../../.gitignore) da raiz do repositório e **nunca** deve ser enviado ao Git.
-3. O módulo `rede.cpp` impede a compilação caso `segredos.h` não exista (`#if __has_include("segredos.h")`) e valida em tempo de compilação que `SENHA_AP_PORTAL` tenha entre 8 e 63 caracteres.
+3. Caso `segredos.h` ainda não tenha sido criado localmente, `rede.cpp` emite um aviso de compilação (`#warning`) e utiliza automaticamente `segredos.example.h` (apenas *placeholders*) para permitir verificar o firmware na Arduino IDE sem expor credenciais, validando em tempo de compilação que `SENHA_AP_PORTAL` tenha entre 8 e 63 caracteres. Antes de gravar no hardware físico, copie `segredos.example.h` para `segredos.h` e preencha os dados reais.
 
 **Campos a preencher no `segredos.h` local:**
 
@@ -202,7 +204,7 @@ Se precisar trocar a rede Wi-Fi sem regravar o firmware:
 
 ### 6. Executar o protótipo simulado (Wokwi)
 
-O simulador da Sprint 1 está disponível online em [wokwi.com/projects/478420812394755073](https://wokwi.com/projects/478420812394755073) e espelhado localmente em [`prototipo-wokwi/`](prototipo-wokwi/) (`sketch.ino`, `diagram.json` e `libraries.txt`).
+O simulador da Sprint 1 está disponível online em [wokwi.com/projects/478420812394755073](https://wokwi.com/projects/478420812394755073) e espelhado localmente em [`prototipo-wokwi/`](prototipo-wokwi/) (`prototipo-wokwi.ino`, `sketch.yaml`, `diagram.json` e `libraries.txt`), podendo também ser verificado diretamente na Arduino IDE ou com `arduino-cli compile src/firmware/prototipo-wokwi`.
 
 ---
 
@@ -219,10 +221,10 @@ O simulador da Sprint 1 está disponível online em [wokwi.com/projects/47842081
 
 | Sintoma | Causa e solução |
 | :--- | :--- |
-| Erro de compilação citando `segredos.h` ausente | Copie `segredos.example.h` para `segredos.h` dentro de `prototipo-fisico/sketch/` e preencha os campos. |
+| Aviso de compilação citando `segredos.h` ausente | A verificação na IDE conclui com *placeholders* (`segredos.example.h`), mas para gravar e conectar no hardware real copie `segredos.example.h` para `segredos.h` dentro de `prototipo-fisico/sketch/` e preencha os campos. |
 | Erro `static_assert` em `SENHA_AP_PORTAL` | A senha do portal cativo (WPA2) precisa ter entre **8 e 63 caracteres**. |
 | Erro de compilação por biblioteca ausente (`Adafruit_SH110X.h`, `VL53L0X.h`, `LiquidCrystal_I2C.h`) | Instale todas as bibliotecas externas listadas na tabela acima (incluindo `Adafruit SH110X`, exigida pelo pacote `Adafruit AHTX0`). |
 | ESP32 não conecta ao Wi-Fi | Confirme que a rede é **2,4 GHz** com SSID e senha padrão (redes puras de 5 GHz, 802.1X corporativo e portal cativo externo não são suportados). |
 | Falha no upload via porta USB | Verifique o cabo de dados, instale o driver USB-Serial (CP210x/CH340) e, se necessário, mantenha o botão **BOOT** pressionado ao iniciar a gravação. |
 | Erro de cartão (`SD!`) no LCD | Formate o cartão microSD em **FAT32** e confira as conexões SPI (`CS=5`, `SCK=18`, `MISO=19`, `MOSI=23`). Enquanto houver falha de escrita no microSD, as leituras de períodos sem conexão não ficam salvas localmente. |
-| Desconexão frequente no MQTT | Verifique no firewall da rede a liberação das portas **TCP `8883`** (EMQX Cloud) e **UDP `123`** (NTP), e valide o certificado `MQTT_CA_CERT` em `segredos.h`. Durante quedas de conexão, as leituras continuam sendo gravadas no microSD (se o cartão estiver funcionando), mas esta versão do firmware ainda não as reenvia automaticamente ao reconectar. |
+| Desconexão frequente no MQTT | Verifique no firewall da rede a liberação das portas **TCP `8883`** (EMQX Cloud) e **UDP `123`** (NTP), e valide o certificado `MQTT_CA_CERT` em `segredos.h`. Durante quedas de conexão, as leituras continuam sendo gravadas no microSD (se o cartão estiver funcionando) e são sincronizadas e reenviadas automaticamente ao reconectar (`envio.cpp`). |

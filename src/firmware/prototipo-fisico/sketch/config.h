@@ -5,7 +5,7 @@
 // perfil entra no binario. Trocar o perfil exige recompilar e gravar de novo.
 #define PERFIL_AGUA            1
 #define PERFIL_ENERGIA         2   // so a energia: corrente SCT-013 e tensao ZMPT101B
-#define PERFIL_DEV             3   // todos os sensores implementados (agua, energia, vazamento, ambiente, presenca, vibracao e ultrassom)
+#define PERFIL_DEV             3   // bancada completa: energia, vazamento, ambiente, presenca, vibracao e ultrassom (o TUF-2000M substitui o YF-S201)
 #define PERFIL_VAZAMENTO       4   // so o sensor de vazamento
 #define PERFIL_AGUA_VAZAMENTO  5   // agua e vazamento no mesmo ESP32
 #define PERFIL_AMBIENTE        6   // so o sensor ambiental AHT10

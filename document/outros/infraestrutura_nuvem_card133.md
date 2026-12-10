@@ -1,10 +1,12 @@
-# Documentação Técnica — Cards #133 e #189
+# Documentação Técnica — Infraestrutura em Nuvem
 ## Implementação e Deploy da Infraestrutura em Nuvem da Solução IoT (EcoFluxo)
 
 **Projeto:** EcoFluxo | **Grupo:** 1 — HydroVolt | **Cliente Parceiro:** JLL  
-**Sprints:** 03 e 04 | **Cards de Referência:** `#133 — SP03: Implementação e configuração da infraestrutura em nuvem da solução IoT` e `#189 — SP04: Deploy da plataforma em nuvem`  
+**Sprints:** 03 e 04  
 **Revisor(a) da Entrega:** Ana  
-**Data:** 17/11/2026 | **Versão:** 1.2 (atualizada em 25/11/2026 pelo card `#180` e em 01/12/2026 pelo card `#189`)
+**Data:** 17/11/2026 | **Versão:** 1.2 (atualizada em 25/11/2026 e em 01/12/2026)
+
+> **Situação atual (04/12/2026):** o painel e a API estão publicados na Vercel (modo *serverless*). A recepção contínua das medições MQTT ainda não está publicada na nuvem e roda localmente (`npm start` ou `docker compose`) durante o uso da bancada; as instruções do Render abaixo descrevem a publicação prevista para essa parte.
 
 ---
 
@@ -21,7 +23,7 @@ flowchart LR
     USER["Operadores JLL<br/>(Técnico, Gestor, Consultor)"] <-->|"HTTPS :443<br/>Cookie HttpOnly + PWA"| VERCEL
 ```
 
-> **Por que o backend roda no Render (Docker) separado da Vercel?** O backend (`src/backend`) mantém uma conexão **MQTT/TLS persistente** com o EMQX Cloud (`QoS 1`), executa o motor de alertas (`RF08`) e entrega atualizações ao vivo via **SSE** (`/api/eventos`). Como funções serverless têm vida curta, hospedar `src/backend/Dockerfile` no **Render** garante um único assinante gravando no Supabase (`#180`), enquanto a **Vercel** serve o painel Next.js/PWA com HTTPS automático e repassa `/api/*` ao Render no mesmo domínio (evitando problemas de cookies *cross-site*).
+> **Por que o backend roda no Render (Docker) separado da Vercel?** O backend (`src/backend`) mantém uma conexão **MQTT/TLS persistente** com o EMQX Cloud (`QoS 1`), executa o motor de alertas (`RF08`) e entrega atualizações ao vivo via **SSE** (`/api/eventos`). Como funções serverless têm vida curta, hospedar `src/backend/Dockerfile` no **Render** garante um único assinante gravando no Supabase, enquanto a **Vercel** serve o painel Next.js/PWA com HTTPS automático e repassa `/api/*` ao Render no mesmo domínio (evitando problemas de cookies *cross-site*).
 >
 > **Limitação do Render Free Tier (MVP):** o plano `free` configurado em [`render.yaml`](../../render.yaml) entra em suspensão automática (*spin-down*) após ~15 minutos sem requisições HTTP de entrada — mesmo com a sessão MQTT aberta — interrompendo temporariamente a ingestão e a geração de alertas até que o próximo acesso HTTP desperte o serviço (*cold start*). Durante a suspensão, o ESP32 retém as leituras no cartão microSD e o EMQX Cloud mantém a sessão persistente (`QoS 1`). Para operação ininterrupta 24/7 em produção na JLL, é obrigatório utilizar um plano *always-on* (Render Starter/Standard ou contêiner dedicado).
 
@@ -38,12 +40,12 @@ flowchart LR
 
 ---
 
-## 3. Configuração Detalhada e Passo a Passo de Deploy (`#189`)
+## 3. Configuração Detalhada e Passo a Passo de Deploy
 
 ### 3.1 Banco de Dados e Autenticação (Supabase — Já Provisionado)
 * **Endpoint:** `https://<project-ref>.supabase.co` (configurado apenas em `SUPABASE_URL` no cofre do Render).
 * **Região:** `sa-east-1` (São Paulo).
-* **Esquema, Migrações e Retenção:** aplicar `database/schema.sql`, `database/seeds.sql` (ou `database/migracao-envio-sd.sql` em base existente), `database/migracao-mfa-2fa.sql` (verificação em 2 etapas `2FA/MFA`, `#206`), `database/retencao-auditoria.sql` (política de retenção de 180 dias em `public.audit_logs` — `RNF06` / Marco Civil Art. 15, `#204`) e criar as contas dos três perfis (`RF01`).
+* **Esquema, Migrações e Retenção:** aplicar `database/schema.sql`, `database/seeds.sql` (ou `database/migracao-envio-sd.sql` em base existente), `database/migracao-mfa-2fa.sql` (verificação em 2 etapas `2FA/MFA`), `database/retencao-auditoria.sql` (política de retenção de 180 dias em `public.audit_logs` — `RNF06` / Marco Civil Art. 15) e criar as contas dos três perfis (`RF01`).
 * **Redirect URLs (após publicar a Vercel):** em **Supabase > Authentication > URL Configuration > Redirect URLs**, adicione:
   * `https://<seu-app>.vercel.app/redefinir-senha`
 * **Segurança:** *Row Level Security* (RLS) habilitado em todas as tabelas públicas.
@@ -56,7 +58,9 @@ flowchart LR
 ### 3.3 Backend Docker no Render (`render.yaml`)
 O repositório inclui o Blueprint [`render.yaml`](../../render.yaml) na raiz, apontando para [`src/backend/Dockerfile`](../../src/backend/Dockerfile):
 
-1. Acesse [render.com](https://render.com/), conecte o repositório do projeto e escolha **New > Blueprint** (selecionando `render.yaml`) ou **New > Web Service** com runtime **Docker**, *Root Directory* vazio, *Dockerfile Path* `./src/backend/Dockerfile` e *Docker Build Context* `./src/backend`.
+> **Nota para o GitLab institucional (`git.inteli.edu.br`):** como o Render e a Vercel não conectam por OAuth diretamente em instâncias *self-hosted* do GitLab, o deploy pode ser feito conectando um **repositório espelho no GitHub** contendo apenas a solução web (`src/backend`, `src/frontend`, `render.yaml` e `docker-compose.yml`, sem arquivos `.env`) **ou** via imagem Docker (`linux/amd64`) no Docker Hub (*Existing Image*) combinada à **Vercel CLI** (`npx vercel --prod`).
+
+1. Acesse [render.com](https://render.com/), conecte o repositório web no GitHub e escolha **New > Blueprint** (selecionando `render.yaml`) ou **New > Web Service** com runtime **Docker** (*Root Directory* `src/backend`, ou vazio com *Dockerfile Path* `./src/backend/Dockerfile` e *Docker Build Context* `./src/backend`).
 2. O backend detecta automaticamente a variável `PORT` injetada pelo Render e faz bind em `0.0.0.0`.
 3. **Política de `TRUST_PROXY` (Vercel → Render → Express):**
    * Na topologia de produção existem **2 saltos** de proxy reverso (*Vercel Edge* → *Render Proxy* → *Express*).
@@ -71,12 +75,12 @@ O repositório inclui o Blueprint [`render.yaml`](../../render.yaml) na raiz, ap
 | `MQTT_URL` | Sim | Endereço TLS do EMQX Cloud (`mqtts://<host>:8883`) |
 | `MQTT_USUARIO` | Sim | Usuário do backend no EMQX Cloud (`Subscribe` + `Publish` em `jll/#`) |
 | `MQTT_SENHA` | Sim | Senha do usuário MQTT do backend |
-| `SESSAO_SEGREDO` | Sim | Segredo aleatório ≥ 32 chars (obrigatório em `NODE_ENV=production` — `#204`; gerado via `generateValue: true` no Blueprint) |
-| `MFA_CHAVE_CRIPTO` | Sim | Chave AES-256-GCM ≥ 32 chars para cifrar segredos TOTP em `public.user_mfa` (obrigatória em `NODE_ENV=production` — `#206`; gerada via `generateValue: true` no Blueprint) |
+| `SESSAO_SEGREDO` | Sim | Segredo aleatório ≥ 32 chars (obrigatório em `NODE_ENV=production`; gerado via `generateValue: true` no Blueprint) |
+| `MFA_CHAVE_CRIPTO` | Sim | Chave AES-256-GCM ≥ 32 chars para cifrar segredos TOTP em `public.user_mfa` (obrigatória em `NODE_ENV=production`; gerada via `generateValue: true` no Blueprint) |
 | `PAINEL_URL` | Sim | URL pública HTTPS da Vercel (`https://<seu-app>.vercel.app`), usada em proteção CSRF, recuperação de senha e callback Google OAuth |
-| `GOOGLE_CLIENT_ID` | Opcional | Client ID OAuth 2.0 Web do Google Cloud Console (`#205`) |
-| `GOOGLE_CLIENT_SECRET` | Opcional | Client Secret OAuth 2.0 Web do Google Cloud Console (`#205`) |
-| `GOOGLE_REDIRECT_URI` | Opcional | Sobrescreve `PAINEL_URL/api/auth/google/callback` quando necessário (`#205`) |
+| `GOOGLE_CLIENT_ID` | Opcional | Client ID OAuth 2.0 Web do Google Cloud Console |
+| `GOOGLE_CLIENT_SECRET` | Opcional | Client Secret OAuth 2.0 Web do Google Cloud Console |
+| `GOOGLE_REDIRECT_URI` | Opcional | Sobrescreve `PAINEL_URL/api/auth/google/callback` quando necessário |
 | `GEMINI_API_KEY` | Opcional | Chave Google AI Studio para a Luna com IA (sem ela, usa regras locais) |
 
 5. Após o deploy concluir, valide `https://<seu-backend>.onrender.com/api/saude` — deve retornar HTTP `200` com `{"ok":true}`.
@@ -95,11 +99,11 @@ O painel web (`src/frontend`) **não se comunica diretamente com o Supabase** e 
 4. Volte ao **Render** e atualize `PAINEL_URL=https://<seu-app>.vercel.app`.
 5. Atualize os provedores de autenticação externos com a URL de produção:
    * **Supabase > Authentication > URL Configuration > Redirect URLs:** adicione `https://<seu-app>.vercel.app/redefinir-senha`.
-   * **Google Cloud Console > APIs & Services > Credentials > OAuth 2.0 Client (`#205`):** adicione `https://<seu-app>.vercel.app/api/auth/google/callback` em **Authorized redirect URIs** (caso o Login com Google esteja habilitado no Render).
+   * **Google Cloud Console > APIs & Services > Credentials > OAuth 2.0 Client:** adicione `https://<seu-app>.vercel.app/api/auth/google/callback` em **Authorized redirect URIs** (caso o Login com Google esteja habilitado no Render).
    * Se alterar `BACKEND_URL` na Vercel depois, dispare um **Redeploy** sem cache porque o Next.js grava os rewrites no build.
 
-### 3.5 PWA Instalável e Offline (`#187` / Critério de Aceite #4)
-A aplicação é servida como **Progressive Web App (PWA)** instalável diretamente a partir da URL HTTPS de produção, integrando os artefatos de PWA do card `#187` com os cabeçalhos de produção da Vercel:
+### 3.5 PWA Instalável e Offline
+A aplicação é servida como **Progressive Web App (PWA)** instalável diretamente a partir da URL HTTPS de produção, integrando os artefatos de PWA com os cabeçalhos de produção da Vercel:
 * **Web App Manifest:** [`src/frontend/public/manifest.webmanifest`](../../src/frontend/public/manifest.webmanifest) publicado em `/manifest.webmanifest` (`display: standalone`, `orientation: any`, `start_url: /login`, `theme_color: #0B4A5A`, ícones PNG `192×192`, `512×512` e *maskable*), servido com `Cache-Control: no-cache` em [`src/frontend/vercel.json`](../../src/frontend/vercel.json) e [`src/frontend/next.config.ts`](../../src/frontend/next.config.ts).
 * **Ícones binários PNG:** [`src/frontend/public/icons/`](../../src/frontend/public/icons/) (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` e `favicon-32.png`).
 * **Service Worker com isolamento por conta (`RNF06`):** [`src/frontend/public/sw.js`](../../src/frontend/public/sw.js), servido com `Cache-Control: no-cache, no-store, must-revalidate` e `Service-Worker-Allowed: /` tanto em [`src/frontend/vercel.json`](../../src/frontend/vercel.json) quanto em [`src/frontend/next.config.ts`](../../src/frontend/next.config.ts), e gerenciado por [`src/frontend/lib/pwa.ts`](../../src/frontend/lib/pwa.ts) (cache por conta limpa ao sair e fila offline idempotente).
@@ -119,9 +123,15 @@ A aplicação é servida como **Progressive Web App (PWA)** instalável diretame
 
 ## 5. Checklist de Validação Pós-Deploy
 
-1. Acessar `https://<seu-app>.vercel.app` (redireciona para `/login` sobre HTTPS com cadeado válido).
-2. Testar login dos **três perfis** (`gestor`, `consultor` e `tecnico`) — e opcionalmente o botão **Entrar com Google** (`#205`) — confirmando que rotas de outro perfil retornam `403` (Acesso negado) e conferindo o `ip_address` registrado em `public.audit_logs` para decidir entre `TRUST_PROXY=1` ou `2`.
-3. Ligar o **ESP32** (ou publicar via MQTTX Web no EMQX Cloud) e verificar atualização ao vivo no dashboard e em `https://<seu-app>.vercel.app/api/saude` (logado como gestor).
+- **URL publicada do painel (Vercel):** https://ecofluxog1-wflc.vercel.app/ *(proxy `/api/*` configurado com `BACKEND_URL=https://ecofluxog1.vercel.app`)*
+- **Validações já concluídas em produção (04/12/2026):**
+  - `https://ecofluxog1-wflc.vercel.app/api/saude` respondendo **HTTP `200`** (`{"ok":true}`) via rewrite HTTPS para o backend.
+  - Redirecionamento para `/login`, autenticação de gestora (`facilities_coordinator`) inclusive via **Login com Google**, persistência de sessão após recarregamento, logout e novo login validados.
+- **Pendência explícita de produção (ingestão MQTT ao vivo):** na publicação atual em modo *serverless* na Vercel (sem contêiner persistente no Render), a assinatura contínua no EMQX Cloud (`8883`) não permanece ativa 24/7; portanto, o item 3 abaixo (recebimento ao vivo de telemetria e alertas vindos do ESP32 em nuvem) permanece pendente da subida do contêiner persistente (Render/Docker *always-on*) ou execução local do backend durante a bancada.
+
+1. Acessar https://ecofluxog1-wflc.vercel.app/ (redireciona para `/login` sobre HTTPS com cadeado válido).
+2. Testar login dos **três perfis** (`gestor`, `consultor` e `tecnico`) — e opcionalmente o botão **Entrar com Google** — confirmando que rotas de outro perfil retornam `403` (Acesso negado) e conferindo o `ip_address` registrado em `public.audit_logs` para decidir entre `TRUST_PROXY=1` ou `2`.
+3. Com o backend rodando em serviço persistente (Docker/Render), ligar o **ESP32** (ou publicar via MQTTX Web no EMQX Cloud) e verificar atualização ao vivo de telemetria e alertas no dashboard e em `https://ecofluxog1-wflc.vercel.app/api/saude` (logado como gestor).
 4. Abrir `/icons/icon-192.png`, `/icons/icon-512.png`, `/manifest.webmanifest` e **DevTools > Application > Manifest / Service Workers** (ou menu **Instalar aplicativo** no Chrome/Android) para confirmar a instalabilidade da PWA.
 
 ---

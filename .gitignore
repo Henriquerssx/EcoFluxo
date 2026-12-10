@@ -67,3 +67,4 @@ __pycache__/
 *.kicad_prl
 src/hardware/pcb/**/roteamento/
 src/hardware/pcb/**/fabricacao/
+Claude outputs/

@@ -14,11 +14,13 @@ const INTERVALO_RETENCAO_MS = 24 * 3600000;
  */
 export function auditar(req, { usuarioId = null, acao, resultado, detalhes, rota }) {
   if (!supabase) return Promise.resolve();
+  // Remove a query string da rota auditada para nunca gravar códigos OAuth (?code=..., ?state=...) nem tokens em audit_logs (RNF06).
+  const caminhoLimpo = req ? String(req.originalUrl ?? req.url ?? '').split('?')[0] : '';
   const linha = {
     user_id: usuarioId,
     ip_address: req ? String(req.ip ?? req.socket?.remoteAddress ?? 'desconhecido').slice(0, 45) : 'servidor',
     user_agent: req ? String(req.headers['user-agent'] ?? '').slice(0, 300) || null : 'motor de alertas',
-    route: (rota ?? (req ? req.method + ' ' + (req.originalUrl ?? req.url ?? '') : 'motor de alertas')).slice(0, 200),
+    route: (rota ?? (req ? req.method + ' ' + caminhoLimpo : 'motor de alertas')).slice(0, 200),
     action: acao,
     result: resultado,
     details: detalhes ?? null,

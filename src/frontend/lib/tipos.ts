@@ -388,7 +388,7 @@ export interface PendenciaSensorAgua {
 }
 export interface SensoresAgua { perfis: PerfilSensorAgua[]; dispositivos: DispositivoAgua[]; pendentes: PendenciaSensorAgua[]; persistido: boolean }
 
-// Luz de alerta comandada pelo painel (CT55).
+// Luz de alerta comandada pelo painel (CT56).
 export type AcaoLuz = 'ligar' | 'desligar' | 'automatico';
 export interface ComandoLuz { acao: AcaoLuz; enviada: 'ligar' | 'desligar'; em: string; por: string; entregue: boolean; erro: string | null; topico: string }
 export interface DispositivoLuz {

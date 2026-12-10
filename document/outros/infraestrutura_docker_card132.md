@@ -1,12 +1,12 @@
-# Documentação Técnica — Cards #132 e #188
+# Documentação Técnica — Infraestrutura Docker
 ## Implementação da Infraestrutura Docker da Solução IoT (EcoFluxo)
 
 **Projeto:** EcoFluxo | **Grupo:** 1 — HydroVolt | **Cliente Parceiro:** JLL  
-**Sprints:** 03 e 04 | **Cards de Referência:** `#132 — SP03: Implementação da infraestrutura Docker da solução IoT` e `#188 — SP04: Adicionar frontend e backend ao Docker Compose`  
+**Sprints:** 03 e 04  
 **Revisor(a) da Entrega:** Ana  
-**Data:** 17/11/2026 | **Versão:** 1.2 (atualizada em 25/11/2026 pelo card `#180` e em 01/12/2026 pelo card `#188`)
+**Data:** 17/11/2026 | **Versão:** 1.2 (atualizada em 25/11/2026 e em 01/12/2026)
 
-> O broker oficial do projeto é o EMQX Cloud (seção 3.4.3.22 da documentação). Desde a versão 1.1 (`#180`), o Mosquitto local e o serviço de ingestão em Python saíram do ambiente Docker: dois ingestores simultâneos gravavam as mesmas leituras no Supabase e geravam duplicidade. O único serviço que assina o broker e grava no banco é o backend da plataforma (`src/backend`). Na versão 1.2 (`#188`), as imagens do backend e do frontend foram refatoradas para **build multi-stage**, com *healthcheck* nos dois serviços, política `restart: unless-stopped` e instruções consolidadas no `README.md` da raiz.
+> O broker oficial do projeto é o EMQX Cloud (seção 3.4.3.22 da documentação). Desde a versão 1.1, o Mosquitto local e o serviço de ingestão em Python saíram do ambiente Docker: dois ingestores simultâneos gravavam as mesmas leituras no Supabase e geravam duplicidade. O único serviço que assina o broker e grava no banco é o backend da plataforma (`src/backend`). Na versão 1.2, as imagens do backend e do frontend foram refatoradas para **build multi-stage**, com *healthcheck* nos dois serviços, política `restart: unless-stopped` e instruções consolidadas no `README.md` da raiz.
 
 ---
 
@@ -37,7 +37,7 @@ flowchart LR
 | [`src/backend/Dockerfile`](../../src/backend/Dockerfile) | Imagem *multi-stage* (2 etapas: `deps` → `runner`) baseada em `node:22-alpine`, contendo apenas dependências de produção (`npm ci --omit=dev`), executada como usuário não-root (`node`) com `/app` em modo somente leitura (menor privilégio). |
 | [`src/frontend/Dockerfile`](../../src/frontend/Dockerfile) | Imagem *multi-stage* (3 etapas: `deps` → `builder` com `NEXT_OUTPUT=standalone` → `runner`) baseada em `node:22-alpine`, sem `devDependencies` nem código TypeScript na imagem final, executada como usuário não-root (`node`). |
 | [`src/backend/.dockerignore`](../../src/backend/.dockerignore) e [`src/frontend/.dockerignore`](../../src/frontend/.dockerignore) | Bloqueiam `.env`, `.env.*`, `.gitignore`, `.git`, `node_modules`, `.next`, logs e artefatos de teste para impedir vazamento de credenciais e manter as imagens enxutas. |
-| [`src/backend/.env.example`](../../src/backend/.env.example) e [`src/frontend/.env.example`](../../src/frontend/.env.example) | Modelos completos das variáveis de ambiente do backend (Supabase, EMQX Cloud, sessão JWT, Google OAuth `#205` e Gemini) e do frontend (`BACKEND_URL`). |
+| [`src/backend/.env.example`](../../src/backend/.env.example) e [`src/frontend/.env.example`](../../src/frontend/.env.example) | Modelos completos das variáveis de ambiente do backend (Supabase, EMQX Cloud, sessão JWT, Google OAuth e Gemini) e do frontend (`BACKEND_URL`). |
 
 ---
 
@@ -51,7 +51,7 @@ flowchart LR
 * **Resiliência e Healthcheck:** `restart: unless-stopped` e sonda `GET http://127.0.0.1:3000/api/saude` a cada `15s` (`timeout: 5s`, `retries: 5`, `start_period: 10s`), garantindo que o frontend só inicie após a API responder (`condition: service_healthy`).
 * **Comportamento:**
   1. Conecta ao EMQX Cloud por MQTT/TLS (`MQTT_URL`, porta `8883`), com sessão persistente (`clean: false`) e client ID fixo.
-  2. Assina os tópicos `jll/+/+/telemetria`, `telemetria/lote`, `status`, `evento/botao`, `evento/sd` e `sync/pedido` com `QoS 1`.
+  2. Assina os tópicos `jll/+/+/telemetria`, `telemetria/lote`, `status`, `evento/botao`, `evento/sd`, `evento/buzzer` e `sync/pedido` com `QoS 1`.
   3. Valida o JSON de cada leitura (`RF05`), isola `STATUS_SENSOR_FAULT` dos totalizadores (`RF06` / `RN08`), grava em `public.telemetry` com desduplicação (`uq_telemetry_dedup`), executa o motor de alertas (`RF08`) e serve a API autenticada (`RF01` / `RNF06`).
 
 ### 3.2 Serviço `frontend` (`ecofluxo-frontend`)
@@ -69,8 +69,8 @@ flowchart LR
 ### 4.1 Pré-requisitos
 * Docker Engine / Docker Desktop em execução (com Docker Compose v2+).
 * Arquivo `src/backend/.env` preenchido a partir de `src/backend/.env.example`.
-  * **Atenção (`#204` / `RNF06`):** como o contêiner `ecofluxo-backend` executa com `NODE_ENV=production`, `SESSAO_SEGREDO` é **obrigatório** com **no mínimo 32 caracteres** e diferente do valor de exemplo (`TROQUE_POR_UM_SEGREDO_ALEATORIO`). Caso contrário, o backend falha na inicialização (*fail-fast*), não atinge o estado `healthy` e bloqueia a subida de `ecofluxo-frontend`. Gere um segredo com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
-* Banco preparado no Supabase com `database/schema.sql`, `database/seeds.sql` (ou `database/migracao-envio-sd.sql` em bases existentes) e `database/retencao-auditoria.sql` (retenção de 180 dias em `public.audit_logs`, `#204`).
+  * **Atenção (`RNF06`):** como o contêiner `ecofluxo-backend` executa com `NODE_ENV=production`, `SESSAO_SEGREDO` é **obrigatório** com **no mínimo 32 caracteres** e diferente do valor de exemplo (`TROQUE_POR_UM_SEGREDO_ALEATORIO`). Caso contrário, o backend falha na inicialização (*fail-fast*), não atinge o estado `healthy` e bloqueia a subida de `ecofluxo-frontend`. Gere um segredo com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+* Banco preparado no Supabase com `database/schema.sql`, `database/seeds.sql` (ou `database/migracao-envio-sd.sql` em bases existentes) e `database/retencao-auditoria.sql` (retenção de 180 dias em `public.audit_logs`).
 
 ### 4.2 Comandos de Subida e Monitoramento
 ```bash

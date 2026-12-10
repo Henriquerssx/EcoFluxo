@@ -154,7 +154,7 @@ export const informarSensorAgua = (dispositivo: string, sensorId: string, perfil
   enviar('/api/sensores-agua/identificar', 'POST', { dispositivo, sensorId, perfil });
 export const resolverAlerta = (id: string, dados: { descricao: string; os: string }) => acaoAlerta(id, 'resolver', dados);
 
-/** Luz de alerta (CT55): aparelhos, comunicação, estado pelos alertas e último comando manual. */
+/** Luz de alerta (CT56): aparelhos, comunicação, estado pelos alertas e último comando manual. */
 export const buscarLuzAlerta = () => buscarJson<LuzAlerta>('/api/luz-alerta');
 /** Acende, apaga ou devolve ao automático. Devolve o comando com a confirmação do broker; erro com o motivo. */
 export async function comandarLuzAlerta(dispositivo: string, acao: AcaoLuz): Promise<ComandoLuz> {
