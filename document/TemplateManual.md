@@ -35,10 +35,13 @@
 | 03/12/2026 | 0.15 | Grupo HydroVolt | Ajuste final das Seções 1, 2, 4 e 5 conforme a solução atual: buzzer (5 segundos em alerta Crítico e bipes curtos em avisos) com imagem na Tabela 1, no Passo 2 e no esquemático geral; conversor de nível na Tabela 1; reenvio automático das medições guardadas no cartão; painel com publicação na Vercel prevista; verificação em 2 etapas e instalação do app no celular (Seção 4.4); envio pendente no app de campo; linguagem simples nas Seções 1.1 e 1.2, com quadros "Para a TI do prédio" |
 | 03/12/2026 | 0.16 | Grupo HydroVolt | Correções da revisão do manual: medidor ultrassônico TUF-2000M, transdutores TM-1 e conversor XY-K485 na Tabela 1, no Guia de Montagem (novo Passo 11, Tabela 3, esquemático geral e perfil do software de bancada), na instalação (Seção 3.4.8 e Tabelas 6 e 7) e nos problemas comuns; bipes dos avisos descritos como grupos repetidos por 5 segundos (Tabelas 1, 3 e 9 e Seções 1.2.3 e 5.4) |
 | 04/12/2026 | 0.17 | Grupo HydroVolt | Revisão final da Sprint 4: retirada dos sensores planejados `DS18B20` e `HC-SR04`; perfil padrão `PERFIL_DEV` com o `TUF-2000M` como medidor de vazão; novos textos do portal Wi-Fi (Seção 4.2); painel publicado na Vercel; potenciômetro só na simulação; conferência do painel por perfil (Seção 3.6); LEDs do cartão gravado em parte (Tabela 7); desligamento do `TUF-2000M` (Seções 5.1 e 6.2); `XY-K485`, conversor de nível lógico e devolução do `TUF-2000M` à JLL na Tabela 10 (Seção 6); alinhamento do cronograma da Seção 7; nomes dos perfis iguais aos do painel e títulos em caixa de frase |
+| 09/12/2026 | 1.0 | Grupo HydroVolt | Consolidação final para publicação: preenchimento integral da Seção 7 (Troubleshooting), remoção do bloco provisório de cronograma e de referências internas de sprint no corpo do texto, revisão de seções/subseções e atualização dos links de conformidade ambiental da TDK (RoHS II e REACH) na Seção 6.6 |
 
 ---
 
 ## 1. Componentes e recursos
+
+Esta seção apresenta todos os componentes físicos do kit EcoFluxo, os equipamentos e serviços usados por cada perfil e os requisitos de conectividade necessários para operar a solução no edifício.
 
 ### 1.1. Componentes externos
 
@@ -48,9 +51,9 @@ O kit tem um módulo central (o `ESP32`), que lê os sensores e manda os dados p
 
 <div align="center">
 
-*Figura 1: Protótipo de bancada da solução EcoFluxo na Sprint 3. Aparecem o ESP32, os LEDs, o botão, o display LCD, o leitor microSD, o sensor de vazão YF-S201, o sensor de vazamento, o sensor de tensão ZMPT101B, o sensor ambiental AHT10 e o sensor de distância VL53L0X. O MPU-6050, montado na Sprint 4, e o medidor ultrassônico TUF-2000M, com o conversor XY-K485, não aparecem nesta foto (ver os Passos 10 e 11 da Seção 2).*
+*Figura 1: Protótipo de bancada da solução EcoFluxo em sua configuração base. Aparecem o ESP32, os LEDs, o botão, o display LCD, o leitor microSD, o sensor de vazão YF-S201, o sensor de vazamento, o sensor de tensão ZMPT101B, o sensor ambiental AHT10 e o sensor de distância VL53L0X. O acelerômetro MPU-6050 e o medidor ultrassônico TUF-2000M com conversor XY-K485, integrados na versão completa do kit, estão detalhados nos Passos 10 e 11 da Seção 2.*
 
-![Figura 1 - Protótipo de bancada na Sprint 3](../assets/computacao/prototipo-mqtt/prototipo-completo.jpg)
+![Figura 1 - Protótipo de bancada da solução EcoFluxo](../assets/computacao/prototipo-mqtt/prototipo-completo.jpg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -115,7 +118,7 @@ Quem usa o dispositivo não precisa configurar nenhum destes serviços: eles já
 
 #### 1.1.3. O que mudou desde a v1
 
-A v1 do manual é a versão 0.4, entregue na Sprint 3 (19/11/2026). Desde então, a Seção 1.1 mudou nestes pontos:
+A v1 do manual é a versão 0.4, publicada em 19/11/2026. Desde então, a Seção 1.1 mudou nestes pontos:
 
 * **MPU-6050:** deixou de ser planejado e foi montado na bancada. Agora mede a vibração como aceleração RMS (item 8).
 * **Nomes e códigos:** todos os componentes passaram a usar os códigos da tabela de componentes da arquitetura, os mesmos do Guia de Montagem, com nomes em linguagem simples.
@@ -573,7 +576,7 @@ O medidor `TUF-2000M (UF1)` chega ao ESP32 por dois fios (A e B), passando pelo 
 2. Com tudo desligado, coloque o multímetro em continuidade e confira que **não há** continuidade entre o trilho de 3,3 V e o GND, entre o de 5 V e o GND, nem entre o de 3,3 V e o de 5 V.
 3. Ligue o cabo USB do `ESP32 DevKitC` ao computador. Todos os LEDs devem acender juntos por cerca de 1 segundo, e o display deve mostrar `Todos sensores` e `SD: OK`. Se algo não acontecer, desligue o cabo e volte ao passo daquele componente.
 4. Por último, coloque o cabo de força do `ZMPT101B` na tomada e ligue a alimentação do `TUF-2000M`.
-5. Siga a conferência da Seção 3.6 para confirmar que cada sensor está lendo. A Figura 1 mostra o protótipo montado na Sprint 3, antes da inclusão do `MPU-6050` (Passo 10) e do `TUF-2000M` (Passo 11).
+5. Siga a conferência da Seção 3.6 para confirmar que cada sensor está lendo. A Figura 1 mostra a configuração base de bancada do protótipo, antes da adição do `MPU-6050` (Passo 10) e do `TUF-2000M` (Passo 11).
 
 > O dispositivo já sai da bancada com o software gravado. Gravar ou atualizar o software é tarefa da equipe técnica (Seção 3.7).
 
@@ -638,6 +641,8 @@ O módulo central é a protoboard (`PB1`) com o `ESP32 DevKitC (U1)`, o display 
 3. Se a energia cair, o dispositivo desliga e volta a funcionar sozinho quando a energia retorna. O total acumulado de água e de energia é retomado a partir do cartão de memória.
 
 ### 3.4. Posicionamento de cada sensor
+
+Siga as orientações abaixo para posicionar corretamente cada sensor no ponto de medição, respeitando os cuidados de segurança (NR-10, NR-35 e fechamento de registros) e os limites operacionais de cada módulo.
 
 #### 3.4.1. Sensor de vazão de água YF-S201 (FS1)
 
@@ -1136,14 +1141,62 @@ Para realizar o descarte correto sem custo adicional e manter a rastreabilidade 
 * **Resolução CONAMA nº 401/2008:** regras para descarte seguro de pilhas e baterias (aplicável caso versões futuras utilizem bateria).
 * **Norma ABNT NBR 16156:2013:** requisitos ambientais, de segurança e rastreabilidade para empresas de reciclagem de lixo eletrônico.
 * **Entidades Gestoras Oficiais de Logística Reversa:** Green Eletron ([greeneletron.org.br](https://greeneletron.org.br)) e ABREE ([abree.org.br](https://abree.org.br)).
-* **Portais de Conformidade Ambiental dos Fabricantes de Chips:** Espressif Systems: controlador Wi-Fi `ESP32` ([espressif.com/en/support/documents/certificates](https://www.espressif.com/en/support/documents/certificates)); STMicroelectronics: sensor de contagem de passagens `VL53L0X` ([st.com/content/st_com/en/about/quality-and-reliability/product-environmental-compliance.html](https://www.st.com/content/st_com/en/about/quality-and-reliability/product-environmental-compliance.html)); TDK InvenSense: sensor de vibração `MPU-6050` ([invensense.tdk.com/legal](https://invensense.tdk.com/legal/) e [tdk-electronics.tdk.com/en/environmental_protection](https://www.tdk-electronics.tdk.com/en/environmental_protection)). Demais módulos (como `SCT-013-030` da YHDC e `AHT10` da Aosong) são tratados por precaução sob as mesmas regras de descarte de lixo eletrônico.
+* **Portais de Conformidade Ambiental dos Fabricantes de Chips:** Espressif Systems: controlador Wi-Fi `ESP32` ([espressif.com/en/support/documents/certificates](https://www.espressif.com/en/support/documents/certificates)); STMicroelectronics: sensor de contagem de passagens `VL53L0X` ([st.com/content/st_com/en/about/quality-and-reliability/product-environmental-compliance.html](https://www.st.com/content/st_com/en/about/quality-and-reliability/product-environmental-compliance.html)); TDK / TDK InvenSense: sensor de vibração `MPU-6050` ([conformidade RoHS II](https://www.tdk-electronics.tdk.com/en/176040/company/sustainability/environmental-protection/rohs-ii) e [conformidade REACH](https://www.tdk-electronics.tdk.com/en/180310/company/sustainability/environmental-protection/reach)). Demais módulos (como `SCT-013-030` da YHDC e `AHT10` da Aosong) são tratados por precaução sob as mesmas regras de descarte de lixo eletrônico.
 
 ---
 
 ## 7. Troubleshooting
 
-> **Cronograma de Preenchimento:**
-> * **Versão Incremental (Sprint 4):** As situações reais de falha e solução do dia a dia (sem Wi-Fi, sem broker, `SEM LEITURA`, `Sem Modbus`, `SD!`, alertas, bipes do buzzer e desligamento) já estão documentadas na **Seção 5.5 (Tabela 9)** e nas **Tabelas 7 e 8**.
-> * **Entrega Final (Sprint 5):** Consolidação final desta seção após os testes de usabilidade com usuários e revisões dos professores.
+Esta seção consolida o diagnóstico rápido e as ações corretivas para as falhas mais frequentes de energia, conectividade, sensores, cartão de memória e acesso ao painel web, complementando o resumo operacional da **Seção 5.5 (Tabela 9)** e as **Tabelas 7 e 8**.
 
-<br><br>
+> **Regra de ouro antes de mexer no hardware:** se precisar desconectar ou reencaixar fios, sensores ou o cartão microSD, **desligue primeiro a alimentação** (cabo USB do `ESP32`, fonte do `TUF-2000M` e cabo de força do `ZMPT101B` da tomada de 127 V).
+
+### 7.1. Energia, inicialização e display local
+
+| Sintoma | Causa provável | O que fazer |
+| :--- | :--- | :--- |
+| **Display e todos os LEDs apagados** | Ausência de alimentação elétrica, cabo USB somente de carga (ou com mau contato) ou carregador abaixo de 5 V / 1 A | Conferir a tomada, trocar o cabo USB por um cabo de dados íntegro e usar carregador USB de **5 V e pelo menos 1 A** (Seção 3.3). |
+| **LEDs verde e vermelho piscando juntos** | Reinícios sucessivos do `ESP32` (queda de tensão da fonte, curto em sensor ou acionamento repetido do watchdog) | Trocar o carregador por fonte estável de 5 V / ≥ 1 A. Se persistir, desligar da tomada, inspecionar se não há fios soltos ou curto entre `3,3 V`, `5 V` e `GND` (Seção 2, Passo 12) e acionar a equipe técnica. |
+| **Display aceso, mas sem texto ou com quadrados escuros** | Trimpot de contraste atrás do módulo I2C do LCD desajustado ou falha nos fios `SDA`/`SCL` (`GPIO 21`/`22` via conversor de nível) | Girar suavemente o trimpot azul atrás do LCD até o texto aparecer. Se continuar em branco, desligar o kit e conferir alimentação `5 V` no LCD e ligações do conversor de nível lógico (Passo 4 da Seção 2). |
+| **Botão de troca de tela não responde** | Mau contato no botão (`GPIO 35`) ou no filtro RC (`R3`/`R4`/`C1`), ou botão pressionado por tempo longo (abrindo o portal Wi-Fi) | Dar um **toque curto** para alternar telas; para abrir/fechar o portal Wi-Fi, segurar por **10 segundos**. Se não responder, desligar a energia e conferir o Passo 3 da Seção 2. |
+
+### 7.2. Conectividade Wi-Fi, portal cativo e comunicação MQTT
+
+| Sintoma | Causa provável | O que fazer |
+| :--- | :--- | :--- |
+| **LED amarelo aceso fixo (sem piscar)** | Dispositivo desconectado do Wi-Fi: rede fora do ar, senha alterada ou tentativa de uso de rede incompatível (5 GHz exclusiva, 802.1X/Enterprise com login individual ou portal cativo externo) | Confirmar que a rede é **Wi-Fi 2,4 GHz com segurança WPA2-PSK** (SSID + senha). Se a rede ou a senha mudou, segurar o botão por 10 s e reconfigurar pelo portal `EcoFluxo` (Seção 4.2). |
+| **Rede `EcoFluxo` não aparece ou página `http://4.3.2.1` não abre** | Botão solto antes dos 10 s, portal fechado automaticamente após 5 min de inatividade ou celular redirecionando para dados móveis (4G/5G) | Segurar o botão por 10 s até o display indicar o portal aberto. No celular, desligar os dados móveis temporariamente, conectar à rede `EcoFluxo` (senha definida em `SENHA_AP_PORTAL`) e abrir `http://4.3.2.1` diretamente no navegador (sem `https://`). |
+| **Mensagem "Senha inválida" no portal Wi-Fi** | Senha digitada fora da faixa aceita pelo padrão WPA2 (menos de 8 ou mais de 63 caracteres) | Tocar em **Voltar** e digitar a senha correta da rede 2,4 GHz (entre 8 e 63 caracteres). |
+| **LEDs amarelo e azul acesos juntos** | Conectado ao Wi-Fi do prédio, mas sem alcançar o broker MQTT (`EMQX Cloud`) ou sem sincronizar relógio (NTP) | Verificar se o Wi-Fi tem acesso à internet. Se tiver, solicitar à **TI do prédio** a liberação de saída nas portas **TCP `8883`** (`kf92b66e.ala.us-east-1.emqxsl.com`) e **UDP `123`** (NTP `pool.ntp.br` / `a.st1.ntp.br`), conforme a Seção 1.2.4. |
+
+### 7.3. Sensores, medidor ultrassônico (`TUF-2000M`) e cartão microSD
+
+| Sintoma | Causa provável | O que fazer |
+| :--- | :--- | :--- |
+| **`SEM LEITURA` ou `FALHA` no display + LED vermelho piscando** | Sensor desconectado, cabo solto no barramento `Wire1` (`GPIO 16`/`17`) ou valor físico fora da faixa permitida (`STATUS_SENSOR_FAULT`) | Identificar no display qual sensor acusa erro, desligar a energia e conferir as ligações na **Tabela 3 (Seção 2.3)**. O sistema isola automaticamente a leitura inválida para não distorcer as médias de consumo. |
+| **`Sem Modbus` na tela `Sinal:` do medidor `TUF-2000M`** | Medidor desligado, fios `A(+)`/`B(−)` invertidos no conversor `XY-K485`, falta de `GND` comum ou parâmetros Modbus alterados no medidor | Confirmar que o `TUF-2000M` está energizado, conferir `A→A(+)`, `B→B(−)`, `GND` comum e `VCC` do `XY-K485` em **3,3 V** (nunca 5 V). No painel do medidor, conferir os menus **`M46 = 1`**, **`M62 = 9600 8N1`** e **`M63 = MODBUS-RTU`** (Seção 3.4.8). |
+| **Vazão zerada com água passando (`YF-S201` ou `TUF-2000M`)** | No `YF-S201`: sentido da seta invertido ou fio de sinal (`GPIO 27`) solto. No `TUF-2000M`: falta de gel acoplante, espaçamento incorreto entre transdutores (`M25`) ou tubulação com ar | No `YF-S201`, conferir a seta no sentido do fluxo e o divisor de tensão (`R1`/`R2`, Passo 6). No `TUF-2000M`, reaplicar gel acoplante, ajustar a distância conforme o menu **M25** e verificar a qualidade de sinal no display do medidor. |
+| **Potência elétrica exibida com sinal negativo (`SCT-013-030`)** | Garra do transformador de corrente instalada no sentido invertido ou abraçando fase e neutro juntos | Desenergizar/seguir **NR-10**, abrir a garra do `SCT-013-030` e garantir que ela abrace **apenas o cabo de fase** no sentido correto (Seção 3.4.2). |
+| **Aviso `SD!` no fim da segunda linha do display (LEDs verde e amarelo acesos)** | Cartão microSD ausente, mal encaixado, cheio ou formatado fora do padrão **FAT32** | Desligar o dispositivo, retirar e reencaixar o cartão microSD com firmeza. Se o aviso retornar, testar o cartão em um computador e formatá-lo em **FAT32** (lembrando que, enquanto `SD!` estiver ativo, medições feitas sem internet não ficam guardadas localmente). |
+| **Medições offline ainda não apareceram no painel após a internet voltar** | O dispositivo está sincronizando e reenviando a fila FIFO do cartão microSD em lotes com confirmação (`PUBACK`) | Aguardar alguns ciclos com o LED verde aceso (sem `SD!`). O reenvio é automático e protegido contra duplicação no banco; caso não sincronize após alguns minutos, conferir o LED azul (comunicação com o broker) e acionar a equipe técnica. |
+
+### 7.4. Painel web, acesso, alertas e aplicativo offline (PWA)
+
+| Sintoma | Causa provável | O que fazer |
+| :--- | :--- | :--- |
+| **Erro de permissão (`Acesso negado` / HTTP 403) ao abrir uma página** | Tentativa de acessar rota pertencente a outro perfil (por exemplo, Técnico tentando abrir relatórios ESG ou Fechamento) | Usar o menu próprio do seu perfil (**Técnico de Manutenção**, **Coordenador de Facilities** ou **Consultor de Sustentabilidade**). Caso o papel cadastrado esteja incorreto, solicitar ajuste ao administrador da plataforma. |
+| **"Conta Google não autorizada" ao clicar em *Entrar com Google*** | O e-mail da conta Google ainda não foi pré-cadastrado na plataforma (política *fail-closed* de segurança) | Solicitar à equipe responsável o pré-cadastro do e-mail institucional no perfil correspondente ou utilizar o login por e-mail e senha cadastrado. |
+| **Código da verificação em 2 etapas (2FA) recusado** | Relógio do celular dessincronizado, código já utilizado na mesma janela de 30 s (proteção anti-replay) ou bloqueio temporário após 5 tentativas incorretas | Ativar a data/hora automática no celular, aguardar o próximo código de 6 dígitos no app autenticador ou usar um dos **8 códigos de recuperação** de uso único salvos na ativação. |
+| **Equipamento marcado como `Desconectado` no painel** | Mais de **90 segundos** (3 ciclos) sem receber telemetria do dispositivo, ou ingestão MQTT temporariamente inativa | Ir até o dispositivo e checar os LEDs (Seção 7.2). Se o dispositivo estiver com LED verde normal e a plataforma em nuvem estiver em modo apenas web (*serverless*), confirmar com a equipe técnica se o serviço persistente de ingestão MQTT está ativo. |
+| **Buzzer tocando ou LED amarelo piscando sem alerta novo visível no app** | Alerta Crítico (5 s contínuos), aviso (grupos de bipes por 5 s), teste remoto da equipe técnica ou limite local de temperatura da bancada | Atualizar a fila **Alertas** no app (Seção 5.4). Se houver alerta aberto, confirmar o atendimento dentro da janela de **30 minutos** (para evitar escalonamento automático ao Coordenador). Se não houver alerta aberto, confirmar com a equipe técnica se houve teste de LED/buzzer. |
+| **Ação registrada no celular aparece como "envio pendente" (modo offline PWA)** | O celular estava sem internet no momento da confirmação do atendimento | Não fechar nem limpar os dados do navegador/app. Assim que o celular reconectar à internet, o aplicativo sincroniza automaticamente a fila pendente com o servidor. |
+
+### 7.5. Fluxo de escalonamento e quando acionar a equipe técnica
+
+Siga esta ordem para agilizar a resolução em campo:
+
+1. **Verificação local pelo Técnico de Manutenção (5 minutos):** conferir energia/carregador, encaixe do cartão microSD, estado dos LEDs e mensagens no display LCD (Tabelas 7, 8, 9 e Seções 7.1 a 7.3).
+2. **Acionamento da TI do Edifício:** quando o LED amarelo permanecer fixo por restrição de rede Wi-Fi (802.1X/5 GHz) ou quando os LEDs amarelo e azul permanecerem acesos juntos (liberação das portas **TCP `8883`** e **UDP `123`**, Seção 1.2.4).
+3. **Acionamento da Equipe Técnica EcoFluxo / HydroVolt:** quando houver reinícios repetidos (LEDs verde e vermelho piscando), `SEM LEITURA` / `Sem Modbus` persistentes após conferência de cabos, falha de cartão após formatação FAT32, erro persistente de login/2FA ou divergência de leitura em relação a instrumento calibrado.
+
+> **O que informar ao abrir chamado para a equipe técnica:** nome do edifício e do equipamento monitorado, data/hora aproximada do ocorrido, foto legível da tela do display e dos LEDs acesos e, se o problema for no painel, captura da mensagem exibida no navegador ou celular.
