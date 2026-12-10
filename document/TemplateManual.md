@@ -1013,7 +1013,7 @@ Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê um
 **Como atender.** No app de campo:
 
 1. Abra **Alertas** e toque no alerta. Abre a **ficha do equipamento**, com o local, o que foi detectado, a leitura que disparou o alerta e o limite configurado.
-2. Toque em **Iniciar atendimento**. O alerta passa a ficar no seu nome, e o gestor vê que alguém está cuidando dele.
+2. Toque em **Confirmar atendimento**. O alerta passa a ficar no seu nome, e o gestor vê que alguém está cuidando dele.
 3. Vá até o equipamento e resolva o problema.
 4. Toque em **Registrar correção**, escreva o que foi feito e o número da OS no sistema da JLL, e toque em **Concluir**. A plataforma só guarda o número da OS; ela não abre nem fecha OS. Se não houver sinal no local, pode registrar assim mesmo: o app guarda a correção no celular, mostra **Envio pendente** e envia sozinho quando a conexão voltar.
 5. Quando o último alerta daquele dispositivo é resolvido, o LED amarelo para de piscar.

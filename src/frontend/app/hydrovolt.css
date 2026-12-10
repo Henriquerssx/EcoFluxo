@@ -1526,3 +1526,15 @@ body.luna-travada #app{user-select:none}
 .fat-tela{max-width:920px}
 /* Fechamento: linha do total dos últimos 30 dias (consultor) */
 .fech-total td{background:var(--panel,#F5F7F7)}
+
+/* SP05: natureza do alerta. Falha do sensor (instrumento) e anomalia do equipamento se diferenciam por
+   texto, ícone e borda (tracejada x contínua), não só pela cor. Quebra linha em telas de 360 px. */
+.selo-nat{display:inline-flex;align-items:center;gap:6px;width:fit-content;max-width:100%;margin:4px 0 2px;padding:3px 10px 3px 8px;border-radius:999px;border:1.5px solid;font-size:12.5px;font-weight:600;line-height:1.3;white-space:normal}
+.selo-nat .i{flex:none}
+.selo-nat--sensor{background:#F1ECFA;color:#5B3C8C;border-color:#5B3C8C;border-style:dashed}
+.selo-nat--equipamento{background:var(--mist);color:var(--base);border-color:var(--base)}
+.meta-chips .selo-nat{margin:0}
+/* SP05: Confirmar atendimento com área de toque ampla (uso com luvas) e folga dos outros elementos. */
+.m-cta{padding-top:12px}
+.m-cta .btn{min-height:56px;min-width:48px}
+.m-cta .btn + .btn{margin-top:8px}

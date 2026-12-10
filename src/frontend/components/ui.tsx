@@ -189,6 +189,28 @@ export function Segmentado<T extends string>({ chave, valor, opcoes, label, aoMu
 export const Vazio = ({ children }: { children: ReactNode }) => <div className="empty">{children}</div>;
 
 /** Chip de nível (Normal, Atenção, Crítico, Desconectado). */
+/**
+ * Natureza do alerta (SP05, RF06 / RN08): falha do instrumento (STATUS_SENSOR_FAULT em ciclos seguidos,
+ * aviso "Falha no sensor") ou anomalia real do equipamento (leitura válida fora do limite). Avisos de
+ * comunicação, do cartão microSD e da gestão não são nenhum dos dois.
+ */
+export type NaturezaAlerta = 'sensor' | 'equipamento';
+export function naturezaDoAlerta(a: { categoria?: string; medicao?: string }): NaturezaAlerta | null {
+  if (a.categoria === 'sensor' || a.medicao === 'falha_sensor') return 'sensor';
+  if (!a.categoria || a.categoria === 'comunicacao' || a.categoria === 'aviso' || a.medicao === 'cartao_sd' || a.medicao === 'comunicacao') return null;
+  return 'equipamento';
+}
+const NATUREZA: Record<NaturezaAlerta, { t: string; i: NomeIcone; dica: string }> = {
+  sensor: { t: 'Falha do sensor', i: 'cpu', dica: 'O instrumento falhou (desconectado ou com defeito): a leitura não é do equipamento e fica fora dos totais.' },
+  equipamento: { t: 'Anomalia do equipamento', i: 'settings', dica: 'Leitura válida fora do limite: o equipamento precisa de atenção.' },
+};
+/** Selo da natureza do alerta: texto, ícone e borda próprios (não só a cor). */
+export function SeloNatureza({ a }: { a: { categoria?: string; medicao?: string } }) {
+  const n = naturezaDoAlerta(a);
+  if (!n) return null;
+  return <span className={'selo-nat selo-nat--' + n} title={NATUREZA[n].dica}><Icone n={NATUREZA[n].i} cls="sm" />{NATUREZA[n].t}</span>;
+}
+
 export const ChipNivel = ({ nivel }: { nivel: Nivel }) => (
   <span className={'chip chip--' + nivel}><Icone n={LVL[nivel].i} cls="sm" />{LVL[nivel].t}</span>
 );
