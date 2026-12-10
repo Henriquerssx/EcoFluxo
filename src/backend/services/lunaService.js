@@ -1,12 +1,15 @@
 // Luna: agente de IA da plataforma, com o Google Gemini.
 // O navegador manda a pergunta, a tela aberta (contexto) e os ajustes da pessoa; o backend chama o
 // Gemini com ferramentas que consultam os dados reais do perfil:
-//   - gestor: painel, ativos, alertas e a ficha de cada um, histórico de medições e fluxo de dados;
-//   - consultor ESG: consumo das últimas 24 h, indicadores de sustentabilidade de cada edifício
-//     (saúde dos dados, intensidades, índice inspirado no LEED) e histórico das medições de consumo;
+//   - gestor: painel, ativos, alertas e a ficha de cada um, histórico de medições, fluxo de dados e o
+//     fechamento consolidado de ontem (D-1);
+//   - consultor ESG: consumo das últimas 24 h, fechamento D-1, indicadores de sustentabilidade de cada
+//     edifício (saúde dos dados, intensidades, índice inspirado no LEED) e histórico das medições de consumo;
 //   - técnico: rotina de manutenção (fila na ordem de atendimento, por onde começar, o que ocorreu),
 //     ficha de cada alerta, ativos e histórico das medições operacionais dos prédios dele.
 // O Gemini decide quais usar, recebe os resultados e escreve a resposta. A chave fica só aqui.
+// Toda resposta diz o período de referência dos dados (campo `periodo`): tempo real, com o horário da
+// última leitura, uma janela de dias ou o consolidado D-1, com a data (teste de usabilidade, SP05).
 import { createHash } from 'node:crypto';
 import { config, faltando } from '../config/index.js';
 import { montarVisaoGeral } from './visaoGeralService.js';
@@ -14,6 +17,7 @@ import { montarAtivos } from './ativosService.js';
 import { montarAlertas } from './alertasService.js';
 import { fichaDoAlerta, montarCampo } from './campoService.js';
 import { montarComparacao } from './comparacaoService.js';
+import * as fechamento from './fechamentoService.js';
 import { estadoMqtt } from './mqttService.js';
 import { estadoIngestao, tamanhoFila } from './ingestaoService.js';
 import * as telemetriaRepo from '../repositories/telemetriaRepository.js';
@@ -55,6 +59,8 @@ function brt(iso) {
 const r2 = v => (v === null || v === undefined ? null : Math.round(Number(v) * 100) / 100);
 // Algarismos significativos: os valores da bancada são muito pequenos em kWh e m³ (ex.: 0,000067).
 const sig = v => (v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(Number(v).toPrecision(4)));
+// Dia civil AAAA-MM-DD como "08/12/2026" (data do fechamento D-1).
+const dataBr = dia => (typeof dia === 'string' && /^\d{4}-\d{2}-\d{2}/.test(dia) ? dia.slice(8, 10) + '/' + dia.slice(5, 7) + '/' + dia.slice(0, 4) : null);
 
 const SISTEMA = `Você é a Luna, assistente de dados da plataforma EcoFluxo (HydroVolt, para a JLL).
 A plataforma monitora uma bancada de testes com um ESP32 que publica, a cada 10 segundos, pelo broker MQTT (EMQX Cloud), leituras gravadas no banco (Supabase). As leituras são consolidadas em quatro ativos:
@@ -70,6 +76,7 @@ Regras:
 - Responda em texto corrido, sem markdown, sem listas, sem asteriscos e sem emojis, porque a resposta também é lida em voz alta.
 - Escreva os números com algarismos e unidade, nunca por extenso. Valores de energia abaixo de 1 kWh vão em Wh e de água abaixo de 1 m³ vão em litros. Diga quando a leitura foi feita no formato "18/11 às 16:54", sem segundos.
 - Você fala com o cliente final, não com a equipe técnica: não cite broker, MQTT, banco de dados, Supabase, backend, nomes de ferramentas, ids, códigos de medição (como energia_acumulada) nem STATUS_SENSOR_FAULT. Diga "a bancada", "a plataforma", "o medidor de energia" e "falha de leitura do sensor".
+- Diga sempre a que período o dado se refere: tempo real, com o horário da última leitura ("última leitura 18/11 às 16:54"); uma janela ("nas últimas 24 h", "nos últimos 30 dias"); ou o fechamento consolidado de ontem ("no fechamento de ontem, 17/11, D-1"). Perguntas sobre ontem ou o dia anterior inteiro usam o fechamento D-1.
 - Se a pergunta não tiver relação com a plataforma, responda em uma frase e ofereça ajuda com os dados.`;
 
 const consumo24h = (c, k, un) => (c ? { total: r2(c.total * k), unidade: un, total_24h_anteriores: r2(c.anterior * k), variacao_percentual: r2(c.variacao), pico: { hora: c.pico.rotulo, valor: r2(c.pico.valor * k) }, por_hora: c.porHora.filter(p => p.valor > 0).map(p => ({ hora: p.rotulo, valor: r2(p.valor * k) })) } : null);
@@ -323,6 +330,28 @@ export const FERRAMENTAS = {
       };
     },
   },
+  fechamento_d1: {
+    descricao: 'Fechamento consolidado de ontem (D-1): energia (kWh) e água (m³) de cada edifício no dia anterior inteiro (00:00 a 24:00, horário de Brasília), emissões e custo estimados e se o dia ficou completo. Use para "ontem", "o dia anterior", "fechamento" ou "consolidado".',
+    async executar() {
+      const f = await fechamento.listarFechamentos(1);
+      const d = f.fechamentos?.[0];
+      if (!d) return { dia: dataBr(f.referencia), mensagem: 'ainda não há fechamento de ontem' };
+      // Dia incompleto com total zero é falta de leitura (bancada desligada), não consumo zero: vai como
+      // null, para a Luna dizer "sem dados" em vez de "0 Wh".
+      const valor = (v, completo, f) => (!completo && !v ? null : f(v));
+      const linha = (x, c) => {
+        const energia = valor(x.energiaKwh, c.energia, sig), agua = valor(x.aguaM3, c.agua, sig);
+        return { energia_kwh: energia, agua_m3: agua, emissao_kg_co2e: energia === null ? null : r2(x.emissaoKg), custo_energia_reais: energia === null ? null : r2(x.custoEnergia), custo_agua_reais: agua === null ? null : r2(x.custoAgua) };
+      };
+      const total = linha(d.total, d.completo);
+      return {
+        dia: dataBr(d.dia), fechado_em: brt(d.fechadoEm), dia_completo: d.completo,
+        ...(total.energia_kwh === null && total.agua_m3 === null ? { mensagem: 'sem leituras no dia: a bancada não enviou dados suficientes para fechar o consumo de ontem' } : {}),
+        total,
+        edificios: d.edificios.map(e => ({ nome: e.nome, ...linha(e, e.completo), dia_completo: e.completo })),
+      };
+    },
+  },
   saude_fluxo: {
     descricao: 'Estado do fluxo de dados: conexão do backend com o broker MQTT, mensagens recebidas, leituras gravadas, rejeitadas e na fila, e erros recentes.',
     async executar() {
@@ -337,9 +366,10 @@ export const FERRAMENTAS = {
 // Controle de acesso por perfil (RF01): cada perfil só consulta os dados da própria visão.
 // A primeira ferramenta da lista vai junto com a pergunta (resposta mais rápida).
 export const FERRAMENTAS_DO_PERFIL = {
-  gestor: ['resumo_painel', 'listar_ativos', 'listar_alertas', 'ficha_alerta', 'diagnostico_ativo', 'historico_medicao', 'saude_fluxo'],
+  gestor: ['resumo_painel', 'listar_ativos', 'listar_alertas', 'ficha_alerta', 'diagnostico_ativo', 'historico_medicao', 'saude_fluxo', 'fechamento_d1'],
   // Indicadores ESG ficam só com o consultor (decisão do grupo, como as telas Comparar e Exportar).
-  consultor: ['resumo_indicadores', 'indicadores_esg', 'historico_medicao'],
+  // Fechamento D-1 com o gestor e o consultor, como a rota /api/fechamentos.
+  consultor: ['resumo_indicadores', 'indicadores_esg', 'historico_medicao', 'fechamento_d1'],
   // O detalhe do fluxo (broker, ingestão) é do gestor, como /api/saude.
   tecnico: ['fila_de_manutencao', 'ficha_alerta', 'diagnostico_ativo', 'listar_alertas', 'listar_ativos', 'historico_medicao'],
 };
@@ -404,13 +434,14 @@ export function declaracoes(nomes, perfil) {
     return { name, description: f.descricao, ...(parameters ? { parameters } : {}) };
   });
 }
-const FONTE = { resumo_painel: 'painel', resumo_indicadores: 'indicadores', indicadores_esg: 'indicadores ESG', listar_ativos: 'ativos', listar_alertas: 'alertas', ficha_alerta: 'ficha do alerta', fila_de_manutencao: 'fila de manutenção', diagnostico_ativo: 'diagnóstico do ativo', historico_medicao: 'histórico', saude_fluxo: 'fluxo de dados' };
+const FONTE = { resumo_painel: 'painel', resumo_indicadores: 'indicadores', indicadores_esg: 'indicadores ESG', listar_ativos: 'ativos', listar_alertas: 'alertas', ficha_alerta: 'ficha do alerta', fila_de_manutencao: 'fila de manutenção', diagnostico_ativo: 'diagnóstico do ativo', historico_medicao: 'histórico', saude_fluxo: 'fluxo de dados', fechamento_d1: 'fechamento D-1' };
 
 /** Ferramentas consultadas antes da pergunta (resposta mais rápida), conforme o perfil e a tela. */
 function consultasIniciais(perfil, ctx, liberadas) {
   const lista = [];
   if (ctx.alertaId && liberadas.includes('ficha_alerta')) lista.push(['ficha_alerta', { id: ctx.alertaId }]);
   if (perfil === 'consultor' && (ctx.tela === 'comparar' || ctx.tela === 'exportar')) lista.push(['indicadores_esg', { dias: 30 }]);
+  else if (ctx.tela === 'fechamento' && liberadas.includes('fechamento_d1')) lista.push(['fechamento_d1', {}]);
   else lista.push([liberadas[0], {}]);
   return lista;
 }
@@ -448,7 +479,7 @@ function cartoesDe(resultados) {
 
 /* ---------- Ações: botões que navegam pela plataforma (não gastam chamada ao Gemini) ---------- */
 const TELAS_DO_PERFIL = { gestor: ['visao', 'ativos', 'alertas', 'limites', 'fechamento'], consultor: ['indicadores', 'comparar', 'faturas', 'exportar'], tecnico: [] };
-const NOME_ACAO = { alertas: 'Abrir a Central de alertas', comparar: 'Abrir Comparar edifícios', exportar: 'Exportar o relatório (Excel ou CSV)', ativos: 'Abrir Ativos' };
+const NOME_ACAO = { alertas: 'Abrir a Central de alertas', comparar: 'Abrir Comparar edifícios', exportar: 'Exportar o relatório (Excel ou CSV)', ativos: 'Abrir Ativos', fechamento: 'Abrir o Fechamento de ontem' };
 /** Até 3 ações para o perfil, a partir dos dados usados na resposta; só telas que o perfil acessa. */
 export function acoesDe(resultados, perfil, ctx = contextoValido({})) {
   const acoes = [];
@@ -460,6 +491,7 @@ export function acoesDe(resultados, perfil, ctx = contextoValido({})) {
   if (resultados.resumo_painel?.alertas?.abertos) ir('alertas');
   if (resultados.indicadores_esg) { ir('comparar'); ir('exportar'); }
   if (resultados.diagnostico_ativo?.ativo?.alertas_abertos) ir('alertas');
+  if (resultados.fechamento_d1) ir('fechamento');
   return acoes.slice(0, 3);
 }
 
@@ -498,11 +530,56 @@ function textoSemIA(perfil, r) {
     const e = r.resumo_indicadores.energia_24h, w = r.resumo_indicadores.agua_24h;
     frases.push('Nas últimas 24 h: energia ' + (e ? num(e.total) + ' ' + e.unidade : 'sem leituras') + ' e água ' + (w ? num(w.total) + ' ' + w.unidade : 'sem leituras') + '.');
   }
+  const fd = r.fechamento_d1;
+  if (fd?.mensagem) frases.push('No fechamento de ontem (D-1, ' + fd.dia + '): sem leituras suficientes para fechar o consumo.');
+  else if (fd?.total) {
+    const incompleto = fd.dia_completo && (!fd.dia_completo.energia || !fd.dia_completo.agua);
+    frases.push('No fechamento de ontem (D-1, ' + fd.dia + '): energia ' + (fd.total.energia_kwh === null ? 'sem dados' : energiaTxt(fd.total.energia_kwh)) + ' e água ' + (fd.total.agua_m3 === null ? 'sem dados' : litrosTxt(fd.total.agua_m3 * 1000)) + (incompleto ? ', com o dia incompleto' : '') + '.');
+  }
   const pnl = r.resumo_painel;
   if (pnl) {
     frases.push('Agora há ' + pnl.alertas.abertos + ' alerta(s) aberto(s) (' + pnl.alertas.criticos + ' crítico(s), ' + pnl.alertas.pendentes + ' sem atendimento), disponibilidade de ' + num(pnl.disponibilidade_percentual) + '% e ' + (pnl.leituras_24h?.total ?? 0) + ' leituras nas últimas 24 h.');
   }
   return frases.join(' ') || 'Ainda não há dados para resumir.';
+}
+
+/* ---------- Período de referência da resposta (SP05) ---------- */
+
+/**
+ * Horário da última leitura recebida. O técnico vê só a dos prédios dele: a última comunicação dos ativos
+ * do escopo (a mesma da tela de Ativos). Os outros perfis: a leitura mais recente da plataforma. Sem banco: null.
+ */
+async function ultimaLeituraDe(usuario) {
+  try {
+    if (usuario?.perfil === 'tecnico') {
+      const horarios = (await montarAtivos()).ativos.filter(a => doEscopo(usuario, a.site)).map(a => a.ultimaComunicacao).filter(Boolean);
+      return horarios.length ? horarios.reduce((m, x) => (Date.parse(x) > Date.parse(m) ? x : m)) : null;
+    }
+    return (await telemetriaRepo.ultimaLeitura?.()) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Período dos dados usados na resposta, nos dois formatos definidos pelo grupo (SP05):
+ *   - tempo real, com o horário da última leitura: "Tempo real · última leitura 09/12 às 14:30". Os
+ *     indicadores ESG são calculados das leituras até agora, então também são tempo real, com a janela:
+ *     "Tempo real · últimos 30 dias · última leitura 09/12 às 14:30";
+ *   - consolidado D-1, com a data: "Consolidado D-1 · 08/12/2026".
+ * Uma resposta que usou os dois (ex.: ontem e agora) mostra os dois selos.
+ * @returns {{ tipo: 'tempo_real'|'consolidado', rotulo: string }[]}
+ */
+export function periodoDe(usadas, resultados, ultimaIso) {
+  const periodos = [];
+  const esg = resultados.indicadores_esg;
+  if (usadas.some(n => n !== 'fechamento_d1') || !usadas.length) {
+    const janela = esg?.periodo_dias ? ' · últimos ' + esg.periodo_dias + ' dias' : '';
+    periodos.push({ tipo: 'tempo_real', rotulo: 'Tempo real' + janela + (ultimaIso ? ' · última leitura ' + brt(ultimaIso) : ' · nenhuma leitura recebida ainda') });
+  }
+  const fd = resultados.fechamento_d1;
+  if (fd?.dia) periodos.push({ tipo: 'consolidado', rotulo: 'Consolidado D-1 · ' + fd.dia });
+  return periodos;
 }
 
 /**
@@ -516,11 +593,11 @@ export async function resumoSemIA(usuario, contexto = {}) {
   const consultas = consultasIniciais(usuario.perfil, ctx, liberadas);
   if (usuario.perfil === 'consultor' && !consultas.some(([n]) => n === 'indicadores_esg')) consultas.push(['indicadores_esg', { dias: 30 }]);
   const resultados = {};
-  await Promise.all(consultas.map(async ([nome, args]) => {
+  const [ultima] = await Promise.all([ultimaLeituraDe(usuario), ...consultas.map(async ([nome, args]) => {
     try { resultados[nome] = await FERRAMENTAS[nome].executar(args, usuario); } catch { /* segue com o que veio */ }
-  }));
+  })]);
   const texto = textoSemIA(usuario.perfil, resultados);
-  return { texto, fala: texto, cartoes: cartoesDe(resultados), acoes: acoesDe(resultados, usuario.perfil, ctx), fontes: [...new Set(Object.keys(resultados).map(n => FONTE[n] ?? n)), 'sem IA'], semIA: true };
+  return { texto, fala: texto, cartoes: cartoesDe(resultados), acoes: acoesDe(resultados, usuario.perfil, ctx), fontes: [...new Set(Object.keys(resultados).map(n => FONTE[n] ?? n)), 'sem IA'], periodo: periodoDe(Object.keys(resultados), resultados, ultima), semIA: true };
 }
 
 /* ---------- Cota do Gemini gratuito, limite por pessoa e cache ---------- */
@@ -672,11 +749,13 @@ async function responderComIA(pergunta, contents, usuario, liberadas, ctx, prefs
   // chamada, sem a rodada extra de ferramenta (a fala começa mais cedo). As outras continuam disponíveis.
   const iniciais = consultasIniciais(usuario.perfil, ctx, liberadas);
   const resultados = {};
-  await Promise.all(iniciais.map(async ([nome, args]) => {
+  const [ultima] = await Promise.all([ultimaLeituraDe(usuario), ...iniciais.map(async ([nome, args]) => {
     try { resultados[nome] = await FERRAMENTAS[nome].executar(args, usuario); } catch { /* o modelo usa as ferramentas */ }
-  }));
+  })]);
   const blocos = Object.entries(resultados).map(([nome, r]) => 'Dados atuais, já consultados agora com ' + nome + (nome === 'ficha_alerta' ? ' (é o alerta aberto na tela)' : '') + ' (use-os sem chamar essa ferramenta de novo):\n' + JSON.stringify(r));
-  contents.push({ role: 'user', parts: [{ text: (blocos.length ? blocos.join('\n\n') + '\n\n' : '') + 'Pergunta: ' + pergunta }] });
+  // O horário da última leitura vai junto: é com ele que a resposta indica o "tempo real".
+  blocos.push('Última leitura recebida pela plataforma: ' + (ultima ? brt(ultima) : 'nenhuma ainda') + '.');
+  contents.push({ role: 'user', parts: [{ text: blocos.join('\n\n') + '\n\nPergunta: ' + pergunta }] });
 
   const usadas = Object.keys(resultados);
   let historicoUsado = null, modeloUsado = null;
@@ -692,7 +771,7 @@ async function responderComIA(pergunta, contents, usuario, liberadas, ctx, prefs
       const cartoes = historicoUsado?.pontos?.length > 2
         ? [{ type: 'spark', title: historicoUsado.tipo_medicao.replace(/_/g, ' ') + ' (' + historicoUsado.unidade + ') · ' + historicoUsado.janela_minutos + ' min', values: historicoUsado.pontos.map(p => p.valor), peak: -1 }]
         : cartoesDe(resultados);
-      return { texto, fala: texto, fontes: [...new Set(usadas.map(n => FONTE[n] ?? n))], cartoes, acoes: acoesDe(resultados, usuario.perfil, ctx), modelo: modeloUsado };
+      return { texto, fala: texto, fontes: [...new Set(usadas.map(n => FONTE[n] ?? n))], cartoes, acoes: acoesDe(resultados, usuario.perfil, ctx), periodo: periodoDe([...new Set(usadas)], resultados, ultima), modelo: modeloUsado };
     }
     // O modelo pediu dados: executa as ferramentas e devolve os resultados na conversa.
     contents.push(conteudo);

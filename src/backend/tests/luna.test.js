@@ -61,17 +61,40 @@ mock.module('../services/comparacaoService.js', { namedExports: {
 } });
 mock.module('../services/mqttService.js', { namedExports: { estadoMqtt: { conectado: true, mensagens: 1 } } });
 mock.module('../services/ingestaoService.js', { namedExports: { estadoIngestao: { recebidas: 1, gravadas: 1, rejeitadas: 0, naoCadastrados: [] }, tamanhoFila: () => 0 } });
+// Última leitura recebida (período "tempo real" das respostas): 09/12/2026 às 14:30 em Brasília.
+const ULTIMA_LEITURA = '2026-12-09T17:30:00Z';
+const consultasUltima = [];
 mock.module('../repositories/telemetriaRepository.js', {
-  namedExports: { leiturasDaMedicao: async (tipo, _desde, _lim, ativoIds) => { consultasHistorico.push(tipo); historicoPorAtivos.push(ativoIds); return [{ valor: '1', unidade: 'x', sensor_id: 'S', status: 'STATUS_NORMAL', recorded_at: AGORA }]; } },
+  namedExports: {
+    leiturasDaMedicao: async (tipo, _desde, _lim, ativoIds) => { consultasHistorico.push(tipo); historicoPorAtivos.push(ativoIds); return [{ valor: '1', unidade: 'x', sensor_id: 'S', status: 'STATUS_NORMAL', recorded_at: AGORA }]; },
+    ultimaLeitura: async () => { consultasUltima.push('plataforma'); return ULTIMA_LEITURA; },
+  },
 });
+// Fechamento D-1 (consolidado de ontem), como a rota /api/fechamentos devolve.
+const vazio = { ativo: false };   // dia sem nenhuma leitura (bancada desligada)
+mock.module('../services/fechamentoService.js', { namedExports: {
+  listarFechamentos: async () => (vazio.ativo ? {
+    referencia: '2026-12-08',
+    fechamentos: [{ dia: '2026-12-08', fechadoEm: '2026-12-09T03:05:00Z', completo: { energia: false, agua: false },
+      total: { energiaKwh: 0, aguaM3: 0, emissaoKg: 0, custoEnergia: 0, custoAgua: 0 },
+      edificios: [{ nome: 'Bancada de testes', energiaKwh: 0, aguaM3: 0, emissaoKg: 0, custoEnergia: 0, custoAgua: 0, completo: { energia: false, agua: false } }] }],
+  } : {
+    referencia: '2026-12-08',
+    fechamentos: [{ dia: '2026-12-08', fechadoEm: '2026-12-09T03:05:00Z', completo: { energia: true, agua: false },
+      total: { energiaKwh: 0.42, aguaM3: 0.0125, emissaoKg: 0.017, custoEnergia: 0.36, custoAgua: 0.2 },
+      edificios: [{ nome: 'Bancada de testes', energiaKwh: 0.42, aguaM3: 0.0125, emissaoKg: 0.017, custoEnergia: 0.36, custoAgua: 0.2, completo: { energia: true, agua: false } }] }],
+  }),
+} });
 
-const { FERRAMENTAS, FERRAMENTAS_DO_PERFIL, MEDICOES_DO_PERFIL, declaracoes, perguntarLuna, contextoValido, preferenciasValidas, sistemaDo, resumoSemIA, acoesDe, estadoLuna } = await import('../services/lunaService.js');
+const { FERRAMENTAS, FERRAMENTAS_DO_PERFIL, MEDICOES_DO_PERFIL, declaracoes, perguntarLuna, contextoValido, preferenciasValidas, sistemaDo, resumoSemIA, acoesDe, estadoLuna, periodoDe } = await import('../services/lunaService.js');
 const consultor = { nome: 'Rafael', perfil: 'consultor' };
 const tecnico = { nome: 'Carlos', perfil: 'tecnico', predios: ['Bancada'] };
 const gestor = { nome: 'Juliana', perfil: 'gestor' };
 
 test('Ferramentas por perfil: consultor sem painel operacional, alertas, ativos ou fluxo', () => {
-  assert.deepEqual(FERRAMENTAS_DO_PERFIL.consultor, ['resumo_indicadores', 'indicadores_esg', 'historico_medicao']);
+  assert.deepEqual(FERRAMENTAS_DO_PERFIL.consultor, ['resumo_indicadores', 'indicadores_esg', 'historico_medicao', 'fechamento_d1']);
+  // Fechamento D-1 com o gestor e o consultor (como /api/fechamentos); o técnico não vê consumo.
+  assert.ok(FERRAMENTAS_DO_PERFIL.gestor.includes('fechamento_d1') && !FERRAMENTAS_DO_PERFIL.tecnico.includes('fechamento_d1'));
   assert.ok(!FERRAMENTAS_DO_PERFIL.tecnico.includes('resumo_painel'));
   assert.ok(!FERRAMENTAS_DO_PERFIL.tecnico.includes('resumo_indicadores'));
   // Indicadores ESG só com o consultor; fila de manutenção só com o técnico.
@@ -128,7 +151,7 @@ test('Gemini: o consultor que pede alertas recebe recusa, e nenhum dado operacio
   assert.match(tudo, /medição fora da visão deste perfil/);
   assert.doesNotMatch(tudo, /disponibilidade_percentual|"dispositivos"|vazamento_detectado","sensor/);
   const declarado = JSON.parse(corpos[0]).tools[0].functionDeclarations.map(d => d.name);
-  assert.deepEqual(declarado, ['resumo_indicadores', 'indicadores_esg', 'historico_medicao']);
+  assert.deepEqual(declarado, ['resumo_indicadores', 'indicadores_esg', 'historico_medicao', 'fechamento_d1']);
 });
 
 test('Técnico: só os prédios dele (alertas, ativos e histórico) e sem o detalhe do fluxo', async () => {
@@ -327,4 +350,80 @@ test('Técnico: "por onde começar" segue a regra da tela (primeiro sem atendime
   } finally {
     situacaoDoPrimeiro = 'PENDENTE';
   }
+});
+
+/* ---------- SP05: período de referência das respostas ---------- */
+test('Período: tempo real com o horário da última leitura, janela de dias e consolidado D-1 com a data', () => {
+  assert.deepEqual(periodoDe(['resumo_painel'], {}, ULTIMA_LEITURA), [{ tipo: 'tempo_real', rotulo: 'Tempo real · última leitura 09/12 às 14:30' }]);
+  assert.deepEqual(periodoDe(['fila_de_manutencao'], {}, null), [{ tipo: 'tempo_real', rotulo: 'Tempo real · nenhuma leitura recebida ainda' }]);
+  assert.deepEqual(periodoDe(['fechamento_d1'], { fechamento_d1: { dia: '08/12/2026' } }, ULTIMA_LEITURA), [{ tipo: 'consolidado', rotulo: 'Consolidado D-1 · 08/12/2026' }], 'só o D-1: sem "tempo real"');
+  // Indicadores ESG: calculados das leituras até agora, são tempo real com a janela (um selo só).
+  assert.deepEqual(periodoDe(['resumo_indicadores', 'indicadores_esg'], { indicadores_esg: { periodo_dias: 30 } }, ULTIMA_LEITURA),
+    [{ tipo: 'tempo_real', rotulo: 'Tempo real · últimos 30 dias · última leitura 09/12 às 14:30' }]);
+  // Só os dois formatos da issue, sempre com o horário ou a data.
+  const todos = periodoDe(['resumo_painel', 'fechamento_d1'], { fechamento_d1: { dia: '08/12/2026' } }, ULTIMA_LEITURA);
+  assert.ok(todos.every(p => (p.tipo === 'tempo_real' && /\d\d\/\d\d às \d\d:\d\d$/.test(p.rotulo)) || (p.tipo === 'consolidado' && /\d\d\/\d\d\/\d{4}$/.test(p.rotulo))));
+});
+
+test('Fechamento D-1: dados consolidados de ontem com a data, sem leituras brutas', async () => {
+  const f = await FERRAMENTAS.fechamento_d1.executar({}, consultor);
+  assert.equal(f.dia, '08/12/2026');
+  assert.equal(f.total.energia_kwh, 0.42);
+  assert.equal(f.total.agua_m3, 0.0125);
+  assert.deepEqual(f.dia_completo, { energia: true, agua: false });
+  assert.equal(f.edificios[0].nome, 'Bancada de testes');
+});
+
+test('Fechamento D-1 sem leituras (bancada desligada): "sem dados", nunca "0 Wh"', async () => {
+  vazio.ativo = true;
+  try {
+    const f = await FERRAMENTAS.fechamento_d1.executar({}, gestor);
+    assert.equal(f.total.energia_kwh, null);
+    assert.equal(f.total.agua_m3, null);
+    assert.equal(f.total.custo_energia_reais, null);
+    assert.match(f.mensagem, /sem leituras no dia/);
+    const g = await resumoSemIA(gestor, { tela: 'fechamento' });
+    assert.match(g.texto, /sem leituras suficientes para fechar o consumo/);
+    assert.doesNotMatch(g.texto, /0 Wh/);
+  } finally {
+    vazio.ativo = false;
+  }
+});
+
+test('Resumo sem IA: toda resposta indica o período (tempo real ou D-1); técnico usa a última leitura dos prédios dele', async () => {
+  consultasUltima.length = 0;
+  const t = await resumoSemIA(tecnico, {});
+  assert.equal(t.periodo.length, 1);
+  assert.match(t.periodo[0].rotulo, /^Tempo real · última leitura \d\d\/\d\d às \d\d:\d\d$/);
+  assert.equal(consultasUltima.length, 0, 'técnico: última comunicação dos ativos do prédio dele, não a da plataforma');
+  const deOutro = await resumoSemIA({ nome: 'Ana', perfil: 'tecnico', predios: ['Torre Sul'] }, {});
+  assert.equal(deOutro.periodo[0].rotulo, 'Tempo real · nenhuma leitura recebida ainda', 'prédio sem ativo na bancada: não vê a leitura de outro prédio');
+  const g = await resumoSemIA(gestor, { tela: 'fechamento' });
+  assert.ok(g.periodo.some(p => p.rotulo === 'Consolidado D-1 · 08/12/2026'));
+  assert.match(g.texto, /No fechamento de ontem \(D-1, 08\/12\/2026\): energia 420 Wh e água 12,5 L, com o dia incompleto\./);
+  assert.ok(g.fontes.includes('fechamento D-1'));
+  const c = await resumoSemIA(consultor, { tela: 'indicadores' });
+  assert.deepEqual(c.periodo, [{ tipo: 'tempo_real', rotulo: 'Tempo real · últimos 30 dias · última leitura 09/12 às 14:30' }]);
+});
+
+test('Gemini: a última leitura vai junto com a pergunta, o prompt pede o período e a resposta traz o período', async () => {
+  const corpos = [];
+  const respostas = [
+    { candidates: [{ content: { role: 'model', parts: [{ functionCall: { name: 'fechamento_d1', args: {} } }] } }] },
+    { candidates: [{ content: { role: 'model', parts: [{ text: 'No fechamento de ontem, 08/12, D-1, a energia foi 420 Wh.' }] } }] },
+  ];
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url, opcoes) => { corpos.push(opcoes.body); return { ok: true, status: 200, json: async () => respostas.shift() }; };
+  let r;
+  try {
+    r = await perguntarLuna('Quanto de energia foi gasto ontem no total?', [], gestor, {}, {});
+  } finally {
+    globalThis.fetch = original;
+  }
+  const primeiro = JSON.parse(corpos[0]);
+  assert.match(primeiro.systemInstruction.parts[0].text, /Diga sempre a que período o dado se refere/);
+  assert.match(primeiro.contents.at(-1).parts[0].text, /Última leitura recebida pela plataforma: 09\/12 às 14:30\./);
+  assert.deepEqual(r.periodo.map(p => p.rotulo), ['Tempo real · última leitura 09/12 às 14:30', 'Consolidado D-1 · 08/12/2026']);
+  assert.ok(r.fontes.includes('fechamento D-1'));
+  assert.ok(r.acoes.some(a => a.tela === 'fechamento'), 'gestor recebe o atalho para o Fechamento de ontem');
 });

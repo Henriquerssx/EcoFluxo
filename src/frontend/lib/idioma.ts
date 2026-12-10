@@ -257,6 +257,12 @@ function traduzir(s: string): string | null {
   return en === k ? null : s.replace(k, en);
 }
 
+/**
+ * Texto no idioma escolhido, para o que fica dentro das mensagens da Luna (.msg não passa pela tradução
+ * da página, porque a resposta já vem no idioma): ex.: o selo do período dos dados.
+ */
+export const textoNoIdioma = (s: string) => (idiomaSalvo() === 'en' ? traduzir(s) ?? s : s);
+
 const ATRIBUTOS = ['aria-label', 'placeholder', 'title', 'data-tip'];
 const PULAR = 'script,style,textarea,input,[translate="no"],.idioma,.msg';
 const escritoTxt = new WeakMap<Node, string>(), originalTxt = new WeakMap<Node, string>();
