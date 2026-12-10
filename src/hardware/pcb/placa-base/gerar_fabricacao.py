@@ -62,12 +62,15 @@ def espelha_drill(texto, soma_x_mm):
 
 
 def formata(v):
-    s = ("%.4f" % v).rstrip("0").rstrip(".")
-    return s if s not in ("-0", "") else "0"
+    # Sempre com ponto decimal e 3 casas (ex.: X94.000): sem o ponto, muitos programas de CNC leem o
+    # numero no formato implicito (X94 vira 0,094 mm) e o furo some ou cai no lugar errado.
+    return "%.3f" % (v + 0.0)
 
 
 def extremos_x(contorno):
-    xs = [int(x) for x in re.findall(r"X(-?\d+)", contorno)]
+    # So as linhas de coordenada: o cabecalho "%FSLAX46Y46*%" tem um "X46" que nao e coordenada.
+    corpo = "\n".join(l for l in contorno.split("\n") if not l.startswith(("%", "G04")))
+    xs = [int(x) for x in re.findall(r"X(-?\d+)", corpo)]
     return min(xs), max(xs)
 
 

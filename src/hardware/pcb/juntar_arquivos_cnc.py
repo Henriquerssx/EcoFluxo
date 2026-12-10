@@ -1,5 +1,5 @@
 """Junta em src/hardware/cnc/ so os arquivos que vao para a CNC: um Gerber e um .drl por placa
-(e o contorno do painel dos modulos).
+(e o contorno de cada uma, para a CNC recortar).
 
 Uso (qualquer Python 3, depois de gerar as placas):
     python juntar_arquivos_cnc.py
@@ -16,8 +16,8 @@ PLACAS = {
     "placa-base": os.path.join(AQUI, "placa-base", "fabricacao"),
     "painel-modulos": os.path.join(AQUI, "painel-modulos", "fabricacao"),
 }
-# O painel leva tambem o contorno: sao 4 placas separadas para a CNC recortar.
-COM_CONTORNO = {"painel-modulos"}
+# As duas levam o contorno (.gm1): sem ele a CNC nao sabe onde recortar a placa.
+COM_CONTORNO = {"placa-base", "painel-modulos"}
 
 
 def main():

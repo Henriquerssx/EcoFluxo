@@ -328,7 +328,9 @@ def gera_fabricacao(pasta, nome):
             return f.read()
 
     contorno = le(nome + "-Edge_Cuts.gm1")
-    xs = [int(x) for x in re.findall(r"X(-?\d+)", contorno)]
+    # So as linhas de coordenada: o cabecalho "%FSLAX46Y46*%" tem um "X46" que nao e coordenada.
+    corpo = "\n".join(l for l in contorno.split("\n") if not l.startswith(("%", "G04")))
+    xs = [int(x) for x in re.findall(r"X(-?\d+)", corpo)]
     soma = min(xs) + max(xs)
     cobre_o, furos_o = le(nome + "-B_Cu.gbl"), le(nome + ".drl")
     arquivos = {
@@ -368,8 +370,9 @@ def _espelha_gerber(texto, soma_x):
 
 def _espelha_drill(texto, soma_x_mm):
     def fmt(v):
-        s = ("%.4f" % v).rstrip("0").rstrip(".")
-        return s if s not in ("-0", "") else "0"
+        # Sempre com ponto decimal e 3 casas (ex.: X94.000): sem o ponto, muitos programas de CNC leem o
+        # numero no formato implicito (X94 vira 0,094 mm) e o furo some ou cai no lugar errado.
+        return "%.3f" % (v + 0.0)
 
     saida = []
     for linha in texto.split("\n"):
