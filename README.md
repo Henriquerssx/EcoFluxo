@@ -151,6 +151,7 @@ src/
 - **Git**, para clonar o repositório.
 - **Node.js 22+** com `npm`, para executar o backend (`Express`, `mqtt`, `@supabase/supabase-js`, `jose`, `helmet`, `zod`, `express-rate-limit`) e o dashboard (`Next.js 15`, `React 19`, `TypeScript`, `Tailwind CSS`) localmente e rodar os testes.
 - **Docker Desktop / Docker Engine** com plugin **Docker Compose**, para subir backend e dashboard integrados em containers.
+- **Arduino IDE 2.x** (ou `arduino-cli`) com pacote **`esp32` (`3.3.12`)** e bibliotecas listadas em [src/firmware/README.md](src/firmware/README.md), para verificar/compilar e gravar os arquivos `.ino` do firmware.
 - **Serviços gerenciados em nuvem (plano gratuito):** projeto no **Supabase** (PostgreSQL + Auth) e instância no **EMQX Cloud Serverless** (broker MQTT/TLS porta `8883` com usuário do backend autorizado para `Subscribe` e `Publish` em `jll/#`).
 - **Opcional:** chave da API do **Google Gemini** (Luna com IA), credenciais **Google OAuth 2.0** (botão *Entrar com Google*), conta gratuita no [Wokwi](https://wokwi.com/) (simulação da Sprint 1) e [MQTTX Web](https://mqttx.app/web-client) (testes manuais no broker).
 
@@ -184,7 +185,7 @@ cd g01
 
 ### 4. Executar os componentes da solução web localmente (sem Docker)
 
-1. **Banco de dados (Supabase):** no *SQL Editor* do Supabase, execute `database/schema.sql`, `database/seeds.sql`, `database/fechamento-diario.sql`, `database/migracao-mfa-2fa.sql`, `database/migracao-sensor-ultrassonico.sql` e `database/retencao-auditoria.sql` (para bancos já existentes antes do microSD, use `database/migracao-envio-sd.sql` conforme [src/backend/README.md](src/backend/README.md)).
+1. **Banco de dados (Supabase):** no *SQL Editor* do Supabase, execute `database/schema.sql`, `database/seeds.sql`, `database/fechamento-diario.sql`, `database/migracao-mfa-2fa.sql`, `database/migracao-sensor-ultrassonico.sql` e `database/retencao-auditoria.sql` (para bancos pré-existentes criados antes do microSD ou do Login com Google, execute também `database/migracao-envio-sd.sql` e `database/migracao-google-oauth.sql`, conforme [src/backend/README.md](src/backend/README.md) e [google-auth-setup.md](document/outros/google-auth-setup.md)).
 2. **Broker MQTT (EMQX Cloud):** confirme no painel do EMQX Cloud Serverless o endereço TLS (`mqtts://<host>:8883`) e a regra de autorização (`Subscribe` e `Publish` em `jll/#`) para o usuário do backend. Para simular leituras e alertas sem o ESP32, publique no tópico `jll/predio-01/bancada-01/telemetria` pelo [MQTTX Web](https://mqttx.app/web-client).
 3. **Configurar variáveis de ambiente do backend:** copie o modelo e preencha credenciais reais sem versionar o `.env` (protegido pelo `.gitignore` e validado pelo `.gitlab-ci.yml`):
 
@@ -213,11 +214,12 @@ npm run build
 npm start                # painel em http://localhost:3001 (ou npm run dev para desenvolvimento)
 ```
 
-6. **Validar testes automatizados e tipagem:**
+6. **Validar testes automatizados, banco SQL e tipagem:**
 
 ```sh
-cd src/backend && npm test             # suíte de testes unitários e de integração (sem banco/broker)
-cd ../frontend && npm run typecheck    # verificação de tipos TypeScript
+cd src/backend && npm test                     # suíte de 214 testes unitários e de integração (sem banco/broker)
+cd ../frontend && npm run typecheck            # verificação de tipos TypeScript
+cd ../../database/testes && npm install && npm test  # conferências SQL/PGlite do schema e das migrações
 ```
 
 ### 5. Executar a plataforma completa com Docker Compose

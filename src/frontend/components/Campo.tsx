@@ -19,7 +19,7 @@ import { quando } from '@/lib/comunicacao';
 import { primeiroNome, sair, type Usuario } from '@/lib/sessao';
 import { esquemaResolucao, type DadosResolucao } from '@/lib/validacao';
 import { instalarApp, situacaoComPendentes, usePwa } from '@/lib/pwa';
-import { ChipNivel, Estado, Icone, LEITURA, LVL, Rb, SIT, iconeDaCategoria, iconeDoTipo } from './ui';
+import { ChipNivel, Estado, Icone, LEITURA, LVL, Rb, SIT, SeloNatureza, iconeDaCategoria, iconeDoTipo } from './ui';
 
 export type AbaCampo = 'inicio' | 'alertas' | 'conta';
 type Filtro = 'all' | 'aguardando' | 'andamento';
@@ -115,6 +115,7 @@ function CartaoAlerta({ a, i, abrir, comNivel = false }: { a: AlertaTela; i: num
         <div style={{ flex: 1, minWidth: 0 }}>
           {comNivel ? <span className={'m-nivel m-nivel--' + s}><Icone n={SECAO[s].i} cls="xs" />{SECAO[s].t + ' · ' + SECAO[s].o}</span> : null}
           <b>{tituloCurto(a.titulo)}</b>
+          <SeloNatureza a={a} />
           <small>{a.ativo + (a.hvac && s !== 'aviso' ? ' · climatização' : '')}</small>
           <small className={'m-sit' + (a.situacao === 'CONFIRMADO' ? ' m-sit--and' : '')}>{linhaSituacao(a) + (a.escalonado ? ' · escalonado' : '') + (pendente ? ' · envio pendente' : '')}</small>
         </div>
@@ -308,6 +309,7 @@ function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: num
       </div>
       <div className="m-ficha-cab">
         <div className="meta-chips">
+          <SeloNatureza a={a} />
           <ChipSituacao s={a.situacao} />
           {pendente ? <span className="chip chip--plain"><Icone n="refresh" cls="sm" />Envio pendente</span> : null}
           {aviso_ ? <span className="chip chip--plain"><Icone n="megafone" cls="sm" />Aviso da gestão</span> : null}
@@ -414,7 +416,7 @@ function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: num
       {erro ? <div className="err" role="alert"><Icone n="oct" cls="sm" />{erro}</div> : null}
       {a.situacao === 'RESOLVIDO' ? null : <div className="m-cta">
         {a.situacao === 'PENDENTE' ? (
-          <button className="btn btn--cta" onClick={iniciar} disabled={salvando}><Icone n="wrench" cls="sm" />{salvando ? 'Salvando…' : 'Iniciar atendimento'}</button>
+          <button className="btn btn--cta m-confirmar" onClick={iniciar} disabled={salvando}><Icone n="wrench" cls="sm" />{salvando ? 'Salvando…' : 'Confirmar atendimento'}</button>
         ) : a.situacao === 'CONFIRMADO' ? (
           registrando
             ? <button className="btn btn--cta" type="submit" form="form-correcao" disabled={salvando}><Icone n="check" cls="sm" />{salvando ? 'Salvando…' : 'Concluir atendimento'}</button>
