@@ -98,8 +98,8 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 
 | Perfil | Instruções (objetivo) | Ferramentas | Contexto da tela |
 |---|---|---|---|
-| Gestor(a) | Priorizar o que pede decisão agora (alertas críticos, ativos sem comunicação, escalonamentos) e o resumo do dia | `resumo_painel`, `listar_ativos`, `listar_alertas`, `ficha_alerta`, `historico_medicao`, `saude_fluxo` | Ficha aberta na Central de alertas: `ficha_alerta` vai junto |
-| Consultor(a) ESG | Saúde e desempenho de sustentabilidade de cada prédio: intensidade por ocupante e por m² antes do total, confiabilidade do dado (leituras válidas, dias com dados) e motivo de ficar fora do índice LEED | `resumo_indicadores`, `indicadores_esg` (7, 30 ou 90 dias), `historico_medicao` (só consumo) | Comparar edifícios e Exportar dados: `indicadores_esg` de 30 dias vai junto |
+| Gestor(a) | Priorizar o que pede decisão agora (alertas críticos, ativos sem comunicação, escalonamentos) e o resumo do dia | `resumo_painel`, `listar_ativos`, `listar_alertas`, `ficha_alerta`, `historico_medicao`, `saude_fluxo`, `fechamento_d1` | Ficha aberta na Central de alertas: `ficha_alerta` vai junto. Fechamento de ontem: `fechamento_d1` vai junto |
+| Consultor(a) ESG | Saúde e desempenho de sustentabilidade de cada prédio: intensidade por ocupante e por m² antes do total, confiabilidade do dado (leituras válidas, dias com dados) e motivo de ficar fora do índice LEED | `resumo_indicadores`, `indicadores_esg` (7, 30 ou 90 dias), `historico_medicao` (só consumo), `fechamento_d1` | Comparar edifícios e Exportar dados: `indicadores_esg` de 30 dias vai junto |
 | Técnico(a) | Rotina de manutenção: o que é mais crítico, por onde começar (ordem: Crítico, climatização, Tier 1, mais antigo), o que aconteceu e o que verificar; lembrar que a OS fica no sistema da JLL | `fila_de_manutencao`, `ficha_alerta`, `listar_alertas`, `listar_ativos`, `historico_medicao` (sem acumulados), só dos prédios dele | Ficha do alerta aberta: `ficha_alerta` e a fila vão junto |
 
 - **Regras gerais das instruções (todos os perfis):**
@@ -107,7 +107,10 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
   - texto corrido sem markdown, porque a resposta também é falada;
   - unidades legíveis (Wh e L para valores pequenos);
   - não citar nomes internos (broker, banco, ferramentas, ids);
-  - responder no idioma escolhido.
+  - responder no idioma escolhido;
+  - dizer a que período o dado se refere: tempo real (com o horário da última leitura), uma janela ("nas últimas 24 h") ou o fechamento consolidado de ontem (D-1, com a data).
+- **Período de referência em toda resposta:** além do texto, a resposta traz o campo `periodo`, que a tela mostra como selo abaixo do texto: "Tempo real · última leitura 09/12 às 14:30" (nos indicadores ESG, com a janela: "Tempo real · últimos 30 dias · última leitura 09/12 às 14:30") ou "Consolidado D-1 · 08/12/2026". O horário da última leitura vai junto com a pergunta ao Gemini e é lido pelo índice `idx_telemetry_status_time`, sem varrer a tabela. O técnico vê só a última comunicação dos ativos dos prédios dele. Perguntas sobre ontem usam `fechamento_d1`, o mesmo consolidado da tela Fechamento de ontem.
+- **Sugestões de perguntas:** a tela inicial do chat mostra de 3 a 5 sugestões por perfil e pela tela aberta (`sugestoesDo`, em `frontend/lib/luna.ts`), incluindo a pergunta do consolidado D-1 para a gestão e para a consultoria ESG.
 
   O texto completo fica em `SISTEMA` e `FOCO`, em `services/lunaService.js`.
 - **Contexto da tela** (`contexto: { tela, alertaId }`): só valores conhecidos (`visao`, `ativos`, `alertas`, `limites`, `indicadores`, `comparar`, `exportar`, `inicio`, `campo-alertas`, `conta`, `ficha`) e id de alerta no formato UUID. O contexto informa a Luna, mas nunca amplia o que o perfil pode ver: um consultor que envie um id de alerta não recebe a ficha.

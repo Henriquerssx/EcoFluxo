@@ -1538,3 +1538,14 @@ body.luna-travada #app{user-select:none}
 .m-cta{padding-top:12px}
 .m-cta .btn{min-height:56px;min-width:48px}
 .m-cta .btn + .btn{margin-top:8px}
+
+/* SP05: período de referência dos dados em cada resposta da Luna (tempo real ou consolidado D-1) e título das sugestões. */
+.mper{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.mper-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.35;background:var(--soft-2);color:var(--ink-2)}
+.mper-chip--tempo_real{background:#E6F4EA;color:#1E6B3A}
+.mper-chip--consolidado{background:#EAF0FA;color:#284B8C}
+.luna-sug-tit{margin:6px 0 -4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+/* Número ímpar de sugestões (5): a última ocupa a linha inteira, sem buraco na grade de 2 colunas. */
+.luna-sug button:last-child:nth-child(odd){grid-column:1 / -1}
+/* Selo do período: quebra linha dentro do balão em telas estreitas (360 px), sem estourar a caixa. */
+.mper-chip{overflow-wrap:anywhere}

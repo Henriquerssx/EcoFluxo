@@ -153,6 +153,19 @@ export async function ultimaLeituraDoAtivo(assetId) {
   return verificar(r, 'ler última leitura')?.[0] ?? null;
 }
 
+/**
+ * Horário da leitura mais recente recebida (válida ou com falha de sensor): é o "tempo real" que a Luna
+ * indica como período de referência das respostas. Uma consulta por status usa o índice
+ * idx_telemetry_status_time (status, recorded_at DESC) e lê uma linha só, sem varrer a tabela.
+ */
+export async function ultimaLeitura() {
+  const ultima = status => exigirBanco().from('telemetry').select('recorded_at').eq('status', status)
+    .order('recorded_at', { ascending: false }).limit(1);
+  const rs = await Promise.all([ultima('STATUS_NORMAL'), ultima('STATUS_SENSOR_FAULT')]);
+  const horarios = rs.map(r => verificar(r, 'ler última leitura')?.[0]?.recorded_at).filter(Boolean);
+  return horarios.length ? horarios.reduce((m, x) => (Date.parse(x) > Date.parse(m) ? x : m)) : null;
+}
+
 /** Leituras mais recentes dos ativos, da mais nova para a mais antiga (tela de Ativos). */
 export async function ultimasDosAtivos(assetIds, limite) {
   if (!assetIds.length) return [];
