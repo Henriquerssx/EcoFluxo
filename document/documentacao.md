@@ -690,7 +690,7 @@
 
 ### 3.1.8. Estrutura de custos da configuração de entrada (sprint 5)
 
-&nbsp;&nbsp;&nbsp;&nbsp;Esta seção levanta o custo de implantar uma unidade da EcoFluxo em um ponto de monitoramento, a **configuração de entrada**, separando o **custo inicial** (pago uma vez) do **custo recorrente** (pago todo mês). O levantamento atende ao pedido da JLL de avaliar a viabilidade em orçamentos menores. Cada valor traz fonte, data e premissa. Os valores em dólar foram convertidos a R$ 5,69 por US$ 1,00, cotação de 09/12/2026 [<sup>51</sup>](#r51). Nenhum valor vem da transcrição da reunião com a JLL.
+&nbsp;&nbsp;&nbsp;&nbsp;Esta seção levanta o custo de implantar uma unidade da EcoFluxo em um ponto de monitoramento, a **configuração de entrada**, separando o **custo inicial** (pago uma vez) do **custo recorrente** (pago todo mês). O levantamento atende ao pedido da JLL de avaliar a viabilidade em orçamentos menores. Cada valor traz fonte, data e premissa. Os valores em dólar foram convertidos a R$ 5,6916 por US$ 1,00 (cerca de R$ 5,69), cotação de 09/12/2026 [<sup>51</sup>](#r51). Nenhum valor vem da transcrição da reunião com a JLL.
 
 #### Custo inicial
 
@@ -4594,7 +4594,7 @@ Também inclua figuras da versão final do protótipo físico e dashboards, alé
 
 <a id="r50"></a>[50] FACILITIESNET. **LEED v4.1 Performance Scores**: a primer on new prerequisites. [S. l.]: FacilitiesNet, [2019]. Disponível em: https://facilitiesnet.com/green/article.aspx?id=17873. Acesso em: 30 nov. 2026.
 
-<a id="r51"></a>[51] ALPHA VANTAGE. **Currency exchange rate**: USD para BRL. [S. l.]: Alpha Vantage, 2026. Cotação de 09 dez. 2026: R$ 5,69 por US$ 1,00. Acesso em: 9 dez. 2026.
+<a id="r51"></a>[51] ALPHA VANTAGE. **Currency exchange rate**: USD para BRL. [S. l.]: Alpha Vantage, 2026. Cotação de 09 dez. 2026: R$ 5,6916 por US$ 1,00. Acesso em: 9 dez. 2026.
 
 <a id="r52"></a>[52] EMQX. **Pricing and billing**: EMQX Cloud Serverless. [S. l.]: EMQX, 2026. Disponível em: https://docs.emqx.com/en/cloud/latest/price/pricing.html. Acesso em: 9 dez. 2026.
 
