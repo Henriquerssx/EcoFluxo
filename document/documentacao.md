@@ -768,6 +768,129 @@
 7. O cenário de protótipo não serve para a operação comercial: o plano Hobby da Vercel é só para uso pessoal ou não comercial, e o tráfego de uma unidade ligada o mês todo passa da cota gratuita do EMQX.
 8. A compatibilidade do medidor `MUF-020M1` com o conversor RS485 e com o firmware ainda não foi confirmada.
 
+#### 3.1.8.2. Cenário de entrada e condições de retorno
+
+&nbsp;&nbsp;&nbsp;&nbsp;Esta seção define quando a configuração de entrada é viável: o pacote mínimo, o público que consegue adotá-lo e as condições para que ele se pague. O pacote sai dos sensores e das funções que a POC já entrega, e as condições de retorno partem dos custos da seção 3.1.8.1.
+
+##### Pacote mínimo
+
+&nbsp;&nbsp;&nbsp;&nbsp;O pacote mínimo é **uma unidade EcoFluxo em um ponto de monitoramento**, em geral a casa de máquinas, onde ficam as bombas, o quadro elétrico e a entrada de água. Ela usa o hardware da Tabela 3-A (R$ 1.800,21) e a plataforma no cenário de produção da Tabela 3-B (R$ 310,96 por mês). A Tabela 3-C mostra o que o pacote entrega e o que a POC já comprovou de cada item.
+
+<div align="center">
+<sub>Tabela 3-C – O que o pacote mínimo entrega</sub>
+</div>
+
+| Função | Sensor ou recurso | O que a JLL recebe | Requisitos | Comprovação na POC |
+| --- | --- | --- | --- | --- |
+| Consumo de água | Medidor de vazão ultrassônico, preso por fora do cano | Vazão e volume acumulado em m³, sem cortar a tubulação | [**RF04**](#rf04) | Aprovado com o `TUF-2000M` no [CT55](#ct55). O medidor da lista da JLL ainda não foi testado |
+| Consumo de energia | `SCT-013-100` e `ZMPT101B` | Corrente, tensão, potência e energia acumulada em kWh | [**RF04**](#rf04) | Parcial: valores iguais no LCD e no painel no [CS03](#cs03), ainda sem comparação com instrumento de referência |
+| Estado do ativo | `AHT10` e `MPU-6050` | Estado Normal, Atenção, Crítico ou Desconectado | [**RF07**](#rf07) | Aprovado no [CS01](#cs01) e no [CS02](#cs02). A vibração está montada, mas ainda sem caso de teste |
+| Vazamento no piso | Sensor de nível `LM393` | Alerta de vazamento no celular do técnico | [**RF08**](#rf08) | Aprovado no [CT43](#ct43) |
+| Alertas e escalonamento | Motor de regras, LEDs e buzzer | Alerta com severidade no celular do técnico, que sobe para o coordenador após 30 minutos sem confirmação | [**RF08**](#rf08) | Alerta aprovado no [CS02](#cs02). O escalonamento de 30 minutos é coberto pelos testes automatizados do backend (`alertas.test.js`), mas ainda não tem caso de teste em bancada |
+| Indicadores ESG normalizados | Tela Comparar edifícios | Energia e água por ocupante e por m², emissões de CO₂e de escopo 2 e índice ponderado | [**RF12**](#rf12), [**RN05**](#rn05) | Implementado na seção 3.4.4.6, com a base de área e ocupação da Tabela 29 |
+| Dados sem lacunas | Cartão microSD e reenvio em ordem | Leituras guardadas durante a queda da rede e reenviadas quando ela volta | [**RF03**](#rf03), [**RN07**](#rn07) | Aprovado no [CS05](#cs05) e no [CS06](#cs06) |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+##### Público que consegue adotar
+
+&nbsp;&nbsp;&nbsp;&nbsp;O público do pacote mínimo são os **edifícios de clientes da JLL que hoje ficam sem monitoramento** porque o orçamento não comporta as soluções de terceiros ou de grandes fabricantes (seção 3.1.3.1). Para esses clientes, uma unidade de R$ 1.800,21 com R$ 310,96 por mês permite começar por um só ponto e ampliar depois. Para adotar o pacote como ele está, o edifício precisa de:
+
+- **Rede Wi-Fi de 2,4 GHz com senha (WPA2-PSK)** alcançando a casa de máquinas ([**RF03**](#rf03)). Sem ela, a unidade precisa de 4G ou LoRaWAN, que estão fora do pacote e do custo da seção 3.1.8.1;
+- **Um ativo crítico ou um ramal de água para monitorar**, como uma bomba ou um equipamento de climatização com carga de até 100 A, ou uma tubulação compatível com o medidor ultrassônico;
+- **Equipe de *facilities* com um técnico que receba os alertas no celular**, já que a plataforma avisa, mas não abre ordem de serviço ([**RN02**](#rn02));
+- **Área útil e média de ocupantes do edifício cadastradas**, para que os indicadores sejam normalizados ([**RN05**](#rn05)).
+
+&nbsp;&nbsp;&nbsp;&nbsp;Edifícios que já têm automação predial com medição de energia e água também podem usar a plataforma, mas o ganho de uma unidade a mais tende a ser menor. Por isso, o pacote mínimo não foi pensado para eles.
+
+##### Condições de retorno
+
+&nbsp;&nbsp;&nbsp;&nbsp;A plataforma mostra o desperdício em kWh e m³, e não em reais, porque não há tarifa contratual do cliente homologada ([**RN06**](#rn06)). Para o business plan, porém, é preciso saber quanto a unidade tem de economizar para se pagar. Por isso, as condições de retorno são calculadas no sentido inverso: em vez de prometer uma economia, elas mostram a **economia mínima que paga o custo**, em kWh ou em m³. A conversão para reais usa tarifas públicas homologadas da cidade de São Paulo, onde fica a bancada (Tabela 3-D), e não a tarifa de um cliente.
+
+<div align="center">
+<sub>Tabela 3-D – Tarifas de referência usadas nas condições de retorno</sub>
+</div>
+
+| Utilidade | Tarifa | Valor | Fonte e data | Premissa |
+| --- | --- | ---: | --- | --- |
+| Energia elétrica | Enel SP, subgrupo B3 (comercial), modalidade convencional: TUSD de R$ 472,42/MWh e TE de R$ 316,96/MWh | R$ 0,78938/kWh | ANEEL, Resolução Homologatória nº 3.596, de 30/06/2026, em vigor de 04/07/2026 a 03/07/2027 [<sup>58</sup>](#r58) | Sem ICMS, PIS/Cofins e bandeira tarifária. Com os tributos, a tarifa paga é maior e a economia necessária, menor. Clientes atendidos em alta tensão (grupo A) ou no mercado livre têm outra tarifa |
+| Água e esgoto | Sabesp, capital, categoria comercial, faixa acima de 50 m³/mês: água a R$ 31,84/m³ e esgoto a R$ 31,84/m³ | R$ 63,68/m³ | ARSESP, Deliberação nº 1.749, de 01/12/2025, Tabela 1, em vigor desde 01/01/2026 [<sup>57</sup>](#r57) | Vale para o m³ economizado por um edifício que consome mais de 50 m³ por mês. Supõe esgoto cobrado sobre o mesmo volume de água. Para 2027, a Deliberação ARSESP nº 1.874, de 30/11/2026, reajusta a tabela e troca o PIS/Cofins pelos novos tributos CBS e IBS |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026), com base em [<sup>57</sup>](#r57) e [<sup>58</sup>](#r58).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;A economia necessária por mês é o custo recorrente da Tabela 3-B somado ao hardware da Tabela 3-A (R$ 1.800,21) dividido pelo número de meses do retorno. A Tabela 3-E mostra essa economia em reais e o que ela representa se vier só de energia, só de água ou de um vazamento contínuo evitado. Na prática, a economia pode vir das duas utilidades juntas, e o que vale é a soma em reais.
+
+<div align="center">
+<sub>Tabela 3-E – Economia mínima por mês para a configuração de entrada se pagar</sub>
+</div>
+
+| Cenário | Objetivo | Economia necessária (R$/mês) | Só em energia (kWh/mês) | Só em água (m³/mês) | Vazamento contínuo equivalente (L/h) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Mínimo | Pagar o custo recorrente | 15,00 | 19,0 | 0,24 | 0,33 |
+| Mínimo | Pagar também o hardware em 24 meses | 90,01 | 114,0 | 1,41 | 1,96 |
+| Mínimo | Pagar também o hardware em 12 meses | 165,02 | 209,0 | 2,59 | 3,60 |
+| Produção | Pagar o custo recorrente | 310,96 | 393,9 | 4,88 | 6,78 |
+| Produção | Pagar também o hardware em 24 meses | 385,97 | 489,0 | 6,06 | 8,42 |
+| Produção | Pagar também o hardware em 12 meses | 460,98 | 584,0 | 7,24 | 10,05 |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026). Energia = R$ ÷ 0,78938; água = R$ ÷ 63,68; vazamento = m³ × 1.000 ÷ 720 h (mês de 30 dias).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;Por exemplo, no cenário de produção, a unidade paga o custo recorrente se evitar 4,88 m³ de água por mês, o mesmo que um vazamento contínuo de 6,8 L/h passando despercebido. Esses números são condições, e não economias medidas. Na bancada, a POC mostrou que detecta a passagem de água ([CT55](#ct55)) e o vazamento no piso ([CT43](#ct43)), mas a economia real só pode ser medida no piloto, comparando o consumo antes e depois da instalação (seção 3.1.3.5). Como a instalação e a configuração ainda estão sem valor (seção 3.1.8.1), a economia necessária real será um pouco maior.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Na Review da Sprint 4, os parceiros pediram que o consumo fosse comparado por área e por ocupante, e não em valores brutos. Aplicando a mesma régua ao cenário de produção com retorno em 12 meses e à base da Tabela 29 (10.000 m² e 452 ocupantes), a economia necessária equivale a **0,70 kWh/m²·ano** ou **15,50 kWh/ocupante·ano** em energia, ou a **0,53 L/ocupante·dia** em água. A Tabela 29 é a base de teste da bancada, e não um edifício da JLL. Em um edifício real, basta dividir a economia anual pela área útil e pela média de ocupantes cadastradas ([**RN05**](#rn05)): quanto maior o edifício, menor a economia por m² que paga a unidade.
+
+&nbsp;&nbsp;&nbsp;&nbsp;A unidade também pode se pagar evitando falhas. No cenário de produção, ela custa R$ 5.531,75 no primeiro ano (o hardware mais R$ 3.731,54 de custo recorrente) e R$ 3.731,54 nos anos seguintes. Se as manutenções corretivas evitadas no ponto monitorado somarem mais do que isso em um ano, a unidade se paga sem contar a água e a energia. O custo médio de uma intervenção corretiva da JLL não está disponível, então essa condição fica como premissa a confirmar. Como ordem de grandeza, o guia de boas práticas de operação e manutenção do Departamento de Energia dos EUA cita médias de programas de manutenção preditiva na indústria: redução de 25% a 30% nos custos de manutenção, de 70% a 75% nas quebras e de 35% a 45% no tempo de parada [<sup>59</sup>](#r59). São médias da indústria norte-americana, e não resultados da EcoFluxo, e por isso não entram no cálculo.
+
+##### Ganhos não financeiros
+
+&nbsp;&nbsp;&nbsp;&nbsp;Parte do valor da configuração de entrada não aparece nas condições de retorno. Esses ganhos ficam separados do cálculo financeiro:
+
+- **Sustentabilidade:** a medição contínua de energia e de água cobre as duas categorias do LEED v4.1 O+M que a plataforma mede (energia, com 33 pontos, e água, com 15), e a plataforma calcula as emissões de CO₂e de escopo 2 a partir da energia medida (Tabela 31). Isso atende ao pedido dos parceiros, na Review da Sprint 4, de calcular as emissões com os dados já coletados, sem depender de consultoria no fim do ano. A plataforma reúne evidências, mas não certifica o edifício;
+- **Prevenção de paradas:** o técnico recebe o alerta antes que a anomalia vire falha nos ativos críticos ([**RN03**](#rn03)), e o coordenador é avisado se ninguém atender. O técnico deixa de saber do problema pela reclamação dos ocupantes (seção 3.2.2);
+- **Apoio à manutenção:** o histórico de alertas, o estado de cada ativo e a ficha técnica ([**RF09**](#rf09)) ajudam a planejar as visitas e a investigar falhas que se repetem;
+- **Dados confiáveis e da própria JLL:** leituras com falha de sensor ficam fora dos indicadores ([**RN08**](#rn08)), e os dados ficam com a JLL, sem depender de um fornecedor para acessá-los (seção 3.1.3.1).
+
+##### O que já funciona na POC e o que é visão futura
+
+&nbsp;&nbsp;&nbsp;&nbsp;Na Review da Sprint 4, os parceiros pediram que o grupo separasse o que já está pronto do que é visão futura, porque o mercado de *facilities* tem resistência a adotar tecnologia. A Tabela 3-F faz essa separação para o cenário de entrada.
+
+<div align="center">
+<sub>Tabela 3-F – O que a POC já entrega e o que fica para depois</sub>
+</div>
+
+| Tema | Já funciona na POC | Visão futura |
+| --- | --- | --- |
+| Hardware | Uma unidade em protoboard, com os sensores da Tabela 3-C | Placa de circuito impresso, caixa IP65, sensor de temperatura de contato e acelerômetro industrial (seção 3.1.7) |
+| Conectividade | Wi-Fi de 2,4 GHz com senha e cartão microSD para as quedas de rede | 4G, LoRaWAN ou Wi-Fi corporativo com login individual ([**RF03**](#rf03)) |
+| Alertas | Alerta por limite cadastrado, com severidade, escalonamento após 30 minutos, LEDs e buzzer | Manutenção preditiva alinhada aos ciclos de preventiva da JLL ([**RN04**](#rn04)) |
+| Consumo e ESG | Consumo em kWh e m³, fechamento do dia anterior, indicadores por ocupante e por m², CO₂e de escopo 2 e exportação | Desperdício em reais, com a tarifa de cada cliente ([**RN06**](#rn06)), e comparação entre edifícios reais da JLL |
+| Atendimento | Ficha técnica para o técnico, sem abrir ordem de serviço | Integração com o sistema de chamados da JLL ([**RN02**](#rn02)) |
+| Escala | Uma bancada, com a nuvem nos planos gratuitos | Vários pontos e edifícios, com a nuvem nos planos pagos da Tabela 3-B |
+| Retorno | Condições de retorno calculadas (Tabela 3-E) | Economia medida no piloto, antes e depois da instalação |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+##### Premissas do cenário de entrada
+
+1. As tarifas da Tabela 3-D são públicas, da cidade de São Paulo. Em um cliente real, valem a tarifa e a faixa de consumo da conta dele.
+2. A tarifa de energia está sem tributos e sem bandeira, o que deixa a economia necessária do lado conservador.
+3. A tarifa de água supõe consumo acima de 50 m³ por mês e esgoto cobrado sobre o mesmo volume.
+4. O retorno é simples, sem juros nem inflação, e não inclui instalação e configuração, que ainda estão sem valor.
+5. O vazamento equivalente supõe um mês de 30 dias com vazamento contínuo.
+6. A normalização usa a base de teste da Tabela 29, e não um edifício da JLL.
+7. O custo médio de uma intervenção corretiva da JLL não está disponível. As médias do Departamento de Energia dos EUA servem só como ordem de grandeza.
+8. O público supõe Wi-Fi de 2,4 GHz na casa de máquinas. Sem ele, o custo de 4G ou LoRaWAN precisa ser somado.
+
+&nbsp;&nbsp;&nbsp;&nbsp;As premissas que não forem confirmadas até a entrega aparecem como recomendação na seção 4.
+
 ## 3.2. Domínio de Fundamentos de Experiência de Usuário
 
 #### Distinção Fundamental entre Consumidor (Cliente B2B / Decisor) e Usuário (Operador da Solução)
@@ -4499,6 +4622,8 @@ Também inclua figuras da versão final do protótipo físico e dashboards, alé
 
 &nbsp;&nbsp;&nbsp;&nbsp;Recomenda-se à JLL iniciar um piloto supervisionado em uma casa de máquinas, com poucos ativos e limiares aprovados pela equipe de *Facilities*. Antes de ampliar o uso, recomenda-se conferir as medições com instrumentos de referência e verificar a recuperação dos registros após interrupções prolongadas de rede. O piloto permitirá avaliar a confiabilidade das leituras e dos alertas antes do uso em decisões operacionais e relatórios de consumo.
 
+&nbsp;&nbsp;&nbsp;&nbsp;Para o business plan da seção 3.1.8, recomenda-se confirmar no piloto as premissas que o grupo não conseguiu validar. São elas: a tarifa de energia e de água e a faixa de consumo do edifício escolhido, que substituem as tarifas públicas da Tabela 3-D; o custo médio de uma intervenção corretiva nos ativos monitorados, que define a condição de retorno pela prevenção de falhas; o prazo de retorno que o cliente aceita; e o custo de instalação e configuração. Recomenda-se também medir o consumo do ponto monitorado antes da instalação, para que a economia passe a ser medida, e não só calculada, e cadastrar a área útil e a média de ocupantes do edifício no lugar da base de teste da Tabela 29.
+
 # <a name="c5"></a>5. Referências
 
 <a id="r1"></a>[1] INSTITUTO DE TECNOLOGIA E LIDERANÇA (INTELI). **TAPI – Projeto Parceiro JLL**: 1AMD4 – Solução para IoT. São Paulo: Inteli, 2026. Documento interno.
@@ -4612,6 +4737,12 @@ Também inclua figuras da versão final do protótipo físico e dashboards, alé
 <a id="r55"></a>[55] VERCEL. **Pricing**. [S. l.]: Vercel, 2026. Disponível em: https://vercel.com/pricing. Acesso em: 9 dez. 2026.
 
 <a id="r56"></a>[56] STATERI, Julia. **Componentes que serão adquiridos pela JLL**. Mensagem no canal #2026-2b-t26. São Paulo: Slack do Inteli, 23 nov. 2026. Mensagem de comunicação interna.
+
+<a id="r57"></a>[57] AGÊNCIA REGULADORA DE SERVIÇOS PÚBLICOS DO ESTADO DE SÃO PAULO (ARSESP). **Deliberação ARSESP nº 1.749, de 1º de dezembro de 2025**. Dispõe sobre os valores das tarifas dos serviços de abastecimento de água e esgotamento sanitário prestados pela SABESP aos municípios integrantes da URAE-1 - Sudeste. Diário Oficial do Estado de São Paulo, São Paulo, 1 dez. 2025. Anexo I, Tabela 1. Disponível em: https://urae1.sp.gov.br/wp-content/uploads/sites/26/2025/12/da9e24d0-4126-4ec2-8703-f249d5d52ff7.pdf. Acesso em: 13 dez. 2026.
+
+<a id="r58"></a>[58] AGÊNCIA NACIONAL DE ENERGIA ELÉTRICA (ANEEL). **Resolução Homologatória nº 3.596, de 30 de junho de 2026**. Homologa o resultado do Reajuste Tarifário Anual de 2026 da Enel Distribuição São Paulo S.A. Brasília: ANEEL, 2026. Anexo, Tabela 2. Disponível em: https://www.enel.com.br/content/dam/enel-br/megamenu/para-voc%C3%AA/REH%203596.2026%20Enel%20SP.pdf. Acesso em: 13 dez. 2026.
+
+<a id="r59"></a>[59] SULLIVAN, G. P. *et al*. **Operations & Maintenance Best Practices**: a guide to achieving operational efficiency. Release 3.0. Richland: Pacific Northwest National Laboratory; Washington, DC: U.S. Department of Energy, Federal Energy Management Program, 2010. Seção 5.4. Disponível em: https://www.energy.gov/sites/default/files/2020/04/f74/omguide_complete_w-eo-disclaimer.pdf. Acesso em: 13 dez. 2026.
 
 # <a name="c6"></a>6. Anexos
 
