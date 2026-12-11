@@ -4408,8 +4408,114 @@ A revisão deverá incluir comentários sobre cada ponto levantado, mostrando co
 
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)
 
-_Registre as situações de uso do sistema revisadas utilizando a modelagem UML para descrever os fluxos de teste. <br>
-Também inclua figuras da versão final do protótipo físico e dashboards, além de descrições dos testes realizados para ilustrar o funcionamento do protótipo._
+Os ensaios da Sprint 5 complementam os cenários de integração da Sprint 4. As fichas abaixo registram os procedimentos e critérios de aprovação. A execução e a coleta das evidências estão pendentes.
+
+#### 3.4.5.1. Casos de teste do protótipo físico
+
+Usar a mesma bancada nos cinco casos, com ESP32, microSD, MQTT e plataforma em operação. Deixar o app do técnico no celular e o painel do gestor no computador. Informar no início da gravação a versão do firmware e o intervalo de coleta.
+
+**Evidências.** Gravar um vídeo curto por caso, totalizando cinco vídeos. Identificar o CT no início e mostrar a ação e a resposta usadas no critério de aprovação. Durante as esperas, pausar ou cortar a gravação e retomar mostrando o horário na tela. Inserir o link do vídeo na ficha correspondente.
+
+<a id="ct56"></a>
+
+<details>
+<summary><strong>CT56 - Operação normal no celular do técnico | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT56 |
+| **Funcionalidade validada** | Visualização da operação normal no app de campo; [**RF07**](#rf07). |
+| **Situação de uso** | Antes de ir à casa de máquinas, o técnico Marcos Oliveira consulta o app de campo para verificar se há alertas para atender. |
+| **Configuração do ambiente** | Ambiente padrão, com sensores em operação normal, celular com perfil de técnico e computador com perfil de gestor. |
+| **Ação do usuário** | Abrir o app com o perfil de técnico durante a operação normal. Mostrar a tela inicial e abrir a fila de alertas. |
+| **Resposta esperada do sistema** | **Critério de aprovação:** As duas telas ficam acessíveis com o perfil de técnico e a fila mostra os alertas ou o estado vazio, de acordo com a bancada. |
+| **Resultado obtido** | A registrar após a execução. |
+| **Status** | Pendente |
+| **Evidências** | Vídeo do CT56, com a tela inicial e a fila no celular. Link a inserir após a gravação. |
+| **Observações** | Tipo: Sucesso. |
+
+</details>
+
+<a id="ct57"></a>
+
+<details>
+<summary><strong>CT57 - Vibração e falha de leitura do MPU-6050 | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT57 |
+| **Funcionalidade validada** | Coleta da aceleração RMS, detecção de anomalia e identificação de falha de leitura; [**RF04**](#rf04), [**RF06**](#rf06) e [**RF08**](#rf08). |
+| **Situação de uso** | Ao investigar uma vibração, o técnico precisa distinguir uma alteração no equipamento de uma falha no sensor. |
+| **Configuração do ambiente** | Ambiente padrão, com o MPU-6050 em repouso e o limiar de vibração cadastrado para o ativo de teste. |
+| **Ação do usuário** | Mostrar uma leitura RMS em repouso. Vibrar levemente o suporte do MPU-6050 à mão até obter uma leitura acima do limiar. Depois, aplicar a falha de leitura prevista na montagem do módulo e mostrar a primeira leitura inválida. Restabelecer a ligação e conferir a volta da leitura válida. |
+| **Resposta esperada do sistema** | **Critério de aprovação:** Uma leitura válida em repouso fica abaixo do limiar e uma leitura válida acima dele gera o alerta. A falha aparece como STATUS_SENSOR_FAULT e não gera novo alerta de anomalia. Após restabelecer a ligação, a leitura volta a STATUS_NORMAL. |
+| **Resultado obtido** | A registrar após a execução. |
+| **Status** | Pendente |
+| **Evidências** | Vídeo do CT57, mostrando repouso, vibração, falha e recuperação. Link a inserir após a gravação. |
+| **Observações** | Tipo: Sucesso e falha. |
+
+</details>
+
+<a id="ct58"></a>
+
+<details>
+<summary><strong>CT58 - Buzzer, aceite no celular e escalonamento | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT58 |
+| **Funcionalidade validada** | Sinalização sonora, confirmação do atendimento e escalonamento; [**RF08**](#rf08). |
+| **Situação de uso** | O técnico precisa perceber e confirmar o alerta. Se o prazo expirar com o alerta pendente, a coordenação de Facilities precisa acompanhar o escalonamento. |
+| **Configuração do ambiente** | Ambiente padrão, com buzzer ligado ao ESP32, limiares e prazo de confirmação configurados, celular do técnico e painel do gestor abertos. |
+| **Ação do usuário** | Na bancada, configurar o prazo de confirmação em 5 minutos e gerar um alerta de Atenção. Mostrar o horário e deixá-lo pendente. Durante a espera, gerar um alerta Crítico de outra grandeza ou ativo, mostrar o buzzer e tocar em **Confirmar atendimento** no celular. Voltar ao primeiro alerta após o prazo e mostrar o escalonamento no painel do gestor. |
+| **Resposta esperada do sistema** | **Critério de aprovação:** O buzzer é audível ao disparar o alerta Crítico, e o aceite muda seu estado para Em atendimento. O alerta deixado pendente passa a Crítico por tempo após o prazo configurado. |
+| **Resultado obtido** | A registrar após a execução. |
+| **Status** | Pendente |
+| **Evidências** | Vídeo do CT58, com o buzzer audível, o aceite no celular e o alerta escalonado no painel do gestor. Link a inserir após a gravação. |
+| **Observações** | Tipo: Sucesso e escalonamento por falta de confirmação. |
+
+</details>
+
+<a id="ct59"></a>
+
+<details>
+<summary><strong>CT59 - Comunicação MQTT em operação normal | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT59 |
+| **Funcionalidade validada** | Publicação contínua de telemetria por MQTT; [**RF05**](#rf05). |
+| **Situação de uso** | A coordenação de Facilities precisa acompanhar os equipamentos por períodos contínuos, inclusive quando o dispositivo precisa se reconectar. |
+| **Configuração do ambiente** | Ambiente padrão, com o painel do gestor aberto antes da queda de Wi-Fi do CT60. |
+| **Ação do usuário** | Com a bancada online, mostrar no painel o horário da última comunicação no início e no fim de dois minutos. Usar parte da espera do CT58 para este teste. |
+| **Resposta esperada do sistema** | **Critério de aprovação:** O dispositivo permanece online nas duas verificações e o horário da última comunicação avança durante o intervalo. |
+| **Resultado obtido** | A registrar após a execução. |
+| **Status** | Pendente |
+| **Evidências** | Vídeo do CT59, com o painel e os horários das duas verificações. Link a inserir após a gravação. |
+| **Observações** | Tipo: Sucesso. Verificação curta da atividade MQTT. A estabilidade prolongada permanece pendente. |
+
+</details>
+
+<a id="ct60"></a>
+
+<details>
+<summary><strong>CT60 - Reenvio do microSD após queda de Wi-Fi | Pendente</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **ID** | CT60 |
+| **Funcionalidade validada** | Retenção local e reenvio de telemetria após queda de rede; [**RF03**](#rf03). |
+| **Situação de uso** | O Wi-Fi fica indisponível na casa de máquinas e a coordenação precisa recuperar as medições coletadas durante a interrupção. |
+| **Configuração do ambiente** | Ambiente padrão, com microSD inserido e acesso à visualização das últimas leituras de uma grandeza. |
+| **Ação do usuário** | Interromper o Wi-Fi do ESP32 por três ciclos de coleta sem desligar a placa. Mostrar o horário da interrupção e a medição local no LCD. Reconectar e localizar na plataforma uma amostra com horário de coleta dentro do intervalo sem Wi-Fi. |
+| **Resposta esperada do sistema** | **Critério de aprovação:** O LCD continua mostrando a medição durante a interrupção e, após a reconexão, a plataforma exibe pelo menos uma amostra coletada naquele intervalo. |
+| **Resultado obtido** | A registrar após a execução. |
+| **Status** | Pendente |
+| **Evidências** | Vídeo do CT60, com o LCD durante a queda e a amostra recuperada após o retorno da rede. Link a inserir após a gravação. |
+| **Observações** | Tipo: Falha e recuperação. A conferência cobre uma amostra. O ensaio de retenção prolongada e a verificação de completude permanecem pendentes. |
+
+</details>
+
 
 # <a name="c4"></a>4. Conclusões e Recomendações
 
