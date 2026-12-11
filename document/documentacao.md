@@ -4594,6 +4594,18 @@ Também inclua figuras da versão final do protótipo físico e dashboards, alé
 
 <a id="r50"></a>[50] FACILITIESNET. **LEED v4.1 Performance Scores**: a primer on new prerequisites. [S. l.]: FacilitiesNet, [2019]. Disponível em: https://facilitiesnet.com/green/article.aspx?id=17873. Acesso em: 30 nov. 2026.
 
+<a id="r51"></a>[51] ALPHA VANTAGE. **Currency exchange rate**: USD para BRL. [S. l.]: Alpha Vantage, 2026. Cotação de 09 dez. 2026: R$ 5,69 por US$ 1,00. Acesso em: 9 dez. 2026.
+
+<a id="r52"></a>[52] EMQX. **Pricing and billing**: EMQX Cloud Serverless. [S. l.]: EMQX, 2026. Disponível em: https://docs.emqx.com/en/cloud/latest/price/pricing.html. Acesso em: 9 dez. 2026.
+
+<a id="r53"></a>[53] SUPABASE. **Pricing**. [S. l.]: Supabase, 2026. Disponível em: https://supabase.com/pricing.md. Acesso em: 9 dez. 2026.
+
+<a id="r54"></a>[54] RENDER. **Pricing**. [S. l.]: Render, 2026. Disponível em: https://render.com/pricing.md. Acesso em: 9 dez. 2026.
+
+<a id="r55"></a>[55] VERCEL. **Pricing**. [S. l.]: Vercel, 2026. Disponível em: https://vercel.com/pricing. Acesso em: 9 dez. 2026.
+
+<a id="r56"></a>[56] STATERI, Julia. **Componentes que serão adquiridos pela JLL**. Mensagem no canal #2026-2b-t26. São Paulo: Slack do Inteli, 23 nov. 2026. Mensagem de comunicação interna.
+
 # <a name="c6"></a>6. Anexos
 
 ### 6.1. Análise experimental de Circuito RC
