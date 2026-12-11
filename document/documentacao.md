@@ -688,11 +688,15 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Em uma instalação real, o protótipo precisaria ser adaptado. Seriam necessários: caixa com proteção contra poeira e umidade (IP65) e fonte industrial; sensores de corrente dimensionados para a carga do equipamento monitorado; sensor de temperatura de contato e acelerômetro industrial no lugar do MPU-6050; placa de circuito impresso no lugar da protoboard; e conectividade planejada para o ambiente (Wi-Fi, 4G ou LoRaWAN). Essa evolução está prevista como etapa futura do projeto.
 
-### 3.1.8. Estrutura de custos da configuração de entrada (sprint 5)
+### 3.1.8. Business plan: viabilidade em budgets menores (sprint 5)
+
+&nbsp;&nbsp;&nbsp;&nbsp;Na Planning da Sprint 5, a JLL pediu que o grupo mostrasse como a EcoFluxo cabe em orçamentos menores: o que custa a configuração de entrada, o que ela entrega e em que condições ela se paga. Esta seção responde em duas partes. A seção 3.1.8.1 levanta o custo inicial e o custo recorrente de uma unidade, e a seção 3.1.8.2 define o pacote mínimo, o público que consegue adotá-lo e as condições de retorno. Os dois cálculos partem do BOM da seção 3.1.7 e usam só valores com fonte.
+
+#### 3.1.8.1. Estrutura de custos da configuração de entrada
 
 &nbsp;&nbsp;&nbsp;&nbsp;Esta seção levanta o custo de implantar uma unidade da EcoFluxo em um ponto de monitoramento, a **configuração de entrada**, separando o **custo inicial** (pago uma vez) do **custo recorrente** (pago todo mês). O levantamento atende ao pedido da JLL de avaliar a viabilidade em orçamentos menores. Cada valor traz fonte, data e premissa. Os valores em dólar foram convertidos a R$ 5,6916 por US$ 1,00 (cerca de R$ 5,69), cotação de 09/12/2026 [<sup>51</sup>](#r51). Nenhum valor vem da transcrição da reunião com a JLL.
 
-#### Custo inicial
+##### Custo inicial
 
 &nbsp;&nbsp;&nbsp;&nbsp;O custo inicial parte do BOM da seção 3.1.7 (43 componentes, R$ 1.731,60, cotações de 28/10 a 03/12/2026). Dois passos o atualizam: (i) a lista de componentes que a JLL vai adquirir, enviada pela professora Julia Stateri no Slack em 23/11/2026 [<sup>56</sup>](#r56), que traz um medidor de vazão ultrassônico (módulo `MUF-020M1` com transdutores `TS2`), um conversor RS485 e uma fonte de 24 V; e (ii) os itens de "Evolução para instalação em campo" (caixa IP65, fonte industrial e sensor de corrente dimensionado para a carga).
 
@@ -728,7 +732,7 @@
 - **Compatibilidade do medidor da JLL:** o firmware lê o `TUF-2000M` por Modbus RTU, pelo conversor `XY-K485` ([CT55](#ct55)). O anúncio do `MUF-020M1` não informa a saída RS485, o protocolo nem o mapa de registradores. Antes da compra, é preciso confirmar com o vendedor ou na unidade recebida que o módulo tem saída RS485 com Modbus RTU e os mesmos registradores do `TUF-2000M`. Se não tiver, o firmware precisa de outro leitor, ou o medidor precisa ser trocado;
 - **Conversor `MAX3485`:** a JLL o listou, mas o anúncio estava indisponível em 09/12/2026. Se for comprado, o `XY-K485` da linha A deixa de ser necessário.
 
-#### Custo recorrente
+##### Custo recorrente
 
 &nbsp;&nbsp;&nbsp;&nbsp;O custo recorrente cobre conectividade, a nuvem da arquitetura final (EMQX Cloud, Supabase, backend no Render e painel na Vercel), manutenção e reposição de componentes. Há dois cenários: o de **protótipo**, com os planos gratuitos usados hoje na bancada, e o de **produção**, com planos pagos para operar 24 horas por dia na JLL. O cenário de protótipo serve só para testes: o plano gratuito da Vercel é para uso pessoal ou não comercial, e a cota gratuita do EMQX não aguenta uma unidade ligada o mês todo.
 
@@ -753,7 +757,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os preços dos serviços de nuvem são tabelas públicas dos fornecedores em dólar. Variam com o câmbio e podem mudar sem aviso. A linha de manutenção entra sem valor porque não há fonte para o custo da hora técnica.
 
-#### Premissas e valores a confirmar
+##### Premissas e valores a confirmar
 
 1. O medidor da lista da JLL substitui o `TUF-2000M` do BOM. Se os dois forem usados, soma-se R$ 1.280,00 ao custo inicial.
 2. Os preços dos itens de loja são preços à vista, sem frete, lidos em 09/12/2026, e mudam com o tempo.
