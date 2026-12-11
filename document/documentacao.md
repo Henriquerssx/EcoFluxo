@@ -688,6 +688,79 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Em uma instalação real, o protótipo precisaria ser adaptado. Seriam necessários: caixa com proteção contra poeira e umidade (IP65) e fonte industrial; sensores de corrente dimensionados para a carga do equipamento monitorado; sensor de temperatura de contato e acelerômetro industrial no lugar do MPU-6050; placa de circuito impresso no lugar da protoboard; e conectividade planejada para o ambiente (Wi-Fi, 4G ou LoRaWAN). Essa evolução está prevista como etapa futura do projeto.
 
+### 3.1.8. Estrutura de custos da configuração de entrada (sprint 5)
+
+&nbsp;&nbsp;&nbsp;&nbsp;Esta seção levanta o custo de implantar uma unidade da EcoFluxo em um ponto de monitoramento, a **configuração de entrada**, separando o **custo inicial** (pago uma vez) do **custo recorrente** (pago todo mês). O levantamento atende ao pedido da JLL de avaliar a viabilidade em orçamentos menores. Cada valor traz fonte, data e premissa. Os valores em dólar foram convertidos a R$ 5,69 por US$ 1,00, cotação de 09/12/2026 [<sup>51</sup>](#r51). Nenhum valor vem da transcrição da reunião com a JLL.
+
+#### Custo inicial
+
+&nbsp;&nbsp;&nbsp;&nbsp;O custo inicial parte do BOM da seção 3.1.7 (43 componentes, R$ 1.731,60, cotações de 28/10 a 03/12/2026). Dois passos o atualizam: (i) a lista de componentes que a JLL vai adquirir, enviada pela professora Julia Stateri no Slack em 23/11/2026 [<sup>56</sup>](#r56), que traz um medidor de vazão ultrassônico, um conversor RS485 e uma fonte de 24 V; e (ii) os itens de "Evolução para instalação em campo" (caixa IP65, fonte industrial e sensor de corrente dimensionado para a carga).
+
+<div align="center">
+<sub>Tabela 3-A – Custo inicial da configuração de entrada</sub>
+</div>
+
+| Linha | Descrição | Valor (R$) | Fonte e data | Premissa |
+| --- | --- | ---: | --- | --- |
+| A | BOM do protótipo de bancada (43 componentes) | 1.731,60 | Seção 3.1.7, cotações de 28/10 a 03/12/2026 | Inclui o medidor `TUF-2000M` cotado a R$ 1.280,00 |
+| B | Retirar o medidor `TUF-2000M` | −1.280,00 | Seção 3.1.7 (02/12/2026) | O medidor da lista da JLL o substitui |
+| C | Medidor de vazão ultrassônico digital (15 a 100 mm de espessura) | 1.070,32 | [Mercado Livre](https://www.mercadolivre.com.br/medidor-de-fluxo-vazao-ultrassom-digital-15100mm-espessura/up/MLBU4155091394), 09/12/2026 | Preço à vista, sem frete. O anúncio indica 51% de desconto sobre R$ 2.185,00 |
+| D | Conversor TTL para RS485 | 0,00 | [Mercado Livre](https://www.mercadolivre.com.br/conversor-max3485-serial-ttl-para-rs485/up/MLBU3121481383?pdp_filters=item_id%3AMLB4032145067), 09/12/2026 | O `MAX3485` da lista da JLL estava indisponível. Mantém-se o `XY-K485` já contado na linha A (R$ 19,90) |
+| E | Fonte de 24 V / 1 A bivolt (plugue P4) | 36,10 | [Mercado Livre](https://www.mercadolivre.com.br/fonte-alimentacao-24v-1a-plug-p4-bivolt-automatica-110-220v/up/MLBU1643825283?pdp_filters=item_id:MLB1578255957%7Citem_id:MLB1578255957), 09/12/2026 | Alimenta o medidor de vazão |
+| | **Subtotal: BOM atualizado com a lista da JLL (A+B+C+D+E)** | **1.558,02** | | |
+| F | Caixa plástica IP65 com dobradiça, 200×200×160 mm | 127,40 | [Mercado Livre](https://lista.mercadolivre.com.br/caixa-patola-ip65-200x200x100), 09/12/2026 | Abriga ESP32, conversor e fonte |
+| G | Fonte industrial 24 V / 2,5 A (60 W) para trilho DIN, `MDR-60-24` | 139,99 | [Mercado Livre](https://lista.mercadolivre.com.br/fonte-24v-trilho-din-industrial-2-5a), 09/12/2026 | Substitui a fonte da linha E, que sai do total |
+| H | Retirar a fonte de 24 V / 1 A (linha E) | −36,10 | Linha E | Ver linha G |
+| I | Sensor de corrente `SCT-013-100` (100 A) | 65,90 | [Mercado Livre](https://lista.mercadolivre.com.br/sensor-corrente-sct-013-100a), 09/12/2026 | A carga monitorada é de até 100 A. O sensor substitui o `SCT-013-030` |
+| J | Retirar o sensor de corrente `SCT-013-030` | −55,00 | Seção 3.1.7 (18/11/2026) | Ver linha I |
+| | **Subtotal: itens de campo (F+G+H+I+J)** | **242,19** | | |
+| | **TOTAL DE HARDWARE DA CONFIGURAÇÃO DE ENTRADA** | **R$ 1.800,21** | | |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os itens abaixo fazem parte da configuração de entrada, mas **ainda não têm valor** e ficam como **premissa a confirmar**:
+
+- **Instalação e configuração:** mão de obra para fixar o medidor e a caixa, ligar o sensor de corrente, cadastrar o dispositivo na plataforma e configurar a rede. Falta definir quem executa (equipe da JLL ou terceiro) e o valor da hora;
+- **Placa de circuito impresso** no lugar da protoboard (seção 3.1.7);
+- **Sensor de temperatura de contato e acelerômetro industrial** no lugar do `MPU-6050` (seção 3.1.7);
+- **Conversor `MAX3485`:** a JLL o listou, mas o anúncio estava indisponível em 09/12/2026. Se for comprado, o `XY-K485` da linha A deixa de ser necessário.
+
+#### Custo recorrente
+
+&nbsp;&nbsp;&nbsp;&nbsp;O custo recorrente cobre conectividade, a nuvem da arquitetura final (EMQX Cloud, Supabase, backend no Render e painel na Vercel), manutenção e reposição de componentes. Há dois cenários: o **mínimo**, com os planos gratuitos usados hoje no protótipo, e o de **produção**, com planos pagos para operar 24 horas por dia na JLL.
+
+<div align="center">
+<sub>Tabela 3-B – Custo recorrente da configuração de entrada</sub>
+</div>
+
+| Item | Mínimo (R$/mês) | Produção (R$/mês) | Produção (R$/ano) | Fonte e data | Premissa |
+| --- | ---: | ---: | ---: | --- | --- |
+| Conectividade | 0,00 | 0,00 | 0,00 | Arquitetura atual: Wi-Fi 2,4 GHz (seção 3.4.3) | Usa o Wi-Fi que já existe no edifício. Um plano 4G ou LoRaWAN ficaria fora deste valor |
+| EMQX Cloud Serverless (broker MQTT) | 0,00 | 0,00 | 0,00 | [EMQX](https://docs.emqx.com/en/cloud/latest/price/pricing.html), 09/12/2026 [<sup>52</sup>](#r52) | A cota gratuita (1 milhão de minutos de sessão por mês) sustenta até 23 clientes conectados o mês todo. Uma unidade usa 2 conexões: o dispositivo e o backend |
+| Supabase (banco e autenticação) | 0,00 | 142,29 | 1.707,48 | [Supabase](https://supabase.com/pricing.md), 09/12/2026 [<sup>53</sup>](#r53) | Plano Pro a US$ 25,00 por mês, para uso em produção |
+| Backend no Render | 0,00 | 39,84 | 478,08 | [Render](https://render.com/pricing.md), 09/12/2026 [<sup>54</sup>](#r54) | Instância Starter a US$ 7,00 por mês, sem suspensão por inatividade. O plano gratuito suspende após cerca de 15 minutos sem requisições e interrompe a ingestão |
+| Painel na Vercel | 0,00 | 113,83 | 1.365,96 | [Vercel](https://vercel.com/pricing), 09/12/2026 [<sup>55</sup>](#r55) | Plano Pro a US$ 20,00 por mês, com 1 usuário. A confirmar se o uso comercial da JLL exige o plano Pro |
+| Reposição de componentes | 15,00 | 15,00 | 180,02 | Estimativa da equipe | 10% ao ano sobre o hardware da Tabela 3-A (R$ 1.800,21). A confirmar com a JLL |
+| Manutenção | — | — | — | A definir | Visitas e calibração, sem valor. A confirmar com a JLL |
+| **TOTAL VALORADO** | **15,00** | **310,96** | **3.731,54** | | Diferenças de centavos vêm do arredondamento |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os preços dos serviços de nuvem são tabelas públicas dos fornecedores em dólar. Variam com o câmbio e podem mudar sem aviso. A linha de manutenção entra sem valor porque não há fonte para o custo da hora técnica.
+
+#### Premissas e valores a confirmar
+
+1. O medidor da lista da JLL substitui o `TUF-2000M` do BOM. Se os dois forem usados, soma-se R$ 1.280,00 ao custo inicial.
+2. Os preços dos itens de loja são preços à vista, sem frete, lidos em 09/12/2026, e mudam com o tempo.
+3. O sensor `SCT-013-100` supõe carga de até 100 A. Outra carga pede outro sensor.
+4. A reposição de 10% ao ano é estimativa da equipe, sem fonte externa.
+5. Instalação, configuração, manutenção, placa de circuito impresso, sensor de contato, acelerômetro industrial e conectividade 4G ou LoRaWAN estão sem valor e dependem de confirmação com a JLL.
+6. Os dois cenários de nuvem supõem uma unidade. Mais unidades aumentam o uso do EMQX e do Supabase além da cota gratuita.
+
 ## 3.2. Domínio de Fundamentos de Experiência de Usuário
 
 #### Distinção Fundamental entre Consumidor (Cliente B2B / Decisor) e Usuário (Operador da Solução)
