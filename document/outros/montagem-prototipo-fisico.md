@@ -401,8 +401,9 @@ O ESP32 conecta-se apenas a redes de 2,4 GHz protegidas por nome e senha. A rede
 1. Manter o botão pressionado por 10 s. O LCD passa a exibir `Wi-Fi EcoFluxo` e `4.3.2.1`, o LED verde permanece aceso e o azul pisca.
 2. No celular, conectar-se à rede `EcoFluxo`, com a senha definida em `SENHA_AP_PORTAL` no `segredos.h`.
 3. A página de configuração abre automaticamente. Caso não abra, acessar `http://4.3.2.1` no navegador.
-4. Escolher a rede na lista **Rede**, informar a senha e tocar em **Salvar e conectar**. A senha fica vazia apenas em redes abertas. O botão **Procurar redes** atualiza a lista.
-5. Após a confirmação, a rede `EcoFluxo` sai do ar em cerca de 2 s, e o ESP32 conecta-se à rede escolhida sem reiniciar. O Monitor Serial exibe `Wi-Fi conectado: rede <nome>, IP <endereço>`.
+4. Escolher a rede na lista **Rede** ou digitar o nome dela em **Ou digite o nome da rede**, informar a senha e tocar em **Testar e salvar**. A senha fica vazia apenas em redes abertas. O botão **Procurar redes de novo** atualiza a lista. A lista só mostra redes de 2,4 GHz e marca como não suportadas as corporativas (WPA2-Enterprise) e as de segurança antiga (WEP/WPA).
+5. O ESP32 testa a rede antes de salvar, e a página mostra as etapas **Rede Wi-Fi → Endereço IP → Plataforma**. Se uma falhar, a página indica qual e por quê, e permite tentar de novo sem reiniciar; a rede salva não muda.
+6. Com as três etapas aprovadas, a página mostra **Conectado e salvo**, e a rede `EcoFluxo` sai do ar em cerca de 8 s, com o ESP32 já conectado à rede escolhida. O Monitor Serial exibe `Portal: rede <nome> testada e salva`.
 
 Sem uma rede salva, o portal fecha sozinho após 5 min, e o ESP32 volta a usar a rede anterior. Manter o botão pressionado por mais 10 s também fecha o portal. Enquanto o portal está aberto, a medição, a gravação no cartão e o LCD continuam em funcionamento, e os ciclos desse intervalo ficam gravados no cartão e são enviados à plataforma quando a conexão com o broker for restabelecida ([Envio dos dados à plataforma](#envio-dos-dados-à-plataforma)).
 

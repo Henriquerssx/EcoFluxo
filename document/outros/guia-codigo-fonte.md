@@ -79,7 +79,7 @@ Firmware do protótipo de bancada com os sensores reais do BOM (seção 3.1.7). 
 | `telemetria.h` / `.cpp` | Publicações MQTT do dispositivo (telemetria e evento do botão), todas com QoS 1 e payload JSON |
 | `comandos.h` / `.cpp` | Validação e execução dos comandos recebidos em `{base}/comando` |
 | `envio.h` / `.cpp` | Envio da telemetria a partir do cartão microSD: cada linha só conta como enviada depois do `PUBACK`, retoma de onde parou após uma queda e negocia as lacunas com a plataforma (`sync/pedido`, `sync/resposta` e `telemetria/lote`) |
-| `portal.h` / `.cpp` | Página do portal de configuração do Wi-Fi: DNS cativo, servidor web na porta 80 com a lista de redes encontradas e gravação da rede escolhida |
+| `portal.h` / `.cpp` | Página do portal de configuração do Wi-Fi: DNS cativo, servidor web na porta 80 com a lista de redes encontradas (marcando as não suportadas), teste da rede antes de gravar com progresso Wi-Fi → IP → broker (`/status`), código da sessão em cada pedido que altera algo e atendimento só pela rede do portal |
 | `barramento.h` / `.cpp` | Segundo barramento I2C (`Wire1`), só em 3,3 V, compartilhado entre os sensores de ambiente, presença e vibração |
 | `adc_compartilhado.h` / `.cpp` | Acesso ao ADC dividido entre tarefas (botão, energia e vazamento) |
 | `reinicio.h` / `.cpp` | Motivo do reinício, contador de reinícios seguidos por watchdog e verificação do heap |

@@ -42,6 +42,8 @@ mock.module('../services/fechamentoService.js', { namedExports: {
 mock.module('../services/syncService.js', { namedExports: { responderSync: async () => null } });
 mock.module('../services/cartaoSdService.js', { namedExports: { tratarEventoSd: async () => null } });
 mock.module('../services/horaService.js', { namedExports: { marcarPendentes: () => {} } });
+const auditados = [];
+mock.module('../services/auditoriaService.js', { namedExports: { auditar: (req, e) => { auditados.push(e); return Promise.resolve(); } } });
 const ing = await import('../services/ingestaoService.js');
 const { avaliar, limiaresPara } = await import('../models/regrasAlerta.js');
 
@@ -260,4 +262,16 @@ test('Engenharia (RM-ODP) / RNF05: se o banco falhar, o lote retorna ao início 
   await ing.descarregar();
   assert.equal(ing.tamanhoFila(), 0);
   assert.deepEqual(estado.inseridas.map(l => l.amostra), [l1.amostra, l2.amostra]);
+});
+
+test('evento/comando: descarte de comandos no ESP32 vai para a auditoria; inválido ou de outro tópico, não', () => {
+  auditados.length = 0;
+  const rejAntes = ing.estadoIngestao.rejeitadas;
+  publicar({ device_id: 'esp32-bancada-01', descartados: 2, total: 5, uptime_s: 300 }, TOPICO + '/evento/comando');
+  publicar({ device_id: 'esp32-bancada-01', descartados: 0 }, TOPICO + '/evento/comando');
+  publicar({ device_id: 'esp32-bancada-01', descartados: 1 }, 'jll/outro-predio/x/evento/comando');
+  assert.equal(auditados.length, 1);
+  assert.equal(auditados[0].acao, 'comando_descartado');
+  assert.deepEqual(auditados[0].detalhes, { device_id: 'esp32-bancada-01', descartados: 2, total: 5, uptime_s: 300 });
+  assert.equal(ing.estadoIngestao.rejeitadas - rejAntes, 1, 'quantidade inválida conta como rejeitada');
 });

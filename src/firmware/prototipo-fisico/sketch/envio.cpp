@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <esp_attr.h>
 #include <esp_system.h>
+#include <esp_random.h>
 #include "config.h"
 #include "armazenamento.h"
 #include "rede.h"
@@ -58,6 +59,7 @@ static bool precisaPedido = false;     // publicar o pedido de sincronizacao na 
 static bool aguardandoResposta = false;
 static bool conferindo = false;        // o pedido em curso e a conferencia do fim do backlog
 static uint32_t pedidoEm = 0;
+static uint32_t pedidoAtual = 0;   // identificador do pedido em curso (aleatorio, nunca 0)
 static uint32_t conferidoEm = 0;     // ultimo pedido de sincronizacao (conferencia periodica em EM_DIA)
 static uint32_t montagemVista = 0;
 static uint32_t sessaoVista = 0;
@@ -410,8 +412,9 @@ static bool envia(uint8_t i, uint32_t agora) {
 
 static void publicaPedido(uint32_t agora) {
   char p[256];
-  int n = snprintf(p, sizeof(p), "{\"device_id\":\"%s\",\"boot_id\":%lu", DEVICE_ID,
-                   (unsigned long)bootAtual());
+  pedidoAtual = (esp_random() & 0x7FFFFFFFu) | 1u;   // novo a cada pedido: so a resposta dele vale
+  int n = snprintf(p, sizeof(p), "{\"device_id\":\"%s\",\"boot_id\":%lu,\"pedido\":%lu", DEVICE_ID,
+                   (unsigned long)bootAtual(), (unsigned long)pedidoAtual);
   bool primeiro = true;
   for (uint8_t i = 0; i < NUM_SENSORES && n > 0 && (size_t)n < sizeof(p); i++) {
     if (seg[i].apos == 0) continue;
@@ -431,6 +434,10 @@ static void publicaPedido(uint32_t agora) {
 
 void aoReceberSync(const RespostaSync& r) {
   if (!aguardandoResposta) return;   // resposta repetida de um pedido ja atendido
+  if (r.pedido != pedidoAtual) {     // de outro pedido (antigo) ou publicada por outro cliente
+    Serial.println("Resposta de sincronizacao ignorada: nao corresponde ao pedido em curso");
+    return;
+  }
   aguardandoResposta = false;
 
   // Numeracao: cartao nao lido (NUM_PENDENTE) ou vazio (NUM_PROVISORIA).
