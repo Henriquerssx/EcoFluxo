@@ -1,6 +1,7 @@
 'use client';
 // Peças de interface reaproveitadas pelas telas (mesmo HTML e classes do painel original).
-import { Fragment, useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { agoraServidor } from '@/lib/relogio';
 import type { Comunicacao, Nivel, Situacao, StatusLeitura } from '@/lib/tipos';
 import { grupoMedicao } from '@/lib/medicoes';
 
@@ -204,6 +205,47 @@ const NATUREZA: Record<NaturezaAlerta, { t: string; i: NomeIcone; dica: string }
   sensor: { t: 'Falha do sensor', i: 'cpu', dica: 'O instrumento falhou (desconectado ou com defeito): a leitura não é do equipamento e fica fora dos totais.' },
   equipamento: { t: 'Anomalia do equipamento', i: 'settings', dica: 'Leitura válida fora do limite: o equipamento precisa de atenção.' },
 };
+/** Tempo restante em mm:ss (h:mm:ss a partir de 1 hora: o prazo cadastrado vai até 24 h). */
+export function tempoRestante(ms: number) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+  const dois = (n: number) => String(n).padStart(2, '0');
+  return h ? h + ':' + dois(m) + ':' + dois(ss) : dois(m) + ':' + dois(ss);
+}
+
+/**
+ * Contador regressivo do escalonamento (SP05, RF08): enquanto o alerta aguarda a confirmação do técnico,
+ * mostra quanto falta para ele subir para Crítico e ir ao coordenador, contando a partir do instante que
+ * o servidor calculou (escalonaEm) no horário do servidor (lib/relogio). Ao confirmar o atendimento, some.
+ * Ao chegar a zero, ou com o alerta já escalonado e ainda sem atendimento, mostra "Escalonado ao
+ * coordenador". Discreto: texto pequeno, sem fundo, para não competir com o selo de severidade.
+ */
+export function ContadorEscalonamento({ a }: { a: { situacao: Situacao; escalonado?: boolean; escalonaEm?: string | null } }) {
+  const fim = a.escalonaEm ? Date.parse(a.escalonaEm) : NaN;
+  const contando = a.situacao === 'PENDENTE' && !a.escalonado && Number.isFinite(fim);
+  const [agora, setAgora] = useState(() => agoraServidor());
+  useEffect(() => {
+    if (!contando) return;
+    setAgora(agoraServidor());
+    const t = setInterval(() => setAgora(agoraServidor()), 1000);
+    return () => clearInterval(t);
+  }, [contando, fim]);
+  if (a.situacao !== 'PENDENTE') return null;
+  const restante = contando ? fim - agora : 0;
+  if (a.escalonado || (contando && restante <= 0)) {
+    return <span className="esc-cont esc-cont--fim"><Icone n="bell" cls="xs" />Escalonado ao coordenador</span>;
+  }
+  if (!contando) return null;
+  const min = Math.ceil(restante / 60000);
+  return (
+    <span className={'esc-cont' + (restante <= 5 * 60000 ? ' esc-cont--perto' : '')} role="timer"
+      aria-label={'Sobe para Crítico e vai ao coordenador em ' + min + (min === 1 ? ' minuto' : ' minutos') + ', se ninguém confirmar o atendimento'}
+      title="Tempo até o alerta subir para Crítico e ir ao coordenador, se ninguém confirmar o atendimento">
+      <Icone n="clock" cls="xs" />Escala em <span className="num">{tempoRestante(restante)}</span>
+    </span>
+  );
+}
+
 /** Selo da natureza do alerta: texto, ícone e borda próprios (não só a cor). */
 export function SeloNatureza({ a }: { a: { categoria?: string; medicao?: string } }) {
   const n = naturezaDoAlerta(a);

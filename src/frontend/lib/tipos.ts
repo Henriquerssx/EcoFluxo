@@ -176,6 +176,8 @@ export interface AlertaTela {
   criadoEm: string;
   reconhecidoEm: string | null;
   haMin: number;
+  /** Instante (ISO) em que o alerta sobe para Crítico e vai ao coordenador se ninguém confirmar; null sem contador. */
+  escalonaEm?: string | null;
 }
 
 export interface Alertas {
@@ -290,6 +292,8 @@ export interface Comparacao {
 export interface NotaTecnica { os: string | null; descricao: string }
 
 export interface FichaAlerta {
+  /** Horário do servidor na resposta (referência do contador do escalonamento). */
+  atualizadoEm?: string;
   alerta: AlertaTela & { nota: NotaTecnica | null; responsavel?: string | null; enviadoPor?: string | null };
   ativo: {
     codigo: string; nome: string; tipo: string; especialidade: string | null; tier1: boolean;
