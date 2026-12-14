@@ -935,6 +935,15 @@ O painel pode ficar na tela inicial do celular, como um aplicativo. Ele abre dir
 
 ### 4.5. Encontrar o equipamento e conferir os dados
 
+**No celular (técnico)**
+
+1. No app de campo, na tela **Início**, veja o quadro **Estado dos ativos**.
+2. Os equipamentos fora do normal aparecem primeiro. Se o seu estiver normal, toque em **ativos normais** para abrir a lista.
+3. Ao lado do nome aparecem a medição principal e há quanto tempo ela chegou. Deve ser de poucos segundos atrás, e o estado não pode ser `Desconectado`.
+4. Confira se o valor bate com o do display do dispositivo.
+
+**No painel (gestor)**
+
 1. No perfil de gestor(a), toque em **Ativos**, no menu de cima.
 2. Procure na lista o equipamento que o dispositivo está medindo.
 3. Na coluna **Atualizado**, o horário deve ser de poucos segundos atrás, e o estado não pode ser `Desconectado`.
