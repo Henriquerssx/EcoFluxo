@@ -877,7 +877,7 @@ Para saber se deu certo, olhe os LEDs e compare com a Tabela 8. O LED branco pis
 1. No celular ou no computador, abra o link do painel EcoFluxo. Use o Chrome ou o Edge no computador, o Chrome no Android ou o Safari no iPhone (Seção 1.2.5).
 2. Na tela de entrada (Figura 22), digite o seu **e-mail institucional** e a sua **senha** e toque em **Entrar**. O painel não tem cadastro: as contas são criadas pela equipe técnica, já com o perfil de cada pessoa.
 3. Se a sua conta tiver a verificação em 2 etapas ligada (veja abaixo), o painel pede um código logo depois da senha. Abra o aplicativo autenticador no celular, digite o código de 6 dígitos que aparece nele e toque em **Verificar**. Sem o celular, toque em **Usar código de recuperação** e digite um dos seus códigos de recuperação.
-4. Se esqueceu a senha, toque em **Esqueceu a senha?** e siga o e-mail que você vai receber. Se aparecer o botão **Entrar com Google** e a sua conta Google estiver cadastrada na plataforma, você também pode entrar por ele.
+4. Se esqueceu a senha, toque em **Esqueceu a senha?** e siga o e-mail que você vai receber. Se a sua conta Google estiver cadastrada na plataforma, você também pode entrar pelo botão **Entrar com Google**. No primeiro acesso, ele pode pedir a senha da EcoFluxo.
 5. Cada perfil entra direto na sua própria tela:
    * **Gestor(a) de facilities:** a **Visão geral** (Figura 23), com o consumo, os alertas e o estado dos equipamentos do prédio.
    * **Consultor(a) de sustentabilidade ESG:** os **Indicadores de consumo**, com a comparação entre prédios e a exportação dos dados.
@@ -915,7 +915,7 @@ Com a verificação em 2 etapas, além da senha, o painel pede um código que s�
 
 **Instalar o app no celular (opcional)**
 
-O painel pode ficar na tela inicial do celular, como um aplicativo. Ele abre direto, sem precisar digitar o link no navegador. No app de campo do técnico, se aparecer o botão **Instalar o app no celular** na aba **Conta**, toque nele e confirme. No computador, o botão **Instalar app** aparece no topo do painel. O botão só aparece quando o navegador permite a instalação. No iPhone, ele não aparece: use o Safari, toque em **Compartilhar** e depois em **Adicionar à Tela de Início**.
+O painel pode ficar na tela inicial do celular, como um aplicativo. Ele abre direto, sem precisar digitar o link no navegador. No app de campo do técnico, se aparecer o botão **Instalar o app no celular** na aba **Conta**, toque nele e confirme. No computador, o botão **Instalar app** aparece no topo do painel, só no perfil de técnico. O botão só aparece quando o navegador permite a instalação. No iPhone, ele não aparece: use o Safari, toque em **Compartilhar** e depois em **Adicionar à Tela de Início**.
 
 ### 4.5. Encontrar o equipamento e conferir os dados
 
