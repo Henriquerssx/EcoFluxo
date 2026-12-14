@@ -4806,7 +4806,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o circuito da bancada foi distribuído entre uma placa-base e quatro módulos de circuito impresso. A placa-base conecta o ESP32, o cartão microSD e o buzzer aos módulos de interface, energia, ambiente e água. A placa de interface local é a primeira a ter a montagem registrada nesta seção.
+&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o circuito da bancada foi distribuído entre uma placa-base e quatro módulos de circuito impresso. Ela concentra as ligações do ESP32 com o buzzer, o leitor microSD e os módulos de interface, energia, ambiente e água. O cartão é inserido no leitor, que se conecta ao `J3` da placa-base. A placa de interface local é a primeira a ter a montagem registrada nesta seção.
 
 #### 3.4.5.1. Placas de circuito impresso do protótipo físico
 
@@ -4828,9 +4828,9 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;A placa de interface permite consultar as medições no LCD e acompanhar o estado do protótipo pelos cinco LEDs. O botão alterna as telas com um toque curto e abre ou fecha o portal Wi-Fi quando mantido pressionado.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O esquemático da Figura 32a mostra a ligação entre o `J1` do módulo e o `J5` da placa-base. Os LEDs `D1` a `D5`, usados para indicar a operação e as falhas locais ([**RF07**](#rf07)), têm resistores em série de 100 Ω no LED azul e 220 Ω nos demais. O botão `SW1` chega ao `GPIO 35` do ESP32 por um filtro RC formado por dois resistores de 10 kΩ e um capacitor de 100 nF, que reduz a trepidação do contato.
+&nbsp;&nbsp;&nbsp;&nbsp;A placa de interface recebe alimentação e sinais da placa-base pelo conector `J1`, ligado ao `J5` da placa-base, como previsto no projeto elétrico da Figura 32a. Os LEDs `D1` a `D5`, usados para indicar a operação e as falhas locais ([**RF07**](#rf07)), têm resistores em série de 100 Ω no LED azul e 220 Ω nos demais. O botão `SW1` chega ao `GPIO 35` do ESP32 por um filtro RC formado por dois resistores de 10 kΩ e um capacitor de 100 nF, que reduz a trepidação do contato.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O LCD 16×2 é ligado ao conector `J2`, que leva alimentação de 5 V, terra, `SDA` e `SCL`. Se o adaptador do visor puxar as linhas I2C para 5 V, a ligação ao ESP32 requer conversão de nível. [Guia de montagem do LCD](outros/montagem-prototipo-fisico.md)
+&nbsp;&nbsp;&nbsp;&nbsp;O `J2` conecta a placa de interface ao adaptador I2C do LCD 16×2. A ordem dos pinos no esquemático, a partir do pino 1, é `GND`, `+5 V`, `SDA` e `SCL`. Antes de conectar o visor ao ESP32, confira o nível de `SDA` e `SCL`. Se o adaptador tiver resistores de pull-up para 5 V, use um conversor de nível bidirecional entre o adaptador e o ESP32. [Guia de montagem do LCD](outros/montagem-prototipo-fisico.md#display-lcd-i2c)
 
 <div align="center">
 <sub>Figura 32a – Esquemático elétrico da placa de interface local</sub><br>
@@ -4840,17 +4840,19 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;As Figuras 32b e 32c mostram a mesma placa após a montagem. Na face dos componentes, os LEDs aparecem na ordem branco, vermelho, amarelo, verde e azul, da esquerda para a direita. Na face inferior, observam-se as trilhas fresadas e os pontos de solda.
 
-<div align="center">
-<sub>Figura 32b – Face dos componentes da placa de interface local montada</sub><br>
-<img src="../assets/computacao/prototipo-final/pcb-interface-face-componentes.jpeg" alt="Face da placa montada com cinco LEDs, resistores, capacitor cerâmico, botão tátil e dois conectores" width="600"><br>
-<sup>Fonte: acervo do grupo (2026).</sup>
-</div>
-
-<div align="center">
-<sub>Figura 32c – Face do cobre da placa de interface local, com trilhas e pontos de solda</sub><br>
-<a href="../assets/computacao/prototipo-final/pcb-interface-face-cobre.jpeg"><img src="../assets/computacao/prototipo-final/pcb-interface-face-cobre.jpeg" alt="Verso da placa de interface mostrando as trilhas fresadas no cobre e os pontos de solda" width="420"></a><br>
-<sup>Fonte: acervo do grupo (2026).</sup>
-</div>
+<table align="center">
+<tr>
+<td align="center"><sub>Figura 32b – Face dos componentes</sub></td>
+<td align="center"><sub>Figura 32c – Face do cobre</sub></td>
+</tr>
+<tr>
+<td align="center"><a href="../assets/computacao/prototipo-final/pcb-interface-face-componentes.jpeg"><img src="../assets/computacao/prototipo-final/pcb-interface-face-componentes.jpeg" alt="Face da placa de interface com cinco LEDs, botão, resistores e conectores" width="267" height="200"></a></td>
+<td align="center"><a href="../assets/computacao/prototipo-final/pcb-interface-face-cobre.jpeg"><img src="../assets/computacao/prototipo-final/pcb-interface-face-cobre-recorte.svg" alt="Recorte da face inferior da placa de interface com trilhas fresadas e pontos de solda" width="302" height="200"></a></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><sup>Fonte: acervo do grupo (2026).</sup></td>
+</tr>
+</table>
 
 #### 3.4.5.2. Vídeo de funcionamento do protótipo final
 
