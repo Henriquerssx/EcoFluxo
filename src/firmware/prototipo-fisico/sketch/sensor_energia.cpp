@@ -296,38 +296,37 @@ static void fecha(Leitura& r) {
   // Ultima medicao e tipoRestauro: a coluna "pulsos" carrega a energia em decimos de Wh.
   r.med[3] = {"energia_acumulada", "Wh", energiaWh, 1, totalDecWh};
 
-  // Tela 1: tensao, corrente e potencia. Tela 2: energia acumulada e estado.
-  // Tela 3: diagnostico (DC dos dois canais e excursao da tensao para o ajuste do trimpot).
-  // Contador "n/3" no fim da linha 1 das telas 1 e 2; a linha 1 da tela 3 ja ocupa as 16 colunas.
-  r.nTelas = 3;
+  // Telas (padrao em sensor.h; pior caso de cada linha nos comentarios, sempre <= 16 colunas):
+  //   1 "Potencia     1/4" / "7500.0 W"          3 "Energia      3/4" / "999999.9 Wh"
+  //   2 "Tensao/Corr  2/4" / "250.0 V 30.00 A"   4 "DC 4095/4095 4/4" / "Pico 4095-4095mV"
+  // A tela 4 e de ajuste (DC dos dois canais e excursao da tensao, para o trimpot): abreviacoes
+  // na legenda da bancada. A energia ganhou tela propria porque cresce sem limite.
+  r.nTelas = 4;
   char tmp[TAM_TEXTO_LCD];
-  if (falhaPeriodo) {
-    textoComContador(r.tela[0][0], "SEM LEITURA", LARGURA_CONTADOR_L1, 1, 3);
-    snprintf(r.tela[0][1], TAM_TEXTO_LCD, "P:--");
-  } else {
-    // A partir de 10 A, uma casa decimal, para "250.0V 30.0A" caber antes do contador.
-    snprintf(tmp, sizeof(tmp), correnteRms < 9.995f ? "%.1fV %.2fA" : "%.1fV %.1fA",
-             tensaoRms, correnteRms);
-    textoComContador(r.tela[0][0], tmp, LARGURA_CONTADOR_L1, 1, 3);
-    snprintf(r.tela[0][1], TAM_TEXTO_LCD, "P:%.1fW", potenciaW);   // cabe com " SD!"
-  }
-
-  snprintf(tmp, sizeof(tmp), "E:%.1fWh", energiaWh);
-  textoComContador(r.tela[1][0], tmp, LARGURA_CONTADOR_L1, 2, 3);
   bool fI = falhaSinalI || falhaAcimaI;
   bool fV = falhaSinalV || falhaAcimaV;
-  const char* estado = fI && fV ? "FALHA I+V" : fI ? "FALHA I" : fV ? "FALHA V"
-                     : falhaPeriodo ? "FALHA JANELA" : "NORMAL";
-  snprintf(r.tela[1][1], TAM_TEXTO_LCD, "%s", estado);
+  textoComContador(r.tela[0][0], "Potencia", LARGURA_CONTADOR_L1, 1, 4);
+  if (falhaPeriodo) snprintf(r.tela[0][1], TAM_TEXTO_LCD, "SEM LEITURA");
+  else snprintf(r.tela[0][1], TAM_TEXTO_LCD, "%.1f W", potenciaW);
+
+  textoComContador(r.tela[1][0], "Tensao/Corr", LARGURA_CONTADOR_L1, 2, 4);
+  if (falhaPeriodo) snprintf(r.tela[1][1], TAM_TEXTO_LCD, "SEM LEITURA");
+  else if (fI && fV) snprintf(r.tela[1][1], TAM_TEXTO_LCD, "FALHA TENS+CORR");
+  else if (fV) snprintf(r.tela[1][1], TAM_TEXTO_LCD, "FALHA TENSAO");
+  else if (fI) snprintf(r.tela[1][1], TAM_TEXTO_LCD, "FALHA CORRENTE");
+  else snprintf(r.tela[1][1], TAM_TEXTO_LCD, correnteRms < 9.995f ? "%.1f V %.2f A" : "%.1f V %.1f A", tensaoRms, correnteRms);
+
+  textoComContador(r.tela[2][0], "Energia", LARGURA_CONTADOR_L1, 3, 4);
+  snprintf(r.tela[2][1], TAM_TEXTO_LCD, "%.1f Wh", energiaWh);
 
   if (semRajada) {
-    snprintf(r.tela[2][0], TAM_TEXTO_LCD, "DC I:-- V:--");
-    snprintf(r.tela[2][1], TAM_TEXTO_LCD, "mV:--");
+    textoComContador(r.tela[3][0], "DC --/--", LARGURA_CONTADOR_L1, 4, 4);
+    snprintf(r.tela[3][1], TAM_TEXTO_LCD, "Pico --");
   } else {
-    snprintf(r.tela[2][0], TAM_TEXTO_LCD, "DC I:%u V:%u", biasIMv, biasVMv);
-    // Menor e maior amostra da tensao, em mV: ate 12 colunas (ADC de no maximo 4 digitos),
-    // cabe com " SD!".
-    snprintf(r.tela[2][1], TAM_TEXTO_LCD, "mV:%u-%u", minVMv, maxVMv);
+    snprintf(tmp, sizeof(tmp), "DC %u/%u", biasIMv, biasVMv);
+    textoComContador(r.tela[3][0], tmp, LARGURA_CONTADOR_L1, 4, 4);
+    // Menor e maior amostra da tensao, em mV (ADC de no maximo 4 digitos).
+    snprintf(r.tela[3][1], TAM_TEXTO_LCD, "Pico %u-%umV", minVMv, maxVMv);
   }
 }
 

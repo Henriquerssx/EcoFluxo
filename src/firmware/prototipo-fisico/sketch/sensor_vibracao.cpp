@@ -443,6 +443,14 @@ static void captura(uint32_t decorridoMs, bool janelaAtrasada) {
   }
 }
 
+// Valor de um eixo em 4 colunas, para os tres eixos caberem numa linha com a unidade: abaixo de 1 g sem
+// o zero ("0.010" vira ".010"), de 1 a 10 g com duas casas ("1.23"), acima com uma ("12.3").
+static void eixo4(char* destino, float v) {
+  if (v < 0.9995f) snprintf(destino, 6, ".%03d", (int)lroundf(v * 1000.0f));
+  else if (v < 9.995f) snprintf(destino, 6, "%.2f", v);
+  else snprintf(destino, 6, "%.1f", v > 99.9f ? 99.9f : v);
+}
+
 // Monta as medicoes do periodo e as telas do LCD.
 static void fecha(Leitura& r) {
   r.falha = falhaPeriodo;
@@ -453,34 +461,29 @@ static void fecha(Leitura& r) {
   // Ultima medicao do periodo: e o tipoRestauro (so recupera amostra e boot_id).
   r.med[3] = {"vibracao_rms", "g", rmsResultante, 3, 0};
 
-  // Tela 1: RMS resultante. Tela 2: RMS por eixo. Tela 3: diagnostico (modulo da gravidade,
-  // temperatura interna do chip e estado). Contador "n/3" no fim da linha 1; na tela 2,
-  // no fim da linha 2, porque a linha 1 ja tem X e Y.
+  // Telas (padrao em sensor.h):
+  //   1 "Vibracao     1/3" / "0.012 g"            (vibracao total, RMS)
+  //   2 "Vibracao XYZ 2/3" / ".010 .008 .005 g"   (por eixo, X Y Z nessa ordem; ".010" = 0,010 g)
+  //   3 "Gravidade 1.00 g" / "NORMAL       3/3"   (ajuste: com o equipamento parado, perto de 1,00)
+  // Na tela 2 cada eixo ocupa 4 colunas (eixo4); na 3, de 10 g para cima, uma casa a menos.
   r.nTelas = 3;
-  char tmp[TAM_TEXTO_LCD];
-  if (falhaPeriodo) {
-    textoComContador(r.tela[0][0], "SEM LEITURA", LARGURA_CONTADOR_L1, 1, 3);
-  } else {
-    snprintf(tmp, sizeof(tmp), "RMS:%.3fg", rmsResultante);
-    textoComContador(r.tela[0][0], tmp, LARGURA_CONTADOR_L1, 1, 3);
-  }
-  snprintf(r.tela[0][1], TAM_TEXTO_LCD, "Vibracao");   // cabe com " SD!"
+  textoComContador(r.tela[0][0], "Vibracao", LARGURA_CONTADOR_L1, 1, 3);
+  if (falhaPeriodo) snprintf(r.tela[0][1], TAM_TEXTO_LCD, "SEM LEITURA");
+  else snprintf(r.tela[0][1], TAM_TEXTO_LCD, "%.3f g", rmsResultante);
 
-  snprintf(r.tela[1][0], TAM_TEXTO_LCD, "X:%.3f Y:%.3f", rmsEixo[0], rmsEixo[1]);
-  snprintf(tmp, sizeof(tmp), "Z:%.3fg", rmsEixo[2]);
-  textoComContador(r.tela[1][1], tmp, LARGURA_CONTADOR_L2, 2, 3);   // cabe com " SD!"
+  textoComContador(r.tela[1][0], "Vibracao XYZ", LARGURA_CONTADOR_L1, 2, 3);
+  char ex[6], ey[6], ez[6];
+  eixo4(ex, rmsEixo[0]);
+  eixo4(ey, rmsEixo[1]);
+  eixo4(ez, rmsEixo[2]);
+  snprintf(r.tela[1][1], TAM_TEXTO_LCD, "%s %s %s g", ex, ey, ez);
 
-  if (isnan(temperatura)) {
-    snprintf(tmp, sizeof(tmp), "G:%.2f T:--", gravidadeG);
-  } else {
-    snprintf(tmp, sizeof(tmp), "G:%.2f T:%.0fC", gravidadeG, temperatura);
-  }
-  textoComContador(r.tela[2][0], tmp, LARGURA_CONTADOR_L1, 3, 3);
+  snprintf(r.tela[2][0], TAM_TEXTO_LCD, gravidadeG < 9.995f ? "Gravidade %.2f g" : "Gravidade %.1f g", gravidadeG);
   const char* estado = (causas & GRUPO_COMUNICACAO) ? "FALHA I2C"
                      : (causas & GRUPO_SATURACAO)   ? "SATURADO"
                      : (causas & GRUPO_IMPLAUSIVEL) ? "IMPLAUSIVEL"
                      : falhaPeriodo                 ? "FALHA JANELA" : "NORMAL";
-  snprintf(r.tela[2][1], TAM_TEXTO_LCD, "%s", estado);
+  textoComContador(r.tela[2][1], estado, LARGURA_CONTADOR_L2, 3, 3);
 }
 
 // Nao ha total acumulado: a vibracao e medida de novo a cada periodo.

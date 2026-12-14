@@ -114,13 +114,11 @@ static void fecha(Leitura& r) {
   r.med[r.n++] = {"umidade_relativa", "%", umidade, 1, 0};
   r.med[r.n++] = {"temperatura_ambiente", "C", temperatura, 1, 0};
 
+  // Uma tela: "Temp. e umidade" / "24.3 C  55%" (com o simbolo de grau). Pior caso: "-40.0 C  100%".
   r.nTelas = 1;
-  if (falhaPeriodo) {
-    snprintf(r.tela[0][0], TAM_TEXTO_LCD, "SEM LEITURA");
-  } else {
-    snprintf(r.tela[0][0], TAM_TEXTO_LCD, "T:%.1fC U:%.0f%%", temperatura, umidade);
-  }
-  snprintf(r.tela[0][1], TAM_TEXTO_LCD, "Ambiente");   // cabe com " SD!"
+  snprintf(r.tela[0][0], TAM_TEXTO_LCD, "Temp. e umidade");
+  if (falhaPeriodo) snprintf(r.tela[0][1], TAM_TEXTO_LCD, "SEM LEITURA");
+  else snprintf(r.tela[0][1], TAM_TEXTO_LCD, "%.1f" GRAU_LCD "C  %.0f%%", temperatura, umidade);
 }
 
 // Nao ha total acumulado: temperatura e umidade sao lidas de novo a cada periodo.

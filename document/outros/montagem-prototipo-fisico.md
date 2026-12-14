@@ -100,7 +100,7 @@ ponta (tip) do jack ──────────────── GPIO 39 (VN
 
 O divisor deve ser ligado ao 3,3 V, e não ao 5 V. O GPIO 39 pertence ao ADC1, é somente entrada e não possui pull-up/pull-down interno.
 
-O nível DC medido no nó de bias aparece na tela 3 do LCD (`DC I:` em mV) e deve ficar próximo de 1340 mV. A corrente é marcada como falha quando alguma amostra sai da faixa em que o conversor do ESP32 é confiável (150 mV a 2450 mV, segundo a documentação da Espressif), quando o nível DC sai de 1040 mV a 1640 mV ou quando a corrente passa de 30 A. Com o nível em cerca de 1,34 V, próximo ao meio da faixa confiável, a medição vai até cerca de 24 A RMS; acima disso, o período é marcado como falha.
+O nível DC medido no nó de bias aparece na tela 4 da energia no LCD (primeiro número depois de `DC`, em mV) e deve ficar próximo de 1340 mV. A corrente é marcada como falha quando alguma amostra sai da faixa em que o conversor do ESP32 é confiável (150 mV a 2450 mV, segundo a documentação da Espressif), quando o nível DC sai de 1040 mV a 1640 mV ou quando a corrente passa de 30 A. Com o nível em cerca de 1,34 V, próximo ao meio da faixa confiável, a medição vai até cerca de 24 A RMS; acima disso, o período é marcado como falha.
 
 ### Sensor de tensão ZMPT101B
 
@@ -126,9 +126,9 @@ Borne do primário ── fase e neutro da rede (127 V)
 | Resistor de 10 kΩ | Do GPIO 36 ao GND |
 | Borne do primário | Fase e neutro da rede, pelo cabo com plugue |
 
-O GPIO 36 pertence ao ADC1, é somente entrada e não possui pull-up/pull-down interno. O nível DC no GPIO 36 aparece na tela 3 do LCD (`V:` na linha 1, em mV); o valor medido na bancada foi de cerca de 1 V.
+O GPIO 36 pertence ao ADC1, é somente entrada e não possui pull-up/pull-down interno. O nível DC no GPIO 36 aparece na tela 4 da energia no LCD (segundo número depois de `DC`, em mV); o valor medido na bancada foi de cerca de 1 V.
 
-Ajuste do ganho: com a rede ligada, girar o trimpot até a linha 2 da tela 3 (`mV:mínimo-máximo`) mostrar uma excursão de cerca de 400 mV para cada lado do nível DC, sem que os valores parem de crescer ao girar o trimpot (sinal de saturação do LM358). Depois de mexer no trimpot, a calibração da tensão deve ser refeita.
+Ajuste do ganho: com a rede ligada, girar o trimpot até a linha 2 da tela 4 (`Pico mínimo-máximomV`) mostrar uma excursão de cerca de 400 mV para cada lado do nível DC, sem que os valores parem de crescer ao girar o trimpot (sinal de saturação do LM358). Depois de mexer no trimpot, a calibração da tensão deve ser refeita.
 
 A tensão é marcada como falha quando alguma amostra sai de 150 mV a 2450 mV, quando o nível DC sai de 700 mV a 1600 mV ou quando a tensão passa de 250 V. Uma falha da tensão ou da corrente marca as quatro medições do período como `STATUS_SENSOR_FAULT`, e a energia desse período não entra no total.
 
@@ -149,11 +149,12 @@ Telas do LCD:
 
 | Tela | Linha 1 | Linha 2 |
 |---|---|---|
-| 1 | Tensão e corrente (`127.0V 1.23A`) e contador `1/3` | Potência ativa (`P:156.2W`) |
-| 2 | Energia acumulada (`E:12.3Wh`) e contador `2/3` | Estado: `NORMAL`, `FALHA I`, `FALHA V`, `FALHA I+V` ou `FALHA JANELA` |
-| 3 | Nível DC da corrente e da tensão (`DC I:1340 V:1000`) | Menor e maior amostra da tensão, em mV (`mV:620-1380`) |
+| 1 | `Potencia` e contador `1/4` | Potência ativa (`156.2 W`), ou `SEM LEITURA` |
+| 2 | `Tensao/Corr` e contador `2/4` | Tensão e corrente (`127.0 V 1.23 A`), ou `FALHA TENSAO`, `FALHA CORRENTE`, `FALHA TENS+CORR` ou `SEM LEITURA` |
+| 3 | `Energia` e contador `3/4` | Energia acumulada (`12.3 Wh`) |
+| 4 | Ajuste: nível DC da corrente e da tensão, em mV (`DC 1340/1000`) e contador `4/4` | Menor e maior amostra da tensão, em mV (`Pico 620-1380mV`) |
 
-O contador ocupa as colunas 13 a 16 da linha 1 e indica a posição da tela entre as três telas da energia. A tela 3 não traz o contador, pois a linha 1 ocupa as 16 colunas do display. A partir de 10 A, a corrente da tela 1 é exibida com uma casa decimal (`30.0A`).
+O contador ocupa as colunas 13 a 16 da linha 1 e indica a posição da tela entre as quatro telas da energia. A partir de 10 A, a corrente da tela 2 é exibida com uma casa decimal (`30.0 A`). As abreviações das telas de ajuste (`DC`, `Pico`) estão na etiqueta da frente da bancada ([`etiqueta-legenda-display.svg`](../../assets/manual/operacao/etiqueta-legenda-display.svg)).
 
 Calibração, em `sensor_energia.cpp`:
 
@@ -202,7 +203,7 @@ O sensor compartilha o segundo barramento I2C (`Wire1`) de 3,3 V com o AHT10 e o
 
 O firmware grava a cada 10 s, em `/telemetria_presenca.csv`, a medição `passagens` (unidade `un`). A contagem recomeça do zero a cada período, sem total acumulado. Uma passagem é contada quando algo fica a menos de 1000 mm do sensor por 2 leituras seguidas; a seguinte só é contada depois que o feixe fica livre (distância acima de 1100 mm ou nada no alcance) por 2 leituras seguidas. Uma pessoa parada no feixe conta uma vez, e pessoas muito juntas podem contar como uma. Os valores `LIMIAR_MM`, `HISTERESE_MM` e `AMOSTRAS_CONFIRMA` estão em `sensor_presenca.cpp`; ajustar `LIMIAR_MM` à distância até a parede ou o batente oposto da passagem.
 
-O LCD mostra uma tela: a linha 1 traz as passagens do período (`Passagens: 3`) e a linha 2, a última distância lida (`D:850mm`, ou `D:--` sem alvo ou em falha). A leitura é marcada como falha (`STATUS_SENSOR_FAULT`) quando o sensor não responde, quando há erro de leitura ou quando nenhuma leitura é concluída no período; nesse caso, o LCD exibe `SEM LEITURA`, os LEDs amarelo, vermelho e azul acendem em conjunto e o firmware tenta reconectar o sensor a cada segundo. Na inicialização, a serial informa `VL53L0X no endereco 0x29` ou a falha.
+O LCD mostra uma tela: a linha 1 traz as passagens do período (`Passagens 3`, ou `Passagens --` em falha) e a linha 2, a última distância lida (`Distancia 850mm`, ou `Distancia --` sem alvo ou em falha). A leitura é marcada como falha (`STATUS_SENSOR_FAULT`) quando o sensor não responde, quando há erro de leitura ou quando nenhuma leitura é concluída no período; nesse caso, os LEDs amarelo, vermelho e azul acendem em conjunto e o firmware tenta reconectar o sensor a cada segundo. Na inicialização, a serial informa `VL53L0X no endereco 0x29` ou a falha.
 
 ### Sensor de vibração MPU-6050 (GY-521)
 
@@ -277,9 +278,11 @@ GND ───────────────── GND ┘ ─────�
 
 | Tela | Linha 1 | Linha 2 |
 |---|---|---|
-| 1 | Volume do período (`P:12.300L`) e contador `1/3` | Volume acumulado (`T:345.678L`) |
-| 2 | Vazão (`Q:1.234m3/h`) e contador `2/3` | Velocidade do fluxo (`V:0.512m/s`) |
-| 3 | Qualidade do sinal (`Sinal:85`) e contador `3/3` | Código de erro do medidor (`Erro:0000`) ou `Sem Modbus` |
+| 1 | `Agua total` e contador `1/3` | Volume acumulado (`345.678 L`) |
+| 2 | `Vazao` e contador `2/3` | Vazão em L/min (`20.57 L/min`), ou `SEM LEITURA` |
+| 3 | Ajuste: qualidade do sinal (`Sinal 85`) e contador `3/3` | Código de erro do medidor (`Erro 0000`) ou `Sem Modbus` |
+
+O volume do período e a velocidade do fluxo continuam indo para a plataforma; saíram só do display, para cada linha caber em 16 colunas com a unidade por extenso.
 
 **Falhas**
 
@@ -382,7 +385,7 @@ O firmware lê a tensão do pino pelo conversor analógico-digital e aplica dois
 
    O `PERFIL_DEV` exige os sensores listados para esse perfil. Um módulo habilitado e ausente faz o sensor correspondente sinalizar falha. Para medir vazão com o YF-S201, selecione `PERFIL_AGUA` ou `PERFIL_AGUA_VAZAMENTO`. Para testar apenas o TUF-2000M, selecione `PERFIL_ULTRASSOM`.
 
-   O LCD mostra as telas dos sensores do perfil (duas para o YF-S201, três para a energia (SCT-013 e ZMPT101B), uma para o vazamento, uma para o sensor ambiental, uma para a presença, três para a vibração e três para o medidor ultrassônico), seguidas das telas reservadas aos sensores ainda sem firmware. O botão de troca de tela alterna entre elas.
+   O LCD mostra as telas dos sensores do perfil (duas para o YF-S201, quatro para a energia (SCT-013 e ZMPT101B), uma para o vazamento, uma para o sensor ambiental, uma para a presença, três para a vibração e três para o medidor ultrassônico), seguidas das telas reservadas aos sensores ainda sem firmware. O botão de troca de tela alterna entre elas.
 6. Abrir o Monitor Serial em **115200 baud**. O ciclo está configurado para 10 s.
 
 Com `arduino-cli` e as dependências instaladas, executar a partir desta pasta:
@@ -492,21 +495,21 @@ Antes de passar água, conferir polaridade dos LEDs, alimentação, GND comum, f
 | Sem pulsos com água passando | Alimentação do sensor, sinal, sentido do fluxo e ar na tubulação |
 | Vazamento sempre SECO com a placa molhada | Alimentação do módulo no 3,3 V, GPIO 34 e calibração do limiar |
 | Vazamento oscilando entre SECO e MOLHADO | Fio solto no GPIO 34 e calibração do limiar |
-| `Vazam. FALHA` no LCD | Fio solto no GPIO 34 (sinal instável) ou sinal em curto com a alimentação |
-| LEDs verde e vermelho com `SD: DESATIVADO` | Ciclo de reinícios por watchdog: conferir o cartão e a serial, e reiniciar pelo EN |
-| `FALHA I` com `DC I:` longe de 1340 mV | Divisor ligado ao 3,3 V, resistores, capacitor e manga do jack |
+| `Vazamento` / `FALHA SENSOR` no LCD | Fio solto no GPIO 34 (sinal instável) ou sinal em curto com a alimentação |
+| LEDs verde e vermelho com `Cartao desligado` | Ciclo de reinícios por watchdog: conferir o cartão e a serial, e reiniciar pelo EN |
+| `FALHA CORRENTE` com o primeiro valor de `DC` (tela 4) longe de 1340 mV | Divisor ligado ao 3,3 V, resistores, capacitor e manga do jack |
 | Corrente próxima de zero com carga ligada | Sensor abraçando um único condutor, plugue encaixado e ponta do jack no GPIO 39 |
 | Corrente diferente de zero sem carga | Plugue do sensor no jack e calibração de `RUIDO_RMS_A` |
-| `FALHA V` com `V:` (tela 3) longe de 1000 mV | Alimentação do ZMPT101B no 5 V, GND comum, divisor e fio no GPIO 36 |
+| `FALHA TENSAO` com o segundo valor de `DC` (tela 4) longe de 1000 mV | Alimentação do ZMPT101B no 5 V, GND comum, divisor e fio no GPIO 36 |
 | Tensão próxima de zero com a rede ligada | Plugue na tomada, borne do primário e trimpot no mínimo |
 | Tensão que não acompanha o multímetro | Saturação do LM358: reduzir o ganho no trimpot e recalibrar |
 | Potência ativa negativa | Sentido do SCT-013 no condutor ou `SENTIDO_CORRENTE` |
 | Ambiente sempre `SEM LEITURA` | Alimentação da placa no 3,3 V, SDA no GPIO 16, SCL no GPIO 17 e pinos soldados na placa |
-| Presença sempre `SEM LEITURA` e LEDs amarelo, vermelho e azul acesos | VL53L0X montado (obrigatório no `PERFIL_DEV`), alimentação no 3,3 V, SDA no GPIO 16 e SCL no GPIO 17 |
+| Presença sempre `Passagens --` e LEDs amarelo, vermelho e azul acesos | VL53L0X montado (obrigatório no `PERFIL_DEV`), alimentação no 3,3 V, SDA no GPIO 16 e SCL no GPIO 17 |
 | `TUF-2000M nao respondeu` ou `Sem Modbus` no LCD | Medidor ligado, TXD do conversor no GPIO 14 e RXD no GPIO 15, fios A e B não invertidos, GND comum, endereço no M46, 9600 8N1 no M62 e Modbus RTU no M63 |
 | `CRC invalido` na serial | GND comum entre o ESP32 e o medidor, emendas dos fios A e B e configuração 9600 8N1 no M62 |
 | `excecao do medidor` na serial | Protocolo Modbus RTU no M63 |
-| Ultrassom com `SEM LEITURA` e LED vermelho, com o Modbus respondendo | Código de erro na terceira tela do medidor no LCD (`Erro:`): tubo sem água, transdutores sem gel ou fora do espaçamento do M25 |
+| Ultrassom com `SEM LEITURA` e LED vermelho, com o Modbus respondendo | Código de erro na terceira tela do medidor no LCD (`Erro`): tubo sem água, transdutores sem gel ou fora do espaçamento do M25 |
 | `AVISO: TUF-2000M com sinal baixo/ruim` | Gel acoplante, alinhamento e espaçamento dos transdutores (M25) e qualidade do sinal no M90 |
 | LED não acende | Polaridade, resistor, GPIO e contato na protoboard |
 | Botão não troca a tela | Fechamento do primeiro período, ligação do R1 ao 3,3 V, GPIO 35 e posição do capacitor |
