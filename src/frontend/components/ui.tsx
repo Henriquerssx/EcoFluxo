@@ -217,8 +217,11 @@ export function tempoRestante(ms: number) {
  * Contador regressivo do escalonamento (SP05, RF08): enquanto o alerta aguarda a confirmação do técnico,
  * mostra quanto falta para ele subir para Crítico e ir ao coordenador, contando a partir do instante que
  * o servidor calculou (escalonaEm) no horário do servidor (lib/relogio). Ao confirmar o atendimento, some.
- * Ao chegar a zero, ou com o alerta já escalonado e ainda sem atendimento, mostra "Escalonado ao
- * coordenador". Discreto: texto pequeno, sem fundo, para não competir com o selo de severidade.
+ * Ao chegar a zero, mostra "Prazo encerrado": o motor confere os prazos a cada 15 s, e até lá o técnico ainda
+ * pode confirmar (ou está sem internet), então a tela não afirma um escalonamento que não aconteceu.
+ * "Escalonado ao coordenador" só aparece quando o servidor devolve escalonado: true (a tela recarrega
+ * sozinha com o evento em tempo real do escalonamento). Discreto: texto pequeno, sem fundo, para não
+ * competir com o selo de severidade.
  */
 export function ContadorEscalonamento({ a }: { a: { situacao: Situacao; escalonado?: boolean; escalonaEm?: string | null } }) {
   const fim = a.escalonaEm ? Date.parse(a.escalonaEm) : NaN;
@@ -232,8 +235,15 @@ export function ContadorEscalonamento({ a }: { a: { situacao: Situacao; escalona
   }, [contando, fim]);
   if (a.situacao !== 'PENDENTE') return null;
   const restante = contando ? fim - agora : 0;
-  if (a.escalonado || (contando && restante <= 0)) {
+  if (a.escalonado) {
     return <span className="esc-cont esc-cont--fim"><Icone n="bell" cls="xs" />Escalonado ao coordenador</span>;
+  }
+  if (contando && restante <= 0) {
+    return (
+      <span className="esc-cont esc-cont--perto" title="O prazo para confirmar acabou. Assim que a plataforma registrar, o alerta passa para Crítico e vai ao coordenador.">
+        <Icone n="clock" cls="xs" />Prazo encerrado
+      </span>
+    );
   }
   if (!contando) return null;
   const min = Math.ceil(restante / 60000);

@@ -32,7 +32,7 @@ function Resumo({ icone, rotulo, valor, detalhe, escuro }: { icone: NomeIcone; r
 }
 
 /** Ficha somente leitura do alerta: o que aconteceu, quem atendeu e o que foi feito. */
-function DetalheAlerta({ id, aoFechar }: { id: string; aoFechar: () => void }) {
+function DetalheAlerta({ id, versao, aoFechar }: { id: string; versao: number; aoFechar: () => void }) {
   const ref = useRef<HTMLElement>(null);
   const [f, setF] = useState<FichaAlerta | null>(null);
   const [erro, setErro] = useState('');
@@ -47,6 +47,15 @@ function DetalheAlerta({ id, aoFechar }: { id: string; aoFechar: () => void }) {
     });
     return () => { vivo = false; };
   }, [id]);
+  // Evento em tempo real (alerta escalonado, atendido ou resolvido) com a ficha aberta: atualiza sem
+  // piscar a tela. Só enquanto o alerta está aberto: resolvido não muda mais.
+  const aberta = f?.alerta.situacao !== 'RESOLVIDO';
+  useEffect(() => {
+    if (!versao || !aberta) return;
+    let vivo = true;
+    void buscarDetalheAlerta(id).then((r) => { if (vivo && r.ficha) setF(r.ficha); });
+    return () => { vivo = false; };
+  }, [versao, id, aberta]);
   const a = f?.alerta, at = f?.ativo;
   const r = f ? leituraDoAlerta(f) : null;
   return (
@@ -118,7 +127,7 @@ function DetalheAlerta({ id, aoFechar }: { id: string; aoFechar: () => void }) {
   );
 }
 
-export function TelaAlertas({ d, abrirId, aoAbrir }: { d: Dados | null; abrirId?: string | null; aoAbrir?: (id: string | null) => void }) {
+export function TelaAlertas({ d, abrirId, aoAbrir, versao = 0 }: { d: Dados | null; abrirId?: string | null; aoAbrir?: (id: string | null) => void; versao?: number }) {
   const [tipo, setTipo] = useState<Tipo>('alerta');
   const [sit, setSit] = useState<Situacao>('abertos');
   const [pagina, setPagina] = useState(1);
@@ -189,7 +198,7 @@ export function TelaAlertas({ d, abrirId, aoAbrir }: { d: Dados | null; abrirId?
         </div>
         <Paginador pagina={pg} paginas={paginas} exibidos={pagLinhas.length} total={linhas.length} mudar={setPagina} />
       </section>
-      {selecionado ? <DetalheAlerta id={selecionado} aoFechar={() => abrir(null)} /> : null}
+      {selecionado ? <DetalheAlerta id={selecionado} versao={versao} aoFechar={() => abrir(null)} /> : null}
     </>
   );
 }
