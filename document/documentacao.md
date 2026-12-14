@@ -688,6 +688,209 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Em uma instalação real, o protótipo precisaria ser adaptado. Seriam necessários: caixa com proteção contra poeira e umidade (IP65) e fonte industrial; sensores de corrente dimensionados para a carga do equipamento monitorado; sensor de temperatura de contato e acelerômetro industrial no lugar do MPU-6050; placa de circuito impresso no lugar da protoboard; e conectividade planejada para o ambiente (Wi-Fi, 4G ou LoRaWAN). Essa evolução está prevista como etapa futura do projeto.
 
+### 3.1.8. Business plan: viabilidade em budgets menores (sprint 5)
+
+&nbsp;&nbsp;&nbsp;&nbsp;Na Planning da Sprint 5, a JLL pediu que o grupo mostrasse como a EcoFluxo cabe em orçamentos menores: o que custa a configuração de entrada, o que ela entrega e em que condições ela se paga. Esta seção responde em duas partes. A seção 3.1.8.1 levanta o custo inicial e o custo recorrente de uma unidade, e a seção 3.1.8.2 define o pacote mínimo, o público que consegue adotá-lo e as condições de retorno. Os dois cálculos partem do BOM da seção 3.1.7 e usam só valores com fonte.
+
+#### 3.1.8.1. Estrutura de custos da configuração de entrada
+
+&nbsp;&nbsp;&nbsp;&nbsp;Esta seção levanta o custo de implantar uma unidade da EcoFluxo em um ponto de monitoramento, a **configuração de entrada**, separando o **custo inicial** (pago uma vez) do **custo recorrente** (pago todo mês). O levantamento atende ao pedido da JLL de avaliar a viabilidade em orçamentos menores. Cada valor traz fonte, data e premissa. Os valores em dólar foram convertidos a R$ 5,6916 por US$ 1,00 (cerca de R$ 5,69), cotação de 09/12/2026 [<sup>51</sup>](#r51). Nenhum valor vem da transcrição da reunião com a JLL.
+
+##### Custo inicial
+
+&nbsp;&nbsp;&nbsp;&nbsp;O custo inicial parte do BOM da seção 3.1.7 (43 componentes, R$ 1.731,60, cotações de 28/10 a 03/12/2026). Dois passos o atualizam: (i) a lista de componentes que a JLL vai adquirir, enviada pela professora Julia Stateri no Slack em 23/11/2026 [<sup>56</sup>](#r56), que traz um medidor de vazão ultrassônico (módulo `MUF-020M1` com transdutores `TS2`), um conversor RS485 e uma fonte de 24 V; e (ii) os itens de "Evolução para instalação em campo" (caixa IP65, fonte industrial e sensor de corrente dimensionado para a carga).
+
+<div align="center">
+<sub>Tabela 3-A – Custo inicial da configuração de entrada</sub>
+</div>
+
+| Linha | Descrição | Valor (R$) | Fonte e data | Premissa |
+| --- | --- | ---: | --- | --- |
+| A | BOM do protótipo de bancada (43 componentes) | 1.731,60 | Seção 3.1.7, cotações de 28/10 a 03/12/2026 | Inclui o medidor `TUF-2000M` cotado a R$ 1.280,00 |
+| B | Retirar o medidor `TUF-2000M` | −1.280,00 | Seção 3.1.7 (02/12/2026) | O medidor da lista da JLL o substitui |
+| C | Medidor de vazão ultrassônico: módulo `MUF-020M1` (24 V, precisão de 1%) com 2 transdutores `TS2` para tubos de DN15 a DN100 | 1.070,32 | [Mercado Livre](https://www.mercadolivre.com.br/medidor-de-fluxo-vazao-ultrassom-digital-15100mm-espessura/up/MLBU4155091394), 09/12/2026 | Preço à vista, sem frete. O anúncio indica 51% de desconto sobre R$ 2.185,00. O anúncio cita a família do `TUF-2000M`, mas não informa se o módulo tem a saída RS485 (Modbus RTU) que o firmware lê. A compatibilidade com o conversor e com o firmware fica a confirmar (ver abaixo) |
+| D | Conversor TTL para RS485 | 0,00 | [Mercado Livre](https://www.mercadolivre.com.br/conversor-max3485-serial-ttl-para-rs485/up/MLBU3121481383?pdp_filters=item_id%3AMLB4032145067), 09/12/2026 | O `MAX3485` da lista da JLL estava indisponível. Mantém-se o `XY-K485` já contado na linha A (R$ 19,90) |
+| E | Fonte de 24 V / 1 A bivolt (plugue P4) | 36,10 | [Mercado Livre](https://www.mercadolivre.com.br/fonte-alimentacao-24v-1a-plug-p4-bivolt-automatica-110-220v/up/MLBU1643825283?pdp_filters=item_id:MLB1578255957%7Citem_id:MLB1578255957), 09/12/2026 | Alimenta o medidor de vazão |
+| | **Subtotal: BOM atualizado com a lista da JLL (A+B+C+D+E)** | **1.558,02** | | |
+| F | Caixa plástica IP65 opaca com dobradiça, 200×200×160 mm, Schuhmacher `210816` | 119,90 | [Mercado Livre](https://www.mercadolivre.com.br/caixa-plastica-opaca-com-dobradica-ip65-200x200x160mm/up/MLBU3366302244), 14/12/2026 | Abriga ESP32, conversor e fonte |
+| G | Fonte industrial 24 V / 2,5 A (60 W) para trilho DIN, `MDR-60-24` | 139,99 | [Mercado Livre](https://lista.mercadolivre.com.br/fonte-24v-trilho-din-industrial-2-5a), 09/12/2026 | Substitui a fonte da linha E, que sai do total |
+| H | Retirar a fonte de 24 V / 1 A (linha E) | −36,10 | Linha E | Ver linha G |
+| I | Sensor de corrente `SCT-013-100` (100 A) | 65,90 | [Mercado Livre](https://lista.mercadolivre.com.br/sensor-corrente-sct-013-100a), 09/12/2026 | A carga monitorada é de até 100 A. O sensor substitui o `SCT-013-030` |
+| J | Retirar o sensor de corrente `SCT-013-030` | −55,00 | Seção 3.1.7 (18/11/2026) | Ver linha I |
+| | **Subtotal: itens de campo (F+G+H+I+J)** | **234,69** | | |
+| | **TOTAL DE HARDWARE DA CONFIGURAÇÃO DE ENTRADA** | **R$ 1.792,71** | | |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os itens abaixo fazem parte da configuração de entrada, mas **ainda não têm valor** e ficam como **premissa a confirmar**:
+
+- **Instalação e configuração:** mão de obra para fixar o medidor e a caixa, ligar o sensor de corrente, cadastrar o dispositivo na plataforma e configurar a rede. Falta definir quem executa (equipe da JLL ou terceiro) e o valor da hora;
+- **Placa de circuito impresso** no lugar da protoboard (seção 3.1.7);
+- **Sensor de temperatura de contato e acelerômetro industrial** no lugar do `MPU-6050` (seção 3.1.7);
+- **Compatibilidade do medidor da JLL:** o firmware lê o `TUF-2000M` por Modbus RTU, pelo conversor `XY-K485` ([CT55](#ct55)). O anúncio do `MUF-020M1` não informa a saída RS485, o protocolo nem o mapa de registradores. Antes da compra, é preciso confirmar com o vendedor ou na unidade recebida que o módulo tem saída RS485 com Modbus RTU e os mesmos registradores do `TUF-2000M`. Se não tiver, o firmware precisa de outro leitor, ou o medidor precisa ser trocado;
+- **Conversor `MAX3485`:** a JLL o listou, mas o anúncio estava indisponível em 09/12/2026. Se for comprado, o `XY-K485` da linha A deixa de ser necessário.
+
+##### Custo recorrente
+
+&nbsp;&nbsp;&nbsp;&nbsp;O custo recorrente cobre conectividade, a nuvem da arquitetura final (EMQX Cloud, Supabase, backend no Render e painel na Vercel), manutenção e reposição de componentes. Há dois cenários: o de **protótipo**, com os planos gratuitos usados hoje na bancada, e o de **produção**, com planos pagos para operar 24 horas por dia na JLL. O cenário de protótipo serve só para testes: o plano gratuito da Vercel é para uso pessoal ou não comercial, e a cota gratuita do EMQX não aguenta uma unidade ligada o mês todo.
+
+<div align="center">
+<sub>Tabela 3-B – Custo recorrente da configuração de entrada</sub>
+</div>
+
+| Item | Protótipo (R$/mês) | Produção (R$/mês) | Produção (R$/ano) | Fonte e data | Premissa |
+| --- | ---: | ---: | ---: | --- | --- |
+| Conectividade | 0,00 | 0,00 | 0,00 | Arquitetura atual: Wi-Fi 2,4 GHz (seção 3.4.3) | Usa o Wi-Fi que já existe no edifício. Um plano 4G ou LoRaWAN ficaria fora deste valor |
+| EMQX Cloud Serverless (broker MQTT) | 0,00 | 0,68 | 8,16 | [EMQX](https://docs.emqx.com/en/cloud/latest/price/pricing.html), 14/12/2026 [<sup>52</sup>](#r52) | A cota gratuita mensal tem 1 milhão de minutos de sessão e 1 GB de tráfego. As sessões comportam 23 clientes conectados sem parar em um mês de 30 dias, ou 22 em um mês de 31 dias. Uma unidade usa 2 conexões (o dispositivo e o backend), então as sessões não custam nada. O tráfego, sim: a telemetria soma cerca de 30 MB por dia (seção 3.4.3.24), e o EMQX conta a entrada (dispositivo) e a saída (backend), cerca de 1,8 GB em 30 dias. Os 0,8 GB acima da cota custam US$ 0,15 por GB (US$ 0,12 por mês). No protótipo, a bancada fica ligada só nos testes e não passa da cota. Cada cliente a mais, como o MQTTX Web, soma outros 0,9 GB por mês |
+| Supabase (banco e autenticação) | 0,00 | 142,29 | 1.707,48 | [Supabase](https://supabase.com/pricing.md), 09/12/2026 [<sup>53</sup>](#r53) | Plano Pro a US$ 25,00 por mês, para uso em produção |
+| Backend no Render | 0,00 | 39,84 | 478,08 | [Render](https://render.com/pricing.md), 09/12/2026 [<sup>54</sup>](#r54) | Instância Starter a US$ 7,00 por mês, sem suspensão por inatividade. O plano gratuito suspende após cerca de 15 minutos sem requisições e interrompe a ingestão |
+| Painel na Vercel | 0,00 | 113,83 | 1.365,96 | [Vercel](https://vercel.com/pricing), 09/12/2026 [<sup>55</sup>](#r55), e [termos de uso, seção 4](https://vercel.com/legal/terms#hobby-plan), 14/12/2026 | O plano Hobby, gratuito, só pode ser usado para fins pessoais ou não comerciais, então vale apenas para o protótipo. A operação para a JLL usa o plano Pro, a US$ 20,00 por mês, com 1 usuário |
+| Reposição de componentes | 14,94 | 14,94 | 179,27 | Estimativa da equipe | 10% ao ano sobre o hardware da Tabela 3-A (R$ 1.792,71). A confirmar com a JLL |
+| Manutenção | — | — | — | A definir | Visitas e calibração, sem valor. A confirmar com a JLL |
+| **TOTAL VALORADO** | **14,94** | **311,58** | **3.738,95** | | Diferenças de centavos vêm do arredondamento |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os preços dos serviços de nuvem são tabelas públicas dos fornecedores em dólar. Variam com o câmbio e podem mudar sem aviso. A linha de manutenção entra sem valor porque não há fonte para o custo da hora técnica.
+
+##### Premissas e valores a confirmar
+
+1. O medidor da lista da JLL substitui o `TUF-2000M` do BOM. Se os dois forem usados, soma-se R$ 1.280,00 ao custo inicial.
+2. Os preços dos itens de loja são preços à vista, sem frete, lidos em 09/12/2026, e mudam com o tempo.
+3. O sensor `SCT-013-100` supõe carga de até 100 A. Outra carga pede outro sensor.
+4. A reposição de 10% ao ano é estimativa da equipe, sem fonte externa.
+5. Instalação, configuração, manutenção, placa de circuito impresso, sensor de contato, acelerômetro industrial e conectividade 4G ou LoRaWAN estão sem valor e dependem de confirmação com a JLL.
+6. Os dois cenários de nuvem supõem uma unidade. Cada unidade a mais soma cerca de 1,8 GB de tráfego por mês no EMQX e aumenta o uso do Supabase.
+7. O cenário de protótipo não serve para a operação comercial: o plano Hobby da Vercel é só para uso pessoal ou não comercial, e o tráfego de uma unidade ligada o mês todo passa da cota gratuita do EMQX.
+8. A compatibilidade do medidor `MUF-020M1` com o conversor RS485 e com o firmware ainda não foi confirmada.
+
+#### 3.1.8.2. Cenário de entrada e condições de retorno
+
+&nbsp;&nbsp;&nbsp;&nbsp;Esta seção define quando a configuração de entrada é viável: o pacote mínimo, o público que consegue adotá-lo e as condições para que ele se pague. O pacote sai dos sensores e das funções que a POC já entrega, e as condições de retorno partem dos custos da seção 3.1.8.1.
+
+##### Pacote mínimo
+
+&nbsp;&nbsp;&nbsp;&nbsp;O pacote mínimo é **uma unidade EcoFluxo em um ponto de monitoramento**, em geral a casa de máquinas, onde ficam as bombas, o quadro elétrico e a entrada de água. Ela usa o hardware da Tabela 3-A (R$ 1.792,71) e a plataforma no cenário de produção da Tabela 3-B (R$ 311,58 por mês). A Tabela 3-C mostra o que o pacote entrega e o que a POC já comprovou de cada item.
+
+<div align="center">
+<sub>Tabela 3-C – O que o pacote mínimo entrega</sub>
+</div>
+
+| Função | Sensor ou recurso | O que a JLL recebe | Requisitos | Comprovação na POC |
+| --- | --- | --- | --- | --- |
+| Consumo de água | Medidor de vazão ultrassônico, preso por fora do cano | Vazão e volume acumulado em m³, sem cortar a tubulação | [**RF04**](#rf04) | Aprovado com o `TUF-2000M` no [CT55](#ct55). O `MUF-020M1` da lista da JLL, previsto no orçamento, ainda não foi testado, e a compatibilidade dele com o firmware está a confirmar (seção 3.1.8.1) |
+| Consumo de energia | `SCT-013-100` (previsto no orçamento) e `ZMPT101B` | Corrente, tensão, potência e energia acumulada em kWh | [**RF04**](#rf04) | Parcial: no [CS03](#cs03), com o `SCT-013-030` da bancada, os valores foram iguais no LCD e no painel, ainda sem comparação com instrumento de referência. O `SCT-013-100` ainda não foi testado e pede nova calibração no firmware |
+| Estado do ativo | `AHT10` e `MPU-6050` | Estado Normal, Atenção, Crítico ou Desconectado | [**RF07**](#rf07) | Aprovado no [CS01](#cs01) e no [CS02](#cs02). A vibração está montada, mas ainda sem caso de teste |
+| Vazamento no piso | Sensor de nível `LM393` | Alerta de vazamento no celular do técnico | [**RF08**](#rf08) | Aprovado no [CT43](#ct43) |
+| Alertas e escalonamento | Motor de regras, LEDs e buzzer | Alerta com severidade no celular do técnico, que sobe para o coordenador após 30 minutos sem confirmação | [**RF08**](#rf08) | Alerta aprovado no [CS02](#cs02). O escalonamento de 30 minutos é coberto pelos testes automatizados do backend (`alertas.test.js`), mas ainda não tem caso de teste em bancada |
+| Indicadores ESG normalizados | Tela Comparar edifícios | Energia e água por ocupante e por m², emissões de CO₂e de escopo 2 e índice ponderado | [**RF12**](#rf12), [**RN05**](#rn05) | Implementado na seção 3.4.4.6, com a base de área e ocupação da Tabela 29 |
+| Dados sem lacunas | Cartão microSD e reenvio em ordem | Leituras guardadas durante a queda da rede e reenviadas quando ela volta | [**RF03**](#rf03), [**RN07**](#rn07) | Aprovado no [CS05](#cs05) e no [CS06](#cs06) |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+##### Público que consegue adotar
+
+&nbsp;&nbsp;&nbsp;&nbsp;O público do pacote mínimo são os **edifícios de clientes da JLL que hoje ficam sem monitoramento** porque o orçamento não comporta as soluções de terceiros ou de grandes fabricantes (seção 3.1.3.1). Para esses clientes, uma unidade de R$ 1.792,71 com R$ 311,58 por mês permite começar por um só ponto e ampliar depois. Para adotar o pacote como ele está, o edifício precisa de:
+
+- **Rede Wi-Fi de 2,4 GHz com senha (WPA2-PSK)** alcançando a casa de máquinas ([**RF03**](#rf03)). Sem ela, a unidade precisa de 4G ou LoRaWAN, que estão fora do pacote e do custo da seção 3.1.8.1;
+- **Um ativo crítico ou um ramal de água para monitorar**, como uma bomba ou um equipamento de climatização com carga de até 100 A, ou uma tubulação compatível com o medidor ultrassônico;
+- **Equipe de *facilities* com um técnico que receba os alertas no celular**, já que a plataforma avisa, mas não abre ordem de serviço ([**RN02**](#rn02));
+- **Área útil e média de ocupantes do edifício cadastradas**, para que os indicadores sejam normalizados ([**RN05**](#rn05)).
+
+&nbsp;&nbsp;&nbsp;&nbsp;Edifícios que já têm automação predial com medição de energia e água também podem usar a plataforma, mas o ganho de uma unidade a mais tende a ser menor. Por isso, o pacote mínimo não foi pensado para eles.
+
+##### Condições de retorno
+
+&nbsp;&nbsp;&nbsp;&nbsp;A plataforma mostra o desperdício em kWh e m³, e não em reais, porque não há tarifa contratual do cliente homologada ([**RN06**](#rn06)). Para o business plan, porém, é preciso saber quanto a unidade tem de economizar para se pagar. Por isso, as condições de retorno são calculadas no sentido inverso: em vez de prometer uma economia, elas mostram a **economia mínima que paga o custo**, em kWh ou em m³. A conversão para reais usa tarifas públicas homologadas da cidade de São Paulo, onde fica a bancada (Tabela 3-D), e não a tarifa de um cliente.
+
+<div align="center">
+<sub>Tabela 3-D – Tarifas de referência usadas nas condições de retorno</sub>
+</div>
+
+| Utilidade | Tarifa | Valor | Fonte e data | Premissa |
+| --- | --- | ---: | --- | --- |
+| Energia elétrica | Enel SP, subgrupo B3 (comercial), modalidade convencional: TUSD de R$ 472,42/MWh e TE de R$ 316,96/MWh | R$ 0,78938/kWh | ANEEL, Resolução Homologatória nº 3.596, de 30/06/2026, em vigor de 04/07/2026 a 03/07/2027 [<sup>58</sup>](#r58) | Sem ICMS, PIS/Cofins e bandeira tarifária. Com os tributos, a tarifa paga é maior e a economia necessária, menor. Clientes atendidos em alta tensão (grupo A) ou no mercado livre têm outra tarifa |
+| Água e esgoto | Sabesp, capital, categoria comercial, faixa acima de 50 m³/mês: água a R$ 31,84/m³ e esgoto a R$ 31,84/m³ | R$ 63,68/m³ | ARSESP, Deliberação nº 1.749, de 01/12/2025, Tabela 1, em vigor desde 01/01/2026 [<sup>57</sup>](#r57) | Vale para o m³ economizado por um edifício que consome mais de 50 m³ por mês. Supõe esgoto cobrado sobre o mesmo volume de água. Para 2027, a Deliberação ARSESP nº 1.874, de 30/11/2026, reajusta a tabela e troca o PIS/Cofins pelos novos tributos CBS e IBS |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026), com base em [<sup>57</sup>](#r57) e [<sup>58</sup>](#r58).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;A economia necessária por mês é o custo recorrente da Tabela 3-B somado ao hardware da Tabela 3-A (R$ 1.792,71) dividido pelo número de meses do retorno. A Tabela 3-E mostra essa economia em reais e o que ela representa se vier só de energia, só de água ou de um vazamento contínuo evitado. Na prática, a economia pode vir das duas utilidades juntas, e o que vale é a soma em reais.
+
+<div align="center">
+<sub>Tabela 3-E – Economia mínima por mês para a configuração de entrada se pagar</sub>
+</div>
+
+| Cenário | Objetivo | Economia necessária (R$/mês) | Só em energia (kWh/mês) | Só em água (m³/mês) | Vazamento contínuo equivalente (L/h) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Protótipo | Pagar o custo recorrente | 14,94 | 18,9 | 0,23 | 0,33 |
+| Protótipo | Pagar também o hardware em 24 meses | 89,64 | 113,6 | 1,41 | 1,96 |
+| Protótipo | Pagar também o hardware em 12 meses | 164,33 | 208,2 | 2,58 | 3,58 |
+| Produção | Pagar o custo recorrente | 311,58 | 394,7 | 4,89 | 6,80 |
+| Produção | Pagar também o hardware em 24 meses | 386,28 | 489,3 | 6,07 | 8,42 |
+| Produção | Pagar também o hardware em 12 meses | 460,97 | 584,0 | 7,24 | 10,05 |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026). Energia = R$ ÷ 0,78938; água = R$ ÷ 63,68; vazamento = m³ × 1.000 ÷ 720 h (mês de 30 dias).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;Por exemplo, no cenário de produção, a unidade paga o custo recorrente se evitar 4,89 m³ de água por mês, o mesmo que um vazamento contínuo de 6,8 L/h passando despercebido. A conta usa os R$ 63,68/m³ de água e esgoto da faixa acima de 50 m³ por mês, então vale para um edifício que continue nessa faixa depois da economia, ou seja, que consuma pelo menos 54,89 m³ por mês antes dela. Se a economia levar o consumo para uma faixa inferior, o m³ economizado nessa faixa vale menos, e a economia necessária em m³ fica maior. Esses números são condições, e não economias medidas. Na bancada, a POC mostrou que detecta a passagem de água ([CT55](#ct55)) e o vazamento no piso ([CT43](#ct43)), mas a economia real só pode ser medida no piloto, comparando o consumo antes e depois da instalação (seção 3.1.3.5). Como a instalação, a configuração, a manutenção e alguns itens de campo ainda estão sem valor (seção 3.1.8.1), a economia necessária real será maior.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Na Review da Sprint 4, os parceiros pediram que o consumo fosse comparado por área e por ocupante, e não em valores brutos. Aplicando a mesma régua ao cenário de produção com retorno em 12 meses e à base da Tabela 29 (10.000 m² e 452 ocupantes), a economia necessária equivale a **0,70 kWh/m²·ano** ou **15,50 kWh/ocupante·ano** em energia, ou a **0,53 L/ocupante·dia** em água. A Tabela 29 é a base de teste da bancada, e não um edifício da JLL. Em um edifício real, basta dividir a economia anual pela área útil e pela média de ocupantes cadastradas ([**RN05**](#rn05)): quanto maior o edifício, menor a economia por m² que paga a unidade.
+
+&nbsp;&nbsp;&nbsp;&nbsp;A unidade também pode se pagar evitando falhas. No cenário de produção, ela custa pelo menos R$ 5.531,66 no primeiro ano (o hardware cotado mais R$ 3.738,95 de custo recorrente estimado) e R$ 3.738,95 nos anos seguintes. Esse é um custo parcial: instalação, configuração, manutenção e os itens de campo ainda sem cotação (placa de circuito impresso, sensor de temperatura de contato e acelerômetro industrial) ficam de fora e podem aumentar a economia necessária. Se os valores da seção 3.1.8.1 mudarem, a Tabela 3-E e este valor precisam ser recalculados. Se as manutenções corretivas evitadas no ponto monitorado somarem mais do que isso em um ano, a unidade se paga sem contar a água e a energia. O custo médio de uma intervenção corretiva da JLL não está disponível, então essa condição fica como premissa a confirmar. Como ordem de grandeza, o guia de boas práticas de operação e manutenção do Departamento de Energia dos EUA cita médias de programas de manutenção preditiva na indústria: redução de 25% a 30% nos custos de manutenção, de 70% a 75% nas quebras e de 35% a 45% no tempo de parada [<sup>59</sup>](#r59). São médias da indústria norte-americana, e não resultados da EcoFluxo, e por isso não entram no cálculo.
+
+##### Ganhos não financeiros
+
+&nbsp;&nbsp;&nbsp;&nbsp;Parte do valor da configuração de entrada não aparece nas condições de retorno. Esses ganhos ficam separados do cálculo financeiro:
+
+- **Sustentabilidade:** a medição contínua de energia e de água cobre as duas categorias do LEED v4.1 O+M que a plataforma mede (energia, com 33 pontos, e água, com 15), e a plataforma calcula as emissões de CO₂e de escopo 2 a partir da energia medida (Tabela 31). Isso atende ao pedido dos parceiros, na Review da Sprint 4, de calcular as emissões com os dados já coletados, sem depender de consultoria no fim do ano. A plataforma reúne evidências, mas não certifica o edifício;
+- **Prevenção de paradas:** o técnico recebe o alerta antes que a anomalia vire falha nos ativos críticos ([**RN03**](#rn03)), e o coordenador é avisado se ninguém atender. O técnico deixa de saber do problema pela reclamação dos ocupantes (seção 3.2.2);
+- **Apoio à manutenção:** o histórico de alertas, o estado de cada ativo e a ficha técnica ([**RF09**](#rf09)) ajudam a planejar as visitas e a investigar falhas que se repetem;
+- **Dados confiáveis e da própria JLL:** leituras com falha de sensor ficam fora dos indicadores ([**RN08**](#rn08)), e os dados ficam com a JLL, sem depender de um fornecedor para acessá-los (seção 3.1.3.1).
+
+##### O que já funciona na POC e o que é visão futura
+
+&nbsp;&nbsp;&nbsp;&nbsp;Na Review da Sprint 4, os parceiros pediram que o grupo separasse o que já está pronto do que é visão futura, porque o mercado de *facilities* tem resistência a adotar tecnologia. A Tabela 3-F faz essa separação para o cenário de entrada.
+
+<div align="center">
+<sub>Tabela 3-F – O que a POC já entrega e o que fica para depois</sub>
+</div>
+
+| Tema | Já funciona na POC | Visão futura |
+| --- | --- | --- |
+| Hardware | Uma unidade em protoboard, com o `TUF-2000M` e o `SCT-013-030` testados na bancada e os demais sensores da Tabela 3-C | O `MUF-020M1` da lista da JLL e o `SCT-013-100` previstos no orçamento, placa de circuito impresso, caixa IP65, sensor de temperatura de contato e acelerômetro industrial (seções 3.1.7 e 3.1.8.1) |
+| Conectividade | Wi-Fi de 2,4 GHz com senha e cartão microSD para as quedas de rede | 4G, LoRaWAN ou Wi-Fi corporativo com login individual ([**RF03**](#rf03)) |
+| Alertas | Alerta por limite cadastrado, com severidade, escalonamento após 30 minutos, LEDs e buzzer | Manutenção preditiva alinhada aos ciclos de preventiva da JLL ([**RN04**](#rn04)) |
+| Consumo e ESG | Consumo em kWh e m³, fechamento do dia anterior, indicadores por ocupante e por m², CO₂e de escopo 2 e exportação | Desperdício em reais, com a tarifa de cada cliente ([**RN06**](#rn06)), e comparação entre edifícios reais da JLL |
+| Atendimento | Ficha técnica para o técnico, sem abrir ordem de serviço | Integração com o sistema de chamados da JLL ([**RN02**](#rn02)) |
+| Escala | Uma bancada, com a nuvem nos planos gratuitos do cenário de protótipo | Vários pontos e edifícios, com a nuvem nos planos pagos da Tabela 3-B |
+| Retorno | Condições de retorno calculadas (Tabela 3-E) | Economia medida no piloto, antes e depois da instalação |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+##### Premissas do cenário de entrada
+
+1. As tarifas da Tabela 3-D são públicas, da cidade de São Paulo. Em um cliente real, valem a tarifa e a faixa de consumo da conta dele.
+2. A tarifa de energia está sem tributos e sem bandeira, o que deixa a economia necessária do lado conservador.
+3. A tarifa de água supõe que o edifício continue acima de 50 m³ por mês depois da economia e que o esgoto seja cobrado sobre o mesmo volume. Se o consumo cair para uma faixa inferior, o m³ economizado nessa faixa vale menos.
+4. O retorno é simples, sem juros nem inflação, e usa um custo parcial: não inclui instalação, configuração, manutenção e os itens de campo ainda sem cotação.
+5. O vazamento equivalente supõe um mês de 30 dias com vazamento contínuo.
+6. A normalização usa a base de teste da Tabela 29, e não um edifício da JLL.
+7. O custo médio de uma intervenção corretiva da JLL não está disponível. As médias do Departamento de Energia dos EUA servem só como ordem de grandeza.
+8. O público supõe Wi-Fi de 2,4 GHz na casa de máquinas. Sem ele, o custo de 4G ou LoRaWAN precisa ser somado.
+
+&nbsp;&nbsp;&nbsp;&nbsp;As premissas que não forem confirmadas até a entrega aparecem como recomendação na seção 4.
+
 ## 3.2. Domínio de Fundamentos de Experiência de Usuário
 
 #### Distinção Fundamental entre Consumidor (Cliente B2B / Decisor) e Usuário (Operador da Solução)
@@ -3602,13 +3805,18 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 | Usuário | Tópico | Ação | Permissão |
 |---|---|---|---|
-| `esp32-bancada-01` | `jll/predio-01/bancada-01/#` | Publicar e assinar | Permitir |
-| `mqttx-web` | `jll/#` | Publicar e assinar | Permitir |
+| `esp32-bancada-01` e `esp1` (contas de dispositivo) | `jll/predio-01/bancada-01/telemetria`, `.../telemetria/lote`, `.../status`, `.../evento/#` e `.../sync/pedido` | Publicar | Permitir |
+| `esp32-bancada-01` e `esp1` (contas de dispositivo) | `jll/predio-01/bancada-01/comando`, `.../comando/buzzer` e `.../sync/resposta` | Assinar | Permitir |
+| `ecofluxo-backend` | `jll/+/+/telemetria`, `jll/+/+/telemetria/lote`, `jll/+/+/status`, `jll/+/+/evento/#` e `jll/+/+/sync/pedido` | Assinar | Permitir |
+| `ecofluxo-backend` | `jll/+/+/comando`, `jll/+/+/comando/buzzer` e `jll/+/+/sync/resposta` | Publicar | Permitir |
+| `mqttx-web` e `lo` (monitoramento) | `jll/#` | Assinar (só leitura) | Permitir |
 | Todos os usuários | `#` | Publicar e assinar | Negar |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;Na revisão de segurança da sprint 5, as regras passaram ao privilégio mínimo da Tabela 27, aplicadas no console em 13/12/2026, no lugar das permissões amplas anteriores (`jll/#` com publicação e assinatura para o `mqttx-web` e o backend, e `jll/predio-01/bancada-01/#` para as contas de dispositivo). A conta da placa só publica nas próprias saídas e só assina os próprios comandos, então não consegue publicar um comando nem uma resposta de sincronização, nem para si mesma. Comandos e respostas de sincronização só podem ser publicados pela conta do backend, que é o único serviço autorizado. O `mqttx-web` virou só leitura, para acompanhar os testes sem poder acionar o LED ou o buzzer. As pessoas não usam o broker diretamente: quem pode acionar cada dispositivo é decidido pelo painel, que só deixa o técnico agir nos prédios dele ([**RF01**](#rf01)). Para revogar um dispositivo ou o cliente de testes, basta trocar a senha ou apagar o usuário em *Access Control > Authentication*: a conexão seguinte é recusada, e a placa precisa de um `segredos.h` novo. O console fica no modo em que um pedido sem regra correspondente é permitido, então a negação geral de `#` é indispensável: é ela que bloqueia todo o resto. Com as regras ativas, o backend reconectou e o broker aceitou as oito assinaturas dele. Como o console avalia as regras de cada usuário antes da negação geral, uma assinatura recusada aparece no dispositivo como status `sem_comando` (seção 3.4.3.23).
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os usuários foram criados em *Access Control > Authentication*, e o endereço e o certificado estão em *Deployment Overview* (Figura 22). No MQTTX Web, a conexão usa os dados da Tabela 26, e a assinatura de `jll/predio-01/bancada-01/#` com QoS 1 mostra todas as mensagens do dispositivo (Figura 23). Em 17/11/2026, um teste sem o ESP32, publicando `{"msg": "hello"}` em `jll/predio-01/bancada-01/teste`, confirmou que o login, o TLS, as permissões e a assinatura funcionam. Para conectar o ESP32, o `segredos.example.h` é copiado para `segredos.h`, e os valores de exemplo são trocados pelo nome e senha do Wi-Fi de 2,4 GHz, pelo endereço, usuário e senha da Tabela 26 e pelas linhas do certificado, cada uma entre aspas e terminada em `\n`. Na sprint 4, o arquivo ganhou a senha da rede do portal de configuração (`SENHA_AP_PORTAL`, de 8 a 63 caracteres), e o Wi-Fi do arquivo passou a ser a rede reserva, usada só enquanto nenhuma rede for salva pelo portal.
 
@@ -3626,7 +3834,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 #### 3.4.3.23. Funcionamento da comunicação MQTT
 
-&nbsp;&nbsp;&nbsp;&nbsp;O firmware usa o cliente MQTT do ESP-IDF, já incluído no pacote do ESP32, no lugar do PubSubClient, porque ele publica com QoS 1: o broker confirma cada mensagem, o que a fila do cartão precisa para só avançar depois do recebimento ([**RF03**](#rf03)). O Wi-Fi e o MQTT rodam em tarefas próprias, então uma queda da rede ou do broker não interrompe a medição, o cartão, o LCD nem o botão, e não aciona o watchdog. Ao conectar, o ESP32 publica `online` em `jll/predio-01/bancada-01/status`, e a mensagem fica retida no broker. Se a conexão cair sem aviso, o próprio broker publica `offline` no mesmo tópico cerca de 15 s depois. O MQTT tenta reconectar a cada 5 s, e o Wi-Fi recebe um novo pedido de conexão a cada 10 s enquanto estiver fora. Durante a queda, o LED amarelo indica falta de Wi-Fi, e o amarelo com o azul indica Wi-Fi sem broker. O serial mostra a rede e o endereço IP, mas nunca as senhas. Os tópicos seguem `jll/{propriedade}/{ativo}/{subtopico}`, com os valores provisórios `predio-01` e `bancada-01`, conforme o Quadro 11 e o [guia do código-fonte](outros/guia-codigo-fonte.md#comunicação-mqtt).
+&nbsp;&nbsp;&nbsp;&nbsp;O firmware usa o cliente MQTT do ESP-IDF, já incluído no pacote do ESP32, no lugar do PubSubClient, porque ele publica com QoS 1: o broker confirma cada mensagem, o que a fila do cartão precisa para só avançar depois do recebimento ([**RF03**](#rf03)). O Wi-Fi e o MQTT rodam em tarefas próprias, então uma queda da rede ou do broker não interrompe a medição, o cartão, o LCD nem o botão, e não aciona o watchdog. Ao conectar, o ESP32 assina os tópicos de comando e só publica `online` em `jll/predio-01/bancada-01/status`, retido no broker, depois que o broker confirma as três assinaturas (SUBACK). Se a ACL recusar alguma, ele publica `sem_comando` e os LEDs mostram a combinação de "sem broker", para o painel não exibir como pronto um dispositivo que não receberia alertas. Se a conexão cair sem aviso, o próprio broker publica `offline` no mesmo tópico cerca de 15 s depois. O MQTT tenta reconectar a cada 5 s, e o Wi-Fi recebe um novo pedido de conexão a cada 10 s enquanto estiver fora. Durante a queda, o LED amarelo indica falta de Wi-Fi, e o amarelo com o azul indica Wi-Fi sem broker. O serial mostra a rede e o endereço IP, mas nunca as senhas. Os tópicos seguem `jll/{propriedade}/{ativo}/{subtopico}`, com os valores provisórios `predio-01` e `bancada-01`, conforme o Quadro 11 e o [guia do código-fonte](outros/guia-codigo-fonte.md#comunicação-mqtt).
 
 &nbsp;&nbsp;&nbsp;&nbsp;A cada ciclo de 10 s, depois de gravar no cartão, o ESP32 publica em `{base}/telemetria` uma mensagem JSON por medição, com os sete campos do [**RF05**](#rf05) e os campos de ordenação e desduplicação da tabela `telemetry` do banco (`pulsos`, `amostra`, `boot_id`, `uptime_s` e `hora_valida`), como no exemplo abaixo. O `sensor_id` é o modelo do sensor (`YF-S201`, `SCT-013+ZMPT101B`, `NIVEL-AGUA`, `AHT10` e `VL53L0X`), e a hora vem do NTP (`pool.ntp.br`), sincronizado quando o Wi-Fi conecta. Leituras com falha também são publicadas, com `STATUS_SENSOR_FAULT` ([**RN08**](#rn08)). Sem conexão, o ciclo fica só no cartão, e a serial mostra `MQTT=OFF` no lugar da quantidade de medições publicadas.
 
@@ -3638,7 +3846,9 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;O botão do `GPIO 35` usa *debouncing* por hardware: o filtro RC (2 × 10 kΩ e 100 nF) suaviza a trepidação do contato, com constantes de tempo de cerca de 2 ms na subida e 1 ms na descida, e o firmware não usa janela de tempo; os limiares de 1500 mV e 2200 mV só separam pressionado de solto, como um gatilho com histerese. O circuito está no [guia de montagem](outros/montagem-prototipo-fisico.md#botão-de-troca-de-tela).
 
-&nbsp;&nbsp;&nbsp;&nbsp;Cada toque no botão publica em `{base}/evento/botao` o número do acionamento, a tela exibida no LCD e a hora. O dispositivo assina `{base}/comando` e `{base}/comando/buzzer` (e, a partir da sprint 4, `{base}/sync/resposta`, da sincronização do cartão), aceitando dois comandos JSON: `{"comando":"led_alerta","acao":"ligar"}` / `{"comando":"led_alerta","acao":"desligar"}`, que liga ou desliga o alerta nos LEDs já montados (o LED amarelo S02 passa a piscar a cada 0,5 s com o verde aceso; nas demais combinações o amarelo fica fixo, então o alerta não se confunde com as falhas, e com outras falhas ativas ele entra no rodízio das combinações), e `{"comando":"buzzer","acao":"on","alerta_id":"<id>"}` / `{"comando":"buzzer","acao":"off"}` (`alerta_id` opcional; aceitando também `"ON"`/`"OFF"` e `"ligar"`/`"desligar"`), que liga o buzzer ativo no `GPIO 13` por **5 segundos** com desligamento automático não bloqueante (ou desliga imediatamente ao receber `off`), verificando antes se o estado já era o pedido ou se aquele mesmo `alerta_id` já concluiu o ciclo de 5 s. A mensagem recebida passa da tarefa do MQTT para o `loop()` por uma fila e só ali é validada: texto que não é JSON, campo ausente, comando ou ação desconhecidos, mensagem vazia ou com mais de 128 bytes são ignorados, com uma linha na serial e sem alterar nenhum LED nem o buzzer ([**RF06**](#rf06)). O alerta visual nos LEDs também liga quando a temperatura do ambiente chega a 35 °C, limiar de bancada avaliado no próprio ESP32. Na operação, os limiares por ativo ficam na plataforma, que envia `led_alerta` retido em `{base}/comando` para alertas de Atenção e Crítico e envia `buzzer` (`on`/`off`) retido em `{base}/comando/buzzer` para alertas de severidade Crítico, garantindo sincronização mesmo após quedas de rede ou reinício do ESP32 ([**RF08**](#rf08)).
+&nbsp;&nbsp;&nbsp;&nbsp;Cada toque no botão publica em `{base}/evento/botao` o número do acionamento, a tela exibida no LCD e a hora. O dispositivo assina `{base}/comando` e `{base}/comando/buzzer` (e, a partir da sprint 4, `{base}/sync/resposta`, da sincronização do cartão), aceitando dois comandos JSON: `{"comando":"led_alerta","acao":"ligar"}` / `{"comando":"led_alerta","acao":"desligar"}`, que liga ou desliga o alerta nos LEDs já montados (o LED amarelo S02 passa a piscar a cada 0,5 s com o verde aceso; nas demais combinações o amarelo fica fixo, então o alerta não se confunde com as falhas, e com outras falhas ativas ele entra no rodízio das combinações), e `{"comando":"buzzer","acao":"on","alerta_id":"<id>"}` / `{"comando":"buzzer","acao":"off"}` (`alerta_id` opcional; aceitando também `"ON"`/`"OFF"` e `"ligar"`/`"desligar"`), que liga o buzzer ativo no `GPIO 13` por **5 segundos** com desligamento automático não bloqueante (ou desliga imediatamente ao receber `off`), verificando antes se o estado já era o pedido ou se aquele mesmo `alerta_id` já concluiu o ciclo de 5 s. A mensagem recebida passa da tarefa do MQTT para o `loop()` por uma fila e só ali é validada: texto que não é JSON, campo ausente, comando ou ação desconhecidos, mensagem vazia ou com mais de 128 bytes são ignorados, com uma linha na serial e sem alterar nenhum LED nem o buzzer ([**RF06**](#rf06)). A partir da sprint 5, cada mensagem leva o tópico de origem: `{base}/comando` só aceita `led_alerta` e `{base}/comando/buzzer` só aceita `buzzer`, para que uma ACL por tópico isole de fato as duas saídas. Só uma mensagem inteira chega à execução: uma que chegue em pedaços é descartada antes de qualquer GPIO. A fila tem 4 posições e, quando enche, descarta a ordem mais antiga, porque a última é a que vale. Cada descarte é publicado em `{base}/evento/comando` e gravado pelo backend na auditoria (`audit_logs`, ação `comando_descartado`).
+
+&nbsp;&nbsp;&nbsp;&nbsp;Na reconexão, o broker reentrega as mensagens retidas, marcadas como retidas. O firmware segue uma regra por tipo de comando. O LED de alerta é um estado persistente e é restaurado. No buzzer, só o `off` retido é aplicado. Um `on` (toque de 5 s) ou um `bipe` retidos são eventos de quando foram publicados e não tocam de novo. Um toque em curso desliga sozinho em 5 s (e o aviso em bipes, também em 5 s), por um temporizador do `loop()` que não depende da rede: a perda do Wi-Fi ou do broker durante o toque não impede o desligamento. Na resposta da sincronização, o pedido leva um número aleatório (`pedido`), novo a cada envio, e o backend o devolve. O ESP32 só aceita a resposta com o número do pedido em curso, enquanto espera por ela, e descarta uma resposta antiga, repetida ou de outro cliente. O alerta visual nos LEDs também liga quando a temperatura do ambiente chega a 35 °C, limiar de bancada avaliado no próprio ESP32. Na operação, os limiares por ativo ficam na plataforma, que envia `led_alerta` retido em `{base}/comando` para alertas de Atenção e Crítico e envia `buzzer` (`on`/`off`) retido em `{base}/comando/buzzer` para alertas de severidade Crítico, garantindo sincronização mesmo após quedas de rede ou reinício do ESP32 ([**RF08**](#rf08)).
 
 &nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, os LEDs ganharam estas combinações, além das da Tabela 19:
 
@@ -3659,7 +3869,8 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 - **Leituras durante a queda:** na Sprint 3 ficavam apenas no cartão microSD. Na Sprint 4, o envio ordenado com sincronização (`sync/*`, `telemetria/lote`, reconstrução de `hora_origem` e `uq_telemetry_dedup`) foi implementado no firmware e no backend (seção 3.4.4.8) e comprovado no [CS05](#cs05), restando o ensaio de 24 h do [**RNF05**](#rnf05);
 - **Limiar local:** o limiar de 35 °C é fixo no firmware e vale só para a temperatura, e mudá-lo exige regravar o ESP32. Por isso, na operação, a regra fica na plataforma;
-- **Rede (`RF03`):** o ESP32 conecta-se apenas a redes **Wi-Fi 2,4 GHz `WPA2-PSK`** (SSID e senha). Redes corporativas com login individual (`WPA2-Enterprise / 802.1X`, como `eduroam`) e portais cativos externos ficam fora do MVP;
+- **Rede (`RF03`):** o ESP32 conecta-se apenas a redes **Wi-Fi 2,4 GHz `WPA2-PSK`** (SSID e senha). Redes corporativas com login individual (`WPA2-Enterprise / 802.1X`, como `eduroam`) e portais cativos externos ficam fora do MVP. Na sprint 5, o portal passou a marcar essas redes como não suportadas antes de pedir a senha e a testar a rede antes de salvá-la (Wi-Fi, IP e broker), mostrando em qual etapa a falha aconteceu. Redes só de 5 GHz não aparecem na busca, porque o rádio do ESP32 não opera nessa faixa; digitadas pelo nome, o teste avisa que a rede não foi encontrada e que pode ser de 5 GHz;
+- **Segredos na placa:** o TLS protege os dados em trânsito. O ESP32 confere o certificado do broker pela CA do `segredos.h` e o nome do servidor, e recusa um broker com certificado inválido. O armazenamento é outro controle: a senha do Wi-Fi salva pelo portal fica em texto aberto na NVS, e a senha do broker fica no firmware, porque a criptografia da flash não está ativada nesta versão. Quem tiver a placa nas mãos consegue lê-las. A mitigação é revogar a conta no EMQX (Tabela 27) e trocar a senha do Wi-Fi do prédio se uma placa for perdida. Para a operação, recomenda-se ativar a criptografia da flash e da NVS do ESP32;
 - **Plano gratuito:** a cota mensal limita as sessões e o tráfego, e o broker depende de um serviço externo. No `PERFIL_DEV`, a telemetria soma cerca de 30 MB por dia, e cada assinante, como o MQTTX Web, recebe o mesmo volume. Ligada sem parar, a bancada esgotaria a cota de 1 GB em menos de um mês, então deve ficar ligada só durante os testes. Para a operação nos prédios da JLL, a escolha precisa ser revista;
 - **Identificadores provisórios:** `predio-01`, `bancada-01` e `esp32-bancada-01` valem até o cadastro dos ativos ([**RF02**](#rf02));
 - **Memória:** com todos os sensores e a rede, o firmware ocupa 87% da flash, e as próximas funções podem exigir outro esquema de partição;
@@ -4614,6 +4825,8 @@ Também inclua figuras da versão final do protótipo físico e dashboards, alé
 
 &nbsp;&nbsp;&nbsp;&nbsp;Recomenda-se à JLL iniciar um piloto supervisionado em uma casa de máquinas, com poucos ativos e limiares aprovados pela equipe de *Facilities*. Antes de ampliar o uso, recomenda-se conferir as medições com instrumentos de referência e verificar a recuperação dos registros após interrupções prolongadas de rede. O piloto permitirá avaliar a confiabilidade das leituras e dos alertas antes do uso em decisões operacionais e relatórios de consumo.
 
+&nbsp;&nbsp;&nbsp;&nbsp;Para o business plan da seção 3.1.8, recomenda-se confirmar no piloto as premissas que o grupo não conseguiu validar. São elas: a tarifa de energia e de água e a faixa de consumo do edifício escolhido, que substituem as tarifas públicas da Tabela 3-D; o custo médio de uma intervenção corretiva nos ativos monitorados, que define a condição de retorno pela prevenção de falhas; o prazo de retorno que o cliente aceita; e o custo de instalação e configuração. Recomenda-se também medir o consumo do ponto monitorado antes da instalação, para que a economia passe a ser medida, e não só calculada, e cadastrar a área útil e a média de ocupantes do edifício no lugar da base de teste da Tabela 29.
+
 # <a name="c5"></a>5. Referências
 
 <a id="r1"></a>[1] INSTITUTO DE TECNOLOGIA E LIDERANÇA (INTELI). **TAPI – Projeto Parceiro JLL**: 1AMD4 – Solução para IoT. São Paulo: Inteli, 2026. Documento interno.
@@ -4715,6 +4928,24 @@ Também inclua figuras da versão final do protótipo físico e dashboards, alé
 <a id="r49"></a>[49] BUILDINGGREEN. **LEED v4.1 fact sheet**. Brattleboro: BuildingGreen, [2019]. Disponível em: https://www.buildinggreen.com/sites/default/files/leed_v4.1_fact_sheet.pdf. Acesso em: 30 nov. 2026.
 
 <a id="r50"></a>[50] FACILITIESNET. **LEED v4.1 Performance Scores**: a primer on new prerequisites. [S. l.]: FacilitiesNet, [2019]. Disponível em: https://facilitiesnet.com/green/article.aspx?id=17873. Acesso em: 30 nov. 2026.
+
+<a id="r51"></a>[51] ALPHA VANTAGE. **Currency exchange rate**: USD para BRL. [S. l.]: Alpha Vantage, 2026. Cotação de 09 dez. 2026: R$ 5,6916 por US$ 1,00. Acesso em: 9 dez. 2026.
+
+<a id="r52"></a>[52] EMQX. **Pricing and billing**: EMQX Cloud Serverless. [S. l.]: EMQX, 2026. Disponível em: https://docs.emqx.com/en/cloud/latest/price/pricing.html. Acesso em: 14 dez. 2026.
+
+<a id="r53"></a>[53] SUPABASE. **Pricing**. [S. l.]: Supabase, 2026. Disponível em: https://supabase.com/pricing.md. Acesso em: 9 dez. 2026.
+
+<a id="r54"></a>[54] RENDER. **Pricing**. [S. l.]: Render, 2026. Disponível em: https://render.com/pricing.md. Acesso em: 9 dez. 2026.
+
+<a id="r55"></a>[55] VERCEL. **Pricing**. [S. l.]: Vercel, 2026. Disponível em: https://vercel.com/pricing. Acesso em: 9 dez. 2026.
+
+<a id="r56"></a>[56] STATERI, Julia. **Componentes que serão adquiridos pela JLL**. Mensagem no canal #2026-2b-t26. São Paulo: Slack do Inteli, 23 nov. 2026. Mensagem de comunicação interna.
+
+<a id="r57"></a>[57] AGÊNCIA REGULADORA DE SERVIÇOS PÚBLICOS DO ESTADO DE SÃO PAULO (ARSESP). **Deliberação ARSESP nº 1.749, de 1º de dezembro de 2025**. Dispõe sobre os valores das tarifas dos serviços de abastecimento de água e esgotamento sanitário prestados pela SABESP aos municípios integrantes da URAE-1 - Sudeste. Diário Oficial do Estado de São Paulo, São Paulo, 1 dez. 2025. Anexo I, Tabela 1. Disponível em: https://urae1.sp.gov.br/wp-content/uploads/sites/26/2025/12/da9e24d0-4126-4ec2-8703-f249d5d52ff7.pdf. Acesso em: 13 dez. 2026.
+
+<a id="r58"></a>[58] AGÊNCIA NACIONAL DE ENERGIA ELÉTRICA (ANEEL). **Resolução Homologatória nº 3.596, de 30 de junho de 2026**. Homologa o resultado do Reajuste Tarifário Anual de 2026 da Enel Distribuição São Paulo S.A. Brasília: ANEEL, 2026. Anexo, Tabela 2. Disponível em: https://www.enel.com.br/content/dam/enel-br/megamenu/para-voc%C3%AA/REH%203596.2026%20Enel%20SP.pdf. Acesso em: 13 dez. 2026.
+
+<a id="r59"></a>[59] SULLIVAN, G. P. *et al*. **Operations & Maintenance Best Practices**: a guide to achieving operational efficiency. Release 3.0. Richland: Pacific Northwest National Laboratory; Washington, DC: U.S. Department of Energy, Federal Energy Management Program, 2010. Seção 5.4. Disponível em: https://www.energy.gov/sites/default/files/2020/04/f74/omguide_complete_w-eo-disclaimer.pdf. Acesso em: 13 dez. 2026.
 
 # <a name="c6"></a>6. Anexos
 

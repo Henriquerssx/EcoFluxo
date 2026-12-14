@@ -562,7 +562,7 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
           <main className={'panel' + (anim ? ' anim' : '')} id="main" ref={mainRef}>
             <AvisoConexao pwa={pwa} atualizadoEm={(perfil === 'gestor' ? (recebido ? D.atualizadoEm : null) : perfil === 'consultor' ? indD?.atualizadoEm : campoD?.atualizadoEm) ?? null} />
             {tela === 'ativos' ? <TelaAtivos d={ativosD} aviso={aviso} aoMudar={() => void carregarTela('ativos')} versao={versao} />
-              : tela === 'alertas' ? <TelaAlertas d={alertasD} abrirId={alertaSel} aoAbrir={setAlertaSel} />
+              : tela === 'alertas' ? <TelaAlertas d={alertasD} abrirId={alertaSel} aoAbrir={setAlertaSel} versao={versao} />
               : tela === 'limites' ? <TelaLimites aviso={aviso} />
               : tela === 'fechamento' ? <TelaFechamento />
               : tela === 'indicadores' ? <TelaIndicadores d={indD} edificio={edificio} gatilho={gatilho} irExportar={() => irTela('exportar')} />

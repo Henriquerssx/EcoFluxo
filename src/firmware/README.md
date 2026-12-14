@@ -129,6 +129,8 @@ Em conformidade com o **RNF06**, nenhuma senha de Wi-Fi, credencial do broker MQ
 
 ## Configuração, compilação e gravação
 
+> **Atenção, ordem de implantação (a partir da Sprint 5):** atualize o **backend** antes de gravar este firmware no ESP32. O firmware envia um número de pedido (`pedido`) na sincronização do microSD (`{base}/sync/pedido`) e só aceita a resposta que devolve esse número. O backend anterior não devolve o campo, então, com ele, o ESP32 descarta todas as respostas e a sincronização nunca se completa. As leituras continuam gravadas no cartão, e o envio segue pelo cursor local enquanto ele é válido. Mas depois de um corte de energia, sem cursor válido, o que ficou no cartão não é reenviado até o backend ser atualizado. O backend novo continua respondendo como antes ao firmware anterior, então atualizar o backend primeiro não quebra nada.
+
 ### Pré-requisitos
 * **Arduino IDE 2.x** ou **`arduino-cli`** instalado;
 * Cabo USB de dados conectado ao ESP32 (driver CP210x ou CH340, conforme a placa);
@@ -200,7 +202,11 @@ arduino-cli monitor -p <PORTA_SERIAL> -c baudrate=115200
 Se precisar trocar a rede Wi-Fi sem regravar o firmware:
 1. Segure o botão físico (`GPIO 35`) por **10 segundos** até abrir a rede **`EcoFluxo`**.
 2. Conecte-se pelo celular ou computador usando a senha definida em `SENHA_AP_PORTAL` e acesse **`http://4.3.2.1`**.
-3. Escolha uma rede **Wi-Fi 2,4 GHz** (SSID e senha) e salve — o ESP32 armazena na NVS e conecta sem reiniciar. Sem salvar, o portal fecha automaticamente após 5 minutos.
+3. Escolha uma rede **Wi-Fi 2,4 GHz** na lista ou digite o nome dela (redes ocultas ou que não aparecem), informe a senha e toque em **Testar e salvar**. A lista marca as redes **corporativas (WPA2-Enterprise)** e as de segurança antiga (WEP/WPA) como não suportadas, sem permitir escolhê-las. Redes de 5 GHz não aparecem, porque o rádio do ESP32 só opera em 2,4 GHz.
+4. Antes de gravar, o ESP32 **testa a rede** e a página `/status` mostra o progresso: **Wi-Fi (senha aceita) → IP obtido → plataforma conectada** (broker com TLS e assinaturas confirmadas). Se uma etapa falhar, a página indica qual, explica a causa (senha recusada, rede não encontrada ou só 5 GHz, segurança não suportada, sem DHCP, porta 8883 bloqueada) e permite tentar de novo **sem reiniciar**; a rede salva antes continua valendo. Se só a etapa da plataforma falhar, dá para usar a rede assim mesmo (as leituras ficam no microSD até o broker voltar).
+5. Com as três etapas aprovadas, a rede vai para a NVS num registro único (versão, SSID, senha e verificação, gravados numa só operação) e o portal fecha em 8 s, com o ESP32 já conectado. Sem salvar, o portal fecha automaticamente após 5 minutos sem atividade.
+
+Segurança do portal: ele só atende pela própria rede `EcoFluxo` (nunca pela rede do prédio durante o teste), o DNS cativo fica desligado durante o teste e todo pedido que altera algo leva um código da sessão, gerado a cada abertura pelo botão físico. Sem o código válido, o pedido é recusado e a rede salva não muda.
 
 ### 6. Executar o protótipo simulado (Wokwi)
 
@@ -224,7 +230,8 @@ O simulador da Sprint 1 está disponível online em [wokwi.com/projects/47842081
 | Aviso de compilação citando `segredos.h` ausente | A verificação na IDE conclui com *placeholders* (`segredos.example.h`), mas para gravar e conectar no hardware real copie `segredos.example.h` para `segredos.h` dentro de `prototipo-fisico/sketch/` e preencha os campos. |
 | Erro `static_assert` em `SENHA_AP_PORTAL` | A senha do portal cativo (WPA2) precisa ter entre **8 e 63 caracteres**. |
 | Erro de compilação por biblioteca ausente (`Adafruit_SH110X.h`, `VL53L0X.h`, `LiquidCrystal_I2C.h`) | Instale todas as bibliotecas externas listadas na tabela acima (incluindo `Adafruit SH110X`, exigida pelo pacote `Adafruit AHTX0`). |
-| ESP32 não conecta ao Wi-Fi | Confirme que a rede é **2,4 GHz** com SSID e senha padrão (redes puras de 5 GHz, 802.1X corporativo e portal cativo externo não são suportados). |
+| ESP32 não conecta ao Wi-Fi | Confirme que a rede é **2,4 GHz** com SSID e senha padrão (redes puras de 5 GHz, 802.1X corporativo e portal cativo externo não são suportados). Pelo portal, o teste da rede mostra em qual etapa a conexão falha (Wi-Fi, IP ou plataforma). |
+| Status do dispositivo no broker fica `sem_comando` | O ESP32 conectou ao broker, mas a ACL recusou a assinatura de `comando`, `comando/buzzer` ou `sync/resposta`. Confira as regras do usuário do dispositivo no EMQX ([documentação, Seção 3.4.3.22](../../document/documentacao.md#34322-configuração-do-broker-e-do-cliente-de-testes)). O `online` só é publicado depois que o broker confirma as três assinaturas. |
 | Falha no upload via porta USB | Verifique o cabo de dados, instale o driver USB-Serial (CP210x/CH340) e, se necessário, mantenha o botão **BOOT** pressionado ao iniciar a gravação. |
 | Erro de cartão (`SD!`) no LCD | Formate o cartão microSD em **FAT32** e confira as conexões SPI (`CS=5`, `SCK=18`, `MISO=19`, `MOSI=23`). Enquanto houver falha de escrita no microSD, as leituras de períodos sem conexão não ficam salvas localmente. |
 | Desconexão frequente no MQTT | Verifique no firewall da rede a liberação das portas **TCP `8883`** (EMQX Cloud) e **UDP `123`** (NTP), e valide o certificado `MQTT_CA_CERT` em `segredos.h`. Durante quedas de conexão, as leituras continuam sendo gravadas no microSD (se o cartão estiver funcionando) e são sincronizadas e reenviadas automaticamente ao reconectar (`envio.cpp`). |

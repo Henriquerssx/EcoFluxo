@@ -7,13 +7,17 @@ import * as alertasRepo from '../repositories/alertaRepository.js';
 import { siteDoAtivo } from '../models/ativo.js';
 import { leituraDoAlerta, nivelDoAlerta, prioridade, tipoDoAlerta } from '../models/alerta.js';
 import { grupoDoAtivo } from '../models/consolidacao.js';
-import { CATEGORIAS, categoriaDa } from '../models/regrasAlerta.js';
+import { CATEGORIAS, categoriaDa, escalonaEm, prazoConfirmacaoMin } from '../models/regrasAlerta.js';
 
 const DIAS = 30;
 
 export async function montarAlertas() {
   const agoraMs = Date.now();
-  const [ativos, alertas] = await Promise.all([ativosRepo.listarComLocal(), alertasRepo.listarRecentes(new Date(agoraMs - DIAS * 86400000).toISOString())]);
+  const [ativos, alertas, cadastrados] = await Promise.all([
+    ativosRepo.listarComLocal(), alertasRepo.listarRecentes(new Date(agoraMs - DIAS * 86400000).toISOString()),
+    // Prazo de confirmação de cada limite (contador do escalonamento). Sem os limites, vale o padrão de 30 min.
+    alertasRepo.listarLimiares().catch(() => []),
+  ]);
   const ativoPorId = new Map(ativos.map(a => [a.id, a]));
   const lista = alertas.map(a => {
     const at = ativoPorId.get(a.asset_id);
@@ -39,6 +43,8 @@ export async function montarAlertas() {
       reconhecidoEm: a.acknowledged_at,
       resolvidoEm: a.resolved_at,
       haMin: Math.max(0, Math.floor((agoraMs - new Date(a.created_at).getTime()) / 60000)),
+      // Contador do escalonamento (SP05): instante em que sobe para Crítico se ninguém confirmar.
+      escalonaEm: escalonaEm(a, prazoConfirmacaoMin(at, a.tipo_medicao, cadastrados)),
     };
   });
   // Abertos antes dos resolvidos; depois a ordem de atendimento (Crítico, HVAC, Tier 1) e o mais recente.
