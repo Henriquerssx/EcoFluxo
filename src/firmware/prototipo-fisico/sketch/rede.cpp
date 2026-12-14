@@ -199,11 +199,15 @@ static bool topicoIgual(esp_mqtt_event_handle_t ev, const char* topico) {
 }
 
 // Tempo decorrido desde um marco. O loop() le millis() no inicio e chama atualizaRede() depois; um
-// marco gravado no meio (pela pagina do portal ou pela tarefa de eventos do Wi-Fi) pode ser mais novo
-// que "agora", e a subtracao sem sinal daria um valor enorme (prazo vencido na hora). Nesse caso, conta
-// como 0. Mesma protecao de saidas.cpp (decorrido).
+// marco gravado no meio (pela pagina do portal ou pela tarefa de eventos do Wi-Fi) pode ser alguns ms
+// mais novo que "agora", e a subtracao sem sinal daria um valor enorme (prazo vencido na hora). Por isso,
+// um marco ate MARCO_FUTURO_MAX_MS a frente conta como 0. So essa janela curta: um marco antigo, mesmo de
+// semanas (Wi-Fi fora por mais de 24,8 dias), continua contando normalmente pela subtracao sem sinal,
+// em vez de parecer "no futuro" e travar a reconexao.
+static const uint32_t MARCO_FUTURO_MAX_MS = 60000;
 static uint32_t desde(uint32_t agora, uint32_t marco) {
-  return (int32_t)(agora - marco) < 0 ? 0 : agora - marco;
+  uint32_t d = agora - marco;
+  return d > UINT32_MAX - MARCO_FUTURO_MAX_MS ? 0 : d;
 }
 
 // Motivos de queda que indicam senha recusada (WPA2-PSK).
@@ -696,7 +700,7 @@ void atualizaRede(uint32_t agora) {
     return;
   }
   if (desde(agora, desconectadoDesde) < WIFI_REFORCO_MS) return;   // gravado pela tarefa de eventos
-  if (desde(agora, ultimaTentativaWifi) < WIFI_REFORCO_MS) return;
+  if (agora - ultimaTentativaWifi < WIFI_REFORCO_MS) return;   // gravado pelo proprio loop(): nunca no futuro
   ultimaTentativaWifi = agora;
   WiFi.reconnect();
 }
