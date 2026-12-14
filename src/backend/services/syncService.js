@@ -6,6 +6,8 @@
 //   {"boot_id":7,"sensores":{"AHT10":{"ultima":1240,"faltam":[[150,160]]}}}
 // "apos" descarta os intervalos que terminam até a amostra informada (já tentados pelo dispositivo e
 // ausentes do cartão), para que não escondam intervalos mais novos.
+// "pedido" (número aleatório do firmware, novo a cada pedido) volta na resposta: o ESP32 só aceita a
+// resposta com o número do pedido em curso e descarta uma antiga ou publicada por outro cliente.
 import * as telemetria from '../repositories/telemetriaRepository.js';
 import { publicar } from './mqttService.js';
 
@@ -18,6 +20,7 @@ const dormir = ms => new Promise(r => setTimeout(r, ms));
 export function validarPedido(obj) {
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { ok: false, erro: 'pedido não é um objeto JSON' };
   if (typeof obj.device_id !== 'string' || !obj.device_id || obj.device_id.length > 50) return { ok: false, erro: 'device_id inválido' };
+  if (obj.pedido !== undefined && (!Number.isInteger(obj.pedido) || obj.pedido < 0 || obj.pedido > 0xFFFFFFFF)) return { ok: false, erro: 'pedido inválido' };
   const apos = {};
   if (obj.apos !== undefined) {
     if (!obj.apos || typeof obj.apos !== 'object' || Array.isArray(obj.apos)) return { ok: false, erro: 'apos inválido' };
@@ -26,7 +29,7 @@ export function validarPedido(obj) {
       apos[sensor] = amostra;
     }
   }
-  return { ok: true, codigo: obj.device_id, apos };
+  return { ok: true, codigo: obj.device_id, apos, pedido: obj.pedido };
 }
 
 /**
@@ -45,7 +48,9 @@ export async function responderSync(prefixo, obj, ingestao, espera = { maxMs: ES
   // Leituras do dispositivo ainda na fila entram antes da consulta; passado o prazo, responde assim
   // mesmo (o que for reenviado a mais é descartado pela chave única).
   for (let t = 0; t < espera.maxMs && ingestao.filaTemDoDispositivo(v.codigo); t += espera.passoMs) await dormir(espera.passoMs);
-  const resposta = await telemetria.estadoSincronizacao(dispositivo.id, v.apos);
+  const estado = await telemetria.estadoSincronizacao(dispositivo.id, v.apos);
+  // Firmware anterior (sem "pedido") recebe a resposta como antes.
+  const resposta = v.pedido === undefined ? estado : { pedido: v.pedido, ...estado };
   publicar(prefixo + '/sync/resposta', resposta);
   return resposta;
 }

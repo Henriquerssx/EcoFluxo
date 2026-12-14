@@ -184,7 +184,13 @@ const int MQTT_BUFFER_SAIDA = ENVIO_LOTE_BYTES + 256;
 // segredos.h (SENHA_AP_PORTAL).
 const uint32_t TEMPO_SEGURAR_PORTAL_MS = 10000;   // botao pressionado por esse tempo abre ou fecha o portal
 const uint32_t TEMPO_MAXIMO_PORTAL_MS = 300000;   // 5 min sem salvar: o portal fecha e volta para a rede salva
-const uint32_t ESPERA_APOS_SALVAR_MS = 2000;      // tempo para a pagina de confirmacao chegar ao celular
+// Teste da rede antes de salvar (SP05, RF03): o portal so grava a rede depois de passar pelas tres
+// etapas (Wi-Fi associado -> IP obtido -> broker conectado). Cada etapa tem um prazo proprio, e a
+// pagina mostra em qual delas a falha aconteceu. Nada disso bloqueia o loop().
+const uint32_t TESTE_WIFI_MS = 20000;     // associar na rede (senha errada costuma falhar em ~5 s)
+const uint32_t TESTE_IP_MS = 15000;       // receber o IP do DHCP depois de associado
+const uint32_t TESTE_BROKER_MS = 30000;   // TLS + login no broker + assinaturas (ate 2 tentativas do esp_mqtt)
+const uint32_t ESPERA_APOS_SALVAR_MS = 8000;      // pagina de sucesso no celular antes de a rede do portal sair do ar
 #define NOME_AP_PORTAL "EcoFluxo"
 // IP da rede do portal. Fora das faixas privadas (e nao o 192.168.4.1 padrao) porque o
 // Android 12+ ignora o teste de internet quando o DNS responde um IP privado e nao mostra o

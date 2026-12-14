@@ -33,9 +33,11 @@
 | 01/12/2026 | 0.13 | Grupo HydroVolt | Revisão completa da Seção 6 (Como Descartar Este Dispositivo) com linguagem voltada ao usuário final: análise de reutilização, reciclagem e descarte especial por componente, recomendações dos fabricantes, cuidados de segurança e limpeza de dados, pontos de coleta e referências normativas; adequação de linguagem da Seção 1.1 e remoção da minibomba |
 | 02/12/2026 | 0.14 | Grupo HydroVolt | Inclusão do buzzer ativo (`BZ1`) na Tabela 1 (Seção 1.1) e na tabela de descarte (Seção 6.3), esclarecimento sobre o carregador USB não incluído no kit na Seção 6.3 e atualização dos links diretos de conformidade ambiental da Espressif e da STMicroelectronics na Seção 6.6 |
 | 03/12/2026 | 0.15 | Grupo HydroVolt | Ajuste final das Seções 1, 2, 4 e 5 conforme a solução atual: buzzer (5 segundos em alerta Crítico e bipes curtos em avisos) com imagem na Tabela 1, no Passo 2 e no esquemático geral; conversor de nível na Tabela 1; reenvio automático das medições guardadas no cartão; painel com publicação na Vercel prevista; verificação em 2 etapas e instalação do app no celular (Seção 4.4); envio pendente no app de campo; linguagem simples nas Seções 1.1 e 1.2, com quadros "Para a TI do prédio" |
-| 03/12/2026 | 0.16 | Grupo HydroVolt | Correções da revisão do manual: medidor ultrassônico TUF-2000M, transdutores TM-1 e conversor XY-K485 na Tabela 1, no Guia de Montagem (novo Passo 11, Tabela 3, esquemático geral e perfil do software de bancada), na instalação (Seção 3.4.8 e Tabelas 6 e 7) e nos problemas comuns; bipes dos avisos descritos como grupos repetidos por 5 segundos (Tabelas 1, 3 e 9 e Seções 1.2.3 e 5.4) |
-| 04/12/2026 | 0.17 | Grupo HydroVolt | Revisão final da Sprint 4: retirada dos sensores planejados `DS18B20` e `HC-SR04`; perfil padrão `PERFIL_DEV` com o `TUF-2000M` como medidor de vazão; novos textos do portal Wi-Fi (Seção 4.2); painel publicado na Vercel; potenciômetro só na simulação; conferência do painel por perfil (Seção 3.6); LEDs do cartão gravado em parte (Tabela 7); desligamento do `TUF-2000M` (Seções 5.1 e 6.2); `XY-K485`, conversor de nível lógico e devolução do `TUF-2000M` à JLL na Tabela 10 (Seção 6); alinhamento do cronograma da Seção 7; nomes dos perfis iguais aos do painel e títulos em caixa de frase |
+| 03/12/2026 | 0.16 | Grupo HydroVolt | Correções da revisão do manual: medidor ultrassônico TUF-2000M, transdutores TM-1 e conversor XY-K485 na Tabela 1, no Guia de Montagem (novo Passo 11, Tabela 3, esquemático geral e perfil do software de bancada), na instalação (Seção 3.4.8 e Tabelas 6 e 7) e nos problemas comuns; bipes dos avisos descritos como grupos repetidos por 5 segundos (Tabelas 1, 3 e 10 e Seções 1.2.3 e 5.4) |
+| 04/12/2026 | 0.17 | Grupo HydroVolt | Revisão final da Sprint 4: retirada dos sensores planejados `DS18B20` e `HC-SR04`; perfil padrão `PERFIL_DEV` com o `TUF-2000M` como medidor de vazão; novos textos do portal Wi-Fi (Seção 4.2); painel publicado na Vercel; potenciômetro só na simulação; conferência do painel por perfil (Seção 3.6); LEDs do cartão gravado em parte (Tabela 7); desligamento do `TUF-2000M` (Seções 5.1 e 6.2); `XY-K485`, conversor de nível lógico e devolução do `TUF-2000M` à JLL na Tabela 11 (Seção 6); alinhamento do cronograma da Seção 7; nomes dos perfis iguais aos do painel e títulos em caixa de frase |
 | 09/12/2026 | 1.0 | Grupo HydroVolt | Consolidação final para publicação: preenchimento integral da Seção 7 (Troubleshooting), remoção do bloco provisório de cronograma e de referências internas de sprint no corpo do texto, revisão de seções/subseções e atualização dos links de conformidade ambiental da TDK (RoHS II e REACH) na Seção 6.6 |
+| 13/12/2026 | 1.1 | Grupo HydroVolt | Sprint 5 (ocorrência de usabilidade da tarefa de Wi-Fi): o portal de configuração (Seção 4.2) passa a testar a rede antes de salvar, mostrando o progresso Wi-Fi → IP → plataforma e a etapa da falha; redes corporativas e de segurança antiga marcadas como não suportadas; campo para digitar o nome da rede; nova Tabela 8 com as mensagens de falha (tabelas seguintes renumeradas); novas linhas na Seção 7.2 |
+| 14/12/2026 | 1.2 | Grupo HydroVolt | Sprint 5 (ocorrência de usabilidade da tarefa de alertas): contador regressivo do escalonamento no cartão do alerta, com "Prazo encerrado" ao zerar e "Escalonado ao coordenador" quando a plataforma registra (Seção 5, passo 4 da chegada de um alerta) |
 
 ---
 
@@ -814,10 +816,23 @@ Nesta parte você coloca o dispositivo na internet e confere se os dados estão 
 2. Aperte o botão e **segure por 10 segundos**, sem soltar. O display passa a mostrar `Wi-Fi EcoFluxo` e `4.3.2.1`, o LED verde fica aceso e o azul começa a piscar (Figura 19). O dispositivo continua medindo normalmente enquanto isso.
 3. No celular, abra o Wi-Fi e entre na rede **EcoFluxo**, com a senha que a equipe técnica passou.
 4. A página de configuração abre sozinha (Figura 20). Se não abrir, abra o navegador do celular e digite `http://4.3.2.1`. Se aparecer "Procurando redes...", espere alguns segundos.
-5. Em **Rede**, escolha o Wi-Fi do prédio. O número ao lado do nome mostra a força do sinal: quanto mais perto de zero, mais forte (por exemplo, -58 é mais forte que -74). Se a rede não aparecer, toque em **Procurar redes**.
-6. Digite a senha do Wi-Fi em **Senha** e toque em **Salvar e conectar**.
-7. A página mostra **Rede salva** (Figura 21). Em uns 2 segundos, a rede EcoFluxo some e o dispositivo entra no Wi-Fi do prédio, sem precisar reiniciar. O celular volta sozinho para a rede dele.
-8. Olhe os LEDs: o azul para de piscar. Se o LED amarelo acender, o dispositivo não conseguiu entrar no Wi-Fi. As causas mais comuns são senha errada, rede de 5 GHz ou sinal fraco no local. Repita a partir do passo 2.
+5. Em **Rede**, escolha o Wi-Fi do prédio. A lista só mostra redes de **2,4 GHz**, as únicas que o dispositivo aceita. O número ao lado do nome mostra a força do sinal: quanto mais perto de zero, mais forte (por exemplo, -58 é mais forte que -74).
+   * Redes **corporativas** (que pedem usuário e certificado, como WPA2-Enterprise) e redes com segurança antiga (WEP ou WPA) aparecem em cinza, com o aviso "não suportada", e não podem ser escolhidas. Peça à TI uma rede de 2,4 GHz com senha simples (WPA2 Pessoal).
+   * Se a rede não aparecer, toque em **Procurar redes de novo**. Redes de **5 GHz** e redes ocultas não aparecem na lista. Nesse caso, digite o nome da rede em **Ou digite o nome da rede**. Se ela for só de 5 GHz, o teste vai avisar.
+6. Digite a senha do Wi-Fi em **Senha** e toque em **Testar e salvar**.
+7. A página mostra o teste em três etapas, que vão sendo marcadas: **1. Rede Wi-Fi (senha aceita)**, **2. Endereço IP obtido** e **3. Plataforma EcoFluxo conectada**. Leva até 1 minuto. Se o celular sair da rede EcoFluxo durante o teste, conecte de novo e abra `http://4.3.2.1`: a página volta no ponto em que estava.
+8. Quando as três etapas ficam marcadas, a página mostra **Conectado e salvo** (Figura 21). Em uns 8 segundos, a rede EcoFluxo some e o dispositivo continua no Wi-Fi do prédio, sem reiniciar. O celular volta sozinho para a rede dele, e o LED azul para de piscar.
+9. Se uma etapa falhar, a página marca **em qual** e explica o que fazer (Tabela 8). A rede que estava salva não muda. Toque em **Tentar de novo**, corrija e envie outra vez, sem reiniciar o dispositivo.
+
+**Tabela 8: O que a página mostra quando o teste falha**
+
+| Etapa | Mensagem | O que fazer |
+| :--- | :--- | :--- |
+| 1. Rede Wi-Fi | A rede recusou a senha | Confira maiúsculas, minúsculas e números e tente de novo. |
+| 1. Rede Wi-Fi | O medidor não encontrou a rede | A rede está longe, desligada ou é só de 5 GHz. Aproxime o dispositivo do roteador ou peça à TI uma rede de 2,4 GHz. |
+| 1. Rede Wi-Fi | Tipo de segurança que o EcoFluxo não aceita | A rede é corporativa (usuário e certificado) ou usa WEP/WPA antigos. Use uma rede de 2,4 GHz com senha simples (WPA2 Pessoal). |
+| 2. Endereço IP | O roteador não entregou um endereço | A rede pode estar cheia ou bloquear aparelhos novos. Fale com a TI do prédio. |
+| 3. Plataforma | A rede funciona, mas o medidor não alcançou a plataforma | O firewall pode bloquear a porta 8883. Peça à TI para liberar a saída nessa porta. Se precisar, toque em **Usar esta rede assim mesmo**: as medições ficam no cartão e sobem quando a conexão voltar. |
 
 <div align="center">
 
@@ -853,15 +868,16 @@ Nesta parte você coloca o dispositivo na internet e confere se os dados estão 
 > * O dispositivo guarda a rede salva. Ela continua valendo depois de desligar o dispositivo.
 > * Se você abrir a configuração e não salvar nada, ela fecha sozinha depois de 5 minutos e o dispositivo volta para a rede de antes. Para fechar antes, segure o botão por mais 10 segundos.
 > * Se a página mostrar **Senha inválida**, confira a senha (ela tem de 8 a 63 caracteres), toque em **Voltar** e digite de novo.
-> * Redes ocultas (sem nome visível) não aparecem na lista e não podem ser configuradas pela página. Nesse caso, chame a equipe técnica.
+> * Se a página mostrar **Sessão expirada**, a configuração foi fechada e aberta de novo pelo botão. Abra `http://4.3.2.1` outra vez e repita. Por segurança, cada abertura vale só para aquela vez.
+> * Redes ocultas (sem nome visível) não aparecem na lista. Digite o nome exato em **Ou digite o nome da rede**, junto com a senha, e toque em **Testar e salvar**.
 
 ### 4.3. Conferir se o dispositivo chegou ao servidor
 
 Aqui não há nada para configurar: o endereço do servidor que recebe as medições já vem gravado no dispositivo. Assim que entra no Wi-Fi, ele acerta o relógio pela internet, se conecta ao servidor e passa a mandar as medições a cada 10 segundos. Se o servidor cair, o dispositivo tenta de novo sozinho.
 
-Para saber se deu certo, olhe os LEDs e compare com a Tabela 8. O LED branco pisca o tempo todo nesta versão, e isso é normal.
+Para saber se deu certo, olhe os LEDs e compare com a Tabela 9. O LED branco pisca o tempo todo nesta versão, e isso é normal.
 
-**Tabela 8: LEDs durante a configuração**
+**Tabela 9: LEDs durante a configuração**
 
 | O que você vê | O que quer dizer | O que fazer |
 | :--- | :--- | :--- |
@@ -924,7 +940,7 @@ O painel pode ficar na tela inicial do celular, como um aplicativo. Ele abre dir
 3. Na coluna **Atualizado**, o horário deve ser de poucos segundos atrás, e o estado não pode ser `Desconectado`.
 4. Toque no equipamento para ver os detalhes. Confira se os valores batem com os do display do dispositivo.
 
-Se aparecer o aviso **"Bancada sem conexão"** na Visão geral (como na Figura 23) ou se o equipamento continuar como `Desconectado`, olhe os LEDs do dispositivo (Tabela 8) e confira o Wi-Fi do prédio. Se o equipamento nem aparecer na lista, peça à equipe técnica para cadastrar o dispositivo.
+Se aparecer o aviso **"Bancada sem conexão"** na Visão geral (como na Figura 23) ou se o equipamento continuar como `Desconectado`, olhe os LEDs do dispositivo (Tabela 9) e confira o Wi-Fi do prédio. Se o equipamento nem aparecer na lista, peça à equipe técnica para cadastrar o dispositivo.
 
 ### 4.6. Ajustar os limites de alerta (gestor)
 
@@ -1021,17 +1037,17 @@ Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê um
 * **Alerta:** algo passou do limite e precisa de ação. Acende o LED amarelo piscando no dispositivo (e, se for Crítico, o buzzer toca por 5 segundos) e precisa de atendimento no app.
 * **Aviso de comunicação:** o painel ficou um tempo sem receber medições do dispositivo. É só informativo: não acende o LED, não toca o buzzer e se resolve sozinho quando as medições voltam. Confira o Wi-Fi do local (Tabela 7).
 * **Aviso da gestão:** um recado do gestor para os técnicos do prédio. Aparece na fila como **"Aviso da gestão"** e é atendido do mesmo jeito que um alerta. O dispositivo repete grupos de **2 bipes curtos** (3, se o aviso for Crítico) por 5 segundos, sem acender o LED.
-* **Aviso do cartão de memória:** o cartão parou de gravar. Aparece na fila como **"Falha identificada no cartão microSD"**, e o dispositivo repete grupos de **2 bipes curtos** por 5 segundos. Siga a linha do `SD!` na Tabela 9. O aviso some sozinho quando o cartão volta a gravar e fica 5 minutos sem falhar.
-* **Aviso de falha no sensor:** um sensor ficou 3 leituras seguidas sem ler. Aparece na fila como **"Falha no sensor"**, com o nome do sensor, e o dispositivo repete grupos de **2 bipes curtos** por 5 segundos. Siga a linha do `SEM LEITURA` na Tabela 9. O aviso some sozinho quando o sensor volta a ler.
+* **Aviso do cartão de memória:** o cartão parou de gravar. Aparece na fila como **"Falha identificada no cartão microSD"**, e o dispositivo repete grupos de **2 bipes curtos** por 5 segundos. Siga a linha do `SD!` na Tabela 10. O aviso some sozinho quando o cartão volta a gravar e fica 5 minutos sem falhar.
+* **Aviso de falha no sensor:** um sensor ficou 3 leituras seguidas sem ler. Aparece na fila como **"Falha no sensor"**, com o nome do sensor, e o dispositivo repete grupos de **2 bipes curtos** por 5 segundos. Siga a linha do `SEM LEITURA` na Tabela 10. O aviso some sozinho quando o sensor volta a ler.
 * **Teste do LED:** a equipe técnica ou o(a) gestor(a) (quadro **Luz de alerta**, na tela **Ativos**) pode acender o LED amarelo de propósito, para testar o dispositivo. Se o LED estiver piscando e **não houver nenhum alerta aberto** para aquele equipamento no app, é um teste ou o alerta local de temperatura alta da bancada (35 °C ou mais). Não é preciso registrar atendimento: confirme com a equipe técnica.
 
 > **Bipes dos avisos:** cada aviso toca por 5 segundos, em grupos de bipes curtos com uma pausa entre um grupo e outro. Se o buzzer já estiver tocando por um alerta Crítico, o aviso não toca: o alerta Crítico tem prioridade.
 
 ### 5.5. Problemas comuns e o que fazer
 
-A Tabela 9 junta as situações mais comuns do dia a dia. Comece sempre pelo que aparece no dispositivo (display e LEDs), porque ele funciona mesmo sem internet.
+A Tabela 10 junta as situações mais comuns do dia a dia. Comece sempre pelo que aparece no dispositivo (display e LEDs), porque ele funciona mesmo sem internet.
 
-**Tabela 9: O que aparece, o que quer dizer e o que fazer**
+**Tabela 10: O que aparece, o que quer dizer e o que fazer**
 
 | O que aparece | O que quer dizer | O que fazer |
 | :--- | :--- | :--- |
@@ -1089,9 +1105,9 @@ Antes de descartar qualquer item, siga esta ordem de prioridade:
 2. **Reciclar:** separe eventuais embalagens ou peças puramente plásticas/metálicas (sem eletrônica) para a coleta seletiva.
 3. **Descarte especial (lixo eletrônico):** entregue todo item que contenha placas, fios, chips, visor ou carregador em um ponto oficial de coleta de eletrônicos.
 
-A Tabela 10 reúne o destino adequado dos itens do equipamento (correspondentes à Tabela 1, Seção 1.1), sinalizando também o carregador USB usado na alimentação (não incluído no kit):
+A Tabela 11 reúne o destino adequado dos itens do equipamento (correspondentes à Tabela 1, Seção 1.1), sinalizando também o carregador USB usado na alimentação (não incluído no kit):
 
-**Tabela 10: Vida útil, riscos e descarte de cada material do kit**
+**Tabela 11: Vida útil, riscos e descarte de cada material do kit**
 
 | Material / Item do Kit | Vida Útil Estimada | Riscos do Descarte Incorreto | Reutilização e Reciclagem | Método de Descarte |
 | :--- | :--- | :--- | :--- | :--- |
@@ -1143,7 +1159,7 @@ Para realizar o descarte correto sem custo adicional e manter a rastreabilidade 
 
 ## 7. Troubleshooting
 
-Esta seção consolida o diagnóstico rápido e as ações corretivas para as falhas mais frequentes de energia, conectividade, sensores, cartão de memória e acesso ao painel web, complementando o resumo operacional da **Seção 5.5 (Tabela 9)** e as **Tabelas 7 e 8**.
+Esta seção consolida o diagnóstico rápido e as ações corretivas para as falhas mais frequentes de energia, conectividade, sensores, cartão de memória e acesso ao painel web, complementando o resumo operacional da **Seção 5.5 (Tabela 10)** e as **Tabelas 7 e 9**.
 
 > **Regra de ouro antes de mexer no hardware:** se precisar desconectar ou reencaixar fios, sensores ou o cartão microSD, **desligue primeiro a alimentação** (cabo USB do `ESP32`, fonte do `TUF-2000M` e cabo de força do `ZMPT101B` da tomada de 127 V).
 
@@ -1163,6 +1179,10 @@ Esta seção consolida o diagnóstico rápido e as ações corretivas para as fa
 | **LED amarelo aceso fixo (sem piscar)** | Dispositivo desconectado do Wi-Fi: rede fora do ar, senha alterada ou tentativa de uso de rede incompatível (5 GHz exclusiva, 802.1X/Enterprise com login individual ou portal cativo externo) | Confirmar que a rede é **Wi-Fi 2,4 GHz com segurança WPA2-PSK** (SSID + senha). Se a rede ou a senha mudou, segurar o botão por 10 s e reconfigurar pelo portal `EcoFluxo` (Seção 4.2). |
 | **Rede `EcoFluxo` não aparece ou página `http://4.3.2.1` não abre** | Botão solto antes dos 10 s, portal fechado automaticamente após 5 min de inatividade ou celular redirecionando para dados móveis (4G/5G) | Segurar o botão por 10 s até o display indicar o portal aberto. No celular, desligar os dados móveis temporariamente, conectar à rede `EcoFluxo` (senha definida em `SENHA_AP_PORTAL`) e abrir `http://4.3.2.1` diretamente no navegador (sem `https://`). |
 | **Mensagem "Senha inválida" no portal Wi-Fi** | Senha digitada fora da faixa aceita pelo padrão WPA2 (menos de 8 ou mais de 63 caracteres) | Tocar em **Voltar** e digitar a senha correta da rede 2,4 GHz (entre 8 e 63 caracteres). |
+| **Teste do portal falha na etapa 1 (Rede Wi-Fi)** | Senha errada, rede só de 5 GHz, fora de alcance, ou rede corporativa (WPA2-Enterprise) ou com WEP/WPA antigos | Seguir a mensagem da página (Tabela 8). A rede salva não muda; tocar em **Tentar de novo** sem reiniciar o dispositivo. |
+| **Teste do portal falha na etapa 2 (Endereço IP)** | Rede associada, mas o DHCP do roteador não entregou endereço (rede cheia ou filtro por endereço MAC) | Pedir à TI do prédio para liberar o dispositivo na rede e tentar de novo. |
+| **Teste do portal falha na etapa 3 (Plataforma)** | Wi-Fi e IP funcionam, mas a saída na porta **TCP `8883`** está bloqueada, ou o broker recusou os tópicos do dispositivo | Pedir à TI a liberação da porta 8883 (Seção 1.2.4). Se necessário, usar **Usar esta rede assim mesmo**: as medições ficam no cartão até a conexão voltar. |
+| **Página do portal mostra "Sessão expirada"** | O portal foi fechado e aberto de novo pelo botão (cada abertura gera um código novo) ou a página ficou aberta de uma vez anterior | Abrir `http://4.3.2.1` de novo e repetir a operação. |
 | **LEDs amarelo e azul acesos juntos** | Conectado ao Wi-Fi do prédio, mas sem alcançar o broker MQTT (`EMQX Cloud`) ou sem sincronizar relógio (NTP) | Verificar se o Wi-Fi tem acesso à internet. Se tiver, solicitar à **TI do prédio** a liberação de saída nas portas **TCP `8883`** (`kf92b66e.ala.us-east-1.emqxsl.com`) e **UDP `123`** (NTP `pool.ntp.br` / `a.st1.ntp.br`), conforme a Seção 1.2.4. |
 
 ### 7.3. Sensores, medidor ultrassônico (`TUF-2000M`) e cartão microSD
@@ -1191,7 +1211,7 @@ Esta seção consolida o diagnóstico rápido e as ações corretivas para as fa
 
 Siga esta ordem para agilizar a resolução em campo:
 
-1. **Verificação local pelo Técnico de Manutenção (5 minutos):** conferir energia/carregador, encaixe do cartão microSD, estado dos LEDs e mensagens no display LCD (Tabelas 7, 8, 9 e Seções 7.1 a 7.3).
+1. **Verificação local pelo Técnico de Manutenção (5 minutos):** conferir energia/carregador, encaixe do cartão microSD, estado dos LEDs e mensagens no display LCD (Tabelas 7, 9 e 10 e Seções 7.1 a 7.3).
 2. **Acionamento da TI do Edifício:** quando o LED amarelo permanecer fixo por restrição de rede Wi-Fi (802.1X/5 GHz) ou quando os LEDs amarelo e azul permanecerem acesos juntos (liberação das portas **TCP `8883`** e **UDP `123`**, Seção 1.2.4).
 3. **Acionamento da Equipe Técnica EcoFluxo / HydroVolt:** quando houver reinícios repetidos (LEDs verde e vermelho piscando), `SEM LEITURA` / `Sem Modbus` persistentes após conferência de cabos, falha de cartão após formatação FAT32, erro persistente de login/2FA ou divergência de leitura em relação a instrumento calibrado.
 
