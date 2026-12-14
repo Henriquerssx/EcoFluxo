@@ -1004,6 +1004,7 @@ Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê um
 1. O alerta aparece na hora no app de campo do técnico responsável pelo prédio e no painel do gestor. Para receber na hora, **deixe o painel aberto no celular**: o alerta aparece na tela sem precisar recarregar a página.
 2. No dispositivo, o **LED verde fica aceso e o amarelo começa a piscar**. Se o alerta for **Crítico**, o **buzzer também toca por 5 segundos** e para sozinho. O LED continua piscando até o alerta ser resolvido, e o buzzer só toca de novo se aparecer outro alerta Crítico ou se o dispositivo for religado com o alerta ainda aberto.
 3. O alerta entra na fila **Alertas** do app, com os críticos primeiro e o ar-condicionado na frente dos outros equipamentos.
+4. Enquanto um alerta de **Atenção** aguarda atendimento, o cartão mostra **"Escala em mm:ss"**, contando para baixo. É o tempo que falta para ele subir para **Crítico** e ir ao coordenador: 30 minutos, ou o prazo que a gestão cadastrou para aquele limite. O contador fica em âmbar nos últimos 5 minutos e some quando alguém toca em **Confirmar atendimento**. Ao chegar a zero, o cartão mostra **"Prazo encerrado"**. Em até uns 15 segundos, a plataforma registra o escalonamento e o cartão troca sozinho para **"Escalonado ao coordenador"**. Se o técnico confirmar antes disso, o alerta não escala. Sem internet, o cartão continua em "Prazo encerrado" até a conexão voltar. Alertas que já abrem como Crítico e avisos não têm contador.
 
 **Como atender.** No app de campo:
 

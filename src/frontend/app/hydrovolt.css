@@ -1549,3 +1549,13 @@ body.luna-travada #app{user-select:none}
 .luna-sug button:last-child:nth-child(odd){grid-column:1 / -1}
 /* Selo do período: quebra linha dentro do balão em telas estreitas (360 px), sem estourar a caixa. */
 .mper-chip{overflow-wrap:anywhere}
+
+/* SP05: contador regressivo do escalonamento (RF08). Discreto: texto pequeno, sem fundo nem borda, para nao
+   competir com o selo de severidade. Fica ambar nos ultimos 5 min e ao escalonar. Digitos de largura fixa. */
+.esc-cont{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;line-height:1.3;color:var(--muted);white-space:nowrap}
+.esc-cont .num{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink-2)}
+.esc-cont--perto,.esc-cont--perto .num{color:var(--warn)}
+.esc-cont--fim{color:var(--warn);font-weight:600;white-space:normal}
+.tbl td .esc-cont,.m-card .esc-cont{display:flex;margin-top:6px}
+/* Selo da natureza (#237) no cartao da fila: linha propria, para o nome do ativo nao quebrar ao lado dele. */
+.acard .selo-nat{display:flex}

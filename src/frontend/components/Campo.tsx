@@ -19,7 +19,7 @@ import { quando } from '@/lib/comunicacao';
 import { primeiroNome, sair, type Usuario } from '@/lib/sessao';
 import { esquemaResolucao, type DadosResolucao } from '@/lib/validacao';
 import { instalarApp, situacaoComPendentes, usePwa } from '@/lib/pwa';
-import { ChipNivel, Estado, Icone, LEITURA, LVL, Rb, SIT, SeloNatureza, iconeDaCategoria, iconeDoTipo } from './ui';
+import { ChipNivel, ContadorEscalonamento, Estado, Icone, LEITURA, LVL, Rb, SIT, SeloNatureza, iconeDaCategoria, iconeDoTipo } from './ui';
 
 export type AbaCampo = 'inicio' | 'alertas' | 'conta';
 type Filtro = 'all' | 'aguardando' | 'andamento';
@@ -117,7 +117,9 @@ function CartaoAlerta({ a, i, abrir, comNivel = false }: { a: AlertaTela; i: num
           <b>{tituloCurto(a.titulo)}</b>
           <SeloNatureza a={a} />
           <small>{a.ativo + (a.hvac && s !== 'aviso' ? ' · climatização' : '')}</small>
-          <small className={'m-sit' + (a.situacao === 'CONFIRMADO' ? ' m-sit--and' : '')}>{linhaSituacao(a) + (a.escalonado ? ' · escalonado' : '') + (pendente ? ' · envio pendente' : '')}</small>
+          <small className={'m-sit' + (a.situacao === 'CONFIRMADO' ? ' m-sit--and' : '')}>{linhaSituacao(a) + (a.escalonado && (a.situacao !== 'PENDENTE' || pendente) ? ' · escalonado' : '') + (pendente ? ' · envio pendente' : '')}</small>
+          {/* Atendimento já confirmado sem internet (envio pendente): o contador some, como no servidor. */}
+          {pendente ? null : <ContadorEscalonamento a={a} />}
         </div>
         <span className="rb rb--line rb--sm" aria-hidden="true"><Icone n="arrowR" cls="sm" /></span>
       </div>
@@ -313,7 +315,8 @@ function Ficha({ id, versao, voltar, aviso, aoMudar }: { id: string; versao: num
           <ChipSituacao s={a.situacao} />
           {pendente ? <span className="chip chip--plain"><Icone n="refresh" cls="sm" />Envio pendente</span> : null}
           {aviso_ ? <span className="chip chip--plain"><Icone n="megafone" cls="sm" />Aviso da gestão</span> : null}
-          {a.escalonado ? <span className="chip chip--esc"><Icone n="bell" cls="sm" />Escalonado</span> : null}
+          {a.escalonado && a.situacao !== 'PENDENTE' ? <span className="chip chip--esc"><Icone n="bell" cls="sm" />Escalonado</span> : null}
+          <ContadorEscalonamento a={a} />
         </div>
         <h2>{tituloCurto(a.titulo)}</h2>
         <p className={'m-nivel m-nivel--' + secaoDo(a)}><Icone n={SECAO[secaoDo(a)].i} cls="xs" />{SECAO[secaoDo(a)].t + ' · ' + SECAO[secaoDo(a)].o}</p>
