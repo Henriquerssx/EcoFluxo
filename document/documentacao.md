@@ -774,7 +774,7 @@
 
 ##### Pacote mínimo
 
-&nbsp;&nbsp;&nbsp;&nbsp;O pacote mínimo é **uma unidade EcoFluxo em um ponto de monitoramento**, em geral a casa de máquinas, onde ficam as bombas, o quadro elétrico e a entrada de água. Ela usa o hardware da Tabela 3-A (R$ 1.800,21) e a plataforma no cenário de produção da Tabela 3-B (R$ 310,96 por mês). A Tabela 3-C mostra o que o pacote entrega e o que a POC já comprovou de cada item.
+&nbsp;&nbsp;&nbsp;&nbsp;O pacote mínimo é **uma unidade EcoFluxo em um ponto de monitoramento**, em geral a casa de máquinas, onde ficam as bombas, o quadro elétrico e a entrada de água. Ela usa o hardware da Tabela 3-A (R$ 1.792,71) e a plataforma no cenário de produção da Tabela 3-B (R$ 311,58 por mês). A Tabela 3-C mostra o que o pacote entrega e o que a POC já comprovou de cada item.
 
 <div align="center">
 <sub>Tabela 3-C – O que o pacote mínimo entrega</sub>
@@ -782,8 +782,8 @@
 
 | Função | Sensor ou recurso | O que a JLL recebe | Requisitos | Comprovação na POC |
 | --- | --- | --- | --- | --- |
-| Consumo de água | Medidor de vazão ultrassônico, preso por fora do cano | Vazão e volume acumulado em m³, sem cortar a tubulação | [**RF04**](#rf04) | Aprovado com o `TUF-2000M` no [CT55](#ct55). O medidor da lista da JLL ainda não foi testado |
-| Consumo de energia | `SCT-013-100` e `ZMPT101B` | Corrente, tensão, potência e energia acumulada em kWh | [**RF04**](#rf04) | Parcial: valores iguais no LCD e no painel no [CS03](#cs03), ainda sem comparação com instrumento de referência |
+| Consumo de água | Medidor de vazão ultrassônico, preso por fora do cano | Vazão e volume acumulado em m³, sem cortar a tubulação | [**RF04**](#rf04) | Aprovado com o `TUF-2000M` no [CT55](#ct55). O `MUF-020M1` da lista da JLL, previsto no orçamento, ainda não foi testado, e a compatibilidade dele com o firmware está a confirmar (seção 3.1.8.1) |
+| Consumo de energia | `SCT-013-100` (previsto no orçamento) e `ZMPT101B` | Corrente, tensão, potência e energia acumulada em kWh | [**RF04**](#rf04) | Parcial: no [CS03](#cs03), com o `SCT-013-030` da bancada, os valores foram iguais no LCD e no painel, ainda sem comparação com instrumento de referência. O `SCT-013-100` ainda não foi testado e pede nova calibração no firmware |
 | Estado do ativo | `AHT10` e `MPU-6050` | Estado Normal, Atenção, Crítico ou Desconectado | [**RF07**](#rf07) | Aprovado no [CS01](#cs01) e no [CS02](#cs02). A vibração está montada, mas ainda sem caso de teste |
 | Vazamento no piso | Sensor de nível `LM393` | Alerta de vazamento no celular do técnico | [**RF08**](#rf08) | Aprovado no [CT43](#ct43) |
 | Alertas e escalonamento | Motor de regras, LEDs e buzzer | Alerta com severidade no celular do técnico, que sobe para o coordenador após 30 minutos sem confirmação | [**RF08**](#rf08) | Alerta aprovado no [CS02](#cs02). O escalonamento de 30 minutos é coberto pelos testes automatizados do backend (`alertas.test.js`), mas ainda não tem caso de teste em bancada |
@@ -796,7 +796,7 @@
 
 ##### Público que consegue adotar
 
-&nbsp;&nbsp;&nbsp;&nbsp;O público do pacote mínimo são os **edifícios de clientes da JLL que hoje ficam sem monitoramento** porque o orçamento não comporta as soluções de terceiros ou de grandes fabricantes (seção 3.1.3.1). Para esses clientes, uma unidade de R$ 1.800,21 com R$ 310,96 por mês permite começar por um só ponto e ampliar depois. Para adotar o pacote como ele está, o edifício precisa de:
+&nbsp;&nbsp;&nbsp;&nbsp;O público do pacote mínimo são os **edifícios de clientes da JLL que hoje ficam sem monitoramento** porque o orçamento não comporta as soluções de terceiros ou de grandes fabricantes (seção 3.1.3.1). Para esses clientes, uma unidade de R$ 1.792,71 com R$ 311,58 por mês permite começar por um só ponto e ampliar depois. Para adotar o pacote como ele está, o edifício precisa de:
 
 - **Rede Wi-Fi de 2,4 GHz com senha (WPA2-PSK)** alcançando a casa de máquinas ([**RF03**](#rf03)). Sem ela, a unidade precisa de 4G ou LoRaWAN, que estão fora do pacote e do custo da seção 3.1.8.1;
 - **Um ativo crítico ou um ramal de água para monitorar**, como uma bomba ou um equipamento de climatização com carga de até 100 A, ou uma tubulação compatível com o medidor ultrassônico;
@@ -822,7 +822,7 @@
 <sup>Fonte: elaborado pelos autores (2026), com base em [<sup>57</sup>](#r57) e [<sup>58</sup>](#r58).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;A economia necessária por mês é o custo recorrente da Tabela 3-B somado ao hardware da Tabela 3-A (R$ 1.800,21) dividido pelo número de meses do retorno. A Tabela 3-E mostra essa economia em reais e o que ela representa se vier só de energia, só de água ou de um vazamento contínuo evitado. Na prática, a economia pode vir das duas utilidades juntas, e o que vale é a soma em reais.
+&nbsp;&nbsp;&nbsp;&nbsp;A economia necessária por mês é o custo recorrente da Tabela 3-B somado ao hardware da Tabela 3-A (R$ 1.792,71) dividido pelo número de meses do retorno. A Tabela 3-E mostra essa economia em reais e o que ela representa se vier só de energia, só de água ou de um vazamento contínuo evitado. Na prática, a economia pode vir das duas utilidades juntas, e o que vale é a soma em reais.
 
 <div align="center">
 <sub>Tabela 3-E – Economia mínima por mês para a configuração de entrada se pagar</sub>
@@ -830,22 +830,22 @@
 
 | Cenário | Objetivo | Economia necessária (R$/mês) | Só em energia (kWh/mês) | Só em água (m³/mês) | Vazamento contínuo equivalente (L/h) |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Mínimo | Pagar o custo recorrente | 15,00 | 19,0 | 0,24 | 0,33 |
-| Mínimo | Pagar também o hardware em 24 meses | 90,01 | 114,0 | 1,41 | 1,96 |
-| Mínimo | Pagar também o hardware em 12 meses | 165,02 | 209,0 | 2,59 | 3,60 |
-| Produção | Pagar o custo recorrente | 310,96 | 393,9 | 4,88 | 6,78 |
-| Produção | Pagar também o hardware em 24 meses | 385,97 | 489,0 | 6,06 | 8,42 |
-| Produção | Pagar também o hardware em 12 meses | 460,98 | 584,0 | 7,24 | 10,05 |
+| Protótipo | Pagar o custo recorrente | 14,94 | 18,9 | 0,23 | 0,33 |
+| Protótipo | Pagar também o hardware em 24 meses | 89,64 | 113,6 | 1,41 | 1,96 |
+| Protótipo | Pagar também o hardware em 12 meses | 164,33 | 208,2 | 2,58 | 3,58 |
+| Produção | Pagar o custo recorrente | 311,58 | 394,7 | 4,89 | 6,80 |
+| Produção | Pagar também o hardware em 24 meses | 386,28 | 489,3 | 6,07 | 8,42 |
+| Produção | Pagar também o hardware em 12 meses | 460,97 | 584,0 | 7,24 | 10,05 |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026). Energia = R$ ÷ 0,78938; água = R$ ÷ 63,68; vazamento = m³ × 1.000 ÷ 720 h (mês de 30 dias).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;Por exemplo, no cenário de produção, a unidade paga o custo recorrente se evitar 4,88 m³ de água por mês, o mesmo que um vazamento contínuo de 6,8 L/h passando despercebido. Esses números são condições, e não economias medidas. Na bancada, a POC mostrou que detecta a passagem de água ([CT55](#ct55)) e o vazamento no piso ([CT43](#ct43)), mas a economia real só pode ser medida no piloto, comparando o consumo antes e depois da instalação (seção 3.1.3.5). Como a instalação e a configuração ainda estão sem valor (seção 3.1.8.1), a economia necessária real será um pouco maior.
+&nbsp;&nbsp;&nbsp;&nbsp;Por exemplo, no cenário de produção, a unidade paga o custo recorrente se evitar 4,89 m³ de água por mês, o mesmo que um vazamento contínuo de 6,8 L/h passando despercebido. A conta usa os R$ 63,68/m³ de água e esgoto da faixa acima de 50 m³ por mês, então vale para um edifício que continue nessa faixa depois da economia, ou seja, que consuma pelo menos 54,89 m³ por mês antes dela. Se a economia levar o consumo para uma faixa inferior, o m³ economizado nessa faixa vale menos, e a economia necessária em m³ fica maior. Esses números são condições, e não economias medidas. Na bancada, a POC mostrou que detecta a passagem de água ([CT55](#ct55)) e o vazamento no piso ([CT43](#ct43)), mas a economia real só pode ser medida no piloto, comparando o consumo antes e depois da instalação (seção 3.1.3.5). Como a instalação, a configuração, a manutenção e alguns itens de campo ainda estão sem valor (seção 3.1.8.1), a economia necessária real será maior.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Na Review da Sprint 4, os parceiros pediram que o consumo fosse comparado por área e por ocupante, e não em valores brutos. Aplicando a mesma régua ao cenário de produção com retorno em 12 meses e à base da Tabela 29 (10.000 m² e 452 ocupantes), a economia necessária equivale a **0,70 kWh/m²·ano** ou **15,50 kWh/ocupante·ano** em energia, ou a **0,53 L/ocupante·dia** em água. A Tabela 29 é a base de teste da bancada, e não um edifício da JLL. Em um edifício real, basta dividir a economia anual pela área útil e pela média de ocupantes cadastradas ([**RN05**](#rn05)): quanto maior o edifício, menor a economia por m² que paga a unidade.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A unidade também pode se pagar evitando falhas. No cenário de produção, ela custa R$ 5.531,75 no primeiro ano (o hardware mais R$ 3.731,54 de custo recorrente) e R$ 3.731,54 nos anos seguintes. Se as manutenções corretivas evitadas no ponto monitorado somarem mais do que isso em um ano, a unidade se paga sem contar a água e a energia. O custo médio de uma intervenção corretiva da JLL não está disponível, então essa condição fica como premissa a confirmar. Como ordem de grandeza, o guia de boas práticas de operação e manutenção do Departamento de Energia dos EUA cita médias de programas de manutenção preditiva na indústria: redução de 25% a 30% nos custos de manutenção, de 70% a 75% nas quebras e de 35% a 45% no tempo de parada [<sup>59</sup>](#r59). São médias da indústria norte-americana, e não resultados da EcoFluxo, e por isso não entram no cálculo.
+&nbsp;&nbsp;&nbsp;&nbsp;A unidade também pode se pagar evitando falhas. No cenário de produção, ela custa pelo menos R$ 5.531,66 no primeiro ano (o hardware cotado mais R$ 3.738,95 de custo recorrente estimado) e R$ 3.738,95 nos anos seguintes. Esse é um custo parcial: instalação, configuração, manutenção e os itens de campo ainda sem cotação (placa de circuito impresso, sensor de temperatura de contato e acelerômetro industrial) ficam de fora e podem aumentar a economia necessária. Se os valores da seção 3.1.8.1 mudarem, a Tabela 3-E e este valor precisam ser recalculados. Se as manutenções corretivas evitadas no ponto monitorado somarem mais do que isso em um ano, a unidade se paga sem contar a água e a energia. O custo médio de uma intervenção corretiva da JLL não está disponível, então essa condição fica como premissa a confirmar. Como ordem de grandeza, o guia de boas práticas de operação e manutenção do Departamento de Energia dos EUA cita médias de programas de manutenção preditiva na indústria: redução de 25% a 30% nos custos de manutenção, de 70% a 75% nas quebras e de 35% a 45% no tempo de parada [<sup>59</sup>](#r59). São médias da indústria norte-americana, e não resultados da EcoFluxo, e por isso não entram no cálculo.
 
 ##### Ganhos não financeiros
 
@@ -866,12 +866,12 @@
 
 | Tema | Já funciona na POC | Visão futura |
 | --- | --- | --- |
-| Hardware | Uma unidade em protoboard, com os sensores da Tabela 3-C | Placa de circuito impresso, caixa IP65, sensor de temperatura de contato e acelerômetro industrial (seção 3.1.7) |
+| Hardware | Uma unidade em protoboard, com o `TUF-2000M` e o `SCT-013-030` testados na bancada e os demais sensores da Tabela 3-C | O `MUF-020M1` da lista da JLL e o `SCT-013-100` previstos no orçamento, placa de circuito impresso, caixa IP65, sensor de temperatura de contato e acelerômetro industrial (seções 3.1.7 e 3.1.8.1) |
 | Conectividade | Wi-Fi de 2,4 GHz com senha e cartão microSD para as quedas de rede | 4G, LoRaWAN ou Wi-Fi corporativo com login individual ([**RF03**](#rf03)) |
 | Alertas | Alerta por limite cadastrado, com severidade, escalonamento após 30 minutos, LEDs e buzzer | Manutenção preditiva alinhada aos ciclos de preventiva da JLL ([**RN04**](#rn04)) |
 | Consumo e ESG | Consumo em kWh e m³, fechamento do dia anterior, indicadores por ocupante e por m², CO₂e de escopo 2 e exportação | Desperdício em reais, com a tarifa de cada cliente ([**RN06**](#rn06)), e comparação entre edifícios reais da JLL |
 | Atendimento | Ficha técnica para o técnico, sem abrir ordem de serviço | Integração com o sistema de chamados da JLL ([**RN02**](#rn02)) |
-| Escala | Uma bancada, com a nuvem nos planos gratuitos | Vários pontos e edifícios, com a nuvem nos planos pagos da Tabela 3-B |
+| Escala | Uma bancada, com a nuvem nos planos gratuitos do cenário de protótipo | Vários pontos e edifícios, com a nuvem nos planos pagos da Tabela 3-B |
 | Retorno | Condições de retorno calculadas (Tabela 3-E) | Economia medida no piloto, antes e depois da instalação |
 
 <div align="center">
@@ -882,8 +882,8 @@
 
 1. As tarifas da Tabela 3-D são públicas, da cidade de São Paulo. Em um cliente real, valem a tarifa e a faixa de consumo da conta dele.
 2. A tarifa de energia está sem tributos e sem bandeira, o que deixa a economia necessária do lado conservador.
-3. A tarifa de água supõe consumo acima de 50 m³ por mês e esgoto cobrado sobre o mesmo volume.
-4. O retorno é simples, sem juros nem inflação, e não inclui instalação e configuração, que ainda estão sem valor.
+3. A tarifa de água supõe que o edifício continue acima de 50 m³ por mês depois da economia e que o esgoto seja cobrado sobre o mesmo volume. Se o consumo cair para uma faixa inferior, o m³ economizado nessa faixa vale menos.
+4. O retorno é simples, sem juros nem inflação, e usa um custo parcial: não inclui instalação, configuração, manutenção e os itens de campo ainda sem cotação.
 5. O vazamento equivalente supõe um mês de 30 dias com vazamento contínuo.
 6. A normalização usa a base de teste da Tabela 29, e não um edifício da JLL.
 7. O custo médio de uma intervenção corretiva da JLL não está disponível. As médias do Departamento de Energia dos EUA servem só como ordem de grandeza.
