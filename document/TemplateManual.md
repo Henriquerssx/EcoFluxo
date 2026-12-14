@@ -350,6 +350,8 @@ Cada passo diz onde ligar, mostra a figura das ligações e termina com uma conf
 
 O display (`S07`) usa o barramento I2C principal (`Wire`) e é alimentado em 5 V.
 
+> **Antes de ligar o SDA e o SCL:** com o display alimentado e esses dois fios ainda soltos, meça com o multímetro a tensão entre SDA e GND e entre SCL e GND. Se der perto de 5 V, o adaptador tem resistores que puxam as linhas para 5 V. Nesse caso, ligue o SDA e o SCL por um conversor de nível bidirecional 3,3 V ↔ 5 V, com o lado de 3,3 V no ESP32 e o de 5 V no display. Na montagem validada da bancada e da placa, o display foi ligado direto.
+
 1. Ligue o SDA do display no `GPIO 21` e o SCL no `GPIO 22`.
 2. Ligue o VCC do display no **5 V** e o GND no GND, como na Figura 6.
 3. Se no Passo 12 o fundo do display acender sem texto, gire devagar o trimpot azul do adaptador com a chave de fenda até as letras aparecerem.
