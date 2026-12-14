@@ -4806,13 +4806,13 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o circuito da bancada foi organizado em um projeto modular de placas de circuito impresso (PCBs). Esta seção reúne os arquivos do projeto e registra a montagem da placa de interface local, primeira PCB documentada nesta etapa.
+&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o circuito da bancada foi distribuído entre uma placa-base e quatro módulos de circuito impresso. A placa-base conecta o ESP32, o cartão microSD e o buzzer aos módulos de interface, energia, ambiente e água. A placa de interface local é a primeira a ter a montagem registrada nesta seção.
 
 #### 3.4.5.1. Placas de circuito impresso do protótipo físico
 
 ##### Projeto elétrico, layout e fabricação
 
-&nbsp;&nbsp;&nbsp;&nbsp;O esquemático do KiCad (`.kicad_sch`) identifica os componentes, os conectores e as ligações elétricas. O arquivo da placa (`.kicad_pcb`) mostra a posição dos componentes, o roteamento das trilhas e o contorno. A placa-base centraliza a ligação do ESP32 com o microSD, o buzzer e os módulos.
+&nbsp;&nbsp;&nbsp;&nbsp;A tabela indica a função de cada placa, o conector usado na placa-base e os arquivos KiCad do esquemático e do layout.
 
 | Placa | Função no protótipo | Esquemático elétrico | Layout |
 |---|---|---|---|
@@ -4822,15 +4822,15 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 | Ambiente | Conecta `AHT10`, `VL53L0X` e `MPU-6050` no barramento I2C secundário. Liga-se ao `J8`. | [Ambiente](../src/hardware/pcb/modulos/ambiente/modulo-ambiente.kicad_sch) | [Layout de ambiente](../src/hardware/pcb/modulos/ambiente/modulo-ambiente.kicad_pcb) |
 | Água por pulso | Conecta e condiciona o sinal do `YF-S201`. Liga-se ao `J10`. | [Água](../src/hardware/pcb/modulos/agua/modulo-agua.kicad_sch) | [Layout de água](../src/hardware/pcb/modulos/agua/modulo-agua.kicad_pcb) |
 
-&nbsp;&nbsp;&nbsp;&nbsp;Para a usinagem em CNC, os quatro módulos foram agrupados em um [painel de fabricação](../src/hardware/pcb/painel-modulos/painel-modulos.kicad_pcb). A placa-base tem um conjunto de arquivos próprio. Em ambos os conjuntos, o cobre da face inferior, o contorno e a furação usam o mesmo eixo de espelhamento para manter os furos alinhados aos pontos de solda. Os arquivos estão nas pastas da [placa-base](../src/hardware/cnc/placa-base/) e do [painel de módulos](../src/hardware/cnc/painel-modulos/).
+&nbsp;&nbsp;&nbsp;&nbsp;A placa-base possui [arquivos próprios de usinagem](../src/hardware/cnc/placa-base/), e os quatro módulos foram reunidos em um [painel no KiCad](../src/hardware/pcb/painel-modulos/painel-modulos.kicad_pcb) com um [conjunto comum de arquivos CNC](../src/hardware/cnc/painel-modulos/). Nos dois conjuntos, cobre, contorno e furação foram exportados com o mesmo espelhamento para manter o alinhamento entre as camadas.
 
 ##### Placa de interface local
 
-&nbsp;&nbsp;&nbsp;&nbsp;A placa de interface reúne a sinalização visual, o botão de operação e a conexão com o LCD. No esquemático (Figura 32a), o conector `J1` liga o módulo ao `J5` da placa-base. As ligações estão organizadas em três grupos.
+&nbsp;&nbsp;&nbsp;&nbsp;A placa de interface permite consultar as medições no LCD e acompanhar o estado do protótipo pelos cinco LEDs. O botão alterna as telas com um toque curto e abre ou fecha o portal Wi-Fi quando mantido pressionado.
 
-- **Sinalização por LEDs.** Os LEDs `D1` a `D5` sinalizam o estado operacional e as falhas locais ([**RF07**](#rf07)). Cada LED tem um resistor em série para limitar a corrente. O projeto usa 100 Ω no LED azul e 220 Ω nos demais.
-- **Botão tátil.** O ESP32 lê o `SW1` no `GPIO 35`. Os resistores `R6` e `R7`, de 10 kΩ, e o capacitor `C1`, de 100 nF, formam o filtro RC contra a trepidação do contato. No firmware, um toque curto alterna a tela do LCD e um toque longo abre ou fecha o portal Wi-Fi.
-- **Conexão do visor.** O conector `J2` leva alimentação de 5 V, terra e os sinais I2C `SDA` e `SCL` ao LCD 16×2. Se a placa adaptadora do LCD tiver resistores de pull-up para 5 V, a ligação ao ESP32 requer conversão de nível. [Guia de montagem do LCD](outros/montagem-prototipo-fisico.md)
+&nbsp;&nbsp;&nbsp;&nbsp;O esquemático da Figura 32a mostra a ligação entre o `J1` do módulo e o `J5` da placa-base. Os LEDs `D1` a `D5`, usados para indicar a operação e as falhas locais ([**RF07**](#rf07)), têm resistores em série de 100 Ω no LED azul e 220 Ω nos demais. O botão `SW1` chega ao `GPIO 35` do ESP32 por um filtro RC formado por dois resistores de 10 kΩ e um capacitor de 100 nF, que reduz a trepidação do contato.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O LCD 16×2 é ligado ao conector `J2`, que leva alimentação de 5 V, terra, `SDA` e `SCL`. Se o adaptador do visor puxar as linhas I2C para 5 V, a ligação ao ESP32 requer conversão de nível. [Guia de montagem do LCD](outros/montagem-prototipo-fisico.md)
 
 <div align="center">
 <sub>Figura 32a – Esquemático elétrico da placa de interface local</sub><br>
@@ -4838,15 +4838,13 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <sup>Fonte: elaborado pelos autores (2026), exportado do projeto KiCad.</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;A Figura 32b mostra a face dos componentes da placa montada. Na orientação da foto, os LEDs aparecem da esquerda para a direita na ordem branco, vermelho, amarelo, verde e azul. Os resistores de sinalização estão acima dos LEDs, e o botão com os componentes do filtro RC fica no canto superior direito.
+&nbsp;&nbsp;&nbsp;&nbsp;As Figuras 32b e 32c mostram a mesma placa após a montagem. Na face dos componentes, os LEDs aparecem na ordem branco, vermelho, amarelo, verde e azul, da esquerda para a direita. Na face inferior, observam-se as trilhas fresadas e os pontos de solda.
 
 <div align="center">
 <sub>Figura 32b – Face dos componentes da placa de interface local montada</sub><br>
 <img src="../assets/computacao/prototipo-final/pcb-interface-face-componentes.jpeg" alt="Face da placa montada com cinco LEDs, resistores, capacitor cerâmico, botão tátil e dois conectores" width="600"><br>
 <sup>Fonte: acervo do grupo (2026).</sup>
 </div>
-
-&nbsp;&nbsp;&nbsp;&nbsp;A Figura 32c mostra a face inferior da mesma placa. Nela aparecem as trilhas após a fresagem e os pontos de solda dos componentes e conectores. As Figuras 32b e 32c registram as duas faces do módulo montado.
 
 <div align="center">
 <sub>Figura 32c – Face do cobre da placa de interface local, com trilhas e pontos de solda</sub><br>
@@ -4856,7 +4854,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 #### 3.4.5.2. Vídeo de funcionamento do protótipo final
 
-&nbsp;&nbsp;&nbsp;&nbsp;O link do vídeo será incluído ao fim desta seção após o ensaio de bancada. A gravação deve mostrar a placa de interface conectada à placa-base, o acionamento dos LEDs, a resposta do botão ao toque curto e longo e a atualização do LCD pelo barramento I2C.
+&nbsp;&nbsp;&nbsp;&nbsp;Nesta seção será incluído o vídeo do protótipo em bancada. A demonstração da placa de interface deve registrar os LEDs em operação, a troca de telas no LCD com um toque curto e a abertura do portal Wi-Fi com um toque longo. A evidência está pendente.
 
 # <a name="c4"></a>4. Conclusões e Recomendações
 
