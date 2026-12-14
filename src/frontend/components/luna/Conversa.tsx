@@ -4,8 +4,8 @@
 // pergunta foi feita por voz.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import type { VisaoGeral } from '@/lib/tipos';
-import { sugestoesDo, perguntar, semChamado, type AcaoLuna, type CartaoLuna, type ConfigLuna, type ContextoLuna, type MensagemLuna, type TomLuna } from '@/lib/luna';
-import { idiomaSalvo } from '@/lib/idioma';
+import { sugestoesDo, perguntar, semChamado, type PeriodoLuna, type AcaoLuna, type CartaoLuna, type ConfigLuna, type ContextoLuna, type MensagemLuna, type TomLuna } from '@/lib/luna';
+import { idiomaSalvo, textoNoIdioma } from '@/lib/idioma';
 import { mudarPreferencia, preferencias, usePreferencias, type Preferencias } from '@/lib/preferencias';
 import { sparkPath } from '@/lib/graficos';
 import { primeiroNome, sessaoCaiu, useUsuario } from '@/lib/sessao';
@@ -63,6 +63,22 @@ function Cartao({ c }: { c: CartaoLuna }) {
 }
 
 export interface PedidoLuna { q?: string; n: number }
+
+/** "D-1" não quebra no hífen dentro do botão estreito (360 px); a pergunta enviada continua a mesma. */
+const semQuebra = (q: string) => q.replace(/D-1/g, 'D\u20111');
+
+/** Período de referência dos dados da resposta: tempo real (última leitura), janela de dias ou consolidado D-1. */
+const ICONE_PERIODO: Record<PeriodoLuna['tipo'], NomeIcone> = { tempo_real: 'clock', consolidado: 'check' };
+function Periodo({ periodo }: { periodo?: PeriodoLuna[] }) {
+  if (!periodo?.length) return null;
+  return (
+    <div className="mper" role="group" aria-label={textoNoIdioma('Período dos dados')}>
+      {periodo.map((p) => (
+        <span key={p.rotulo} className={'mper-chip mper-chip--' + p.tipo}><Icone n={ICONE_PERIODO[p.tipo] ?? 'clock'} cls="xs" />{textoNoIdioma(p.rotulo)}</span>
+      ))}
+    </div>
+  );
+}
 
 /** Alerta em destaque nas sugestões da Luna (técnico). */
 export type DestaqueLuna = { id: string; titulo: string; ativo: string; nivel: 'critico' | 'atencao' | 'aviso' };
@@ -192,7 +208,7 @@ export function LunaConversa({
   useEffect(() => {
     if (!chaveConversa || busy || carregada.current !== chaveConversa) return;
     try {
-      const guardar = msgs.filter((m) => m.text && !m.thinking).slice(-MAX_GUARDADAS).map(({ role, text, cards, src, acoes }) => ({ role, text, cards, src, acoes }));
+      const guardar = msgs.filter((m) => m.text && !m.thinking).slice(-MAX_GUARDADAS).map(({ role, text, cards, src, acoes, periodo }) => ({ role, text, cards, src, acoes, periodo }));
       window.sessionStorage.setItem(chaveConversa, JSON.stringify(guardar));
     } catch { /* sem armazenamento */ }
   }, [msgs, busy, chaveConversa]);
@@ -305,7 +321,7 @@ export function LunaConversa({
     const atualiza = (m: Partial<MensagemLuna>) => setMsgs((ms) => ms.map((x, k) => (k === i ? { ...x, ...m } : x)));
     const ws = res.text.split(/(\s+)/);
     let k = 0;
-    atualiza({ thinking: false, text: res.text, cards: res.cards, acoes: res.acoes, src: res.src, shown: '', streaming: true });
+    atualiza({ thinking: false, text: res.text, cards: res.cards, acoes: res.acoes, src: res.src, periodo: res.periodo, shown: '', streaming: true });
     const tick = () => {
       k += 2;
       atualiza({ shown: ws.slice(0, k).join('') });
@@ -523,6 +539,7 @@ export function LunaConversa({
                               <p className="mtx" id={'mtx-' + i}>{m.shown != null ? m.shown : m.text}{m.streaming ? <span className="caret" /> : null}</p>
                               {m.streaming ? null : (
                                 <>
+                                  <Periodo periodo={m.periodo} />
                                   {(m.cards || []).map((c, k) => <Cartao key={k} c={c} />)}
                                   <Acoes acoes={m.acoes} aoAcao={aoAcao} />
                                   {(m.src || []).length ? <div className="msrc"><Icone n="doc" cls="xs" />Fontes: {(m.src || []).join(' · ')}</div> : null}
@@ -540,9 +557,10 @@ export function LunaConversa({
                     <h4>Oi, {prefs.tratamento || primeiroNome(usuario)}! Eu sou a <span>Luna</span></h4>
                     <p>{usuario?.perfil === 'consultor' ? 'Pergunte sobre o consumo, a saúde dos dados e o desempenho de sustentabilidade de cada prédio.' : usuario?.perfil === 'tecnico' ? 'Pergunte por onde começar, o que é mais crítico e o que aconteceu em cada alerta da sua fila.' : 'Pergunte sobre as medições, o consumo, os alertas e os dispositivos da bancada.'} Escreva ou toque no microfone e fale.</p>
                     {destaque ? <DestaqueAlerta d={destaque} perguntar={(q) => void mindAsk(q)} abrir={() => { aoAcao({ tipo: 'abrir_alerta', alertaId: destaque.id, rotulo: '' }); aoFechar(); }} /> : null}
-                    <div className="luna-sug">
+                    <p className="luna-sug-tit" id="luna-sug-tit">Sugestões de perguntas</p>
+                    <div className="luna-sug" role="group" aria-labelledby="luna-sug-tit">
                       {sugestoesDo(usuario?.perfil, contexto).map(([ic, q]) => (
-                        <button type="button" key={q} onClick={() => mindAsk(q)}><span className="ic"><Icone n={ic as NomeIcone} cls="sm" /></span>{q}</button>
+                        <button type="button" key={q} onClick={() => mindAsk(q)}><span className="ic"><Icone n={ic as NomeIcone} cls="sm" /></span>{semQuebra(q)}</button>
                       ))}
                     </div>
                   </div>
@@ -553,7 +571,7 @@ export function LunaConversa({
                 {msgs.length ? (
                   <div className="luna-chips">
                     {sugestoesDo(usuario?.perfil, contexto).map(([ic, q]) => (
-                      <button type="button" className="stchip" key={q} onClick={() => mindAsk(q)}><Icone n={ic as NomeIcone} cls="xs" />{q}</button>
+                      <button type="button" className="stchip" key={q} onClick={() => mindAsk(q)}><Icone n={ic as NomeIcone} cls="xs" />{semQuebra(q)}</button>
                     ))}
                   </div>
                 ) : null}

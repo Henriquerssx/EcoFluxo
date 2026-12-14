@@ -4,6 +4,7 @@
 // referências de mercado. Só leituras válidas (STATUS_NORMAL) geram alerta: falha de sensor não é
 // anomalia do equipamento (RF06, CS04).
 import { grupoDoAtivo } from './consolidacao.js';
+import { TIPOS_AVISO } from './alerta.js';
 
 /** Categorias de alerta: nome e ícone exibidos no painel e no celular. */
 export const CATEGORIAS = {
@@ -239,6 +240,20 @@ export function deveSuprimir(ultimo, agoraMs, supressaoMin = REARME_MIN) {
   if (ultimo.status !== 'RESOLVIDO') return true;
   const ref = new Date(ultimo.resolved_at ?? ultimo.created_at).getTime();
   return agoraMs - ref < supressaoMin * 60000;
+}
+
+/** Prazo de confirmação do alerta, em minutos: o do limite cadastrado pela gestão ou, sem cadastro, 30. */
+export const prazoConfirmacaoMin = (ativo, tipo, cadastrados = []) => (ativo && limiaresPara(ativo, tipo, cadastrados)[0]?.ackMin) || 30;
+
+/**
+ * Instante (ISO) em que o alerta sobe para Crítico e vai ao coordenador se ninguém confirmar (RF08), pela
+ * mesma regra do motor (precisaEscalonar): só alerta (aviso não escala) de Atenção, aguardando
+ * atendimento e ainda não escalonado. null nos outros casos: a tela não mostra contador.
+ */
+export function escalonaEm(alerta, ackMin = 30) {
+  if (alerta.status !== 'PENDENTE' || alerta.escalated_to_critical || alerta.severity === 'Crítico' || TIPOS_AVISO.includes(alerta.tipo_medicao)) return null;
+  const aberto = new Date(alerta.created_at).getTime();
+  return Number.isFinite(aberto) ? new Date(aberto + ackMin * 60000).toISOString() : null;
 }
 
 /** Escalonamento (RF08): pendente há mais do prazo de confirmação passa a Crítico. */

@@ -1,7 +1,7 @@
 // Motor de alertas e atendimento do técnico (RF08 / RF09), sem banco.
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { avaliar, categoriaDa, deveSuprimir, erroDaFaixa, lerNotaTecnica, limiaresPara, notaTecnica, precisaEscalonar, sentidoDoCadastro, textoDoAlerta } from '../models/regrasAlerta.js';
+import { avaliar, categoriaDa, deveSuprimir, erroDaFaixa, escalonaEm, lerNotaTecnica, limiaresPara, notaTecnica, prazoConfirmacaoMin, precisaEscalonar, sentidoDoCadastro, textoDoAlerta } from '../models/regrasAlerta.js';
 
 const hvac = { id: 'ar', asset_code: 'HVAC-01', name: 'Ar-condicionado', asset_type: 'HVAC', specialty: 'climatizacao', location_id: 'l1' };
 const quadro = { id: 'q', asset_code: 'QUADRO-01', name: 'Caixa de energia', asset_type: 'QUADRO_ELETRICO', specialty: 'eletrica', location_id: 'l1' };
@@ -105,6 +105,7 @@ test('Atendimento: só os prédios do técnico, na ordem aberto -> em atendiment
 
   const fila = await campo.montarCampo(tecnico);
   assert.deepEqual(fila.alertas.map(a => a.id), [alerta.id], 'só o alerta do prédio dele');
+  assert.equal(fila.alertas[0].escalonaEm, null, 'Crítico desde a abertura não escala: sem contador');
   assert.equal(fila.alertas[0].categoria, 'temperatura');
   await assert.rejects(campo.fichaDoAlerta(outro.id, tecnico), { status: 404 }, 'alerta de outro prédio não aparece');
   await assert.rejects(campo.resolver(alerta.id, tecnico, { descricao: 'Limpeza do filtro e ajuste', os: 'OS-1' }), { status: 409 }, 'precisa iniciar antes');
@@ -125,4 +126,28 @@ test('Atendimento: só os prédios do técnico, na ordem aberto -> em atendiment
   const ficha = await campo.fichaDoAlerta(alerta.id, tecnico);
   assert.equal(ficha.alerta.nota.os, 'OS-2026/0042');
   assert.equal(ficha.ativo.edificio, 'Bancada de testes');
+});
+
+test('Contador do escalonamento (SP05): mesmo prazo e mesma regra do motor', () => {
+  const aberto = Date.parse('2026-12-13T10:00:00.000Z');
+  const base = { status: 'PENDENTE', escalated_to_critical: false, severity: 'Atenção', tipo_medicao: 'temperatura_ambiente', created_at: new Date(aberto).toISOString() };
+  // Sem cadastro: 30 min. Com cadastro da gestão: o prazo do limite (ack_timeout_minutes).
+  const ativo = { ...hvac, location_id: 'l1' };
+  const cadastro = [{ asset_type: 'HVAC', location_id: 'l1', tipo_medicao: 'temperatura_ambiente', attention_threshold: 25, critical_threshold: 33, ack_timeout_minutes: 10 }];
+  assert.equal(prazoConfirmacaoMin(ativo, 'temperatura_ambiente'), 30);
+  assert.equal(prazoConfirmacaoMin(ativo, 'temperatura_ambiente', cadastro), 10);
+  assert.equal(prazoConfirmacaoMin(undefined, 'temperatura_ambiente'), 30, 'ativo desconhecido: padrão');
+  assert.equal(escalonaEm(base), '2026-12-13T10:30:00.000Z');
+  assert.equal(escalonaEm(base, 10), '2026-12-13T10:10:00.000Z');
+  // O contador zera exatamente quando o motor escalona.
+  const fim = Date.parse(escalonaEm(base, 10));
+  assert.equal(precisaEscalonar(base, fim - 1, 10), false);
+  assert.equal(precisaEscalonar(base, fim, 10), true);
+  // Sem contador: em atendimento, resolvido, já escalonado, Crítico desde a abertura, aviso e data inválida.
+  assert.equal(escalonaEm({ ...base, status: 'CONFIRMADO' }), null);
+  assert.equal(escalonaEm({ ...base, status: 'RESOLVIDO' }), null);
+  assert.equal(escalonaEm({ ...base, escalated_to_critical: true }), null);
+  assert.equal(escalonaEm({ ...base, severity: 'Crítico' }), null);
+  for (const t of ['comunicacao', 'aviso', 'cartao_sd', 'falha_sensor']) assert.equal(escalonaEm({ ...base, tipo_medicao: t }), null, t + ' é aviso: não escala');
+  assert.equal(escalonaEm({ ...base, created_at: 'quebrado' }), null);
 });

@@ -14,7 +14,7 @@ import { talvezDesligarBuzzer, talvezDesligarLed } from './motorAlertasService.j
 import { siteDoAtivo } from '../models/ativo.js';
 import { leituraDoAlerta, nivelDoAlerta, prioridade, tipoDoAlerta } from '../models/alerta.js';
 import { grupoDoAtivo } from '../models/consolidacao.js';
-import { CATEGORIAS, avaliar, categoriaDa, limiaresPara, lerNotaTecnica, notaTecnica } from '../models/regrasAlerta.js';
+import { CATEGORIAS, avaliar, categoriaDa, escalonaEm, limiaresPara, lerNotaTecnica, notaTecnica, prazoConfirmacaoMin } from '../models/regrasAlerta.js';
 import { esquemaIdAlerta, esquemaResolucao } from '../models/sessao.js';
 
 const falha = (mensagem, status) => Object.assign(new Error(mensagem), { status });
@@ -22,7 +22,7 @@ const falha = (mensagem, status) => Object.assign(new Error(mensagem), { status 
 /** O técnico só atende os prédios dele (app_metadata.predios no Supabase Auth). */
 const doPredio = (usuario, ativo) => !!ativo && (usuario.predios ?? []).includes(siteDoAtivo(ativo));
 
-function resumoAlerta(a, ativo, agoraMs) {
+function resumoAlerta(a, ativo, agoraMs, cadastrados = []) {
   return {
     id: a.id,
     titulo: a.title,
@@ -45,17 +45,19 @@ function resumoAlerta(a, ativo, agoraMs) {
     reconhecidoEm: a.acknowledged_at,
     resolvidoEm: a.resolved_at,
     haMin: Math.max(0, Math.floor((agoraMs - new Date(a.created_at).getTime()) / 60000)),
+    // Contador do escalonamento (SP05): instante em que sobe para Crítico se ninguém confirmar.
+    escalonaEm: escalonaEm(a, prazoConfirmacaoMin(ativo, a.tipo_medicao, cadastrados)),
   };
 }
 
 /** Fila: alertas abertos dos prédios do técnico, do mais crítico ao menos crítico (Tier 1 primeiro). */
 export async function montarCampo(usuario) {
   const agoraMs = Date.now();
-  const [ativos, abertos, telaAtivos] = await Promise.all([ativosRepo.listarComLocal(), alertasRepo.listarAbertos(), montarAtivos()]);
+  const [ativos, abertos, telaAtivos, cadastrados] = await Promise.all([ativosRepo.listarComLocal(), alertasRepo.listarAbertos(), montarAtivos(), alertasRepo.listarLimiares().catch(() => [])]);
   const ativoPorId = new Map(ativos.map(a => [a.id, a]));
   const alertas = abertos
     .filter(a => doPredio(usuario, ativoPorId.get(a.asset_id)))
-    .map(a => resumoAlerta(a, ativoPorId.get(a.asset_id), agoraMs))
+    .map(a => resumoAlerta(a, ativoPorId.get(a.asset_id), agoraMs, cadastrados))
     // Crítico primeiro; na mesma severidade, HVAC (RN03) e Tier 1 (RNF02); depois o mais antigo.
     .sort((x, y) => prioridade(x, y) || y.haMin - x.haMin);
   const predios = new Set(usuario.predios ?? []);
@@ -128,8 +130,9 @@ export async function fichaDoAlerta(id, usuario, { todos = false } = {}) {
   const lim = (alerta.measured_value !== null ? avaliar(alerta.measured_value, lims)?.limiar : null) ?? lims[0] ?? null;
 
   return {
+    atualizadoEm: new Date(agoraMs).toISOString(),   // horário do servidor: referência do contador na tela
     alerta: {
-      ...resumoAlerta(alerta, ativo, agoraMs), nota: lerNotaTecnica(alerta.technical_notes),
+      ...resumoAlerta(alerta, ativo, agoraMs, limiares), nota: lerNotaTecnica(alerta.technical_notes),
       responsavel: alerta.acknowledged_by ? nomes.get(alerta.acknowledged_by) ?? 'Técnico' : null,
       enviadoPor: aviso ? historico.find(h => h.texto === ACAO_TEXTO.NOTICE_CREATED)?.por ?? 'Gestão de facilities' : null,
     },

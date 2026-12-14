@@ -8,7 +8,7 @@ import * as alertasRepo from '../repositories/alertaRepository.js';
 import * as dispositivosRepo from '../repositories/dispositivoRepository.js';
 import * as ativosRepo from '../repositories/ativoRepository.js';
 import * as telemetriaRepo from '../repositories/telemetriaRepository.js';
-import { REARME_MIN, avaliar, deveSuprimir, limiaresPara, precisaEscalonar, textoDoAlerta } from '../models/regrasAlerta.js';
+import { REARME_MIN, avaliar, deveSuprimir, limiaresPara, prazoConfirmacaoMin, precisaEscalonar, textoDoAlerta } from '../models/regrasAlerta.js';
 import { valorParaAlerta } from '../models/sensoresAgua.js';
 import { heartbeatDe, siteDoAtivo } from '../models/ativo.js';
 import { TIPOS_AVISO, nivelDoAlerta } from '../models/alerta.js';
@@ -22,6 +22,7 @@ const RECARGA_LIMIARES_MS = 60000;
 export const IDADE_MAX_ALERTA_MS = 5 * 60000;
 /** Menor prazo de escalonamento aceito no cadastro (esquemaLimite): base da busca de pendentes. */
 const ACK_MIN_MINIMO = 5;
+export const ESCALONAMENTO_INTERVALO_MS = 15000;
 let limiares = [], limiaresEm = 0;
 // Ativo + grandeza com alerta em criação: evita dois lotes seguidos criarem o mesmo alerta.
 const emCriacao = new Set();
@@ -323,7 +324,7 @@ export async function escalonar(agoraMs = Date.now()) {
     // Avisos (comunicação e aviso da gestão) são informativos: não escalam para Crítico.
     if (TIPOS_AVISO.includes(a.tipo_medicao)) continue;
     const at = ativoPorId.get(a.asset_id);
-    const ackMin = (at && limiaresPara(at, a.tipo_medicao, cadastrados)[0]?.ackMin) || 30;
+    const ackMin = prazoConfirmacaoMin(at, a.tipo_medicao, cadastrados);
     if (!precisaEscalonar(a, agoraMs, ackMin)) continue;
     const atualizado = await alertasRepo.atualizarSe(a.id, 'PENDENTE', { escalated_to_critical: true, severity: 'Crítico' });
     if (!atualizado) continue;
@@ -359,7 +360,10 @@ export function iniciarMotor() {
   // Comunicação conferida a cada 10 s: com o ciclo de 10 s da bancada, o aviso sai até ~10 s depois
   // de vencerem os 3 ciclos sem leitura (RF07).
   setInterval(seguro('comunicação', () => verificarComunicacao()), 10000).unref();
-  setInterval(seguro('escalonamento', () => escalonar()), 60000).unref();
+  // Escalonamento conferido a cada 15 s: o contador da tela (SP05) chega a zero no prazo exato, e o
+  // alerta sobe para Crítico no máximo ~15 s depois (antes, até 60 s), sem a tela dizer "escalonado"
+  // por um minuto antes de o coordenador ser avisado. A consulta só lê pendentes com mais de 5 min.
+  setInterval(seguro('escalonamento', () => escalonar()), ESCALONAMENTO_INTERVALO_MS).unref();
   setTimeout(seguro('comunicação', () => verificarComunicacao()), 5000).unref();
   // Hidrômetro parado (CT36): conferido a cada 5 min (o limite é em horas).
   setInterval(seguro('hidrômetro parado', () => verificarHidrometros()), 5 * 60000).unref();

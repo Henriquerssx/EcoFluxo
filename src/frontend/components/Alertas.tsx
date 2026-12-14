@@ -12,7 +12,7 @@ import { dur } from '@/lib/formato';
 import { quando } from '@/lib/comunicacao';
 import { agruparEixos, nomeMedicao, valorLeitura } from '@/lib/medicoes';
 import { leituraDoAlerta } from '@/lib/leituraAlerta';
-import { Cabecalho, ChipNivel, Estado, Icone, LEITURA, Paginador, Rb, SIT, Segmentado, iconeDaCategoria, useDialogo, type NomeIcone } from './ui';
+import { Cabecalho, ChipNivel, ContadorEscalonamento, Estado, Icone, LEITURA, Paginador, Rb, SIT, Segmentado, SeloNatureza, iconeDaCategoria, useDialogo, type NomeIcone } from './ui';
 
 const POR_PAGINA = 8;
 type Tipo = 'alerta' | 'aviso';
@@ -32,7 +32,7 @@ function Resumo({ icone, rotulo, valor, detalhe, escuro }: { icone: NomeIcone; r
 }
 
 /** Ficha somente leitura do alerta: o que aconteceu, quem atendeu e o que foi feito. */
-function DetalheAlerta({ id, aoFechar }: { id: string; aoFechar: () => void }) {
+function DetalheAlerta({ id, versao, aoFechar }: { id: string; versao: number; aoFechar: () => void }) {
   const ref = useRef<HTMLElement>(null);
   const [f, setF] = useState<FichaAlerta | null>(null);
   const [erro, setErro] = useState('');
@@ -47,6 +47,15 @@ function DetalheAlerta({ id, aoFechar }: { id: string; aoFechar: () => void }) {
     });
     return () => { vivo = false; };
   }, [id]);
+  // Evento em tempo real (alerta escalonado, atendido ou resolvido) com a ficha aberta: atualiza sem
+  // piscar a tela. Só enquanto o alerta está aberto: resolvido não muda mais.
+  const aberta = f?.alerta.situacao !== 'RESOLVIDO';
+  useEffect(() => {
+    if (!versao || !aberta) return;
+    let vivo = true;
+    void buscarDetalheAlerta(id).then((r) => { if (vivo && r.ficha) setF(r.ficha); });
+    return () => { vivo = false; };
+  }, [versao, id, aberta]);
   const a = f?.alerta, at = f?.ativo;
   const r = f ? leituraDoAlerta(f) : null;
   return (
@@ -61,10 +70,12 @@ function DetalheAlerta({ id, aoFechar }: { id: string; aoFechar: () => void }) {
         {a && at && f ? (
           <>
             <div className="meta-chips">
+              <SeloNatureza a={a} />
               <ChipNivel nivel={a.nivel} />
               <span className={'chip ' + classeSituacao(a.situacao)}>{SIT[a.situacao]}</span>
               {a.hvac ? <span className="chip chip--esc">HVAC</span> : null}
-              {a.escalonado ? <span className="chip chip--esc"><Icone n="bell" cls="sm" />Escalonado</span> : null}
+              {a.escalonado && a.situacao !== 'PENDENTE' ? <span className="chip chip--esc"><Icone n="bell" cls="sm" />Escalonado</span> : null}
+              <ContadorEscalonamento a={a} />
             </div>
             {r?.criticoPorTempo ? <p className="det-nota"><Icone n="bell" cls="xs" />Crítico por tempo: ficou sem atendimento além do prazo. O valor está na faixa de atenção.</p> : null}
             <dl className="tiles" style={{ margin: 0 }}>
@@ -116,7 +127,7 @@ function DetalheAlerta({ id, aoFechar }: { id: string; aoFechar: () => void }) {
   );
 }
 
-export function TelaAlertas({ d, abrirId, aoAbrir }: { d: Dados | null; abrirId?: string | null; aoAbrir?: (id: string | null) => void }) {
+export function TelaAlertas({ d, abrirId, aoAbrir, versao = 0 }: { d: Dados | null; abrirId?: string | null; aoAbrir?: (id: string | null) => void; versao?: number }) {
   const [tipo, setTipo] = useState<Tipo>('alerta');
   const [sit, setSit] = useState<Situacao>('abertos');
   const [pagina, setPagina] = useState(1);
@@ -167,14 +178,15 @@ export function TelaAlertas({ d, abrirId, aoAbrir }: { d: Dados | null; abrirId?
                   <td>
                     <div className="who">
                       <span className={'av ' + (ehAviso ? 'lv-aviso' : 'lv-' + a.nivel)} title={a.nomeCategoria}><Icone n={iconeDaCategoria(a.categoria)} /></span>
-                      <div><b>{a.titulo}</b><small>{(a.nomeCategoria ?? '') + (a.leitura && !ehAviso ? ' · ' + nomeMedicao(a.medicao) + ' ' + valorLeitura(a.leitura) : '')}</small></div>
+                      <div><b>{a.titulo}</b><SeloNatureza a={a} /><small>{(a.nomeCategoria ?? '') + (a.leitura && !ehAviso ? ' · ' + nomeMedicao(a.medicao) + ' ' + valorLeitura(a.leitura) : '')}</small></div>
                     </div>
                   </td>
                   <td><span className="meta-chips"><ChipNivel nivel={a.nivel} />{a.hvac && !ehAviso ? <span className="chip chip--esc" title="RN03: climatização tem prioridade">HVAC</span> : null}</span></td>
                   <td>{a.ativo}<small style={{ display: 'block', color: 'var(--muted)', fontSize: 12.5 }}>{a.codigo + (a.predio ? ' · ' + a.predio : '')}</small></td>
                   <td>
                     <span className={'chip ' + classeSituacao(a.situacao)}>{SIT[a.situacao]}</span>
-                    {a.escalonado ? <> <span className="chip chip--esc"><Icone n="bell" cls="sm" />Escalonado</span></> : null}
+                    {a.escalonado && a.situacao !== 'PENDENTE' ? <> <span className="chip chip--esc"><Icone n="bell" cls="sm" />Escalonado</span></> : null}
+                    <ContadorEscalonamento a={a} />
                   </td>
                   <td className="r" style={{ whiteSpace: 'nowrap' }}><span className="num">{quando(a.criadoEm)}</span><small style={{ display: 'block', color: 'var(--muted)', fontSize: 12.5 }}>{a.haMin < 1 ? 'agora' : 'há ' + dur(a.haMin)}</small></td>
                 </tr>
@@ -186,7 +198,7 @@ export function TelaAlertas({ d, abrirId, aoAbrir }: { d: Dados | null; abrirId?
         </div>
         <Paginador pagina={pg} paginas={paginas} exibidos={pagLinhas.length} total={linhas.length} mudar={setPagina} />
       </section>
-      {selecionado ? <DetalheAlerta id={selecionado} aoFechar={() => abrir(null)} /> : null}
+      {selecionado ? <DetalheAlerta id={selecionado} versao={versao} aoFechar={() => abrir(null)} /> : null}
     </>
   );
 }

@@ -9,6 +9,7 @@ import type { Perfil } from './acesso';
 import { sessaoCaiu } from './sessao';
 import { idiomaSalvo } from './idioma';
 import { preferencias } from './preferencias';
+import { quando } from './comunicacao';
 
 export type TomLuna = 'normal' | 'atencao' | 'desconectado';
 
@@ -20,7 +21,13 @@ export type CartaoLuna =
 /** Ação sugerida pela Luna: navega pela plataforma (não gasta chamada à IA). */
 export type AcaoLuna = { tipo: 'abrir_alerta'; alertaId: string; rotulo: string } | { tipo: 'ir'; tela: string; rotulo: string };
 
-export interface RespostaLuna { text: string; speak: string; cards: CartaoLuna[]; src: string[]; acoes?: AcaoLuna[] }
+/**
+ * Período de referência dos dados da resposta (SP05): tempo real com a última leitura, uma janela de
+ * dias ou o consolidado D-1 com a data. Vem do backend; no modo local, sai da última leitura da tela.
+ */
+export interface PeriodoLuna { tipo: 'tempo_real' | 'consolidado'; rotulo: string }
+
+export interface RespostaLuna { text: string; speak: string; cards: CartaoLuna[]; src: string[]; acoes?: AcaoLuna[]; periodo?: PeriodoLuna[] }
 
 export interface MensagemLuna {
   role: 'u' | 'm';
@@ -31,6 +38,7 @@ export interface MensagemLuna {
   cards?: CartaoLuna[];
   src?: string[];
   acoes?: AcaoLuna[];
+  periodo?: PeriodoLuna[];
 }
 
 /** Energia com a unidade legível: Wh abaixo de 1 kWh (bancada), kWh acima. */
@@ -186,6 +194,13 @@ const ajustesLuna = () => {
   return { estilo: p.estiloResposta, recomendacoes: p.recomendacoes, idioma: idiomaSalvo(), tratamento: p.tratamento };
 };
 
+/** Modo local (regras sobre os dados da tela): o período é o tempo real da última leitura exibida. */
+function periodoLocal(d: VisaoGeral | null): PeriodoLuna[] {
+  const ultima = (d?.medicoes ?? []).reduce<string | null>((m, l) => (l.em && (!m || l.em > m) ? l.em : m), null);
+  return [{ tipo: 'tempo_real', rotulo: ultima ? 'Tempo real · última leitura ' + quando(ultima) : 'Tempo real · nenhuma leitura recebida ainda' }];
+}
+const mente = (q: string, d: VisaoGeral, edificio: string): RespostaLuna => ({ ...localMind(q, d, edificio), periodo: periodoLocal(d) });
+
 /**
  * Pergunta à Luna. Com a IA ligada, o backend chama o Google Gemini, que consulta os dados da
  * plataforma (painel, ativos, alertas, histórico e fluxo) antes de responder. Se a IA não responder,
@@ -193,7 +208,7 @@ const ajustesLuna = () => {
  */
 export async function perguntar(q: string, cfg: ConfigLuna, d: VisaoGeral | null, edificio: string, historico: MensagemLuna[], contexto: ContextoLuna = { tela: null, alertaId: null }): Promise<RespostaLuna> {
   // Sem internet: avisa na hora, em vez de esperar o tempo limite (a tela não trava).
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return d ? { ...localMind(q, d, edificio), text: SEM_CONEXAO.text + ' Pelo que já estava na tela: ' + localMind(q, d, edificio).text } : SEM_CONEXAO;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return d ? { ...mente(q, d, edificio), text: SEM_CONEXAO.text + ' Pelo que já estava na tela: ' + localMind(q, d, edificio).text } : SEM_CONEXAO;
   if (cfg.ia) {
     try {
       const hist = historico.filter((m) => m.text).slice(-8).map((m) => ({ role: m.role, text: m.text }));
@@ -205,28 +220,30 @@ export async function perguntar(q: string, cfg: ConfigLuna, d: VisaoGeral | null
       }
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.erro || 'HTTP ' + r.status);
-      return { text: j.texto, speak: j.fala || j.texto, cards: j.cartoes || [], acoes: j.acoes || [], src: [...(j.fontes || []), ...(j.semIA ? [] : ['Luna (IA)'])] };
+      return { text: j.texto, speak: j.fala || j.texto, cards: j.cartoes || [], acoes: j.acoes || [], periodo: Array.isArray(j.periodo) ? j.periodo : [], src: [...(j.fontes || []), ...(j.semIA ? [] : ['Luna (IA)'])] };
     } catch (err) {
       // Falha de rede: a plataforma está fora do alcance; só o gestor tem os dados do painel na tela.
-      if (err instanceof TypeError) return d ? { ...localMind(q, d, edificio), text: SEM_CONEXAO.text + ' Pelo que já estava na tela: ' + localMind(q, d, edificio).text } : SEM_CONEXAO;
+      if (err instanceof TypeError) return d ? { ...mente(q, d, edificio), text: SEM_CONEXAO.text + ' Pelo que já estava na tela: ' + localMind(q, d, edificio).text } : SEM_CONEXAO;
       if (!d) return { text: 'A IA não respondeu agora (' + (err as Error).message + '). Tente de novo em instantes.', speak: 'A IA não respondeu agora.', cards: [], src: [] };
-      const loc = localMind(q, d, edificio);
+      const loc = mente(q, d, edificio);
       loc.text = 'A IA não respondeu agora (' + (err as Error).message + '). Respondi com as regras locais: ' + loc.text;
       return loc;
     }
   }
   await new Promise((r) => setTimeout(r, 450 + Math.random() * 350));
-  return localMind(q, d, edificio);
+  return d ? mente(q, d, edificio) : localMind(q, d, edificio);
 }
 
 export const SUGG = ['Resuma os dados de hoje', 'Qual a última temperatura?', 'Os dispositivos estão conectados?', 'Como foi a energia nas últimas 24 h?'];
+// Sugestões da tela inicial da Luna (SP05, RF11): de 3 a 5 por perfil e pela tela aberta, cobrindo o
+// tempo real e, para quem vê consumo (gestão e consultoria ESG), o consolidado D-1. O técnico não vê
+// indicadores de consumo (RF01), então as dele são da fila de manutenção.
 export const LUNA_SUG = [
   ['grid', 'Resuma os dados de hoje'],
-  ['wave', 'Qual foi a última leitura recebida?'],
-  ['gauge', 'Qual a última temperatura?'],
+  ['tri', 'Há alertas críticos agora?'],
   ['cpu', 'Os dispositivos estão conectados?'],
   ['bolt', 'Como foi a energia nas últimas 24 h?'],
-  ['drop', 'E o consumo de água?'],
+  ['doc', 'Como fechou o consumo de ontem (D-1)?'],
 ] as const;
 
 type Sugestao = readonly [string, string];
@@ -235,7 +252,7 @@ export function sugestoesDo(p: Perfil | undefined, ctx: ContextoLuna = { tela: n
   if (p === 'consultor') {
     if (ctx.tela === 'comparar' || ctx.tela === 'exportar')
       return [['leaf', 'Como está a saúde dos dados do prédio?'], ['check', 'O prédio entra no índice LEED? Por quê?'], ['bolt', 'Qual a energia por ocupante nos últimos 30 dias?'], ['wave', 'Qual foi o dia de maior consumo?']];
-    return [['bolt', 'Como foi a energia nas últimas 24 h?'], ['drop', 'E o consumo de água?'], ['wave', 'Qual foi o pico de consumo de energia?'], ['leaf', 'Como está a saúde dos dados do prédio?']];
+    return [['bolt', 'Como foi a energia nas últimas 24 h?'], ['drop', 'E o consumo de água?'], ['doc', 'Como fechou o consumo de ontem (D-1)?'], ['wave', 'Qual foi o pico de consumo de energia?'], ['leaf', 'Como está a saúde dos dados do prédio?']];
   }
   if (p === 'tecnico') {
     if (ctx.alertaId)
@@ -243,6 +260,7 @@ export function sugestoesDo(p: Perfil | undefined, ctx: ContextoLuna = { tela: n
     return [['wrench', 'Por onde eu começo?'], ['tri', 'Quais são os mais críticos?'], ['clock', 'O que aconteceu nas últimas 24 h?'], ['off', 'Algum ativo está sem comunicação?']];
   }
   if (ctx.alertaId) return [['tri', 'Resuma este alerta'], ['wrench', 'Quem está atendendo?'], ['check', 'Ele já voltou ao normal?'], ['clock', 'Já aconteceu antes neste ativo?']];
+  if (ctx.tela === 'fechamento') return [['doc', 'Como fechou o consumo de ontem (D-1)?'], ['check', 'O fechamento de ontem está completo?'], ['leaf', 'Quanto de emissões ontem?'], ['bolt', 'E como está a energia agora?']];
   if (ctx.tela === 'alertas') return [['tri', 'Resuma os alertas abertos'], ['wrench', 'Qual é o mais crítico agora?'], ['clock', 'Algum alerta escalonou por falta de atendimento?'], ['grid', 'Resuma os dados de hoje']];
   return LUNA_SUG;
 }

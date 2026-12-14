@@ -1,0 +1,340 @@
+(kicad_sch (version 20250610) (generator "eeschema") (generator_version "10.0") (uuid "a9cc3f63-3db9-4a47-b6f1-ce4535762fc0") (paper "A4") (title_block (title "EcoFluxo - Modulo agua por pulso (YF-S201)") (rev "0.1") (comment 1 "Liga no J10 da placa-base")) (lib_symbols (symbol "Connector_Generic:Conn_01x03"
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "J"
+			(at 0 5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Conn_01x03"
+			(at 0 -5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "connector"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "Connector*:*_1x??_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "Conn_01x03_1_1"
+			(rectangle
+				(start -1.27 3.81)
+				(end 1.27 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.27 2.667)
+				(end 0 2.413)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 0.127)
+				(end 0 -0.127)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 -2.413)
+				(end 0 -2.667)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -5.08 2.54 0)
+				(length 3.81)
+				(name "Pin_1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 3.81)
+				(name "Pin_2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 3.81)
+				(name "Pin_3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "Device:R"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "R"
+			(at 2.032 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "R"
+			(at 0 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at -1.778 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "R res resistor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "R_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "R_0_1"
+			(rectangle
+				(start -1.016 -2.54)
+				(end 1.016 2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "R_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 1.27)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 1.27)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)) (symbol (lib_id "Connector_Generic:Conn_01x03") (at 50.80 50.80 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "58acb6e4-ca6a-4ffa-af7f-cb87a657686d") (property "Reference" "J1" (at 50.80 43.18 0) (effects (font (size 1.27 1.27)))) (property "Value" "Placa-base (J10)" (at 50.80 58.42 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical" (at 50.80 50.80 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 50.80 50.80 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 50.80 50.80 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "48d135b3-5dce-4722-9ff9-9f31b7598b69")) (pin "2" (uuid "8e6258e9-067a-4adc-82d7-a1efc6e9aef8")) (pin "3" (uuid "f3666936-bd37-486f-8b5a-575102813e6a")) (instances (project "modulo-agua" (path "/a9cc3f63-3db9-4a47-b6f1-ce4535762fc0" (reference "J1") (unit 1)))))
+(label "GND" (at 45.72 48.26 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "b8a6aa3d-ee98-413a-ae51-37204d92fab2"))
+(label "+5V" (at 45.72 50.80 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "1d94abce-5688-48c6-a582-5fc809d68174"))
+(label "PULSO_AGUA" (at 45.72 53.34 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "c3dba53c-215d-4fda-a1ce-7514642cc397"))
+(symbol (lib_id "Connector_Generic:Conn_01x03") (at 101.60 50.80 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "4917f259-ffab-4bf5-a848-793361b52941") (property "Reference" "J2" (at 101.60 43.18 0) (effects (font (size 1.27 1.27)))) (property "Value" "YF-S201 (GND 5V sinal)" (at 101.60 58.42 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal" (at 101.60 50.80 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 101.60 50.80 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 101.60 50.80 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "bee8e213-4051-4f29-855a-363e52fc5b8b")) (pin "2" (uuid "10bae0e0-ab45-4e94-a564-9a8bab64771a")) (pin "3" (uuid "66e23718-115a-48b7-87d9-566d98bcda82")) (instances (project "modulo-agua" (path "/a9cc3f63-3db9-4a47-b6f1-ce4535762fc0" (reference "J2") (unit 1)))))
+(label "GND" (at 96.52 48.26 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "612e0fd3-2ebb-4f23-a023-7892ce4af169"))
+(label "+5V" (at 96.52 50.80 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "44457986-b797-4c9f-a1e5-3996caf7dfab"))
+(label "YF_SINAL" (at 96.52 53.34 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "f8a0965e-b3da-4728-a214-37e718ad0c12"))
+(symbol (lib_id "Device:R") (at 50.80 101.60 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "83f5b297-70b5-4642-9b57-ec0cc8610c72") (property "Reference" "R1" (at 50.80 92.71 0) (effects (font (size 1.27 1.27)))) (property "Value" "10k" (at 50.80 110.49 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal" (at 50.80 101.60 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 50.80 101.60 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 50.80 101.60 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "f30be1be-8703-4763-93fe-d6e523fc928a")) (pin "2" (uuid "6c585f90-ebf6-43fc-9ab2-3a7468390f60")) (instances (project "modulo-agua" (path "/a9cc3f63-3db9-4a47-b6f1-ce4535762fc0" (reference "R1") (unit 1)))))
+(label "YF_SINAL" (at 50.80 97.79 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "a07fd41e-85fb-4ca7-8d03-23443256a872"))
+(label "PULSO_AGUA" (at 50.80 105.41 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "dcb0fedc-57dd-4eb7-9b27-ded436bf3c04"))
+(symbol (lib_id "Device:R") (at 101.60 101.60 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "435bcdf6-63d8-40f9-9705-12882e33c26a") (property "Reference" "R2" (at 101.60 92.71 0) (effects (font (size 1.27 1.27)))) (property "Value" "10k" (at 101.60 110.49 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal" (at 101.60 101.60 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 101.60 101.60 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 101.60 101.60 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "7d1a530f-d21e-4e93-bcc7-93e92bf2ea42")) (pin "2" (uuid "7e31ad09-1fde-420e-9a96-7a9344de8b24")) (instances (project "modulo-agua" (path "/a9cc3f63-3db9-4a47-b6f1-ce4535762fc0" (reference "R2") (unit 1)))))
+(label "PULSO_AGUA" (at 101.60 97.79 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "dd40677c-d2a1-4e61-bc4a-1e79e5ca4be1"))
+(label "GND" (at 101.60 105.41 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "7f2df66b-705f-4dc2-a424-a52a21896b85")) (sheet_instances (path "/" (page "1"))) (embedded_fonts no))
