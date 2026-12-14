@@ -4814,7 +4814,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o circuito da bancada foi distribuído entre uma placa-base e quatro módulos de circuito impresso. Ela concentra as ligações do ESP32 com o buzzer, o leitor microSD e os módulos de interface, energia, ambiente e água. O cartão é inserido no leitor, que se conecta ao `J3` da placa-base. A placa de interface local é a primeira a ter a montagem registrada nesta seção.
+&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o circuito da bancada foi distribuído entre uma placa-base e quatro módulos de circuito impresso. Ela concentra as ligações do ESP32 com o buzzer, o leitor microSD e os módulos de interface, energia, ambiente e água. O cartão é inserido no leitor, que se conecta ao `J3` da placa-base. Esta seção apresenta o projeto das placas e detalha a interface local e o módulo de energia.
 
 #### 3.4.5.1. Placas de circuito impresso do protótipo físico
 
@@ -4861,6 +4861,38 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <td colspan="2" align="center"><sup>Fonte: acervo do grupo (2026).</sup></td>
 </tr>
 </table>
+
+##### PCB do módulo de energia
+
+&nbsp;&nbsp;&nbsp;&nbsp;O módulo de energia condiciona os sinais analógicos dos sensores de tensão e corrente para leitura pelo ESP32. O conector `J1` liga-se ao `J6` da placa-base. A ordem a partir do pino 1 é `+5 V`, `+3,3 V`, `V_AC`, `GND` e `I_AC`.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor de tensão `ZMPT101B` conecta-se ao soquete `U1` pelos pinos `VCC` (5 V), `OUT` e `GND`. Um divisor com dois resistores de 10 kΩ reduz o sinal de saída antes da leitura no `GPIO 36` (`V_AC`). O sensor de corrente `SCT-013` conecta-se ao jack P2 externo, cujos fios chegam ao `J2`. A ponta do jack leva o sinal ao `GPIO 39` (`I_AC`), a manga recebe a tensão de polarização e o anel fica livre. Um divisor de 10 kΩ e 6,8 kΩ ligado a 3,3 V gera a polarização. Um capacitor de 10 µF fica em paralelo com o resistor de 6,8 kΩ.
+
+<div align="center">
+<sub>Figura 32d – Esquemático elétrico da PCB do módulo de energia</sub><br>
+<a href="../assets/computacao/prototipo-final/modulo-energia.svg"><img src="../assets/computacao/prototipo-final/modulo-energia.svg" alt="Esquemático KiCad do módulo de energia com conectores da placa-base, do ZMPT101B e do jack P2 do SCT-013" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026), exportado do projeto KiCad.</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;O [guia de montagem](outros/montagem-prototipo-fisico.md) detalha as ligações do SCT-013 e do ZMPT101B.
+
+
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 32e mostra a face dos componentes da PCB na montagem em bancada, com o módulo de tensão ZMPT101B e o sensor de corrente SCT-013. A Figura 32f mostra a face do cobre, onde se observam as trilhas fresadas e os pontos de solda.
+
+<table align="center">
+<tr>
+<td align="center"><sub>Figura 32e – Face dos componentes na montagem em bancada</sub></td>
+<td align="center"><sub>Figura 32f – Face do cobre</sub></td>
+</tr>
+<tr>
+<td align="center"><a href="../assets/computacao/prototipo-final/pcb-energia-face-componentes.jpeg"><img src="../assets/computacao/prototipo-final/pcb-energia-face-componentes.jpeg" alt="Face dos componentes da PCB de energia ligada ao módulo ZMPT101B e ao sensor SCT-013 na bancada" width="180"></a></td>
+<td align="center"><a href="../assets/computacao/prototipo-final/pcb-energia-face-cobre.jpeg"><img src="../assets/computacao/prototipo-final/pcb-energia-face-cobre.jpeg" alt="Face do cobre da PCB de energia com trilhas fresadas e pontos de solda" width="180"></a></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><sup>Fonte: acervo do grupo (2026).</sup></td>
+</tr>
+</table>
+
 
 #### 3.4.5.2. Vídeo de funcionamento do protótipo final
 
