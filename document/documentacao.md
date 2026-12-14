@@ -4806,8 +4806,23 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)
 
-_Registre as situações de uso do sistema revisadas utilizando a modelagem UML para descrever os fluxos de teste. <br>
-Também inclua figuras da versão final do protótipo físico e dashboards, além de descrições dos testes realizados para ilustrar o funcionamento do protótipo._
+#### 3.4.5.1. Placas de circuito impresso do protótipo físico
+
+&nbsp;&nbsp;&nbsp;&nbsp;A montagem da Sprint 5 foi organizada em uma placa-base para o ESP32 e placas de circuito impresso (PCBs) para os módulos de bancada. O primeiro módulo documentado é a placa de interface local, que reúne a sinalização visual, o botão e a conexão com o visor.
+
+##### Placa de interface local
+
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 32 mostra a face dos componentes da placa de interface montada. Na foto, os cinco LEDs aparecem da esquerda para a direita na ordem branco, vermelho, amarelo, verde e azul. Cada LED tem um resistor em série para limitar a corrente. O esquema especifica 100 Ω para o azul e 220 Ω para os demais. O firmware usa esses LEDs para indicar estados de operação e falhas locais ([**RF07**](#rf07)).
+
+<div align="center">
+<sub>Figura 32 – Face dos componentes da placa de interface local montada</sub><br>
+<img src="../assets/computacao/prototipo-final/pcb-interface-face-componentes.jpeg" alt="Placa de interface com cinco LEDs, resistores, capacitor cerâmico, botão tátil e dois conectores" width="600"><br>
+<sup>Fonte: acervo do grupo (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;O botão tátil `SW1` é lido pelo ESP32 no `GPIO 35`. Dois resistores de 10 kΩ e um capacitor de 100 nF formam o filtro RC que reduz a trepidação do contato. No firmware, um toque curto alterna a tela do LCD e um toque longo abre ou fecha o portal de configuração Wi-Fi. O conector `J1` liga o módulo ao `J5` da placa-base. O conector `J2` recebe o cabo do LCD 16×2 com adaptador I2C e reúne os sinais `SDA` e `SCL`, a alimentação de 5 V e o terra. Para a ligação do visor, consultar os cuidados com o nível das linhas I2C no [guia de montagem](outros/montagem-prototipo-fisico.md).
+
+&nbsp;&nbsp;&nbsp;&nbsp;O [esquemático](../src/hardware/pcb/modulos/interface/modulo-interface.kicad_sch) e o [layout da placa](../src/hardware/pcb/modulos/interface/modulo-interface.kicad_pcb) estão disponíveis no repositório. A foto registra a montagem do módulo. O acionamento dos cinco LEDs, a resposta do botão e a comunicação com o LCD ainda precisam ser registrados com a placa de interface conectada à placa-base.
 
 # <a name="c4"></a>4. Conclusões e Recomendações
 
