@@ -932,7 +932,7 @@ Os limites dizem a partir de que valor uma medição vira alerta. Só o perfil d
 
 1. No menu da esquerda, toque em **Limites de alerta** (Figura 24).
 2. Cada medição mostra uma barra com três faixas: verde (**Normal**, sem alerta), amarela (**Atenção**, alerta para o técnico) e vermelha (**Crítico**, alerta com prioridade).
-3. Toque em **Editar** na medição que quer mudar, ajuste os valores e salve.
+3. Toque em **Editar** na medição que quer mudar, ajuste os valores e toque em **Salvar limite**.
 4. O valor novo já vale a partir da próxima leitura, sem mexer no dispositivo. Enquanto ninguém mudar, valem os valores-padrão das normas, que aparecem ao lado de cada medição. O alerta local de temperatura da bancada (35 °C, Tabela 7) é fixo no dispositivo e não muda por esta tela.
 
 <div align="center">
@@ -1010,7 +1010,7 @@ Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê um
 1. Abra **Alertas** e toque no alerta. Abre a **ficha do equipamento**, com o local, o que foi detectado, a leitura que disparou o alerta e o limite configurado.
 2. Toque em **Confirmar atendimento**. O alerta passa a ficar no seu nome, e o gestor vê que alguém está cuidando dele.
 3. Vá até o equipamento e resolva o problema.
-4. Toque em **Registrar correção**, escreva o que foi feito e o número da OS no sistema da JLL, e toque em **Concluir**. A plataforma só guarda o número da OS; ela não abre nem fecha OS. Se não houver sinal no local, pode registrar assim mesmo: o app guarda a correção no celular, mostra **Envio pendente** e envia sozinho quando a conexão voltar.
+4. Toque em **Registrar correção**, escreva o que foi feito e o número da OS no sistema da JLL, e toque em **Concluir atendimento**. A plataforma só guarda o número da OS; ela não abre nem fecha OS. Se não houver sinal no local, pode registrar assim mesmo: o app guarda a correção no celular, mostra **Envio pendente** e envia sozinho quando a conexão voltar.
 5. Quando o último alerta daquele dispositivo é resolvido, o LED amarelo para de piscar.
 
 > **Atenção ao prazo:** um alerta de **Atenção** que ninguém assumir vira **Crítico** depois de um tempo (30 minutos, se o gestor não mudou o prazo em Limites de alerta). Se a medição piorar, o mesmo alerta também vira Crítico. Nos dois casos, o buzzer toca por 5 segundos.
