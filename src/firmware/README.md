@@ -129,6 +129,8 @@ Em conformidade com o **RNF06**, nenhuma senha de Wi-Fi, credencial do broker MQ
 
 ## Configuração, compilação e gravação
 
+> **Atenção, ordem de implantação (a partir da Sprint 5):** atualize o **backend** antes de gravar este firmware no ESP32. O firmware envia um número de pedido (`pedido`) na sincronização do microSD (`{base}/sync/pedido`) e só aceita a resposta que devolve esse número. O backend anterior não devolve o campo, então, com ele, o ESP32 descarta todas as respostas e a sincronização nunca se completa. As leituras continuam gravadas no cartão, e o envio segue pelo cursor local enquanto ele é válido. Mas depois de um corte de energia, sem cursor válido, o que ficou no cartão não é reenviado até o backend ser atualizado. O backend novo continua respondendo como antes ao firmware anterior, então atualizar o backend primeiro não quebra nada.
+
 ### Pré-requisitos
 * **Arduino IDE 2.x** ou **`arduino-cli`** instalado;
 * Cabo USB de dados conectado ao ESP32 (driver CP210x ou CH340, conforme a placa);

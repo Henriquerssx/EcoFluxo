@@ -198,6 +198,14 @@ static bool topicoIgual(esp_mqtt_event_handle_t ev, const char* topico) {
   return ev->topic_len == (int)strlen(topico) && strncmp(ev->topic, topico, ev->topic_len) == 0;
 }
 
+// Tempo decorrido desde um marco. O loop() le millis() no inicio e chama atualizaRede() depois; um
+// marco gravado no meio (pela pagina do portal ou pela tarefa de eventos do Wi-Fi) pode ser mais novo
+// que "agora", e a subtracao sem sinal daria um valor enorme (prazo vencido na hora). Nesse caso, conta
+// como 0. Mesma protecao de saidas.cpp (decorrido).
+static uint32_t desde(uint32_t agora, uint32_t marco) {
+  return (int32_t)(agora - marco) < 0 ? 0 : agora - marco;
+}
+
 // Motivos de queda que indicam senha recusada (WPA2-PSK).
 static bool motivoSenha(uint8_t m) {
   return m == WIFI_REASON_AUTH_FAIL || m == WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT ||
@@ -608,7 +616,7 @@ void encerraTesteRede() {
 // repete sozinho a primeira tentativa; a falha so e decidida na segunda queda ou no prazo.
 static void atualizaTeste(uint32_t agora) {
   if (teste.resultado != TESTE_ANDAMENTO) return;
-  uint32_t passou = agora - inicioEtapa;
+  uint32_t passou = desde(agora, inicioEtapa);
   uint8_t motivo = ultimoMotivo;
   switch (teste.etapa) {
     case ETAPA_WIFI:
@@ -664,10 +672,13 @@ static void atualizaTeste(uint32_t agora) {
 void atualizaRede(uint32_t agora) {
   if (portalAtivo) {
     atendePaginaPortal();
+    // A pagina pode ter comecado um teste ou voltado ao formulario agora (inicioEtapa e aberturaPortal
+    // com millis() desse instante): os prazos abaixo contam a partir de um "agora" atualizado.
+    agora = millis();
     atualizaTeste(agora);
     if (trocaPendente) {
       if ((int32_t)(agora - instanteTroca) >= 0) fechaPortal(agora);
-    } else if (teste.resultado != TESTE_ANDAMENTO && agora - aberturaPortal >= TEMPO_MAXIMO_PORTAL_MS) {
+    } else if (teste.resultado != TESTE_ANDAMENTO && desde(agora, aberturaPortal) >= TEMPO_MAXIMO_PORTAL_MS) {
       Serial.println("Portal fechado: tempo maximo sem salvar uma rede");
       fechaPortal(agora);
     }
@@ -684,8 +695,8 @@ void atualizaRede(uint32_t agora) {
     }
     return;
   }
-  if (agora - desconectadoDesde < WIFI_REFORCO_MS) return;
-  if (agora - ultimaTentativaWifi < WIFI_REFORCO_MS) return;
+  if (desde(agora, desconectadoDesde) < WIFI_REFORCO_MS) return;   // gravado pela tarefa de eventos
+  if (desde(agora, ultimaTentativaWifi) < WIFI_REFORCO_MS) return;
   ultimaTentativaWifi = agora;
   WiFi.reconnect();
 }
