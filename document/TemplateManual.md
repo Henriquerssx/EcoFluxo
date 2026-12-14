@@ -604,7 +604,7 @@ Este guia descreve a instalação do **protótipo de bancada**, que é a versão
 
 Confira estes itens antes de levar o dispositivo ao ponto de instalação:
 
-1. **Equipamento definido:** confirme com o(a) gestor(a) de facilities qual equipamento este dispositivo vai monitorar. Quem cadastra o dispositivo na plataforma é o(a) gestor(a), e não o técnico.
+1. **Equipamento definido:** confirme com o(a) gestor(a) de facilities qual equipamento este dispositivo vai monitorar. Quem cadastra o dispositivo na plataforma é a equipe técnica.
 2. **Rede:** confirme que há Wi-Fi de **2,4 GHz** com senha no local e que a TI liberou as portas da Seção 1.2.4 (checklist da Seção 1.2.6).
 3. **Tomadas:** são necessárias duas tomadas perto do ponto de instalação, uma para o carregador USB do `ESP32 DevKitC` e outra para o plugue do `ZMPT101B`. O medidor `TUF-2000M` também precisa de alimentação, conforme o manual do fabricante: confira antes da visita se será preciso uma terceira tomada.
 4. **Cartão de memória:** confira se o cartão de memória de 16 GB está encaixado no leitor de cartão (`SD1`). Ele guarda as medições quando a rede cai, e só deve ser colocado ou retirado com o dispositivo desligado.
@@ -748,7 +748,7 @@ O número no fim de uma das linhas de algumas telas (por exemplo, `1/3`) mostra 
 **5. Painel**
 * **Onde olhar:** no painel da plataforma EcoFluxo, pelo celular ou pelo computador. No perfil do técnico, veja o card **Estado dos ativos** na tela **Início**; no perfil do gestor, abra a aba **Ativos** e localize o equipamento monitorado.
 * **O que esperar:** o equipamento não aparece como `Desconectado`, e a última leitura é de poucos segundos atrás (no técnico, ao lado do valor; no gestor, na coluna **Atualizado**). No gestor, tocando no equipamento, o campo **Comunicação** mostra o mesmo horário.
-* **Se estiver diferente:** se o equipamento continuar como `Desconectado`, confira o Wi-Fi do local (conferência 3). Se ele nem aparecer na lista, peça ao(à) gestor(a) de facilities para cadastrar o dispositivo.
+* **Se estiver diferente:** se o equipamento continuar como `Desconectado`, confira o Wi-Fi do local (conferência 3). Se ele nem aparecer na lista, peça à equipe técnica para cadastrar o dispositivo.
 
 Se as cinco conferências derem certo, a instalação está concluída. Deixe o dispositivo funcionando por 2 minutos e confira se o LED verde continua aceso, sem nenhum LED vermelho piscando.
 
@@ -924,7 +924,7 @@ O painel pode ficar na tela inicial do celular, como um aplicativo. Ele abre dir
 3. Na coluna **Atualizado**, o horário deve ser de poucos segundos atrás, e o estado não pode ser `Desconectado`.
 4. Toque no equipamento para ver os detalhes. Confira se os valores batem com os do display do dispositivo.
 
-Se aparecer o aviso **"Bancada sem conexão"** na Visão geral (como na Figura 23) ou se o equipamento continuar como `Desconectado`, olhe os LEDs do dispositivo (Tabela 8) e confira o Wi-Fi do prédio. Se o equipamento nem aparecer na lista, peça ao(à) gestor(a) de facilities para cadastrar o dispositivo.
+Se aparecer o aviso **"Bancada sem conexão"** na Visão geral (como na Figura 23) ou se o equipamento continuar como `Desconectado`, olhe os LEDs do dispositivo (Tabela 8) e confira o Wi-Fi do prédio. Se o equipamento nem aparecer na lista, peça à equipe técnica para cadastrar o dispositivo.
 
 ### 4.6. Ajustar os limites de alerta (gestor)
 
