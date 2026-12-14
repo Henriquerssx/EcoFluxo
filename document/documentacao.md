@@ -688,6 +688,82 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Em uma instalação real, o protótipo precisaria ser adaptado. Seriam necessários: caixa com proteção contra poeira e umidade (IP65) e fonte industrial; sensores de corrente dimensionados para a carga do equipamento monitorado; sensor de temperatura de contato e acelerômetro industrial no lugar do MPU-6050; placa de circuito impresso no lugar da protoboard; e conectividade planejada para o ambiente (Wi-Fi, 4G ou LoRaWAN). Essa evolução está prevista como etapa futura do projeto.
 
+### 3.1.8. Estrutura de custos da configuração de entrada (sprint 5)
+
+&nbsp;&nbsp;&nbsp;&nbsp;Esta seção levanta o custo de implantar uma unidade da EcoFluxo em um ponto de monitoramento, a **configuração de entrada**, separando o **custo inicial** (pago uma vez) do **custo recorrente** (pago todo mês). O levantamento atende ao pedido da JLL de avaliar a viabilidade em orçamentos menores. Cada valor traz fonte, data e premissa. Os valores em dólar foram convertidos a R$ 5,6916 por US$ 1,00 (cerca de R$ 5,69), cotação de 09/12/2026 [<sup>51</sup>](#r51). Nenhum valor vem da transcrição da reunião com a JLL.
+
+#### Custo inicial
+
+&nbsp;&nbsp;&nbsp;&nbsp;O custo inicial parte do BOM da seção 3.1.7 (43 componentes, R$ 1.731,60, cotações de 28/10 a 03/12/2026). Dois passos o atualizam: (i) a lista de componentes que a JLL vai adquirir, enviada pela professora Julia Stateri no Slack em 23/11/2026 [<sup>56</sup>](#r56), que traz um medidor de vazão ultrassônico (módulo `MUF-020M1` com transdutores `TS2`), um conversor RS485 e uma fonte de 24 V; e (ii) os itens de "Evolução para instalação em campo" (caixa IP65, fonte industrial e sensor de corrente dimensionado para a carga).
+
+<div align="center">
+<sub>Tabela 3-A – Custo inicial da configuração de entrada</sub>
+</div>
+
+| Linha | Descrição | Valor (R$) | Fonte e data | Premissa |
+| --- | --- | ---: | --- | --- |
+| A | BOM do protótipo de bancada (43 componentes) | 1.731,60 | Seção 3.1.7, cotações de 28/10 a 03/12/2026 | Inclui o medidor `TUF-2000M` cotado a R$ 1.280,00 |
+| B | Retirar o medidor `TUF-2000M` | −1.280,00 | Seção 3.1.7 (02/12/2026) | O medidor da lista da JLL o substitui |
+| C | Medidor de vazão ultrassônico: módulo `MUF-020M1` (24 V, precisão de 1%) com 2 transdutores `TS2` para tubos de DN15 a DN100 | 1.070,32 | [Mercado Livre](https://www.mercadolivre.com.br/medidor-de-fluxo-vazao-ultrassom-digital-15100mm-espessura/up/MLBU4155091394), 09/12/2026 | Preço à vista, sem frete. O anúncio indica 51% de desconto sobre R$ 2.185,00. O anúncio cita a família do `TUF-2000M`, mas não informa se o módulo tem a saída RS485 (Modbus RTU) que o firmware lê. A compatibilidade com o conversor e com o firmware fica a confirmar (ver abaixo) |
+| D | Conversor TTL para RS485 | 0,00 | [Mercado Livre](https://www.mercadolivre.com.br/conversor-max3485-serial-ttl-para-rs485/up/MLBU3121481383?pdp_filters=item_id%3AMLB4032145067), 09/12/2026 | O `MAX3485` da lista da JLL estava indisponível. Mantém-se o `XY-K485` já contado na linha A (R$ 19,90) |
+| E | Fonte de 24 V / 1 A bivolt (plugue P4) | 36,10 | [Mercado Livre](https://www.mercadolivre.com.br/fonte-alimentacao-24v-1a-plug-p4-bivolt-automatica-110-220v/up/MLBU1643825283?pdp_filters=item_id:MLB1578255957%7Citem_id:MLB1578255957), 09/12/2026 | Alimenta o medidor de vazão |
+| | **Subtotal: BOM atualizado com a lista da JLL (A+B+C+D+E)** | **1.558,02** | | |
+| F | Caixa plástica IP65 opaca com dobradiça, 200×200×160 mm, Schuhmacher `210816` | 119,90 | [Mercado Livre](https://www.mercadolivre.com.br/caixa-plastica-opaca-com-dobradica-ip65-200x200x160mm/up/MLBU3366302244), 14/12/2026 | Abriga ESP32, conversor e fonte |
+| G | Fonte industrial 24 V / 2,5 A (60 W) para trilho DIN, `MDR-60-24` | 139,99 | [Mercado Livre](https://lista.mercadolivre.com.br/fonte-24v-trilho-din-industrial-2-5a), 09/12/2026 | Substitui a fonte da linha E, que sai do total |
+| H | Retirar a fonte de 24 V / 1 A (linha E) | −36,10 | Linha E | Ver linha G |
+| I | Sensor de corrente `SCT-013-100` (100 A) | 65,90 | [Mercado Livre](https://lista.mercadolivre.com.br/sensor-corrente-sct-013-100a), 09/12/2026 | A carga monitorada é de até 100 A. O sensor substitui o `SCT-013-030` |
+| J | Retirar o sensor de corrente `SCT-013-030` | −55,00 | Seção 3.1.7 (18/11/2026) | Ver linha I |
+| | **Subtotal: itens de campo (F+G+H+I+J)** | **234,69** | | |
+| | **TOTAL DE HARDWARE DA CONFIGURAÇÃO DE ENTRADA** | **R$ 1.792,71** | | |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os itens abaixo fazem parte da configuração de entrada, mas **ainda não têm valor** e ficam como **premissa a confirmar**:
+
+- **Instalação e configuração:** mão de obra para fixar o medidor e a caixa, ligar o sensor de corrente, cadastrar o dispositivo na plataforma e configurar a rede. Falta definir quem executa (equipe da JLL ou terceiro) e o valor da hora;
+- **Placa de circuito impresso** no lugar da protoboard (seção 3.1.7);
+- **Sensor de temperatura de contato e acelerômetro industrial** no lugar do `MPU-6050` (seção 3.1.7);
+- **Compatibilidade do medidor da JLL:** o firmware lê o `TUF-2000M` por Modbus RTU, pelo conversor `XY-K485` ([CT55](#ct55)). O anúncio do `MUF-020M1` não informa a saída RS485, o protocolo nem o mapa de registradores. Antes da compra, é preciso confirmar com o vendedor ou na unidade recebida que o módulo tem saída RS485 com Modbus RTU e os mesmos registradores do `TUF-2000M`. Se não tiver, o firmware precisa de outro leitor, ou o medidor precisa ser trocado;
+- **Conversor `MAX3485`:** a JLL o listou, mas o anúncio estava indisponível em 09/12/2026. Se for comprado, o `XY-K485` da linha A deixa de ser necessário.
+
+#### Custo recorrente
+
+&nbsp;&nbsp;&nbsp;&nbsp;O custo recorrente cobre conectividade, a nuvem da arquitetura final (EMQX Cloud, Supabase, backend no Render e painel na Vercel), manutenção e reposição de componentes. Há dois cenários: o de **protótipo**, com os planos gratuitos usados hoje na bancada, e o de **produção**, com planos pagos para operar 24 horas por dia na JLL. O cenário de protótipo serve só para testes: o plano gratuito da Vercel é para uso pessoal ou não comercial, e a cota gratuita do EMQX não aguenta uma unidade ligada o mês todo.
+
+<div align="center">
+<sub>Tabela 3-B – Custo recorrente da configuração de entrada</sub>
+</div>
+
+| Item | Protótipo (R$/mês) | Produção (R$/mês) | Produção (R$/ano) | Fonte e data | Premissa |
+| --- | ---: | ---: | ---: | --- | --- |
+| Conectividade | 0,00 | 0,00 | 0,00 | Arquitetura atual: Wi-Fi 2,4 GHz (seção 3.4.3) | Usa o Wi-Fi que já existe no edifício. Um plano 4G ou LoRaWAN ficaria fora deste valor |
+| EMQX Cloud Serverless (broker MQTT) | 0,00 | 0,68 | 8,16 | [EMQX](https://docs.emqx.com/en/cloud/latest/price/pricing.html), 14/12/2026 [<sup>52</sup>](#r52) | A cota gratuita mensal tem 1 milhão de minutos de sessão e 1 GB de tráfego. As sessões comportam 23 clientes conectados sem parar em um mês de 30 dias, ou 22 em um mês de 31 dias. Uma unidade usa 2 conexões (o dispositivo e o backend), então as sessões não custam nada. O tráfego, sim: a telemetria soma cerca de 30 MB por dia (seção 3.4.3.24), e o EMQX conta a entrada (dispositivo) e a saída (backend), cerca de 1,8 GB em 30 dias. Os 0,8 GB acima da cota custam US$ 0,15 por GB (US$ 0,12 por mês). No protótipo, a bancada fica ligada só nos testes e não passa da cota. Cada cliente a mais, como o MQTTX Web, soma outros 0,9 GB por mês |
+| Supabase (banco e autenticação) | 0,00 | 142,29 | 1.707,48 | [Supabase](https://supabase.com/pricing.md), 09/12/2026 [<sup>53</sup>](#r53) | Plano Pro a US$ 25,00 por mês, para uso em produção |
+| Backend no Render | 0,00 | 39,84 | 478,08 | [Render](https://render.com/pricing.md), 09/12/2026 [<sup>54</sup>](#r54) | Instância Starter a US$ 7,00 por mês, sem suspensão por inatividade. O plano gratuito suspende após cerca de 15 minutos sem requisições e interrompe a ingestão |
+| Painel na Vercel | 0,00 | 113,83 | 1.365,96 | [Vercel](https://vercel.com/pricing), 09/12/2026 [<sup>55</sup>](#r55), e [termos de uso, seção 4](https://vercel.com/legal/terms#hobby-plan), 14/12/2026 | O plano Hobby, gratuito, só pode ser usado para fins pessoais ou não comerciais, então vale apenas para o protótipo. A operação para a JLL usa o plano Pro, a US$ 20,00 por mês, com 1 usuário |
+| Reposição de componentes | 14,94 | 14,94 | 179,27 | Estimativa da equipe | 10% ao ano sobre o hardware da Tabela 3-A (R$ 1.792,71). A confirmar com a JLL |
+| Manutenção | — | — | — | A definir | Visitas e calibração, sem valor. A confirmar com a JLL |
+| **TOTAL VALORADO** | **14,94** | **311,58** | **3.738,95** | | Diferenças de centavos vêm do arredondamento |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os preços dos serviços de nuvem são tabelas públicas dos fornecedores em dólar. Variam com o câmbio e podem mudar sem aviso. A linha de manutenção entra sem valor porque não há fonte para o custo da hora técnica.
+
+#### Premissas e valores a confirmar
+
+1. O medidor da lista da JLL substitui o `TUF-2000M` do BOM. Se os dois forem usados, soma-se R$ 1.280,00 ao custo inicial.
+2. Os preços dos itens de loja são preços à vista, sem frete, lidos em 09/12/2026, e mudam com o tempo.
+3. O sensor `SCT-013-100` supõe carga de até 100 A. Outra carga pede outro sensor.
+4. A reposição de 10% ao ano é estimativa da equipe, sem fonte externa.
+5. Instalação, configuração, manutenção, placa de circuito impresso, sensor de contato, acelerômetro industrial e conectividade 4G ou LoRaWAN estão sem valor e dependem de confirmação com a JLL.
+6. Os dois cenários de nuvem supõem uma unidade. Cada unidade a mais soma cerca de 1,8 GB de tráfego por mês no EMQX e aumenta o uso do Supabase.
+7. O cenário de protótipo não serve para a operação comercial: o plano Hobby da Vercel é só para uso pessoal ou não comercial, e o tráfego de uma unidade ligada o mês todo passa da cota gratuita do EMQX.
+8. A compatibilidade do medidor `MUF-020M1` com o conversor RS485 e com o firmware ainda não foi confirmada.
+
 ## 3.2. Domínio de Fundamentos de Experiência de Usuário
 
 #### Distinção Fundamental entre Consumidor (Cliente B2B / Decisor) e Usuário (Operador da Solução)
@@ -4715,6 +4791,18 @@ Também inclua figuras da versão final do protótipo físico e dashboards, alé
 <a id="r49"></a>[49] BUILDINGGREEN. **LEED v4.1 fact sheet**. Brattleboro: BuildingGreen, [2019]. Disponível em: https://www.buildinggreen.com/sites/default/files/leed_v4.1_fact_sheet.pdf. Acesso em: 30 nov. 2026.
 
 <a id="r50"></a>[50] FACILITIESNET. **LEED v4.1 Performance Scores**: a primer on new prerequisites. [S. l.]: FacilitiesNet, [2019]. Disponível em: https://facilitiesnet.com/green/article.aspx?id=17873. Acesso em: 30 nov. 2026.
+
+<a id="r51"></a>[51] ALPHA VANTAGE. **Currency exchange rate**: USD para BRL. [S. l.]: Alpha Vantage, 2026. Cotação de 09 dez. 2026: R$ 5,6916 por US$ 1,00. Acesso em: 9 dez. 2026.
+
+<a id="r52"></a>[52] EMQX. **Pricing and billing**: EMQX Cloud Serverless. [S. l.]: EMQX, 2026. Disponível em: https://docs.emqx.com/en/cloud/latest/price/pricing.html. Acesso em: 14 dez. 2026.
+
+<a id="r53"></a>[53] SUPABASE. **Pricing**. [S. l.]: Supabase, 2026. Disponível em: https://supabase.com/pricing.md. Acesso em: 9 dez. 2026.
+
+<a id="r54"></a>[54] RENDER. **Pricing**. [S. l.]: Render, 2026. Disponível em: https://render.com/pricing.md. Acesso em: 9 dez. 2026.
+
+<a id="r55"></a>[55] VERCEL. **Pricing**. [S. l.]: Vercel, 2026. Disponível em: https://vercel.com/pricing. Acesso em: 9 dez. 2026.
+
+<a id="r56"></a>[56] STATERI, Julia. **Componentes que serão adquiridos pela JLL**. Mensagem no canal #2026-2b-t26. São Paulo: Slack do Inteli, 23 nov. 2026. Mensagem de comunicação interna.
 
 # <a name="c6"></a>6. Anexos
 
