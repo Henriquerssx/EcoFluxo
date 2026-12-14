@@ -682,7 +682,7 @@
 - **Armazenamento em caso de queda de rede (RF03):** é feito em um cartão microSD, por meio de um módulo leitor SPI ligado ao ESP32.
 - **Segurança:** o `SCT-013-030` é não invasivo e deve abraçar um único condutor de uma carga controlada. O módulo `ZMPT101B` é ligado à rede elétrica de 127 V via cabo com plugue 2P: o transformador do módulo isola o circuito do ESP32, e o primário deve ser montado com a tomada desenergizada e permanecer isolado.
 - **Passivos e botão do protótipo físico:** a lista de passivos reflete a montagem real em bancada (`7 × 10 kΩ`, `1 × 6,8 kΩ`, `4 × 220 Ω`, `1 × 100 Ω`, `1 × 100 nF` e `1 × 10 µF`), incluindo os `2 × 10 kΩ` em série no divisor do `YF-S201`, o divisor `10 kΩ` / `10 kΩ` do `ZMPT101B` e o filtro RC (`2 × 10 kΩ` + `100 nF`) do botão tátil de troca de tela (`BTN1`).
-- **Display e conversor de nível:** na bancada do protótipo, o LCD foi ligado direto ao ESP32; o manual recomenda um conversor de nível lógico 3,3 V ↔ 5 V entre os dois, porque o adaptador I2C do display eleva as linhas SDA e SCL a 5 V, acima do limite de 3,3 V do ESP32.
+- **Display:** na bancada do protótipo e na placa de circuito impresso, o LCD é ligado direto ao ESP32 (SDA no `GPIO 21` e SCL no `GPIO 22`).
 
 #### Evolução para instalação em campo
 
