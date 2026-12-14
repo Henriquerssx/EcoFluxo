@@ -4810,6 +4810,20 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;A montagem da Sprint 5 foi organizada em uma placa-base para o ESP32 e placas de circuito impresso (PCBs) para os módulos de bancada. O primeiro módulo documentado é a placa de interface local, que reúne a sinalização visual, o botão e a conexão com o visor.
 
+##### Esquemáticos e arquivos de fabricação
+
+&nbsp;&nbsp;&nbsp;&nbsp;O esquemático do KiCad (`.kicad_sch`) identifica os componentes, os conectores e as ligações elétricas. O arquivo da placa (`.kicad_pcb`) mostra a posição dos componentes, o roteamento das trilhas e o contorno. A placa-base reúne o ESP32 e os conectores dos módulos. Para a fabricação por CNC, o cobre da face inferior, o contorno e a furação são exportados com o mesmo eixo de espelhamento.
+
+| Placa | Função no protótipo | Esquemático elétrico | Layout |
+|---|---|---|---|
+| Placa-base | Integra ESP32, microSD, buzzer e conectores dos módulos. | [Placa-base](../src/hardware/pcb/placa-base/placa-base.kicad_sch) | [Layout da placa-base](../src/hardware/pcb/placa-base/placa-base.kicad_pcb) |
+| Interface local | LEDs, botão tátil e conexão do LCD I2C. Liga-se ao `J5` da placa-base. | [Interface](../src/hardware/pcb/modulos/interface/modulo-interface.kicad_sch) | [Layout da interface](../src/hardware/pcb/modulos/interface/modulo-interface.kicad_pcb) |
+| Energia | Entrada dos sensores de corrente e tensão. Liga-se ao `J6`. | [Energia](../src/hardware/pcb/modulos/energia/modulo-energia.kicad_sch) | [Layout de energia](../src/hardware/pcb/modulos/energia/modulo-energia.kicad_pcb) |
+| Ambiente | Conecta `AHT10`, `VL53L0X` e `MPU-6050` no barramento I2C secundário. Liga-se ao `J8`. | [Ambiente](../src/hardware/pcb/modulos/ambiente/modulo-ambiente.kicad_sch) | [Layout de ambiente](../src/hardware/pcb/modulos/ambiente/modulo-ambiente.kicad_pcb) |
+| Água por pulso | Conecta e condiciona o sinal do `YF-S201`. Liga-se ao `J10`. | [Água](../src/hardware/pcb/modulos/agua/modulo-agua.kicad_sch) | [Layout de água](../src/hardware/pcb/modulos/agua/modulo-agua.kicad_pcb) |
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os quatro módulos compartilham o [painel de fabricação](../src/hardware/pcb/painel-modulos/painel-modulos.kicad_pcb) para a usinagem. Os arquivos de CNC são disponibilizados para a [placa-base](../src/hardware/cnc/placa-base/) e para o [painel de módulos](../src/hardware/cnc/painel-modulos/).
+
 ##### Placa de interface local
 
 &nbsp;&nbsp;&nbsp;&nbsp;A Figura 32 mostra a face dos componentes da placa de interface montada. Na foto, os cinco LEDs aparecem da esquerda para a direita na ordem branco, vermelho, amarelo, verde e azul. Cada LED tem um resistor em série para limitar a corrente. O esquema especifica 100 Ω para o azul e 220 Ω para os demais. O firmware usa esses LEDs para indicar estados de operação e falhas locais ([**RF07**](#rf07)).
@@ -4822,7 +4836,15 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;O botão tátil `SW1` é lido pelo ESP32 no `GPIO 35`. Dois resistores de 10 kΩ e um capacitor de 100 nF formam o filtro RC que reduz a trepidação do contato. No firmware, um toque curto alterna a tela do LCD e um toque longo abre ou fecha o portal de configuração Wi-Fi. O conector `J1` liga o módulo ao `J5` da placa-base. O conector `J2` recebe o cabo do LCD 16×2 com adaptador I2C e reúne os sinais `SDA` e `SCL`, a alimentação de 5 V e o terra. Para a ligação do visor, consultar os cuidados com o nível das linhas I2C no [guia de montagem](outros/montagem-prototipo-fisico.md).
 
-&nbsp;&nbsp;&nbsp;&nbsp;O [esquemático](../src/hardware/pcb/modulos/interface/modulo-interface.kicad_sch) e o [layout da placa](../src/hardware/pcb/modulos/interface/modulo-interface.kicad_pcb) estão disponíveis no repositório. A foto registra a montagem do módulo. O acionamento dos cinco LEDs, a resposta do botão e a comunicação com o LCD ainda precisam ser registrados com a placa de interface conectada à placa-base.
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 32a mostra o esquemático do módulo. O conector `J1` distribui os sinais recebidos da placa-base para as três partes do circuito: LEDs (`D1`–`D5` com os resistores `R1`–`R5`), botão (`SW1`, `R6`, `R7` e `C1`) e visor (`J2`). Os nomes das redes indicam quais pinos pertencem à mesma ligação, mesmo quando o esquema não desenha um fio entre eles.
+
+<div align="center">
+<sub>Figura 32a – Esquemático elétrico da placa de interface local</sub><br>
+<a href="../assets/computacao/prototipo-final/pcb-interface-esquematico.svg"><img src="../assets/computacao/prototipo-final/pcb-interface-esquematico.svg" alt="Esquemático KiCad da interface local com os cinco LEDs, o circuito RC do botão e os conectores da placa-base e do LCD" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026), exportado do projeto KiCad.</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;A foto registra a montagem do módulo. O acionamento dos cinco LEDs, a resposta do botão e a comunicação com o LCD ainda precisam ser registrados com a placa de interface conectada à placa-base.
 
 # <a name="c4"></a>4. Conclusões e Recomendações
 
