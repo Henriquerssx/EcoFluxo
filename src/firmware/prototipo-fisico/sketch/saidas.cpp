@@ -72,7 +72,8 @@ void mostraInicio(bool sd) {
   lcd.setCursor(0, 0);
   lcd.print(TITULO_LCD);
   lcd.setCursor(0, 1);
-  lcd.print(modoDegradado() ? "SD: DESATIVADO  " : sd ? "SD: OK          " : "SD: ERRO        ");
+  // Estado do cartao por extenso (SP05), no lugar de "SD: OK" / "SD: ERRO".
+  lcd.print(modoDegradado() ? "Cartao desligado" : sd ? "Cartao SD: OK   " : "Cartao SD: ERRO ");
 }
 
 // Testa o LCD a cada ciclo e reinicia o display quando ele volta a responder. Sem resposta por
@@ -101,21 +102,26 @@ void verificaLcd() {
   }
 }
 
-// Escreve as duas linhas do LCD, com o aviso "SD!" quando o cartao nao esta gravando.
-static void atualizaLcd(const char* linha1, const char* linha2) {
-  char tmp[24];
-  char buf[17];
+// Aviso do cartao (SP05): com o cartao sem gravar, a linha 2 alterna a cada AVISO_SD_MS entre o valor
+// da tela e "Cartao SD: ERRO", por extenso, no lugar do antigo "SD!" no fim da linha (que gerou
+// duvida no teste de usabilidade e tomava 4 colunas de todas as telas).
+const uint32_t AVISO_SD_MS = 3000;
+static const char TEXTO_AVISO_SD[] = "Cartao SD: ERRO";
+static bool avisoSdNaTela(uint32_t agora) {
+  return !sdOk && ((agora / AVISO_SD_MS) & 1);
+}
+// Fase atual da alternancia, decidida so em atualizaAvisoLcd: quem redesenha a tela (botao, novo
+// periodo) usa a mesma fase, sem consultar millis() de novo e discordar na virada dos 3 s.
+static bool avisoSdAtivo = false;
+
+// Escreve as duas linhas do LCD (cada uma completada com espacos ate 16 colunas). comAvisoSd: falso
+// na tela do portal do Wi-Fi, onde a linha 2 e o endereco que a pessoa precisa ler.
+static void atualizaLcd(const char* linha1, const char* linha2, bool comAvisoSd = true) {
+  char buf[COLUNAS_LCD + 1];
   snprintf(buf, sizeof(buf), "%-16s", linha1);
   lcd.setCursor(0, 0);
   lcd.print(buf);
-
-  // "SD!" avisa no display que o ciclo nao foi gravado (cartao ausente ou com erro).
-  if (sdOk) {
-    snprintf(tmp, sizeof(tmp), "%s", linha2);
-  } else {
-    snprintf(tmp, sizeof(tmp), "%s SD!", linha2);
-  }
-  snprintf(buf, sizeof(buf), "%-16s", tmp);
+  snprintf(buf, sizeof(buf), "%-16s", comAvisoSd && avisoSdAtivo && !sdOk ? TEXTO_AVISO_SD : linha2);
   lcd.setCursor(0, 1);
   lcd.print(buf);
 }
@@ -141,7 +147,7 @@ static void mostraTelaPortal() {
   snprintf(linha1, sizeof(linha1), "Wi-Fi %s", NOME_AP_PORTAL);
   snprintf(linha2, sizeof(linha2), "%u.%u.%u.%u", IP_AP_PORTAL[0], IP_AP_PORTAL[1],
            IP_AP_PORTAL[2], IP_AP_PORTAL[3]);
-  atualizaLcd(linha1, linha2);
+  atualizaLcd(linha1, linha2, false);   // o endereco nunca da lugar ao aviso do cartao
 }
 
 // Redesenha a tela escolhida. Com o portal aberto, mostra a tela do portal. Antes do primeiro
@@ -159,11 +165,24 @@ static void mostraTelaAtual() {
   }
 }
 
+// Linha que passaria de 16 colunas seria cortada no display: avisa na serial (uma vez por texto
+// diferente), para o erro aparecer no teste de bancada em vez de passar despercebido.
+static void confereLargura(const char* linha) {
+  static char ultimoAvisado[TAM_TEXTO_LCD] = "";
+  if (strlen(linha) <= COLUNAS_LCD || strcmp(linha, ultimoAvisado) == 0) return;
+  snprintf(ultimoAvisado, sizeof(ultimoAvisado), "%s", linha);
+  Serial.print("!!! LCD: linha com mais de 16 colunas (cortada): \"");
+  Serial.print(linha);
+  Serial.println("\"");
+}
+
 // Copia as telas deste periodo, na ordem dos sensores, e mostra a escolhida.
 void guardaTelas(const Leitura* leituras) {
   nTelasSensores = 0;
   for (uint8_t s = 0; s < NUM_SENSORES; s++) {
     for (uint8_t t = 0; t < leituras[s].nTelas && t < MAX_TELAS_SENSOR; t++) {
+      confereLargura(leituras[s].tela[t][0]);
+      confereLargura(leituras[s].tela[t][1]);
       memcpy(telas[nTelasSensores], leituras[s].tela[t], sizeof(telas[nTelasSensores]));
       nTelasSensores++;
     }
@@ -183,6 +202,15 @@ void proximaTela() {
 
 void redesenhaLcd() {
   mostraTelaAtual();
+}
+
+// Chamar no loop(): com o cartao sem gravar, redesenha a tela quando a linha 2 alterna entre o
+// valor e o aviso do cartao. Com o cartao bom, nao escreve nada (o I2C fica livre).
+void atualizaAvisoLcd(uint32_t agora) {
+  bool fase = avisoSdNaTela(agora);
+  if (fase == avisoSdAtivo) return;
+  avisoSdAtivo = fase;
+  if (lcdOk && !portalAberto()) mostraTelaAtual();
 }
 
 uint8_t telaLcd() {

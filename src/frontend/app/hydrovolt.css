@@ -1517,6 +1517,7 @@ body.luna-travada #app{user-select:none}
 .luz-info dt{font-size:12px;color:var(--muted);margin-bottom:2px}
 .luz-info dd{margin:0;font-size:14px;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
 .luz-info small{font-size:12px}
+.luz-info>.luz-info__botao{grid-column:1 / -1}
 .luz-ok{color:var(--ok)}
 .luz-falha{color:var(--crit,#B42318)}
 .luz-acoes{display:flex;gap:10px;flex-wrap:wrap}
