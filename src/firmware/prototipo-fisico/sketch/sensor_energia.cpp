@@ -310,10 +310,12 @@ static void fecha(Leitura& r) {
   else snprintf(r.tela[0][1], TAM_TEXTO_LCD, "%.1f W", potenciaW);
 
   textoComContador(r.tela[1][0], "Tensao/Corr", LARGURA_CONTADOR_L1, 2, 4);
-  if (falhaPeriodo) snprintf(r.tela[1][1], TAM_TEXTO_LCD, "SEM LEITURA");
-  else if (fI && fV) snprintf(r.tela[1][1], TAM_TEXTO_LCD, "FALHA TENS+CORR");
+  // A falha de cada canal vem antes de "SEM LEITURA": falhaPeriodo tambem inclui fI e fV, entao
+  // testa-la primeiro esconderia qual canal falhou. "SEM LEITURA" fica para a janela atrasada.
+  if (fI && fV) snprintf(r.tela[1][1], TAM_TEXTO_LCD, "FALHA TENS+CORR");
   else if (fV) snprintf(r.tela[1][1], TAM_TEXTO_LCD, "FALHA TENSAO");
   else if (fI) snprintf(r.tela[1][1], TAM_TEXTO_LCD, "FALHA CORRENTE");
+  else if (falhaPeriodo) snprintf(r.tela[1][1], TAM_TEXTO_LCD, "SEM LEITURA");
   else snprintf(r.tela[1][1], TAM_TEXTO_LCD, correnteRms < 9.995f ? "%.1f V %.2f A" : "%.1f V %.1f A", tensaoRms, correnteRms);
 
   textoComContador(r.tela[2][0], "Energia", LARGURA_CONTADOR_L1, 3, 4);

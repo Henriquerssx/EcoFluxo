@@ -176,7 +176,7 @@ O adaptador I2C do LCD possui resistores de pull-up de cerca de 4,7 kΩ entre SD
 
 ### Sensor ambiental AHT10
 
-O AHT10 mede temperatura e umidade relativa e responde no endereço I2C fixo `0x38`. O firmware grava a cada 10 s, em `/telemetria_ambiente.csv`, a temperatura (`temperatura_ambiente`, em °C, unidade `C` no CSV) e a umidade relativa (`umidade_relativa`, em `%`). O LCD mostra `T:24.3C U:55%`. O sensor usa o barramento I2C secundário `Wire1`, de 3,3 V, compartilhado com o VL53L0X e o MPU-6050 e separado do barramento do LCD.
+O AHT10 mede temperatura e umidade relativa e responde no endereço I2C fixo `0x38`. O firmware grava a cada 10 s, em `/telemetria_ambiente.csv`, a temperatura (`temperatura_ambiente`, em °C, unidade `C` no CSV) e a umidade relativa (`umidade_relativa`, em `%`). O LCD mostra a tela `Temp. e umidade`, com `24.3°C  55%` na segunda linha. O sensor usa o barramento I2C secundário `Wire1`, de 3,3 V, compartilhado com o VL53L0X e o MPU-6050 e separado do barramento do LCD.
 
 | AHT10 | Ligação |
 |---|---|

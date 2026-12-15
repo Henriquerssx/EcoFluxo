@@ -182,11 +182,13 @@ test('evento/botao: toque válido vai ao painel e fica como último toque; invá
   publicar(toque({ acionamento: 0 }), TOPICO + '/evento/botao');            // contador começa em 1
   publicar(toque({ tela: 10 }), TOPICO + '/evento/botao');                 // tela além do total
   publicar(toque({ device_id: 7 }), TOPICO + '/evento/botao');             // device_id não é texto
+  publicar(toque({ tela: 0 }), TOPICO + '/evento/botao');                  // com telas, a numeração começa em 1
+  publicar(toque({ tela: 1, total_telas: 0 }), TOPICO + '/evento/botao');  // sem telas, só tela 0
   publicar(toque({ acionamento: 4, propriedade: 'invasor' }), 'jll/outro-predio/x/evento/botao');   // tópico de outro dispositivo
   ing.receberMensagem(TOPICO + '/evento/botao', Buffer.from('{quebrado'));
   assert.deepEqual(botao().map(d => [d.propriedade, d.ativo, d.dispositivo, d.acionamento, d.tela, d.totalTelas]),
     [['predio-01', 'bancada-01', 'esp32-bancada-01', 3, 2, 9]]);
-  assert.equal(ing.estadoIngestao.rejeitadas - rejAntes, 4, 'três payloads fora do formato e um JSON quebrado');
+  assert.equal(ing.estadoIngestao.rejeitadas - rejAntes, 6, 'cinco payloads fora do formato e um JSON quebrado');
   const ultimo = ultimoToque('esp32-bancada-01');
   assert.equal(ultimo.acionamento, 3);
   assert.equal(ultimo.horaColeta, '2026-12-15T10:00:00-03:00');
@@ -195,6 +197,9 @@ test('evento/botao: toque válido vai ao painel e fica como último toque; invá
   assert.equal(ultimoToque('esp32-bancada-01').acionamento, 5);
   assert.equal(ultimoToque('esp32-bancada-01').horaColeta, null);
   assert.ok(ultimoToque('esp32-bancada-01').em);
+  // Antes do primeiro ciclo o display não tem telas: tela 0 de 0 é aceita e chega ao painel assim.
+  publicar(toque({ acionamento: 6, tela: 0, total_telas: 0 }), TOPICO + '/evento/botao');
+  assert.deepEqual([ultimoToque('esp32-bancada-01').tela, ultimoToque('esp32-bancada-01').totalTelas], [0, 0]);
 });
 
 test('RF06: rejeita JSON malformado, payload incompleto, status inválido e valor não numérico sem gravar', async () => {

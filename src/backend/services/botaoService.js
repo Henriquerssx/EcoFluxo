@@ -6,6 +6,7 @@
 
 const LIMITE_ACIONAMENTO = 1e9;   // contador do firmware (uint32): bem acima de qualquer uso real
 const ultimos = new Map();         // device_code -> último toque
+const MAX_DISPOSITIVOS = 500;      // teto da memória: códigos novos além disso substituem o mais antigo
 
 const inteiroEntre = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 
@@ -20,7 +21,9 @@ export function validarEventoBotao(obj, agora = new Date()) {
   if (obj.evento !== undefined && obj.evento !== 'botao') return { ok: false, erro: 'evento diferente de botao' };
   if (!inteiroEntre(obj.acionamento, 1, LIMITE_ACIONAMENTO)) return { ok: false, erro: 'acionamento inválido' };
   if (!inteiroEntre(obj.total_telas, 0, 255)) return { ok: false, erro: 'total_telas inválido' };
-  if (!inteiroEntre(obj.tela, 0, obj.total_telas)) return { ok: false, erro: 'tela inválida' };
+  // Antes do primeiro ciclo de medição o display ainda não tem telas: o firmware manda tela 0 de 0.
+  // Com telas, a numeração começa em 1 (telaLcd() no firmware).
+  if (obj.total_telas === 0 ? obj.tela !== 0 : !inteiroEntre(obj.tela, 1, obj.total_telas)) return { ok: false, erro: 'tela inválida' };
   const horaValida = obj.hora_valida === true && typeof obj.timestamp_coleta === 'string'
     && obj.timestamp_coleta.length <= 40 && !Number.isNaN(Date.parse(obj.timestamp_coleta));
   return {
@@ -41,7 +44,9 @@ export function validarEventoBotao(obj, agora = new Date()) {
  * contador do firmware recomeça em 1, então um número menor não indica mensagem velha.
  */
 export function registrarToque(codigo, toque) {
+  ultimos.delete(codigo);   // reinsere no fim: a ordem do Map fica do toque mais antigo ao mais novo
   ultimos.set(codigo, toque);
+  if (ultimos.size > MAX_DISPOSITIVOS) ultimos.delete(ultimos.keys().next().value);
   return toque;
 }
 

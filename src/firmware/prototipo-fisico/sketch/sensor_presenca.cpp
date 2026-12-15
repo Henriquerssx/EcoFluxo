@@ -189,7 +189,7 @@ static void fecha(Leitura& r) {
   r.med[0] = {"passagens", "un", (float)passagens, 0, 0};
 
   // Uma tela: passagens do periodo na linha 1 (contagem, sem unidade) e a ultima distancia na
-  // linha 2 (calibracao). Pior caso: "Passagens 65535" e "Distancia 8190mm" (16 colunas).
+  // linha 2 (calibracao). Pior caso: "Passagens 65535" e "Distancia 7999mm" (16 colunas; de SEM_ALVO_MM para cima vira "Distancia --").
   r.nTelas = 1;
   if (falhaPeriodo) snprintf(r.tela[0][0], TAM_TEXTO_LCD, "Passagens --");
   else snprintf(r.tela[0][0], TAM_TEXTO_LCD, "Passagens %u", passagens);
