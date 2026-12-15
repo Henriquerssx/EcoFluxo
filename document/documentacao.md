@@ -4816,7 +4816,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o circuito da bancada foi distribuído entre uma placa-base e quatro módulos de circuito impresso. Ela concentra as ligações do ESP32 com o buzzer, o leitor microSD e os módulos de interface, energia, ambiente e água. O cartão é inserido no leitor, que se conecta ao `J3` da placa-base. Esta seção apresenta o projeto das placas e detalha a interface local, o módulo de energia, a placa-base e o módulo de ambiente.
+&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o circuito da bancada foi distribuído entre uma placa-base e quatro módulos de circuito impresso. Ela concentra as ligações do ESP32 com o buzzer, o leitor microSD e os módulos de interface, energia, ambiente e água. O cartão é inserido no leitor, que se conecta ao `J3` da placa-base. Esta seção apresenta o projeto das placas e detalha a interface local, o módulo de energia, a placa-base, o módulo de ambiente e o módulo de água por pulso.
 
 #### 3.4.5.1. Placas de circuito impresso do protótipo físico
 
@@ -4930,6 +4930,55 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <a href="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-componentes.jpeg"><img src="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-componentes.jpeg" alt="Placa de ambiente com os módulos AHT10, VL53L0X e GY-521 encaixados" width="180"></a> &nbsp; <a href="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-cobre.jpeg"><img src="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-cobre.jpeg" alt="Face do cobre da placa de ambiente com trilhas fresadas e soldas dos conectores" width="180"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
+
+
+##### PCB do módulo de água por pulso
+
+&nbsp;&nbsp;&nbsp;&nbsp;A PCB do módulo de água por pulso conecta o sensor de vazão `YF-S201` ao ESP32. O sensor recebe 5 V e gera pulsos conforme a água passa pela tubulação. Dois resistores de 10 kΩ formam um divisor que reduz a amplitude do sinal antes da leitura pelo `GPIO 27`, conforme a Figura 45.
+
+| Conector | Ligação | Ordem a partir do pino 1 |
+|---|---|---|
+| `J1` | `J10` da placa-base, pino a pino | `GND`, `+5 V`, sinal de pulso após o divisor |
+| `J2` | Sensor `YF-S201` | `GND` (preto), `+5 V` (vermelho), saída de pulso (amarelo) |
+
+<div align="center">
+<sub>Figura 45 – Esquemático elétrico da PCB do módulo de água por pulso</sub><br>
+<a href="../assets/computacao/prototipo-final/pcb-modulo-agua.svg"><img src="../assets/computacao/prototipo-final/pcb-modulo-agua.svg" alt="Esquemático KiCad do módulo de água por pulso com conectores J1 e J2 e divisor resistivo" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 46 mostra a montagem em bancada, com os dois resistores e o sensor YF-S201 ao fundo. A Figura 47 mostra as trilhas fresadas e os pontos de solda na face do cobre.
+
+<div align="center">
+<sub>Figura 46 – Face dos componentes da PCB do módulo de água por pulso</sub> &nbsp; · &nbsp; <sub>Figura 47 – Face do cobre da PCB do módulo de água por pulso</sub><br>
+<a href="../assets/computacao/prototipo-final/pcb-modulo-agua-face-componentes.jpeg"><img src="../assets/computacao/prototipo-final/pcb-modulo-agua-face-componentes.jpeg" alt="Face dos componentes da PCB de água por pulso, com os resistores e o sensor YF-S201 ao fundo" width="180"></a> &nbsp; <a href="../assets/computacao/prototipo-final/pcb-modulo-agua-face-cobre.jpeg"><img src="../assets/computacao/prototipo-final/pcb-modulo-agua-face-cobre.jpeg" alt="Face do cobre da PCB de água por pulso, com as trilhas fresadas e os pontos de solda" width="180"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+
+##### Visão geral da montagem em bancada
+
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 48 identifica os sensores, os módulos de comunicação e os componentes de interface na montagem em bancada do EcoFluxo. Os números sobre a foto correspondem à legenda abaixo.
+
+<div align="center">
+<sub>Figura 48 – Montagem em bancada do protótipo físico com os componentes identificados</sub><br>
+<a href="../assets/computacao/prototipo-final/montagem-geral-anotada.svg"><img src="../assets/computacao/prototipo-final/montagem-geral-anotada.svg" alt="Montagem em bancada do EcoFluxo com onze marcações indicando sensores, placas e interface local" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+| Marcação | Componente | Função |
+|---|---|---|
+| 1 | ZMPT101B | Sensor de tensão alternada |
+| 2 | SCT-013 | Sensor de corrente alternada tipo alicate |
+| 3 | Sensor de vazamento | Detecta presença de água na superfície sensora |
+| 4 | YF-S201 | Sensor de vazão por pulso instalado em linha |
+| 5 | Módulo de ambiente | Reúne o AHT10 (temperatura e umidade), o VL53L0X (distância) e o MPU-6050 (aceleração) |
+| 6 | TUF-2000M | Medidor de vazão ultrassônico |
+| 7 | Transdutores do TUF-2000M | Fazem a medição ultrassônica pela parte externa do tubo |
+| 8 | Placa-base com ESP32 | Concentra as conexões do protótipo e inclui o buzzer |
+| 9 | Placa de interface local | LEDs de sinalização e botão de interação |
+| 10 | LCD I²C | Exibe medições e estados na bancada |
+| 11 | Adaptador XY-K485 | Faz a interface RS-485 entre o medidor ultrassônico e o ESP32 |
 
 
 #### 3.4.5.2. Vídeo de funcionamento do protótipo final
@@ -5255,7 +5304,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 &nbsp;&nbsp;&nbsp;&nbsp;O circuito foi montado em protoboard com os componentes dimensionados na seção 6.1.3 e alimentado pelo terminal nominal de 5 V da ESP32 DevKit, com retorno ao GND. Nesse terminal, foi medida uma tensão de **4,64 V**.
 
 <div align="center">
-<sub>Figura 45 – Esquema elétrico do circuito RC</sub><br>
+<sub>Figura 49 – Esquema elétrico do circuito RC</sub><br>
 <a href="../assets/anexos_fisica/esquema_RC.png"><img src="../assets/anexos_fisica/esquema_RC.png" alt="Esquema RC: resistores em paralelo, capacitor polarizado e voltímetro" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5286,13 +5335,13 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 </div>
 
 <div align="center">
-<sub>Figura 46 – Visão geral da montagem física do circuito RC</sub><br>
+<sub>Figura 50 – Visão geral da montagem física do circuito RC</sub><br>
 <a href="../assets/anexos_fisica/circuito_completo.jpeg"><img src="../assets/anexos_fisica/circuito_completo.jpeg" alt="Visão geral da montagem física do circuito RC" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 <div align="center">
-<sub>Figura 47 – Detalhamento das conexões do circuito RC</sub><br>
+<sub>Figura 51 – Detalhamento das conexões do circuito RC</sub><br>
 <a href="../assets/anexos_fisica/circuito_detalhado.jpeg"><img src="../assets/anexos_fisica/circuito_detalhado.jpeg" alt="Detalhamento das conexões do circuito RC" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5324,7 +5373,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 &nbsp;&nbsp;&nbsp;&nbsp;O procedimento buscou aproximar a condição inicial de um capacitor descarregado e alinhar a contagem ao início da carga. Entretanto, não foram registrados o valor da tensão residual nem a diferença de tempo entre os acionamentos, de modo que possíveis efeitos dessas grandezas não puderam ser quantificados.
 
 <div align="center">
-<sub>Figura 48 – Instrumentação e referência temporal da coleta</sub><br>
+<sub>Figura 52 – Instrumentação e referência temporal da coleta</sub><br>
 <a href="../assets/anexos_fisica/circuito_cronometro.jpeg"><img src="../assets/anexos_fisica/circuito_cronometro.jpeg" alt="Montagem do circuito com multímetro e cronômetro" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5391,7 +5440,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 </div>
 
 <div align="center">
-<sub>Figura 49 – Curva experimental de carregamento do capacitor</sub><br>
+<sub>Figura 53 – Curva experimental de carregamento do capacitor</sub><br>
 <a href="../assets/anexos_fisica/grafico_RC_experimental.png"><img src="../assets/anexos_fisica/grafico_RC_experimental.png" alt="Curva experimental de carregamento do capacitor" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5419,7 +5468,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 </div>
 
 <div align="center">
-<sub>Figura 50 – Comparação das previsões com fontes de 5 V e 4,64 V e dos pontos experimentais</sub><br>
+<sub>Figura 54 – Comparação das previsões com fontes de 5 V e 4,64 V e dos pontos experimentais</sub><br>
 <a href="../assets/anexos_fisica/grafico_RC_comparativo.png"><img src="../assets/anexos_fisica/grafico_RC_comparativo.png" alt="Pontos experimentais e curvas teóricas com fontes de 5 V e 4,64 V, ambas com constante de tempo de 61,14 s" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5443,7 +5492,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <p align="center">E<sub>%</sub> = |&tau;<sub>exp</sub>&minus;&tau;<sub>teo</sub>|/&tau;<sub>teo</sub> &middot; 100<br> = |67,93617&minus;61,14087|/61,14087 &middot; 100<br> &asymp; 11,11%</p>
 
 <div align="center">
-<sub>Figura 51 – Ajuste exponencial dos dados experimentais</sub><br>
+<sub>Figura 55 – Ajuste exponencial dos dados experimentais</sub><br>
 <a href="../assets/anexos_fisica/grafico_RC_ajuste.png"><img src="../assets/anexos_fisica/grafico_RC_ajuste.png" alt="Ajuste exponencial dos dados experimentais" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5466,7 +5515,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 #### 6.1.8. Discussão dos resultados
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os dados reproduzem a forma crescente e progressivamente mais lenta esperada para a carga de um capacitor. Entretanto, a Figura 50 mostra um desvio sistemático: as medições permanecem abaixo da curva ideal. A análise deve distinguir a **velocidade de aproximação à tensão final**, representada por τ, da **tensão assintótica**, representada por A no ajuste.
+&nbsp;&nbsp;&nbsp;&nbsp;Os dados reproduzem a forma crescente e progressivamente mais lenta esperada para a carga de um capacitor. Entretanto, a Figura 54 mostra um desvio sistemático: as medições permanecem abaixo da curva ideal. A análise deve distinguir a **velocidade de aproximação à tensão final**, representada por τ, da **tensão assintótica**, representada por A no ajuste.
 
 **Tempo de carregamento**
 
