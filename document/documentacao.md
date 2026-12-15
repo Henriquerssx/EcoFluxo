@@ -744,8 +744,8 @@
 | --- | ---: | ---: | ---: | --- | --- |
 | Conectividade | 0,00 | 0,00 | 0,00 | Arquitetura atual: Wi-Fi 2,4 GHz (seção 3.4.3) | Usa o Wi-Fi que já existe no edifício. Um plano 4G ou LoRaWAN ficaria fora deste valor |
 | EMQX Cloud Serverless (broker MQTT) | 0,00 | 0,68 | 8,16 | [EMQX](https://docs.emqx.com/en/cloud/latest/price/pricing.html), 14/12/2026 [<sup>52</sup>](#r52) | A cota gratuita mensal tem 1 milhão de minutos de sessão e 1 GB de tráfego. As sessões comportam 23 clientes conectados sem parar em um mês de 30 dias, ou 22 em um mês de 31 dias. Uma unidade usa 2 conexões (o dispositivo e o backend), então as sessões não custam nada. O tráfego, sim: a telemetria soma cerca de 30 MB por dia (seção 3.4.3.24), e o EMQX conta a entrada (dispositivo) e a saída (backend), cerca de 1,8 GB em 30 dias. Os 0,8 GB acima da cota custam US$ 0,15 por GB (US$ 0,12 por mês). No protótipo, a bancada fica ligada só nos testes e não passa da cota. Cada cliente a mais, como o MQTTX Web, soma outros 0,9 GB por mês |
-| Supabase (banco e autenticação) | 0,00 | 142,29 | 1.707,48 | [Supabase](https://supabase.com/pricing.md), 09/12/2026 [<sup>53</sup>](#r53) | Plano Pro a US$ 25,00 por mês, para uso em produção |
-| Backend no Render | 0,00 | 39,84 | 478,08 | [Render](https://render.com/pricing.md), 09/12/2026 [<sup>54</sup>](#r54) | Instância Starter a US$ 7,00 por mês, sem suspensão por inatividade. O plano gratuito suspende após cerca de 15 minutos sem requisições e interrompe a ingestão |
+| Supabase (banco e autenticação) | 0,00 | 142,29 | 1.707,48 | [Supabase](https://supabase.com/pricing), 09/12/2026 [<sup>53</sup>](#r53) | Plano Pro a US$ 25,00 por mês, para uso em produção |
+| Backend no Render | 0,00 | 39,84 | 478,08 | [Render](https://render.com/pricing), 09/12/2026 [<sup>54</sup>](#r54), e [documentação do plano gratuito](https://render.com/docs/free), 15/12/2026 | Instância de menos de 1 CPU e 512 MB (plano `0.5c-512mb`) a US$ 7,00 por mês, sem suspensão por inatividade. O plano gratuito suspende após 15 minutos sem requisições e interrompe a ingestão |
 | Painel na Vercel | 0,00 | 113,83 | 1.365,96 | [Vercel](https://vercel.com/pricing), 09/12/2026 [<sup>55</sup>](#r55), e [termos de uso, seção 4](https://vercel.com/legal/terms#hobby-plan), 14/12/2026 | O plano Hobby, gratuito, só pode ser usado para fins pessoais ou não comerciais, então vale apenas para o protótipo. A operação para a JLL usa o plano Pro, a US$ 20,00 por mês, com 1 usuário |
 | Reposição de componentes | 14,94 | 14,94 | 179,27 | Estimativa da equipe | 10% ao ano sobre o hardware da Tabela 3-A (R$ 1.792,71). A confirmar com a JLL |
 | Manutenção | — | — | — | A definir | Visitas e calibração, sem valor. A confirmar com a JLL |
@@ -760,13 +760,15 @@
 ##### Premissas e valores a confirmar
 
 1. O medidor da lista da JLL substitui o `TUF-2000M` do BOM. Se os dois forem usados, soma-se R$ 1.280,00 ao custo inicial.
-2. Os preços dos itens de loja são preços à vista, sem frete, lidos em 09/12/2026, e mudam com o tempo.
+2. Os preços dos itens de loja são preços à vista, sem frete, lidos em 09/12/2026 (a caixa IP65 da linha F, em 14/12/2026), e mudam com o tempo.
 3. O sensor `SCT-013-100` supõe carga de até 100 A. Outra carga pede outro sensor.
 4. A reposição de 10% ao ano é estimativa da equipe, sem fonte externa.
 5. Instalação, configuração, manutenção, placa de circuito impresso, sensor de contato, acelerômetro industrial e conectividade 4G ou LoRaWAN estão sem valor e dependem de confirmação com a JLL.
 6. Os dois cenários de nuvem supõem uma unidade. Cada unidade a mais soma cerca de 1,8 GB de tráfego por mês no EMQX e aumenta o uso do Supabase.
 7. O cenário de protótipo não serve para a operação comercial: o plano Hobby da Vercel é só para uso pessoal ou não comercial, e o tráfego de uma unidade ligada o mês todo passa da cota gratuita do EMQX.
 8. A compatibilidade do medidor `MUF-020M1` com o conversor RS485 e com o firmware ainda não foi confirmada.
+
+&nbsp;&nbsp;&nbsp;&nbsp;As premissas que não forem confirmadas até a entrega aparecem como recomendação na seção 4.
 
 #### 3.1.8.2. Cenário de entrada e condições de retorno
 
@@ -4944,6 +4946,8 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;Para o business plan da seção 3.1.8, recomenda-se confirmar no piloto as premissas que o grupo não conseguiu validar. São elas: a tarifa de energia e de água e a faixa de consumo do edifício escolhido, que substituem as tarifas públicas da Tabela 3-D; o custo médio de uma intervenção corretiva nos ativos monitorados, que define a condição de retorno pela prevenção de falhas; o prazo de retorno que o cliente aceita; e o custo de instalação e configuração. Recomenda-se também medir o consumo do ponto monitorado antes da instalação, para que a economia passe a ser medida, e não só calculada, e cadastrar a área útil e a média de ocupantes do edifício no lugar da base de teste da Tabela 29.
 
+&nbsp;&nbsp;&nbsp;&nbsp;Na estrutura de custos da seção 3.1.8.1, recomenda-se confirmar, antes da compra, que o medidor `MUF-020M1` da lista da JLL tem saída RS485 com Modbus RTU e os mesmos registradores do `TUF-2000M`, que o firmware já lê. Recomenda-se também conferir se a carga do ativo monitorado cabe nos 100 A do `SCT-013-100`, validar com a JLL a reposição de 10% ao ano e levantar o custo dos itens que ainda estão sem valor: a manutenção, com visitas e calibração; a placa de circuito impresso; o sensor de temperatura de contato e o acelerômetro industrial; e o 4G ou LoRaWAN, se a casa de máquinas não tiver Wi-Fi de 2,4 GHz. Com esses valores, as Tabelas 3-A, 3-B e 3-E devem ser recalculadas.
+
 # <a name="c5"></a>5. Referências
 
 <a id="r1"></a>[1] INSTITUTO DE TECNOLOGIA E LIDERANÇA (INTELI). **TAPI – Projeto Parceiro JLL**: 1AMD4 – Solução para IoT. São Paulo: Inteli, 2026. Documento interno.
@@ -5046,13 +5050,13 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 <a id="r50"></a>[50] FACILITIESNET. **LEED v4.1 Performance Scores**: a primer on new prerequisites. [S. l.]: FacilitiesNet, [2019]. Disponível em: https://facilitiesnet.com/green/article.aspx?id=17873. Acesso em: 30 nov. 2026.
 
-<a id="r51"></a>[51] ALPHA VANTAGE. **Currency exchange rate**: USD para BRL. [S. l.]: Alpha Vantage, 2026. Cotação de 09 dez. 2026: R$ 5,6916 por US$ 1,00. Acesso em: 9 dez. 2026.
+<a id="r51"></a>[51] ALPHA VANTAGE. **Currency exchange rate**: USD para BRL. [S. l.]: Alpha Vantage, 2026. Cotação de 09 dez. 2026: R$ 5,6916 por US$ 1,00. Disponível em: https://www.alphavantage.co/documentation/#currency-exchange. Acesso em: 9 dez. 2026.
 
 <a id="r52"></a>[52] EMQX. **Pricing and billing**: EMQX Cloud Serverless. [S. l.]: EMQX, 2026. Disponível em: https://docs.emqx.com/en/cloud/latest/price/pricing.html. Acesso em: 14 dez. 2026.
 
-<a id="r53"></a>[53] SUPABASE. **Pricing**. [S. l.]: Supabase, 2026. Disponível em: https://supabase.com/pricing.md. Acesso em: 9 dez. 2026.
+<a id="r53"></a>[53] SUPABASE. **Pricing**. [S. l.]: Supabase, 2026. Disponível em: https://supabase.com/pricing. Acesso em: 9 dez. 2026.
 
-<a id="r54"></a>[54] RENDER. **Pricing**. [S. l.]: Render, 2026. Disponível em: https://render.com/pricing.md. Acesso em: 9 dez. 2026.
+<a id="r54"></a>[54] RENDER. **Pricing**. [S. l.]: Render, 2026. Disponível em: https://render.com/pricing. Acesso em: 9 dez. 2026.
 
 <a id="r55"></a>[55] VERCEL. **Pricing**. [S. l.]: Vercel, 2026. Disponível em: https://vercel.com/pricing. Acesso em: 9 dez. 2026.
 
