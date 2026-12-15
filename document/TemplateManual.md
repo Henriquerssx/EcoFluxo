@@ -39,6 +39,7 @@
 | 13/12/2026 | 1.1 | Grupo HydroVolt | Sprint 5 (ocorrência de usabilidade da tarefa de Wi-Fi): o portal de configuração (Seção 4.2) passa a testar a rede antes de salvar, mostrando o progresso Wi-Fi → IP → plataforma e a etapa da falha; redes corporativas e de segurança antiga marcadas como não suportadas; campo para digitar o nome da rede; nova Tabela 8 com as mensagens de falha (tabelas seguintes renumeradas); novas linhas na Seção 7.2 |
 | 14/12/2026 | 1.2 | Grupo HydroVolt | Sprint 5 (ocorrência de usabilidade da tarefa de alertas): contador regressivo do escalonamento no cartão do alerta, com "Prazo encerrado" ao zerar e "Escalonado ao coordenador" quando a plataforma registra (Seção 5, passo 4 da chegada de um alerta) |
 | 14/12/2026 | 1.3 | Grupo HydroVolt | Sprint 5 (ocorrência de usabilidade da tarefa de trocar a tela): rótulos do display padronizados (nome da grandeza na linha 1, valor com unidade ou estado na linha 2), aviso do cartão por extenso (`Cartao SD: ERRO`) no lugar de `SD!`, Tabela 6 reescrita e etiqueta da bancada com a legenda (Figura 18a) |
+| 15/12/2026 | 1.4 | Grupo HydroVolt | Respostas às devolutivas dos professores sobre o manual: descarte mais específico na Seção 6, com o localizador da Green Eletron e a categoria a escolher, a lista do que ela aceita, os Ecopontos corrigidos (só recebem recicláveis comuns), a Cataki, o aviso de que Green Eletron e ABREE não emitem certificado para empresas e a nova Tabela 12 (onde entregar cada item e o que fazer antes); conversor de nível coerente em todo o manual, com o display ligado direto ao `ESP32` como na bancada e na placa, e aviso no Passo 4 para medir `SDA` e `SCL` e usar o conversor só se o adaptador puxar para 5 V; caminho do técnico pelo celular na Seção 4.5 (Início → quadro Estado dos ativos) |
 
 ---
 
@@ -350,6 +351,8 @@ Cada passo diz onde ligar, mostra a figura das ligações e termina com uma conf
 #### Passo 4: Ligar o display LCD
 
 O display (`S07`) usa o barramento I2C principal (`Wire`) e é alimentado em 5 V.
+
+> **Antes de ligar o SDA e o SCL:** com o display alimentado e esses dois fios ainda soltos, meça com o multímetro a tensão entre SDA e GND e entre SCL e GND. Se der perto de 5 V, o adaptador tem resistores que puxam as linhas para 5 V. Nesse caso, ligue o SDA e o SCL por um conversor de nível bidirecional 3,3 V ↔ 5 V, com o lado de 3,3 V no ESP32 e o de 5 V no display. Na montagem validada da bancada e da placa, o display foi ligado direto.
 
 1. Ligue o SDA do display no `GPIO 21` e o SCL no `GPIO 22`.
 2. Ligue o VCC do display no **5 V** e o GND no GND, como na Figura 6.
@@ -788,7 +791,7 @@ Se as cinco conferências derem certo, a instalação está concluída. Deixe o 
 
 #### Como reconhecer uma leitura válida
 
-Uma leitura é válida quando a tela do sensor mostra um número, e não `SEM LEITURA`, `--` ou `FALHA`, e o LED vermelho não está piscando. **Zero também pode ser uma leitura válida:** com a água parada, o medidor ultrassônico mostra `Q:0.000m3/h` (no `YF-S201`, `V:0.00L/min` com `NORMAL`), e com o equipamento desligado a corrente fica perto de zero. Uma falha sempre aparece como `SEM LEITURA`, `FALHA` ou LED vermelho piscando.
+Uma leitura é válida quando a tela do sensor mostra um número, e não `SEM LEITURA`, `--` ou `FALHA`, e o LED vermelho não está piscando. **Zero também pode ser uma leitura válida:** com a água parada, a tela `Vazao` mostra `0.00 L/min` (tanto no medidor ultrassônico quanto no `YF-S201`), e com o equipamento desligado a corrente fica perto de zero. Uma falha sempre aparece como `SEM LEITURA`, `FALHA` ou LED vermelho piscando.
 
 A exceção é o sensor de vazão `YF-S201`: se o fio amarelo se soltar, ele também mostra zero. Por isso, abra uma torneira do ramal (teste da Tabela 6). Se a vazão continuar em zero com a água passando, confira o Passo 6 da Seção 2.
 
@@ -796,7 +799,7 @@ A exceção é o sensor de vazão `YF-S201`: se o fio amarelo se soltar, ele tam
 
 Chame a equipe técnica responsável pelo dispositivo quando:
 
-* os LEDs verde e vermelho piscarem juntos, ou o display mostrar `Cartao desligado` ao ligar, sinal de que o dispositivo reiniciou várias vezes seguidas;
+* o LED verde ficar aceso com o vermelho piscando, ou o display mostrar `Cartao desligado` ao ligar, sinal de que o dispositivo reiniciou várias vezes seguidas;
 * um sensor continuar em `SEM LEITURA` depois de conferir os cabos dele (Seção 2);
 * os LEDs amarelo e vermelho voltarem a piscar depois de desligar e ligar o dispositivo;
 * os valores continuarem fora do esperado depois de conferir o posicionamento (Seção 3.4), por exemplo uma tensão longe de 127 V ou uma potência negativa mesmo depois de virar o `SCT-013-030`, o que pede nova calibração;
@@ -947,6 +950,15 @@ O painel pode ficar na tela inicial do celular, como um aplicativo. Ele abre dir
 
 ### 4.5. Encontrar o equipamento e conferir os dados
 
+**No celular (técnico)**
+
+1. No app de campo, na tela **Início**, veja o quadro **Estado dos ativos**.
+2. Os equipamentos fora do normal aparecem primeiro. Se o seu estiver normal, toque em **ativos normais** para abrir a lista.
+3. Ao lado do nome aparecem a medição principal e há quanto tempo ela chegou. Deve ser de poucos segundos atrás, e o estado não pode ser `Desconectado`.
+4. Confira se o valor bate com o do display do dispositivo.
+
+**No painel (gestor)**
+
 1. No perfil de gestor(a), toque em **Ativos**, no menu de cima.
 2. Procure na lista o equipamento que o dispositivo está medindo.
 3. Na coluna **Atualizado**, o horário deve ser de poucos segundos atrás, e o estado não pode ser `Desconectado`.
@@ -1076,7 +1088,7 @@ A Tabela 10 junta as situações mais comuns do dia a dia. Comece sempre pelo qu
 | Vazão zero com a torneira aberta (`YF-S201`) | O sensor de água não está mandando sinal | Conferir o fio amarelo do sensor e a seta do corpo (sentido da água). Se continuar, chamar a equipe técnica. |
 | LED vermelho piscando | Falha de sensor ou medição acima do que o sensor aguenta | Ver qual tela mostra `SEM LEITURA` ou `FALHA` e seguir a linha correspondente. Se não achar, chamar a equipe técnica. |
 | Display e LEDs apagados | O dispositivo está sem energia | Conferir a tomada, o carregador e o cabo USB. |
-| LEDs verde e vermelho piscando juntos | O dispositivo reiniciou várias vezes seguidas | Chamar a equipe técnica. |
+| LED verde aceso e vermelho piscando | O dispositivo reiniciou várias vezes seguidas | Chamar a equipe técnica. |
 
 ---
 
@@ -1134,6 +1146,19 @@ A Tabela 11 reúne o destino adequado dos itens do equipamento (correspondentes 
 
 O medidor de vazão ultrassônico `TUF-2000M`, com os transdutores `TM-1`, foi cedido pela JLL e não deve ser descartado junto com o kit: ao fim da vida útil ou do projeto, ele deve ser devolvido à JLL, que segue a própria política de descarte de equipamentos eletrônicos.
 
+A Tabela 12 indica onde entregar cada item e o que fazer antes da entrega (endereços e links na Seção 6.5):
+
+**Tabela 12: Onde entregar cada item e o que fazer antes**
+
+| Item | Reciclável? | Onde entregar | Antes de entregar |
+| :--- | :--- | :--- | :--- |
+| `ESP32`, sensores e módulos (`AHT10`, `VL53L0X`, `MPU-6050`, `ZMPT101B`, vazamento, leitor microSD, `XY-K485`), display LCD, `YF-S201`, `SCT-013-030`, protoboard e pequenos componentes | Sim, como lixo eletrônico (metais das placas, cobre e plástico) | Recicladora certificada (ABNT NBR 16156), com CDF. Em pequena quantidade, perguntar no ponto da Green Eletron ou da ABREE, porque módulos soltos não estão na [lista oficial](https://greeneletron.org.br/lista-completa). | Apagar a memória do ESP32 (Seção 6.2); escoar e secar o `YF-S201`; proteger o display sem quebrar o vidro; juntar as peças pequenas numa caixa fechada. |
+| Cartão microSD | Sim. Está na lista oficial ("cartão de memória") | Ponto da Green Eletron ou da ABREE | Formatar. Se não funcionar, inutilizar o cartão (Seção 6.2). |
+| Cabo USB, fios de ligação e cabo de força do `ZMPT101B` | Sim. "Cabos e conectores" estão na lista oficial | Ponto da Green Eletron ou da ABREE | Enrolar. Nunca queimar. |
+| Carregador USB (não vem no kit) | Sim. "Carregadores" estão na lista oficial | Ponto da Green Eletron ou da ABREE | Entregar inteiro, sem abrir. |
+| Embalagens (papelão e plástico) | Sim | Coleta seletiva, Ecoponto ou catador pelo app Cataki | Separar dos eletrônicos, limpas e secas. |
+| `TUF-2000M` e transdutores `TM-1` | Não se descarta | Devolver à JLL | Separar do kit, para não ir junto no descarte. |
+
 ### 6.4. Orientações dos fabricantes
 
 Os principais chips eletrônicos do dispositivo, fabricados por **Espressif** (controlador Wi-Fi `ESP32`), **STMicroelectronics** (sensor de contagem de passagens `VL53L0X`) e **TDK InvenSense** (sensor de vibração `MPU-6050`), contam com páginas públicas de conformidade ambiental (listadas na Seção 6.6). Considerando também os demais módulos do kit, como os sensores da **YHDC** (`SCT-013-030`) e **Aosong** (`AHT10`), valem dois cuidados práticos:
@@ -1146,11 +1171,11 @@ Os principais chips eletrônicos do dispositivo, fabricados por **Espressif** (c
 Para realizar o descarte correto sem custo adicional e manter a rastreabilidade ambiental do edifício:
 
 1. **Pontos de coleta gratuitos (pequenas quantidades):**
-   * **Green Eletron:** localize o ponto de entrega mais próximo em [greeneletron.org.br/localizador](https://greeneletron.org.br/localizador).
+   * **Green Eletron:** no [localizador](https://greeneletron.org.br/localizador), digite o endereço e escolha a categoria **Eletroeletrônico**. A [lista do que é aceito](https://greeneletron.org.br/lista-completa) inclui cabos e conectores, carregadores e cartões de memória.
    * **ABREE:** consulte locais de recebimento pelo CEP em [abree.org.br/pontos-de-recebimento](https://abree.org.br/pontos-de-recebimento).
-   * **Ecopontos municipais e lojas parceiras:** supermercados, lojas de eletrônicos, materiais de construção e Ecopontos da prefeitura também recebem pequenos equipamentos e cabos para logística reversa.
+   * **Ecopontos municipais:** recebem papelão, plástico, vidro e metal, como as embalagens do kit, mas não eletrônicos. Em São Paulo, os endereços estão na [página da prefeitura](https://prefeitura.sp.gov.br/web/subprefeituras/w/ecoponto-estacao-de-entrega-voluntaria-de-inserviveis); em outras cidades, consulte o site da prefeitura. Para embalagens, também dá para chamar um catador pelo app [Cataki](https://www.cataki.org/).
 2. **Descarte em maior volume (edifícios e condomínios JLL):**
-   * Quando houver substituição de vários kits no mesmo prédio, acione uma empresa especializada em reciclagem de eletrônicos certificada pela norma **ABNT NBR 16156:2013**, que realiza a retirada segura e emite o **Certificado de Destinação Final (CDF)**.
+   * Quando houver substituição de vários kits no mesmo prédio, acione uma empresa especializada em reciclagem de eletrônicos certificada pela norma **ABNT NBR 16156:2013**, que realiza a retirada segura e emite o **Certificado de Destinação Final (CDF)**. Os pontos da Green Eletron e da ABREE atendem o consumidor doméstico e não emitem certificado para empresas; por isso, para o comprovante da JLL, use a recicladora certificada.
 3. **Priorização do reaproveitamento:**
    * Se apenas um sensor parar de funcionar, **não descarte o kit inteiro**. Separe as peças que continuam operando (controlador, visor, sensor de corrente, placa de encaixe e cabos) para o estoque de reposição técnica.
 4. **Registro para auditorias ambientais (LEED / ESG):**
@@ -1164,6 +1189,9 @@ Para realizar o descarte correto sem custo adicional e manter a rastreabilidade 
 * **Lei Federal nº 13.709/2018 (LGPD):** fundamenta o apagamento de dados do cartão de memória e do controlador antes do descarte.
 * **Resolução CONAMA nº 401/2008:** regras para descarte seguro de pilhas e baterias (aplicável caso versões futuras utilizem bateria).
 * **Norma ABNT NBR 16156:2013:** requisitos ambientais, de segurança e rastreabilidade para empresas de reciclagem de lixo eletrônico.
+* **Itens aceitos nos pontos da Green Eletron:** lista do Anexo I do Decreto nº 10.240/2020 ([greeneletron.org.br/lista-completa](https://greeneletron.org.br/lista-completa)).
+* **Ecopontos da cidade de São Paulo:** endereços e materiais aceitos ([prefeitura.sp.gov.br](https://prefeitura.sp.gov.br/web/subprefeituras/w/ecoponto-estacao-de-entrega-voluntaria-de-inserviveis)).
+* **Cataki:** aplicativo gratuito que conecta quem tem recicláveis a catadores ([cataki.org](https://www.cataki.org/)).
 * **Entidades Gestoras Oficiais de Logística Reversa:** Green Eletron ([greeneletron.org.br](https://greeneletron.org.br)) e ABREE ([abree.org.br](https://abree.org.br)).
 * **Portais de Conformidade Ambiental dos Fabricantes de Chips:** Espressif Systems: controlador Wi-Fi `ESP32` ([espressif.com/en/support/documents/certificates](https://www.espressif.com/en/support/documents/certificates)); STMicroelectronics: sensor de contagem de passagens `VL53L0X` ([st.com/content/st_com/en/about/quality-and-reliability/product-environmental-compliance.html](https://www.st.com/content/st_com/en/about/quality-and-reliability/product-environmental-compliance.html)); TDK / TDK InvenSense: sensor de vibração `MPU-6050` ([conformidade RoHS II](https://www.tdk-electronics.tdk.com/en/176040/company/sustainability/environmental-protection/rohs-ii) e [conformidade REACH](https://www.tdk-electronics.tdk.com/en/180310/company/sustainability/environmental-protection/reach)). Demais módulos (como `SCT-013-030` da YHDC e `AHT10` da Aosong) são tratados por precaução sob as mesmas regras de descarte de lixo eletrônico.
 
@@ -1180,9 +1208,11 @@ Esta seção consolida o diagnóstico rápido e as ações corretivas para as fa
 | Sintoma | Causa provável | O que fazer |
 | :--- | :--- | :--- |
 | **Display e todos os LEDs apagados** | Ausência de alimentação elétrica, cabo USB somente de carga (ou com mau contato) ou carregador abaixo de 5 V / 1 A | Conferir a tomada, trocar o cabo USB por um cabo de dados íntegro e usar carregador USB de **5 V e pelo menos 1 A** (Seção 3.3). |
-| **LEDs verde e vermelho piscando juntos** | Reinícios sucessivos do `ESP32` (queda de tensão da fonte, curto em sensor ou acionamento repetido do watchdog) | Trocar o carregador por fonte estável de 5 V / ≥ 1 A. Se persistir, desligar da tomada, inspecionar se não há fios soltos ou curto entre `3,3 V`, `5 V` e `GND` (Seção 2, Passo 12) e acionar a equipe técnica. |
+| **LED verde aceso e vermelho piscando** | Reinícios sucessivos do `ESP32` (queda de tensão da fonte, curto em sensor ou acionamento repetido do watchdog) | Trocar o carregador por fonte estável de 5 V / ≥ 1 A. Se persistir, desligar da tomada, inspecionar se não há fios soltos ou curto entre `3,3 V`, `5 V` e `GND` (Seção 2, Passo 12) e acionar a equipe técnica. |
 | **Display aceso, mas sem texto ou com quadrados escuros** | Trimpot de contraste atrás do módulo I2C do LCD desajustado ou falha nos fios `SDA`/`SCL` (`GPIO 21`/`22`) | Girar suavemente o trimpot azul atrás do LCD até o texto aparecer. Se continuar em branco, desligar o kit e conferir alimentação `5 V` no LCD e os fios `SDA`/`SCL` (Passo 4 da Seção 2). |
 | **Botão de troca de tela não responde** | Mau contato no botão (`GPIO 35`) ou no filtro RC (`R3`/`R4`/`C1`), ou botão pressionado por tempo longo (abrindo o portal Wi-Fi) | Dar um **toque curto** para alternar telas; para abrir/fechar o portal Wi-Fi, segurar por **10 segundos**. Se não responder, desligar a energia e conferir o Passo 3 da Seção 2. |
+| **Um sensor ou o display sem energia, com os fios no lugar certo** | Protoboard com os trilhos de alimentação cortados no meio | Com o multímetro em continuidade, conferir se cada trilho conduz de ponta a ponta. Se não conduzir, ligar as duas metades com um fio (Passo 1 da Seção 2). |
+| **Sensores do `Wire1` (`GPIO 16`/`17`) sem resposta, com os fios certos** | Placa com módulo `ESP32-WROVER`, em que os `GPIO 16` e `17` são usados pela memória interna | Usar o `ESP32 DevKitC` com módulo `ESP-WROOM-32`, como na Tabela 1 (Tabela 3). |
 
 ### 7.2. Conectividade Wi-Fi, portal cativo e comunicação MQTT
 
@@ -1195,7 +1225,7 @@ Esta seção consolida o diagnóstico rápido e as ações corretivas para as fa
 | **Teste do portal falha na etapa 2 (Endereço IP)** | Rede associada, mas o DHCP do roteador não entregou endereço (rede cheia ou filtro por endereço MAC) | Pedir à TI do prédio para liberar o dispositivo na rede e tentar de novo. |
 | **Teste do portal falha na etapa 3 (Plataforma)** | Wi-Fi e IP funcionam, mas a saída na porta **TCP `8883`** está bloqueada, ou o broker recusou os tópicos do dispositivo | Pedir à TI a liberação da porta 8883 (Seção 1.2.4). Se necessário, usar **Usar esta rede assim mesmo**: as medições ficam no cartão até a conexão voltar. |
 | **Página do portal mostra "Sessão expirada"** | O portal foi fechado e aberto de novo pelo botão (cada abertura gera um código novo) ou a página ficou aberta de uma vez anterior | Abrir `http://4.3.2.1` de novo e repetir a operação. |
-| **LEDs amarelo e azul acesos juntos** | Conectado ao Wi-Fi do prédio, mas sem alcançar o broker MQTT (`EMQX Cloud`) ou sem sincronizar relógio (NTP) | Verificar se o Wi-Fi tem acesso à internet. Se tiver, solicitar à **TI do prédio** a liberação de saída nas portas **TCP `8883`** (`kf92b66e.ala.us-east-1.emqxsl.com`) e **UDP `123`** (NTP `pool.ntp.br` / `a.st1.ntp.br`), conforme a Seção 1.2.4. |
+| **LEDs amarelo e azul acesos juntos** | Conectado ao Wi-Fi do prédio, mas sem alcançar o broker MQTT (`EMQX Cloud`) | Verificar se o Wi-Fi tem acesso à internet. Se tiver, solicitar à **TI do prédio** a liberação de saída na porta **TCP `8883`** (`kf92b66e.ala.us-east-1.emqxsl.com`), conforme a Seção 1.2.4. A porta **UDP `123`** (NTP) serve só para acertar o relógio e não acende esses LEDs. |
 
 ### 7.3. Sensores, medidor ultrassônico (`TUF-2000M`) e cartão microSD
 
@@ -1203,9 +1233,15 @@ Esta seção consolida o diagnóstico rápido e as ações corretivas para as fa
 | :--- | :--- | :--- |
 | **`SEM LEITURA` ou `FALHA` no display + LED vermelho piscando** | Sensor desconectado, cabo solto no barramento `Wire1` (`GPIO 16`/`17`) ou valor físico fora da faixa permitida (`STATUS_SENSOR_FAULT`) | Identificar no display qual sensor acusa erro, desligar a energia e conferir as ligações na **Tabela 3 (Seção 2.3)**. O sistema isola automaticamente a leitura inválida para não distorcer as médias de consumo. |
 | **`Sem Modbus` na tela `Sinal` do medidor `TUF-2000M`** | Medidor desligado, fios `A(+)`/`B(−)` invertidos no conversor `XY-K485`, falta de `GND` comum ou parâmetros Modbus alterados no medidor | Confirmar que o `TUF-2000M` está energizado, conferir `A→A(+)`, `B→B(−)`, `GND` comum e `VCC` do `XY-K485` em **3,3 V** (nunca 5 V). No painel do medidor, conferir os menus **`M46 = 1`**, **`M62 = 9600 8N1`** e **`M63 = MODBUS-RTU`** (Seção 3.4.8). |
-| **Vazão zerada com água passando (`YF-S201` ou `TUF-2000M`)** | No `YF-S201`: sentido da seta invertido ou fio de sinal (`GPIO 27`) solto. No `TUF-2000M`: falta de gel acoplante, espaçamento incorreto entre transdutores (`M25`) ou tubulação com ar | No `YF-S201`, conferir a seta no sentido do fluxo e o divisor de tensão (`R1`/`R2`, Passo 6). No `TUF-2000M`, reaplicar gel acoplante, ajustar a distância conforme o menu **M25** e verificar a qualidade de sinal no display do medidor. |
-| **Potência elétrica exibida com sinal negativo (`SCT-013-030`)** | Garra do transformador de corrente instalada no sentido invertido ou abraçando fase e neutro juntos | Desenergizar/seguir **NR-10**, abrir a garra do `SCT-013-030` e garantir que ela abrace **apenas o cabo de fase** no sentido correto (Seção 3.4.2). |
+| **Vazão zerada com água passando (`YF-S201` ou `TUF-2000M`)** | No `YF-S201`: sentido da seta invertido ou fio de sinal (`GPIO 27`) solto (o LED verde continua aceso, porque o dispositivo não percebe o fio solto; [CT36](documentacao.md#ct36)). No `TUF-2000M`: falta de gel acoplante, espaçamento incorreto entre transdutores (`M25`) ou tubulação com ar | No `YF-S201`, conferir a seta no sentido do fluxo e o divisor de tensão (`R1`/`R2`, Passo 6). No `TUF-2000M`, reaplicar gel acoplante, ajustar a distância conforme o menu **M25** e verificar a qualidade de sinal no display do medidor. |
+| **Vazão do `YF-S201` zerada ou errada logo depois de montar ou trocar o sensor** | Divisor de tensão (`R1`/`R2`, 10 kΩ cada) montado errado: um resistor fora da fileira do fio amarelo, o `R2` sem chegar ao GND ou resistor de outro valor. Numa peça de reposição, o resistor interno do sensor pode ser diferente do testado. O sinal no `GPIO 27` fica sempre em 0 V ou passa de 3,3 V, o que pode danificar o `ESP32`. | Desligar e conferir a ligação com o Passo 6 e a Figura 9 (Seção 2). Antes de religar o fio amarelo ao `GPIO 27`, medir com o multímetro entre o fio amarelo e o GND com a água passando: o valor mais alto deve ficar perto de 3,3 V e nunca acima. Se passar de 3,3 V ou ficar sempre em 0 V, não ligar o sensor e chamar a equipe técnica. |
+| **Volume de água do `YF-S201` menor que o real** | O `YF-S201` tem erro de até ±15% no volume: nos testes, 1 L foi registrado como 0,866 L ([CT27](documentacao.md#ct27)). Abaixo de 1 L/min, a precisão não é garantida ([CT28](documentacao.md#ct28)). | Diferenças de até ±15% são normais. Acima disso, chamar a equipe técnica. |
+| **Potência elétrica exibida com sinal negativo (`SCT-013-030`)** | Garra do transformador de corrente instalada no sentido invertido | Desenergizar/seguir **NR-10**, abrir a garra do `SCT-013-030` e garantir que ela abrace **apenas o cabo de fase** no sentido correto (Seção 3.4.2). |
+| **Corrente ou potência perto de zero com o equipamento ligado (`SCT-013-030`)** | A garra abraça o cabo inteiro, com fase e neutro juntos | Seguir a **NR-10**, abrir a garra e prender só no fio de fase (Seção 3.4.2). |
+| **`FALHA TENSAO` ou `FALHA TENS+CORR` por um ciclo, voltando ao normal em seguida** | Contato instável no sensor de tensão `ZMPT101B`. Nos testes, uma perda breve de contato marcou com falha as medições de energia daquele ciclo ([CT50](documentacao.md#ct50)). | Desligar, reencaixar os fios do `ZMPT101B` (Passo 9 da Seção 2) e conferir se o plugue está firme na tomada. Se repetir, chamar a equipe técnica. |
+| **Tensão ou corrente diferente da medida com multímetro ou alicate** | Os fatores de calibração da tensão e da corrente ainda são provisórios, e qualquer ajuste no trimpot do `ZMPT101B` exige nova calibração. Nos testes, a corrente foi comparada com o alicate só em ordem de grandeza ([CT41](documentacao.md#ct41)). | Anotar os dois valores e chamar a equipe técnica para recalibrar. Não girar o trimpot do `ZMPT101B`. |
 | **Aviso `Cartao SD: ERRO` alternando na segunda linha do display (LEDs verde e amarelo acesos)** | Cartão microSD ausente, mal encaixado, cheio ou formatado fora do padrão **FAT32** | Desligar o dispositivo, retirar e reencaixar o cartão microSD com firmeza. Se o aviso retornar, testar o cartão em um computador e formatá-lo em **FAT32** (lembrando que, enquanto o aviso `Cartao SD: ERRO` estiver aparecendo, medições feitas sem internet não ficam guardadas localmente). |
+| **`Cartao SD: ERRO` ao ligar, ou que não some com o cartão encaixado** | Mau contato nos fios do leitor microSD. Nos testes, um fio solto impediu o cartão de ser reconhecido ([CT34](documentacao.md#ct34)), e o fio MISO (`GPIO 19`) solto deu o mesmo aviso ([CT35](documentacao.md#ct35)). | Desligar, reencaixar com firmeza os fios do leitor (Passo 5 da Seção 2) e ligar de novo. Enquanto isso, o dispositivo continua medindo, mas não guarda nada no cartão. |
 | **Medições offline ainda não apareceram no painel após a internet voltar** | O dispositivo está sincronizando e reenviando a fila FIFO do cartão microSD em lotes com confirmação (`PUBACK`) | Aguardar alguns ciclos com o LED verde aceso (sem o aviso `Cartao SD: ERRO`). O reenvio é automático e protegido contra duplicação no banco; caso não sincronize após alguns minutos, conferir o LED azul (comunicação com o broker) e acionar a equipe técnica. |
 
 ### 7.4. Painel web, acesso, alertas e aplicativo offline (PWA)
@@ -1213,9 +1249,9 @@ Esta seção consolida o diagnóstico rápido e as ações corretivas para as fa
 | Sintoma | Causa provável | O que fazer |
 | :--- | :--- | :--- |
 | **Erro de permissão (`Acesso negado` / HTTP 403) ao abrir uma página** | Tentativa de acessar rota pertencente a outro perfil (por exemplo, Técnico tentando abrir relatórios ESG ou Fechamento) | Usar o menu próprio do seu perfil (**Técnico de Manutenção**, **Coordenador de Facilities** ou **Consultor de Sustentabilidade**). Caso o papel cadastrado esteja incorreto, solicitar ajuste ao administrador da plataforma. |
-| **"Conta Google não autorizada" ao clicar em *Entrar com Google*** | O e-mail da conta Google ainda não foi pré-cadastrado na plataforma (política *fail-closed* de segurança) | Solicitar à equipe responsável o pré-cadastro do e-mail institucional no perfil correspondente ou utilizar o login por e-mail e senha cadastrado. |
+| **"Esta conta Google não está cadastrada na plataforma" ao clicar em *Entrar com Google*** | O e-mail da conta Google ainda não foi pré-cadastrado na plataforma (política *fail-closed* de segurança) | Solicitar à equipe responsável o pré-cadastro do e-mail institucional no perfil correspondente ou utilizar o login por e-mail e senha cadastrado. |
 | **Código da verificação em 2 etapas (2FA) recusado** | Relógio do celular dessincronizado, código já utilizado na mesma janela de 30 s (proteção anti-replay) ou bloqueio temporário após 5 tentativas incorretas | Ativar a data/hora automática no celular, aguardar o próximo código de 6 dígitos no app autenticador ou usar um dos **8 códigos de recuperação** de uso único salvos na ativação. |
-| **Equipamento marcado como `Desconectado` no painel** | Mais de **90 segundos** (3 ciclos) sem receber telemetria do dispositivo, ou ingestão MQTT temporariamente inativa | Ir até o dispositivo e checar os LEDs (Seção 7.2). Se o dispositivo estiver com LED verde normal e a plataforma em nuvem estiver em modo apenas web (*serverless*), confirmar com a equipe técnica se o serviço persistente de ingestão MQTT está ativo. |
+| **Equipamento marcado como `Desconectado` no painel** | Mais de **3 ciclos de leitura** sem receber telemetria do dispositivo: 30 s na bancada (ciclo de 10 s) ou 90 s se o ciclo do dispositivo não estiver cadastrado. Também acontece com a ingestão MQTT temporariamente inativa | Ir até o dispositivo e checar os LEDs (Seção 7.2). Se o dispositivo estiver com LED verde normal e a plataforma em nuvem estiver em modo apenas web (*serverless*), confirmar com a equipe técnica se o serviço persistente de ingestão MQTT está ativo. |
 | **Buzzer tocando ou LED amarelo piscando sem alerta novo visível no app** | Alerta Crítico (5 s contínuos), aviso (grupos de bipes por 5 s), teste remoto da equipe técnica ou limite local de temperatura da bancada | Atualizar a fila **Alertas** no app (Seção 5.4). Se houver alerta aberto, confirmar o atendimento dentro da janela de **30 minutos** (para evitar escalonamento automático ao Coordenador). Se não houver alerta aberto, confirmar com a equipe técnica se houve teste de LED/buzzer. |
 | **Ação registrada no celular aparece como "envio pendente" (modo offline PWA)** | O celular estava sem internet no momento da confirmação do atendimento | Não fechar nem limpar os dados do navegador/app. Assim que o celular reconectar à internet, o aplicativo sincroniza automaticamente a fila pendente com o servidor. |
 
@@ -1224,7 +1260,7 @@ Esta seção consolida o diagnóstico rápido e as ações corretivas para as fa
 Siga esta ordem para agilizar a resolução em campo:
 
 1. **Verificação local pelo Técnico de Manutenção (5 minutos):** conferir energia/carregador, encaixe do cartão microSD, estado dos LEDs e mensagens no display LCD (Tabelas 7, 9 e 10 e Seções 7.1 a 7.3).
-2. **Acionamento da TI do Edifício:** quando o LED amarelo permanecer fixo por restrição de rede Wi-Fi (802.1X/5 GHz) ou quando os LEDs amarelo e azul permanecerem acesos juntos (liberação das portas **TCP `8883`** e **UDP `123`**, Seção 1.2.4).
-3. **Acionamento da Equipe Técnica EcoFluxo / HydroVolt:** quando houver reinícios repetidos (LEDs verde e vermelho piscando), `SEM LEITURA` / `Sem Modbus` persistentes após conferência de cabos, falha de cartão após formatação FAT32, erro persistente de login/2FA ou divergência de leitura em relação a instrumento calibrado.
+2. **Acionamento da TI do Edifício:** quando o LED amarelo permanecer fixo por restrição de rede Wi-Fi (802.1X/5 GHz) ou quando os LEDs amarelo e azul permanecerem acesos juntos (liberação da porta **TCP `8883`**, Seção 1.2.4).
+3. **Acionamento da Equipe Técnica EcoFluxo / HydroVolt:** quando houver reinícios repetidos (LED verde aceso e vermelho piscando), `SEM LEITURA` / `Sem Modbus` persistentes após conferência de cabos, falha de cartão após formatação FAT32, erro persistente de login/2FA ou divergência de leitura em relação a instrumento calibrado.
 
 > **O que informar ao abrir chamado para a equipe técnica:** nome do edifício e do equipamento monitorado, data/hora aproximada do ocorrido, foto legível da tela do display e dos LEDs acesos e, se o problema for no painel, captura da mensagem exibida no navegador ou celular.
