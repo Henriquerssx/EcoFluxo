@@ -4814,7 +4814,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o circuito da bancada foi distribuído entre uma placa-base e quatro módulos de circuito impresso. Ela concentra as ligações do ESP32 com o buzzer, o leitor microSD e os módulos de interface, energia, ambiente e água. O cartão é inserido no leitor, que se conecta ao `J3` da placa-base. Esta seção apresenta o projeto das placas e detalha a interface local e o módulo de energia.
+&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o circuito da bancada foi distribuído entre uma placa-base e quatro módulos de circuito impresso. Ela concentra as ligações do ESP32 com o buzzer, o leitor microSD e os módulos de interface, energia, ambiente e água. O cartão é inserido no leitor, que se conecta ao `J3` da placa-base. Esta seção apresenta o projeto das placas e detalha a interface local, o módulo de energia, a placa-base e o módulo de ambiente.
 
 #### 3.4.5.1. Placas de circuito impresso do protótipo físico
 
@@ -4887,6 +4887,74 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <tr>
 <td align="center"><a href="../assets/computacao/prototipo-final/pcb-energia-face-componentes.jpeg"><img src="../assets/computacao/prototipo-final/pcb-energia-face-componentes.jpeg" alt="Face dos componentes da PCB de energia ligada ao módulo ZMPT101B e ao sensor SCT-013 na bancada" width="180"></a></td>
 <td align="center"><a href="../assets/computacao/prototipo-final/pcb-energia-face-cobre.jpeg"><img src="../assets/computacao/prototipo-final/pcb-energia-face-cobre.jpeg" alt="Face do cobre da PCB de energia com trilhas fresadas e pontos de solda" width="180"></a></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><sup>Fonte: acervo do grupo (2026).</sup></td>
+</tr>
+</table>
+
+
+##### Placa-base
+
+&nbsp;&nbsp;&nbsp;&nbsp;A placa-base reúne o ESP32, o leitor microSD e o buzzer, além de distribuir alimentação e sinais aos módulos do protótipo. O ESP32 encaixa-se nas duas barras centrais, `J1` e `J2`. A Figura 32g apresenta as ligações do projeto, e as Figuras 32h e 32i mostram a montagem em bancada e a face do cobre.
+
+| Conector | Componente ou módulo |
+|---|---|
+| `J3` | Leitor microSD |
+| `J4` | Buzzer |
+| `J5` | Placa de interface local |
+| `J6` | Módulo de energia |
+| `J7` | Adaptador XY-K485 do medidor ultrassônico |
+| `J8` | Módulo de ambiente |
+| `J9` | Sensor de vazamento |
+| `J10` | Módulo de água por pulso |
+
+<div align="center">
+<sub>Figura 32g – Esquemático elétrico da placa-base</sub><br>
+<a href="../assets/computacao/prototipo-final/pcb-placa-base.svg"><img src="../assets/computacao/prototipo-final/pcb-placa-base.svg" alt="Esquemático KiCad da placa-base" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026), exportado do projeto KiCad.</sup>
+</div>
+
+<table align="center">
+<tr>
+<td align="center"><sub>Figura 32h – Face dos componentes da placa-base</sub></td>
+<td align="center"><sub>Figura 32i – Face do cobre da placa-base</sub></td>
+</tr>
+<tr>
+<td align="center"><a href="../assets/computacao/prototipo-final/pcb-placa-base-face-componentes.jpeg"><img src="../assets/computacao/prototipo-final/pcb-placa-base-face-componentes.jpeg" alt="Placa-base na bancada com ESP32, leitor microSD, buzzer e cabos dos módulos" width="180"></a></td>
+<td align="center"><a href="../assets/computacao/prototipo-final/pcb-placa-base-face-cobre.jpeg"><img src="../assets/computacao/prototipo-final/pcb-placa-base-face-cobre.jpeg" alt="Face do cobre da placa-base com trilhas fresadas e pontos de solda" width="180"></a></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><sup>Fonte: acervo do grupo (2026).</sup></td>
+</tr>
+</table>
+
+##### PCB do módulo de ambiente
+
+&nbsp;&nbsp;&nbsp;&nbsp;O módulo de ambiente reúne três sensores no barramento I²C secundário do ESP32 (`Wire1`), compartilhando alimentação de 3,3 V, terra e as linhas `SCL` e `SDA`. O `J1` do módulo liga-se ao `J8` da placa-base, pino a pino. A ordem a partir do pino 1 é `GND`, `+3,3 V`, `SCL` e `SDA`.
+
+| Soquete | Sensor | Grandeza medida |
+|---|---|---|
+| `U1` (4 pinos) | AHT10 | Temperatura e umidade do ar |
+| `U2` (6 pinos) | VL53L0X | Distância |
+| `U3` (8 pinos) | MPU-6050 (GY-521) | Aceleração |
+
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 32j mostra as conexões do barramento. As Figuras 32k e 32l registram os três sensores encaixados e as trilhas fresadas na face do cobre.
+
+<div align="center">
+<sub>Figura 32j – Esquemático elétrico da PCB do módulo de ambiente</sub><br>
+<a href="../assets/computacao/prototipo-final/pcb-modulo-ambiente.svg"><img src="../assets/computacao/prototipo-final/pcb-modulo-ambiente.svg" alt="Esquemático KiCad da PCB do módulo de ambiente" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026), exportado do projeto KiCad.</sup>
+</div>
+
+<table align="center">
+<tr>
+<td align="center"><sub>Figura 32k – Face dos componentes da PCB do módulo de ambiente</sub></td>
+<td align="center"><sub>Figura 32l – Face do cobre da PCB do módulo de ambiente</sub></td>
+</tr>
+<tr>
+<td align="center"><a href="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-componentes.jpeg"><img src="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-componentes.jpeg" alt="Placa de ambiente com os módulos AHT10, VL53L0X e GY-521 encaixados" width="180"></a></td>
+<td align="center"><a href="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-cobre.jpeg"><img src="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-cobre.jpeg" alt="Face do cobre da placa de ambiente com trilhas fresadas e soldas dos conectores" width="180"></a></td>
 </tr>
 <tr>
 <td colspan="2" align="center"><sup>Fonte: acervo do grupo (2026).</sup></td>
