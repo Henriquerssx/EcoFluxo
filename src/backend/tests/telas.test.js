@@ -23,7 +23,7 @@ const alertas = [{ id: 'x1', asset_id: 'bomba', tipo_medicao: 'vazao_instantanea
 mock.module('../repositories/ativoRepository.js', { namedExports: { listarComLocal: async () => ativos } });
 mock.module('../repositories/dispositivoRepository.js', { namedExports: { listarAtivos: async () => dispositivos } });
 mock.module('../repositories/telemetriaRepository.js', { namedExports: { ultimasDosAtivos: async () => leituras } });
-mock.module('../repositories/alertaRepository.js', { namedExports: { listarAbertos: async () => alertas, listarRecentes: async () => alertas } });
+mock.module('../repositories/alertaRepository.js', { namedExports: { listarAbertos: async () => alertas, listarRecentes: async () => alertas, listarLimiares: async () => [] } });
 
 const { montarAtivos } = await import('../services/ativosService.js');
 const { montarAlertas } = await import('../services/alertasService.js');
@@ -46,4 +46,18 @@ test('Alertas: lidos da tabela com ativo e local', async () => {
   const r = await montarAlertas();
   assert.equal(r.alertas.length, 1);
   assert.deepEqual([r.alertas[0].nivel, r.alertas[0].codigo, r.alertas[0].local, r.alertas[0].haMin], ['critico', 'CAIXA-AGUA-01', 'Inteli · Bancada · Térreo', 10]);
+  assert.equal(r.alertas[0].escalonaEm, null, 'Crítico desde a abertura: sem contador');
+});
+
+test('Alertas: contador do escalonamento (SP05) na Central, com o prazo padrão e só enquanto aguarda', async () => {
+  const original = { ...alertas[0] };
+  try {
+    Object.assign(alertas[0], { severity: 'Atenção' });
+    const aberto = Date.parse(alertas[0].created_at);
+    assert.equal((await montarAlertas()).alertas[0].escalonaEm, new Date(aberto + 30 * 60000).toISOString(), 'sem cadastro: 30 min após a abertura');
+    Object.assign(alertas[0], { status: 'CONFIRMADO' });
+    assert.equal((await montarAlertas()).alertas[0].escalonaEm, null, 'confirmado: o contador some');
+  } finally {
+    Object.assign(alertas[0], original);
+  }
 });

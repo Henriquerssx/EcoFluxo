@@ -8,6 +8,7 @@
 #include "envio.h"
 #include "sensores.h"
 #include "comandos.h"
+#include "hora.h"
 
 enum TipoComando : uint8_t {
   CMD_NENHUM = 0,
@@ -15,7 +16,8 @@ enum TipoComando : uint8_t {
   CMD_BUZZER,
 };
 
-static uint32_t perdidosAvisados = 0;
+static uint32_t perdidosAvisados = 0;    // ja escritos na serial
+static uint32_t perdidosPublicados = 0;   // ja enviados a auditoria da plataforma
 
 // Compara duas strings ASCII ignorando maiusculas e minusculas.
 static bool igualSemCaixa(const char* a, const char* b) {
@@ -35,9 +37,16 @@ static void ignora(const MensagemComando& m, const char* motivo) {
   Serial.println(motivo);
 }
 
-// Valida o payload e executa o comando. Retorna sem agir em qualquer erro.
+// Valida o payload e executa o comando. Retorna sem agir em qualquer erro: nada chega ao GPIO
+// sem a mensagem inteira, valida e vinda do topico daquele comando.
+//   - {base}/comando so aceita led_alerta; {base}/comando/buzzer so aceita buzzer. Assim a ACL
+//     do broker por topico isola de fato o LED do buzzer.
+//   - Mensagem retida reentregue ao assinar (reconexao ou reinicio): o LED e um estado persistente
+//     e e restaurado; no buzzer, so o "desligar" vale. Ligar (toque de 5 s) e bipe sao eventos
+//     transitorios de quando foram publicados e nao tocam de novo depois.
 static void executa(const MensagemComando& m) {
   if (m.grande) return ignora(m, "payload maior que o limite");
+  if (m.incompleta) return ignora(m, "mensagem fragmentada");
   if (m.tamanho == 0) return ignora(m, "payload vazio");
 
   cJSON* raiz = cJSON_ParseWithLength(m.texto, m.tamanho);
@@ -79,6 +88,12 @@ static void executa(const MensagemComando& m) {
   }
   cJSON_Delete(raiz);
   if (motivo) return ignora(m, motivo);
+  if ((tipo == CMD_LED_ALERTA && m.origem != ORIGEM_LED) || (tipo == CMD_BUZZER && m.origem != ORIGEM_BUZZER)) {
+    return ignora(m, "comando fora do topico dele");
+  }
+  if (tipo == CMD_BUZZER && m.retida && (ligar || bipes)) {
+    return ignora(m, "ordem retida de tocar (evento antigo, nao repete na reconexao)");
+  }
 
   if (tipo == CMD_LED_ALERTA) {
     alertaPorComando(ligar);
@@ -118,6 +133,9 @@ static void trataRespostaSync(const char* texto, uint16_t tamanho) {
   const char* motivo = nullptr;
   const cJSON* sensores = raiz ? cJSON_GetObjectItemCaseSensitive(raiz, "sensores") : nullptr;
   if (!cJSON_IsObject(raiz)) motivo = "nao e um JSON valido";
+  // Identificador do pedido em curso (envio.cpp): a resposta precisa devolve-lo. Resposta sem ele,
+  // de outro pedido ou fora da espera e descartada em aoReceberSync.
+  else if (!inteiro32(cJSON_GetObjectItemCaseSensitive(raiz, "pedido"), &r.pedido)) motivo = "sem o identificador do pedido";
   else if (!inteiro32(cJSON_GetObjectItemCaseSensitive(raiz, "boot_id"), &r.bootId)) motivo = "boot_id invalido";
   else if (!cJSON_IsObject(sensores)) motivo = "sem o campo sensores";
   for (uint8_t i = 0; i < NUM_SENSORES && !motivo; i++) {
@@ -164,8 +182,17 @@ void tratarMensagemRecebida() {
   }
   uint32_t perdidos = comandosPerdidos();
   if (perdidos != perdidosAvisados) {
-    Serial.print("!!! Comandos descartados (fila cheia): ");
+    Serial.print("!!! Comandos descartados (fila cheia, sai o mais antigo): ");
     Serial.println(perdidos - perdidosAvisados);
     perdidosAvisados = perdidos;
+  }
+  // A plataforma grava o descarte na auditoria ({base}/evento/comando). Sem broker, tenta de novo
+  // depois, com o acumulado.
+  if (perdidos != perdidosPublicados && mqttConectado()) {
+    char p[128];
+    int n = snprintf(p, sizeof(p), "{\"device_id\":\"%s\",\"descartados\":%lu,\"total\":%lu,\"uptime_s\":%lu}",
+                     DEVICE_ID, (unsigned long)(perdidos - perdidosPublicados), (unsigned long)perdidos,
+                     (unsigned long)uptimeSegundos());
+    if (n > 0 && (size_t)n < sizeof(p) && publicaMqtt("evento/comando", p) > 0) perdidosPublicados = perdidos;
   }
 }

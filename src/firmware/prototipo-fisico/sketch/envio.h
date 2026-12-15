@@ -28,7 +28,7 @@
 //
 // Sincronizacao com a plataforma (estados AGUARDANDO_SYNC, BUSCANDO, ENVIANDO e EM_DIA):
 // - A cada sessao com o broker e a cada montagem do cartao, publica {base}/sync/pedido
-//   {"device_id":"...","boot_id":N,"apos":{"AHT10":160}} e repete a cada SYNC_REPETE_MS ate a
+//   {"device_id":"...","boot_id":N,"pedido":P,"apos":{"AHT10":160}} e repete a cada SYNC_REPETE_MS ate a
 //   resposta. "apos" (opcional) leva, por sensor, o fim do maior intervalo ja tentado nesta sessao:
 //   a plataforma nao devolve de novo os intervalos que terminam ate ali.
 // - Sem resposta e com cursor valido (RAM ou RTC), envia pelo cursor local enquanto espera. Sem
@@ -41,6 +41,9 @@
 //   pelo motivo "ultima", para nao repetir sem fim uma leitura que o backend recusa). Sem nada a
 //   reenviar, EM_DIA: segue publicando as linhas novas, sem novas conferencias ate a proxima
 //   sessao.
+// - "pedido" e um numero aleatorio novo a cada publicacao. A plataforma o devolve na resposta, e so a
+//   resposta com o numero do pedido em curso, recebida enquanto ele espera, e aceita: uma resposta
+//   antiga, repetida ou publicada por outro cliente e descartada.
 // - A resposta tambem define a numeracao quando o cartao nao foi lido ou estava vazio
 //   (aplicaNumeracao, armazenamento.h).
 
@@ -48,6 +51,7 @@ const uint8_t SYNC_MAX_FALTAM = 5;   // intervalos "faltam" por sensor na respos
 
 // Resposta de {base}/sync/resposta ja interpretada (comandos.cpp). s[i] pertence a SENSORES[i].
 struct RespostaSync {
+  uint32_t pedido;                 // identificador devolvido pela plataforma (o do pedido em curso)
   uint32_t bootId;
   struct {
     bool presente;                 // sensor_id na resposta

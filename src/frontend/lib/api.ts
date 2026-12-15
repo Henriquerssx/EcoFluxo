@@ -3,6 +3,13 @@
 // avisos) devolvem a mensagem do servidor. Resposta 401 (sessão expirada) leva de volta ao login.
 import type { AcaoLuz, ComandoLuz, LuzAlerta, Alertas, Ativos, Campo, Comparacao, ConsolidadoAgua, DadosAviso, Fechamentos, PerfilSensorAguaId, SensoresAgua, DadosLimite, FichaAlerta, Indicadores, Limites, ResultadoFatura, VisaoGeral } from './tipos';
 import { sessaoCaiu } from './sessao';
+import { ajustarRelogio } from './relogio';
+
+/** Resposta nova do servidor (não do cache offline do PWA): o "atualizadoEm" dela acerta o relógio. */
+function acertarRelogio(r: Response, dados: unknown) {
+  if (r.headers.get('X-EcoFluxo-Offline')) return;
+  ajustarRelogio((dados as { atualizadoEm?: unknown } | null)?.atualizadoEm);
+}
 
 export const URL_VISAO_GERAL = '/api/visao-geral';
 
@@ -42,7 +49,10 @@ async function buscarJson<T>(url: string): Promise<T | null> {
   try {
     const r = await fetch(url, { cache: 'no-store' });
     if (r.status === 401) sessaoCaiu();
-    return r.ok ? ((await r.json()) as T) : null;
+    if (!r.ok) return null;
+    const dados = (await r.json()) as T;
+    acertarRelogio(r, dados);
+    return dados;
   } catch {
     return null;
   }
@@ -71,7 +81,9 @@ export async function buscarFicha(id: string): Promise<{ ficha: FichaAlerta | nu
     if (r.status === 401) { sessaoCaiu(); return { ficha: null, erro: 'rede' }; }
     if (r.status === 404) return { ficha: null, erro: 'nao-encontrado' };
     if (!r.ok) return { ficha: null, erro: 'rede' };
-    return { ficha: (await r.json()) as FichaAlerta, erro: null };
+    const ficha = (await r.json()) as FichaAlerta;
+    acertarRelogio(r, ficha);
+    return { ficha, erro: null };
   } catch {
     return { ficha: null, erro: 'rede' };
   }
@@ -122,7 +134,9 @@ export async function buscarDetalheAlerta(id: string): Promise<{ ficha: FichaAle
     if (r.status === 401) { sessaoCaiu(); return { ficha: null, erro: 'rede' }; }
     if (r.status === 404) return { ficha: null, erro: 'nao-encontrado' };
     if (!r.ok) return { ficha: null, erro: 'rede' };
-    return { ficha: (await r.json()) as FichaAlerta, erro: null };
+    const ficha = (await r.json()) as FichaAlerta;
+    acertarRelogio(r, ficha);
+    return { ficha, erro: null };
   } catch {
     return { ficha: null, erro: 'rede' };
   }

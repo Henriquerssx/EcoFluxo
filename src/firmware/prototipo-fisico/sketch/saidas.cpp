@@ -250,7 +250,9 @@ void atualizaLeds(uint32_t agora) {
     if (modoDegradado())            ativas[n++] = MASCARA_DEGRADADO;
     if (portalAberto())             ativas[n++] = MASCARA_PORTAL;
     else if (!wifiConectado())      ativas[n++] = MASCARA_SEM_WIFI;
-    else if (!mqttConectado())      ativas[n++] = MASCARA_SEM_BROKER;
+    // Sem sessao, ou com sessao mas sem os topicos de comando aceitos pelo broker (ACL): o
+    // dispositivo nao receberia alertas, entao aparece como sem broker.
+    else if (!canalComandoPronto()) ativas[n++] = MASCARA_SEM_BROKER;
     if (alertaLigado())             ativas[n++] = MASCARA_ALERTA;
 
     mascara = n ? ativas[(agora / ROTACAO_LED_MS) % n] : MASCARA_SAUDAVEL;
