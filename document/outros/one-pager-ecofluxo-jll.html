@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoFluxo · Proposta de solução para a JLL · HydroVolt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Instrument+Sans:wght@400;500;600&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red:#E30613; --base:#0B4A5A; --deep:#072F3A; --aqua:#0E8F85; --mist:#DCEEEE;
+    --surface:#F5F7F7; --ink:#0C1C22; --muted:#4A5D64; --line:#D3DBDE;
+    --display:"Sora", system-ui, sans-serif;
+    --text:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --data:"Source Code Pro", ui-monospace, Menlo, monospace;
+  }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: #e4e9ea; color: var(--ink); font: 9.2pt/1.42 var(--text);
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; min-height: 297mm; margin: 0 auto; background: #fff;
+          display: flex; flex-direction: column; }
+  a { color: inherit; text-decoration: none; }
+  p { margin: 0; }
+
+  /* Topo */
+  header { background: var(--deep); color: #fff; padding: 5mm 14mm 5.5mm; position: relative; }
+  header::after { content:""; position:absolute; left:0; right:0; bottom:0; height:1.6mm; background: var(--red); }
+  .brand { height: 10mm; width: auto; display: block; margin: -1mm 0 3mm -3.2mm; }
+  .eyebrow { font: 500 7.8pt/1 var(--data); letter-spacing: .14em; text-transform: uppercase; color: #9fded6; margin-bottom: 2.6mm; }
+  h1 { font: 800 21.5pt/1.05 var(--display); letter-spacing: -.035em; margin: 0 0 3mm; }
+  h1 span { color: #3DD3C4; }
+  .lead { max-width: 160mm; color: #DCEEEE; font-size: 9.8pt; line-height: 1.45; }
+
+  main { padding: 5.5mm 14mm 5mm; display: grid; gap: 5mm; }
+  h2 { font: 700 11pt/1.2 var(--display); letter-spacing: -.02em; color: var(--base); margin: 0 0 2.2mm;
+       display: flex; align-items: center; gap: 2.4mm; }
+  h2::before { content:""; width: 2mm; height: 2mm; border-radius: 50%; background: var(--red); flex: none; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm; }
+
+  /* Fluxo */
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; counter-reset: s; }
+  .step { border-top: .8mm solid var(--base); padding-top: 2.2mm; }
+  .step b { display: block; font: 600 9.6pt/1.2 var(--display); margin-bottom: 1mm; }
+  .step b::before { counter-increment: s; content: "0" counter(s) " "; font: 500 8pt var(--data); color: var(--red); margin-right: 1mm; }
+  .step span { display: block; font-size: 8.6pt; line-height: 1.35; color: var(--muted); }
+
+  /* Perfis */
+  .profiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .card { background: var(--surface); border-radius: 2mm; padding: 2.6mm 3.2mm; }
+  .card h3 { font: 700 9pt/1.2 var(--display); margin: 0 0 .8mm; }
+  .card .where { font: 500 7.2pt/1 var(--data); letter-spacing: .08em; text-transform: uppercase; color: var(--aqua); display: block; margin-bottom: 1.6mm; }
+  .card p { font-size: 8.7pt; line-height: 1.38; }
+
+  /* Números */
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .kpi { background: var(--mist); border-radius: 2mm; padding: 2.6mm 3.4mm; }
+  .kpi .v { font: 500 15.5pt/1 var(--data); color: var(--deep); letter-spacing: -.02em; }
+  .kpi .v small { font-size: 10pt; color: var(--muted); }
+  .kpi .l { font-size: 8.6pt; line-height: 1.32; margin-top: 1.4mm; }
+  .note { font-size: 8.4pt; color: var(--muted); margin-top: 2mm; }
+  .proof { display: flex; gap: 8mm; margin-top: 2.4mm; padding-top: 2.4mm; border-top: 1px solid var(--line); font-size: 8.6pt; color: var(--muted); }
+  .proof b { font: 500 11pt var(--data); color: var(--deep); margin-right: 1mm; }
+
+  .next { background: var(--surface); border-left: 1.2mm solid var(--red); border-radius: 0 2mm 2mm 0; padding: 2.8mm 4mm; }
+  .next h2 { margin-bottom: 1.4mm; }
+
+  /* Equipe */
+  .team { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2.4mm; }
+  .member { text-align: center; display: block; }
+  .member img { width: 12mm; height: 12mm; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 1.4mm;
+                border: .5mm solid var(--mist); }
+  .member b { display: block; font: 600 7.6pt/1.2 var(--display); }
+  .member em { display: block; font: 500 6.8pt/1 var(--data); font-style: normal; color: var(--base); margin-top: .8mm; text-decoration: underline; }
+  .member span { display: block; font-size: 7pt; line-height: 1.25; color: var(--muted); margin-top: .5mm; }
+
+  footer { margin-top: auto; background: var(--deep); color: #DCEEEE; padding: 3.6mm 14mm; font-size: 8.2pt;
+           display: flex; justify-content: space-between; gap: 6mm; flex-wrap: wrap; }
+  footer b { color: #fff; font-weight: 600; }
+  footer a { color: #3DD3C4; }
+
+  @media print { body { background:#fff; } .page { height: 297mm; min-height: 0; overflow: hidden; } }
+  @media screen and (max-width: 700px) {
+    body { background: #fff; font-size: 15px; }
+    .page { width: 100%; min-height: 0; }
+    header, main, footer { padding-left: 18px; padding-right: 18px; }
+    h1 { font-size: 30px; }
+    .brand { height: 44px; }
+    .row, .profiles, .flow, .kpis { grid-template-columns: 1fr; }
+    .proof { flex-direction: column; gap: 6px; }
+    .team { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .member img { width: 72px; height: 72px; }
+    .member b, .member span, .member em, .card p, .card .where, .step span, .kpi .l, .note, .proof, footer { font-size: inherit; }
+    .member span, .step span { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <img class="brand" src="one-pager-ecofluxo-jll/brand.png" alt="HydroVolt e Inteli">
+    <p class="eyebrow">Proposta de solução para a JLL</p>
+    <h1>EcoFluxo: <span>ativos, água e energia</span> em tempo real</h1>
+    <p class="lead">Sensores instalados sem abrir os equipamentos medem os ativos críticos e o consumo do prédio, e a equipe de <em>facilities</em> é avisada antes que a anomalia vire falha.</p>
+  </header>
+
+  <main>
+    <section class="row">
+      <div>
+        <h2>O problema</h2>
+        <p>Equipamentos críticos, água e energia são acompanhados por anotações e planilhas separadas, e a manutenção segue um calendário fixo. Uma falha pode parar a operação do cliente, e os dados espalhados dificultam comparar edifícios e comprovar metas ambientais.</p>
+      </div>
+      <div>
+        <h2>A proposta</h2>
+        <p>Uma plataforma própria e modular, implantada aos poucos e com os dados na mão da JLL. Nada é aberto ou perfurado, a garantia dos fabricantes é preservada e os alertas chegam a quem atende, sem substituir o sistema de chamados atual.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Como funciona</h2>
+      <div class="flow">
+        <div class="step"><b>Sensores</b><span>Medem temperatura, energia, água, vazamento e vibração.</span></div>
+        <div class="step"><b>Medidor ESP32</b><span>Mostra os valores no display e guarda no cartão se a rede cair.</span></div>
+        <div class="step"><b>Nuvem</b><span>Recebe os dados com segurança, valida e gera os alertas.</span></div>
+        <div class="step"><b>Painel e app</b><span>Alertas, consumo do dia anterior e relatórios.</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Quem usa</h2>
+      <div class="profiles">
+        <div class="card"><h3>Técnico de manutenção</h3><span class="where">Celular</span><p>Recebe o alerta, vai até o equipamento e registra o atendimento.</p></div>
+        <div class="card"><h3>Coordenador de <i>facilities</i></h3><span class="where">Computador</span><p>Acompanha os edifícios. Alerta sem resposta em 30 minutos sobe para ele.</p></div>
+        <div class="card"><h3>Consultor de sustentabilidade</h3><span class="where">Computador</span><p>Compara edifícios por m² e por pessoa, com as emissões de CO₂e, e exporta para ESG e LEED.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Por que é viável</h2>
+      <div class="kpis">
+        <div class="kpi"><div class="v">R$ 1.792,71</div><div class="l">de hardware para uma unidade na casa de máquinas</div></div>
+        <div class="kpi"><div class="v">R$ 311,58<small>/mês</small></div><div class="l">de nuvem e reposição de peças</div></div>
+        <div class="kpi"><div class="v">6,8 L/h</div><div class="l">de vazamento evitado já pagam o custo mensal</div></div>
+      </div>
+      <p class="note">A unidade se paga em 12 meses se o prédio economizar 584 kWh de energia ou 7,24 m³ de água por mês. Valores sem instalação e manutenção.</p>
+      <div class="proof">
+        <span><b>30/30</b>testes do protótipo aprovados</span>
+        <span><b>6/6</b>cenários do sensor ao painel</span>
+        <span><b>223</b>testes automáticos do servidor</span>
+      </div>
+    </section>
+
+    <section class="next">
+      <h2>Próximo passo</h2>
+      <p>Um piloto supervisionado em uma casa de máquinas, com poucos ativos, para medir a economia real e confirmar os custos com a JLL.</p>
+    </section>
+
+    <section>
+      <h2>Equipe HydroVolt</h2>
+      <div class="team">
+        <a class="member" href="https://www.linkedin.com/in/ana-clara-silvestre-328706326/"><img src="one-pager-ecofluxo-jll/ana-clara.jpg" alt="Ana Clara da Silva Silvestre"><b>Ana Clara Silvestre</b><span>Arquitetura e requisitos</span><em>LinkedIn</em></a>
+        <a class="member" href="https://www.linkedin.com/in/fabianadsouza/"><img src="one-pager-ecofluxo-jll/fabiana.jpg" alt="Fabiana Dias de Souza"><b>Fabiana Souza</b><span>Documentação técnica e testes</span><em>LinkedIn</em></a>
+        <a class="member" href="https://www.linkedin.com/in/heitor-goulart/"><img src="one-pager-ecofluxo-jll/heitor.jpg" alt="Heitor de Camargo Goulart"><b>Heitor Goulart</b><span>Usabilidade do protótipo</span><em>LinkedIn</em></a>
+        <a class="member" href="https://www.linkedin.com/in/jos%C3%A9-henrique-sant-ana-arruda-25568835a/"><img src="one-pager-ecofluxo-jll/jose-henrique.jpg" alt="José Henrique Sant Ana Arruda"><b>José Henrique Arruda</b><span>Alertas e assistente Luna</span><em>LinkedIn</em></a>
+        <a class="member" href="https://www.linkedin.com/in/laizaguimaraes/"><img src="one-pager-ecofluxo-jll/laiza.jpg" alt="Laiza Fernandes Guimarães"><b>Laiza Guimarães</b><span>Validação e publicação</span><em>LinkedIn</em></a>
+        <a class="member" href="https://www.linkedin.com/in/lorena-cordeiro-kopke/"><img src="one-pager-ecofluxo-jll/lorena.jpg" alt="Lorena Cordeiro Kopke"><b>Lorena Kopke</b><span>Hardware e fabricação</span><em>LinkedIn</em></a>
+        <a class="member" href="https://www.linkedin.com/in/nathielegoncalves/"><img src="one-pager-ecofluxo-jll/nathiele.jpg" alt="Nathiele Laisa de Mello Gonçalves"><b>Nathiele Gonçalves</b><span>Integração e revisão</span><em>LinkedIn</em></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span><b>Orientadora:</b> <a href="https://www.linkedin.com/in/juliastateri/">Julia Stateri</a> · Inteli, Módulo 4, 2026</span>
+    <span><b>Painel:</b> <a href="https://ecofluxog1-wflc.vercel.app/">ecofluxog1-wflc.vercel.app</a></span>
+  </footer>
+</div>
+</body>
+</html>
