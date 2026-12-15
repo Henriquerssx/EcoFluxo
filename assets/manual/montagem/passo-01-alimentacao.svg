@@ -20,7 +20,7 @@
 <text x="40" y="128" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="normal">cabo USB de dados</text>
 <text x="40" y="162" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="start" fill="#6b6b6b" font-weight="normal">5 V do computador</text>
 <text x="40" y="178" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="start" fill="#6b6b6b" font-weight="normal">ou do carregador</text>
-<text x="40" y="232" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="start" fill="#6b6b6b" font-weight="normal">No 3,3 V: AHT10, VL53L0X, MPU-6050, vazamento, botão (R3) e bias do SCT (R7).</text>
+<text x="40" y="232" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="start" fill="#6b6b6b" font-weight="normal">No 3,3 V: AHT10, VL53L0X, MPU-6050, XY-K485, vazamento, botão (R3) e bias do SCT (R7).</text>
 <text x="40" y="254" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="start" fill="#6b6b6b" font-weight="normal">No 5 V: display LCD, leitor microSD, YF-S201 e ZMPT101B.</text>
 <text x="20" y="316" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="start" fill="#6b6b6b" font-weight="normal" font-style="italic">Os dois trilhos ficam separados: nunca ligue o trilho de 3,3 V ao de 5 V.</text>
 </svg>
