@@ -38,6 +38,7 @@
 | 09/12/2026 | 1.0 | Grupo HydroVolt | Consolidação final para publicação: preenchimento integral da Seção 7 (Troubleshooting), remoção do bloco provisório de cronograma e de referências internas de sprint no corpo do texto, revisão de seções/subseções e atualização dos links de conformidade ambiental da TDK (RoHS II e REACH) na Seção 6.6 |
 | 13/12/2026 | 1.1 | Grupo HydroVolt | Sprint 5 (ocorrência de usabilidade da tarefa de Wi-Fi): o portal de configuração (Seção 4.2) passa a testar a rede antes de salvar, mostrando o progresso Wi-Fi → IP → plataforma e a etapa da falha; redes corporativas e de segurança antiga marcadas como não suportadas; campo para digitar o nome da rede; nova Tabela 8 com as mensagens de falha (tabelas seguintes renumeradas); novas linhas na Seção 7.2 |
 | 14/12/2026 | 1.2 | Grupo HydroVolt | Sprint 5 (ocorrência de usabilidade da tarefa de alertas): contador regressivo do escalonamento no cartão do alerta, com "Prazo encerrado" ao zerar e "Escalonado ao coordenador" quando a plataforma registra (Seção 5, passo 4 da chegada de um alerta) |
+| 15/12/2026 | 1.3 | Grupo HydroVolt | Respostas às devolutivas dos professores sobre o manual: descarte mais específico na Seção 6, com o localizador da Green Eletron e a categoria a escolher, a lista do que ela aceita, os Ecopontos corrigidos (só recebem recicláveis comuns), a Cataki, o aviso de que Green Eletron e ABREE não emitem certificado para empresas e a nova Tabela 12 (onde entregar cada item e o que fazer antes); conversor de nível coerente em todo o manual, com o display ligado direto ao `ESP32` como na bancada e na placa, e aviso no Passo 4 para medir `SDA` e `SCL` e usar o conversor só se o adaptador puxar para 5 V; caminho do técnico pelo celular na Seção 4.5 (Início → quadro Estado dos ativos) |
 
 ---
 
@@ -349,6 +350,8 @@ Cada passo diz onde ligar, mostra a figura das ligações e termina com uma conf
 #### Passo 4: Ligar o display LCD
 
 O display (`S07`) usa o barramento I2C principal (`Wire`) e é alimentado em 5 V.
+
+> **Antes de ligar o SDA e o SCL:** com o display alimentado e esses dois fios ainda soltos, meça com o multímetro a tensão entre SDA e GND e entre SCL e GND. Se der perto de 5 V, o adaptador tem resistores que puxam as linhas para 5 V. Nesse caso, ligue o SDA e o SCL por um conversor de nível bidirecional 3,3 V ↔ 5 V, com o lado de 3,3 V no ESP32 e o de 5 V no display. Na montagem validada da bancada e da placa, o display foi ligado direto.
 
 1. Ligue o SDA do display no `GPIO 21` e o SCL no `GPIO 22`.
 2. Ligue o VCC do display no **5 V** e o GND no GND, como na Figura 6.
@@ -935,6 +938,15 @@ O painel pode ficar na tela inicial do celular, como um aplicativo. Ele abre dir
 
 ### 4.5. Encontrar o equipamento e conferir os dados
 
+**No celular (técnico)**
+
+1. No app de campo, na tela **Início**, veja o quadro **Estado dos ativos**.
+2. Os equipamentos fora do normal aparecem primeiro. Se o seu estiver normal, toque em **ativos normais** para abrir a lista.
+3. Ao lado do nome aparecem a medição principal e há quanto tempo ela chegou. Deve ser de poucos segundos atrás, e o estado não pode ser `Desconectado`.
+4. Confira se o valor bate com o do display do dispositivo.
+
+**No painel (gestor)**
+
 1. No perfil de gestor(a), toque em **Ativos**, no menu de cima.
 2. Procure na lista o equipamento que o dispositivo está medindo.
 3. Na coluna **Atualizado**, o horário deve ser de poucos segundos atrás, e o estado não pode ser `Desconectado`.
@@ -1122,6 +1134,19 @@ A Tabela 11 reúne o destino adequado dos itens do equipamento (correspondentes 
 
 O medidor de vazão ultrassônico `TUF-2000M`, com os transdutores `TM-1`, foi cedido pela JLL e não deve ser descartado junto com o kit: ao fim da vida útil ou do projeto, ele deve ser devolvido à JLL, que segue a própria política de descarte de equipamentos eletrônicos.
 
+A Tabela 12 indica onde entregar cada item e o que fazer antes da entrega (endereços e links na Seção 6.5):
+
+**Tabela 12: Onde entregar cada item e o que fazer antes**
+
+| Item | Reciclável? | Onde entregar | Antes de entregar |
+| :--- | :--- | :--- | :--- |
+| `ESP32`, sensores e módulos (`AHT10`, `VL53L0X`, `MPU-6050`, `ZMPT101B`, vazamento, leitor microSD, `XY-K485`), display LCD, `YF-S201`, `SCT-013-030`, protoboard e pequenos componentes | Sim, como lixo eletrônico (metais das placas, cobre e plástico) | Recicladora certificada (ABNT NBR 16156), com CDF. Em pequena quantidade, perguntar no ponto da Green Eletron ou da ABREE, porque módulos soltos não estão na [lista oficial](https://greeneletron.org.br/lista-completa). | Apagar a memória do ESP32 (Seção 6.2); escoar e secar o `YF-S201`; proteger o display sem quebrar o vidro; juntar as peças pequenas numa caixa fechada. |
+| Cartão microSD | Sim. Está na lista oficial ("cartão de memória") | Ponto da Green Eletron ou da ABREE | Formatar. Se não funcionar, inutilizar o cartão (Seção 6.2). |
+| Cabo USB, fios de ligação e cabo de força do `ZMPT101B` | Sim. "Cabos e conectores" estão na lista oficial | Ponto da Green Eletron ou da ABREE | Enrolar. Nunca queimar. |
+| Carregador USB (não vem no kit) | Sim. "Carregadores" estão na lista oficial | Ponto da Green Eletron ou da ABREE | Entregar inteiro, sem abrir. |
+| Embalagens (papelão e plástico) | Sim | Coleta seletiva, Ecoponto ou catador pelo app Cataki | Separar dos eletrônicos, limpas e secas. |
+| `TUF-2000M` e transdutores `TM-1` | Não se descarta | Devolver à JLL | Separar do kit, para não ir junto no descarte. |
+
 ### 6.4. Orientações dos fabricantes
 
 Os principais chips eletrônicos do dispositivo, fabricados por **Espressif** (controlador Wi-Fi `ESP32`), **STMicroelectronics** (sensor de contagem de passagens `VL53L0X`) e **TDK InvenSense** (sensor de vibração `MPU-6050`), contam com páginas públicas de conformidade ambiental (listadas na Seção 6.6). Considerando também os demais módulos do kit, como os sensores da **YHDC** (`SCT-013-030`) e **Aosong** (`AHT10`), valem dois cuidados práticos:
@@ -1134,11 +1159,11 @@ Os principais chips eletrônicos do dispositivo, fabricados por **Espressif** (c
 Para realizar o descarte correto sem custo adicional e manter a rastreabilidade ambiental do edifício:
 
 1. **Pontos de coleta gratuitos (pequenas quantidades):**
-   * **Green Eletron:** localize o ponto de entrega mais próximo em [greeneletron.org.br/localizador](https://greeneletron.org.br/localizador).
+   * **Green Eletron:** no [localizador](https://greeneletron.org.br/localizador), digite o endereço e escolha a categoria **Eletroeletrônico**. A [lista do que é aceito](https://greeneletron.org.br/lista-completa) inclui cabos e conectores, carregadores e cartões de memória.
    * **ABREE:** consulte locais de recebimento pelo CEP em [abree.org.br/pontos-de-recebimento](https://abree.org.br/pontos-de-recebimento).
-   * **Ecopontos municipais e lojas parceiras:** supermercados, lojas de eletrônicos, materiais de construção e Ecopontos da prefeitura também recebem pequenos equipamentos e cabos para logística reversa.
+   * **Ecopontos municipais:** recebem papelão, plástico, vidro e metal, como as embalagens do kit, mas não eletrônicos. Em São Paulo, os endereços estão na [página da prefeitura](https://prefeitura.sp.gov.br/web/subprefeituras/w/ecoponto-estacao-de-entrega-voluntaria-de-inserviveis); em outras cidades, consulte o site da prefeitura. Para embalagens, também dá para chamar um catador pelo app [Cataki](https://www.cataki.org/).
 2. **Descarte em maior volume (edifícios e condomínios JLL):**
-   * Quando houver substituição de vários kits no mesmo prédio, acione uma empresa especializada em reciclagem de eletrônicos certificada pela norma **ABNT NBR 16156:2013**, que realiza a retirada segura e emite o **Certificado de Destinação Final (CDF)**.
+   * Quando houver substituição de vários kits no mesmo prédio, acione uma empresa especializada em reciclagem de eletrônicos certificada pela norma **ABNT NBR 16156:2013**, que realiza a retirada segura e emite o **Certificado de Destinação Final (CDF)**. Os pontos da Green Eletron e da ABREE atendem o consumidor doméstico e não emitem certificado para empresas; por isso, para o comprovante da JLL, use a recicladora certificada.
 3. **Priorização do reaproveitamento:**
    * Se apenas um sensor parar de funcionar, **não descarte o kit inteiro**. Separe as peças que continuam operando (controlador, visor, sensor de corrente, placa de encaixe e cabos) para o estoque de reposição técnica.
 4. **Registro para auditorias ambientais (LEED / ESG):**
@@ -1152,6 +1177,9 @@ Para realizar o descarte correto sem custo adicional e manter a rastreabilidade 
 * **Lei Federal nº 13.709/2018 (LGPD):** fundamenta o apagamento de dados do cartão de memória e do controlador antes do descarte.
 * **Resolução CONAMA nº 401/2008:** regras para descarte seguro de pilhas e baterias (aplicável caso versões futuras utilizem bateria).
 * **Norma ABNT NBR 16156:2013:** requisitos ambientais, de segurança e rastreabilidade para empresas de reciclagem de lixo eletrônico.
+* **Itens aceitos nos pontos da Green Eletron:** lista do Anexo I do Decreto nº 10.240/2020 ([greeneletron.org.br/lista-completa](https://greeneletron.org.br/lista-completa)).
+* **Ecopontos da cidade de São Paulo:** endereços e materiais aceitos ([prefeitura.sp.gov.br](https://prefeitura.sp.gov.br/web/subprefeituras/w/ecoponto-estacao-de-entrega-voluntaria-de-inserviveis)).
+* **Cataki:** aplicativo gratuito que conecta quem tem recicláveis a catadores ([cataki.org](https://www.cataki.org/)).
 * **Entidades Gestoras Oficiais de Logística Reversa:** Green Eletron ([greeneletron.org.br](https://greeneletron.org.br)) e ABREE ([abree.org.br](https://abree.org.br)).
 * **Portais de Conformidade Ambiental dos Fabricantes de Chips:** Espressif Systems: controlador Wi-Fi `ESP32` ([espressif.com/en/support/documents/certificates](https://www.espressif.com/en/support/documents/certificates)); STMicroelectronics: sensor de contagem de passagens `VL53L0X` ([st.com/content/st_com/en/about/quality-and-reliability/product-environmental-compliance.html](https://www.st.com/content/st_com/en/about/quality-and-reliability/product-environmental-compliance.html)); TDK / TDK InvenSense: sensor de vibração `MPU-6050` ([conformidade RoHS II](https://www.tdk-electronics.tdk.com/en/176040/company/sustainability/environmental-protection/rohs-ii) e [conformidade REACH](https://www.tdk-electronics.tdk.com/en/180310/company/sustainability/environmental-protection/reach)). Demais módulos (como `SCT-013-030` da YHDC e `AHT10` da Aosong) são tratados por precaução sob as mesmas regras de descarte de lixo eletrônico.
 
