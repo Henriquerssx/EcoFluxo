@@ -40,6 +40,7 @@
 | 14/12/2026 | 1.2 | Grupo HydroVolt | Sprint 5 (ocorrência de usabilidade da tarefa de alertas): contador regressivo do escalonamento no cartão do alerta, com "Prazo encerrado" ao zerar e "Escalonado ao coordenador" quando a plataforma registra (Seção 5, passo 4 da chegada de um alerta) |
 | 14/12/2026 | 1.3 | Grupo HydroVolt | Sprint 5 (ocorrência de usabilidade da tarefa de trocar a tela): rótulos do display padronizados (nome da grandeza na linha 1, valor com unidade ou estado na linha 2), aviso do cartão por extenso (`Cartao SD: ERRO`) no lugar de `SD!`, Tabela 6 reescrita e etiqueta da bancada com a legenda (Figura 18a) |
 | 15/12/2026 | 1.4 | Grupo HydroVolt | Respostas às devolutivas dos professores sobre o manual: descarte mais específico na Seção 6, com o localizador da Green Eletron e a categoria a escolher, a lista do que ela aceita, os Ecopontos corrigidos (só recebem recicláveis comuns), a Cataki, o aviso de que Green Eletron e ABREE não emitem certificado para empresas e a nova Tabela 12 (onde entregar cada item e o que fazer antes); conversor de nível coerente em todo o manual, com o display ligado direto ao `ESP32` como na bancada e na placa, e aviso no Passo 4 para medir `SDA` e `SCL` e usar o conversor só se o adaptador puxar para 5 V; caminho do técnico pelo celular na Seção 4.5 (Início → quadro Estado dos ativos) |
+| 15/12/2026 | 1.5 | Grupo HydroVolt | Revisão final do manual: comportamentos conferidos com o firmware e o painel (buzzer ao reiniciar com alerta Crítico aberto, causa do modo degradado, portal que desconecta o Wi-Fi do prédio, LEDs amarelo e azul sem servidor, mensagens do painel e nomes dos perfis); Tabela 8 completa com as mensagens do portal; prints do painel atualizados (Figuras 22 a 26); coerência entre tabelas, seções e figuras (Passo 1 e esquemático com o `XY-K485`, Tabela 11 sem Ecoponto); termos padronizados (painel, quadro, sensor de vazão, microSD, placa de encaixe) e títulos e cabeçalhos em caixa de frase; nova Seção 5.6 (manutenção periódica) |
 
 ---
 
@@ -1093,6 +1094,22 @@ A Tabela 10 junta as situações mais comuns do dia a dia. Comece sempre pelo qu
 | LED vermelho piscando | Falha de sensor ou medição acima do que o sensor aguenta | Ver qual tela mostra `SEM LEITURA` ou `FALHA` e seguir a linha correspondente. Se não achar, chamar a equipe técnica. |
 | Display e LEDs apagados | O dispositivo está sem energia | Conferir a tomada, o carregador e o cabo USB. |
 | LED verde aceso e vermelho piscando | O dispositivo reiniciou várias vezes seguidas | Chamar a equipe técnica. |
+
+### 5.6. Manutenção periódica
+
+O dispositivo não tem peça para trocar em data fixa. As conferências abaixo podem entrar na rotina de manutenção preventiva do prédio (trimestral, semestral ou anual) e valem também depois de qualquer mudança no local, como obra, troca do equipamento monitorado ou troca do roteador. Faça com o dispositivo ligado, olhando o display (Tabela 6) e os LEDs (Tabela 7).
+
+* **Sensor de passagens (`VL53L0X`):** limpe a lente e confira se nada ficou parado no caminho do feixe (Seção 3.4.6). Com a passagem livre, a tela `Passagens` deve mostrar a distância maior que 1100 mm.
+* **Placa de vazamento (`LK1`):** a tela `Vazamento` deve mostrar `Seco`. Se a placa ficou molhada, seque, porque ela continua marcando vazamento enquanto estiver molhada.
+* **Medidor ultrassônico (`TUF-2000M`):** na tela `Sinal` do display (ou no menu **M90**), o sinal deve ficar em 60 ou mais. Se caiu, limpe o cano, passe gel acoplante de novo nos transdutores `TM-1` e confira a distância do menu **M25** (Seção 3.4.8).
+* **Sensor de vibração (`MPU-6050`):** confira se ele continua preso sem folga ao equipamento. Com o equipamento desligado, a tela de ajuste deve mostrar `Gravidade` perto de **1.00 g** (Tabela 6, tela 10).
+* **Sensor de corrente (`SCT-013-030`):** confira se a garra continua fechada, com a trava encaixada, em volta só do fio de fase (Seção 3.4.2).
+* **Medição de energia:** compare a tensão e a corrente da tela `Tensao/Corr` com um multímetro ou alicate. Se estiverem diferentes, chame a equipe técnica para recalibrar e não gire o trimpot do `ZMPT101B` (Seção 7.3).
+* **Cartão de memória:** nenhuma tela deve alternar com `Cartao SD: ERRO`. Se os LEDs verde, amarelo e azul acenderem juntos, o cartão gravou só parte das medições (por exemplo, cartão cheio): siga a Tabela 7.
+* **LED de alerta:** peça ao(à) gestor(a) para testar pelo quadro **Luz de alerta**, na tela **Ativos** (Seção 5.4), e confira se o LED amarelo pisca.
+* **Wi-Fi:** se a senha ou a rede do prédio mudou, refaça a Seção 4.2.
+
+Se alguma conferência falhar, siga a Tabela 10 ou a Seção 7.
 
 ---
 
