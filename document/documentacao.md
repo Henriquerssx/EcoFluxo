@@ -4909,25 +4909,17 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 | `J9` | Sensor de vazamento |
 | `J10` | Módulo de água por pulso |
 
-<div align="center">
+<p align="center">
 <sub>Figura 32g – Esquemático elétrico da placa-base</sub><br>
 <a href="../assets/computacao/prototipo-final/pcb-placa-base.svg"><img src="../assets/computacao/prototipo-final/pcb-placa-base.svg" alt="Esquemático KiCad da placa-base" width="900"></a><br>
 <sup>Fonte: elaborado pelos autores (2026), exportado do projeto KiCad.</sup>
-</div>
+</p>
 
-<table align="center">
-<tr>
-<td align="center"><sub>Figura 32h – Face dos componentes da placa-base</sub></td>
-<td align="center"><sub>Figura 32i – Face do cobre da placa-base</sub></td>
-</tr>
-<tr>
-<td align="center"><a href="../assets/computacao/prototipo-final/pcb-placa-base-face-componentes.jpeg"><img src="../assets/computacao/prototipo-final/pcb-placa-base-face-componentes.jpeg" alt="Placa-base na bancada com ESP32, leitor microSD, buzzer e cabos dos módulos" width="180"></a></td>
-<td align="center"><a href="../assets/computacao/prototipo-final/pcb-placa-base-face-cobre.jpeg"><img src="../assets/computacao/prototipo-final/pcb-placa-base-face-cobre.jpeg" alt="Face do cobre da placa-base com trilhas fresadas e pontos de solda" width="180"></a></td>
-</tr>
-<tr>
-<td colspan="2" align="center"><sup>Fonte: acervo do grupo (2026).</sup></td>
-</tr>
-</table>
+<p align="center">
+<sub>Figura 32h – Face dos componentes da placa-base</sub> &nbsp; · &nbsp; <sub>Figura 32i – Face do cobre da placa-base</sub><br>
+<a href="../assets/computacao/prototipo-final/pcb-placa-base-face-componentes.jpeg"><img src="../assets/computacao/prototipo-final/pcb-placa-base-face-componentes.jpeg" alt="Placa-base na bancada com ESP32, leitor microSD, buzzer e cabos dos módulos" width="180"></a> &nbsp; <a href="../assets/computacao/prototipo-final/pcb-placa-base-face-cobre.jpeg"><img src="../assets/computacao/prototipo-final/pcb-placa-base-face-cobre.jpeg" alt="Face do cobre da placa-base com trilhas fresadas e pontos de solda" width="180"></a><br>
+<sup>Fonte: acervo do grupo (2026).</sup>
+</p>
 
 ##### PCB do módulo de ambiente
 
@@ -4941,25 +4933,17 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;A Figura 32j mostra as conexões do barramento. As Figuras 32k e 32l registram os três sensores encaixados e as trilhas fresadas na face do cobre.
 
-<div align="center">
+<p align="center">
 <sub>Figura 32j – Esquemático elétrico da PCB do módulo de ambiente</sub><br>
 <a href="../assets/computacao/prototipo-final/pcb-modulo-ambiente.svg"><img src="../assets/computacao/prototipo-final/pcb-modulo-ambiente.svg" alt="Esquemático KiCad da PCB do módulo de ambiente" width="900"></a><br>
 <sup>Fonte: elaborado pelos autores (2026), exportado do projeto KiCad.</sup>
-</div>
+</p>
 
-<table align="center">
-<tr>
-<td align="center"><sub>Figura 32k – Face dos componentes da PCB do módulo de ambiente</sub></td>
-<td align="center"><sub>Figura 32l – Face do cobre da PCB do módulo de ambiente</sub></td>
-</tr>
-<tr>
-<td align="center"><a href="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-componentes.jpeg"><img src="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-componentes.jpeg" alt="Placa de ambiente com os módulos AHT10, VL53L0X e GY-521 encaixados" width="180"></a></td>
-<td align="center"><a href="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-cobre.jpeg"><img src="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-cobre.jpeg" alt="Face do cobre da placa de ambiente com trilhas fresadas e soldas dos conectores" width="180"></a></td>
-</tr>
-<tr>
-<td colspan="2" align="center"><sup>Fonte: acervo do grupo (2026).</sup></td>
-</tr>
-</table>
+<p align="center">
+<sub>Figura 32k – Face dos componentes da PCB do módulo de ambiente</sub> &nbsp; · &nbsp; <sub>Figura 32l – Face do cobre da PCB do módulo de ambiente</sub><br>
+<a href="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-componentes.jpeg"><img src="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-componentes.jpeg" alt="Placa de ambiente com os módulos AHT10, VL53L0X e GY-521 encaixados" width="180"></a> &nbsp; <a href="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-cobre.jpeg"><img src="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-cobre.jpeg" alt="Face do cobre da placa de ambiente com trilhas fresadas e soldas dos conectores" width="180"></a><br>
+<sup>Fonte: acervo do grupo (2026).</sup>
+</p>
 
 
 #### 3.4.5.2. Vídeo de funcionamento do protótipo final
