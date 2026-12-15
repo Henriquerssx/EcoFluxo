@@ -5,7 +5,7 @@
 // devolve ao automático. A tela mostra se o broker confirmou o comando; o aparelho não confirma a
 // execução, então a prova final é a luz na bancada.
 import { useEffect, useState } from 'react';
-import type { AcaoLuz, DispositivoLuz, LuzAlerta as Dados } from '@/lib/tipos';
+import type { AcaoLuz, DispositivoLuz, LuzAlerta as Dados, ToqueBotao } from '@/lib/tipos';
 import { buscarLuzAlerta, comandarLuzAlerta } from '@/lib/api';
 import { dataHoraBrt, haQuanto } from '@/lib/formato';
 import { Icone } from './ui';
@@ -17,6 +17,7 @@ function Aparelho({ d, aoEnviar }: { d: DispositivoLuz; aoEnviar: (m: string) =>
   const [enviando, setEnviando] = useState<AcaoLuz | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const c = d.ultimoComando;
+  const t = d.ultimoToque ?? null;
   const manualDiferente = !!c && c.entregue && c.acao !== 'automatico' && c.enviada !== d.automatico;
   const enviar = async (acao: AcaoLuz) => {
     setEnviando(acao); setErro(null);
@@ -50,6 +51,13 @@ function Aparelho({ d, aoEnviar }: { d: DispositivoLuz; aoEnviar: (m: string) =>
             {c ? <small className={c.entregue ? 'luz-ok' : 'luz-falha'}>{c.entregue ? 'Broker confirmou o recebimento' : 'Não entregue: ' + (c.erro ?? 'sem resposta do broker')}</small> : null}
           </dd>
         </div>
+        <div className="luz-info__botao">
+          <dt>Botão da bancada</dt>
+          <dd aria-live="polite">
+            {t ? 'Toque nº ' + t.acionamento + ' · tela ' + t.tela + ' de ' + t.totalTelas + ' no display · ' + haQuanto(t.em) : 'Nenhum toque desde que o servidor ligou'}
+            <small>{t ? 'Recebido em ' + dataHoraBrt(t.em) + (t.horaColeta ? ' (tocado às ' + dataHoraBrt(t.horaColeta).slice(-5) + ' no aparelho)' : '') : 'Toque no botão do aparelho: a tela do display muda e o toque aparece aqui.'}</small>
+          </dd>
+        </div>
       </dl>
       {!d.comunicando ? (
         <div className="agua-aviso agua-aviso--warn" role="status"><Icone n="tri" cls="sm" /><span>O aparelho está sem comunicação: o comando fica retido no broker e é aplicado quando ele reconectar.</span></div>
@@ -74,6 +82,17 @@ export function LuzAlerta({ versao = 0, aviso }: { versao?: number; aviso?: (m: 
   const [d, setD] = useState<Dados | null>(null);
   const [falha, setFalha] = useState(false);
   const [recarga, setRecarga] = useState(0);
+  // Toque no botão da bancada chegando ao vivo (Painel repassa o evento "botao" do backend).
+  useEffect(() => {
+    const aoTocar = (e: Event) => {
+      const x = (e as CustomEvent<ToqueBotao & { dispositivo?: string }>).detail;
+      if (!x?.dispositivo || !Number.isInteger(x.acionamento)) return;
+      const toque: ToqueBotao = { acionamento: x.acionamento, tela: x.tela, totalTelas: x.totalTelas, horaColeta: x.horaColeta ?? null, uptimeS: x.uptimeS ?? null, em: x.em };
+      setD((atual) => atual && { ...atual, dispositivos: atual.dispositivos.map((p) => (p.dispositivo === x.dispositivo ? { ...p, ultimoToque: toque } : p)) });
+    };
+    window.addEventListener('ecofluxo:botao', aoTocar);
+    return () => window.removeEventListener('ecofluxo:botao', aoTocar);
+  }, []);
   useEffect(() => {
     let vivo = true;
     void buscarLuzAlerta().then((r) => { if (!vivo) return; if (r?.dispositivos) { setD(r); setFalha(false); } else setFalha(true); });

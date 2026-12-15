@@ -395,9 +395,12 @@ export interface SensoresAgua { perfis: PerfilSensorAgua[]; dispositivos: Dispos
 // Luz de alerta comandada pelo painel (CT56).
 export type AcaoLuz = 'ligar' | 'desligar' | 'automatico';
 export interface ComandoLuz { acao: AcaoLuz; enviada: 'ligar' | 'desligar'; em: string; por: string; entregue: boolean; erro: string | null; topico: string }
+/** Último toque no botão da bancada ({base}/evento/botao), guardado pelo backend desde que ligou. */
+export interface ToqueBotao { acionamento: number; tela: number; totalTelas: number; horaColeta: string | null; uptimeS: number | null; em: string }
 export interface DispositivoLuz {
   dispositivo: string; ativo: string | null; topico: string | null; ultimaComunicacao: string | null; comunicando: boolean;
   automatico: 'ligar' | 'desligar'; alertasAbertos: number; ultimoComando: ComandoLuz | null;
+  ultimoToque?: ToqueBotao | null;
 }
 export interface LuzAlerta { dispositivos: DispositivoLuz[] }
 

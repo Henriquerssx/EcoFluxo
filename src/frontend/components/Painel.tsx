@@ -305,6 +305,11 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
       // sensor_agua: troca de sensor ou sensor de água aguardando identificação (#218).
       // luz_alerta: comando manual da luz de alerta (CT56), para a tela de outro gestor aberto se atualizar.
       ['telemetria', 'status', 'sensor_agua', 'luz_alerta'].forEach((t) => es?.addEventListener(t, agendar));
+      // botao: toque no botão da bancada. Não recarrega as telas: só repassa ao cartão do aparelho
+      // (LuzAlerta), que mostra o último toque na hora.
+      es.addEventListener('botao', (e) => {
+        try { window.dispatchEvent(new CustomEvent('ecofluxo:botao', { detail: JSON.parse((e as MessageEvent).data) })); } catch { /* evento sem dados */ }
+      });
       // Alerta novo ou mudança de situação: recarrega na hora, sem a espera das leituras (RNF02).
       es.addEventListener('alerta', () => { clearTimeout(timers.current.recarga); ref.current.ultima = Date.now(); setVersao((v) => v + 1); void carregar(false); void carregarTela(ref.current.tela); });
       // Notificação na tela: alerta novo, escalonado ou aviso da gestão (o backend só manda ao gestor e
