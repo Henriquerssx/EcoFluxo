@@ -2412,7 +2412,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 | [**RNF01**](#rnf01) | Correção funcional (2ª casa decimal, 100% severidade e zero espúrias). | `fechamentoService.js` (`fechamentos_diarios`, `00:05 BRT`), `calculos.js`, `regrasAlerta.js`, `telemetriaRepository.js`. | 223 testes no backend, 35 testes SQL/PGlite, [CT27](#ct27) e [CS03](#cs03). | 30 dias contínuos em planilha e calibração com instrumento de referência. |
 | [**RNF02**](#rnf02) | Latência `p95 ≤ 5 s`, máximo de `10 s` e 100% *Tier 1* no topo em 10 disparos simultâneos. | FreeRTOS, NTP, MQTT `QoS 1`, lote de 1 s, `idx_assets_status_tier`, SSE `compress: false`. | **Parcial (unidade e bancada):** entrega `≤ 10 s` no [CS02](#cs02), priorização *Tier 1* em `central.test.js` e ensaio de bancada registrado na Tabela 8 (os 3 critérios avaliados separadamente). | Repetição confirmatória em produção Render→Vercel com registro tabular completo dos 30 tempos (`p95 ≤ 5 s`, máx. `10 s`) e dos 10 pares simultâneos *Tier 1* (seção 3.4.5). |
 | [**RNF03**](#rnf03) | Formatos abertos (JSON MQTT, `.csv` BOM/`;`) e ausência de OS externa. | `telemetria.cpp`, `csv.ts`, `xlsx.ts`, sem integração a OS. | [CT48](#ct48), [CS01](#cs01), `modelos.test.js` e `alertas.test.js`. | Ensaio de 1 hora de MQTT e 10 aberturas `.csv` no Excel/Power BI. |
-| [**RNF04**](#rnf04) | Usabilidade (`≥ 80%` sem ajuda; Técnico em `≤ 30 s` e `≤ 3 toques` de luvas). | PWA responsivo/bilíngue por perfil, Luna, LCD, 5 LEDs, buzzer `BZ1`, botão+RC. | `telas.test.js`, [CT44](#ct44), [CT45](#ct45) e ajustes da seção 3.4.4.7. | Teste moderado formal com 5 participantes por perfil (seção 3.3.3.1). |
+| [**RNF04**](#rnf04) | Usabilidade (`≥ 80%` sem ajuda; Técnico em `≤ 30 s` e `≤ 3 toques` de luvas). | PWA responsivo/bilíngue por perfil, Luna, LCD, 5 LEDs, buzzer `BZ1`, botão+RC. | **Parcial (validação preliminar):** `telas.test.js`, [CT44](#ct44), [CT45](#ct45), seção 3.4.4.7 e rodada de testes de usuário da Sprint 5 (seção 3.4.5.3: `15/18 = 83,3%` sem dificuldade; 6 melhorias aplicadas). | Teste moderado formal com 5 usuários reais por perfil da JLL (técnico no celular de luvas em `≤ 30 s` / `≤ 3 toques` e tarefas do consultor ESG, seção 3.3.3.1). |
 | [**RNF05**](#rnf05) | Recuperação sem perda nem duplicidade sob quedas até 24 h (`≥ 95%` entregas). | *Watchdog* de 20 s, microSD FIFO, fila RAM de 5.000 mensagens, Docker `restart`, `uq_telemetry_dedup`, `sw.js`. | [CT25](#ct25), [CT34](#ct34), [CT35](#ct35), [CT49](#ct49), [CT54](#ct54), [CS05](#cs05), [CS06](#cs06), `sync`/`ingestao`/`idempotencia.test.js` e 35 testes SQL. | 5 quedas de 10 minutos, 1 queda de 24 horas e taxa de entrega em 24 horas. |
 | [**RNF06**](#rnf06) | Segurança ponta a ponta (TLS/ACL, HTTPS, RBAC, OAuth, 2FA, RLS, 180 dias, CI). | EMQX TLS/ACL, `RLS`, `user_mfa`, `authService.js`, `mfaService.js`, `helmet`/CSRF, `retencao-auditoria.sql`, `.gitlab-ci.yml`. | [CT47](#ct47), `auth`/`googleOAuth`/`googleOAuthHttp`/`mfa`/`sessao`/`perfis`/`idempotencia`/`nuvemConfig.test.js` e CI. | Roteiro integrado (seção 3.3.3.2) no ambiente publicado Render+Vercel e validação de `TRUST_PROXY`. |
 | [**RNF07**](#rnf07) | Limiares em `≤ 5 min` sem regravar firmware, cobertura `≥ 70%` e modularidade. | `sensor.h`, backend em camadas, `asset_thresholds` (`limitesService.js`), 223 + 35 testes. | `limites.test.js`, 223 testes no backend e 35 testes SQL/PGlite. | Relatório de cobertura (`≥ 70%`), cronometragem de `≤ 5 min` e teste em edifício apenas com HVAC. |
@@ -4851,7 +4851,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o circuito da bancada foi distribuído entre uma placa-base e quatro módulos de circuito impresso. Ela concentra as ligações do ESP32 com o buzzer, o leitor microSD e os módulos de interface, energia, ambiente e água. O cartão é inserido no leitor, que se conecta ao `J3` da placa-base. Esta seção apresenta o projeto das placas e detalha a interface local, o módulo de energia, a placa-base e o módulo de ambiente.
+&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o circuito da bancada foi distribuído entre uma placa-base e quatro módulos de circuito impresso. Ela concentra as ligações do ESP32 com o buzzer, o leitor microSD e os módulos de interface, energia, ambiente e água. O cartão é inserido no leitor, que se conecta ao `J3` da placa-base. Esta seção apresenta o projeto das placas (detalhando a interface local, o módulo de energia, a placa-base e o módulo de ambiente), o espaço reservado ao vídeo demonstrativo final e a documentação consolidada dos testes de usuário e correções de usabilidade aplicados na entrega final.
 
 #### 3.4.5.1. Placas de circuito impresso do protótipo físico
 
@@ -4971,6 +4971,82 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;Nesta seção será incluído o vídeo do protótipo em bancada. A demonstração da placa de interface deve registrar os LEDs em operação, a troca de telas no LCD com um toque curto e a abertura do portal Wi-Fi com um toque longo. A evidência está pendente.
 
+#### 3.4.5.3. Testes de usuário e correções de usabilidade
+
+**Planilha oficial de tabulação dos testes:** [G01: Template Tabulação Testes de Usabilidade (Google Sheets)](https://docs.google.com/spreadsheets/d/1501dWpKNuIzO_5p0zAORsU9KZL3f3UO6qcVghK9Gijk/edit?usp=sharing)
+
+&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o grupo realizou uma rodada de testes moderados por tarefas com **oito estudantes de outros grupos do Inteli** para avaliar os três pilares da solução: a **plataforma web/PWA** (assistente Luna e fila de alertas), o **protótipo físico IoT** (conexão Wi-Fi e display LCD 16×2) e o **Manual de Instruções** ([TemplateManual.md](TemplateManual.md)). O roteiro completo, a escala de mediadores e os registros etapa por etapa estão consolidados na planilha acima.
+
+##### Resultados por tarefa
+
+&nbsp;&nbsp;&nbsp;&nbsp;Foram registradas **18 execuções** distribuídas em seis tarefas: **15 (83,3%)** concluídas sem dificuldade (acima da meta de referência de `80%` do [**RNF04**](#rnf04), seção 3.3.3.1), **3 (16,7%)** concluídas com dificuldade e **nenhuma (0%)** falha ou abandono. A Tabela 33a resume os resultados obtidos.
+
+<div align="center">
+<sub>Tabela 33a: Síntese dos resultados dos testes de usuário por tarefa (Sprint 5)</sub>
+</div>
+
+| Tarefa avaliada | Perfil / Persona | Execuções | Sucesso sem dificuldade | Principal achado |
+| :--- | :--- | :---: | :---: | :--- |
+| **1. Plataforma:** Conversar com a assistente Luna | Coordenador (Juliana) | 3 | 3 (100%) | Acesso imediato e interação fluida; dúvida pontual sobre o que perguntar e o período dos dados. |
+| **2. Plataforma:** Resolver casos de alerta | Técnico (Marcos) | 3 | 1 (33,3%) | Dois participantes hesitaram no passo a passo, na distinção entre falha de sensor e anomalia e no status final. |
+| **3. IoT:** Conectar o dispositivo ao Wi-Fi | Coordenador (Juliana) | 4 | 3 (75%) | Todos conectaram e validaram o sensor de vazamento; houve dificuldade para localizar o botão físico e ausência de retorno em redes 5 GHz ou corporativas. |
+| **4. IoT:** Trocar a tela do display LCD | Técnico (Marcos) | 4 | 4 (100%) | Troca de telas concluída por todos; abreviações compactas no visor e localização do botão geraram hesitação inicial. |
+| **5. Manual:** Ler uma seção e desenhar o fluxo | Técnico (Marcos) | 3 | 3 (100%) | Todos desenharam o fluxo corretamente após a leitura da seção designada. |
+| **6. Manual:** Resumir o funcionamento em texto | Consultor (Pedro) | 1 | 1 (100%) | Síntese concluída com sucesso *(1 registro transcrito na planilha)*. |
+| **Total** | **3 perfis (8 participantes)** | **18** | **15 (83,3%)** | **83,3% de sucesso sem dificuldade e 100% de conclusão.** |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores a partir da planilha oficial de tabulação dos testes (2026).</sup>
+</div>
+
+##### Melhorias aplicadas a partir dos feedbacks
+
+&nbsp;&nbsp;&nbsp;&nbsp;Com base nas ocorrências levantadas durante os testes, a equipe implementou seis melhorias diretas na plataforma, no firmware, na bancada e no manual. A Tabela 33b apresenta somente os feedbacks efetivamente tratados e explica como cada alteração foi feita.
+
+<div align="center">
+<sub>Tabela 33b: Feedbacks dos testes de usuário efetivamente alterados na Sprint 5</sub>
+</div>
+
+| Feedback dos testes | Como foi alterado | Onde conferir |
+| :--- | :--- | :--- |
+| **Bloqueio sem retorno claro ao conectar o ESP32 em rede 5 GHz ou corporativa (`802.1X`)** *(Tarefa 3, severidade catástrofe)* | Adicionada validação de rede `2,4 GHz` e diagnóstico em três etapas (*Rede Wi-Fi, Endereço IP e Broker*) com mensagens de erro passo a passo no portal cativo, além das orientações correspondentes no manual. | [`portal.cpp`](../src/firmware/prototipo-fisico/sketch/portal.cpp), [`rede.cpp`](../src/firmware/prototipo-fisico/sketch/rede.cpp) e [TemplateManual.md](TemplateManual.md) (Seções `4.2` e `7.2`) |
+| **Botão físico (`BTN1`) difícil de localizar no meio dos fios da protoboard** *(Tarefas 3 e 4, severidade alta)* | O botão tátil (`SW1`) foi migrado e isolado na **PCB dedicada de interface local** ao lado dos LEDs, separado do cabeamento dos sensores para facilitar a identificação visual e tátil. | Seção `3.4.5.1` (Figuras 33 a 35) |
+| **Dúvida entre falha de sensor e anomalia do ativo e área reduzida do botão de confirmação** *(Tarefa 2, severidade alta)* | Criados selos visuais distintos para diferenciar falha instrumental (`STATUS_SENSOR_FAULT`) de anomalia real do equipamento e ampliada a área de toque do botão *"Confirmar Atendimento"* (`≥ 48×48 dp`). | [`Alertas.tsx`](../src/frontend/components/Alertas.tsx), [`Campo.tsx`](../src/frontend/components/Campo.tsx), [`ui.tsx`](../src/frontend/components/ui.tsx) e [`hydrovolt.css`](../src/frontend/app/hydrovolt.css) |
+| **Dúvida sobre o que perguntar à Luna e se os dados são tempo real ou D-1** *(Tarefa 1, severidade baixa)* | Incluídas sugestões de perguntas rápidas na abertura do chat e indicação explícita do período de referência nas respostas (tempo real com horário da última leitura ou consolidado D-1 com data). | [`lunaService.js`](../src/backend/services/lunaService.js), [`Conversa.tsx`](../src/frontend/components/luna/Conversa.tsx), [`luna.ts`](../src/frontend/lib/luna.ts) e [`luna.test.js`](../src/backend/tests/luna.test.js) |
+| **Abreviações compactas pouco claras no display LCD 16×2 (`P:`, `T:`, `V:`, `SD!`)** *(Tarefa 4, severidade cosmética)* | Rótulos das telas padronizados no firmware e criada etiqueta imprimível com legenda rápida para a bancada. | [`saidas.cpp`](../src/firmware/prototipo-fisico/sketch/saidas.cpp) e [`etiqueta-legenda-display.svg`](../assets/manual/operacao/etiqueta-legenda-display.svg) |
+| **Falta de indicação do tempo restante da janela de 30 min no alerta** *(Tarefa 2, severidade cosmética)* | Adicionado contador regressivo (`mm:ss`) no cartão do alerta, calculado a partir do horário de abertura no servidor antes do escalonamento automático ([**RF08**](#rf08)). | [`regrasAlerta.js`](../src/backend/models/regrasAlerta.js), [`Alertas.tsx`](../src/frontend/components/Alertas.tsx), [`ui.tsx`](../src/frontend/components/ui.tsx), [`relogio.ts`](../src/frontend/lib/relogio.ts) e [`alertas.test.js`](../src/backend/tests/alertas.test.js) |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+##### Registros fotográficos
+
+<details>
+<summary><strong>Abrir registros fotográficos da rodada de testes com usuários (4 fotos)</strong></summary>
+
+<br>
+
+<div align="center">
+<sub>Figura 44a: Visão geral da rodada de testes em sala</sub> &nbsp; · &nbsp; <sub>Figura 44b: Teste da plataforma web (alertas e Luna)</sub><br>
+<a href="../assets/ux/testes-usuario/teste-usuario-06-visao-geral-rodada-sala.jpg"><img src="../assets/ux/testes-usuario/teste-usuario-06-visao-geral-rodada-sala.jpg" alt="Visão geral da rodada de testes de usuário em sala com agenda projetada e estações de teste" width="340"></a> &nbsp; <a href="../assets/ux/testes-usuario/teste-usuario-01-plataforma-alertas.jpg"><img src="../assets/ux/testes-usuario/teste-usuario-01-plataforma-alertas.jpg" alt="Participante testando a tela de alertas da plataforma EcoFluxo sob observação da equipe" width="340"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+<br>
+
+<div align="center">
+<sub>Figura 44c: Acionamento da bancada física IoT</sub> &nbsp; · &nbsp; <sub>Figura 44d: Leitura e síntese do Manual de Instruções</sub><br>
+<a href="../assets/ux/testes-usuario/teste-usuario-02-bancada-iot-botao.jpg"><img src="../assets/ux/testes-usuario/teste-usuario-02-bancada-iot-botao.jpg" alt="Participante acionando o botão físico na bancada IoT com medidor ultrassônico TUF-2000M" width="340"></a> &nbsp; <a href="../assets/ux/testes-usuario/teste-usuario-04-manual-leitura-desenho.jpg"><img src="../assets/ux/testes-usuario/teste-usuario-04-manual-leitura-desenho.jpg" alt="Participante lendo o Manual de Instruções no computador para a tarefa de compreensão" width="340"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+</details>
+
+##### Limitações da validação
+
+&nbsp;&nbsp;&nbsp;&nbsp;Conforme previsto na seção 3.3.3.1, por ter sido conduzida em sala com estudantes do Inteli (letramento digital superior ao do técnico em campo), com a Tarefa 2 executada em computador (sem luvas nem cronometragem formal de `≤ 30 s` e `≤ 3 toques`) e sem as tarefas de exportação e comparação ESG do Consultor, esta rodada caracteriza-se como **validação preliminar** do [**RNF04**](#rnf04). A validação formal com cinco usuários reais por perfil da JLL permanece recomendada para o piloto (seção 4).
+
 # <a name="c4"></a>4. Conclusões e Recomendações
 
 &nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 4, o EcoFluxo demonstrou em bancada a integração entre a coleta do ESP32, o registro local no microSD, a publicação por MQTT no EMQX Cloud, o armazenamento no Supabase e a visualização no painel web. No [CS01](#cs01), os quatro ativos permaneceram no estado Normal durante 12 ciclos, e os valores do painel coincidiram com os do LCD. No [CS02](#cs02), a temperatura acima do limiar cadastrado gerou um único alerta de Atenção e acionou o LED da bancada. No [CS03](#cs03), a tensão, a corrente e a potência ativa exibidas no painel coincidiram com as do LCD em cinco ciclos.
@@ -4982,6 +5058,8 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 &nbsp;&nbsp;&nbsp;&nbsp;Para o business plan da seção 3.1.8, recomenda-se confirmar no piloto as premissas que o grupo não conseguiu validar. São elas: a tarifa de energia e de água e a faixa de consumo do edifício escolhido, que substituem as tarifas públicas da Tabela 3-D; o custo médio de uma intervenção corretiva nos ativos monitorados, que define a condição de retorno pela prevenção de falhas; o prazo de retorno que o cliente aceita; e o custo de instalação e configuração. Recomenda-se também medir o consumo do ponto monitorado antes da instalação, para que a economia passe a ser medida, e não só calculada, e cadastrar a área útil e a média de ocupantes do edifício no lugar da base de teste da Tabela 29.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Na estrutura de custos da seção 3.1.8.1, recomenda-se confirmar, antes da compra, que o medidor `MUF-020M1` da lista da JLL tem saída RS485 com Modbus RTU e os mesmos registradores do `TUF-2000M`, que o firmware já lê. Recomenda-se também conferir se a carga do ativo monitorado cabe nos 100 A do `SCT-013-100`, validar com a JLL a reposição de 10% ao ano e levantar o custo dos itens que ainda estão sem valor: a manutenção, com visitas e calibração; a placa de circuito impresso; o sensor de temperatura de contato e o acelerômetro industrial; e o 4G ou LoRaWAN, se a casa de máquinas não tiver Wi-Fi de 2,4 GHz. Com esses valores, as Tabelas 3-A, 3-B e 3-E devem ser recalculadas.
+
+&nbsp;&nbsp;&nbsp;&nbsp;Quanto à usabilidade (seção 3.4.5.3), a rodada preliminar da Sprint 5 atingiu 83,3% de conclusão sem dificuldade (15/18 execuções) e resultou em seis melhorias aplicadas no portal Wi-Fi, na fila de alertas, na assistente Luna, no display LCD e na placa de interface. Para o piloto supervisionado com a JLL, recomenda-se aplicar o roteiro completo do [**RNF04**](#rnf04) (seção 3.3.3.1) com cinco usuários reais por perfil, incluindo técnicos no celular com luvas (`≤ 30 s` e `≤ 3 toques`) e as tarefas do consultor ESG.
 
 # <a name="c5"></a>5. Referências
 
