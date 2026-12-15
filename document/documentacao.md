@@ -16,17 +16,45 @@
 
 ## Sumário
 
-[1. Introdução](#c1)
-
-[2. Metodologia](#c2)
-
-[3. Desenvolvimento e Resultados](#c3)
-
-[4. Conclusões e Recomendações](#c4)
-
-[5. Referências](#c5)
-
-[6. Anexos](#c6)
+- [1. Introdução](#c1)
+  - [1.1. Objetivos](#11-objetivos)
+  - [1.2. Proposta da solução](#12-proposta-da-solução)
+  - [1.3. Justificativa](#13-justificativa)
+- [2. Metodologia](#c2)
+  - [2.1. Fundamentos e Estrutura da Metodologia RM-ODP](#21-fundamentos-e-estrutura-da-metodologia-rm-odp)
+  - [2.2. Etapas de Especificação: As Cinco Visões do RM-ODP](#22-etapas-de-especificação-as-cinco-visões-do-rm-odp)
+  - [2.3. Correspondências entre Visões, Rastreabilidade e Conformidade](#23-correspondências-entre-visões-rastreabilidade-e-conformidade)
+- [3. Desenvolvimento e Resultados](#c3)
+  - [3.1. Domínio de Fundamentos de Negócio](#31-domínio-de-fundamentos-de-negócio)
+    - [3.1.1. Contexto da Indústria](#311-contexto-da-indústria-sprint-1)
+    - [3.1.2. Análise SWOT](#312-análise-swot-sprint-1)
+    - [3.1.3. Descrição da Solução a ser Desenvolvida](#313-descrição-da-solução-a-ser-desenvolvida-sprint-1)
+    - [3.1.4. Value Proposition Canvas](#314-value-proposition-canvas-sprint-1)
+    - [3.1.5. Matriz de Riscos](#315-matriz-de-riscos-sprint-1)
+    - [3.1.6. Política de Privacidade de acordo com a LGPD](#316-política-de-privacidade-de-acordo-com-a-lgpd-sprint-1)
+    - [3.1.7. Bill of Material (BOM)](#317-bill-of-material-bom-sprint-1)
+    - [3.1.8. Business plan: viabilidade em budgets menores](#318-business-plan-viabilidade-em-budgets-menores-sprint-5)
+  - [3.2. Domínio de Fundamentos de Experiência de Usuário](#32-domínio-de-fundamentos-de-experiência-de-usuário)
+    - [3.2.1. Personas](#321-personas-sprint-1)
+    - [3.2.2. Jornada do Usuário e Storyboard](#322-jornada-do-usuário-e-storyboard-sprint-2)
+  - [3.3. Solução Técnica](#33-solução-técnica)
+    - [3.3.1. Requisitos Funcionais](#331-requisitos-funcionais-sprint-1-refinar-e-atualizar-até-sprint-5)
+    - [3.3.2. Regras de Negócio](#332-regras-de-negócio-sprint-1-refinar-até-sprint-5)
+    - [3.3.3. Requisitos Não Funcionais: 8 Eixos ISO/IEC 25010](#333-requisitos-não-funcionais-8-eixos-isoiec-25010-sprints-2-a-5)
+    - [3.3.4. Matriz de Rastreabilidade (RTM)](#334-matriz-de-rastreabilidade-rtm-sprints-1-a-5)
+    - [3.3.5. Arquitetura da Solução](#335-arquitetura-da-solução-sprint-3)
+    - [3.3.6. Arquitetura do Protótipo](#336-arquitetura-do-protótipo-sprint-4)
+    - [3.3.7. Arquitetura Refinada da Solução](#337-arquitetura-refinada-da-solução-sprint-5)
+  - [3.4. Resultados](#34-resultados)
+    - [3.4.1. Protótipo Inicial do Projeto usando o Simulador Wokwi](#341-protótipo-inicial-do-projeto-usando-o-simulador-wokwi-sprint-1)
+    - [3.4.2. Protótipo Físico do Projeto (offline)](#342-protótipo-físico-do-projeto-offline-sprint-2)
+    - [3.4.3. Protótipo do Projeto com MQTT e I2C](#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3)
+    - [3.4.4. Protótipo Físico do Projeto (online)](#344-protótipo-físico-do-projeto-online-sprint-4)
+    - [3.4.5. Protótipo Final do Projeto](#345-protótipo-final-do-projeto-sprint-5)
+- [4. Conclusões e Recomendações](#c4)
+- [5. Referências](#c5)
+- [6. Anexos](#c6)
+  - [6.1. Análise experimental de Circuito RC](#61-análise-experimental-de-circuito-rc)
 
 <br>
 
