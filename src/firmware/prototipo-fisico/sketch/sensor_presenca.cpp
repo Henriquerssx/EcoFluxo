@@ -188,18 +188,13 @@ static void fecha(Leitura& r) {
   // Em falha, grava as passagens contadas ate o erro, com STATUS_SENSOR_FAULT (RN08).
   r.med[0] = {"passagens", "un", (float)passagens, 0, 0};
 
-  // Uma tela: passagens do periodo na linha 1, ultima distancia na linha 2 (calibracao).
+  // Uma tela: passagens do periodo na linha 1 (contagem, sem unidade) e a ultima distancia na
+  // linha 2 (calibracao). Pior caso: "Passagens 65535" e "Distancia 7999mm" (16 colunas; de SEM_ALVO_MM para cima vira "Distancia --").
   r.nTelas = 1;
-  if (falhaPeriodo) {
-    snprintf(r.tela[0][0], TAM_TEXTO_LCD, "SEM LEITURA");
-  } else {
-    snprintf(r.tela[0][0], TAM_TEXTO_LCD, "Passagens: %u", passagens);
-  }
-  if (falhaSensor || distanciaMm >= SEM_ALVO_MM) {
-    snprintf(r.tela[0][1], TAM_TEXTO_LCD, "D:--");
-  } else {
-    snprintf(r.tela[0][1], TAM_TEXTO_LCD, "D:%umm", distanciaMm);   // cabe com " SD!"
-  }
+  if (falhaPeriodo) snprintf(r.tela[0][0], TAM_TEXTO_LCD, "Passagens --");
+  else snprintf(r.tela[0][0], TAM_TEXTO_LCD, "Passagens %u", passagens);
+  if (falhaSensor || distanciaMm >= SEM_ALVO_MM) snprintf(r.tela[0][1], TAM_TEXTO_LCD, "Distancia --");
+  else snprintf(r.tela[0][1], TAM_TEXTO_LCD, "Distancia %umm", distanciaMm);
 }
 
 // Nao ha total acumulado: as passagens sao contadas de novo a cada periodo.

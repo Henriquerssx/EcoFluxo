@@ -20,6 +20,7 @@ import { marcarPendentes } from './horaService.js';
 import { auditar } from './auditoriaService.js';
 import { aoLiberar, carregarEscolhas, verificarLeitura } from './sensorAguaService.js';
 import { faixaDoPerfil, paraReferencia } from '../models/sensoresAgua.js';
+import { validarEventoBotao, registrarToque } from './botaoService.js';
 
 const LOTE_MAX = 200;           // linhas por gravação
 const FILA_MAX = 5000;          // teto da fila em memória se o banco ficar fora do ar
@@ -146,11 +147,18 @@ export function receberMensagem(topico, payload) {
   }
   let obj;
   try { obj = JSON.parse(texto); } catch { estadoIngestao.rejeitadas++; return; }
+  const prefixo = prefixoDe(topico);
   if (t.subtopico === 'evento/botao') {
-    emitir('botao', { propriedade: t.propriedade, ativo: t.ativo, ...obj });
+    // Toque no botão da bancada: confere o JSON e a origem (como os outros eventos), guarda o último
+    // toque para o cartão do aparelho e avisa o painel do gestor. Antes ia direto ao painel, sem
+    // conferência, e com os campos do payload podendo sobrescrever o prédio e o ativo do tópico.
+    const v = validarEventoBotao(obj);
+    if (!v.ok) { estadoIngestao.rejeitadas++; console.warn('[ingestão] evento do botão ignorado em ' + topico + ': ' + v.erro); return; }
+    if (!origemConfere(obj.device_id, prefixo)) return;
+    const toque = registrarToque(obj.device_id, v.toque);
+    emitir('botao', { propriedade: t.propriedade, ativo: t.ativo, dispositivo: obj.device_id, ...toque });
     return;
   }
-  const prefixo = prefixoDe(topico);
   if (t.subtopico === 'evento/buzzer') {
     // O que o buzzer do ESP32 está tocando (retido, publicado na mudança): só repassa ao painel.
     if (typeof obj?.device_id !== 'string' || !MODOS_BUZZER.includes(obj.modo)) { estadoIngestao.rejeitadas++; return; }

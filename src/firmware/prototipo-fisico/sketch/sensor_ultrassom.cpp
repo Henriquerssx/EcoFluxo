@@ -370,25 +370,24 @@ static void fecha(Leitura& r) {
   r.med[3] = {"volume_periodo", "m3", (float)volumePeriodoM3, 6, 0};
   r.med[4] = {"volume_acumulado", "m3", (float)totalM3, 6, totalPulsos};
 
-  // Tela 1: volume do periodo e acumulado (em L). Tela 2: vazao e velocidade. Tela 3: diagnostico.
+  // Telas (padrao em sensor.h):
+  //   1 "Agua total   1/3" / "345.678 L"     (acumulado; em falha continua o ultimo total)
+  //   2 "Vazao        2/3" / "20.57 L/min"   (em L/min, mais familiar que m3/h)
+  //   3 "Sinal 85     3/3" / "Erro 0000"     (ajuste: qualidade 0 a 99, bom a partir de 60)
+  // O volume do ciclo e a velocidade continuam indo para a plataforma; saem so do display.
   r.nTelas = 3;
   char tmp[TAM_TEXTO_LCD];
-  if (falhaPeriodo) {
-    for (uint8_t t = 0; t < 3; t++) textoComContador(r.tela[t][0], "SEM LEITURA", LARGURA_CONTADOR_L1, t + 1, 3);
-    snprintf(r.tela[1][1], TAM_TEXTO_LCD, "V:--");
-  } else {
-    snprintf(tmp, sizeof(tmp), "P:%.3fL", volumePeriodoM3 * 1000.0);
-    textoComContador(r.tela[0][0], tmp, LARGURA_CONTADOR_L1, 1, 3);
-    snprintf(tmp, sizeof(tmp), "Q:%.3fm3/h", vazaoM3h);
-    textoComContador(r.tela[1][0], tmp, LARGURA_CONTADOR_L1, 2, 3);
-    snprintf(r.tela[1][1], TAM_TEXTO_LCD, "V:%.3fm/s", velocidadeMs);
-    snprintf(tmp, sizeof(tmp), "Sinal:%u", qualidade);
-    textoComContador(r.tela[2][0], tmp, LARGURA_CONTADOR_L1, 3, 3);
-  }
-  if (totalM3 < 1.0) snprintf(r.tela[0][1], TAM_TEXTO_LCD, "T:%.3fL", totalM3 * 1000.0);
-  else snprintf(r.tela[0][1], TAM_TEXTO_LCD, "T:%.1fL", totalM3 * 1000.0);
+  textoComContador(r.tela[0][0], "Agua total", LARGURA_CONTADOR_L1, 1, 3);
+  if (totalM3 < 1.0) snprintf(r.tela[0][1], TAM_TEXTO_LCD, "%.3f L", totalM3 * 1000.0);
+  else snprintf(r.tela[0][1], TAM_TEXTO_LCD, "%.1f L", totalM3 * 1000.0);
+  textoComContador(r.tela[1][0], "Vazao", LARGURA_CONTADOR_L1, 2, 3);
+  if (falhaPeriodo) snprintf(r.tela[1][1], TAM_TEXTO_LCD, "SEM LEITURA");
+  else snprintf(r.tela[1][1], TAM_TEXTO_LCD, "%.2f L/min", vazaoM3h * 1000.0 / 60.0);
+  if (falhaPeriodo) snprintf(tmp, sizeof(tmp), "Sinal --");
+  else snprintf(tmp, sizeof(tmp), "Sinal %u", qualidade);
+  textoComContador(r.tela[2][0], tmp, LARGURA_CONTADOR_L1, 3, 3);
   if (falhaComunicacao) snprintf(r.tela[2][1], TAM_TEXTO_LCD, "Sem Modbus");
-  else snprintf(r.tela[2][1], TAM_TEXTO_LCD, "Erro:%04X", codigoErro);
+  else snprintf(r.tela[2][1], TAM_TEXTO_LCD, "Erro %04X", codigoErro);
 }
 
 // Recebe do cartao o volume acumulado gravado antes do reinicio (coluna pulsos, em mL).

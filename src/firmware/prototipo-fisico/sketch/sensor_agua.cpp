@@ -77,21 +77,16 @@ static void fecha(Leitura& r) {
   r.med[1] = {"volume_periodo", "L", volPeriodo, 3, deltaPeriodo};
   r.med[2] = {"volume_acumulado", "L", volTotal, 3, totalPulsos};
 
-  // Tela 1: volume do periodo e acumulado. Tela 2: estado e vazao instantanea.
-  // Contador "n/2" no fim da linha 1 de cada tela.
+  // Telas (padrao em sensor.h), as mesmas do medidor ultrassonico:
+  //   1 "Agua total   1/2" / "12.345 L"   (acumulado; em falha continua o ultimo total)
+  //   2 "Vazao        2/2" / "1.25 L/min"
+  // O volume do ciclo continua indo para a plataforma; sai so do display.
   r.nTelas = 2;
-  char tmp[TAM_TEXTO_LCD];
-  if (falhaPeriodo) {
-    textoComContador(r.tela[0][0], "SEM LEITURA", LARGURA_CONTADOR_L1, 1, 2);
-    textoComContador(r.tela[1][0], "SEM LEITURA", LARGURA_CONTADOR_L1, 2, 2);
-    snprintf(r.tela[1][1], TAM_TEXTO_LCD, "V:--");
-  } else {
-    snprintf(tmp, sizeof(tmp), "P:%.3fL", volPeriodo);
-    textoComContador(r.tela[0][0], tmp, LARGURA_CONTADOR_L1, 1, 2);
-    textoComContador(r.tela[1][0], "Vazao NORMAL", LARGURA_CONTADOR_L1, 2, 2);
-    snprintf(r.tela[1][1], TAM_TEXTO_LCD, "V:%.2fL/min", vazaoPeriodo);   // cabe com " SD!"
-  }
-  snprintf(r.tela[0][1], TAM_TEXTO_LCD, "T:%.3f L", volTotal);
+  textoComContador(r.tela[0][0], "Agua total", LARGURA_CONTADOR_L1, 1, 2);
+  snprintf(r.tela[0][1], TAM_TEXTO_LCD, "%.3f L", volTotal);
+  textoComContador(r.tela[1][0], "Vazao", LARGURA_CONTADOR_L1, 2, 2);
+  if (falhaPeriodo) snprintf(r.tela[1][1], TAM_TEXTO_LCD, "SEM LEITURA");
+  else snprintf(r.tela[1][1], TAM_TEXTO_LCD, "%.2f L/min", vazaoPeriodo);
 }
 
 // Recebe do cartao o total de pulsos validos gravado antes do reinicio.

@@ -15,7 +15,7 @@ ESP32 ──MQTT/TLS──> EMQX Cloud ──> backend (ingestão) ──> Supab
 ```
 
 1. O ESP32 publica uma medição por sensor a cada 10 s no tópico `jll/predio-01/bancada-01/telemetria`, no broker EMQX Cloud.
-2. O backend assina `jll/+/+/telemetria`, `telemetria/lote`, `status`, `evento/botao`, `evento/sd`, `evento/buzzer` e `sync/pedido`, confere se o JSON tem os campos obrigatórios e identifica o dispositivo pelo `device_id` (coluna `devices.device_code` no banco).
+2. O backend assina `jll/+/+/telemetria`, `telemetria/lote`, `status`, `evento/botao`, `evento/sd`, `evento/buzzer` e `sync/pedido`, confere se o JSON tem os campos obrigatórios e identifica o dispositivo pelo `device_id` (coluna `devices.device_code` no banco). O `evento/botao` também é conferido (campos e tópico de origem): o último toque de cada aparelho fica em memória, aparece no cartão do aparelho na tela Ativos do gestor e chega ao vivo pelo evento `botao`.
 3. Cada medição é gravada na tabela `telemetry`, no ativo do seu sensor:
 
    | Ativo | Sensores |
@@ -606,7 +606,7 @@ npm run relatorio:entrega -- --dispositivo esp32-bancada-01 --de 2026-12-03T13:0
 | `GET /api/alertas/:id` | Gestor(a) | Ficha somente leitura do alerta: histórico, responsável e registro do técnico (correção e OS) |
 | `GET /api/indicadores` | Consultor(a) ESG | Consumo de energia e água hora a hora (24 h e 24 h anteriores) e o resumo da conexão |
 | `GET /api/comparacao?dias=7\|30\|90` | Consultor(a) ESG | Por edifício no período, só com leituras válidas: energia (kWh), água (m³), EUI/WUI, consumo por ocupante, série diária, qualidade dos dados, emissões de escopo 2, índice ponderado, rastreabilidade (ativo, dispositivo, sensor) e alertas de sustentabilidade (critérios LEED O+M contra o benchmark, qualidade dos dados e tendência) |
-| `GET /api/luz-alerta` | Gestor(a) | Luz de alerta (CT56): cada aparelho com o tópico de comando, se está comunicando, o estado pelos alertas abertos e o último comando manual (com a confirmação do broker) |
+| `GET /api/luz-alerta` | Gestor(a) | Luz de alerta (CT56): cada aparelho com o tópico de comando, se está comunicando, o estado pelos alertas abertos, o último comando manual (com a confirmação do broker) e o último toque no botão da bancada (`ultimoToque`: acionamento, tela exibida e hora de chegada) |
 | `POST /api/luz-alerta` | Gestor(a) | `{ dispositivo, acao: "ligar" \| "desligar" \| "automatico" }`: publica o comando da luz (retido) e espera o PUBACK do broker; 503 com o motivo se o broker não confirmar. Auditoria `ALERT_LIGHT_COMMAND` |
 | `GET /api/fechamentos?dias=1..90` | Gestor(a) e consultor(a) ESG | Fechamentos automáticos do consumo diário (D-1 fechado às 00:05 BRT e os dias anteriores, do mais recente ao mais antigo): por dia, o total do portfólio e cada edifício com energia (kWh), água (m³), emissões de escopo 2 (kg CO2e), custo estimado (R$) e se a medição foi completa; mais o próximo fechamento e a metodologia. Padrão: 7 dias |
 | `GET /api/sensores-agua` | Gestor(a) | Perfis de sensor de água, cada dispositivo com o sensor identificado (e como: `sensor_id`, gestão ou assinatura), a troca de sensor, as últimas leituras de cada medição e as pendências (sensor não reconhecido, com as leituras guardadas) |
