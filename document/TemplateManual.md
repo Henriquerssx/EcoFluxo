@@ -956,7 +956,7 @@ O painel pode ficar na tela inicial do celular, como um aplicativo. Ele abre dir
 3. Na coluna **Atualizado**, o horário deve ser de poucos segundos atrás, e o estado não pode ser `Desconectado`.
 4. Toque no equipamento para ver os detalhes. Confira se os valores batem com os do display do dispositivo.
 
-Se aparecer o aviso **"Bancada sem conexão"** na Visão geral (como na Figura 23) ou se o equipamento continuar como `Desconectado`, olhe os LEDs do dispositivo (Tabela 9) e confira o Wi-Fi do prédio. Se o equipamento nem aparecer na lista, peça à equipe técnica para cadastrar o dispositivo.
+Se aparecer o aviso **"Bancada sem conexão"** no topo da tela (como na Figura 26) ou se o equipamento continuar como `Desconectado`, olhe os LEDs do dispositivo (Tabela 9) e confira o Wi-Fi do prédio. Se o equipamento nem aparecer na lista, peça à equipe técnica para cadastrar o dispositivo.
 
 ### 4.6. Ajustar os limites de alerta (gestor)
 
@@ -1021,7 +1021,7 @@ Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê um
 
 <div align="center">
 
-*Figura 26: Indicadores de consumo do consultor, com a energia e a água por hora.*
+*Figura 26: Indicadores de consumo do consultor, com a energia e a água das últimas 24 horas.*
 
 ![Figura 26 - Indicadores de consumo](../assets/manual/operacao/painel-indicadores.jpeg)
 
