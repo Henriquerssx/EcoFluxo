@@ -4981,9 +4981,52 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 | 11 | Adaptador XY-K485 | Faz a interface RS-485 entre o medidor ultrassônico e o ESP32 |
 
 
-#### 3.4.5.2. Vídeo de funcionamento do protótipo final
+#### 3.4.5.2. Dashboards finais e acompanhamento operacional
 
-&nbsp;&nbsp;&nbsp;&nbsp;Nesta seção será incluído o vídeo do protótipo em bancada. A demonstração da placa de interface deve registrar os LEDs em operação, a troca de telas no LCD com um toque curto e a abertura do portal Wi-Fi com um toque longo. A evidência está pendente.
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 49 mostra a visão do gestor para a bancada de testes, com indicadores de energia e água, alertas abertos e disponibilidade dos ativos. O painel identifica o medidor ultrassônico TUF-2000M e apresenta a vazão, o volume e a qualidade do sinal. No momento da captura, a vazão exibida era zero e o painel indicava sinal baixo.
+
+<div align="center">
+<sub>Figura 49 – Visão geral da bancada no painel do gestor</sub><br>
+<a href="../assets/computacao/prototipo-final/dashboard-visao-geral.png"><img src="../assets/computacao/prototipo-final/dashboard-visao-geral.png" alt="Painel do gestor com indicadores da bancada e o medidor ultrassônico em condição de sinal baixo" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 50 mostra a fila do técnico no celular, com um alerta crítico de umidade já escalonado. O aviso de falta de conexão indica que a tela está exibindo dados da última sincronização. A captura registra a consulta da fila nessa condição.
+
+<div align="center">
+<sub>Figura 50 – Fila de alertas no celular do técnico sem conexão</sub><br>
+<a href="../assets/computacao/prototipo-final/dashboard-tecnico-offline.jpeg"><img src="../assets/computacao/prototipo-final/dashboard-tecnico-offline.jpeg" alt="Tela móvel do técnico com aviso de falta de conexão e alerta crítico de umidade escalonado" width="300"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+| Tela complementar | O que a captura mostra |
+|---|---|
+| [Fechamento de ontem](../assets/computacao/prototipo-final/dashboard-fechamento.png) | Consolidação diária de energia, água, emissões e custo estimado, com indicação de medição parcial. |
+| Indicadores ESG ([Consumo](../assets/computacao/prototipo-final/dashboard-indicadores.png) · [Comparar edifícios](../assets/computacao/prototipo-final/dashboard-comparacao.png)) | Indicadores de consumo e aviso de cobertura insuficiente. A tela de comparação contém apenas um edifício cadastrado. |
+| [Exportar dados](../assets/computacao/prototipo-final/dashboard-exportacao.png) | Escolha entre Excel e CSV e pré-visualização dos registros selecionados. |
+| [Luna no celular](../assets/computacao/prototipo-final/dashboard-luna.jpeg) | Sugestões de perguntas e acesso ao alerta prioritário do técnico. |
+
+
+#### 3.4.5.3. Vídeo de funcionamento do protótipo final
+
+&nbsp;&nbsp;&nbsp;&nbsp;A gravação de 44 segundos mostra a montagem do protótipo em bancada, a sinalização dos LEDs e o módulo de ambiente.
+
+[Assistir à demonstração do protótipo físico em bancada](https://youtu.be/RGZflG_L_d8)
+
+#### 3.4.5.4. Retestes e resposta às devolutivas
+
+&nbsp;&nbsp;&nbsp;&nbsp;Para responder às devolutivas sobre a operação em bancada, a tabela abaixo reúne os resultados de vazão e os retestes do microSD já registrados nos casos de teste. A Sprint 5 consolida essas evidências na documentação final.
+
+| Caso | Resultado documentado |
+|---|---|
+| [CT27 — Precisão volumétrica do YF-S201](#ct27) | A devolutiva apontou erro de 42,3%. No ensaio registrado na documentação atual, o sensor indicou 0,866 L para 1,000 L de referência, com erro de 13,4%. O caso foi aprovado pelo critério de bancada de ±15%, definido após o ensaio. |
+| [CT34 — Cartão ausente, inserido e removido](#ct34) | **Aprovado no reteste.** A aquisição continuou sem cartão e a inserção retomou a gravação. Após a remoção e o ciclo previsto de desligamento, reinserção e religação, foram gravadas novas amostras sem apagar ou duplicar registros anteriores. |
+| [CT35 — Interrupção da linha MISO](#ct35) | **Aprovado no reteste.** O ESP32 continuou coletando com a linha MISO desconectada. Ao restabelecer a conexão, o Monitor Serial voltou a indicar `SD=OK` e a gravação foi retomada. |
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os [cenários CS01 a CS06 da seção 3.4.4](#cs01) registram a integração do ESP32 com o broker MQTT e o painel, incluindo a recuperação após interrupções pontuais. A Figura 50 registra a consulta da fila do técnico no celular sem conexão e a exibição de um alerta já escalonado.
+
+&nbsp;&nbsp;&nbsp;&nbsp;A entrega final utiliza os ensaios já executados. Permanecem sem teste dedicado nesta entrega a validação integrada do MPU-6050 em repouso, vibração anômala e falha de leitura, a conferência da operação normal na tela móvel do técnico e a demonstração conjunta do alerta crítico, do buzzer, da confirmação pelo técnico e do escalonamento automático. Os ensaios de uma hora de comunicação MQTT e de retenção offline de até 24 horas no microSD também ficaram sem validação nesta entrega.
+
 
 # <a name="c4"></a>4. Conclusões e Recomendações
 
@@ -5304,7 +5347,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 &nbsp;&nbsp;&nbsp;&nbsp;O circuito foi montado em protoboard com os componentes dimensionados na seção 6.1.3 e alimentado pelo terminal nominal de 5 V da ESP32 DevKit, com retorno ao GND. Nesse terminal, foi medida uma tensão de **4,64 V**.
 
 <div align="center">
-<sub>Figura 49 – Esquema elétrico do circuito RC</sub><br>
+<sub>Figura 51 – Esquema elétrico do circuito RC</sub><br>
 <a href="../assets/anexos_fisica/esquema_RC.png"><img src="../assets/anexos_fisica/esquema_RC.png" alt="Esquema RC: resistores em paralelo, capacitor polarizado e voltímetro" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5335,13 +5378,13 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 </div>
 
 <div align="center">
-<sub>Figura 50 – Visão geral da montagem física do circuito RC</sub><br>
+<sub>Figura 52 – Visão geral da montagem física do circuito RC</sub><br>
 <a href="../assets/anexos_fisica/circuito_completo.jpeg"><img src="../assets/anexos_fisica/circuito_completo.jpeg" alt="Visão geral da montagem física do circuito RC" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 <div align="center">
-<sub>Figura 51 – Detalhamento das conexões do circuito RC</sub><br>
+<sub>Figura 53 – Detalhamento das conexões do circuito RC</sub><br>
 <a href="../assets/anexos_fisica/circuito_detalhado.jpeg"><img src="../assets/anexos_fisica/circuito_detalhado.jpeg" alt="Detalhamento das conexões do circuito RC" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5373,7 +5416,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 &nbsp;&nbsp;&nbsp;&nbsp;O procedimento buscou aproximar a condição inicial de um capacitor descarregado e alinhar a contagem ao início da carga. Entretanto, não foram registrados o valor da tensão residual nem a diferença de tempo entre os acionamentos, de modo que possíveis efeitos dessas grandezas não puderam ser quantificados.
 
 <div align="center">
-<sub>Figura 52 – Instrumentação e referência temporal da coleta</sub><br>
+<sub>Figura 54 – Instrumentação e referência temporal da coleta</sub><br>
 <a href="../assets/anexos_fisica/circuito_cronometro.jpeg"><img src="../assets/anexos_fisica/circuito_cronometro.jpeg" alt="Montagem do circuito com multímetro e cronômetro" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5440,7 +5483,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 </div>
 
 <div align="center">
-<sub>Figura 53 – Curva experimental de carregamento do capacitor</sub><br>
+<sub>Figura 55 – Curva experimental de carregamento do capacitor</sub><br>
 <a href="../assets/anexos_fisica/grafico_RC_experimental.png"><img src="../assets/anexos_fisica/grafico_RC_experimental.png" alt="Curva experimental de carregamento do capacitor" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5468,7 +5511,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 </div>
 
 <div align="center">
-<sub>Figura 54 – Comparação das previsões com fontes de 5 V e 4,64 V e dos pontos experimentais</sub><br>
+<sub>Figura 56 – Comparação das previsões com fontes de 5 V e 4,64 V e dos pontos experimentais</sub><br>
 <a href="../assets/anexos_fisica/grafico_RC_comparativo.png"><img src="../assets/anexos_fisica/grafico_RC_comparativo.png" alt="Pontos experimentais e curvas teóricas com fontes de 5 V e 4,64 V, ambas com constante de tempo de 61,14 s" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5492,7 +5535,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <p align="center">E<sub>%</sub> = |&tau;<sub>exp</sub>&minus;&tau;<sub>teo</sub>|/&tau;<sub>teo</sub> &middot; 100<br> = |67,93617&minus;61,14087|/61,14087 &middot; 100<br> &asymp; 11,11%</p>
 
 <div align="center">
-<sub>Figura 55 – Ajuste exponencial dos dados experimentais</sub><br>
+<sub>Figura 57 – Ajuste exponencial dos dados experimentais</sub><br>
 <a href="../assets/anexos_fisica/grafico_RC_ajuste.png"><img src="../assets/anexos_fisica/grafico_RC_ajuste.png" alt="Ajuste exponencial dos dados experimentais" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5515,7 +5558,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 #### 6.1.8. Discussão dos resultados
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os dados reproduzem a forma crescente e progressivamente mais lenta esperada para a carga de um capacitor. Entretanto, a Figura 54 mostra um desvio sistemático: as medições permanecem abaixo da curva ideal. A análise deve distinguir a **velocidade de aproximação à tensão final**, representada por τ, da **tensão assintótica**, representada por A no ajuste.
+&nbsp;&nbsp;&nbsp;&nbsp;Os dados reproduzem a forma crescente e progressivamente mais lenta esperada para a carga de um capacitor. Entretanto, a Figura 56 mostra um desvio sistemático: as medições permanecem abaixo da curva ideal. A análise deve distinguir a **velocidade de aproximação à tensão final**, representada por τ, da **tensão assintótica**, representada por A no ajuste.
 
 **Tempo de carregamento**
 
