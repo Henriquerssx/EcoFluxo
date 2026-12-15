@@ -752,7 +752,7 @@ O número no fim de uma das linhas de algumas telas (por exemplo, `1/3`) mostra 
 
 **5. Painel**
 * **Onde olhar:** no painel da plataforma EcoFluxo, pelo celular ou pelo computador. No perfil do técnico, veja o quadro **Estado dos ativos** na tela **Início**; no perfil do gestor, abra a aba **Ativos** e localize o equipamento monitorado.
-* **O que esperar:** o equipamento não aparece como `Desconectado`, e a última leitura é de poucos segundos atrás (no técnico, ao lado do valor; no gestor, na coluna **Atualizado**). No gestor, tocando no equipamento, o campo **Comunicação** mostra o mesmo horário.
+* **O que esperar:** o equipamento não aparece como `Desconectado`, e a última leitura é de poucos segundos atrás (no técnico, ao lado do valor ou, se todos os ativos estiverem normais, a frase **"Todos os ativos estão normais."**; no gestor, na coluna **Atualizado**). No gestor, tocando no equipamento, o campo **Comunicação** mostra o mesmo horário.
 * **Se estiver diferente:** se o equipamento continuar como `Desconectado`, confira o Wi-Fi do local (conferência 3). Se ele nem aparecer na lista, peça à equipe técnica para cadastrar o dispositivo.
 
 Se as cinco conferências derem certo, a instalação está concluída. Deixe o dispositivo funcionando por 2 minutos e confira se o LED verde continua aceso, sem nenhum LED vermelho piscando.
@@ -771,7 +771,7 @@ Se as cinco conferências derem certo, a instalação está concluída. Deixe o 
 | Vermelho piscando | Sinal fora do esperado num sensor: energia (inclusive corrente acima de cerca de 24 A), vazamento (sinal instável ou sensor solto), vibração, ou erro grave do medidor ultrassônico (sem sinal ou cano vazio) | Ver a tela desse sensor (Tabela 6) e conferir os cabos. No `TUF-2000M`, conferir se o cano está cheio, o gel e a distância entre os transdutores (Seção 3.4.8). |
 | Azul + vermelho piscando | Leitura acima do limite do sensor (vazão, corrente, tensão ou vibração) | Conferir se o sensor é adequado ao equipamento (Seção 3.4). |
 | Amarelo + vermelho piscando | Ciclo de medição atrasado | Desligar e ligar de novo. Se continuar, chamar a equipe técnica. |
-| Verde + vermelho piscando (e `SD: DESATIVADO` ao ligar) | O dispositivo reiniciou várias vezes seguidas | Chamar a equipe técnica. |
+| Verde + vermelho piscando, alternando com verde + amarelo (e `SD: DESATIVADO` ao ligar) | O dispositivo reiniciou várias vezes seguidas | Chamar a equipe técnica. |
 | Verde + amarelo piscando | Alerta aberto pela plataforma ou temperatura alta na bancada (35 °C ou mais) | Não é defeito de instalação (ver Seção 5.4). |
 | Verde + azul piscando | Portal de configuração do Wi-Fi aberto | Terminar a configuração (Seção 4). |
 
@@ -816,7 +816,7 @@ Nesta parte você coloca o dispositivo na internet e confere se os dados estão 
 ### 4.2. Ligar o dispositivo ao Wi-Fi do prédio
 
 1. Ligue o dispositivo (Seção 3.5) e espere uns 10 segundos, até aparecerem números no display.
-2. Aperte o botão e **segure por 10 segundos**, sem soltar. O display passa a mostrar `Wi-Fi EcoFluxo` e `4.3.2.1`, o LED verde fica aceso e o azul começa a piscar (Figura 19). O dispositivo continua medindo normalmente enquanto isso.
+2. Aperte o botão e **segure por 10 segundos**, sem soltar. O display passa a mostrar `Wi-Fi EcoFluxo` e `4.3.2.1`, o LED verde fica aceso e o azul começa a piscar (Figura 19). O dispositivo continua medindo normalmente enquanto isso e guarda as medições no cartão. Até a configuração terminar, o painel pode mostrar o equipamento como `Desconectado`.
 3. No celular, abra o Wi-Fi e entre na rede **EcoFluxo**, com a senha que a equipe técnica passou.
 4. A página de configuração abre sozinha (Figura 20). Se não abrir, abra o navegador do celular e digite `http://4.3.2.1`. Se aparecer "Procurando redes...", espere alguns segundos.
 5. Em **Rede**, escolha o Wi-Fi do prédio. A lista só mostra redes de **2,4 GHz**, as únicas que o dispositivo aceita. O número ao lado do nome mostra a força do sinal: quanto mais perto de zero, mais forte (por exemplo, -58 é mais forte que -74).
@@ -839,7 +839,7 @@ Nesta parte você coloca o dispositivo na internet e confere se os dados estão 
 | 3. Plataforma | A rede funciona, mas o medidor não alcançou a plataforma | O firewall pode bloquear a porta 8883. Peça à TI para liberar a saída nessa porta. Se precisar, toque em **Usar esta rede assim mesmo**: as medições ficam no cartão e sobem quando a conexão voltar. |
 | 3. Plataforma | A plataforma recusou os comandos deste medidor | Avise a equipe técnica. Dá para usar a rede assim mesmo: as medições continuam chegando. |
 | Durante o teste | A conexão com a rede caiu durante o teste | Aproxime o dispositivo do roteador e tente de novo. |
-| Depois do teste | O medidor não conseguiu salvar a rede na memória | Tente de novo. |
+| 3. Plataforma (ao salvar) | O medidor não conseguiu salvar a rede na memória | Tente de novo. |
 
 <div align="center">
 
@@ -903,7 +903,7 @@ Para saber se deu certo, olhe os LEDs e compare com a Tabela 9. O LED branco pis
 4. Se esqueceu a senha, toque em **Esqueceu a senha?** e siga o e-mail que você vai receber. Se a sua conta Google estiver cadastrada na plataforma, você também pode entrar pelo botão **Entrar com Google**. No primeiro acesso, ele pode pedir a senha da EcoFluxo.
 5. Cada perfil entra direto na sua própria tela:
    * **Gestor(a) de facilities:** a **Visão geral** (Figura 23), com o consumo, os alertas e o estado dos equipamentos do prédio.
-   * **Consultor(a) de sustentabilidade ESG:** os **Indicadores de consumo**, com a comparação entre prédios e a exportação dos dados.
+   * **Consultor(a) de sustentabilidade ESG:** os **Indicadores de consumo**, com o consumo de energia e de água e o botão **Exportar dados**.
    * **Técnico(a) de manutenção:** a tela de campo, com os alertas que esperam atendimento.
 
 <div align="center">
@@ -945,7 +945,7 @@ O painel pode ficar na tela inicial do celular, como um aplicativo. Ele abre dir
 **No celular (técnico)**
 
 1. No app de campo, na tela **Início**, veja o quadro **Estado dos ativos**.
-2. Os equipamentos fora do normal aparecem primeiro. Se o seu estiver normal, toque em **ativos normais** para abrir a lista.
+2. Os equipamentos fora do normal aparecem primeiro. Se o seu estiver normal, toque em **ativos normais** para abrir a lista. Se todos estiverem normais, o quadro mostra só **"Todos os ativos estão normais."**, sem o horário, e isso já confirma que o dispositivo está mandando as medições.
 3. Ao lado do nome aparecem a medição principal e há quanto tempo ela chegou. Deve ser de poucos segundos atrás, e o estado não pode ser `Desconectado`.
 4. Confira se o valor bate com o do display do dispositivo.
 
@@ -956,7 +956,7 @@ O painel pode ficar na tela inicial do celular, como um aplicativo. Ele abre dir
 3. Na coluna **Atualizado**, o horário deve ser de poucos segundos atrás, e o estado não pode ser `Desconectado`.
 4. Toque no equipamento para ver os detalhes. Confira se os valores batem com os do display do dispositivo.
 
-Se aparecer o aviso **"Bancada sem conexão"** no topo da tela (como na Figura 26) ou se o equipamento continuar como `Desconectado`, olhe os LEDs do dispositivo (Tabela 9) e confira o Wi-Fi do prédio. Se o equipamento nem aparecer na lista, peça à equipe técnica para cadastrar o dispositivo.
+Se aparecer o aviso **"Bancada sem conexão"** no topo da Visão geral ou dos Indicadores (como na Figura 26) ou se o equipamento continuar como `Desconectado`, olhe os LEDs do dispositivo (Tabela 9) e confira o Wi-Fi do prédio. Se o equipamento nem aparecer na lista, peça à equipe técnica para cadastrar o dispositivo.
 
 ### 4.6. Ajustar os limites de alerta (gestor)
 
@@ -965,7 +965,7 @@ Os limites dizem a partir de que valor uma medição vira alerta. Só o perfil d
 1. No menu da esquerda, toque em **Limites de alerta** (Figura 24).
 2. Cada medição mostra uma barra com três faixas: verde (**Normal**, sem alerta), amarela (**Atenção**, alerta para o técnico) e vermelha (**Crítico**, alerta com prioridade).
 3. Toque em **Editar** na medição que quer mudar, ajuste os valores e toque em **Salvar limite**.
-4. O valor novo já vale a partir da próxima leitura, sem mexer no dispositivo. Enquanto ninguém mudar, valem os valores-padrão das normas, que aparecem ao lado de cada medição. O alerta local de temperatura da bancada (35 °C, Tabela 7) é fixo no dispositivo e não muda por esta tela.
+4. O valor novo já vale a partir da próxima leitura, sem mexer no dispositivo. Enquanto ninguém mudar, valem os valores-padrão das normas, que aparecem na barra de cada medição. O alerta local de temperatura da bancada (35 °C, Tabela 7) é fixo no dispositivo e não muda por esta tela.
 
 <div align="center">
 
@@ -1034,7 +1034,7 @@ Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê um
 **Como o alerta chega.** Quando uma medição passa do limite (Seção 4.6), a plataforma abre um alerta. Três coisas acontecem juntas:
 
 1. O alerta aparece na hora no app de campo do técnico responsável pelo prédio e no painel do gestor. Para receber na hora, **deixe o painel aberto no celular**: o alerta aparece na tela sem precisar recarregar a página.
-2. No dispositivo, o **LED verde fica aceso e o amarelo começa a piscar**. Se o alerta for **Crítico**, o **buzzer também toca por 5 segundos** e para sozinho. O LED continua piscando até o alerta ser resolvido, e o buzzer só toca de novo se aparecer outro alerta Crítico ou se o dispositivo for religado com o alerta ainda aberto.
+2. No dispositivo, o **LED verde fica aceso e o amarelo começa a piscar**. Se o alerta for **Crítico**, o **buzzer também toca por 5 segundos** e para sozinho. O LED continua piscando até o alerta ser resolvido, e o buzzer só toca de novo se aparecer outro alerta Crítico ou se o alerta subir para Crítico. Religar o dispositivo com o alerta aberto faz o LED voltar a piscar, mas não toca o buzzer.
 3. O alerta entra na fila **Alertas** do app, com os críticos primeiro e o ar-condicionado na frente dos outros equipamentos.
 4. Enquanto um alerta de **Atenção** aguarda atendimento, o cartão mostra **"Escala em mm:ss"**, contando para baixo. É o tempo que falta para ele subir para **Crítico** e ir ao coordenador: 30 minutos, ou o prazo que a gestão cadastrou para aquele limite. O contador fica em âmbar nos últimos 5 minutos e some quando alguém toca em **Confirmar atendimento**. Ao chegar a zero, o cartão mostra **"Prazo encerrado"**. Em até uns 15 segundos, a plataforma registra o escalonamento e o cartão troca sozinho para **"Escalonado ao coordenador"**. Se o técnico confirmar antes disso, o alerta não escala. Sem internet, o cartão continua em "Prazo encerrado" até a conexão voltar. Alertas que já abrem como Crítico e avisos não têm contador.
 
@@ -1200,7 +1200,7 @@ Esta seção consolida o diagnóstico rápido e as ações corretivas para as fa
 | Sintoma | Causa provável | O que fazer |
 | :--- | :--- | :--- |
 | **Display e todos os LEDs apagados** | Ausência de alimentação elétrica, cabo USB somente de carga (ou com mau contato) ou carregador abaixo de 5 V / 1 A | Conferir a tomada, trocar o cabo USB por um cabo de dados íntegro e usar carregador USB de **5 V e pelo menos 1 A** (Seção 3.3). |
-| **LED verde aceso e vermelho piscando** | Reinícios sucessivos do `ESP32` (queda de tensão da fonte, curto em sensor ou acionamento repetido do watchdog) | Trocar o carregador por fonte estável de 5 V / ≥ 1 A. Se persistir, desligar da tomada, inspecionar se não há fios soltos ou curto entre `3,3 V`, `5 V` e `GND` (Seção 2, Passo 12) e acionar a equipe técnica. |
+| **LED verde aceso e vermelho piscando** | Três reinícios seguidos do `ESP32` por travamento do programa (watchdog ou falha do programa); queda de energia ou da fonte não conta | Desligar da tomada, inspecionar se não há fios soltos ou curto entre `3,3 V`, `5 V` e `GND` (Seção 2, Passo 12) e acionar a equipe técnica. |
 | **Display aceso, mas sem texto ou com quadrados escuros** | Trimpot de contraste atrás do módulo I2C do LCD desajustado ou falha nos fios `SDA`/`SCL` (`GPIO 21`/`22`) | Girar suavemente o trimpot azul atrás do LCD até o texto aparecer. Se continuar em branco, desligar o kit e conferir alimentação `5 V` no LCD e os fios `SDA`/`SCL` (Passo 4 da Seção 2). |
 | **Botão de troca de tela não responde** | Mau contato no botão (`GPIO 35`) ou no filtro RC (`R3`/`R4`/`C1`), ou botão pressionado por tempo longo (abrindo o portal Wi-Fi) | Dar um **toque curto** para alternar telas; para abrir/fechar o portal Wi-Fi, segurar por **10 segundos**. Se não responder, desligar a energia e conferir o Passo 3 da Seção 2. |
 | **Um sensor ou o display sem energia, com os fios no lugar certo** | Protoboard com os trilhos de alimentação cortados no meio | Com o multímetro em continuidade, conferir se cada trilho conduz de ponta a ponta. Se não conduzir, ligar as duas metades com um fio (Passo 1 da Seção 2). |
@@ -1234,18 +1234,18 @@ Esta seção consolida o diagnóstico rápido e as ações corretivas para as fa
 | **Tensão ou corrente diferente da medida com multímetro ou alicate** | Os fatores de calibração da tensão e da corrente ainda são provisórios, e qualquer ajuste no trimpot do `ZMPT101B` exige nova calibração. Nos testes, a corrente foi comparada com o alicate só em ordem de grandeza ([CT41](documentacao.md#ct41)). | Anotar os dois valores e chamar a equipe técnica para recalibrar. Não girar o trimpot do `ZMPT101B`. |
 | **Aviso `SD!` no fim da segunda linha do display (LEDs verde e amarelo acesos)** | Cartão microSD ausente, mal encaixado ou formatado fora do padrão **FAT32** | Desligar o dispositivo, retirar e reencaixar o cartão microSD com firmeza. Se o aviso retornar, testar o cartão em um computador e formatá-lo em **FAT32** (lembrando que, enquanto `SD!` estiver ativo, medições feitas sem internet não ficam guardadas localmente). |
 | **`SD: ERRO` ao ligar, ou `SD!` que não some com o cartão encaixado** | Mau contato nos fios do leitor microSD. Nos testes, um fio solto impediu o cartão de ser reconhecido ([CT34](documentacao.md#ct34)), e o fio MISO (`GPIO 19`) solto deu o mesmo aviso ([CT35](documentacao.md#ct35)). | Desligar, reencaixar com firmeza os fios do leitor (Passo 5 da Seção 2) e ligar de novo. Enquanto isso, o dispositivo continua medindo, mas não guarda nada no cartão. |
-| **Medições offline ainda não apareceram no painel após a internet voltar** | O dispositivo está sincronizando e reenviando a fila FIFO do cartão microSD em lotes com confirmação (`PUBACK`) | Aguardar alguns ciclos com o LED verde aceso (sem `SD!`). O reenvio é automático e protegido contra duplicação no banco; caso não sincronize após alguns minutos, conferir o LED azul (comunicação com o broker) e acionar a equipe técnica. |
+| **Medições offline ainda não apareceram no painel após a internet voltar** | O dispositivo está sincronizando e reenviando a fila FIFO do cartão microSD em lotes com confirmação (`PUBACK`) | Aguardar alguns ciclos com o LED verde aceso (sem `SD!`). O reenvio é automático e protegido contra duplicação no banco; caso não sincronize após alguns minutos, conferir os LEDs amarelo e azul (comunicação com o broker) e acionar a equipe técnica. |
 
 ### 7.4. Painel web, acesso, alertas e aplicativo offline (PWA)
 
 | Sintoma | Causa provável | O que fazer |
 | :--- | :--- | :--- |
-| **Erro de permissão (`Acesso negado` / HTTP 403) ao abrir uma página** | Tentativa de acessar rota pertencente a outro perfil (por exemplo, Técnico tentando abrir relatórios ESG ou Fechamento) | Usar o menu próprio do seu perfil (**Técnico de Manutenção**, **Coordenador de Facilities** ou **Consultor de Sustentabilidade**). Caso o papel cadastrado esteja incorreto, solicitar ajuste ao administrador da plataforma. |
+| **Erro de permissão (`Acesso negado` / HTTP 403) ao abrir uma página** | Tentativa de acessar rota pertencente a outro perfil (por exemplo, Técnico tentando abrir relatórios ESG ou Fechamento) | Usar o menu próprio do seu perfil (**Técnico(a) de manutenção**, **Gestor(a) de facilities** ou **Consultor(a) de sustentabilidade ESG**). Caso o papel cadastrado esteja incorreto, solicitar ajuste à equipe técnica. |
 | **"Esta conta Google não está cadastrada na plataforma" ao clicar em *Entrar com Google*** | O e-mail da conta Google ainda não foi pré-cadastrado na plataforma (política *fail-closed* de segurança) | Solicitar à equipe responsável o pré-cadastro do e-mail institucional no perfil correspondente ou utilizar o login por e-mail e senha cadastrado. |
 | **Código da verificação em 2 etapas (2FA) recusado** | Relógio do celular dessincronizado, código já utilizado na mesma janela de 30 s (proteção anti-replay) ou bloqueio temporário após 5 tentativas incorretas | Ativar a data/hora automática no celular, aguardar o próximo código de 6 dígitos no app autenticador ou usar um dos **8 códigos de recuperação** de uso único salvos na ativação. |
 | **Equipamento marcado como `Desconectado` no painel** | Mais de **3 ciclos de leitura** sem receber telemetria do dispositivo: 30 s na bancada (ciclo de 10 s) ou 90 s se o ciclo do dispositivo não estiver cadastrado. Também acontece com a ingestão MQTT temporariamente inativa | Ir até o dispositivo e checar os LEDs (Seção 7.2). Se o dispositivo estiver com LED verde normal e a plataforma em nuvem estiver em modo apenas web (*serverless*), confirmar com a equipe técnica se o serviço persistente de ingestão MQTT está ativo. |
-| **Buzzer tocando ou LED amarelo piscando sem alerta novo visível no app** | Alerta Crítico (5 s contínuos), aviso (grupos de bipes por 5 s), teste remoto da equipe técnica ou limite local de temperatura da bancada | Atualizar a fila **Alertas** no app (Seção 5.4). Se houver alerta aberto, confirmar o atendimento dentro da janela de **30 minutos** (para evitar escalonamento automático ao Coordenador). Se não houver alerta aberto, confirmar com a equipe técnica se houve teste de LED/buzzer. |
-| **Ação registrada no celular aparece como "envio pendente" (modo offline PWA)** | O celular estava sem internet no momento da confirmação do atendimento | Não fechar nem limpar os dados do navegador/app. Assim que o celular reconectar à internet, o aplicativo sincroniza automaticamente a fila pendente com o servidor. |
+| **Buzzer tocando ou LED amarelo piscando sem alerta novo visível no app** | Alerta Crítico (5 s contínuos), aviso (grupos de bipes por 5 s), teste da luz de alerta pelo(a) gestor(a) (quadro **Luz de alerta**) ou limite local de temperatura da bancada | Atualizar a fila **Alertas** no app (Seção 5.4). Se houver alerta aberto, confirmar o atendimento dentro do prazo (**30 minutos**, se o gestor não mudou em Limites de alerta) (para evitar escalonamento automático ao Coordenador). Se não houver alerta aberto, confirmar com o(a) gestor(a) se houve teste da luz de alerta. |
+| **Ação registrada no celular aparece como "envio pendente" (modo offline PWA)** | O celular estava sem internet no momento da confirmação do atendimento ou do registro da correção | Não fechar nem limpar os dados do navegador/app. Assim que o celular reconectar à internet, o aplicativo sincroniza automaticamente a fila pendente com o servidor. Também dá para tocar em **Sincronizar agora**. |
 
 ### 7.5. Fluxo de escalonamento e quando acionar a equipe técnica
 
