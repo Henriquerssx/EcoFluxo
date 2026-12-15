@@ -4814,7 +4814,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o circuito da bancada foi distribuído entre uma placa-base e quatro módulos de circuito impresso. Ela concentra as ligações do ESP32 com o buzzer, o leitor microSD e os módulos de interface, energia, ambiente e água. O cartão é inserido no leitor, que se conecta ao `J3` da placa-base. A placa de interface local é a primeira a ter a montagem registrada nesta seção.
+&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o circuito da bancada foi distribuído entre uma placa-base e quatro módulos de circuito impresso. Ela concentra as ligações do ESP32 com o buzzer, o leitor microSD e os módulos de interface, energia, ambiente e água. O cartão é inserido no leitor, que se conecta ao `J3` da placa-base. Esta seção apresenta o projeto das placas e detalha a interface local, o módulo de energia, a placa-base e o módulo de ambiente.
 
 #### 3.4.5.1. Placas de circuito impresso do protótipo físico
 
@@ -4836,31 +4836,99 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;A placa de interface permite consultar as medições no LCD e acompanhar o estado do protótipo pelos cinco LEDs. O botão alterna as telas com um toque curto e abre ou fecha o portal Wi-Fi quando mantido pressionado.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A placa de interface recebe alimentação e sinais da placa-base pelo conector `J1`, ligado ao `J5` da placa-base, como previsto no projeto elétrico da Figura 32a. Os LEDs `D1` a `D5`, usados para indicar a operação e as falhas locais ([**RF07**](#rf07)), têm resistores em série de 100 Ω no LED azul e 220 Ω nos demais. O botão `SW1` chega ao `GPIO 35` do ESP32 por um filtro RC formado por dois resistores de 10 kΩ e um capacitor de 100 nF, que reduz a trepidação do contato.
+&nbsp;&nbsp;&nbsp;&nbsp;A placa de interface recebe alimentação e sinais da placa-base pelo conector `J1`, ligado ao `J5` da placa-base, como previsto no projeto elétrico da Figura 33. Os LEDs `D1` a `D5`, usados para indicar a operação e as falhas locais ([**RF07**](#rf07)), têm resistores em série de 100 Ω no LED azul e 220 Ω nos demais. O botão `SW1` chega ao `GPIO 35` do ESP32 por um filtro RC formado por dois resistores de 10 kΩ e um capacitor de 100 nF, que reduz a trepidação do contato.
 
 &nbsp;&nbsp;&nbsp;&nbsp;O `J2` conecta a placa de interface ao adaptador I2C do LCD 16×2. A ordem dos pinos no esquemático, a partir do pino 1, é `GND`, `+5 V`, `SDA` e `SCL`. Antes de conectar o visor ao ESP32, confira o nível de `SDA` e `SCL`. Se o adaptador tiver resistores de pull-up para 5 V, use um conversor de nível bidirecional entre o adaptador e o ESP32. [Guia de montagem do LCD](outros/montagem-prototipo-fisico.md#display-lcd-i2c)
 
 <div align="center">
-<sub>Figura 32a – Esquemático elétrico da placa de interface local</sub><br>
+<sub>Figura 33 – Esquemático elétrico da placa de interface local</sub><br>
 <a href="../assets/computacao/prototipo-final/pcb-interface-esquematico.svg"><img src="../assets/computacao/prototipo-final/pcb-interface-esquematico.svg" alt="Esquemático KiCad da interface local com cinco LEDs, filtro RC do botão e conectores da placa-base e do LCD" width="900"></a><br>
-<sup>Fonte: elaborado pelos autores (2026), exportado do projeto KiCad.</sup>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;As Figuras 32b e 32c mostram a mesma placa após a montagem. Na face dos componentes, os LEDs aparecem na ordem branco, vermelho, amarelo, verde e azul, da esquerda para a direita. Na face inferior, observam-se as trilhas fresadas e os pontos de solda.
+&nbsp;&nbsp;&nbsp;&nbsp;As Figuras 34 e 35 mostram a mesma placa após a montagem. Na face dos componentes, os LEDs aparecem na ordem branco, vermelho, amarelo, verde e azul, da esquerda para a direita. Na face inferior, observam-se as trilhas fresadas e os pontos de solda.
 
-<table align="center">
-<tr>
-<td align="center"><sub>Figura 32b – Face dos componentes</sub></td>
-<td align="center"><sub>Figura 32c – Face do cobre</sub></td>
-</tr>
-<tr>
-<td align="center"><a href="../assets/computacao/prototipo-final/pcb-interface-face-componentes.jpeg"><img src="../assets/computacao/prototipo-final/pcb-interface-face-componentes.jpeg" alt="Face da placa de interface com cinco LEDs, botão, resistores e conectores" width="267" height="200"></a></td>
-<td align="center"><a href="../assets/computacao/prototipo-final/pcb-interface-face-cobre.jpeg"><img src="../assets/computacao/prototipo-final/pcb-interface-face-cobre-recorte.svg" alt="Recorte da face inferior da placa de interface com trilhas fresadas e pontos de solda" width="302" height="200"></a></td>
-</tr>
-<tr>
-<td colspan="2" align="center"><sup>Fonte: acervo do grupo (2026).</sup></td>
-</tr>
-</table>
+<div align="center">
+<sub>Figura 34 – Face dos componentes</sub> &nbsp; · &nbsp; <sub>Figura 35 – Face do cobre</sub><br>
+<a href="../assets/computacao/prototipo-final/pcb-interface-face-componentes.jpeg"><img src="../assets/computacao/prototipo-final/pcb-interface-face-componentes.jpeg" alt="Face da placa de interface com cinco LEDs, botão, resistores e conectores" width="267" height="200"></a> &nbsp; <a href="../assets/computacao/prototipo-final/pcb-interface-face-cobre.jpeg"><img src="../assets/computacao/prototipo-final/pcb-interface-face-cobre-recorte.svg" alt="Recorte da face inferior da placa de interface com trilhas fresadas e pontos de solda" width="302" height="200"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+##### PCB do módulo de energia
+
+&nbsp;&nbsp;&nbsp;&nbsp;O módulo de energia condiciona os sinais analógicos dos sensores de tensão e corrente para leitura pelo ESP32. O conector `J1` liga-se ao `J6` da placa-base. O esquemático da Figura 36 mostra essa ligação. A ordem a partir do pino 1 é `+5 V`, `+3,3 V`, `V_AC`, `GND` e `I_AC`.
+
+&nbsp;&nbsp;&nbsp;&nbsp;O sensor de tensão `ZMPT101B` conecta-se ao soquete `U1` pelos pinos `VCC` (5 V), `OUT` e `GND`. Um divisor com dois resistores de 10 kΩ reduz o sinal de saída antes da leitura no `GPIO 36` (`V_AC`). O sensor de corrente `SCT-013` conecta-se ao jack P2 externo, cujos fios chegam ao `J2`. A ponta do jack leva o sinal ao `GPIO 39` (`I_AC`), a manga recebe a tensão de polarização e o anel fica livre. Um divisor de 10 kΩ e 6,8 kΩ ligado a 3,3 V gera a polarização. Um capacitor de 10 µF fica em paralelo com o resistor de 6,8 kΩ.
+
+<div align="center">
+<sub>Figura 36 – Esquemático elétrico da PCB do módulo de energia</sub><br>
+<a href="../assets/computacao/prototipo-final/modulo-energia.svg"><img src="../assets/computacao/prototipo-final/modulo-energia.svg" alt="Esquemático KiCad do módulo de energia com conectores da placa-base, do ZMPT101B e do jack P2 do SCT-013" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;O [guia de montagem](outros/montagem-prototipo-fisico.md) detalha as ligações do SCT-013 e do ZMPT101B.
+
+
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 37 mostra a face dos componentes da PCB na montagem em bancada, com o módulo de tensão ZMPT101B e o sensor de corrente SCT-013. A Figura 38 mostra a face do cobre, onde se observam as trilhas fresadas e os pontos de solda.
+
+<div align="center">
+<sub>Figura 37 – Face dos componentes na montagem em bancada</sub> &nbsp; · &nbsp; <sub>Figura 38 – Face do cobre</sub><br>
+<a href="../assets/computacao/prototipo-final/pcb-energia-face-componentes.jpeg"><img src="../assets/computacao/prototipo-final/pcb-energia-face-componentes.jpeg" alt="Face dos componentes da PCB de energia ligada ao módulo ZMPT101B e ao sensor SCT-013 na bancada" width="180"></a> &nbsp; <a href="../assets/computacao/prototipo-final/pcb-energia-face-cobre.jpeg"><img src="../assets/computacao/prototipo-final/pcb-energia-face-cobre.jpeg" alt="Face do cobre da PCB de energia com trilhas fresadas e pontos de solda" width="180"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+
+##### Placa-base
+
+&nbsp;&nbsp;&nbsp;&nbsp;A placa-base reúne o ESP32, o leitor microSD e o buzzer, além de distribuir alimentação e sinais aos módulos do protótipo. O ESP32 encaixa-se nas duas barras centrais, `J1` e `J2`. A Figura 39 apresenta as ligações do projeto, e as Figuras 40 e 41 mostram a montagem em bancada e a face do cobre.
+
+| Conector | Componente ou módulo |
+|---|---|
+| `J3` | Leitor microSD |
+| `J4` | Buzzer |
+| `J5` | Placa de interface local |
+| `J6` | Módulo de energia |
+| `J7` | Adaptador XY-K485 do medidor ultrassônico |
+| `J8` | Módulo de ambiente |
+| `J9` | Sensor de vazamento |
+| `J10` | Módulo de água por pulso |
+
+<div align="center">
+<sub>Figura 39 – Esquemático elétrico da placa-base</sub><br>
+<a href="../assets/computacao/prototipo-final/pcb-placa-base.svg"><img src="../assets/computacao/prototipo-final/pcb-placa-base.svg" alt="Esquemático KiCad da placa-base" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+<div align="center">
+<sub>Figura 40 – Face dos componentes da placa-base</sub> &nbsp; · &nbsp; <sub>Figura 41 – Face do cobre da placa-base</sub><br>
+<a href="../assets/computacao/prototipo-final/pcb-placa-base-face-componentes.jpeg"><img src="../assets/computacao/prototipo-final/pcb-placa-base-face-componentes.jpeg" alt="Placa-base na bancada com ESP32, leitor microSD, buzzer e cabos dos módulos" width="180"></a> &nbsp; <a href="../assets/computacao/prototipo-final/pcb-placa-base-face-cobre.jpeg"><img src="../assets/computacao/prototipo-final/pcb-placa-base-face-cobre.jpeg" alt="Face do cobre da placa-base com trilhas fresadas e pontos de solda" width="180"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+##### PCB do módulo de ambiente
+
+&nbsp;&nbsp;&nbsp;&nbsp;O módulo de ambiente reúne três sensores no barramento I²C secundário do ESP32 (`Wire1`), compartilhando alimentação de 3,3 V, terra e as linhas `SCL` e `SDA`. O `J1` do módulo liga-se ao `J8` da placa-base, pino a pino. A ordem a partir do pino 1 é `GND`, `+3,3 V`, `SCL` e `SDA`.
+
+| Soquete | Sensor | Grandeza medida |
+|---|---|---|
+| `U1` (4 pinos) | AHT10 | Temperatura e umidade do ar |
+| `U2` (6 pinos) | VL53L0X | Distância |
+| `U3` (8 pinos) | MPU-6050 (GY-521) | Aceleração |
+
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 42 mostra as conexões do barramento. As Figuras 43 e 44 registram os três sensores encaixados e as trilhas fresadas na face do cobre.
+
+<div align="center">
+<sub>Figura 42 – Esquemático elétrico da PCB do módulo de ambiente</sub><br>
+<a href="../assets/computacao/prototipo-final/pcb-modulo-ambiente.svg"><img src="../assets/computacao/prototipo-final/pcb-modulo-ambiente.svg" alt="Esquemático KiCad da PCB do módulo de ambiente" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+<div align="center">
+<sub>Figura 43 – Face dos componentes da PCB do módulo de ambiente</sub> &nbsp; · &nbsp; <sub>Figura 44 – Face do cobre da PCB do módulo de ambiente</sub><br>
+<a href="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-componentes.jpeg"><img src="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-componentes.jpeg" alt="Placa de ambiente com os módulos AHT10, VL53L0X e GY-521 encaixados" width="180"></a> &nbsp; <a href="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-cobre.jpeg"><img src="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-cobre.jpeg" alt="Face do cobre da placa de ambiente com trilhas fresadas e soldas dos conectores" width="180"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
 
 #### 3.4.5.2. Vídeo de funcionamento do protótipo final
 
@@ -5183,7 +5251,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 &nbsp;&nbsp;&nbsp;&nbsp;O circuito foi montado em protoboard com os componentes dimensionados na seção 6.1.3 e alimentado pelo terminal nominal de 5 V da ESP32 DevKit, com retorno ao GND. Nesse terminal, foi medida uma tensão de **4,64 V**.
 
 <div align="center">
-<sub>Figura 33 – Esquema elétrico do circuito RC</sub><br>
+<sub>Figura 45 – Esquema elétrico do circuito RC</sub><br>
 <a href="../assets/anexos_fisica/esquema_RC.png"><img src="../assets/anexos_fisica/esquema_RC.png" alt="Esquema RC: resistores em paralelo, capacitor polarizado e voltímetro" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5214,13 +5282,13 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 </div>
 
 <div align="center">
-<sub>Figura 34 – Visão geral da montagem física do circuito RC</sub><br>
+<sub>Figura 46 – Visão geral da montagem física do circuito RC</sub><br>
 <a href="../assets/anexos_fisica/circuito_completo.jpeg"><img src="../assets/anexos_fisica/circuito_completo.jpeg" alt="Visão geral da montagem física do circuito RC" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 <div align="center">
-<sub>Figura 35 – Detalhamento das conexões do circuito RC</sub><br>
+<sub>Figura 47 – Detalhamento das conexões do circuito RC</sub><br>
 <a href="../assets/anexos_fisica/circuito_detalhado.jpeg"><img src="../assets/anexos_fisica/circuito_detalhado.jpeg" alt="Detalhamento das conexões do circuito RC" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5252,7 +5320,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 &nbsp;&nbsp;&nbsp;&nbsp;O procedimento buscou aproximar a condição inicial de um capacitor descarregado e alinhar a contagem ao início da carga. Entretanto, não foram registrados o valor da tensão residual nem a diferença de tempo entre os acionamentos, de modo que possíveis efeitos dessas grandezas não puderam ser quantificados.
 
 <div align="center">
-<sub>Figura 36 – Instrumentação e referência temporal da coleta</sub><br>
+<sub>Figura 48 – Instrumentação e referência temporal da coleta</sub><br>
 <a href="../assets/anexos_fisica/circuito_cronometro.jpeg"><img src="../assets/anexos_fisica/circuito_cronometro.jpeg" alt="Montagem do circuito com multímetro e cronômetro" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5319,7 +5387,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 </div>
 
 <div align="center">
-<sub>Figura 37 – Curva experimental de carregamento do capacitor</sub><br>
+<sub>Figura 49 – Curva experimental de carregamento do capacitor</sub><br>
 <a href="../assets/anexos_fisica/grafico_RC_experimental.png"><img src="../assets/anexos_fisica/grafico_RC_experimental.png" alt="Curva experimental de carregamento do capacitor" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5347,7 +5415,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 </div>
 
 <div align="center">
-<sub>Figura 38 – Comparação das previsões com fontes de 5 V e 4,64 V e dos pontos experimentais</sub><br>
+<sub>Figura 50 – Comparação das previsões com fontes de 5 V e 4,64 V e dos pontos experimentais</sub><br>
 <a href="../assets/anexos_fisica/grafico_RC_comparativo.png"><img src="../assets/anexos_fisica/grafico_RC_comparativo.png" alt="Pontos experimentais e curvas teóricas com fontes de 5 V e 4,64 V, ambas com constante de tempo de 61,14 s" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5371,7 +5439,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <p align="center">E<sub>%</sub> = |&tau;<sub>exp</sub>&minus;&tau;<sub>teo</sub>|/&tau;<sub>teo</sub> &middot; 100<br> = |67,93617&minus;61,14087|/61,14087 &middot; 100<br> &asymp; 11,11%</p>
 
 <div align="center">
-<sub>Figura 39 – Ajuste exponencial dos dados experimentais</sub><br>
+<sub>Figura 51 – Ajuste exponencial dos dados experimentais</sub><br>
 <a href="../assets/anexos_fisica/grafico_RC_ajuste.png"><img src="../assets/anexos_fisica/grafico_RC_ajuste.png" alt="Ajuste exponencial dos dados experimentais" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5394,7 +5462,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 #### 6.1.8. Discussão dos resultados
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os dados reproduzem a forma crescente e progressivamente mais lenta esperada para a carga de um capacitor. Entretanto, a Figura 38 mostra um desvio sistemático: as medições permanecem abaixo da curva ideal. A análise deve distinguir a **velocidade de aproximação à tensão final**, representada por τ, da **tensão assintótica**, representada por A no ajuste.
+&nbsp;&nbsp;&nbsp;&nbsp;Os dados reproduzem a forma crescente e progressivamente mais lenta esperada para a carga de um capacitor. Entretanto, a Figura 50 mostra um desvio sistemático: as medições permanecem abaixo da curva ideal. A análise deve distinguir a **velocidade de aproximação à tensão final**, representada por τ, da **tensão assintótica**, representada por A no ajuste.
 
 **Tempo de carregamento**
 
