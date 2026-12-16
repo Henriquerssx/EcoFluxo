@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montagem do EcoFluxo, passo a passo</title>
+<meta name="description" content="Manual interativo de montagem do dispositivo EcoFluxo: as placas de circuito impresso em 3D se montam conforme você rola a página.">
+<meta name="theme-color" content="#072F3A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%230B4A5A'/%3E%3Cpath d='M14.5 22.5a11 11 0 0 1 11 11' fill='none' stroke='%23fff' stroke-width='4.4' stroke-linecap='round'/%3E%3Cpath d='M14.5 13.5a20 20 0 0 1 20 20' fill='none' stroke='%23fff' stroke-width='4.4' stroke-linecap='round'/%3E%3Ccircle cx='15.5' cy='32.5' r='4.4' fill='%23E30613'/%3E%3C/svg%3E">
+<style>
+{{ESTILO}}
+</style>
+</head>
+<body>
+<a class="pular" href="#passo-1">Pular para o passo 1</a>
+
+<header class="topo">
+  <a class="marca" href="#inicio" aria-label="EcoFluxo, voltar ao início">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0B4A5A"/><path d="M14.5 22.5a11 11 0 0 1 11 11" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/><path d="M14.5 13.5a20 20 0 0 1 20 20" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/><circle cx="15.5" cy="32.5" r="4.4" fill="#E30613"/></svg>
+    <span>EcoFluxo</span>
+  </a>
+  <nav class="atalhos" aria-label="Seções">
+    <a href="#passo-1">Montagem</a>
+    <a href="#display">Display</a>
+    <a href="#leds">LEDs</a>
+    <a href="#problemas">Problemas</a>
+    <a href="{{MANUAL}}">Manual completo</a>
+  </nav>
+</header>
+
+<canvas id="cena" aria-hidden="true"></canvas>
+<div id="rotulos" aria-hidden="true"></div>
+<div class="progresso" aria-hidden="true"><span></span></div>
+<nav class="trilho" aria-label="Passos da montagem"><ol id="trilho"></ol></nav>
+
+<main id="conteudo">
+  <section id="inicio" class="secao abertura" data-t0="0" data-t1="0.5">
+    <div class="coluna">
+      <h1>Monte o dispositivo EcoFluxo</h1>
+      <p class="chamada">Role a página e acompanhe a montagem: a cada passo, uma peça se encaixa na placa-base. As placas em 3D foram geradas dos mesmos arquivos usados para fabricá-las.</p>
+      <p class="apoio">A placa-base e os quatro módulos chegam já soldados. Você encaixa o ESP32, o leitor de cartão e o buzzer, liga cada módulo por cabos e encaixa os sensores.</p>
+      <p class="dica" id="dica-rolar">Role para começar</p>
+    </div>
+  </section>
+
+  <section id="cuidados" class="secao" data-t0="0.5" data-t1="1">
+    <div class="coluna">
+      <article class="cartao">
+        <h2 class="titulo-secao">Antes de começar</h2>
+        <ul class="cuidados" id="lista-cuidados"></ul>
+      </article>
+    </div>
+  </section>
+
+  <div id="passos"></div>
+
+  <section id="display" class="secao interativa" data-t0="10" data-t1="11">
+    <div class="coluna">
+      <article class="cartao">
+        <h2 class="titulo-secao">Confira cada tela do display</h2>
+        <p>Com tudo ligado, cada toque curto no botão da placa de interface passa para a tela seguinte. Use o botão abaixo, ou clique no botão da placa em 3D, para ver o que cada tela deve mostrar e como testar o sensor dela.</p>
+        <div class="visor" id="visor" role="img" aria-live="polite"><span></span><span></span></div>
+        <div class="controles">
+          <button type="button" class="botao" id="tela-anterior">Tela anterior</button>
+          <button type="button" class="botao principal" id="tela-seguinte">Próxima tela</button>
+        </div>
+        <dl class="ficha" id="ficha-tela"></dl>
+        <p class="rodape-cartao" id="nota-tabela6"></p>
+      </article>
+    </div>
+  </section>
+
+  <section id="leds" class="secao interativa" data-t0="11" data-t1="12">
+    <div class="coluna">
+      <article class="cartao">
+        <h2 class="titulo-secao">O que os LEDs querem dizer</h2>
+        <p>Escolha a combinação que aparece no seu dispositivo. Os LEDs da placa acendem e piscam no mesmo ritmo do dispositivo de verdade.</p>
+        <div class="combinacoes" id="combinacoes" role="group" aria-label="Combinações de LEDs (Tabela 7)"></div>
+        <div class="resposta" id="resposta-led" aria-live="polite"></div>
+        <p class="rodape-cartao" id="nota-tabela7"></p>
+      </article>
+    </div>
+  </section>
+
+  <section id="problemas" class="secao larga" data-t0="12" data-t1="13">
+    <div class="coluna">
+      <article class="cartao">
+        <h2 class="titulo-secao">Algo deu errado?</h2>
+        <p>Procure pelo que você está vendo: a mensagem do display, a cor do LED ou o nome do sensor. As respostas são as da Seção 7 do manual.</p>
+        <label class="busca">
+          <span>Buscar um sintoma</span>
+          <input type="search" id="busca" placeholder="Ex.: SEM LEITURA, amarelo, cartão" autocomplete="off">
+        </label>
+        <div class="filtros" id="filtros" role="group" aria-label="Filtrar por assunto"></div>
+        <p class="contagem" id="contagem" aria-live="polite"></p>
+        <div id="lista-problemas"></div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="coluna">
+    <p id="fonte-manual"></p>
+    <p>As placas em 3D vêm dos arquivos KiCad em <a href="{{PCB}}">src/hardware/pcb</a>. Os sensores e o ESP32 são modelos simplificados.</p>
+    <p>Grupo HydroVolt, Inteli, 2026.</p>
+  </div>
+</footer>
+
+<noscript><p class="sem-script">Esta página precisa de JavaScript. O mesmo conteúdo está no <a href="{{MANUAL}}">manual de instruções</a>.</p></noscript>
+
+<p class="sem-script" id="sem-suporte" hidden>Este navegador é antigo demais para abrir esta página. Use o Chrome, o Edge, o Firefox ou o Safari atualizados, ou leia o <a href="{{MANUAL}}">manual de instruções</a>.</p>
+
+{{SCRIPTS}}
+</body>
+</html>
