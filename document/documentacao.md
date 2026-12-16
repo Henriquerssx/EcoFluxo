@@ -5173,7 +5173,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 #### 3.4.5.6. Casos de teste complementares do protótipo físico
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os casos abaixo definem os procedimentos para validar a medição de vibração e a operação normal no celular do técnico. Os resultados serão registrados após a execução.
+&nbsp;&nbsp;&nbsp;&nbsp;Os casos abaixo registram os procedimentos, resultados e evidências da sinalização de falha do MPU-6050, da operação normal no celular do técnico e do acionamento sonoro do buzzer.
 
 <a id="ct57"></a>
 
