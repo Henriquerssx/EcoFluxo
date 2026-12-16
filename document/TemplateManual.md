@@ -56,9 +56,9 @@ O kit tem um módulo central (o `ESP32`), que lê os sensores e manda os dados p
 
 <div align="center">
 
-*Figura 1: Protótipo de bancada da solução EcoFluxo em sua configuração base. Aparecem o ESP32, os LEDs, o botão, o display LCD, o leitor microSD, o sensor de vazão YF-S201, o sensor de vazamento, o sensor de tensão ZMPT101B, o sensor ambiental AHT10 e o sensor de distância VL53L0X. O acelerômetro MPU-6050 e o medidor ultrassônico TUF-2000M com conversor XY-K485, integrados na versão completa do kit, estão detalhados nos Passos 10 e 11 da Seção 2.*
+*Figura 1: Protótipo EcoFluxo montado na placa de circuito impresso, com os componentes numerados: 1. sensor de tensão ZMPT101B; 2. sensor de corrente SCT-013-030; 3. sensor de vazamento; 4. sensor de vazão YF-S201; 5. módulo de ambiente, com o AHT10, o VL53L0X e o MPU-6050; 6. medidor ultrassônico TUF-2000M; 7. transdutores TM-1 do TUF-2000M; 8. placa-base com o ESP32 e o buzzer; 9. placa de interface, com os LEDs e o botão; 10. display LCD; 11. conversor XY-K485.*
 
-![Figura 1 - Protótipo de bancada da solução EcoFluxo](../assets/computacao/prototipo-mqtt/prototipo-completo.jpg)
+![Figura 1 - Protótipo EcoFluxo montado na placa de circuito impresso](../assets/computacao/prototipo-final/montagem-geral-anotada.svg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -80,17 +80,17 @@ O kit tem um módulo central (o `ESP32`), que lê os sensores e manda os dados p
 | **10** | Luzes Indicadoras, LEDs 5 mm (`S01`, `S02`, `S03`, `S04`, `S06`) | <img src="../assets/manual/leds-sinalizacao.png" alt="LEDs de sinalização" width="80"> | 5 (1 por cor) | **Sinalizadores visuais de estado:** verde (normal), amarelo (alerta, sem Wi-Fi ou cartão), vermelho (falha de sensor), azul (sem servidor e erros) e branco (perfil de sensores gravado). As combinações estão no Guia de instalação (Seção 3.6). |
 | **11** | Botão Tátil 6×6 mm (`BTN1`) | <img src="../assets/manual/botao-tactil.png" alt="Botão tátil" width="80"> | 1 | **Troca de tela e configuração do Wi-Fi:** um toque curto muda a tela do visor; segurar por 10 segundos abre o portal de configuração do Wi-Fi pelo celular (Seção 4). |
 | **12** | Leitor de Cartão microSD (`SD1`) + Cartão 16 GB | <img src="../assets/manual/leitor-cartao-sd.png" alt="Leitor microSD" width="80"> <img src="../assets/manual/cartao-microsd.png" alt="Cartão microSD" width="80"> | 1 conj. | **Gravação local de contingência:** grava automaticamente as medições em arquivos CSV no cartão de 16 GB, preservando o histórico durante quedas de Wi-Fi ou internet. Quando a conexão volta, o dispositivo manda sozinho para a plataforma o que ficou guardado. |
-| **13** | Resistores de Apoio, Grupo 1 (`R1` a `R7`) | <img src="../assets/manual/resistor-10k.png" alt="Resistor 10 kΩ" width="80"> | 7 | **Proteção e adequação de sinais:** peças de apoio usadas para ajustar os sinais dos sensores de água, tensão, corrente e do botão para níveis seguros ao controlador. Os valores e ligações constam no Guia de montagem (Seção 2). |
-| **14** | Resistor de Apoio, Grupo 2 (`R8`) | <img src="../assets/manual/resistor-6k8.png" alt="Resistor 6,8 kΩ" width="80"> | 1 | **Ajuste do sensor de corrente:** atua junto ao circuito de apoio do sensor de corrente para garantir leituras estáveis (detalhes na Seção 2). |
-| **15** | Resistores de Proteção dos LEDs (`R9` a `R13`) | <img src="../assets/manual/leds-sinalizacao.png" alt="Resistores dos LEDs" width="80"> | 5 | **Proteção das luzes indicadoras:** limitam a energia que chega a cada um dos cinco LEDs para evitar que queimem durante o uso contínuo (detalhes na Seção 2). |
-| **16** | Capacitores de Estabilização (`C1` e `C2`) | <img src="../assets/manual/capacitor-100nf.png" alt="Capacitor 100 nF" width="80"> <img src="../assets/manual/capacitor-10uf.png" alt="Capacitor 10 µF" width="80"> | 2 (1 de cada) | **Filtragem e estabilidade:** evitam acionamentos falsos ao apertar o botão e estabilizam a leitura do sensor de corrente elétrica (detalhes na Seção 2). |
-| **17** | Conector Fêmea para Sensor de Corrente (`J1`) | <img src="../assets/manual/jack-p2.png" alt="Conector jack P2" width="80"> | 1 | **Conexão rápida do sensor de corrente:** recebe o plugue do sensor `SCT-013-030`, facilitando o encaixe e a substituição em campo. |
+| **13** | Placa-Base de Circuito Impresso | <img src="../assets/computacao/prototipo-final/pcb-placa-base-face-componentes.jpeg" alt="Placa-base" width="80"> | 1 | **Centro das ligações do dispositivo:** recebe o `ESP32 DevKitC`, o leitor de cartão e o buzzer e tem um conector para cada módulo ou sensor (`J3` a `J10`). Chega já soldada (Seção 2). |
+| **14** | Placa de Interface | <img src="../assets/computacao/prototipo-final/pcb-interface-face-componentes.jpeg" alt="Placa de interface" width="80"> | 1 | **Interface local:** reúne os cinco LEDs com os seus resistores, o botão com o filtro contra trepidação e o conector do display. Liga ao `J5` da placa-base (Passo 3 da Seção 2). |
+| **15** | Módulo de Energia | <img src="../assets/computacao/prototipo-final/pcb-energia-face-componentes.jpeg" alt="Módulo de energia" width="80"> | 1 | **Condicionamento dos sinais de energia:** recebe o `ZMPT101B` e o jack P2 do `SCT-013-030` e ajusta os dois sinais para níveis seguros ao controlador. Liga ao `J6` da placa-base (Passo 4 da Seção 2). |
+| **16** | Módulo de Ambiente | <img src="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-componentes.jpeg" alt="Módulo de ambiente" width="80"> | 1 | **Base dos sensores do ambiente:** recebe o `AHT10`, o `VL53L0X` e o `MPU-6050`, que dividem os mesmos fios. Liga ao `J8` da placa-base (Passo 5 da Seção 2). |
+| **17** | Módulo de Água por Pulso | <img src="../assets/computacao/prototipo-final/pcb-modulo-agua-face-componentes.jpeg" alt="Módulo de água" width="80"> | 1 | **Ligação do sensor de vazão:** recebe os fios do `YF-S201` e reduz os pulsos de 5 V do sensor para um nível seguro ao controlador. Liga ao `J10` da placa-base (Passo 6 da Seção 2). |
 | **18** | Cabo de Força 2P (1,5 m) e Cabo USB de Dados | <img src="../assets/manual/cabo-plugue-2p.png" alt="Cabo com plugue 2P" width="80"> | 2 (1 de cada) | **Alimentação e atualização:** o cabo de força liga o sensor de tensão à tomada; o cabo USB alimenta o módulo central (ligado a um carregador de tomada 5 V) e permite atualizações pela equipe técnica. |
-| **19** | Placa de Encaixe, Protoboard (`PB1`) e Fios de Ligação | <img src="../assets/manual/protoboard-jumpers.png" alt="Protoboard e jumpers" width="80"> | 1 conj. | **Base de conexões do protótipo:** placa de encaixe e conjunto de fios (*jumpers*) que interligam todos os sensores ao módulo central sem necessidade de solda. |
+| **19** | Cabos de Ligação (*Jumpers*) | <img src="../assets/manual/cabos-jumpers.png" alt="Cabos de ligação" width="80"> | 1 conj. | **Ligação entre as placas:** cabos que ligam cada módulo e sensor ao seu conector na placa-base, pino 1 com pino 1, sem necessidade de solda (Seção 2). |
 | **20** | Ajustador Giratório, Potenciômetro (`E06`) | <img src="../assets/manual/potenciometro.svg" alt="Potenciômetro 10 kΩ" width="80"> | 1 | **Simulação de carga em testes:** usado na simulação do Wokwi para variar a carga de um equipamento. Não é lido no uso normal em campo, por isso não entra no Guia de montagem. |
 | **21** | Sinalizador Sonoro, Buzzer Ativo (`BZ1`) | <img src="../assets/manual/buzzer.svg" alt="Buzzer ativo" width="80"> | 1 | **Aviso sonoro no local:** toca por 5 segundos e para sozinho quando a plataforma abre um alerta Crítico, e, quando chega um aviso, repete grupos de bipes curtos por 5 segundos (2 bipes por grupo, ou 3 se o aviso for Crítico). Não mexe nos equipamentos do prédio (Seções 2.4 e 5.4). |
-| **22** | Medidor de Vazão Ultrassônico `TUF-2000M` com Transdutores `TM-1` (`UF1`) | <img src="../assets/manual/tuf-2000m.svg" alt="Medidor TUF-2000M com transdutores TM-1" width="80"> | 1 conj. | **Medição de água sem cortar o cano:** os dois transdutores `TM-1` são presos por fora do tubo (canos de DN50 a DN700), com gel acoplante, e o medidor calcula a vazão pelo ultrassom que atravessa a água; o dispositivo calcula o volume a partir dela. Conversa com o ESP32 pelo conversor `XY-K485` (Passo 11 da Seção 2 e Seção 3.4.8). |
-| **23** | Conversor TTL–RS485 `XY-K485` (`CV1`) | <img src="../assets/manual/xy-k485.svg" alt="Conversor XY-K485" width="80"> | 1 | **Ligação do medidor ultrassônico ao ESP32:** traduz os fios A e B do `TUF-2000M` para os pinos do ESP32. É alimentado no 3,3 V, nunca no 5 V (Passo 11 da Seção 2). |
+| **22** | Medidor de Vazão Ultrassônico `TUF-2000M` com Transdutores `TM-1` (`UF1`) | <img src="../assets/manual/tuf-2000m.svg" alt="Medidor TUF-2000M com transdutores TM-1" width="80"> | 1 conj. | **Medição de água sem cortar o cano:** os dois transdutores `TM-1` são presos por fora do tubo (canos de DN50 a DN700), com gel acoplante, e o medidor calcula a vazão pelo ultrassom que atravessa a água; o dispositivo calcula o volume a partir dela. Conversa com o ESP32 pelo conversor `XY-K485` (Passo 8 da Seção 2 e Seção 3.4.8). |
+| **23** | Conversor TTL–RS485 `XY-K485` (`CV1`) | <img src="../assets/manual/xy-k485.svg" alt="Conversor XY-K485" width="80"> | 1 | **Ligação do medidor ultrassônico ao ESP32:** traduz os fios A e B do `TUF-2000M` para os pinos do ESP32. É alimentado no 3,3 V, nunca no 5 V (Passo 8 da Seção 2). |
 
 <br>
 
@@ -126,10 +126,11 @@ A primeira entrega do manual é a versão 0.4, publicada em 19/11/2026. Desde en
 
 * **MPU-6050:** deixou de ser planejado e foi montado na bancada. Agora mede a vibração como aceleração RMS (item 8).
 * **Nomes e códigos:** todos os componentes passaram a usar os códigos da tabela de componentes da arquitetura, os mesmos do Guia de montagem, com nomes em linguagem simples.
-* **Itens agrupados como na tabela de componentes:** leitor e cartão microSD (item 12), capacitores (item 16) e cabos de força e USB (item 18). Os LEDs (item 10) e os resistores dos LEDs (item 15) passaram a ser itens separados.
+* **Itens agrupados como na tabela de componentes:** leitor e cartão microSD (item 12) e cabos de força e USB (item 18).
+* **Placa de circuito impresso:** a protoboard saiu do kit. Os resistores, os capacitores e o jack do sensor de corrente, que eram itens soltos, agora chegam soldados na placa-base e nos quatro módulos (itens 13 a 17), ligados por cabos (item 19). A Figura 1 passou a mostrar a montagem na placa, com os componentes numerados.
 * **Potenciômetro (`E06`):** que antes só aparecia nas notas, entrou na tabela (item 20).
 * **Buzzer ativo (`BZ1`):** entrou na tabela de componentes (item 21) para o aviso sonoro no local.
-* **Medidor ultrassônico `TUF-2000M` (`UF1`) e conversor `XY-K485` (`CV1`):** entraram na tabela (itens 22 e 23). Eles medem a água por fora do cano, sem cortar a tubulação (Passo 11 da Seção 2).
+* **Medidor ultrassônico `TUF-2000M` (`UF1`) e conversor `XY-K485` (`CV1`):** entraram na tabela (itens 22 e 23). Eles medem a água por fora do cano, sem cortar a tubulação (Passo 8 da Seção 2).
 * **Serviços (Seção 1.1.2):** entraram a rede Wi-Fi do edifício e o banco de dados com o nome da tabela de componentes; o serviço de ingestão em Python saiu, porque o backend passou a receber as medições diretamente.
 * **Figura 1:** a legenda passou a indicar quais componentes a foto mostra.
 * **Linguagem:** a abertura da seção e a Seção 1.1.1 foram reescritas em linguagem simples, sem os códigos de requisito.
@@ -203,7 +204,7 @@ Use uma das duas versões mais recentes do navegador, com os cookies permitidos,
 
 #### 1.2.7. Ligações dentro do dispositivo
 
-As ligações entre o ESP32 e cada sensor (pinos, endereços e resistores) estão na Tabela 3 e no esquemático geral (Figura 2), no Guia de montagem (Seção 2).
+As ligações entre o ESP32 e cada sensor (conectores, pinos e endereços) estão na Tabela 3 e no esquemático da placa-base (Figura 2), no Guia de montagem (Seção 2).
 
 ---
 
