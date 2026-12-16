@@ -73,6 +73,11 @@ const sb = {
       ilike: (campo, valor) => { if (campo === 'email') filtro.ilikeEmail = valor; return q; },
       is: (campo, valor) => { if (valor === null) exigeNull = campo; return q; },
       maybeSingle: executar,
+      // Consultas de revogação em audit_logs (authService): sem registros neste cenário.
+      in: () => q,
+      gte: () => q,
+      order: () => q,
+      limit: async () => ({ data: [], error: null }),
     };
     return q;
   },

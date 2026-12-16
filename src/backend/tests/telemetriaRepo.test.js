@@ -14,7 +14,8 @@ function criarBuilder(tabela) {
     select: (cols, opts) => { reg.select = { cols, opts }; return b; },
     eq: (k, v) => { reg.eqs.push([k, v]); return b; },
     neq: (k, v) => { reg.neqs.push([k, v]); return b; },
-    in: (k, v) => { reg.in = [k, v]; return b; },
+    in: (k, v) => { reg.in = [k, v]; (reg.ins ??= []).push([k, v]); return b; },
+    range: (de, ate) => { reg.range = [de, ate]; return b; },
     lte: (k, v) => { reg.lte = [k, v]; return b; },
     gt: (k, v) => { reg.gt = [k, v]; return b; },
     gte: (k, v) => { reg.gte = [k, v]; return b; },
@@ -78,4 +79,20 @@ test('RF06/RN08: diagnosticoMedicao contabiliza falhas STATUS_SENSOR_FAULT separ
   assert.equal(d.falhas, 2);
   assert.ok(chamadas.some(c => c.eqs.some(([k, v]) => k === 'status' && v === 'STATUS_SENSOR_FAULT')));
   assert.ok(chamadas.some(c => c.eqs.some(([k, v]) => k === 'status' && v === 'STATUS_NORMAL')));
+});
+
+test('Vibração: série só com leituras válidas dos ativos, paginada e em ordem cronológica; últimas por ativo e medição', async () => {
+  assert.deepEqual(await repo.leiturasValidasDosAtivos([], 'vibracao_rms', '2026-11-30T14:00:00Z', 2000), []);
+  const serie = await repo.leiturasValidasDosAtivos(['ar'], 'vibracao_rms', '2026-11-30T14:00:00Z', 2000);
+  assert.equal(serie.length, 1);
+  const c = chamadas[0];
+  assert.deepEqual(c.ins, [['asset_id', ['ar']]]);
+  assert.ok(c.eqs.some(([k, v]) => k === 'status' && v === 'STATUS_NORMAL'), 'falha de sensor fica fora da série (RN08)');
+  assert.ok(c.eqs.some(([k, v]) => k === 'tipo_medicao' && v === 'vibracao_rms'));
+  assert.deepEqual(c.gte, ['recorded_at', '2026-11-30T14:00:00Z']);
+  assert.deepEqual(c.range, [0, 999]);
+  chamadas = [];
+  await repo.ultimasDosAtivosDe(['ar'], ['vibracao_rms', 'vibracao_rms_x'], 40);
+  assert.deepEqual(chamadas[0].ins, [['asset_id', ['ar']], ['tipo_medicao', ['vibracao_rms', 'vibracao_rms_x']]]);
+  assert.equal(chamadas[0].limit, 40);
 });

@@ -20,7 +20,6 @@ const LINHA_CABECALHO = 3;
 const enc = new TextEncoder();
 const xml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string)
   // Caracteres de controle não são válidos em XML.
-  // eslint-disable-next-line no-control-regex
   .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
 
 /** Letra da coluna: 0 -> A, 26 -> AA. */

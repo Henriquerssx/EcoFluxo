@@ -21,6 +21,7 @@ import { auditar } from './auditoriaService.js';
 import { aoLiberar, carregarEscolhas, verificarLeitura } from './sensorAguaService.js';
 import { faixaDoPerfil, paraReferencia } from '../models/sensoresAgua.js';
 import { validarEventoBotao, registrarToque } from './botaoService.js';
+import { aprenderTopico, registrarCadastro, topicoAprendido } from './prefixoMqttService.js';
 
 const LOTE_MAX = 200;           // linhas por gravação
 const FILA_MAX = 5000;          // teto da fila em memória se o banco ficar fora do ar
@@ -46,12 +47,9 @@ let listaAtivos = [];           // ativos cadastrados (para a consolidação)
 let ativosPorId = new Map();
 let cadastroEm = 0;
 const avisados = new Map();     // device_code -> último aviso (evita repetir o log)
-const topicos = new Map();      // device_code -> 'jll/predio/bancada' (para o comando de LED de alerta)
 const bootAtual = new Map();    // device_code -> boot_id informado no último sync/pedido
 const maisRecente = new Map();  // device_code -> { boot, up } da leitura mais recente vista
 
-/** Prefixo dos tópicos de um dispositivo, aprendido das mensagens recebidas (ex.: jll/predio-01/bancada-01). */
-export const prefixoDoDispositivo = codigo => porCodigo.get(codigo)?.topico_mqtt || topicos.get(codigo) || null;
 let gravando = false;
 let loteAtual = [];             // lote em gravação (já fora da fila)
 
@@ -59,6 +57,7 @@ async function atualizarCadastro(forcar = false) {
   if (!forcar && Date.now() - cadastroEm < RECARGA_CADASTRO_MS) return;
   const [ds, as] = await Promise.all([dispositivos.listarAtivos(), ativos.listarComLocal()]);
   porCodigo = new Map(ds.map(d => [d.device_code, d]));
+  registrarCadastro(ds);   // tópico de cada dispositivo para os comandos (services/prefixoMqttService.js)
   listaAtivos = as;
   ativosPorId = new Map(as.map(a => [a.id, a]));
   cadastroEm = Date.now();
@@ -101,8 +100,8 @@ function descartarExcesso() {
  * @param {{ topico_mqtt?: string|null } | null | undefined} dispositivo  cadastro, se já carregado
  */
 export function origemConfere(codigo, prefixo, dispositivo = porCodigo.get(codigo)) {
-  const esperado = dispositivo?.topico_mqtt || topicos.get(codigo);
-  if (!esperado) { topicos.set(codigo, prefixo); return true; }
+  const esperado = dispositivo?.topico_mqtt || topicoAprendido(codigo);
+  if (!esperado) { aprenderTopico(codigo, prefixo); return true; }
   if (esperado === prefixo) return true;
   estadoIngestao.topicoIncorreto++;
   const chave = codigo + '@' + prefixo, ultimo = avisados.get(chave) ?? 0;

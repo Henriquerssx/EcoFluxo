@@ -11,7 +11,8 @@
 //      leituras da quarentena voltam para a fila de gravação;
 //   4. leitura incompatível com o perfil reconhecido (medição que ele não mede ou unidade não aceita) é
 //      rejeitada no log, sem pergunta: é payload inválido.
-import { supabase } from '../database/supabase.js';
+import * as sensoresRepo from '../repositories/sensorAguaRepository.js';
+import { bancoConfigurado } from '../repositories/banco.js';
 import * as dispositivosRepo from '../repositories/dispositivoRepository.js';
 import * as telemetriaRepo from '../repositories/telemetriaRepository.js';
 import * as ativosRepo from '../repositories/ativoRepository.js';
@@ -48,9 +49,9 @@ function avisarSemTabela(e) {
 
 /** Recarrega as escolhas da gestão do banco (no máximo uma vez por minuto, ou forçado). */
 export async function carregarEscolhas(forcar = false) {
-  if (!supabase || semTabela || (!forcar && Date.now() - carregadoEm < RECARGA_MS)) return;
+  if (!bancoConfigurado() || semTabela || (!forcar && Date.now() - carregadoEm < RECARGA_MS)) return;
   carregadoEm = Date.now();
-  const { data, error } = await supabase.from(TABELA).select('device_id, sensor_id_recebido, perfil, definido_por, definido_em');
+  const { data, error } = await sensoresRepo.listarEscolhas();
   if (error) { if (tabelaFaltando(error)) avisarSemTabela(error); else console.warn('[sensor de água] ' + error.message); return; }
   for (const l of data ?? []) {
     escolhas.set(chaveEscolha(l.device_id, l.sensor_id_recebido), { perfil: l.perfil, sensorId: l.sensor_id_recebido, dispositivoId: l.device_id, definidoPor: l.definido_por, definidoEm: l.definido_em });
@@ -140,10 +141,9 @@ export async function definirSensor({ dispositivo, sensorId, perfil }, usuario) 
   }
   const agora = new Date().toISOString();
   let persistido = false;
-  if (supabase && !semTabela) {
-    const { error } = await supabase.from(TABELA).upsert(
+  if (bancoConfigurado() && !semTabela) {
+    const { error } = await sensoresRepo.salvarEscolha(
       { device_id: d.id, sensor_id_recebido: sensorId, perfil, definido_por: usuario?.id ?? null, definido_em: agora },
-      { onConflict: 'device_id,sensor_id_recebido' },
     );
     if (error) { if (tabelaFaltando(error)) avisarSemTabela(error); else throw Object.assign(new Error('gravar escolha do sensor: ' + error.message), { status: 502 }); }
     else persistido = true;
@@ -220,7 +220,7 @@ export async function situacaoSensores() {
     perfis: Object.values(PERFIS).map(resumoPerfil),
     dispositivos,
     pendentes,
-    persistido: !!supabase && !semTabela,
+    persistido: bancoConfigurado() && !semTabela,
   };
 }
 
@@ -277,7 +277,7 @@ async function consolidar(d, agora) {
   await carregarEscolhas().catch(() => {});   // perfil dos sensor_id informados pela gestão
   const desde = new Date(agora.getTime() - d * 86400000).toISOString();
   let linhas, origem = 'banco';
-  const r = supabase ? await supabase.rpc('consolidar_agua', { p_desde: desde }) : { error: { code: 'SEM_BANCO' } };
+  const r = bancoConfigurado() ? await sensoresRepo.consolidar(desde) : { error: { code: 'SEM_BANCO' } };
   if (!r.error) linhas = r.data ?? [];
   else if (['PGRST202', '42883', 'SEM_BANCO'].includes(r.error.code)) {
     if (r.error.code !== 'SEM_BANCO') logUmaVez('consolidar_agua', '[sensor de água] função consolidar_agua indisponível: aplique database/migracao-sensor-ultrassonico.sql. Consolidando no backend (até ' + LIMITE_AMOSTRA + ' leituras por medição).', 'warn');

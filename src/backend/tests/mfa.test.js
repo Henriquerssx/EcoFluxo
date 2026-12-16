@@ -44,6 +44,8 @@ const sb = {
     let payload = null;
     const q = {
       select: () => q,
+      // Consulta encadeável de audit_logs (revogações compartilhadas em sessaoDoPedido): sem eventos.
+      in: () => q, gte: () => q, order: () => q, limit: () => q,
       eq: (campo, valor) => {
         if (campo === 'id' || campo === 'user_id') filtroId = valor;
         if (campo === 'enabled') filtroEnabled = valor;

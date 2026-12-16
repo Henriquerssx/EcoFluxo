@@ -5,12 +5,14 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import type { VisaoGeral } from '@/lib/tipos';
 import { sugestoesDo, perguntar, semChamado, type PeriodoLuna, type AcaoLuna, type CartaoLuna, type ConfigLuna, type ContextoLuna, type MensagemLuna, type TomLuna } from '@/lib/luna';
-import { idiomaSalvo, textoNoIdioma } from '@/lib/idioma';
+import type { Idioma } from '@/lib/idioma';
 import { mudarPreferencia, preferencias, usePreferencias, type Preferencias } from '@/lib/preferencias';
 import { sparkPath } from '@/lib/graficos';
 import { primeiroNome, sessaoCaiu, useUsuario } from '@/lib/sessao';
+import { ErroApi, requisitar } from '@/lib/http';
 import { Icone, Rb, type NomeIcone } from '../ui';
 import { LunaAvatar, type EstadoLuna } from './Avatar';
+import { useIdioma } from '../IdiomaProvider';
 
 // Tipos mínimos da Web Speech API (não fazem parte do lib.dom do TypeScript).
 interface ResultadoFala { isFinal: boolean; length: number; [i: number]: { transcript: string } }
@@ -51,7 +53,7 @@ function Cartao({ c }: { c: CartaoLuna }) {
     return (
       <div className="ms">
         <div className="mt">{c.title || ''}</div>
-        <svg viewBox={'0 0 ' + s.W + ' ' + s.H} preserveAspectRatio="none">
+        <svg viewBox={'0 0 ' + s.W + ' ' + s.H} preserveAspectRatio="none" role="img" aria-label={c.title || undefined} aria-hidden={c.title ? undefined : true}>
           <path d={s.dd + ' L' + s.W + ',' + s.H + ' L0,' + s.H + ' Z'} fill="rgba(14,143,133,.14)" />
           <path className="ln" pathLength={1} d={s.dd} fill="none" stroke="#0B4A5A" strokeWidth="2.4" />
           {s.pico ? <circle cx={s.pico.cx} cy={s.pico.cy} r="4.5" fill="#E30613" stroke="#fff" strokeWidth="2" /> : null}
@@ -70,11 +72,12 @@ const semQuebra = (q: string) => q.replace(/D-1/g, 'D\u20111');
 /** Período de referência dos dados da resposta: tempo real (última leitura), janela de dias ou consolidado D-1. */
 const ICONE_PERIODO: Record<PeriodoLuna['tipo'], NomeIcone> = { tempo_real: 'clock', consolidado: 'check' };
 function Periodo({ periodo }: { periodo?: PeriodoLuna[] }) {
+  const { t } = useIdioma();
   if (!periodo?.length) return null;
   return (
-    <div className="mper" role="group" aria-label={textoNoIdioma('Período dos dados')}>
+    <div className="mper" role="group" aria-label={t('Período dos dados')}>
       {periodo.map((p) => (
-        <span key={p.rotulo} className={'mper-chip mper-chip--' + p.tipo}><Icone n={ICONE_PERIODO[p.tipo] ?? 'clock'} cls="xs" />{textoNoIdioma(p.rotulo)}</span>
+        <span key={p.rotulo} className={'mper-chip mper-chip--' + p.tipo}><Icone n={ICONE_PERIODO[p.tipo] ?? 'clock'} cls="xs" />{t(p.rotulo)}</span>
       ))}
     </div>
   );
@@ -90,18 +93,19 @@ const NIVEL_DESTAQUE = {
 
 /** Alerta da fila do técnico em destaque nas sugestões: qual é, onde, e os dois próximos passos. */
 function DestaqueAlerta({ d, compacto = false, perguntar, abrir }: { d: DestaqueLuna; compacto?: boolean; perguntar: (q: string) => void; abrir: () => void }) {
+  const { t } = useIdioma();
   const n = NIVEL_DESTAQUE[d.nivel];
   return (
-    <div className={'luna-dest luna-dest--' + d.nivel + (compacto ? ' luna-dest--compacto' : '')} role="group" aria-label={'Alerta em destaque: ' + n.t}>
+    <div className={'luna-dest luna-dest--' + d.nivel + (compacto ? ' luna-dest--compacto' : '')} role="group" aria-label={t('Alerta em destaque: ' + t(n.t))}>
       <span className="ic" aria-hidden="true"><Icone n={n.i} cls="sm" /></span>
       <div className="t">
-        <small>{n.t}</small>
-        <b>{d.titulo}</b>
+        <small>{t(n.t)}</small>
+        <b>{t(d.titulo)}</b>
         {compacto ? null : <span>{d.ativo}</span>}
       </div>
       <div className="acts">
-        <button type="button" className="btn btn--sm btn--line" onClick={() => perguntar('O que devo verificar primeiro no alerta "' + d.titulo + '" do ativo ' + d.ativo + '?')}>Como resolver</button>
-        <button type="button" className="btn btn--sm btn--accent" onClick={abrir}>Abrir</button>
+        <button type="button" className="btn btn--sm btn--line" onClick={() => perguntar('O que devo verificar primeiro no alerta "' + d.titulo + '" do ativo ' + d.ativo + '?')}>{t('Como resolver')}</button>
+        <button type="button" className="btn btn--sm btn--accent" onClick={abrir}>{t('Abrir a ficha')}</button>
       </div>
     </div>
   );
@@ -128,9 +132,9 @@ const configAtual = (): ConfigLuna => ({ ia: preferencias().usarIA });
 const FEMININAS = /francisca|thalita|maria|luciana|vit[oó]ria|helena|camila|let[ií]cia|yara|manuela|brenda|elza|giovanna|google portugu[eê]s do brasil|female|feminina/i;
 const MASCULINAS = /daniel|ant[oô]nio|felipe|f[aá]bio|j[uú]lio|donato|humberto|nicolau|val[eé]rio|\bmale\b|masculin/i;
 // Idioma da fala e do microfone: segue a tag en · pt do topo do painel.
-const langFala = () => (idiomaSalvo() === 'en' ? 'en-US' : 'pt-BR');
-function vozDoNavegador(): { voz?: SpeechSynthesisVoice; feminina: boolean } {
-  const vozes = window.speechSynthesis.getVoices().filter((v) => (idiomaSalvo() === 'en' ? /en(-|_)US/i : /pt(-|_)BR/i).test(v.lang));
+const langFala = (idioma: Idioma) => (idioma === 'en' ? 'en-US' : 'pt-BR');
+function vozDoNavegador(idioma: Idioma): { voz?: SpeechSynthesisVoice; feminina: boolean } {
+  const vozes = window.speechSynthesis.getVoices().filter((v) => (idioma === 'en' ? /en(-|_)US/i : /pt(-|_)BR/i).test(v.lang));
   const femininas = vozes.filter((v) => FEMININAS.test(v.name) && !MASCULINAS.test(v.name));
   const escolhida = femininas.find((v) => /natural|online/i.test(v.name)) ?? femininas[0];
   if (escolhida) return { voz: escolhida, feminina: true };
@@ -147,7 +151,8 @@ const VOZES: [string, string][] = [['navegador', 'Navegador · começa na hora']
 
 /** Interruptor liga/desliga (role="switch"), no visual do HydroVolt. */
 function Interruptor({ ligado, rotulo, aoMudar }: { ligado: boolean; rotulo: string; aoMudar: (v: boolean) => void }) {
-  return <button type="button" role="switch" className="interruptor" aria-checked={ligado} aria-label={rotulo} onClick={() => aoMudar(!ligado)} />;
+  const { t } = useIdioma();
+  return <button type="button" role="switch" className="interruptor" aria-checked={ligado} aria-label={t(rotulo)} onClick={() => aoMudar(!ligado)} />;
 }
 
 type ChaveLigaDesliga = 'usarIA' | 'seguirCursor' | 'entrada';
@@ -176,6 +181,10 @@ export function LunaConversa({
   destaque?: DestaqueLuna | null;
 }) {
   const usuario = useUsuario();
+  const { t, idioma } = useIdioma();
+  // Idioma atual para a fala e o microfone (lido dentro dos callbacks).
+  const idiomaRef = useRef(idioma);
+  idiomaRef.current = idioma;
   const [msgs, setMsgs] = useState<MensagemLuna[]>([]);
   const [busy, setBusy] = useState(false);
   const [settings, setSettings] = useState(false);
@@ -188,6 +197,10 @@ export function LunaConversa({
   const [ouvindo, setOuvindo] = useState(false);
   const [falando, setFalando] = useState(false);
   const [online, setOnline] = useState(true);
+  // Leitor de tela: a resposta é anunciada uma vez, inteira, quando termina de aparecer (o texto
+  // "digitado" palavra a palavra não vai para a região viva, senão seria lido aos pedaços).
+  const [anuncio, setAnuncio] = useState('');
+  const [confirmarApagar, setConfirmarApagar] = useState(false);
 
   // Refs com o valor mais recente, para os eventos do microfone e da fala.
   const r = useRef({ msgs, busy, falando, dados, edificio, contexto });
@@ -242,6 +255,14 @@ export function LunaConversa({
     if (!aberto) abertoAntes.current = false;
   }, [aberto]);
 
+  // Foco: ao fechar, volta para quem abriu a conversa (o botão da Luna ou o atalho de onde veio).
+  const quemAbriu = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (aberto) { quemAbriu.current = document.activeElement as HTMLElement | null; return; }
+    const el = quemAbriu.current; quemAbriu.current = null;
+    if (el && el.isConnected) el.focus();
+  }, [aberto]);
+
   // Com mensagens, a conversa acompanha a última; na tela de boas-vindas, abre no topo.
   useLayoutEffect(() => {
     const l = logRef.current; if (!l) return;
@@ -271,10 +292,10 @@ export function LunaConversa({
     r.current.falando = true; setFalando(true);
     const p = preferencias();
     try {
-      if (p.usarIA && p.vozLuna !== 'navegador' && idiomaSalvo() !== 'en') {
+      if (p.usarIA && p.vozLuna !== 'navegador' && idiomaRef.current !== 'en') {
         try {
-          const resp = await fetch('/api/luna/voz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto: frase, voz: p.vozLuna }) });
-          if (resp.status === 401) { sessaoCaiu(); return false; }
+          // Resposta em áudio (blob), não JSON: por isso requisitar e não pedirJson.
+          const resp = await requisitar('/api/luna/voz', { metodo: 'POST', corpo: { texto: frase, voz: p.vozLuna }, aoNaoAutorizar: sessaoCaiu });
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
           const blob = await resp.blob();
           if (n !== pedidoFala.current) return false;
@@ -287,15 +308,16 @@ export function LunaConversa({
             audio.play().catch(falha);
           }).finally(() => URL.revokeObjectURL(url));
           return n === pedidoFala.current;
-        } catch {
+        } catch (e) {
+          if (e instanceof ErroApi && e.codigo === 'sessao') return false;
           if (n !== pedidoFala.current) return false;
         }
       }
       if (!window.speechSynthesis) return true;
       await new Promise<void>((ok) => {
         const u = new SpeechSynthesisUtterance(frase);
-        u.lang = langFala(); u.rate = 1.04;
-        const { voz, feminina } = vozDoNavegador();
+        u.lang = langFala(idiomaRef.current); u.rate = 1.04;
+        const { voz, feminina } = vozDoNavegador(idiomaRef.current);
         if (voz) u.voice = voz;
         u.pitch = voz && feminina ? 1.05 : 1.3;
         u.onend = () => ok(); u.onerror = () => ok();
@@ -315,6 +337,7 @@ export function LunaConversa({
     const hist: MensagemLuna[] = [...r.current.msgs, { role: 'u', text: q }];
     const i = hist.length;
     setMsgs([...hist, { role: 'm', thinking: true }]);
+    setAnuncio('Consultando os dados…');
     const res = await perguntar(q, configAtual(), r.current.dados, r.current.edificio, hist, r.current.contexto);
     // Só responde em voz alta quando a pergunta foi feita por voz.
     if (viaVoz) void falar(res.speak || res.text);
@@ -328,6 +351,7 @@ export function LunaConversa({
       if (k < ws.length) setTimeout(tick, 26);
       else {
         atualiza({ streaming: false, shown: null });
+        setAnuncio('Luna: ' + res.text);
         r.current.busy = false; setBusy(false);
         if (!viaVoz) setTimeout(() => inputRef.current?.focus(), 0);
       }
@@ -340,7 +364,7 @@ export function LunaConversa({
     const t = falado.trim();
     if (!t) {
       if (erro === 'not-allowed' || erro === 'service-not-allowed') aviso('O navegador bloqueou o microfone. Libere o acesso no cadeado da barra de endereço e tente de novo.');
-      else if (erro === 'audio-capture') aviso('O navegador não conseguiu usar o microfone. Feche outras abas ou programas que estejam com o microfone aberto e tente de novo. (erro: audio-capture)');
+      else if (erro === 'audio-capture') aviso('Não foi possível usar o microfone. Feche outros apps ou abas que estejam usando o microfone e tente de novo.');
       else if (erro === 'network') aviso('O reconhecimento de fala precisa de internet (Chrome ou Edge). Confira a conexão.');
       else if (erro && erro !== 'aborted' && erro !== 'no-speech') aviso('O reconhecimento de fala falhou. Tente de novo. (erro: ' + erro + ')');
       else if (erro !== 'aborted') setDica('Não ouvi nada. Toque no microfone e fale.');
@@ -365,7 +389,7 @@ export function LunaConversa({
     if (!SR || escutaRef.current) return false;
     const rec = new SR();
     escutaRef.current = rec; faladoRef.current = ''; erroRef.current = '';
-    rec.lang = langFala(); rec.interimResults = true; rec.continuous = false;
+    rec.lang = langFala(idiomaRef.current); rec.interimResults = true; rec.continuous = false;
     rec.onresult = (e) => {
       if (escutaRef.current !== rec) return;
       let frase = '';
@@ -446,7 +470,7 @@ export function LunaConversa({
 
   const apagarConversa = () => {
     if (busy) return;
-    pararFala(); setMsgs([]); setSettings(false);
+    pararFala(); setMsgs([]); setSettings(false); setConfirmarApagar(false);
     try { if (chaveConversa) window.sessionStorage.removeItem(chaveConversa); } catch { /* sem armazenamento */ }
     aviso('Conversa com a Luna apagada.');
   };
@@ -457,83 +481,94 @@ export function LunaConversa({
   return (
     <div id="mind-root">
       {aberto ? (
-        <aside className={'mind' + (abrindo ? ' abrindo' : '') + (fechando ? ' fechando' : '')} id="mind" role="dialog" aria-label="Luna, agente de dados">
+        <aside className={'mind' + (abrindo ? ' abrindo' : '') + (fechando ? ' fechando' : '')} id="mind" role="dialog" aria-label={t('Luna, agente de dados')}>
           <header className="mind-hd">
             <LunaAvatar tam="md" estado={estadoCabecalho} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <b>Luna</b>
-{!online ? <small className="mind-ctx" role="status">Sem conexão: indisponível</small> : null}
+{!online ? <small className="mind-ctx" role="status">{t('Sem conexão: indisponível')}</small> : null}
             </div>
             <Rb icone="settings" label="Seus ajustes da Luna" cls="rb--sm" ariaPressed={settings} onClick={() => setSettings((s) => !s)} />
             <Rb icone="x" label="Fechar a Luna" cls="rb--sm" onClick={fechar} />
           </header>
           {settings ? (
             <div className="mind-log msheet">
-              <h4>Seus ajustes</h4>
+              <h4>{t('Seus ajustes')}</h4>
               <div className="luna-sobre">
                 <LunaAvatar tam="xs" />
-                <p>A <b>Luna</b> é a agente de IA do EcoFluxo: consulta os dados da bancada e explica o que eles significam. Pergunte escrevendo ou pelo microfone.</p>
+                <p>{t('A ')}<b>Luna</b>{t(' é a agente de IA do EcoFluxo: consulta os dados da bancada e explica o que significam.')}</p>
               </div>
-              <div className="ajustes" role="group" aria-label="Ajustes da Luna">
+              <div className="ajustes" role="group" aria-label={t('Ajustes da Luna')}>
                 {AJUSTES.map((a) => (
                   <div className="ajuste" key={a.chave}>
-                    <div><b>{a.titulo}</b><small>{a.texto}</small></div>
+                    <div><b>{t(a.titulo)}</b><small>{t(a.texto)}</small></div>
                     <Interruptor ligado={prefs[a.chave]} rotulo={a.titulo} aoMudar={(v) => mudarPreferencia(a.chave as keyof Preferencias, v as never)} />
                   </div>
                 ))}
                 <div className="ajuste">
-                  <div><b>Voz da Luna</b><small>A do navegador começa na hora. As do Gemini soam mais naturais, mas levam uns 3 s e a chave gratuita permite poucas falas por dia.</small></div>
+                  <div><b>{t('Voz da Luna')}</b><small>{t('A do navegador começa na hora. As do Gemini soam mais naturais, mas demoram uns 3 s e têm limite diário.')}</small></div>
                   <div className="voz">
-                    <label className="sr" htmlFor="luna-voz">Voz da Luna</label>
+                    <label className="sr" htmlFor="luna-voz">{t('Voz da Luna')}</label>
                     <select className="sel sel--line" id="luna-voz" value={prefs.vozLuna} onChange={(e) => mudarPreferencia('vozLuna', e.target.value)}>
-                      {VOZES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+                      {VOZES.map(([v, rotulo]) => <option key={v} value={v}>{t(rotulo)}</option>)}
                     </select>
-                    <Rb icone="vol" label="Ouvir a voz" cls="rb--line rb--sm" onClick={() => { void falar('Oi, ' + primeiroNome(usuario) + '! Eu sou a Luna. Como posso ajudar?'); }} />
+                    <Rb icone="vol" label="Ouvir a voz" cls="rb--line rb--sm" onClick={() => { void falar(t('Oi, ' + primeiroNome(usuario) + '! Eu sou a Luna. Como posso ajudar?')); }} />
                   </div>
                 </div>
               </div>
-              <h4>Personalização</h4>
-              <div className="ajustes" role="group" aria-label="Personalização das respostas">
+              <h4>{t('Personalização')}</h4>
+              <div className="ajustes" role="group" aria-label={t('Personalização das respostas')}>
                 <div className="ajuste">
-                  <div><b>Tamanho das respostas</b><small>Curtas vão direto ao dado. Detalhadas explicam o que o dado significa para você.</small></div>
+                  <div><b>{t('Tamanho das respostas')}</b><small>{t('Curtas vão direto ao dado. Detalhadas explicam o que o dado significa para você.')}</small></div>
                   <div className="voz">
-                    <label className="sr" htmlFor="luna-estilo">Tamanho das respostas</label>
+                    <label className="sr" htmlFor="luna-estilo">{t('Tamanho das respostas')}</label>
                     <select className="sel sel--line" id="luna-estilo" value={prefs.estiloResposta} onChange={(e) => mudarPreferencia('estiloResposta', e.target.value === 'detalhada' ? 'detalhada' : 'curta')}>
-                      <option value="curta">Curtas</option>
-                      <option value="detalhada">Detalhadas</option>
+                      <option value="curta">{t('Curtas')}</option>
+                      <option value="detalhada">{t('Detalhadas')}</option>
                     </select>
                   </div>
                 </div>
                 <div className="ajuste">
-                  <div><b>Recomendar o próximo passo</b><small>No fim da resposta, uma sugestão prática: por onde começar, o que verificar ou o que melhora o indicador.</small></div>
+                  <div><b>{t('Recomendar o próximo passo')}</b><small>{t('No fim da resposta, uma sugestão prática: por onde começar, o que verificar ou o que melhora o indicador.')}</small></div>
                   <Interruptor ligado={prefs.recomendacoes} rotulo="Recomendar o próximo passo" aoMudar={(v) => mudarPreferencia('recomendacoes', v)} />
                 </div>
                 <div className="ajuste">
-                  <div><b>Como a Luna chama você</b><small>Em branco, ela usa o nome da sua conta. O idioma segue a tag en · pt do topo.</small></div>
+                  <div><b>{t('Como a Luna chama você')}</b><small>{t('Em branco, ela usa o nome da sua conta. O idioma segue a tag en · pt do topo.')}</small></div>
                   <div className="voz">
-                    <label className="sr" htmlFor="luna-nome">Como a Luna chama você</label>
+                    <label className="sr" htmlFor="luna-nome">{t('Como a Luna chama você')}</label>
                     <input className="inp" id="luna-nome" maxLength={30} placeholder={primeiroNome(usuario)} value={prefs.tratamento} onChange={(e) => mudarPreferencia('tratamento', e.target.value.replace(/[^\p{L} '.-]/gu, '').slice(0, 30))} />
                   </div>
                 </div>
               </div>
-              <div className="acoes">
-                <button className="btn btn--soft" onClick={apagarConversa} disabled={busy || !msgs.length}>Apagar a conversa</button>
-                <button className="btn btn--accent" onClick={() => setSettings(false)}>Voltar à conversa</button>
-              </div>
+              {/* Apagar não tem volta: pede confirmação antes. */}
+              {confirmarApagar ? (
+                <div className="acoes" role="group" aria-labelledby="luna-apagar-t" style={{ flexWrap: 'wrap' }}>
+                  <p id="luna-apagar-t" style={{ margin: 0, flexBasis: '100%' }}>{t('Apagar toda a conversa? Não dá para desfazer.')}</p>
+                  <button type="button" className="btn btn--soft" onClick={apagarConversa} disabled={busy}>{t('Apagar a conversa')}</button>
+                  <button type="button" className="btn btn--accent" onClick={() => setConfirmarApagar(false)}>{t('Cancelar')}</button>
+                </div>
+              ) : (
+                <div className="acoes">
+                  <button type="button" className="btn btn--soft" onClick={() => setConfirmarApagar(true)} disabled={busy || !msgs.length}>{t('Apagar a conversa')}</button>
+                  <button type="button" className="btn btn--accent" onClick={() => setSettings(false)}>{t('Voltar à conversa')}</button>
+                </div>
+              )}
             </div>
           ) : (
             <>
-              <div className="mind-log" id="mind-log" aria-live="polite" ref={logRef}>
+              <p className="sr" aria-live="polite">{t(anuncio)}</p>
+              <div className="mind-log" id="mind-log" ref={logRef}>
                 {msgs.length ? (
                   msgs.map((m, i) =>
                     m.role === 'u' ? (
-                      <div className="msg u" key={i}>{m.text}</div>
+                      <div className="msg u" key={i}><span className="sr">{t('Você:')} </span>{m.text}</div>
                     ) : (
                       <div className="msg m" key={i}>
                         <LunaAvatar tam="xs" />
                         <div className="body">
+                          <span className="sr">{t('Luna:')} </span>
                           {m.thinking ? (
-                            <><span className="typing"><i /><i /><i /></span><span className="thk">Consultando os dados…</span></>
+                            <><span className="typing"><i /><i /><i /></span><span className="thk">{t('Consultando os dados…')}</span></>
                           ) : (
                             <>
                               <p className="mtx" id={'mtx-' + i}>{m.shown != null ? m.shown : m.text}{m.streaming ? <span className="caret" /> : null}</p>
@@ -542,7 +577,7 @@ export function LunaConversa({
                                   <Periodo periodo={m.periodo} />
                                   {(m.cards || []).map((c, k) => <Cartao key={k} c={c} />)}
                                   <Acoes acoes={m.acoes} aoAcao={aoAcao} />
-                                  {(m.src || []).length ? <div className="msrc"><Icone n="doc" cls="xs" />Fontes: {(m.src || []).join(' · ')}</div> : null}
+                                  {(m.src || []).length ? <div className="msrc"><Icone n="doc" cls="xs" />{t('Fontes:')} {(m.src || []).join(' · ')}</div> : null}
                                 </>
                               )}
                             </>
@@ -554,13 +589,13 @@ export function LunaConversa({
                 ) : (
                   <div className="luna-hello">
                     <LunaAvatar tam="lg" estado={estadoHello} />
-                    <h4>Oi, {prefs.tratamento || primeiroNome(usuario)}! Eu sou a <span>Luna</span></h4>
-                    <p>{usuario?.perfil === 'consultor' ? 'Pergunte sobre o consumo, a saúde dos dados e o desempenho de sustentabilidade de cada prédio.' : usuario?.perfil === 'tecnico' ? 'Pergunte por onde começar, o que é mais crítico e o que aconteceu em cada alerta da sua fila.' : 'Pergunte sobre as medições, o consumo, os alertas e os dispositivos da bancada.'} Escreva ou toque no microfone e fale.</p>
+                    <h4>{t('Oi, ' + (prefs.tratamento || primeiroNome(usuario)))}{t('! Eu sou a ')}<span>Luna</span></h4>
+                    <p>{t(usuario?.perfil === 'consultor' ? 'Pergunte sobre consumo, saúde dos dados e sustentabilidade de cada prédio.' : usuario?.perfil === 'tecnico' ? 'Pergunte por onde começar ou o que aconteceu em um alerta.' : 'Pergunte sobre consumo, alertas e dispositivos.')}{t(' Escreva ou toque no microfone e fale.')}</p>
                     {destaque ? <DestaqueAlerta d={destaque} perguntar={(q) => void mindAsk(q)} abrir={() => { aoAcao({ tipo: 'abrir_alerta', alertaId: destaque.id, rotulo: '' }); aoFechar(); }} /> : null}
-                    <p className="luna-sug-tit" id="luna-sug-tit">Sugestões de perguntas</p>
+                    <p className="luna-sug-tit" id="luna-sug-tit">{t('Sugestões de perguntas')}</p>
                     <div className="luna-sug" role="group" aria-labelledby="luna-sug-tit">
                       {sugestoesDo(usuario?.perfil, contexto).map(([ic, q]) => (
-                        <button type="button" key={q} onClick={() => mindAsk(q)}><span className="ic"><Icone n={ic as NomeIcone} cls="sm" /></span>{semQuebra(q)}</button>
+                        <button type="button" key={q} onClick={() => mindAsk(q)}><span className="ic"><Icone n={ic as NomeIcone} cls="sm" /></span>{semQuebra(t(q))}</button>
                       ))}
                     </div>
                   </div>
@@ -571,25 +606,25 @@ export function LunaConversa({
                 {msgs.length ? (
                   <div className="luna-chips">
                     {sugestoesDo(usuario?.perfil, contexto).map(([ic, q]) => (
-                      <button type="button" className="stchip" key={q} onClick={() => mindAsk(q)}><Icone n={ic as NomeIcone} cls="xs" />{semQuebra(q)}</button>
+                      <button type="button" className="stchip" key={q} onClick={() => mindAsk(q)}><Icone n={ic as NomeIcone} cls="xs" />{semQuebra(t(q))}</button>
                     ))}
                   </div>
                 ) : null}
                 <div className="luna-in">
-                  <label className="sr" htmlFor="mind-q">Pergunte à Luna</label>
+                  <label className="sr" htmlFor="mind-q">{t('Pergunte à Luna')}</label>
                   <input
                     id="mind-q" ref={inputRef} autoComplete="off" disabled={busy} readOnly={ouvindo} value={texto}
-                    placeholder={ouvindo ? 'Ouvindo… fale sua pergunta' : dica || 'Pergunte qualquer coisa à Luna…'}
+                    placeholder={t(ouvindo ? 'Ouvindo… fale sua pergunta' : dica || 'Pergunte qualquer coisa à Luna…')}
                     onChange={(e) => { setTexto(e.target.value); setDica(''); }}
                   />
                   <button
                     type="button" className={'rb' + (ouvindo ? ' gravando' : '')} aria-pressed={ouvindo}
-                    aria-label={ouvindo ? 'Parar de gravar' : falando ? 'Interromper e falar com a Luna' : 'Falar com a Luna'}
+                    aria-label={t(ouvindo ? 'Parar de gravar' : falando ? 'Interromper e falar com a Luna' : 'Falar com a Luna')}
                     onClick={tocarMicrofone} disabled={busy && !ouvindo}
                   >
                     <Icone n={ouvindo ? 'stop' : 'mic'} cls="sm" />
                   </button>
-                  <button className="rb send" type="submit" aria-label="Enviar" disabled={busy || ouvindo || !texto.trim()}><Icone n="send" cls="sm" /></button>
+                  <button className="rb send" type="submit" aria-label={t('Enviar')} disabled={busy || ouvindo || !texto.trim()}><Icone n="send" cls="sm" /></button>
                 </div>
               </form>
             </>

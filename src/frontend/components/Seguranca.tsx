@@ -14,8 +14,10 @@ import {
   type Usuario,
 } from '@/lib/sessao';
 import { Aviso, CampoSenha, LayoutAcesso } from './acesso/Layout';
+import { useIdioma } from './IdiomaProvider';
 
 export default function Seguranca() {
+  const { t } = useIdioma();
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [status, setStatus] = useState<Status2FA | null>(null);
   const [config, setConfig] = useState<Config2FA | null>(null);
@@ -76,7 +78,7 @@ export default function Seguranca() {
       setCodigoConfirmacao('');
       setCodigosBackup(r.codigosRecuperacao);
       setStatus({ ativo: true, codigosRestantes: r.codigosRecuperacao.length, atualizadoEm: new Date().toISOString() });
-      setOk('Verificação em 2 etapas ativada! Guarde os códigos de recuperação abaixo agora — eles são exibidos apenas uma vez.');
+      setOk('Verificação em 2 etapas ativada.');
     } catch (err) {
       setErro((err as Error).message);
     } finally {
@@ -117,51 +119,51 @@ export default function Seguranca() {
     <LayoutAcesso>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-          <h1 style={{ margin: 0, fontSize: 28 }}>Segurança da conta (2FA)</h1>
+          <h1 style={{ margin: 0, fontSize: 28 }}>{t('Segurança da conta (2FA)')}</h1>
           {usuario ? (
             <button type="button" className="btn" onClick={() => location.assign(inicioDo(usuario.perfil))}>
-              Voltar ao painel
+              {t('Voltar ao painel')}
             </button>
           ) : null}
         </div>
 
         <p className="lead" style={{ margin: 0 }}>
-          Proteja seu acesso com um aplicativo autenticador (Google Authenticator, Authy ou Microsoft Authenticator) e códigos de recuperação de uso único.
+          {t('Ao entrar, além da senha, a plataforma pede um código do seu aplicativo autenticador (Google Authenticator, Authy ou Microsoft Authenticator).')}
         </p>
 
         {usuario ? (
           <p style={{ margin: 0, fontSize: 13, opacity: 0.8 }}>
-            Conta: <b>{usuario.nome}</b> ({usuario.email}) · {usuario.nomePerfil}
+            {t('Conta')}: <b>{usuario.nome}</b> ({usuario.email}) · {t(usuario.nomePerfil)}
           </p>
         ) : null}
 
-        {erro ? <Aviso tipo="erro">{erro}</Aviso> : null}
-        {ok ? <Aviso tipo="ok">{ok}</Aviso> : null}
+        {erro ? <Aviso tipo="erro">{t(erro)}</Aviso> : null}
+        {ok ? <Aviso tipo="ok">{t(ok)}</Aviso> : null}
 
         {carregando ? (
-          <p style={{ opacity: 0.7 }}>Carregando status da verificação em 2 etapas…</p>
+          <p role="status" style={{ color: 'var(--muted)' }}>{t('Carregando…')}</p>
         ) : null}
 
         {!carregando && codigosBackup ? (
           <section style={{ padding: 14, borderRadius: 12, border: '1px solid currentColor', opacity: 0.95 }}>
-            <h2 style={{ margin: '0 0 8px', fontSize: 16 }}>Códigos de recuperação (exibidos uma única vez)</h2>
+            <h2 style={{ margin: '0 0 8px', fontSize: 16 }}>{t('Códigos de recuperação')}</h2>
             <p style={{ margin: '0 0 10px', fontSize: 13 }}>
-              Cada código abaixo funciona <b>uma única vez</b> caso você perca acesso ao celular. Salve-os em local seguro agora.
+              {t('Use um destes códigos se perder o celular. Cada um vale uma vez. Guarde-os agora: eles não aparecem de novo.')}
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, fontFamily: 'monospace', fontSize: 14, marginBottom: 12 }}>
               {codigosBackup.map((c) => (
                 <code key={c} style={{ padding: '6px 8px', borderRadius: 6, background: 'rgba(128,128,128,0.12)', textAlign: 'center' }}>{c}</code>
               ))}
             </div>
-            <button type="button" className="btn btn--cta" onClick={() => void copiarCodigos()}>Copiar os 8 códigos</button>
+            <button type="button" className="btn btn--cta" onClick={() => void copiarCodigos()}>{t('Copiar os 8 códigos')}</button>
           </section>
         ) : null}
 
         {!carregando && status && !status.ativo && !config ? (
           <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <Aviso tipo="info">A verificação em 2 etapas está <b>desativada</b> nesta conta.</Aviso>
+            <Aviso tipo="info">{t('A verificação em 2 etapas está desativada.')}</Aviso>
             <button type="button" className="btn btn--cta" disabled={ocupado} onClick={() => void comecarAtivacao()}>
-              {ocupado ? 'Preparando QR Code…' : 'Ativar verificação em 2 etapas'}
+              {t(ocupado ? 'Preparando QR Code…' : 'Ativar verificação em 2 etapas')}
             </button>
           </section>
         ) : null}
@@ -169,12 +171,14 @@ export default function Seguranca() {
         {!carregando && config ? (
           <form onSubmit={confirmarAtivacao} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <p style={{ margin: 0, fontSize: 14 }}>
-              <b>1.</b> Escaneie o QR Code no aplicativo autenticador ou digite a chave manual abaixo:
+              <b>1.</b> {t('No aplicativo autenticador, leia o QR Code ou digite a chave abaixo.')}
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+              {/* QR Code gerado pelo backend como data URL (SVG): next/image não otimiza data URL. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={config.qrSvgDataUrl}
-                alt="QR Code para configurar o aplicativo autenticador 2FA"
+                alt={t('QR Code para o aplicativo autenticador')}
                 width={196}
                 height={196}
                 style={{ borderRadius: 8, background: '#ffffff', padding: 6 }}
@@ -184,7 +188,7 @@ export default function Seguranca() {
               </code>
             </div>
             <div className="fld">
-              <label htmlFor="codigo-ativar"><span><b>2.</b> Código de 6 dígitos gerado pelo aplicativo</span></label>
+              <label htmlFor="codigo-ativar"><span><b>2.</b> {t('Digite o código de 6 dígitos do aplicativo')}</span></label>
               <input
                 id="codigo-ativar"
                 className="inp"
@@ -201,10 +205,10 @@ export default function Seguranca() {
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
               <button type="submit" className="btn btn--cta" disabled={ocupado}>
-                {ocupado ? 'Validando…' : 'Confirmar e ativar 2FA'}
+                {t(ocupado ? 'Validando…' : 'Confirmar e ativar 2FA')}
               </button>
               <button type="button" className="btn" disabled={ocupado} onClick={() => setConfig(null)}>
-                Cancelar
+                {t('Cancelar')}
               </button>
             </div>
           </form>
@@ -213,27 +217,29 @@ export default function Seguranca() {
         {!carregando && status?.ativo ? (
           <form onSubmit={confirmarDesativacao} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <Aviso tipo="ok">
-              Verificação em 2 etapas <b>ativa</b> · {status.codigosRestantes} código(s) de recuperação restante(s).
+              {t('Verificação em 2 etapas ativa · ' + status.codigosRestantes + (status.codigosRestantes === 1 ? ' código de recuperação restante' : ' códigos de recuperação restantes'))}
             </Aviso>
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div role="group" aria-label={t('Como confirmar')} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button
                 type="button"
                 className={'btn' + (modoDesativar === 'codigo' ? ' btn--cta' : '')}
+                aria-pressed={modoDesativar === 'codigo'}
                 onClick={() => setModoDesativar('codigo')}
               >
-                Confirmar com código 2FA
+                {t('Confirmar com código 2FA')}
               </button>
               <button
                 type="button"
                 className={'btn' + (modoDesativar === 'senha' ? ' btn--cta' : '')}
+                aria-pressed={modoDesativar === 'senha'}
                 onClick={() => setModoDesativar('senha')}
               >
-                Confirmar com senha atual
+                {t('Confirmar com senha atual')}
               </button>
             </div>
             {modoDesativar === 'codigo' ? (
               <div className="fld">
-                <label htmlFor="codigo-desativar"><span>Código atual de 6 dígitos</span></label>
+                <label htmlFor="codigo-desativar"><span>{t('Código atual de 6 dígitos')}</span></label>
                 <input
                   id="codigo-desativar"
                   className="inp"
@@ -261,7 +267,7 @@ export default function Seguranca() {
               />
             )}
             <button type="submit" className="btn" disabled={ocupado}>
-              {ocupado ? 'Desativando…' : 'Desativar verificação em 2 etapas'}
+              {t(ocupado ? 'Desativando…' : 'Desativar verificação em 2 etapas')}
             </button>
           </form>
         ) : null}

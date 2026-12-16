@@ -8,7 +8,8 @@ import { useEffect, useState } from 'react';
 import type { Fechamento, Fechamentos, TotaisFechamento } from '@/lib/tipos';
 import { buscarFechamentos } from '@/lib/api';
 import { dataHoraBrt, fAuto, fDec } from '@/lib/formato';
-import { Cabecalho, Icone, Segmentado, type NomeIcone } from './ui';
+import { AreaRolavel, Cabecalho, Icone, Segmentado, type NomeIcone } from './ui';
+import { useIdioma } from './IdiomaProvider';
 
 const DIAS_SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 /** 2026-12-02 -> "ter, 02/12" */
@@ -29,20 +30,22 @@ function variacao(atual: number | null, anterior: number | null | undefined) {
   return ((atual - anterior) / anterior) * 100;
 }
 function Variacao({ v }: { v: number | null }) {
-  if (v === null) return <span className="fech-var">sem base no dia anterior</span>;
+  const { t } = useIdioma();
+  if (v === null) return <span className="fech-var">{t('sem base no dia anterior')}</span>;
   const sobe = v > 0.5, desce = v < -0.5;
   return (
     <span className={'fech-var' + (sobe ? ' fech-var--sobe' : desce ? ' fech-var--desce' : '')}>
-      {(sobe ? '▲ ' : desce ? '▼ ' : '') + (sobe ? '+' : '') + fDec(v, 1) + '% vs. dia anterior'}
+      {sobe || desce ? <span aria-hidden="true">{sobe ? '▲ ' : '▼ '}</span> : null}{t((sobe ? '+' : '') + fDec(v, 1) + '% vs. dia anterior')}
     </span>
   );
 }
 
 function Item({ icone, rotulo, valor, un, extra }: { icone: NomeIcone; rotulo: string; valor: string; un: string; extra?: React.ReactNode }) {
+  const { t } = useIdioma();
   return (
     <div className="fech-it">
       <span className="fech-ic" aria-hidden="true"><Icone n={icone} cls="sm" /></span>
-      <div><small>{rotulo}</small><b className="num">{valor}{un ? <i> {un}</i> : null}</b>{extra}</div>
+      <div><small>{t(rotulo)}</small><b className="num">{t(valor)}{un ? <i> {un}</i> : null}</b>{extra}</div>
     </div>
   );
 }
@@ -58,29 +61,42 @@ const qualidade = (f: Fechamento) => (f.completo.energia && f.completo.agua ? re
 const somaDias = (fs: Fechamento[], campo: keyof TotaisFechamento) => (fs.every((x) => x.total[campo] === null) ? null : fs.reduce((a, x) => a + (x.total[campo] ?? 0), 0));
 const DIAS_MES = 30;
 
-function TabelaDias({ dias, total }: { dias: Fechamento[]; total?: TotaisFechamento }) {
+/** Cabeçalho comum das tabelas do fechamento (a primeira coluna muda: Dia ou Edifício). */
+function Colunas({ primeira }: { primeira: string }) {
+  const { t } = useIdioma();
+  return (
+    <thead><tr>
+      <th scope="col">{t(primeira)}</th><th scope="col" className="r">{t('Energia')}</th><th scope="col" className="r">{t('Água')}</th>
+      <th scope="col" className="r">{t('Emissões (escopo 2)')}</th><th scope="col" className="r">{t('Custo estimado')}</th><th scope="col">{t('Medição')}</th>
+    </tr></thead>
+  );
+}
+
+function TabelaDias({ dias, total, legenda }: { dias: Fechamento[]; total?: TotaisFechamento; legenda: string }) {
+  const { t } = useIdioma();
   return (
     <table className="tbl">
-      <thead><tr><th>Dia</th><th className="r">Energia</th><th className="r">Água</th><th className="r">Emissões</th><th className="r">Custo estimado</th><th>Medição</th></tr></thead>
+      <caption className="sr">{t(legenda)}</caption>
+      <Colunas primeira="Dia" />
       <tbody>
         {total ? (
           <tr className="fech-total">
-            <td><b>{'Total · ' + dias.length + ' dia' + (dias.length === 1 ? '' : 's')}</b></td>
-            <td className="r num"><b>{num(total.energiaKwh, 'kWh')}</b></td>
-            <td className="r num"><b>{num(total.aguaM3, 'm³')}</b></td>
-            <td className="r num"><b>{num(total.emissaoKg, 'kg')}</b></td>
-            <td className="r num"><b>{reais(custo(total))}</b></td>
-            <td><b>{dias.filter((x) => x.completo.energia && x.completo.agua).length + ' completos'}</b></td>
+            <td><b>{t('Total · ' + dias.length + ' dia' + (dias.length === 1 ? '' : 's'))}</b></td>
+            <td className="r num"><b>{t(num(total.energiaKwh, 'kWh'))}</b></td>
+            <td className="r num"><b>{t(num(total.aguaM3, 'm³'))}</b></td>
+            <td className="r num"><b>{t(num(total.emissaoKg, 'kg CO₂e'))}</b></td>
+            <td className="r num"><b>{t(reais(custo(total)))}</b></td>
+            <td><b>{t(dias.filter((x) => x.completo.energia && x.completo.agua).length + ' completos')}</b></td>
           </tr>
         ) : null}
         {dias.map((x) => (
           <tr key={x.dia}>
-            <td>{rotuloDia(x.dia)}</td>
-            <td className="r num">{num(x.total.energiaKwh, 'kWh')}</td>
-            <td className="r num">{num(x.total.aguaM3, 'm³')}</td>
-            <td className="r num">{num(x.total.emissaoKg, 'kg')}</td>
-            <td className="r num">{reais(custo(x.total))}</td>
-            <td>{x.completo.energia && x.completo.agua ? 'Completa' : 'Parcial'}</td>
+            <td>{t(rotuloDia(x.dia))}</td>
+            <td className="r num">{t(num(x.total.energiaKwh, 'kWh'))}</td>
+            <td className="r num">{t(num(x.total.aguaM3, 'm³'))}</td>
+            <td className="r num">{t(num(x.total.emissaoKg, 'kg CO₂e'))}</td>
+            <td className="r num">{t(reais(custo(x.total)))}</td>
+            <td>{t(x.completo.energia && x.completo.agua ? 'Completa' : 'Parcial')}</td>
           </tr>
         ))}
       </tbody>
@@ -89,6 +105,7 @@ function TabelaDias({ dias, total }: { dias: Fechamento[]; total?: TotaisFechame
 }
 
 export function FechamentoOntem({ perfil }: { perfil: 'gestor' | 'consultor' }) {
+  const { t } = useIdioma();
   const [d, setD] = useState<Fechamentos | null>(null);
   const [falhou, setFalhou] = useState(false);
   const [aba, setAba] = useState<'edificios' | 'dias' | 'mes'>('edificios');
@@ -108,7 +125,7 @@ export function FechamentoOntem({ perfil }: { perfil: 'gestor' | 'consultor' }) 
   const titulo = 'Fechamento de ontem' + (f ? ' · ' + rotuloDia(f.dia) : '');
   const cap = perfil === 'gestor'
     ? 'Total do dia anterior (00:00 a 24:00), fechado automaticamente à meia-noite'
-    : 'Fechamento diário (D-1) e dos últimos 30 dias: consumo, emissões de escopo 2 e custo estimado, base do relatório ESG';
+    : 'Consolidado D-1 (00:00 a 24:00 BRT), fechado à meia-noite · base do relatório ESG';
   const mes = d ? d.fechamentos.slice(0, DIAS_MES) : [];
   const totalMes: TotaisFechamento | undefined = d ? {
     energiaKwh: somaDias(mes, 'energiaKwh'), aguaM3: somaDias(mes, 'aguaM3'), emissaoKg: somaDias(mes, 'emissaoKg'),
@@ -119,60 +136,61 @@ export function FechamentoOntem({ perfil }: { perfil: 'gestor' | 'consultor' }) 
     : [['edificios', 'Por edifício'], ['dias', 'Últimos 7 dias']];
 
   return (
-    <section className="card fech" aria-label="Fechamento do consumo de ontem">
+    <section className="card fech" aria-labelledby={'fech-tit-' + perfil}>
       <div className="chead">
         <div>
-          <h3>{titulo}</h3>
-          <div className="cap">{cap}</div>
+          <h3 id={'fech-tit-' + perfil}>{t(titulo)}</h3>
+          <div className="cap">{t(cap)}</div>
         </div>
-        {f ? <span className={'fech-q' + (f.completo.energia && f.completo.agua ? ' fech-q--ok' : '')}><Icone n={f.completo.energia && f.completo.agua ? 'check' : 'info'} cls="sm" />{f.completo.energia && f.completo.agua ? 'Medição completa' : 'Medição parcial'}</span> : null}
+        {f ? <span className={'fech-q' + (f.completo.energia && f.completo.agua ? ' fech-q--ok' : '')}><Icone n={f.completo.energia && f.completo.agua ? 'check' : 'info'} cls="sm" />{t(f.completo.energia && f.completo.agua ? 'Medição completa' : 'Medição parcial')}</span> : null}
       </div>
 
       {!d ? (
-        <div className={'empty' + (falhou ? ' empty--falha' : '')}>{falhou ? <><Icone n="tri" cls="sm" />Não foi possível carregar o fechamento agora.</> : 'Carregando o fechamento de ontem…'}</div>
+        <div className={'empty' + (falhou ? ' empty--falha' : '')} role={falhou ? 'alert' : 'status'}>{falhou ? <><Icone n="tri" cls="sm" />{t('Não foi possível carregar o fechamento agora. Tente “Atualizar agora”.')}</> : t('Carregando o fechamento de ontem…')}</div>
       ) : !f ? (
-        <div className="empty">Nenhum edifício cadastrado para fechar o dia.</div>
+        <div className="empty">{t('Nenhum edifício cadastrado para fechar o dia.')}</div>
       ) : (
         <>
           <div className="fech-grid">
             <Item icone="bolt" rotulo="Energia" valor={partes(f.total.energiaKwh, 'kWh')[0]} un={partes(f.total.energiaKwh, 'kWh')[1]} extra={<Variacao v={variacao(f.total.energiaKwh, ant?.total.energiaKwh)} />} />
             <Item icone="drop" rotulo="Água" valor={partes(f.total.aguaM3, 'm³')[0]} un={partes(f.total.aguaM3, 'm³')[1]} extra={<Variacao v={variacao(f.total.aguaM3, ant?.total.aguaM3)} />} />
             <Item icone="leaf" rotulo="Emissões (escopo 2)" valor={partes(f.total.emissaoKg, 'kg CO₂e')[0]} un={partes(f.total.emissaoKg, 'kg CO₂e')[1]} />
-            <Item icone="gauge" rotulo="Custo estimado" valor={reais(custo(f.total))} un="" extra={<span className="fech-var">energia {reais(f.total.custoEnergia)} · água {reais(f.total.custoAgua)}</span>} />
+            <Item icone="gauge" rotulo="Custo estimado" valor={reais(custo(f.total))} un="" extra={<span className="fech-var">{t('energia ' + reais(f.total.custoEnergia) + ' · água ' + reais(f.total.custoAgua))}</span>} />
           </div>
 
           <div className="chead" style={{ marginTop: 14, marginBottom: 4 }}>
-            <div className="cap">{qualidade(f)}</div>
+            <div className="cap">{t(qualidade(f))}</div>
             <Segmentado chave={'fech-' + perfil} valor={aba} label="Detalhe do fechamento" opcoes={opcoes} aoMudar={setAba} />
           </div>
-          <div className="tw">
+          <AreaRolavel rotulo="Detalhe do fechamento">
             {aba === 'edificios' ? (
               <table className="tbl">
-                <thead><tr><th>Edifício</th><th className="r">Energia</th><th className="r">Água</th><th className="r">Emissões</th><th className="r">Custo estimado</th><th>Medição</th></tr></thead>
+                <caption className="sr">{t('Fechamento de ontem por edifício')}</caption>
+                <Colunas primeira="Edifício" />
                 <tbody>
                   {f.edificios.map((e) => (
                     <tr key={e.nome}>
                       <td>{e.nome}</td>
-                      <td className="r num">{num(e.energiaKwh, 'kWh')}</td>
-                      <td className="r num">{num(e.aguaM3, 'm³')}</td>
-                      <td className="r num">{num(e.emissaoKg, 'kg')}</td>
-                      <td className="r num">{reais(custo(e))}</td>
-                      <td>{!e.dispositivos ? 'Sem medidores' : e.completo.energia && e.completo.agua ? 'Completa' : 'Parcial'}</td>
+                      <td className="r num">{t(num(e.energiaKwh, 'kWh'))}</td>
+                      <td className="r num">{t(num(e.aguaM3, 'm³'))}</td>
+                      <td className="r num">{t(num(e.emissaoKg, 'kg CO₂e'))}</td>
+                      <td className="r num">{t(reais(custo(e)))}</td>
+                      <td>{t(!e.dispositivos ? 'Sem medidores' : e.completo.energia && e.completo.agua ? 'Completa' : 'Parcial')}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             ) : aba === 'dias' ? (
-              <TabelaDias dias={d.fechamentos.slice(0, 7)} />
+              <TabelaDias dias={d.fechamentos.slice(0, 7)} legenda="Fechamento dos últimos 7 dias" />
             ) : (
-              <TabelaDias dias={mes} total={totalMes} />
+              <TabelaDias dias={mes} total={totalMes} legenda="Fechamento dos últimos 30 dias, com o total do período" />
             )}
-          </div>
+          </AreaRolavel>
           <div className="fech-rod">
             <Icone n="clock" cls="sm" />
-            {'Fechado em ' + dataHoraBrt(f.fechadoEm) + ' · próximo fechamento em ' + dataHoraBrt(d.proximoFechamento)
+            {t('Fechado em ' + dataHoraBrt(f.fechadoEm) + ' · próximo fechamento em ' + dataHoraBrt(d.proximoFechamento)
               + ' · emissões com ' + fDec(d.metodologia.fatorEmissaoKgKwh, 4) + ' kg CO₂e/kWh (' + d.metodologia.fonteEmissao + ')'
-              + (d.persistido ? '' : ' · ainda não gravado no banco')}
+              + (d.persistido ? '' : ' · ainda não gravado no banco'))}
           </div>
         </>
       )}
@@ -184,7 +202,7 @@ export function FechamentoOntem({ perfil }: { perfil: 'gestor' | 'consultor' }) 
 export function TelaFechamento() {
   return (
     <>
-      <Cabecalho titulo="Fechamento de ontem" crumb="Fechamento de ontem" eyebrow="Consumo de energia e água do dia anterior, fechado automaticamente à meia-noite" />
+      <Cabecalho titulo="Fechamento de ontem" crumb="Fechamento de ontem" />
       <FechamentoOntem perfil="gestor" />
     </>
   );

@@ -2,10 +2,12 @@
 // Entrada da Luna (a cada carregamento da página): surge no centro com um pulo, cumprimenta, voa numa curva
 // suave pela tela deixando um rastro de luz e pousa no canto, onde vira o botão flutuante.
 // Quem prefere menos movimento não vê a animação.
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { primeiroNome, usuarioAtual } from '@/lib/sessao';
-import { lunaMarkup } from './Avatar';
+import { LunaAvatar, type EstadoLuna } from './Avatar';
 import { preferencias } from '@/lib/preferencias';
+import { useIdioma } from '../IdiomaProvider';
 
 let jaRodou = false;
 // Frase da entrada conforme o perfil (o que a Luna faz por essa pessoa).
@@ -15,7 +17,6 @@ const FRASE: Record<string, string> = {
   tecnico: 'Posso dizer por onde começar a sua fila.',
   '': 'Estou de olho nas leituras da bancada.',
 };
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 
 // Enquanto a Luna entra, a plataforma fica travada: sem clique, foco, teclado nem rolagem.
 // O atributo inert cobre clique, foco e leitores de tela; a rolagem é bloqueada pelos eventos, sem
@@ -40,32 +41,13 @@ function travar(sim: boolean) {
 /** A entrada só roda com animação disponível e sem preferência por menos movimento. */
 const podeAnimar = () => !!Element.prototype.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-async function introLuna() {
-  if (!podeAnimar()) { travar(false); return; }
-  const W = innerWidth, H = innerHeight, T = Math.round(Math.min(150, W * 0.32)), FAB = 58;
-  const el = document.createElement('div');
-  el.className = 'luna-intro';
-  el.setAttribute('aria-hidden', 'true');
-  el.innerHTML =
-    '<span class="luna-rastro"></span><span class="luna-rastro"></span><span class="luna-rastro"></span>' +
-    '<div class="luna-voo" style="width:' + T + 'px;height:' + T + 'px">' + lunaMarkup('fab', 'happy') + '</div>' +
-    '<div class="luna-fala">Oi, ' + esc(preferencias().tratamento || primeiroNome(usuarioAtual())) + '! Eu sou a <b>Luna</b>.<small>' + FRASE[usuarioAtual()?.perfil ?? ''] + '</small></div>';
-  document.body.appendChild(el);
-  document.body.classList.add('luna-intro-on');
-  const voo = el.querySelector('.luna-voo') as HTMLElement, luna = el.querySelector('.luna') as HTMLElement;
-  const fala = el.querySelector('.luna-fala') as HTMLElement, rastros = el.querySelectorAll<HTMLElement>('.luna-rastro');
-  luna.style.setProperty('--s', T + 'px');
+/** Elementos da entrada, já montados pelo React (sem HTML em texto). */
+interface PecasIntro { voo: HTMLElement; luna: HTMLElement; fala: HTMLElement; rastros: HTMLElement[]; T: number; aoParar: () => void }
 
-  let terminou = false;
-  const fim = () => {
-    if (terminou) return;
-    terminou = true;
-    el.remove();
-    travar(false);
-    document.body.classList.remove('luna-intro-on');
-    document.body.classList.add('luna-chegou');
-    setTimeout(() => document.body.classList.remove('luna-chegou'), 800);
-  };
+/** Anima a entrada; `fim` é chamado uma vez, ao terminar, ao falhar ou pela garantia de 7 s. */
+async function animarIntro({ voo, luna, fala, rastros, T, aoParar }: PecasIntro, fim: () => void) {
+  const W = innerWidth, H = innerHeight, FAB = 58;
+  luna.style.setProperty('--s', T + 'px');
   // Garantia: se a aba ficar em segundo plano e a animação não terminar, o botão aparece mesmo assim.
   setTimeout(fim, 7000);
 
@@ -90,7 +72,7 @@ async function introLuna() {
       { transform: pos(c0.x, c0.y + 2, 1, 2.5), offset: 0.65 },
       { transform: pos(c0.x, c0.y, 1, 0) },
     ], { duration: 1900, easing: 'ease-in-out', fill: 'forwards' }).finished;
-    luna.setAttribute('data-state', 'idle');
+    aoParar();
     fala.animate([{ opacity: 1, transform: 'translate(-50%,0)' }, { opacity: 0, transform: 'translate(-50%,-10px)' }], { duration: 320, easing: 'ease-in', fill: 'forwards' });
     // 3. Voa numa curva de Bézier: amostras com aceleração suave, escala diminuindo e inclinação na direção do movimento.
     const c1 = { x: W * 0.08, y: H * 0.12 }, c2 = { x: W * 0.78, y: H * 0.02 };
@@ -137,6 +119,12 @@ async function introLuna() {
  * A plataforma trava já na montagem, para ninguém começar a interagir e ser interrompido pela entrada.
  */
 export function IntroLuna() {
+  const { t } = useIdioma();
+  // Entrada em curso: tamanho da Luna e nome usado no cumprimento (lidos no momento em que ela entra).
+  const [intro, setIntro] = useState<{ T: number; nome: string; perfil: string } | null>(null);
+  const [estado, setEstado] = useState<EstadoLuna>('happy');
+  const voo = useRef<HTMLDivElement>(null), fala = useRef<HTMLDivElement>(null), rastros = useRef<(HTMLSpanElement | null)[]>([]);
+
   useEffect(() => {
     // Sem entrada se a pessoa desligou nos ajustes da Luna (nesse caso a plataforma também não trava).
     if (jaRodou || location.hash === '#luna' || !podeAnimar() || !preferencias().entrada) return;
@@ -147,9 +135,42 @@ export function IntroLuna() {
       const appDeCampo = !!document.querySelector('.app--tecnico') && matchMedia('(max-width:720px)').matches;
       if (jaRodou || appDeCampo || document.querySelector('.mind')) { travar(false); return; }
       jaRodou = true;
-      void introLuna();
+      if (!podeAnimar()) { travar(false); return; }
+      const u = usuarioAtual();
+      setIntro({ T: Math.round(Math.min(150, innerWidth * 0.32)), nome: preferencias().tratamento || primeiroNome(u), perfil: u?.perfil ?? '' });
     }, 700);
     return () => { clearTimeout(t); if (!jaRodou) travar(false); };
   }, []);
-  return null;
+
+  // Com os elementos na tela, roda a animação; ao terminar, tira a entrada e libera a plataforma.
+  useEffect(() => {
+    if (!intro) return;
+    const v = voo.current, f = fala.current, luna = v?.querySelector<HTMLElement>('.luna');
+    let terminou = false, montado = true;
+    const fim = () => {
+      if (terminou) return;
+      terminou = true;
+      if (montado) setIntro(null);
+      travar(false);
+      document.body.classList.remove('luna-intro-on');
+      document.body.classList.add('luna-chegou');
+      setTimeout(() => document.body.classList.remove('luna-chegou'), 800);
+    };
+    if (!v || !f || !luna) { fim(); return; }
+    document.body.classList.add('luna-intro-on');
+    void animarIntro({ voo: v, luna, fala: f, rastros: rastros.current.filter((r): r is HTMLSpanElement => !!r), T: intro.T, aoParar: () => { if (montado) setEstado('idle'); } }, fim);
+    return () => { montado = false; fim(); };
+  }, [intro]);
+
+  if (!intro) return null;
+  return createPortal(
+    <div className="luna-intro" aria-hidden="true">
+      {[0, 1, 2].map((j) => <span key={j} className="luna-rastro" ref={(el) => { rastros.current[j] = el; }} />)}
+      <div className="luna-voo" ref={voo} style={{ width: intro.T, height: intro.T }}><LunaAvatar tam="fab" estado={estado} /></div>
+      <div className="luna-fala" ref={fala}>
+        {t('Oi, ' + intro.nome)}{t('! Eu sou a')} <b>Luna</b>.<small>{t(FRASE[intro.perfil] ?? FRASE[''])}</small>
+      </div>
+    </div>,
+    document.body,
+  );
 }

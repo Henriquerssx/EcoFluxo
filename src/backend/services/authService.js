@@ -7,9 +7,11 @@
 //   trocas de senha (e uso único de link) e tentativas recentes de login gravadas lá também servem
 //   para remontar revogações e bloqueios quando o servidor reinicia.
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { createClient } from '@supabase/supabase-js';
 import { config, preenchido } from '../config/index.js';
-import { exigirBanco, supabase, verificar } from '../database/supabase.js';
+import * as auditoriaRepo from '../repositories/auditoriaRepository.js';
+import * as authRepo from '../repositories/authRepository.js';
+import * as perfisRepo from '../repositories/perfilRepository.js';
+import { bancoConfigurado } from '../repositories/banco.js';
 import { COOKIE_SESSAO, assinarToken, esquemaLogin, esquemaRecuperar, esquemaRedefinir, lerCookie, lerToken, perfilDoPapel } from '../models/sessao.js';
 
 export const MENSAGEM_FALHA = 'E-mail ou senha incorretos.';
@@ -76,15 +78,10 @@ function registrarErroPorChave(chaveEmail, agora = Date.now()) {
  * @returns {Promise<number>} eventos lidos
  */
 export async function carregarRevogacoes(agora = Date.now()) {
-  if (!supabase) return 0;
+  if (!bancoConfigurado()) return 0;
   const janelaMs = Math.max(duracaoS() * 1000, VALIDADE_LINK_MS, PAUSA_TENTATIVAS_MS);
   const desde = new Date(agora - janelaMs).toISOString();
-  const { data, error } = await supabase.from('audit_logs')
-    .select('user_id, action, result, details, created_at')
-    .in('action', ['LOGOUT', 'PASSWORD_RESET', 'LOGIN'])
-    .in('result', ['SUCCESS', 'INVALID_CREDENTIALS'])
-    .gte('created_at', desde)
-    .order('created_at', { ascending: true }).limit(MAX_CHAVES);
+  const { data, error } = await auditoriaRepo.eventosDeAcessoDesde(desde, MAX_CHAVES);
   if (error) { console.warn('[sessão] não carregou as revogações da auditoria: ' + error.message); return 0; }
   for (const l of data ?? []) {
     const sucesso = !l.result || l.result === 'SUCCESS';
@@ -113,8 +110,6 @@ export async function carregarRevogacoes(agora = Date.now()) {
 }
 
 const falha = (mensagem, status, codigo) => Object.assign(new Error(mensagem), { status, codigo });
-// flowType 'implicit': o link do e-mail volta com o token no # da URL, que RedefinirSenha.tsx lê.
-const clienteDescartavel = () => createClient(config.supabase.url, config.supabase.chaveServico, { auth: { persistSession: false, autoRefreshToken: false, flowType: 'implicit' } });
 
 /** Valida o corpo com zod; erro 400 com a primeira mensagem. */
 function validar(esquema, corpo) {
@@ -134,17 +129,12 @@ function registrarErro(email, agora = Date.now()) {
 
 /** Confere a senha no Supabase Auth e devolve o usuário do Auth, ou null se não conferir. */
 async function conferirSenha(email, senha) {
-  exigirBanco();
-  // Cliente descartável: o login troca a credencial do cliente, e o cliente principal precisa
-  // continuar com a chave de serviço.
-  const cliente = clienteDescartavel();
-  const { data, error } = await cliente.auth.signInWithPassword({ email, password: senha });
+  // A plataforma usa a própria sessão; a do Supabase Auth é encerrada logo em seguida (repositories/authRepository.js).
+  const { data, error } = await authRepo.entrarComSenha(email, senha);
   if (error || !data?.user) {
     if (error && error.status && error.status >= 500) throw falha('O serviço de login não respondeu. Tente de novo em instantes.', 503, 'AUTH_UNAVAILABLE');
     return null;
   }
-  // A plataforma usa a própria sessão; a do Supabase Auth é encerrada logo em seguida.
-  cliente.auth.signOut({ scope: 'local' }).catch(() => {});
   return data.user;
 }
 
@@ -159,7 +149,7 @@ export async function entrar(corpo) {
   if (!usuarioAuth) { registrarErro(email); throw falha(MENSAGEM_FALHA, 401, 'INVALID_CREDENTIALS'); }
   const id = usuarioAuth.id;
 
-  const perfil = verificar(await exigirBanco().from('profiles').select('id, full_name, email, role').eq('id', id).maybeSingle(), 'Buscar perfil');
+  const perfil = await perfisRepo.buscarPorId(id);
   const p = perfil && perfilDoPapel(perfil.role);
   if (!p) throw Object.assign(falha('Sua conta não tem um perfil de acesso à plataforma. Fale com o administrador.', 403, 'NO_PROFILE'), { usuarioId: null });
   tentativas.delete(hashDoEmail(email));
@@ -177,26 +167,12 @@ export async function entrar(corpo) {
  * Política fail-closed: se o banco retornar erro ao consultar revogações, recusa a sessão.
  */
 async function revogadaNoArmazenamentoCompartilhado(dados) {
-  if (!supabase) return false;
-  const tbl = supabase.from('audit_logs');
-  if (!tbl || typeof tbl.select !== 'function') return false;
-  const q = tbl.select('user_id, action, result, details, created_at');
-  if (
-    !q || typeof q.eq !== 'function' || typeof q.in !== 'function'
-    || typeof q.gte !== 'function' || typeof q.order !== 'function' || typeof q.limit !== 'function'
-  ) {
-    return false;
-  }
+  if (!bancoConfigurado()) return false;   // sem banco (modo local e testes): só valem as revogações em memória
   const desdeMs = Math.max(0, (Number.isFinite(dados.iat) ? dados.iat : Date.now() - duracaoS() * 1000) - 5000);
   const desdeIso = new Date(desdeMs).toISOString();
   try {
-    const { data, error } = await q
-      .eq('user_id', dados.id)
-      .in('action', ['LOGOUT', 'PASSWORD_RESET'])
-      .eq('result', 'SUCCESS')
-      .gte('created_at', desdeIso)
-      .order('created_at', { ascending: false })
-      .limit(500);
+    // A montagem da consulta fica dentro do try: qualquer falha dela também recusa a sessão.
+    const { data, error } = await auditoriaRepo.revogacoesDoUsuario(dados.id, desdeIso);
     if (error) {
       console.warn('[sessão] falha ao consultar revogações compartilhadas em audit_logs: ' + error.message);
       return true; // fail-closed
@@ -226,18 +202,11 @@ async function revogadaNoArmazenamentoCompartilhado(dados) {
 
 /** Verifica no armazenamento compartilhado se um link de redefinição (link_hash) já foi usado em outra instância. */
 async function linkUsadoNoArmazenamentoCompartilhado(hash, agora = Date.now()) {
-  if (!supabase) return false;
-  const tbl = supabase.from('audit_logs');
-  if (!tbl || typeof tbl.select !== 'function') return false;
-  const q = tbl.select('action, result, details, created_at');
-  if (!q || typeof q.eq !== 'function' || typeof q.gte !== 'function' || typeof q.limit !== 'function') return false;
+  if (!bancoConfigurado()) return false;   // sem banco (modo local e testes): só vale o registro em memória
   const desdeIso = new Date(agora - VALIDADE_LINK_MS).toISOString();
   try {
-    const { data, error } = await q
-      .eq('action', 'PASSWORD_RESET')
-      .eq('result', 'SUCCESS')
-      .gte('created_at', desdeIso)
-      .limit(500);
+    // A montagem da consulta fica dentro do try: qualquer falha dela também recusa o link (fail-closed).
+    const { data, error } = await auditoriaRepo.redefinicoesDesde(desdeIso);
     if (error) {
       console.warn('[senha] falha ao consultar links usados em audit_logs: ' + error.message);
       return true; // fail-closed
@@ -279,7 +248,7 @@ export async function prediosAtuais(sessao, agora = Date.now()) {
   const c = prediosCache.get(sessao.id);
   if (c && agora - c.em < PREDIOS_CACHE_MS) return c.predios;
   try {
-    const { data, error } = await exigirBanco().auth.admin.getUserById(sessao.id);
+    const { data, error } = await authRepo.usuarioPorId(sessao.id);
     if (error || !data?.user) return c?.predios ?? sessao.predios ?? [];
     const lista = data.user.app_metadata?.predios;
     const predios = Array.isArray(lista) ? lista.filter(x => typeof x === 'string').slice(0, 50) : [];
@@ -315,8 +284,7 @@ export function encerrar(sessao) {
  */
 export async function recuperarSenha(corpo) {
   const { email } = validar(esquemaRecuperar, corpo);
-  exigirBanco();
-  const { error } = await clienteDescartavel().auth.resetPasswordForEmail(email, { redirectTo: config.painelUrl + '/redefinir-senha' });
+  const { error } = await authRepo.enviarRecuperacao(email, config.painelUrl + '/redefinir-senha');
   if (error) console.warn('[senha] recuperação não enviada (' + (error.status ?? '?') + '): ' + error.message);
   return { email };
 }
@@ -350,15 +318,14 @@ export async function redefinirSenha(corpo) {
   const invalido = () => falha('Este link de redefinição é inválido ou expirou. Peça um novo link.', 400, 'INVALID_TOKEN');
   const hash = hashDoToken(token);
   if (linksUsados.has(hash) || await linkUsadoNoArmazenamentoCompartilhado(hash)) throw invalido();
-  const sb = exigirBanco();
-  const { data, error } = await sb.auth.getUser(token);
+  const { data, error } = await authRepo.usuarioDoToken(token);
   if (error || !data?.user) throw invalido();
   const carga = cargaDoToken(token);
   if (!tokenDeRecuperacao(carga, data.user)) throw invalido();
-  const { error: e2 } = await sb.auth.admin.updateUserById(data.user.id, { password: senha });
+  const { error: e2 } = await authRepo.trocarSenha(data.user.id, senha);
   if (e2) throw falha(/weak|pwned|leaked/i.test(e2.message) ? 'Essa senha é fraca ou já apareceu em vazamentos. Escolha outra.' : 'Não foi possível trocar a senha agora. Tente de novo.', /weak|pwned|leaked/i.test(e2.message) ? 400 : 502, 'RESET_FAILED');
   guardar(linksUsados, hash, (Number(carga?.exp) || 0) * 1000 || Date.now() + VALIDADE_LINK_MS);
-  const { error: e3 } = await sb.auth.admin.signOut(token, 'global');
+  const { error: e3 } = await authRepo.revogarSessoesDoToken(token);
   if (e3) console.warn('[senha] não revogou a sessão do link no Supabase Auth: ' + e3.message);
   guardar(revogadasAntes, data.user.id, Date.now());
   return { usuarioId: data.user.id };

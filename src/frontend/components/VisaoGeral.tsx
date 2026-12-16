@@ -10,16 +10,18 @@ import { statusConsumo } from '@/lib/luna';
 import { motivoSemConsumo, quando, semSinal, situacaoDispositivos } from '@/lib/comunicacao';
 import { Contador, GraficoEnergia, Medidor, unidadeEnergia } from './Graficos';
 import { SensorAgua } from './SensorAgua';
-import { EstadoIcone, Estado, Icone, LEITURA, LVL, Palavras, Rb, SIT, Segmentado, iconeDaMedicao, iconeDoTipo, type Aparencia, type NomeIcone } from './ui';
+import { AreaRolavel, EstadoIcone, Estado, Icone, LEITURA, LVL, Palavras, Rb, SIT, Segmentado, iconeDaMedicao, iconeDoTipo, type Aparencia, type NomeIcone } from './ui';
+import { useIdioma } from './IdiomaProvider';
 
 /** Leitura antiga com o dispositivo sem comunicação: mostra o último valor, sem chamá-lo de válido. */
 const SEM_SINAL: Aparencia = { t: 'Sem sinal', i: 'off', cls: 'desconectado' };
 
 /** Aviso no topo quando nenhum dispositivo está publicando (mesmo símbolo da falha de sensor). */
 export function AvisoDispositivo({ ultimoContato }: { ultimoContato: string | null }) {
+  const { t } = useIdioma();
   return (
-    <div className="aviso-disp" role="status" title={ultimoContato ? 'Última leitura em ' + quando(ultimoContato) : undefined}>
-      <Icone n="tri" />Bancada sem conexão
+    <div className="aviso-disp" role="status" title={ultimoContato ? t('Última leitura em ' + quando(ultimoContato)) : undefined}>
+      <Icone n="tri" />{t('Bancada sem conexão')}
     </div>
   );
 }
@@ -46,23 +48,24 @@ export interface AcoesVisao {
   mudar: (p: Partial<EstadoVisao>) => void;
 }
 
-function Kpi({ dark, icone, lb, val, unit, cls, sic, stx, abrir }: { dark: boolean; icone: NomeIcone; lb: ReactNode; val: ReactNode; unit: string; cls: string; sic: NomeIcone; stx: string; abrir?: () => void }) {
+function Kpi({ dark, icone, lb, val, unit, cls, sic, stx, abrir, abrirLabel = 'Abrir' }: { dark: boolean; icone: NomeIcone; lb: ReactNode; val: ReactNode; unit: string; cls: string; sic: NomeIcone; stx: string; abrir?: () => void; abrirLabel?: string }) {
+  const { t } = useIdioma();
   return (
     <section className={'card kpi' + (dark ? ' card--dark' : '')}>
       <div className="top-row">
         <span className={'rb ' + (dark ? 'rb--dark' : 'rb--line') + ' rb--sm'} aria-hidden="true"><Icone n={icone} cls="sm" /></span>
         <span className="lb">{lb}</span>
-        {abrir ? <span style={{ marginLeft: 'auto' }}><Rb icone="ur" label="Abrir" cls={dark ? 'rb--light rb--sm' : 'rb--line rb--sm'} onClick={abrir} /></span> : null}
+        {abrir ? <span style={{ marginLeft: 'auto' }}><Rb icone="ur" label={abrirLabel} cls={dark ? 'rb--light rb--sm' : 'rb--line rb--sm'} onClick={abrir} /></span> : null}
       </div>
-      <div className="big num">{val}{unit ? <small>{unit}</small> : null}</div>
-      <div className={'kst ' + cls}><Icone n={sic} />{stx}</div>
+      <div className="big num">{val}{unit ? <small>{t(unit)}</small> : null}</div>
+      <div className={'kst ' + cls}><Icone n={sic} />{t(stx)}</div>
     </section>
   );
 }
 
 const DOW = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 const nivelPonto = (c: number) => (c <= 0 ? '' : c === 1 ? 'l1' : c === 2 ? 'l3' : c === 3 ? 'l2' : 'l4');
-const MAX_MEDICOES = 12;
+const MAX_MEDICOES = 20;
 
 /** Últimos n dias (AAAA-MM-DD, hora local), para o mapa vazio antes da resposta do banco. */
 function ultimosDias(n: number) {
@@ -76,6 +79,7 @@ function ultimosDias(n: number) {
 
 /** Sem backend ou sem banco, o painel recebe os dados vazios e mostra só "—" e os avisos de espera. */
 export function VisaoGeral({ d, edificio, e: est, acoes, gatilho, versao = 0, aviso }: { d: Dados; edificio: string; e: EstadoVisao; acoes: AcoesVisao; gatilho: number; versao?: number; aviso?: (m: string) => void }) {
+  const { t } = useIdioma();
   const scope = edificio;
   const en = d.energia, wa = d.agua, al = d.alertas, di = d.disponibilidade;
   const aguaL = !!wa && wa.total < 1;
@@ -101,7 +105,10 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho, versao = 0, av
   const gl = est.gauge === 'crit' ? d.reconhecimento.criticos : d.reconhecimento.todos, pct = gl.total ? (gl.reconhecidos / gl.total) * 100 : 0;
   const att = est.todosAtivos ? d.ativosAtencao : d.ativosAtencao.slice(0, 5);
   // Eixos X, Y e Z da vibração vão na linha da vibração RMS (uma linha em vez de quatro).
-  const agrupadas = agruparEixos(d.medicoes);
+  const agrupadas = agruparEixos(d.medicoes).sort((a, b) => {
+    const av = a.medicao.startsWith('vibracao_'), bv = b.medicao.startsWith('vibracao_');
+    return Number(av) - Number(bv);
+  });
   const medicoes = est.todasMedicoes ? agrupadas : agrupadas.slice(0, MAX_MEDICOES);
 
   return (
@@ -109,97 +116,100 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho, versao = 0, av
       <div className="phead">
         <div>
           <h2><Palavras texto="Visão geral do portfólio" /></h2>
-          <div className="crumb">Portfólio<SL />Sudeste<SL />{scope}</div>
+          <div className="crumb">{t('Portfólio')}<SL />{t('Sudeste')}<SL />{scope}</div>
         </div>
         <div className="actions">
-          <button className="btn btn--cta" onClick={acoes.avisar}>Avisar técnicos</button>
+          <button className="btn btn--cta" onClick={acoes.avisar}>{t('Avisar técnicos')}</button>
         </div>
       </div>
 
       {sit.todosDesligados ? <AvisoDispositivo ultimoContato={sit.ultimoContato} /> : null}
 
       <div className="grid g4">
-        <Kpi dark icone="bolt" lb={<>Energia nas<br />últimas 24 h</>} val={en ? <Contador valor={valorEnergia} dec={casas(valorEnergia)} texto={fAuto(valorEnergia)} gatilho={gatilho} /> : '—'} unit={en ? (energiaWh ? 'Wh' : 'kWh') : ''} cls={se[0]} sic={se[1]} stx={se[2]} />
-        <Kpi dark={false} icone="drop" lb={<>Água nas<br />últimas 24 h</>} val={wa ? <Contador valor={valorAgua} dec={casas(valorAgua)} texto={fAuto(valorAgua)} gatilho={gatilho} /> : '—'} unit={wa ? (aguaL ? 'L' : 'm³') : ''} cls={sa[0]} sic={sa[1]} stx={sa[2]} />
+        <Kpi dark icone="bolt" lb={<>{t('Energia nas')}<br />{t('últimas 24 h')}</>} val={en ? <Contador valor={valorEnergia} dec={casas(valorEnergia)} texto={fAuto(valorEnergia)} gatilho={gatilho} /> : t('—')} unit={en ? (energiaWh ? 'Wh' : 'kWh') : ''} cls={se[0]} sic={se[1]} stx={se[2]} />
+        <Kpi dark={false} icone="drop" lb={<>{t('Água nas')}<br />{t('últimas 24 h')}</>} val={wa ? <Contador valor={valorAgua} dec={casas(valorAgua)} texto={fAuto(valorAgua)} gatilho={gatilho} /> : t('—')} unit={wa ? (aguaL ? 'L' : 'm³') : ''} cls={sa[0]} sic={sa[1]} stx={sa[2]} />
         <Kpi
-          dark={false} icone="bell" lb={<>Alertas<br />abertos</>}
-          val={al.abertos ? <Contador valor={al.abertos} texto={String(al.abertos)} gatilho={gatilho} /> : '—'}
+          dark={false} icone="bell" lb={<>{t('Alertas')}<br />{t('abertos')}</>}
+          val={al.abertos ? <Contador valor={al.abertos} texto={String(al.abertos)} gatilho={gatilho} /> : t('—')}
           unit=""
           cls={al.criticos ? 'crit' : 'ok'} sic={al.criticos ? 'oct' : al.abertos ? 'check' : 'info'}
           stx={al.abertos ? al.criticos + ' crítico' + (al.criticos === 1 ? '' : 's') + ' · ' + (al.atencao ?? al.abertos - al.criticos) + ' em atenção' : 'Nenhum alerta aberto'}
-          abrir={() => acoes.irCentral()}
+          abrir={() => acoes.irCentral()} abrirLabel="Abrir a Central de alertas"
         />
         <Kpi
-          dark={false} icone="gauge" lb={<>Disponibilidade<br />dos ativos</>}
-          val={di.percentual === null ? '—' : <Contador valor={Number(di.percentual.toFixed(1))} dec={1} texto={fDec(di.percentual, 1)} gatilho={gatilho} />}
+          dark={false} icone="gauge" lb={<>{t('Disponibilidade')}<br />{t('dos ativos')}</>}
+          val={di.percentual === null ? t('—') : <Contador valor={Number(di.percentual.toFixed(1))} dec={1} texto={fDec(di.percentual, 1)} gatilho={gatilho} />}
           unit={di.percentual === null ? '' : '%'}
           cls={di.percentual === null || di.foraDoNormal ? 'warn' : 'ok'}
           sic={di.percentual === null ? 'info' : di.foraDoNormal ? 'tri' : 'check'}
           stx={di.percentual === null ? 'Nenhum ativo cadastrado' : di.foraDoNormal + ' ativo' + (di.foraDoNormal === 1 ? '' : 's') + ' fora do normal'}
-          abrir={() => acoes.irPara('card-ativos')}
+          abrir={() => acoes.irPara('card-ativos')} abrirLabel="Ver ativos que precisam de atenção"
         />
       </div>
 
       <SensorAgua perfil="gestor" versao={versao} aviso={aviso} />
 
       <div className="grid g21">
-        <section className="card" aria-label="Consumo de energia nas últimas 24 horas">
+        <section className="card" aria-labelledby="vg-energia-t">
           <div className="chead" style={{ marginBottom: 6 }}>
             <div>
-              <h3>Consumo de energia nas últimas 24 h</h3>
-              <div className="cap">{unGrafico + ' por hora · ' + scope + (en ? ' · pico às ' + en.pico.rotulo : '')}</div>
+              <h3 id="vg-energia-t">{t('Consumo de energia nas últimas 24 h')}</h3>
+              <div className="cap">{t(unGrafico + ' por hora · ' + scope + (en ? ' · pico às ' + en.pico.rotulo : ''))}</div>
             </div>
             <Segmentado chave="tbl" valor={est.tabela ? '1' : '0'} label="Forma de exibição" opcoes={[['0', 'Gráfico'], ['1', 'Tabela']]} aoMudar={(v) => acoes.mudar({ tabela: v === '1' })} />
           </div>
           {en ? (
             <>
-              {est.tabela ? null : <div className="lgl"><span><i />Hoje</span><span><i className="prev" />24 h anteriores</span></div>}
+              {est.tabela ? null : <div className="lgl"><span><i />{t('Hoje')}</span><span><i className="prev" />{t('24 h anteriores')}</span></div>}
               <GraficoEnergia e={en} tabela={est.tabela} />
             </>
           ) : (
-            <div className={'empty' + (falhaE ? ' empty--falha' : '')}>{falhaE ? <Icone n="tri" cls="sm" /> : null}{me.longo}</div>
+            <div className={'empty' + (falhaE ? ' empty--falha' : '')}>{falhaE ? <Icone n="tri" cls="sm" /> : null}{t(me.longo)}</div>
           )}
         </section>
-        <section className="card" id="card-alertas" aria-label="Alertas recentes" style={{ display: 'flex', flexDirection: 'column' }}>
-          <div className="chead"><h3>Alertas recentes</h3><Rb icone="ur" label="Abrir a Central de alertas" cls="rb--line" onClick={() => acoes.irCentral()} /></div>
-          <ul className="plist" style={est.todosAlertas ? { maxHeight: 420, overflow: 'auto' } : undefined}>
+        <section className="card" id="card-alertas" aria-labelledby="vg-alertas-t" style={{ display: 'flex', flexDirection: 'column' }}>
+          <div className="chead"><h3 id="vg-alertas-t">{t('Alertas recentes')}</h3><Rb icone="ur" label="Abrir a Central de alertas" cls="rb--line" onClick={() => acoes.irCentral()} /></div>
+          <ul className="plist" id="vg-alertas-lista" style={est.todosAlertas ? { maxHeight: 420, overflow: 'auto' } : undefined}>
             {mostra.length ? mostra.map((a) => (
-              <li key={a.id} className="click" role="button" tabIndex={0} aria-label={'Abrir a ficha: ' + a.titulo} onClick={() => acoes.irCentral(a.id)} onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); acoes.irCentral(a.id); } }}>
-                <span className={'av lv-' + a.nivel}><Icone n={LVL[a.nivel].i} /></span>
+              // Botão nativo com o título e a linha de situação: abre a ficha na Central (teclado e leitor de tela).
+              <li key={a.id}>
+                <span className={'av lv-' + a.nivel} aria-hidden="true"><Icone n={LVL[a.nivel].i} /></span>
                 <div className="t">
-                  <b>{a.titulo}</b>
-                  <small>{LVL[a.nivel].t + ' · ' + a.site + ' · ' + SIT[a.situacao] + ' · há ' + dur(a.haMin)}</small>
+                  <button type="button" className="btn-texto btn-texto--bloco" onClick={() => acoes.irCentral(a.id)}>
+                    <b>{t(a.titulo)}</b>
+                    <small>{t(t(LVL[a.nivel].t) + ' · ' + a.site + ' · ' + t(SIT[a.situacao]) + ' · há ' + dur(a.haMin))}</small>
+                  </button>
                 </div>
               </li>
             )) : (
-              <li><div className="t"><small>Nenhum alerta aberto.</small></div></li>
+              <li><div className="t"><small>{t('Nenhum alerta aberto.')}</small></div></li>
             )}
           </ul>
           {rec.length > 3 ? (
-            <a href="#" className="red-link" style={{ marginTop: 'auto', paddingTop: 14 }} onClick={(ev) => { ev.preventDefault(); acoes.mudar({ todosAlertas: !est.todosAlertas }); }}>
-              {est.todosAlertas ? 'Mostrar só os recentes ↑' : 'Ver todos os alertas →'}
-            </a>
+            <button type="button" className="btn-texto red-link" aria-expanded={est.todosAlertas} aria-controls="vg-alertas-lista" style={{ marginTop: 'auto', paddingTop: 14 }} onClick={() => acoes.mudar({ todosAlertas: !est.todosAlertas })}>
+              {t(est.todosAlertas ? 'Mostrar só os recentes ↑' : 'Ver todos os alertas →')}
+            </button>
           ) : null}
         </section>
       </div>
 
       <div className="grid g21">
-        <section className="card" aria-label="Mapa de ocorrências">
+        <section className="card" aria-labelledby="vg-mapa-t">
           <div className="chead">
-            <div><h3>Mapa de ocorrências</h3><div className="cap">Alertas por edifício e por dia</div></div>
+            <div><h3 id="vg-mapa-t">{t('Mapa de ocorrências')}</h3><div className="cap">{t('Alertas por edifício e por dia')}</div></div>
             <div className="r">
-              <label className="sr" htmlFor="f-heat">Janela do mapa</label>
+              <label className="sr" htmlFor="f-heat">{t('Janela do mapa')}</label>
               <select className="sel sel--line" id="f-heat" value={est.heat} onChange={(ev) => acoes.mudar({ heat: ev.target.value as '7' | '14' })}>
-                <option value="7">Semanal</option>
-                <option value="14">Quinzenal</option>
+                <option value="7">{t('Semanal')}</option>
+                <option value="14">{t('Quinzenal')}</option>
               </select>
             </div>
           </div>
           <div className="legend" style={{ gridTemplateColumns: 'repeat(4,auto)', justifyContent: 'start', marginBottom: 14 }}>
-            <span><i style={{ background: 'var(--aqua-bright)' }} />1 ocorrência</span>
+            <span><i style={{ background: 'var(--aqua-bright)' }} />{t('1 ocorrência')}</span>
             <span><i style={{ background: 'var(--aqua)' }} />2</span>
             <span><i style={{ background: 'var(--base)' }} />3</span>
-            <span><i style={{ background: 'var(--deep)' }} />4 ou mais</span>
+            <span><i style={{ background: 'var(--deep)' }} />{t('4 ou mais')}</span>
           </div>
           <div className="heat" style={{ '--cols': nd } as CSSProperties}>
             {mapa.linhas.map((l) => (
@@ -213,58 +223,58 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho, versao = 0, av
                       className={'dot ' + nivelPonto(c)}
                       style={{ '--d': k++ } as CSSProperties}
                       role="img"
-                      aria-label={l.site + ', ' + p[2] + '/' + p[1] + '/' + p[0] + ': ' + c + ' ocorrência(s)'}
-                      data-tip={l.site + ' · ' + p[2] + '/' + p[1] + ' · ' + (c ? c + ' ocorrência' + (c > 1 ? 's' : '') : 'sem ocorrências')}
+                      aria-label={t(l.site + ', ' + p[2] + '/' + p[1] + '/' + p[0] + ': ' + c + ' ocorrência(s)')}
+                      data-tip={t(l.site + ' · ' + p[2] + '/' + p[1] + ' · ' + (c ? c + ' ocorrência' + (c > 1 ? 's' : '') : 'sem ocorrências'))}
                     />
                   );
                 })}
               </Fragment>
             ))}
             <div />
-            {dias.map((s, j) => <div className="cl" key={s}>{j === nd - 1 ? 'Hoje' : DOW[new Date(s + 'T12:00:00').getDay()]}</div>)}
+            {dias.map((s, j) => <div className="cl" key={s}>{t(j === nd - 1 ? 'Hoje' : DOW[new Date(s + 'T12:00:00').getDay()])}</div>)}
           </div>
         </section>
-        <section className="card" aria-label="Taxa de reconhecimento" style={{ display: 'flex', flexDirection: 'column' }}>
+        <section className="card" aria-labelledby="vg-rec-t" style={{ display: 'flex', flexDirection: 'column' }}>
           <div className="chead" style={{ marginBottom: 8 }}>
-            <h3>Reconhecimento</h3>
+            <h3 id="vg-rec-t">{t('Reconhecimento')}</h3>
             <Segmentado chave="gauge" valor={est.gauge} label="Escopo do indicador" opcoes={[['all', 'Todos'], ['crit', 'Críticos']]} aoMudar={(v) => acoes.mudar({ gauge: v })} />
           </div>
           <Medidor pct={pct} big={gl.total ? Math.round(pct) + '%' : '—'} sub={gl.total ? 'dos alertas ativos' : 'sem alertas ativos'} />
           <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, border: '1px solid var(--line)', borderRadius: 18, padding: '10px 12px' }}>
-            <span className="cap">{gl.reconhecidos + ' de ' + gl.total + ' reconhecidos'}</span>
-            <span className="tag">{gl.total - gl.reconhecidos + ' aguardando'}</span>
+            <span className="cap">{t(gl.reconhecidos + ' de ' + gl.total + ' reconhecidos')}</span>
+            <span className="tag">{t(gl.total - gl.reconhecidos + ' aguardando')}</span>
           </div>
         </section>
       </div>
 
-      <section className="card" id="card-ativos" aria-label="Ativos que precisam de atenção">
+      <section className="card" id="card-ativos" aria-labelledby="vg-ativos-t">
         <div className="chead">
-          <h3>Ativos que precisam de atenção</h3>
+          <h3 id="vg-ativos-t">{t('Ativos que precisam de atenção')}</h3>
           {d.ativosAtencao.length > 5 ? (
-            <button className="btn btn--line btn--sm" onClick={() => acoes.mudar({ todosAtivos: !est.todosAtivos })}>
-              {est.todosAtivos ? 'Mostrar os 5 primeiros' : <>Ver todos os ativos <Icone n="arrowR" cls="sm" /></>}
+            <button className="btn btn--line btn--sm" aria-expanded={est.todosAtivos} onClick={() => acoes.mudar({ todosAtivos: !est.todosAtivos })}>
+              {est.todosAtivos ? t('Mostrar os 5 primeiros') : <>{t('Ver todos os ativos ')}<Icone n="arrowR" cls="sm" /></>}
             </button>
           ) : (
-            <span className="cap">{'Atualizado a cada leitura da bancada'}</span>
+            <span className="cap">{t('Atualizado a cada leitura da bancada')}</span>
           )}
         </div>
-        <div className="tw">
-          <table className="tbl">
-            <thead><tr><th>Ativo</th><th>Edifício</th><th className="r">Leitura</th><th>Saúde</th><th>Status</th></tr></thead>
+        <AreaRolavel rotuloId="vg-ativos-t">
+          <table className="tbl" aria-labelledby="vg-ativos-t">
+            <thead><tr><th scope="col">{t('Ativo')}</th><th scope="col">{t('Edifício')}</th><th scope="col" className="r">{t('Leitura')}</th><th scope="col">{t('Saúde')}</th><th scope="col">{t('Status')}</th></tr></thead>
             <tbody>
               {att.length ? att.map((a, i) => (
                 <tr key={a.id} style={{ '--r': i } as CSSProperties}>
                   <td>
                     <div className="who">
-                      <span className="av"><Icone n={iconeDoTipo(a.tipo)} /></span>
-                      <div><b>{a.nome}{a.hvac ? <span className="chip chip--esc chip--mini" title="RN03: climatização tem prioridade">HVAC</span> : null}</b><small>{a.codigo + ' · ' + (a.local || a.tipo)}</small></div>
+                      <span className="av" aria-hidden="true"><Icone n={iconeDoTipo(a.tipo)} /></span>
+                      <div><b>{a.nome}{a.hvac ? <span className="chip chip--esc chip--mini" title={t('Climatização tem prioridade')}>{t('HVAC')}</span> : null}</b><small>{a.codigo + ' · ' + (a.local || a.tipo)}</small></div>
                     </div>
                   </td>
                   <td>{a.site}</td>
-                  <td className="r num">{a.leitura ? valorLeitura(a.leitura) : 'Sem dado'}</td>
+                  <td className="r num">{t(a.leitura ? valorLeitura(a.leitura) : 'Sem dado')}</td>
                   <td>
-                    {a.saude === null ? <span className="cap">Sem leitura em 24 h</span> : (
-                      <div className={'hbar ' + (a.estado === 'critico' ? 'crit' : a.estado === 'atencao' ? 'warn' : '')} title="Leituras válidas nas últimas 24 h">
+                    {a.saude === null ? <span className="cap">{t('Sem leitura em 24 h')}</span> : (
+                      <div className={'hbar ' + (a.estado === 'critico' ? 'crit' : a.estado === 'atencao' ? 'warn' : '')} title={t('Leituras válidas nas últimas 24 h')}>
                         <span><i style={{ width: a.saude + '%' }} /></span><b>{a.saude}%</b>
                       </div>
                     )}
@@ -272,45 +282,45 @@ export function VisaoGeral({ d, edificio, e: est, acoes, gatilho, versao = 0, av
                   <td><EstadoIcone nivel={a.estado} /></td>
                 </tr>
               )) : (
-                <tr><td colSpan={5}><div className="empty">{d.totais.ativos ? 'Todos os ativos estão normais.' : 'Nenhum ativo cadastrado.'}</div></td></tr>
+                <tr><td colSpan={5}><div className="empty">{t(d.totais.ativos ? 'Todos os ativos estão normais.' : 'Nenhum ativo cadastrado.')}</div></td></tr>
               )}
             </tbody>
           </table>
-        </div>
+        </AreaRolavel>
       </section>
 
-      <section className="card" id="card-medicoes" aria-label="Medições recebidas">
+      <section className="card" id="card-medicoes" aria-labelledby="vg-med-t">
         <div className="chead">
-          <div><h3>Medições recebidas</h3><div className="cap">Última leitura de cada medição</div></div>
+          <div><h3 id="vg-med-t">{t('Medições recebidas')}</h3><div className="cap">{t('Última leitura de cada medição')}</div></div>
           {agrupadas.length > MAX_MEDICOES ? (
-            <button className="btn btn--line btn--sm" onClick={() => acoes.mudar({ todasMedicoes: !est.todasMedicoes })}>
-              {est.todasMedicoes ? 'Mostrar menos' : <>Ver todas <Icone n="arrowR" cls="sm" /></>}
+            <button className="btn btn--line btn--sm" aria-expanded={est.todasMedicoes} onClick={() => acoes.mudar({ todasMedicoes: !est.todasMedicoes })}>
+              {est.todasMedicoes ? t('Mostrar menos') : <>{t('Ver todas ')}<Icone n="arrowR" cls="sm" /></>}
             </button>
           ) : null}
         </div>
-        <div className="tw">
-          <table className="tbl">
-            <thead><tr><th>Medição</th><th>Dispositivo</th><th className="r">Valor</th><th>Recebida</th><th>Status</th></tr></thead>
+        <AreaRolavel rotuloId="vg-med-t">
+          <table className="tbl" aria-labelledby="vg-med-t">
+            <thead><tr><th scope="col">{t('Medição')}</th><th scope="col">{t('Dispositivo')}</th><th scope="col" className="r">{t('Valor')}</th><th scope="col">{t('Recebida')}</th><th scope="col">{t('Status')}</th></tr></thead>
             <tbody>
               {medicoes.length ? medicoes.map((l, i) => (
                 <tr key={l.id} style={{ '--r': i } as CSSProperties}>
                   <td>
                     <div className="who">
-                      <span className="av"><Icone n={iconeDaMedicao(l.medicao)} /></span>
-                      <div><b>{nomeMedicao(l.medicao)}</b><small>{l.sensor + (l.eixos ? ' · eixos ' + l.eixos + ' ' + l.unidade : '')}</small></div>
+                      <span className="av" aria-hidden="true"><Icone n={iconeDaMedicao(l.medicao)} /></span>
+                      <div><b>{t(nomeMedicao(l.medicao))}</b><small>{l.sensor}{l.eixos ? t(' · eixos ' + l.eixos + ' ' + l.unidade) : ''}</small></div>
                     </div>
                   </td>
                   <td>{l.dispositivo}</td>
-                  <td className="r num">{valorLeitura(l)}</td>
-                  <td>{haQuanto(l.em)}</td>
-                  <td title={'Última leitura: ' + LEITURA[l.status].t}><Estado a={semSinal(l.em, dispDe(l.dispositivo), d.ciclosSemLeitura, d.atualizadoEm) ? SEM_SINAL : LEITURA[l.status]} /></td>
+                  <td className="r num">{t(valorLeitura(l))}</td>
+                  <td>{t(haQuanto(l.em))}</td>
+                  <td title={t('Última leitura: ' + t(LEITURA[l.status].t))}><Estado a={semSinal(l.em, dispDe(l.dispositivo), d.ciclosSemLeitura, d.atualizadoEm) ? SEM_SINAL : LEITURA[l.status]} /></td>
                 </tr>
               )) : (
-                <tr><td colSpan={5}><div className="empty">Aguardando a primeira leitura da bancada.</div></td></tr>
+                <tr><td colSpan={5}><div className="empty">{t('Aguardando a primeira leitura da bancada.')}</div></td></tr>
               )}
             </tbody>
           </table>
-        </div>
+        </AreaRolavel>
       </section>
     </>
   );

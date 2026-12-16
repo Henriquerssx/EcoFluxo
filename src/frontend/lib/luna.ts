@@ -7,6 +7,7 @@ import { fAuto, fDec, fInt, haQuanto, normalizar } from './formato';
 import { MEDICOES, nomeMedicao, valorLeitura } from './medicoes';
 import type { Perfil } from './acesso';
 import { sessaoCaiu } from './sessao';
+import { ErroApi, requisitar } from './http';
 import { idiomaSalvo } from './idioma';
 import { preferencias } from './preferencias';
 import { quando } from './comunicacao';
@@ -212,18 +213,17 @@ export async function perguntar(q: string, cfg: ConfigLuna, d: VisaoGeral | null
   if (cfg.ia) {
     try {
       const hist = historico.filter((m) => m.text).slice(-8).map((m) => ({ role: m.role, text: m.text }));
-      const r = await fetch('/api/luna', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pergunta: q, historico: hist, contexto, ajustes: ajustesLuna() }) });
-      if (r.status === 401) {
-        // Sessão expirada: volta para o login, sem cair nas regras locais.
-        sessaoCaiu();
-        return { text: 'Sua sessão terminou. Entre de novo para continuar.', speak: 'Sua sessão terminou.', cards: [], src: [] };
-      }
+      // requisitar (lib/http.ts) e não pedirJson: aqui a falha não vira só uma mensagem, a Luna responde
+      // com as regras locais e cita o motivo ("HTTP 500" ou o erro do backend).
+      const r = await requisitar('/api/luna', { metodo: 'POST', corpo: { pergunta: q, historico: hist, contexto, ajustes: ajustesLuna() }, aoNaoAutorizar: sessaoCaiu });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.erro || 'HTTP ' + r.status);
       return { text: j.texto, speak: j.fala || j.texto, cards: j.cartoes || [], acoes: j.acoes || [], periodo: Array.isArray(j.periodo) ? j.periodo : [], src: [...(j.fontes || []), ...(j.semIA ? [] : ['Luna (IA)'])] };
     } catch (err) {
+      // Sessão expirada (401): volta para o login, sem cair nas regras locais.
+      if (err instanceof ErroApi && err.codigo === 'sessao') return { text: 'Sua sessão terminou. Entre de novo para continuar.', speak: 'Sua sessão terminou.', cards: [], src: [] };
       // Falha de rede: a plataforma está fora do alcance; só o gestor tem os dados do painel na tela.
-      if (err instanceof TypeError) return d ? { ...mente(q, d, edificio), text: SEM_CONEXAO.text + ' Pelo que já estava na tela: ' + localMind(q, d, edificio).text } : SEM_CONEXAO;
+      if (err instanceof ErroApi && err.codigo === 'rede') return d ? { ...mente(q, d, edificio), text: SEM_CONEXAO.text + ' Pelo que já estava na tela: ' + localMind(q, d, edificio).text } : SEM_CONEXAO;
       if (!d) return { text: 'A IA não respondeu agora (' + (err as Error).message + '). Tente de novo em instantes.', speak: 'A IA não respondeu agora.', cards: [], src: [] };
       const loc = mente(q, d, edificio);
       loc.text = 'A IA não respondeu agora (' + (err as Error).message + '). Respondi com as regras locais: ' + loc.text;

@@ -269,3 +269,35 @@ export async function ultimasLeiturasDe(deviceIds, tipos, limite) {
     .order('recorded_at', { ascending: false }).limit(limite);
   return verificar(r, 'ler últimas leituras de ' + tipos.join(', ')) ?? [];
 }
+
+/** Leituras mais recentes de algumas medições dos ativos, da mais nova para a mais antiga (cartão de vibração). */
+export async function ultimasDosAtivosDe(assetIds, tipos, limite) {
+  if (!assetIds.length || !tipos.length) return [];
+  const r = await exigirBanco().from('telemetry')
+    .select(CAMPOS)
+    .in('asset_id', assetIds).in('tipo_medicao', tipos)
+    .order('recorded_at', { ascending: false }).limit(limite);
+  return verificar(r, 'ler últimas leituras de ' + tipos.join(', ')) ?? [];
+}
+
+/**
+ * Leituras válidas (STATUS_NORMAL) de uma medição dos ativos desde um instante, paginadas de 1.000 em
+ * 1.000 e devolvidas em ordem cronológica. Para em `maximo` linhas (fica a parte mais recente).
+ * Série do cartão de vibração.
+ */
+export async function leiturasValidasDosAtivos(assetIds, tipo, desdeIso, maximo, pagina = 1000) {
+  if (!assetIds.length) return [];
+  const todas = [];
+  for (let de = 0; de < maximo; de += pagina) {
+    const r = await exigirBanco().from('telemetry')
+      .select('asset_id, valor, recorded_at')
+      .in('asset_id', assetIds).eq('tipo_medicao', tipo).eq('status', 'STATUS_NORMAL')
+      .gte('recorded_at', desdeIso)
+      .order('recorded_at', { ascending: false }).order('id', { ascending: false })
+      .range(de, Math.min(de + pagina, maximo) - 1);
+    const linhas = verificar(r, 'ler série de ' + tipo) ?? [];
+    todas.push(...linhas);
+    if (linhas.length < Math.min(pagina, maximo - de)) break;
+  }
+  return todas.reverse();
+}
