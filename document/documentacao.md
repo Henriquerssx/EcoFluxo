@@ -2440,7 +2440,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 | [**RNF01**](#rnf01) | Correção funcional (2ª casa decimal, 100% severidade e zero espúrias). | `fechamentoService.js` (`fechamentos_diarios`, `00:05 BRT`), `calculos.js`, `regrasAlerta.js`, `telemetriaRepository.js`. | 223 testes no backend, 35 testes SQL/PGlite, [CT27](#ct27) e [CS03](#cs03). | 30 dias contínuos em planilha e calibração com instrumento de referência. |
 | [**RNF02**](#rnf02) | Latência `p95 ≤ 5 s`, máximo de `10 s` e 100% *Tier 1* no topo em 10 disparos simultâneos. | FreeRTOS, NTP, MQTT `QoS 1`, lote de 1 s, `idx_assets_status_tier`, SSE `compress: false`. | **Parcial (unidade e bancada):** entrega `≤ 10 s` no [CS02](#cs02), priorização *Tier 1* em `central.test.js` e ensaio de bancada registrado na Tabela 8 (os 3 critérios avaliados separadamente). | Repetição confirmatória em produção Render→Vercel com registro tabular completo dos 30 tempos (`p95 ≤ 5 s`, máx. `10 s`) e dos 10 pares simultâneos *Tier 1* (seção 3.4.5). |
 | [**RNF03**](#rnf03) | Formatos abertos (JSON MQTT, `.csv` BOM/`;`) e ausência de OS externa. | `telemetria.cpp`, `csv.ts`, `xlsx.ts`, sem integração a OS. | [CT48](#ct48), [CS01](#cs01), `modelos.test.js` e `alertas.test.js`. | Ensaio de 1 hora de MQTT e 10 aberturas `.csv` no Excel/Power BI. |
-| [**RNF04**](#rnf04) | Usabilidade (`≥ 80%` sem ajuda; Técnico em `≤ 30 s` e `≤ 3 toques` de luvas). | PWA responsivo/bilíngue por perfil, Luna, LCD, 5 LEDs, buzzer `BZ1`, botão+RC. | **Parcial (validação preliminar):** `telas.test.js`, [CT44](#ct44), [CT45](#ct45), seção 3.4.4.7 e rodada de testes de usuário da Sprint 5 (seção 3.4.5.3: `15/18 = 83,3%` sem dificuldade; 6 melhorias aplicadas). | Teste moderado formal com 5 usuários reais por perfil da JLL (técnico no celular de luvas em `≤ 30 s` / `≤ 3 toques` e tarefas do consultor ESG, seção 3.3.3.1). |
+| [**RNF04**](#rnf04) | Usabilidade (`≥ 80%` sem ajuda; Técnico em `≤ 30 s` e `≤ 3 toques` de luvas). | PWA responsivo/bilíngue por perfil, Luna, LCD, 5 LEDs, buzzer `BZ1`, botão+RC. | **Parcial (validação preliminar):** `telas.test.js`, [CT44](#ct44), [CT45](#ct45), seção 3.4.4.7 e rodada de testes de usuário da Sprint 5 (seção 3.4.5.5: `15/18 = 83,3%` sem dificuldade; 6 melhorias aplicadas). | Teste moderado formal com 5 usuários reais por perfil da JLL (técnico no celular de luvas em `≤ 30 s` / `≤ 3 toques` e tarefas do consultor ESG, seção 3.3.3.1). |
 | [**RNF05**](#rnf05) | Recuperação sem perda nem duplicidade sob quedas até 24 h (`≥ 95%` entregas). | *Watchdog* de 20 s, microSD FIFO, fila RAM de 5.000 mensagens, Docker `restart`, `uq_telemetry_dedup`, `sw.js`. | [CT25](#ct25), [CT34](#ct34), [CT35](#ct35), [CT49](#ct49), [CT54](#ct54), [CS05](#cs05), [CS06](#cs06), `sync`/`ingestao`/`idempotencia.test.js` e 35 testes SQL. | 5 quedas de 10 minutos, 1 queda de 24 horas e taxa de entrega em 24 horas. |
 | [**RNF06**](#rnf06) | Segurança ponta a ponta (TLS/ACL, HTTPS, RBAC, OAuth, 2FA, RLS, 180 dias, CI). | EMQX TLS/ACL, `RLS`, `user_mfa`, `authService.js`, `mfaService.js`, `helmet`/CSRF, `retencao-auditoria.sql`, `.gitlab-ci.yml`. | [CT47](#ct47), `auth`/`googleOAuth`/`googleOAuthHttp`/`mfa`/`sessao`/`perfis`/`idempotencia`/`nuvemConfig.test.js` e CI. | Roteiro integrado (seção 3.3.3.2) no ambiente publicado Render+Vercel e validação de `TRUST_PROXY`. |
 | [**RNF07**](#rnf07) | Limiares em `≤ 5 min` sem regravar firmware, cobertura `≥ 70%` e modularidade. | `sensor.h`, backend em camadas, `asset_thresholds` (`limitesService.js`), 223 + 35 testes. | `limites.test.js`, 223 testes no backend e 35 testes SQL/PGlite. | Relatório de cobertura (`≥ 70%`), cronometragem de `≤ 5 min` e teste em edifício apenas com HVAC. |
@@ -4879,7 +4879,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o circuito da bancada foi distribuído entre uma placa-base e quatro módulos de circuito impresso. Ela concentra as ligações do ESP32 com o buzzer, o leitor microSD e os módulos de interface, energia, ambiente e água. O cartão é inserido no leitor, que se conecta ao `J3` da placa-base. Esta seção apresenta o projeto das placas (detalhando a interface local, o módulo de energia, a placa-base e o módulo de ambiente), o espaço reservado ao vídeo demonstrativo final e a documentação consolidada dos testes de usuário e correções de usabilidade aplicados na entrega final.
+&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o circuito da bancada foi distribuído entre uma placa-base e quatro módulos de circuito impresso. Ela concentra as ligações do ESP32 com o buzzer, o leitor microSD e os módulos de interface, energia, ambiente e água. O cartão é inserido no leitor, que se conecta ao `J3` da placa-base. Esta seção apresenta o projeto das placas e detalha a interface local, o módulo de energia, a placa-base, o módulo de ambiente e o módulo de água por pulso. Também reúne capturas dos dashboards, o vídeo de bancada, os retestes e os resultados dos testes de usabilidade.
 
 #### 3.4.5.1. Placas de circuito impresso do protótipo físico
 
@@ -4995,11 +4995,107 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 </div>
 
 
-#### 3.4.5.2. Vídeo de funcionamento do protótipo final
+##### PCB do módulo de água por pulso
 
-&nbsp;&nbsp;&nbsp;&nbsp;Nesta seção será incluído o vídeo do protótipo em bancada. A demonstração da placa de interface deve registrar os LEDs em operação, a troca de telas no LCD com um toque curto e a abertura do portal Wi-Fi com um toque longo. A evidência está pendente.
+&nbsp;&nbsp;&nbsp;&nbsp;A PCB do módulo de água por pulso conecta o sensor de vazão `YF-S201` ao ESP32. O sensor recebe 5 V e gera pulsos conforme a água passa pela tubulação. Dois resistores de 10 kΩ formam um divisor que reduz a amplitude do sinal antes da leitura pelo `GPIO 27`, conforme a Figura 45.
 
-#### 3.4.5.3. Testes de usuário e correções de usabilidade
+| Conector | Ligação | Ordem a partir do pino 1 |
+|---|---|---|
+| `J1` | `J10` da placa-base, pino a pino | `GND`, `+5 V`, sinal de pulso após o divisor |
+| `J2` | Sensor `YF-S201` | `GND` (preto), `+5 V` (vermelho), saída de pulso (amarelo) |
+
+<div align="center">
+<sub>Figura 45 – Esquemático elétrico da PCB do módulo de água por pulso</sub><br>
+<a href="../assets/computacao/prototipo-final/pcb-modulo-agua.svg"><img src="../assets/computacao/prototipo-final/pcb-modulo-agua.svg" alt="Esquemático KiCad do módulo de água por pulso com conectores J1 e J2 e divisor resistivo" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 46 mostra a montagem em bancada, com os dois resistores e o sensor YF-S201 ao fundo. A Figura 47 mostra as trilhas fresadas e os pontos de solda na face do cobre.
+
+<div align="center">
+<sub>Figura 46 – Face dos componentes da PCB do módulo de água por pulso</sub> &nbsp; · &nbsp; <sub>Figura 47 – Face do cobre da PCB do módulo de água por pulso</sub><br>
+<a href="../assets/computacao/prototipo-final/pcb-modulo-agua-face-componentes.jpeg"><img src="../assets/computacao/prototipo-final/pcb-modulo-agua-face-componentes.jpeg" alt="Face dos componentes da PCB de água por pulso, com os resistores e o sensor YF-S201 ao fundo" width="180"></a> &nbsp; <a href="../assets/computacao/prototipo-final/pcb-modulo-agua-face-cobre.jpeg"><img src="../assets/computacao/prototipo-final/pcb-modulo-agua-face-cobre.jpeg" alt="Face do cobre da PCB de água por pulso, com as trilhas fresadas e os pontos de solda" width="180"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+
+##### Visão geral da montagem em bancada
+
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 48 identifica os sensores, os módulos de comunicação e os componentes de interface na montagem em bancada do EcoFluxo. Os números sobre a foto correspondem à legenda abaixo.
+
+<div align="center">
+<sub>Figura 48 – Montagem em bancada do protótipo físico com os componentes identificados</sub><br>
+<a href="../assets/computacao/prototipo-final/montagem-geral-anotada.svg"><img src="../assets/computacao/prototipo-final/montagem-geral-anotada.svg" alt="Montagem em bancada do EcoFluxo com onze marcações indicando sensores, placas e interface local" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+| Marcação | Componente | Função |
+|---|---|---|
+| 1 | ZMPT101B | Sensor de tensão alternada |
+| 2 | SCT-013 | Sensor de corrente alternada tipo alicate |
+| 3 | Sensor de vazamento | Detecta presença de água na superfície sensora |
+| 4 | YF-S201 | Sensor de vazão por pulso instalado em linha |
+| 5 | Módulo de ambiente | Reúne o AHT10 (temperatura e umidade), o VL53L0X (distância) e o MPU-6050 (aceleração) |
+| 6 | TUF-2000M | Medidor de vazão ultrassônico |
+| 7 | Transdutores do TUF-2000M | Fazem a medição ultrassônica pela parte externa do tubo |
+| 8 | Placa-base com ESP32 | Concentra as conexões do protótipo e inclui o buzzer |
+| 9 | Placa de interface local | LEDs de sinalização e botão de interação |
+| 10 | LCD I²C | Exibe medições e estados na bancada |
+| 11 | Adaptador XY-K485 | Faz a interface RS-485 entre o medidor ultrassônico e o ESP32 |
+
+
+#### 3.4.5.2. Dashboards finais e acompanhamento operacional
+
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 49 mostra a visão do gestor para a bancada de testes, com indicadores de energia e água, alertas abertos e disponibilidade dos ativos. O painel identifica o medidor ultrassônico TUF-2000M e apresenta a vazão, o volume e a qualidade do sinal. No momento da captura, a vazão exibida era zero e o painel indicava sinal baixo.
+
+<div align="center">
+<sub>Figura 49 – Visão geral da bancada no painel do gestor</sub><br>
+<a href="../assets/computacao/prototipo-final/dashboard-visao-geral.png"><img src="../assets/computacao/prototipo-final/dashboard-visao-geral.png" alt="Painel do gestor com indicadores da bancada e o medidor ultrassônico em condição de sinal baixo" width="900"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 50 mostra a fila do técnico no celular, com um alerta crítico de umidade já escalonado. O aviso de falta de conexão indica que a tela está exibindo dados da última sincronização. A captura registra a consulta da fila nessa condição.
+
+<div align="center">
+<sub>Figura 50 – Fila de alertas no celular do técnico sem conexão</sub><br>
+<a href="../assets/computacao/prototipo-final/dashboard-tecnico-offline.jpeg"><img src="../assets/computacao/prototipo-final/dashboard-tecnico-offline.jpeg" alt="Tela móvel do técnico com aviso de falta de conexão e alerta crítico de umidade escalonado" width="300"></a><br>
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+| Tela complementar | O que a captura mostra |
+|---|---|
+| [Fechamento de ontem](../assets/computacao/prototipo-final/dashboard-fechamento.png) | Consolidação diária de energia, água, emissões e custo estimado, com indicação de medição parcial. |
+| Indicadores ESG ([Consumo](../assets/computacao/prototipo-final/dashboard-indicadores.png) · [Comparar edifícios](../assets/computacao/prototipo-final/dashboard-comparacao.png)) | Indicadores de consumo e aviso de cobertura insuficiente. A tela de comparação contém apenas um edifício cadastrado. |
+| [Exportar dados](../assets/computacao/prototipo-final/dashboard-exportacao.png) | Escolha entre Excel e CSV e pré-visualização dos registros selecionados. |
+| [Luna no celular](../assets/computacao/prototipo-final/dashboard-luna.jpeg) | Sugestões de perguntas e acesso ao alerta prioritário do técnico. |
+
+
+#### 3.4.5.3. Vídeo de funcionamento do protótipo final
+
+&nbsp;&nbsp;&nbsp;&nbsp;O vídeo demonstrativo final da solução tem 2 minutos e 45 segundos, com narração e legendas.
+
+[Assistir ao vídeo demonstrativo final do EcoFluxo](https://youtu.be/Cb8uwLyWj3o)
+
+&nbsp;&nbsp;&nbsp;&nbsp;A gravação de 44 segundos mostra a montagem do protótipo em bancada, a sinalização dos LEDs e o módulo de ambiente.
+
+[Assistir à demonstração do protótipo físico em bancada](https://youtu.be/RGZflG_L_d8)
+
+#### 3.4.5.4. Retestes e resposta às devolutivas
+
+&nbsp;&nbsp;&nbsp;&nbsp;Para responder às devolutivas sobre a operação em bancada, a tabela abaixo reúne os resultados de vazão e os retestes do microSD já registrados nos casos de teste. A Sprint 5 consolida essas evidências na documentação final.
+
+| Caso | Resultado documentado |
+|---|---|
+| [CT27 — Precisão volumétrica do YF-S201](#ct27) | A devolutiva apontou erro de 42,3%. No ensaio registrado na documentação atual, o sensor indicou 0,866 L para 1,000 L de referência, com erro de 13,4%. O caso foi aprovado pelo critério de bancada de ±15%, definido após o ensaio. |
+| [CT34 — Cartão ausente, inserido e removido](#ct34) | **Aprovado no reteste.** A aquisição continuou sem cartão e a inserção retomou a gravação. Após a remoção e o ciclo previsto de desligamento, reinserção e religação, foram gravadas novas amostras sem apagar ou duplicar registros anteriores. |
+| [CT35 — Interrupção da linha MISO](#ct35) | **Aprovado no reteste.** O ESP32 continuou coletando com a linha MISO desconectada. Ao restabelecer a conexão, o Monitor Serial voltou a indicar `SD=OK` e a gravação foi retomada. |
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os [cenários CS01 a CS06 da seção 3.4.4](#cs01) registram a integração do ESP32 com o broker MQTT e o painel, incluindo a recuperação após interrupções pontuais. A Figura 50 registra a consulta da fila do técnico no celular sem conexão e a exibição de um alerta já escalonado.
+
+&nbsp;&nbsp;&nbsp;&nbsp;A entrega final utiliza os ensaios já executados. Permanecem sem teste dedicado nesta entrega a validação integrada do MPU-6050 em repouso, vibração anômala e falha de leitura, a conferência da operação normal na tela móvel do técnico e a demonstração conjunta do alerta crítico, do buzzer, da confirmação pelo técnico e do escalonamento automático. Os ensaios de uma hora de comunicação MQTT e de retenção offline de até 24 horas no microSD também ficaram sem validação nesta entrega.
+
+
+#### 3.4.5.5. Testes de usuário e correções de usabilidade
 
 **Planilha oficial de tabulação dos testes:** [G01: Template Tabulação Testes de Usabilidade (Google Sheets)](https://docs.google.com/spreadsheets/d/1501dWpKNuIzO_5p0zAORsU9KZL3f3UO6qcVghK9Gijk/edit?usp=sharing)
 
@@ -5087,7 +5183,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;Na estrutura de custos da seção 3.1.8.1, recomenda-se confirmar, antes da compra, que o medidor `MUF-020M1` da lista da JLL tem saída RS485 com Modbus RTU e os mesmos registradores do `TUF-2000M`, que o firmware já lê. Recomenda-se também conferir se a carga do ativo monitorado cabe nos 100 A do `SCT-013-100`, validar com a JLL a reposição de 10% ao ano e levantar o custo dos itens que ainda estão sem valor: a manutenção, com visitas e calibração; a placa de circuito impresso; o sensor de temperatura de contato e o acelerômetro industrial; e o 4G ou LoRaWAN, se a casa de máquinas não tiver Wi-Fi de 2,4 GHz. Com esses valores, as Tabelas 3-A, 3-B e 3-E devem ser recalculadas.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Quanto à usabilidade (seção 3.4.5.3), a rodada preliminar da Sprint 5 atingiu 83,3% de conclusão sem dificuldade (15/18 execuções) e resultou em seis melhorias aplicadas no portal Wi-Fi, na fila de alertas, na assistente Luna, no display LCD e na placa de interface. Para o piloto supervisionado com a JLL, recomenda-se aplicar o roteiro completo do [**RNF04**](#rnf04) (seção 3.3.3.1) com cinco usuários reais por perfil, incluindo técnicos no celular com luvas (`≤ 30 s` e `≤ 3 toques`) e as tarefas do consultor ESG.
+&nbsp;&nbsp;&nbsp;&nbsp;Quanto à usabilidade (seção 3.4.5.5), a rodada preliminar da Sprint 5 atingiu 83,3% de conclusão sem dificuldade (15/18 execuções) e resultou em seis melhorias aplicadas no portal Wi-Fi, na fila de alertas, na assistente Luna, no display LCD e na placa de interface. Para o piloto supervisionado com a JLL, recomenda-se aplicar o roteiro completo do [**RNF04**](#rnf04) (seção 3.3.3.1) com cinco usuários reais por perfil, incluindo técnicos no celular com luvas (`≤ 30 s` e `≤ 3 toques`) e as tarefas do consultor ESG.
 
 # <a name="c5"></a>5. Referências
 
@@ -5396,7 +5492,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 &nbsp;&nbsp;&nbsp;&nbsp;O circuito foi montado em protoboard com os componentes dimensionados na seção 6.1.3 e alimentado pelo terminal nominal de 5 V da ESP32 DevKit, com retorno ao GND. Nesse terminal, foi medida uma tensão de **4,64 V**.
 
 <div align="center">
-<sub>Figura 45 – Esquema elétrico do circuito RC</sub><br>
+<sub>Figura 51 – Esquema elétrico do circuito RC</sub><br>
 <a href="../assets/anexos_fisica/esquema_RC.png"><img src="../assets/anexos_fisica/esquema_RC.png" alt="Esquema RC: resistores em paralelo, capacitor polarizado e voltímetro" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5427,13 +5523,13 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 </div>
 
 <div align="center">
-<sub>Figura 46 – Visão geral da montagem física do circuito RC</sub><br>
+<sub>Figura 52 – Visão geral da montagem física do circuito RC</sub><br>
 <a href="../assets/anexos_fisica/circuito_completo.jpeg"><img src="../assets/anexos_fisica/circuito_completo.jpeg" alt="Visão geral da montagem física do circuito RC" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 <div align="center">
-<sub>Figura 47 – Detalhamento das conexões do circuito RC</sub><br>
+<sub>Figura 53 – Detalhamento das conexões do circuito RC</sub><br>
 <a href="../assets/anexos_fisica/circuito_detalhado.jpeg"><img src="../assets/anexos_fisica/circuito_detalhado.jpeg" alt="Detalhamento das conexões do circuito RC" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5465,7 +5561,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 &nbsp;&nbsp;&nbsp;&nbsp;O procedimento buscou aproximar a condição inicial de um capacitor descarregado e alinhar a contagem ao início da carga. Entretanto, não foram registrados o valor da tensão residual nem a diferença de tempo entre os acionamentos, de modo que possíveis efeitos dessas grandezas não puderam ser quantificados.
 
 <div align="center">
-<sub>Figura 48 – Instrumentação e referência temporal da coleta</sub><br>
+<sub>Figura 54 – Instrumentação e referência temporal da coleta</sub><br>
 <a href="../assets/anexos_fisica/circuito_cronometro.jpeg"><img src="../assets/anexos_fisica/circuito_cronometro.jpeg" alt="Montagem do circuito com multímetro e cronômetro" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5532,7 +5628,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 </div>
 
 <div align="center">
-<sub>Figura 49 – Curva experimental de carregamento do capacitor</sub><br>
+<sub>Figura 55 – Curva experimental de carregamento do capacitor</sub><br>
 <a href="../assets/anexos_fisica/grafico_RC_experimental.png"><img src="../assets/anexos_fisica/grafico_RC_experimental.png" alt="Curva experimental de carregamento do capacitor" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5560,7 +5656,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 </div>
 
 <div align="center">
-<sub>Figura 50 – Comparação das previsões com fontes de 5 V e 4,64 V e dos pontos experimentais</sub><br>
+<sub>Figura 56 – Comparação das previsões com fontes de 5 V e 4,64 V e dos pontos experimentais</sub><br>
 <a href="../assets/anexos_fisica/grafico_RC_comparativo.png"><img src="../assets/anexos_fisica/grafico_RC_comparativo.png" alt="Pontos experimentais e curvas teóricas com fontes de 5 V e 4,64 V, ambas com constante de tempo de 61,14 s" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5584,7 +5680,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <p align="center">E<sub>%</sub> = |&tau;<sub>exp</sub>&minus;&tau;<sub>teo</sub>|/&tau;<sub>teo</sub> &middot; 100<br> = |67,93617&minus;61,14087|/61,14087 &middot; 100<br> &asymp; 11,11%</p>
 
 <div align="center">
-<sub>Figura 51 – Ajuste exponencial dos dados experimentais</sub><br>
+<sub>Figura 57 – Ajuste exponencial dos dados experimentais</sub><br>
 <a href="../assets/anexos_fisica/grafico_RC_ajuste.png"><img src="../assets/anexos_fisica/grafico_RC_ajuste.png" alt="Ajuste exponencial dos dados experimentais" width="600"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5607,7 +5703,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 #### 6.1.8. Discussão dos resultados
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os dados reproduzem a forma crescente e progressivamente mais lenta esperada para a carga de um capacitor. Entretanto, a Figura 50 mostra um desvio sistemático: as medições permanecem abaixo da curva ideal. A análise deve distinguir a **velocidade de aproximação à tensão final**, representada por τ, da **tensão assintótica**, representada por A no ajuste.
+&nbsp;&nbsp;&nbsp;&nbsp;Os dados reproduzem a forma crescente e progressivamente mais lenta esperada para a carga de um capacitor. Entretanto, a Figura 56 mostra um desvio sistemático: as medições permanecem abaixo da curva ideal. A análise deve distinguir a **velocidade de aproximação à tensão final**, representada por τ, da **tensão assintótica**, representada por A no ajuste.
 
 **Tempo de carregamento**
 
