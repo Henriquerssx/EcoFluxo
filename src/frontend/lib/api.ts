@@ -2,7 +2,7 @@
 // Sem resposta válida, as telas mostram o estado vazio ou de erro; as ações (atendimento, limites,
 // avisos) devolvem a mensagem do servidor. Resposta 401 (sessão expirada) leva de volta ao login.
 // Rede, 401, 404 e 5xx são tratados num lugar só (lib/http.ts, ErroApi); aqui ficam só as rotas.
-import type { AcaoLuz, ComandoLuz, LuzAlerta, Alertas, Ativos, Campo, Comparacao, ConsolidadoAgua, DadosAviso, Fechamentos, PerfilSensorAguaId, SensoresAgua, DadosLimite, FichaAlerta, Indicadores, Limites, ResultadoFatura, Vibracao, VisaoGeral } from './tipos';
+import type { AcaoLuz, ComandoLuz, LuzAlerta, Alertas, Ativos, Campo, Comparacao, ConsolidadoAgua, DadosAviso, Fechamentos, PerfilSensorAguaId, SensoresAgua, DadosLimite, FichaAlerta, Indicadores, Limites, ResultadoFatura, VisaoGeral } from './tipos';
 import { sessaoCaiu } from './sessao';
 import { ajustarRelogio } from './relogio';
 import { ErroApi, lerJsonOuNull, pedirJson, type OpcoesRequisicao } from './http';
@@ -54,8 +54,6 @@ async function buscarJson<T>(url: string): Promise<T | null> {
 export const buscarAtivos = () => buscarJson<Ativos>('/api/ativos');
 /** Alertas dos últimos 30 dias, ou null se o backend não respondeu com dados. */
 export const buscarAlertas = () => buscarJson<Alertas>('/api/alertas');
-/** Vibração do ar-condicionado (MPU-6050): leitura atual, limites e série das últimas horas (gestor e técnico). */
-export const buscarVibracao = (horas: 1 | 6 | 24 = 6) => buscarJson<Vibracao>('/api/vibracao?horas=' + horas);
 /** Indicadores de consumo (consultor ESG). */
 export const buscarIndicadores = () => buscarJson<Indicadores>('/api/indicadores');
 /** Fila de campo (técnico de manutenção). */

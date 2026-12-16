@@ -9,7 +9,6 @@ import { obterVisaoGeral } from '../controllers/visaoGeralController.js';
 import { abrirEventos } from '../controllers/eventosController.js';
 import { obterSaude } from '../controllers/saudeController.js';
 import { obterAtivos } from '../controllers/ativosController.js';
-import { obterVibracao } from '../controllers/vibracaoController.js';
 import { obterAlertas, obterDetalheAlerta } from '../controllers/alertasController.js';
 import { enviarAviso, gravarLimite, obterLimites, voltarAoPadrao } from '../controllers/limitesController.js';
 import { iniciar, obterCampo, obterComparacao, conferirFatura, obterFicha, obterIndicadores, resolverAlerta } from '../controllers/perfisController.js';
@@ -90,9 +89,6 @@ apiRoutes.get('/campo', exigirPerfil('tecnico'), obterCampo);
 apiRoutes.get('/campo/alertas/:id', exigirPerfil('tecnico'), obterFicha);
 apiRoutes.post('/campo/alertas/:id/atendimento', exigirPerfil('tecnico'), iniciar);
 apiRoutes.post('/campo/alertas/:id/resolver', exigirPerfil('tecnico'), express.json({ limit: '8kb' }), resolverAlerta);
-// Vibração do ar-condicionado (MPU-6050): cartão da Visão geral e do detalhe do ativo (gestor) e da
-// fila e da ficha do técnico (só os prédios dele).
-apiRoutes.get('/vibracao', exigirPerfil('gestor', 'tecnico'), obterVibracao);
 // Todos os perfis: Luna (com as ferramentas do perfil) e eventos em tempo real.
 apiRoutes.post('/luna', express.json({ limit: '32kb' }), perguntar);
 apiRoutes.post('/luna/voz', express.json({ limit: '8kb' }), falar);

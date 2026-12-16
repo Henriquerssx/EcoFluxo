@@ -373,18 +373,6 @@ export const DIC_EN: Record<string, string> = {
   'Fechamento diário (D-1) e dos últimos 30 dias: consumo, emissões de escopo 2 e custo estimado, base do relatório ESG': 'Daily (D-1) and last 30 days closing: consumption, scope 2 emissions and estimated cost, the basis of the ESG report', 'Consumo de energia e água do dia anterior, fechado automaticamente à meia-noite': 'Previous day energy and water consumption, closed automatically at midnight',
   'Acesso negado': 'Access denied', 'Fila de campo': 'Field queue', 'Recuperar senha': 'Recover password', 'Não foi possível conferir a fatura agora.': 'Could not check the bill right now.',
   'Wh': 'Wh', 'kg CO₂e': 'kg CO₂e', 'g CO₂e': 'g CO₂e', 't CO₂e': 't CO₂e', 'sáb': 'Sat', '· água': '· water', 'Exibindo': 'Showing',
-  // Cartão de vibração do ar-condicionado (MPU-6050)
-  'Vibração do ar-condicionado': 'Air conditioner vibration', 'Sem leituras de vibração': 'No vibration readings',
-  'Confira se o MPU-6050 está ligado ao ESP32.': 'Check that the MPU-6050 is connected to the ESP32.',
-  'Confira se o sensor MPU-6050 está ligado ao aparelho.': 'Check that the MPU-6050 sensor is connected to the device.',
-  'Confira o cabo do MPU-6050 no ESP32.': 'Check the MPU-6050 cable on the ESP32.',
-  'Leitura fora dos totais. Peça ao técnico para conferir o sensor.': 'Reading left out of totals. Ask the technician to check the sensor.',
-  'Inspecione o motor e o ventilador agora.': 'Inspect the motor and the fan now.', 'Prioridade alta: acione a manutenção.': 'High priority: call maintenance.',
-  'Confira a fixação e os parafusos da carcaça.': 'Check the mounting and the housing screws.', 'Acompanhe: o técnico recebe o alerta.': 'Keep an eye on it: the technician gets the alert.',
-  'Sem ação necessária.': 'No action needed.', 'Dentro da faixa normal.': 'Within the normal range.', 'Falha no sensor de vibração': 'Vibration sensor fault',
-  'Cadastrada pela gestão': 'Set by management', 'Padrão de mercado (ISO 10816)': 'Market default (ISO 10816)',
-  'Ainda há poucas leituras para o gráfico.': 'Not enough readings for the chart yet.', 'Não foi possível carregar a vibração.': 'Could not load the vibration.',
-  'Carregando a vibração…': 'Loading vibration…', 'Maior vibração (g)': 'Highest vibration (g)',
 };
 
 type Regra = [RegExp, string | ((...m: string[]) => string)];
@@ -433,9 +421,6 @@ export const REGRAS_EN: Regra[] = [
   [/^Consumo cobrado \((.+)\)$/, 'Billed consumption ($1)'],
   [/^Consumo \((.+)\)$/, 'Consumption ($1)'],
   // Tela: textos com variável
-  [/^Maior valor a cada (\d+) min$/, 'Highest value every $1 min'], [/^Últimas (\d+) h · MPU-6050$/, 'Last $1 h · MPU-6050'],
-  [/^Vibração de (.+) nas últimas (\d+) h; pico de (.+) g às (.+)$/, (_, n, h, p, hr) => 'Vibration of ' + ativoEn(n) + ' in the last ' + h + ' h; peak of ' + p + ' g at ' + hr],
-  [/^Vibração de (.+) por janela de (\d+) min$/, (_, n, m) => 'Vibration of ' + ativoEn(n) + ' per ' + m + ' min window'],
   [/^Abrir a ficha: (.+)$/, 'Open the record: $1'], [/^Abrir detalhe de (.+)$/, 'Open details of $1'], [/^Detalhe do ativo (.+)$/, 'Asset details $1'], [/^Ativo · (.+)$/, 'Asset · $1'],
   [/^Alerta em destaque: (.+)$/, 'Highlighted alert: $1'], [/^Alertas críticos sem confirmação: (\d+)$/, 'Critical alerts not acknowledged: $1'], [/^Alertas pendentes na sua fila: (\d+)$/, 'Pending alerts in your queue: $1'],
   [/^Alertas · (.+)$/, 'Alerts · $1'], [/^Avisos · (.+)$/, 'Notices · $1'], [/^Indicadores · (.+)$/, 'Indicators · $1'], [/^Exportar dados · (.+)$/, 'Export data · $1'],
