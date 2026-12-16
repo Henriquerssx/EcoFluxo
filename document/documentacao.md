@@ -12,7 +12,7 @@
 - Lorena Cordeiro Kopke
 - Nathiele Laisa de Mello Gonçalves
 
-<img src="../assets/inteli.png">
+<img src="../assets/inteli.png" alt="Logo Inteli">
 
 ## Sumário
 
@@ -26,31 +26,31 @@
   - [2.3. Correspondências entre Visões, Rastreabilidade e Conformidade](#23-correspondências-entre-visões-rastreabilidade-e-conformidade)
 - [3. Desenvolvimento e Resultados](#c3)
   - [3.1. Domínio de Fundamentos de Negócio](#31-domínio-de-fundamentos-de-negócio)
-    - [3.1.1. Contexto da Indústria](#311-contexto-da-indústria-sprint-1)
-    - [3.1.2. Análise SWOT](#312-análise-swot-sprint-1)
-    - [3.1.3. Descrição da Solução a ser Desenvolvida](#313-descrição-da-solução-a-ser-desenvolvida-sprint-1)
-    - [3.1.4. Value Proposition Canvas](#314-value-proposition-canvas-sprint-1)
-    - [3.1.5. Matriz de Riscos](#315-matriz-de-riscos-sprint-1)
-    - [3.1.6. Política de Privacidade de acordo com a LGPD](#316-política-de-privacidade-de-acordo-com-a-lgpd-sprint-1)
-    - [3.1.7. Bill of Material (BOM)](#317-bill-of-material-bom-sprint-1)
-    - [3.1.8. Business plan: viabilidade em budgets menores](#318-business-plan-viabilidade-em-budgets-menores-sprint-5)
+    - [3.1.1. Contexto da Indústria](#311-contexto-da-indústria)
+    - [3.1.2. Análise SWOT](#312-análise-swot)
+    - [3.1.3. Descrição da Solução a ser Desenvolvida](#313-descrição-da-solução-a-ser-desenvolvida)
+    - [3.1.4. Value Proposition Canvas](#314-value-proposition-canvas)
+    - [3.1.5. Matriz de Riscos](#315-matriz-de-riscos)
+    - [3.1.6. Política de Privacidade de acordo com a LGPD](#316-política-de-privacidade-de-acordo-com-a-lgpd)
+    - [3.1.7. Bill of Material (BOM)](#317-bill-of-material-bom)
+    - [3.1.8. Business plan: viabilidade em budgets menores](#318-business-plan-viabilidade-em-budgets-menores)
   - [3.2. Domínio de Fundamentos de Experiência de Usuário](#32-domínio-de-fundamentos-de-experiência-de-usuário)
-    - [3.2.1. Personas](#321-personas-sprint-1)
-    - [3.2.2. Jornada do Usuário e Storyboard](#322-jornada-do-usuário-e-storyboard-sprint-2)
+    - [3.2.1. Personas](#321-personas)
+    - [3.2.2. Jornada do Usuário e Storyboard](#322-jornada-do-usuário-e-storyboard)
   - [3.3. Solução Técnica](#33-solução-técnica)
-    - [3.3.1. Requisitos Funcionais](#331-requisitos-funcionais-sprint-1-refinar-e-atualizar-até-sprint-5)
-    - [3.3.2. Regras de Negócio](#332-regras-de-negócio-sprint-1-refinar-até-sprint-5)
-    - [3.3.3. Requisitos Não Funcionais: 8 Eixos ISO/IEC 25010](#333-requisitos-não-funcionais-8-eixos-isoiec-25010-sprints-2-a-5)
-    - [3.3.4. Matriz de Rastreabilidade (RTM)](#334-matriz-de-rastreabilidade-rtm-sprints-1-a-5)
-    - [3.3.5. Arquitetura da Solução](#335-arquitetura-da-solução-sprint-3)
-    - [3.3.6. Arquitetura do Protótipo](#336-arquitetura-do-protótipo-sprint-4)
-    - [3.3.7. Arquitetura Refinada da Solução](#337-arquitetura-refinada-da-solução-sprint-5)
+    - [3.3.1. Requisitos Funcionais](#331-requisitos-funcionais)
+    - [3.3.2. Regras de Negócio](#332-regras-de-negócio)
+    - [3.3.3. Requisitos Não Funcionais: 8 Eixos ISO/IEC 25010](#333-requisitos-não-funcionais-8-eixos-isoiec-25010)
+    - [3.3.4. Matriz de Rastreabilidade (RTM)](#334-matriz-de-rastreabilidade-rtm)
+    - [3.3.5. Arquitetura da Solução](#335-arquitetura-da-solução)
+    - [3.3.6. Arquitetura do Protótipo](#336-arquitetura-do-protótipo)
+    - [3.3.7. Arquitetura Refinada da Solução](#337-arquitetura-refinada-da-solução)
   - [3.4. Resultados](#34-resultados)
-    - [3.4.1. Protótipo Inicial do Projeto usando o Simulador Wokwi](#341-protótipo-inicial-do-projeto-usando-o-simulador-wokwi-sprint-1)
-    - [3.4.2. Protótipo Físico do Projeto (offline)](#342-protótipo-físico-do-projeto-offline-sprint-2)
-    - [3.4.3. Protótipo do Projeto com MQTT e I2C](#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3)
-    - [3.4.4. Protótipo Físico do Projeto (online)](#344-protótipo-físico-do-projeto-online-sprint-4)
-    - [3.4.5. Protótipo Final do Projeto](#345-protótipo-final-do-projeto-sprint-5)
+    - [3.4.1. Protótipo Inicial do Projeto usando o Simulador Wokwi](#341-protótipo-inicial-do-projeto-usando-o-simulador-wokwi)
+    - [3.4.2. Protótipo Físico do Projeto (offline)](#342-protótipo-físico-do-projeto-offline)
+    - [3.4.3. Protótipo do Projeto com MQTT e I2C](#343-protótipo-do-projeto-com-mqtt-e-i2c)
+    - [3.4.4. Protótipo Físico do Projeto (online)](#344-protótipo-físico-do-projeto-online)
+    - [3.4.5. Protótipo Final do Projeto](#345-protótipo-final-do-projeto)
 - [4. Conclusões e Recomendações](#c4)
 - [5. Referências](#c5)
 - [6. Anexos](#c6)
@@ -58,7 +58,7 @@
 
 <br>
 
-# <a name="c1"></a>1. Introdução (sprint 1)
+# <a name="c1"></a>1. Introdução
 
 &nbsp;&nbsp;&nbsp;&nbsp;A Jones Lang LaSalle Incorporated (JLL) é uma corporação global de serviços imobiliários comerciais e gestão de investimentos, integrante do ranking Fortune 500 e com presença em mais de 80 países [<sup>1</sup>](#r1). No Brasil, a companhia atua no mercado imobiliário corporativo com sede em São Paulo e escritório no Rio de Janeiro [<sup>2</sup>](#r2). Sua principal área de atuação é a gestão integrada de propriedades e *facilities* (*Workplace Management*), e a empresa se posiciona no mercado pela inovação e pela sustentabilidade (ESG), com foco na eficiência de recursos e na descarbonização do ambiente construído [<sup>1</sup>](#r1).
 
@@ -105,7 +105,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os ganhos de eficiência e as economias são benefícios esperados a partir do diagnóstico da JLL e serão confirmados nos testes do projeto (seção 3.1.3.5).
 
-# <a name="c2"></a>2. Metodologia (sprint 3)
+# <a name="c2"></a>2. Metodologia
 
 &nbsp;&nbsp;&nbsp;&nbsp;O desenvolvimento de sistemas distribuídos abertos e heterogêneos, categoria na qual se enquadram as plataformas baseadas em Internet das Coisas (IoT), por integrarem dispositivos de borda com recursos limitados, redes de comunicação sujeitas a intermitências e serviços de armazenamento e processamento em nuvem, demanda abordagens metodológicas capazes de organizar decisões técnicas e organizacionais em diferentes níveis de abstração. Para estruturar a concepção, a especificação e a evolução desse tipo de arquitetura sem acoplar precocemente o domínio do problema a uma tecnologia específica, adota-se como referência metodológica o **RM-ODP (*Reference Model of Open Distributed Processing*)**, normatizado pela série de padrões internacionais **ISO/IEC 10746** (equivalente às Recomendações ITU-T X.901 a X.904) [<sup>40</sup>](#r40), [<sup>41</sup>](#r41), [<sup>42</sup>](#r42), [<sup>43</sup>](#r43).
 
@@ -172,7 +172,7 @@
 
 ## 3.1. Domínio de Fundamentos de Negócio
 
-### 3.1.1. Contexto da Indústria (sprint 1)
+### 3.1.1. Contexto da Indústria
 
 &nbsp;&nbsp;&nbsp;&nbsp;A JLL atua no setor de serviços imobiliários comerciais (*Commercial Real Estate Services*), com foco no segmento de gestão integrada de propriedades e *facilities* (*Integrated *Facilities* Management*) para clientes corporativos. É um setor global, cada vez mais dependente de dados e tecnologia, no qual poucas multinacionais disputam os grandes contratos.
 
@@ -204,7 +204,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;**Ameaça de produtos substitutos (média).** O principal substituto dos serviços da JLL é o próprio cliente cuidar da gestão de seus prédios com uma equipe interna (*in-house*) ou contratar cada serviço diretamente com fornecedores especializados, sem uma gestora integrada. O cliente também pode comprar sistemas de monitoramento direto dos fabricantes ou de startups. Ainda assim, internalizar a gestão exige formar equipes especializadas, administrar vários fornecedores e montar relatórios de consumo e de sustentabilidade, algo caro e difícil de fazer sem a escala da JLL. A solução reforça esse diferencial ao reunir manutenção, consumo e sustentabilidade em um só lugar.
 
-### 3.1.2. Análise SWOT (sprint 1)
+### 3.1.2. Análise SWOT
 
 &nbsp;&nbsp;&nbsp;&nbsp;A análise SWOT organiza, em quatro quadrantes, os fatores que influenciam a atuação de uma empresa. Forças (*Strengths*) e fraquezas (*Weaknesses*) são aspectos internos, que dependem da própria JLL. Oportunidades (*Opportunities*) e ameaças (*Threats*) são aspectos externos, que vêm do mercado, dos clientes e dos concorrentes. A análise usa os dados das seções 3.1.1 e 3.1.1.1 e da reunião de *kickoff* com a JLL. A Figura 2 apresenta a matriz.
 
@@ -224,7 +224,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Em resumo, a JLL tem escala e contratos estáveis, mas ainda depende de processos manuais e de parceiros para monitorar os edifícios. A plataforma proposta aproveita a escala da JLL e a demanda por manutenção preditiva e por ESG para reduzir a dependência de fornecedores e comprovar os resultados aos clientes.
 
-### 3.1.3. Descrição da Solução a ser Desenvolvida (sprint 1)
+### 3.1.3. Descrição da Solução a ser Desenvolvida
 
 #### 3.1.3.1. Qual é o problema a ser resolvido
 
@@ -289,7 +289,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;As medidas serão verificadas primeiro nos testes do protótipo (seção 3.4) e depois na validação com as equipes técnicas e os gestores de *facilities* da JLL, prevista no TAPI [<sup>1</sup>](#r1). As metas de 95% e 80% foram definidas pela equipe como critérios de aceite da prova de conceito. Já a redução de custos e de consumo, citada na seção 3.1.3.4, só poderá ser medida depois que a solução for implantada em edifícios reais, comparando os indicadores antes e depois da instalação.
 
-### 3.1.4. Value Proposition Canvas (sprint 1)
+### 3.1.4. Value Proposition Canvas
 
 &nbsp;&nbsp;&nbsp;&nbsp;O *Value Proposition Canvas* mostra se uma solução atende, de fato, ao que o cliente precisa. Ele tem dois lados. O perfil do cliente reúne as tarefas que ele tenta realizar, as dores que atrapalham essas tarefas e os ganhos que ele espera ter. O mapa de valor reúne os produtos e serviços oferecidos, como eles aliviam essas dores e como criam esses ganhos [<sup>10</sup>](#r10). Neste canvas, o cliente é a operação de *facilities* da JLL, representada pelas três personas (seção 3.2.1). Quando o canvas fala em evitar paradas ou reduzir custos, refere-se aos edifícios dos clientes da JLL, que ela precisa atender bem para renovar os contratos. A Figura 3 apresenta o canvas.
 
@@ -305,7 +305,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Cada dor do perfil do cliente tem pelo menos um alívio correspondente no mapa de valor, e os ganhos esperados estão ligados a funções que a plataforma vai oferecer. A manutenção preditiva completa, com avisos alinhados aos ciclos de manutenção preventiva da JLL (RN04), fica para depois do MVP. Por isso, esse encaixe ainda precisa ser confirmado nos testes do protótipo e nas validações com a JLL.
 
-### 3.1.5. Matriz de Riscos (sprint 1)
+### 3.1.5. Matriz de Riscos
 
 &nbsp;&nbsp;&nbsp;&nbsp;A Matriz de Riscos da plataforma EcoFluxo identifica e avalia as ameaças e oportunidades que podem influenciar o desenvolvimento do protótipo.
 
@@ -524,7 +524,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os riscos relacionados à integração dos sistemas, à qualidade dos dados, à segurança da informação e ao cumprimento dos prazos terão atenção especial, por afetarem diretamente a entrega do MVP.
 
-### 3.1.6. Política de Privacidade de acordo com a LGPD (sprint 1)
+### 3.1.6. Política de Privacidade de acordo com a LGPD
 
 &nbsp;&nbsp;&nbsp;&nbsp;A Política de Privacidade da plataforma EcoFluxo apresenta as diretrizes de utilização e proteção dos dados empregados no protótipo acadêmico desenvolvido pelo Inteli em parceria com a JLL. O documento considera os princípios de finalidade, necessidade, transparência e segurança estabelecidos pela Lei Geral de Proteção de Dados Pessoais (LGPD), Lei nº 13.709/2018 [<sup>13</sup>](#r13).
 
@@ -607,7 +607,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Esta Política de Privacidade poderá ser atualizada ao longo do desenvolvimento do protótipo, especialmente caso ocorram alterações nas funcionalidades, nos dados utilizados, nas tecnologias de armazenamento ou nas medidas de segurança adotadas. As atualizações serão registradas na documentação do projeto.
 
-### 3.1.7. Bill of Material (BOM) (sprint 1)
+### 3.1.7. Bill of Material (BOM)
 
 &nbsp;&nbsp;&nbsp;&nbsp;O BOM (Bill of Material) é a lista completa dos materiais necessários para construir o produto. Neste projeto, ele detalha os componentes do protótipo físico da plataforma EcoFluxo, com quantidade, referência no esquema, modelo e valor estimado de cada item. As Tabelas 2 e 3 reproduzem o template de BOM fornecido, adaptado ao protótipo.
 
@@ -655,11 +655,11 @@
 | **Sensores** | | | | | | | | |
 | Sensor de corrente não invasivo SCT-013-030 (30 A / 1 V) | 1 | SCT1 | SCT-013-030 (saída 1 V) | CurtoCircuito | 18/11/2026 | [curtocircuito.com.br/sct013-030](https://curtocircuito.com.br) | 55,00 | 55,00 |
 | Sensor de tensão AC ZMPT101B | 1 | V1 | ZMPT101B (0–250 V AC) | RoboCore | 18/11/2026 | [robocore.net/zmpt101b](https://robocore.net) | 19,90 | 19,90 |
-| Sensor de vazão de água YF-S201 (1/2") | 1 | FS1 | YF-S201 | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/yfs201](https://baudaeletronica.com.br) | 30,00 | 30,00 |
-| Sensor de vazamento (nível de água / chuva) | 1 | LK1 | Módulo sensor de água/chuva (LM393) | Eletrogate | 18/11/2026 | [eletrogate.com/sensor-chuva](https://eletrogate.com) | 9,90 | 9,90 |
+| Sensor de vazão de água YF-S201 (1/2") | 1 | FS1 | YF-S201 | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/yfs201](https://www.baudaeletronica.com.br) | 30,00 | 30,00 |
+| Sensor de vazamento (nível de água / chuva) | 1 | LK1 | Módulo sensor de água/chuva (LM393) | Eletrogate | 18/11/2026 | [eletrogate.com/sensor-chuva](https://www.eletrogate.com) | 9,90 | 9,90 |
 | Sensor de temperatura e umidade do ambiente AHT10 | 1 | ENV1 | AHT10 (I2C 0x38) | CurtoCircuito | 18/11/2026 | [curtocircuito.com.br/aht10](https://curtocircuito.com.br) | 12,50 | 12,50 |
 | Sensor de distância a laser VL53L0X (ToF) para contagem de passagens | 1 | TOF1 | VL53L0X (I2C 0x29) | RoboCore | 28/10/2026 | [robocore.net/vl53l0x](https://robocore.net) | 70,00 | 70,00 |
-| Acelerômetro/giroscópio MPU-6050 (GY-521) | 1 | VIB1 | MPU-6050 / GY-521 (I2C 0x68) | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/mpu6050](https://baudaeletronica.com.br) | 18,00 | 18,00 |
+| Acelerômetro/giroscópio MPU-6050 (GY-521) | 1 | VIB1 | MPU-6050 / GY-521 (I2C 0x68) | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/mpu6050](https://www.baudaeletronica.com.br) | 18,00 | 18,00 |
 | Medidor de vazão ultrassônico TUF-2000M com transdutores de fixação externa TM-1 (DN50 a DN700) | 1 | UF1 | TUF-2000M / TM-1 (RS485, Modbus RTU) | Mercado Livre | 02/12/2026 | [mercadolivre.com.br/tuf-2000m](https://produto.mercadolivre.com.br/MLB-2639827233-medidor-fluxo-vazo-ultrassnico-digital-tuf-2000m-50-700mm-_JM) | 1.280,00 | 1.280,00 |
 | Módulo conversor TTL para RS485 com controle automático de direção (interface do TUF-2000M) | 1 | CV1 | XY-K485 | CurtoCircuito | 02/12/2026 | [curtocircuito.com.br/xy-k485](https://curtocircuito.com.br/conversor-ttl-para-rs485-xy-k485.html) | 19,90 | 19,90 |
 | *Somatório* | — | — | — | — | — | — | — | **1.515,20** |
@@ -669,8 +669,8 @@
 | LED 5mm vermelho - S03 Crítico/Falha | 1 | S03 | LED 5mm difuso vermelho | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-vermelho](https://curtocircuito.com.br) | 0,30 | 0,30 |
 | LED 5mm azul - S04 Comunicação | 1 | S04 | LED 5mm difuso azul | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-azul](https://curtocircuito.com.br) | 0,30 | 0,30 |
 | LED 5mm branco - S06 Perfil | 1 | S06 | LED 5mm branco | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-branco](https://curtocircuito.com.br) | 0,50 | 0,50 |
-| Botão tátil (push button) 6x6mm (troca de tela) | 1 | BTN1 | Chave tátil 6x6x5mm | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/push-button](https://baudaeletronica.com.br) | 0,40 | 0,40 |
-| Potenciômetro 10kΩ (carga simulada, usado só na simulação do Wokwi) | 1 | E06 | Trimpot/pot linear B10K | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/pot-10k](https://baudaeletronica.com.br) | 3,00 | 3,00 |
+| Botão tátil (push button) 6x6mm (troca de tela) | 1 | BTN1 | Chave tátil 6x6x5mm | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/push-button](https://www.baudaeletronica.com.br) | 0,40 | 0,40 |
+| Potenciômetro 10kΩ (carga simulada, usado só na simulação do Wokwi) | 1 | E06 | Trimpot/pot linear B10K | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/pot-10k](https://www.baudaeletronica.com.br) | 3,00 | 3,00 |
 | Display LCD 16×2 (HD44780) | 1 | S07 | LCD 1602 (fundo azul) | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/lcd1602](https://curtocircuito.com.br) | 20,00 | 20,00 |
 | Módulo adaptador I2C para LCD (PCF8574) | 1 | S07 | PCF8574 backpack (I2C 0x27) | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/pcf8574](https://curtocircuito.com.br) | 8,00 | 8,00 |
 | Buzzer ativo para sinalização sonora | 1 | BZ1 | Buzzer ativo de 3 V com oscilador, bip contínuo | Mercado Livre | 03/12/2026 | [Mercado Livre – buzzer ativo de 3 V](https://www.mercadolivre.com.br/buzzer-continuo-com-oscilador-3v-pic-arduino/p/MLB2069100785?pdp_filters=item_id%3AMLB1386588709) | 12,69 | 12,69 |
@@ -680,10 +680,10 @@
 | Cartão microSD (16GB FAT32) | 1 | - | Cartão recebido pela equipe | Reaproveitamento / Equipe | 28/10/2026 | Material de Laboratório | 0,00 | 0,00 |
 | *Somatório* | — | — | — | — | — | — | — | **50,00** |
 | **Componentes passivos** | | | | | | | | |
-| Resistor 10kΩ 1/4W (divisores do YF-S201 e do ZMPT101B, filtro RC do botão e bias do SCT-013-030) | 7 | R1 a R7 | Resistor 10kΩ 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/res-10k](https://baudaeletronica.com.br) | 0,10 | 0,70 |
-| Resistor 6,8kΩ 1/4W (bias do SCT-013-030) | 1 | R8 | Resistor 6,8kΩ 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/res-6k8](https://baudaeletronica.com.br) | 0,10 | 0,10 |
-| Resistor 220Ω 1/4W (LEDs verde, amarelo, vermelho e branco) | 4 | R9 a R12 | Resistor 220Ω 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/res-220r](https://baudaeletronica.com.br) | 0,10 | 0,40 |
-| Resistor 100Ω 1/4W (LED azul) | 1 | R13 | Resistor 100Ω 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/res-100r](https://baudaeletronica.com.br) | 0,10 | 0,10 |
+| Resistor 10kΩ 1/4W (divisores do YF-S201 e do ZMPT101B, filtro RC do botão e bias do SCT-013-030) | 7 | R1 a R7 | Resistor 10kΩ 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/res-10k](https://www.baudaeletronica.com.br) | 0,10 | 0,70 |
+| Resistor 6,8kΩ 1/4W (bias do SCT-013-030) | 1 | R8 | Resistor 6,8kΩ 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/res-6k8](https://www.baudaeletronica.com.br) | 0,10 | 0,10 |
+| Resistor 220Ω 1/4W (LEDs verde, amarelo, vermelho e branco) | 4 | R9 a R12 | Resistor 220Ω 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/res-220r](https://www.baudaeletronica.com.br) | 0,10 | 0,40 |
+| Resistor 100Ω 1/4W (LED azul) | 1 | R13 | Resistor 100Ω 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/res-100r](https://www.baudaeletronica.com.br) | 0,10 | 0,10 |
 | Capacitor cerâmico 100nF (filtro RC do botão) | 1 | C1 | Capacitor disco cerâmico 100nF 50V (104) | Ryndack Componentes | 19/11/2026 | [ryndackcomponentes.com.br/capacitor-disco-ceramico-100nf](https://www.ryndackcomponentes.com.br/capacitor-disco-ceramico-100nf-50v-y5v-104.html) | 0,12 | 0,12 |
 | Capacitor eletrolítico 10µF 16V (bias do SCT-013-030) | 1 | C2 | Capacitor eletrolítico 10µF x 16V | Eletrogate | 19/11/2026 | [eletrogate.com/capacitor-eletrolitico-10uf-x-16v](https://www.eletrogate.com/capacitor-eletrolitico-10uf-x-16v) | 0,19 | 0,19 |
 | *Somatório* | — | — | — | — | — | — | — | **1,61** |
@@ -691,7 +691,7 @@
 | Protoboard 830 pontos | 1 | PB1 | Protoboard 830 furos | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/protoboard-830](https://curtocircuito.com.br) | 20,00 | 20,00 |
 | Kit jumpers macho-macho (40 un) | 1 | - | Jumper M-M 20cm | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/jumpers-mm](https://curtocircuito.com.br) | 12,00 | 12,00 |
 | Kit jumpers macho-fêmea (40 un) | 1 | - | Jumper M-F 20cm | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/jumpers-mf](https://curtocircuito.com.br) | 12,00 | 12,00 |
-| Conector P2 3,5mm fêmea (breakout) para SCT-013-030 | 1 | J1 | Jack P2 estéreo fêmea p/ protoboard | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/jack-p2](https://baudaeletronica.com.br) | 3,00 | 3,00 |
+| Conector P2 3,5mm fêmea (breakout) para SCT-013-030 | 1 | J1 | Jack P2 estéreo fêmea p/ protoboard | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/jack-p2](https://www.baudaeletronica.com.br) | 3,00 | 3,00 |
 | Cabo de alimentação com plugue 2P (para ZMPT101B) | 1 | - | Cabo força 2P 1,5m | CurtoCircuito | 18/11/2026 | [curtocircuito.com.br/cabo-forca](https://curtocircuito.com.br) | 12,00 | 12,00 |
 | Cabo USB para ESP32 (micro-USB ou USB-C) | 1 | - | Cabo USB dados | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/cabo-usb](https://curtocircuito.com.br) | 10,00 | 10,00 |
 | *Somatório* | — | — | — | — | — | — | — | **69,00** |
@@ -716,7 +716,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Em uma instalação real, o protótipo precisaria ser adaptado. Seriam necessários: caixa com proteção contra poeira e umidade (IP65) e fonte industrial; sensores de corrente dimensionados para a carga do equipamento monitorado; sensor de temperatura de contato e acelerômetro industrial no lugar do MPU-6050; placa de circuito impresso no lugar da protoboard; e conectividade planejada para o ambiente (Wi-Fi, 4G ou LoRaWAN). Essa evolução está prevista como etapa futura do projeto.
 
-### 3.1.8. Business plan: viabilidade em budgets menores (sprint 5)
+### 3.1.8. Business plan: viabilidade em budgets menores
 
 &nbsp;&nbsp;&nbsp;&nbsp;Na Planning da Sprint 5, a JLL pediu que o grupo mostrasse como a EcoFluxo cabe em orçamentos menores: o que custa a configuração de entrada, o que ela entrega e em que condições ela se paga. Esta seção responde em duas partes. A seção 3.1.8.1 levanta o custo inicial e o custo recorrente de uma unidade, e a seção 3.1.8.2 define o pacote mínimo, o público que consegue adotá-lo e as condições de retorno. Os dois cálculos partem do BOM da seção 3.1.7 e usam só valores com fonte.
 
@@ -945,7 +945,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;A conexão entre consumidor e usuário na plataforma EcoFluxo é regida por uma relação de **causa e efeito direta**: os resultados contratuais e financeiros demandados pelo **consumidor** (reduzir perdas hídricas, mitigar desperdício elétrico e prevenir quebras catastróficas de maquinário crítico) só se materializam se a solução entregar altíssima usabilidade e eficácia para o **usuário final**. Se o aplicativo móvel for complexo, lento ou inapto para operação com luvas no subsolo, os alertas não serão atendidos a tempo, a falha física ocorrerá e as metas econômicas do consumidor JLL serão frustradas. Por isso, as decisões de design da EcoFluxo equilibram o rigor das métricas corporativas da JLL com a ergonomia prática do operador em campo.
 
-### 3.2.1. Personas (sprint 1)
+### 3.2.1. Personas
 
 &nbsp;&nbsp;&nbsp;&nbsp;Uma persona é uma representação fictícia, porém realista, de um grupo de usuários da solução [<sup>16</sup>](#r16), construída a partir de informações reais sobre esse público [<sup>17</sup>](#r17). Neste projeto, as personas orientam a priorização dos requisitos funcionais e das regras de negócio (seções 3.3.1 e 3.3.2) e sustentam a rastreabilidade entre persona, requisito e teste na Matriz de Rastreabilidade (seção 3.3.4). Foram definidas três personas, do nível estratégico ao operacional: Consultor de Sustentabilidade, Coordenador de *Facilities* e Técnico de Manutenção.
 
@@ -1289,7 +1289,7 @@
 - **Onde Entrou na Ficha:** Seções *Desafios e dores* (apuração manual nos medidores e falhas descobertas tardiamente), *Metas* (eliminar anotações em papel) e *Cenários de uso* (atendimento em áreas ruidosas e com luvas).
 - **Implicação Direta na Interface EcoFluxo:** Interface mobile responsiva focada estritamente em fila de ocorrências (sem gráficos densos), cartões com semáforo visual de alta legibilidade, display LCD local para leitura física direta no barrilete e mecanismo de buffer offline para retenção de dados durante perda de sinal (RF01, RF03 e RF08).
 
-### 3.2.2. Jornada do Usuário e Storyboard (sprint 2)
+### 3.2.2. Jornada do Usuário e Storyboard
 
 #### Metodologia e Processo de Construção dos Artefatos de UX
 
@@ -1651,7 +1651,7 @@
 
 ## 3.3. Solução Técnica
 
-### 3.3.1. Requisitos Funcionais (sprint 1, refinar e atualizar até sprint 5)
+### 3.3.1. Requisitos Funcionais
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os requisitos funcionais a seguir definem o comportamento esperado e as capacidades operacionais da plataforma IoT de gestão predial da JLL no MVP. O escopo contempla o monitoramento contínuo de ativos críticos (sistemas de climatização HVAC, *chillers*, bombas e quadros elétricos), o acompanhamento do consumo de utilidades (água e energia elétrica), a detecção de anomalias com emissão de alertas e o fornecimento de dados para *benchmarking* de sustentabilidade.
 
@@ -1685,7 +1685,7 @@
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-### 3.3.2. Regras de Negócio (sprint 1, refinar até sprint 5)
+### 3.3.2. Regras de Negócio
 
 &nbsp;&nbsp;&nbsp;&nbsp;As regras de negócio a seguir estabelecem as diretrizes corporativas, políticas de governança, restrições operacionais e lógicas de cálculo da plataforma IoT desenvolvida para a **JLL (Jones Lang LaSalle)**. O levantamento foi estruturado a partir das sessões formais de alinhamento com a liderança de engenharia e gestão de *facilities* da contratante, garantindo aderência estrita aos processos da empresa, aos contratos corporativos vigentes e às fronteiras de escopo do MVP. Todas as regras foram redigidas de forma objetiva, mensurável e testável e se associam aos Requisitos Funcionais (RFs) que as implementam e aos Requisitos Não Funcionais (RNFs) da seção 3.3.3, que definem o nível de qualidade mensurável para que cada regra seja cumprida. O status de homologação foi revisado após a Sprint Review 1. Como a validação das regras não ocorre diretamente com a JLL, elas seguem como preliminares até serem validadas no formulário aplicado aos técnicos de manutenção ou verificadas nos testes do protótipo. As regras estão descritas na Tabela 7.
 
@@ -1708,7 +1708,7 @@
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-### 3.3.3. Requisitos Não Funcionais: 8 Eixos ISO/IEC 25010 (sprints 2 a 5)
+### 3.3.3. Requisitos Não Funcionais: 8 Eixos ISO/IEC 25010
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os requisitos não funcionais (RNFs) definem como o sistema deve se comportar, e não o que ele faz, estabelecendo restrições e níveis de qualidade que podem ser medidos [<sup>29</sup>](#r29). Na plataforma da JLL, eles se aplicam ao dispositivo de campo com os sensores reais, à comunicação com a plataforma e à plataforma web que recebe os dados e dispara os alertas.
 
@@ -1800,7 +1800,7 @@
 - **(b) Novos edifícios e equipamentos:** cadastrar um galpão logístico fictício com um ativo de tipo novo (por exemplo, uma bomba de recalque) e ligar a ele um dispositivo que envia leituras no formato do [**RF05**](#rf05). Meta: as leituras aparecem no painel e geram alertas com os limiares do novo tipo, sem nenhuma mudança no repositório;
 - **(c) Navegadores e telas:** abrir as telas de cada perfil (Quadro 3) no Chrome e no Edge no computador, no Chrome no Android e no Safari no iPhone, nas duas versões mais recentes de cada um, nas larguras de 360, 768 e 1366 px, em um celular Android e um iPhone reais e no modo responsivo do navegador. Meta: 100% das combinações sem rolagem horizontal, sem conteúdo cortado ou sobreposto e com todos os botões utilizáveis.
 
-### 3.3.4. Matriz de Rastreabilidade (RTM) (sprints 1 a 5)
+### 3.3.4. Matriz de Rastreabilidade (RTM)
 
 &nbsp;&nbsp;&nbsp;&nbsp;A Matriz de Rastreabilidade de Requisitos (RTM) consolida a rastreabilidade bidirecional da solução IoT desenvolvida para a **JLL**. Cada requisito funcional (RF) é ligado à persona ou ao ator que o usa, às regras de negócio (RNs) que implementa, aos requisitos não funcionais (RNFs) que o sustentam, ao critério de aceite, ao caso de teste que o verifica e à evidência planejada. Os atores seguem a Tabela 6, e os perfis com acesso a cada área seguem o Quadro 3 (seção 3.3.3.2). Os RNFs de cada RF são os mesmos da coluna "RF/RN relacionados" da Tabela 8, por isso a ligação vale nos dois sentidos, e todos os RNFs aparecem em pelo menos um RF.
 
@@ -1834,7 +1834,7 @@
 
 **Leitura dos resultados:** na bancada, os CT26 a CT38 somam 13 aprovados (incluindo o [CT27](#ct27) revisado, com erro de 13,4% em 1 L, e os retestes do CT34 e do CT35), e os CT39 a CT54 somam 16 aprovados. O [CT55](#ct55), do medidor ultrassônico não invasivo `TUF-2000M` (seção 3.4.4.2), foi aprovado em bancada. Nos cenários integrados (seção 3.4.4.3), **todos os seis cenários** ([CS01](#cs01), [CS02](#cs02), [CS03](#cs03) (que verificou a concordância entre LCD e painel), [CS04](#cs04), [CS05](#cs05) e [CS06](#cs06)) estão **aprovados**. No servidor, há **223 testes automatizados** no backend (`src/backend/tests/`, incluindo `idempotencia.test.js`, `fechamento.test.js`, `hidrometroLuz.test.js`, `fatura.test.js`, `mfa.test.js` e `nuvemConfig.test.js`) e **35 conferências SQL/PGlite** no banco (`database/testes`). Como testes parciais não equivalem à validação integral em campo, a RTM e o Quadro 9 separam o que está previsto, implementado e comprovado.
 
-### 3.3.5. Arquitetura da Solução (sprint 3)
+### 3.3.5. Arquitetura da Solução
 
 _Vídeo de explicação sobre a arquitetura da solução:_ [▶ Assistir ao vídeo EcoFluxo - Arquitetura da Solução](https://youtu.be/u3PHrYxwm0A)
 
@@ -2106,7 +2106,7 @@ _Vídeo de explicação sobre a arquitetura da solução:_ [▶ Assistir ao víd
   - *Exclusão dos cálculos (`telemetriaRepo.test.js`, `fechamento.test.js`, `visaoGeral.test.js`, `comparacao.test.js`):* `ultimoValorAte` e `primeiroValorDesde` filtram apenas `status = 'STATUS_NORMAL'` (e `hora_origem != 'recepcao'`), enquanto `diagnosticoMedicao` contabiliza `STATUS_SENSOR_FAULT` separadamente.
 - **Pendências:** conferência em 30 dias contínuos da rotina D-1 ([**RF10**](#rf10), [**RNF01**](#rnf01)) e validação em campo do aviso de hidrômetro parado ([CT36](#ct36), já coberto em unidade por `hidrometroLuz.test.js`).
 
-### 3.3.6. Arquitetura do Protótipo (sprint 4)
+### 3.3.6. Arquitetura do Protótipo
 
 _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assistir ao vídeo EcoFluxo - Arquitetura do Protótipo](https://youtu.be/nBkLgg5lYvI)
 
@@ -2248,7 +2248,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 > **Nota:** Os componentes ativos de hardware, comunicação e aplicação correspondem diretamente aos blocos do diagrama de arquitetura; os passivos (`R1` a `R13`, `C1`, `C2`), o potenciômetro de simulação de carga (`E06`), conectores, cabos e a protoboard complementam o circuito físico de bancada.
 
-### 3.3.7. Arquitetura Refinada da Solução (sprint 5)
+### 3.3.7. Arquitetura Refinada da Solução
 
 #### 3.3.7.1. Visão Geral da Revisão e Evolução Arquitetural
 
@@ -2414,7 +2414,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-#### 3.3.7.5. Matriz Consolidada de Rastreabilidade (Sprint 5)
+#### 3.3.7.5. Matriz Consolidada de Rastreabilidade
 
 &nbsp;&nbsp;&nbsp;&nbsp;Em consonância com a RTM (seção 3.3.4, Tabela 9) e com as evidências reais do repositório (**223 testes automatizados no backend** — evoluídos dos 214 da Sprint 4 —, **35 testes SQL/PGlite**, CT26–CT55 e CS01–CS06), a **Tabela 11a** distingue de forma objetiva o que está previsto, implementado, comprovado e pendente (seção 3.4.5 e piloto em campo), sem superestimar ensaios ainda não executados.
 
@@ -2488,7 +2488,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 ## 3.4. Resultados
 
-### 3.4.1. Protótipo Inicial do Projeto usando o Simulador Wokwi (sprint 1)
+### 3.4.1. Protótipo Inicial do Projeto usando o Simulador Wokwi
 
 **Link do protótipo no Wokwi:** [https://wokwi.com/projects/478420812394755073](https://wokwi.com/projects/478420812394755073)
 
@@ -3087,7 +3087,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;Todos os casos foram executados no Wokwi e aprovados. Os prazos foram medidos pelos horários do Serial Monitor, que seguem o relógio do ESP32 e não dependem da velocidade da simulação no navegador.
 
-### 3.4.2. Protótipo Físico do Projeto (offline) (sprint 2)
+### 3.4.2. Protótipo Físico do Projeto (offline)
 
 #### 3.4.2.1. Objetivo e evolução do protótipo
 
@@ -3594,7 +3594,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;Não foi incluído caso de teste para o detector de bomba ligada sem pulsos, porque ele não foi implementado.
 
-### 3.4.3. Protótipo do Projeto com MQTT e I2C (sprint 3)
+### 3.4.3. Protótipo do Projeto com MQTT e I2C
 
 &nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, o protótipo físico da seção 3.4.2 recebe cinco sensores (Figura 16):
 
@@ -4354,7 +4354,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 </details>
 
-### 3.4.4. Protótipo Físico do Projeto (online) (sprint 4)
+### 3.4.4. Protótipo Físico do Projeto (online)
 
 &nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 4, o protótipo físico do EcoFluxo (Figura 24) integrou a bancada ao painel web (Figura 25). O ESP32 coleta as medições dos sensores, exibe as leituras no LCD, grava os dados no cartão microSD e publica a telemetria no broker EMQX Cloud por MQTT. O backend valida as mensagens e armazena as leituras no Supabase. O painel apresenta as medições, o estado dos ativos e os alertas.
 
@@ -4877,9 +4877,9 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 - a validação do contexto e dos ajustes;
 - o fato de o consultor não receber a ficha de um alerta, mesmo que o id seja enviado.
 
-### 3.4.5. Protótipo Final do Projeto (sprint 5)
+### 3.4.5. Protótipo Final do Projeto
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o circuito da bancada foi distribuído entre uma placa-base e quatro módulos de circuito impresso. Ela concentra as ligações do ESP32 com o buzzer, o leitor microSD e os módulos de interface, energia, ambiente e água. O cartão é inserido no leitor, que se conecta ao `J3` da placa-base. Esta seção apresenta o projeto das placas e detalha a interface local, o módulo de energia, a placa-base, o módulo de ambiente e o módulo de água por pulso. Também reúne capturas dos dashboards, o vídeo de bancada, os retestes e os resultados dos testes de usabilidade.
+&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o circuito da bancada foi distribuído entre uma placa-base e quatro módulos de circuito impresso. Ela concentra as ligações do ESP32 com o buzzer, o leitor microSD e os módulos de interface, energia, ambiente e água. O cartão é inserido no leitor, que se conecta ao `J3` da placa-base. Esta seção apresenta o projeto das placas e detalha a interface local, o módulo de energia, a placa-base, o módulo de ambiente e o módulo de água por pulso. Também reúne capturas dos dashboards, os vídeos demonstrativos (solução completa e bancada), os retestes, os casos de teste complementares e os resultados dos testes de usabilidade.
 
 #### 3.4.5.1. Placas de circuito impresso do protótipo físico
 
@@ -5152,7 +5152,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <br>
 
 <div align="center">
-<sub>Figura 44a: Visão geral da rodada de testes em sala</sub> &nbsp; · &nbsp; <sub>Figura 44b: Teste da plataforma web (alertas e Luna)</sub><br>
+<sub>Figura 50a – Visão geral da rodada de testes em sala</sub> &nbsp; · &nbsp; <sub>Figura 50b – Teste da plataforma web (alertas e Luna)</sub><br>
 <a href="../assets/ux/testes-usuario/teste-usuario-06-visao-geral-rodada-sala.jpg"><img src="../assets/ux/testes-usuario/teste-usuario-06-visao-geral-rodada-sala.jpg" alt="Visão geral da rodada de testes de usuário em sala com agenda projetada e estações de teste" width="340"></a> &nbsp; <a href="../assets/ux/testes-usuario/teste-usuario-01-plataforma-alertas.jpg"><img src="../assets/ux/testes-usuario/teste-usuario-01-plataforma-alertas.jpg" alt="Participante testando a tela de alertas da plataforma EcoFluxo sob observação da equipe" width="340"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5160,7 +5160,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <br>
 
 <div align="center">
-<sub>Figura 44c: Acionamento da bancada física IoT</sub> &nbsp; · &nbsp; <sub>Figura 44d: Leitura e síntese do Manual de Instruções</sub><br>
+<sub>Figura 50c – Acionamento da bancada física IoT</sub> &nbsp; · &nbsp; <sub>Figura 50d – Leitura e síntese do Manual de Instruções</sub><br>
 <a href="../assets/ux/testes-usuario/teste-usuario-02-bancada-iot-botao.jpg"><img src="../assets/ux/testes-usuario/teste-usuario-02-bancada-iot-botao.jpg" alt="Participante acionando o botão físico na bancada IoT com medidor ultrassônico TUF-2000M" width="340"></a> &nbsp; <a href="../assets/ux/testes-usuario/teste-usuario-04-manual-leitura-desenho.jpg"><img src="../assets/ux/testes-usuario/teste-usuario-04-manual-leitura-desenho.jpg" alt="Participante lendo o Manual de Instruções no computador para a tarefa de compreensão" width="340"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5231,14 +5231,13 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;O EcoFluxo atende, em bancada, ao objetivo de transformar medições de água, energia e condições dos ativos em informações que a equipe de *Facilities* pode acompanhar e usar na triagem de alertas. O ESP32 coleta as leituras, mantém um registro local no microSD e envia a telemetria por MQTT para o painel. Nos cenários [CS01](#cs01) e [CS03](#cs03), os valores exibidos no LCD e no painel coincidiram nas condições ensaiadas. No [CS02](#cs02), uma leitura de temperatura acima do limiar gerou um alerta de Atenção e acionou o LED da bancada. Os [CS04](#cs04), [CS05](#cs05) e [CS06](#cs06) mostraram que a solução distingue uma falha de sensor de uma perda de comunicação e retoma o recebimento da telemetria após a reconexão.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os resultados das seções 3.4.4 e 3.4.5 delimitam o que já foi demonstrado. Nos retestes [CT34](#ct34) e [CT35](#ct35), a aquisição continuou durante as falhas de acesso ao microSD e a gravação foi retomada após o restabelecimento. No [CT27](#ct27), o YF-S201 indicou 0,866 L para 1,000 L de referência, com erro de 13,4%, dentro da tolerância de bancada de ±15% definida após o ensaio. O medidor ultrassônico TUF-2000M também foi aprovado em bancada no [CT55](#ct55). A precisão das medições em campo, a estabilidade prolongada do MQTT e a retenção offline de até 24 horas permanecem por validar. Também ficam para uma etapa futura o teste integrado de vibração, a conferência da operação normal no celular do técnico e a demonstração completa do alerta crítico com buzzer, confirmação e escalonamento.
+&nbsp;&nbsp;&nbsp;&nbsp;Os resultados das seções 3.4.4 e 3.4.5 delimitam o que já foi demonstrado. Nos retestes [CT34](#ct34) e [CT35](#ct35), a aquisição continuou durante as falhas de acesso ao microSD e a gravação foi retomada após o restabelecimento. No [CT27](#ct27), o YF-S201 indicou 0,866 L para 1,000 L de referência, com erro de 13,4%, dentro da tolerância de bancada de ±15% definida após o ensaio. O medidor ultrassônico TUF-2000M também foi aprovado em bancada no [CT55](#ct55), enquanto os casos complementares da seção 3.4.5.6 registraram a sinalização de falha do MPU-6050 ([CT57](#ct57)), a operação normal no celular do técnico ([CT58](#ct58)) e o acionamento sonoro do buzzer em bancada ([CT59](#ct59)). A precisão das medições em campo, a estabilidade prolongada do MQTT (1 h) e a retenção offline de até 24 horas permanecem por validar. Também ficam para uma etapa futura a validação da medição de vibração no MPU-6050 e a demonstração completa do fluxo integrado de alerta crítico com confirmação pelo técnico e escalonamento automático.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Na plataforma, o gestor acompanha o consumo e os alertas da bancada, o técnico consulta e prioriza ocorrências pelo celular, e o consultor de sustentabilidade acessa consolidações de consumo, estimativas de emissões e opções de exportação. As capturas da versão final também registram medições parciais, cobertura insuficiente e a presença de um único edifício na tela de comparação. Para a JLL, essas condições indicam quais dados precisam ser coletados no piloto antes de usar os indicadores em relatórios ou comparações entre edifícios.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Recomenda-se à JLL iniciar um piloto supervisionado em uma casa de máquinas, com poucos ativos, limiares aprovados pela equipe de *Facilities* e medições de referência para água e energia. Antes de ampliar o uso, recomenda-se comparar os valores do EcoFluxo com instrumentos de referência, verificar o reenvio após interrupções prolongadas e acompanhar o fluxo de atendimento dos alertas. Antes da compra, é importante confirmar a compatibilidade do medidor MUF-020M1 com o conversor RS485 e o firmware Modbus RTU, além de dimensionar o sensor de corrente conforme a carga do ativo.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Para avaliar a viabilidade econômica descrita na seção 3.1.8, a JLL deve medir o consumo antes e depois da instalação, usar tarifas e dados de área e ocupação do edifício e validar o custo das intervenções corretivas e o prazo de retorno esperado. O orçamento deve incorporar os custos reais de instalação, configuração, manutenção, reposição e componentes de campo ainda sem cotação, incluindo conectividade alternativa onde o Wi-Fi for insuficiente. Com esses dados, será possível recalcular os custos e as condições de retorno das Tabelas 3-A, 3-B e 3-E e decidir se a solução deve ser ampliada.
-
 
 &nbsp;&nbsp;&nbsp;&nbsp;Quanto à usabilidade (seção 3.4.5.5), a rodada preliminar da Sprint 5 atingiu 83,3% de conclusão sem dificuldade (15/18 execuções) e resultou em seis melhorias aplicadas no portal Wi-Fi, na fila de alertas, na assistente Luna, no display LCD e na placa de interface. Para o piloto supervisionado com a JLL, recomenda-se aplicar o roteiro completo do [**RNF04**](#rnf04) (seção 3.3.3.1) com cinco usuários reais por perfil, incluindo técnicos no celular com luvas (`≤ 30 s` e `≤ 3 toques`) e as tarefas do consultor ESG.
 
@@ -5268,11 +5267,11 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 <a id="r12"></a>[12] PROJECT MANAGEMENT INSTITUTE (PMI). **Um guia do conhecimento em gerenciamento de projetos (Guia PMBOK) e o padrão de gerenciamento de projetos**. 7. ed. Newtown Square: PMI, 2021.
 
-<a id="r13"></a>[13] BRASIL. **Lei nº 13.709, de 14 de agosto de 2018**. Lei Geral de Proteção de Dados Pessoais (LGPD). Brasília, DF: Presidência da República, 2018. Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm.
+<a id="r13"></a>[13] BRASIL. **Lei nº 13.709, de 14 de agosto de 2018**. Lei Geral de Proteção de Dados Pessoais (LGPD). Brasília, DF: Presidência da República, 2018. Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm. Acesso em: 16 dez. 2026.
 
-<a id="r14"></a>[14] AUTORIDADE NACIONAL DE PROTEÇÃO DE DADOS (ANPD). **Guia Orientativo**: Cookies e Proteção de Dados Pessoais. Brasília: ANPD, 2022. Disponível em: https://www.gov.br/anpd/.
+<a id="r14"></a>[14] AUTORIDADE NACIONAL DE PROTEÇÃO DE DADOS (ANPD). **Guia Orientativo**: Cookies e Proteção de Dados Pessoais. Brasília: ANPD, 2022. Disponível em: https://www.gov.br/anpd/. Acesso em: 16 dez. 2026.
 
-<a id="r15"></a>[15] AUTORIDADE NACIONAL DE PROTEÇÃO DE DADOS (ANPD). **Guia Orientativo para Definições dos Agentes de Tratamento de Dados Pessoais e do Encarregado**. Brasília: ANPD, 2022. Disponível em: https://www.gov.br/anpd/.
+<a id="r15"></a>[15] AUTORIDADE NACIONAL DE PROTEÇÃO DE DADOS (ANPD). **Guia Orientativo para Definições dos Agentes de Tratamento de Dados Pessoais e do Encarregado**. Brasília: ANPD, 2022. Disponível em: https://www.gov.br/anpd/. Acesso em: 16 dez. 2026.
 
 <a id="r16"></a>[16] DYKES, Taylor. **Personas make users memorable**. Fremont: Nielsen Norman Group, 3 out. 2025. Disponível em: https://www.nngroup.com/articles/persona/. Acesso em: 19 out. 2026.
 
@@ -5364,11 +5363,11 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 # <a name="c6"></a>6. Anexos
 
-### 6.1. Análise experimental de Circuito RC
+## 6.1. Análise experimental de Circuito RC
 
 &nbsp;&nbsp;&nbsp;&nbsp;O presente anexo documenta o dimensionamento, a montagem e a análise experimental de um circuito resistor-capacitor (RC), desenvolvido para investigar o comportamento da tensão durante o carregamento de um capacitor eletrolítico.
 
-#### 6.1.1. Introdução e objetivos
+### 6.1.1. Introdução e objetivos
 
 &nbsp;&nbsp;&nbsp;&nbsp;Circuitos RC são utilizados no armazenamento temporário de energia, na filtragem de sinais e no controle de intervalos de tempo. Neste experimento, investiga-se o carregamento de um capacitor e sua aproximação ao modelo exponencial.
 
@@ -5388,7 +5387,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 - Investigar possíveis fatores responsáveis pelas diferenças entre teoria e experimento.
 
-#### 6.1.2. Fundamentação teórica
+### 6.1.2. Fundamentação teórica
 
 &nbsp;&nbsp;&nbsp;&nbsp;Um circuito resistor-capacitor (RC) é formado pela associação de elementos resistivos e capacitivos, sendo utilizado para analisar fenômenos relacionados ao armazenamento e à transferência de energia elétrica. Durante o processo de carregamento, o capacitor acumula cargas elétricas em suas placas, provocando o aumento gradual da diferença de potencial entre seus terminais. Esse comportamento depende da resistência equivalente do circuito, da capacitância e da tensão fornecida pela fonte.
 
@@ -5421,7 +5420,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;Portanto, após uma constante de tempo, a tensão do capacitor atinge aproximadamente **63,2% da tensão final**. Como Q = CV<sub>C</sub>, a carga acumulada também corresponde a 63,2% da carga final. Após cinco constantes de tempo (5&tau;), essa proporção chega a aproximadamente 99,3%, indicando que o capacitor está praticamente carregado.
 
-#### 6.1.3. Dimensionamento do circuito RC
+### 6.1.3. Dimensionamento do circuito RC
 
 &nbsp;&nbsp;&nbsp;&nbsp;O dimensionamento do circuito foi realizado considerando os requisitos estabelecidos para o Grupo 1, cujo objetivo era obter uma constante de tempo de aproximadamente 60 segundos, admitindo-se uma variação de ±10 segundos. Para isso, foram considerados um capacitor eletrolítico de 2200 µF e um resistor R1 de 68 kΩ, sendo necessário determinar o valor de R2 para a associação em paralelo.
 
@@ -5544,7 +5543,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 <p align="center"><strong>V<sub>C</sub>(5&tau;) &asymp; 4,97&nbsp;V</strong></p>
 
-#### 6.1.4. Materiais e montagem experimental
+### 6.1.4. Materiais e montagem experimental
 
 &nbsp;&nbsp;&nbsp;&nbsp;O circuito foi montado em protoboard com os componentes dimensionados na seção 6.1.3 e alimentado pelo terminal nominal de 5 V da ESP32 DevKit, com retorno ao GND. Nesse terminal, foi medida uma tensão de **4,64 V**.
 
@@ -5591,7 +5590,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-#### 6.1.5. Procedimento e coleta experimental
+### 6.1.5. Procedimento e coleta experimental
 
 &nbsp;&nbsp;&nbsp;&nbsp;A coleta acompanhou a tensão nos terminais do capacitor durante **300 s (cinco minutos)**, utilizando os instrumentos relacionados na Tabela 35.
 
@@ -5623,7 +5622,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-#### 6.1.6. Resultados experimentais
+### 6.1.6. Resultados experimentais
 
 <div align="center">
 <sub>Tabela 36 – Dados experimentais do carregamento do capacitor</sub>
@@ -5692,7 +5691,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;A tensão cresceu de **0,15 V em 3 s** para **4,28 V em 300 s**. Entre 60 e 120 s, aumentou de 2,53 para 3,55 V, uma variação de **1,02 V**. Já entre 240 e 300 s, aumentou apenas **0,09 V**, de 4,19 para 4,28 V. A comparação de intervalos iguais de um minuto mostra a redução da velocidade de carregamento, característica da aproximação exponencial à tensão final.
 
-#### 6.1.7. Análise e comparação teórica
+### 6.1.7. Análise e comparação teórica
 
 &nbsp;&nbsp;&nbsp;&nbsp;A comparação utiliza a função teórica obtida na seção 6.1.3, com **τ = 61,14 s** e alimentação nominal de **5 V**, e uma segunda previsão com a alimentação medida de **4,64 V**. Nesta segunda curva, mantém-se a mesma constante de tempo e substitui-se apenas a tensão da fonte: V<sub>C</sub>(t) = 4,64(1&minus;e<sup>&minus;t/61,14</sup>). Considera-se a alimentação constante em cada previsão.
 
@@ -5758,7 +5757,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;A raiz do erro quadrático médio entre as 50 tensões medidas e as previstas pelo ajuste foi de aproximadamente **0,0148 V**. Esse indicador descreve os resíduos do modelo ajustado, não a concordância com a curva teórica de 5 V nem a incerteza do multímetro. Não foram determinadas incertezas instrumentais ou realizadas repetições suficientes para quantificar a reprodutibilidade; portanto, a diferença de 11,11% é uma comparação descritiva, sem conclusão de compatibilidade estatística.
 
-#### 6.1.8. Discussão dos resultados
+### 6.1.8. Discussão dos resultados
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os dados reproduzem a forma crescente e progressivamente mais lenta esperada para a carga de um capacitor. Entretanto, a Figura 56 mostra um desvio sistemático: as medições permanecem abaixo da curva ideal. A análise deve distinguir a **velocidade de aproximação à tensão final**, representada por τ, da **tensão assintótica**, representada por A no ajuste.
 
@@ -5790,7 +5789,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;Esses fatores constituem hipóteses de investigação. Repetir a coleta, registrar a tensão inicial, acompanhar a alimentação ao longo do tempo e medir os componentes permitiria avaliar a reprodutibilidade e distinguir melhor suas contribuições.
 
-#### 6.1.9. Conclusão
+### 6.1.9. Conclusão
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os dados apresentam o **comportamento exponencial previsto pelo modelo RC**, com crescimento rápido da tensão no início e aproximação gradual a um patamar. Entretanto, diferem quantitativamente das previsões teóricas, tanto com a alimentação nominal de 5 V quanto com a alimentação medida de 4,64 V.
 
@@ -5798,7 +5797,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;Aos 300 s, foram medidos **4,28 V**, contra **4,96 V** previstos com fonte de 5 V e **4,61 V** com a alimentação medida de 4,64 V. A diferença em relação à segunda previsão é de aproximadamente **0,33 V (7,1%)**. Portanto, a alimentação inferior ao nominal explica parte da discrepância, mas permanecem efeitos a investigar, como fuga do capacitor, carga do multímetro e condições das conexões. Sem quantificar as incertezas e a reprodutibilidade, não é possível afirmar compatibilidade estatística nem atribuir o desvio a uma causa específica.
 
-#### 6.1.10. Vídeo demonstrativo
+### 6.1.10. Vídeo demonstrativo
 
 &nbsp;&nbsp;&nbsp;&nbsp;O vídeo narrado apresenta a montagem do experimento.
 
