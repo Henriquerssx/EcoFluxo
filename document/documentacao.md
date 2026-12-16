@@ -5092,7 +5092,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os [cenários CS01 a CS06 da seção 3.4.4](#cs01) registram a integração do ESP32 com o broker MQTT e o painel, incluindo a recuperação após interrupções pontuais. A Figura 50 registra a consulta da fila do técnico no celular sem conexão e a exibição de um alerta já escalonado.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A entrega final utiliza os ensaios já executados. Permanecem sem teste dedicado nesta entrega a validação integrada do MPU-6050 em repouso, vibração anômala e falha de leitura, a conferência da operação normal na tela móvel do técnico e a demonstração conjunta do alerta crítico, do buzzer, da confirmação pelo técnico e do escalonamento automático. Os ensaios de uma hora de comunicação MQTT e de retenção offline de até 24 horas no microSD também ficaram sem validação nesta entrega.
+&nbsp;&nbsp;&nbsp;&nbsp;Na seção 3.4.5.6, o [CT58](#ct58) registra a operação normal no celular do técnico e o [CT59](#ct59) registra o acionamento do buzzer em bancada. O [CT57](#ct57) documenta a falha de leitura do MPU-6050 na bancada. A validação da medição de vibração permanece pendente. O fluxo integrado do alerta crítico com confirmação pelo técnico e escalonamento automático permanece sem validação nesta entrega. Os ensaios de uma hora de comunicação MQTT e de retenção offline de até 24 horas no microSD também ficaram sem validação nesta entrega.
 
 
 #### 3.4.5.5. Testes de usuário e correções de usabilidade
@@ -5170,6 +5170,62 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 ##### Limitações da validação
 
 &nbsp;&nbsp;&nbsp;&nbsp;Conforme previsto na seção 3.3.3.1, por ter sido conduzida em sala com estudantes do Inteli (letramento digital superior ao do técnico em campo), com a Tarefa 2 executada em computador (sem luvas nem cronometragem formal de `≤ 30 s` e `≤ 3 toques`) e sem as tarefas de exportação e comparação ESG do Consultor, esta rodada caracteriza-se como **validação preliminar** do [**RNF04**](#rnf04). A validação formal com cinco usuários reais por perfil da JLL permanece recomendada para o piloto (seção 4).
+
+#### 3.4.5.6. Casos de teste complementares do protótipo físico
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os casos abaixo registram os procedimentos, resultados e evidências da sinalização de falha do MPU-6050, da operação normal no celular do técnico e do acionamento sonoro do buzzer.
+
+<a id="ct57"></a>
+
+<details>
+<summary><strong>CT57 - FÍSICO - Sinalização de falha de leitura do MPU-6050 | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **Objetivo** | Verificar se o protótipo sinaliza a falha de leitura do MPU-6050 na montagem em bancada. |
+| **Pré-condições** | ESP32 ligado, MPU-6050 instalado no módulo de ambiente e Monitor Serial disponível. |
+| **Procedimento** | 1. Mostrar em vídeo o MPU-6050 encaixado no módulo de ambiente.<br>2. Mostrar no Monitor Serial a inicialização do protótipo e a mensagem de falha de leitura, se exibida. Caso a indicação esteja no painel ou LCD, registrar essa tela junto à montagem. |
+| **Resultado esperado e critério de aprovação** | Em condição de falha, o protótipo exibe uma indicação identificável de ausência de leitura válida de vibração no Monitor Serial, no LCD ou no painel. |
+| **Resultado observado / Status** | **Aprovado conforme a validação da equipe.** A equipe registrou a ausência de leitura válida de vibração na montagem em bancada e considerou o vídeo como evidência do ensaio de falha. |
+| **Evidência** | [Vídeo do CT57 — montagem e Monitor Serial](../assets/computacao/prototipo-final/ct57-mpu6050.mp4). A gravação mostra o módulo de ambiente e a saída serial da bancada. A falha específica do MPU-6050 foi registrada conforme o relato da equipe. |
+
+
+</details>
+
+<a id="ct58"></a>
+
+<details>
+<summary><strong>CT58 - INTEGRADO - Operação normal no celular do técnico | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **Objetivo** | Complementar o [CS01](#cs01), verificando a consulta de um ativo em operação normal pelo perfil de técnico em um celular. |
+| **Pré-condições** | Celular conectado à internet, conta de técnico com acesso à bancada e ESP32 transmitindo leituras válidas para pelo menos um ativo em estado Normal. |
+| **Procedimento** | 1. Abrir o EcoFluxo no navegador do celular e entrar com a conta de técnico.<br>2. Na tela inicial, localizar o ativo na área de estado dos ativos e conferir seu estado e a leitura disponível, com a unidade quando exibida.<br>3. Aguardar dois ciclos de coleta e conferir se a tela continua online e se a leitura ou a indicação de atualização acompanha os dados recebidos. Comparar com a telemetria ou a referência do mesmo ativo e período. |
+| **Resultado esperado** | A interface abre no perfil de técnico e mostra o ativo da bancada em estado Normal. A leitura exibida corresponde à referência do mesmo período, respeitado o arredondamento da interface, e o painel atualiza os dados durante a operação. |
+| **Critério de aprovação** | Identificar o ativo, seu estado Normal e a leitura no celular, com evidência de atualização durante o teste. |
+| **Evidência** | [Vídeo do CT58 — operação no celular do técnico](https://youtube.com/shorts/eyWtqCZpbuE?feature=share) |
+| **Resultado obtido / Status** | **Aprovado.** Conforme o relato da equipe, a interface abriu com o perfil de técnico, exibiu o ativo da bancada em estado Normal e apresentou a leitura e sua atualização conforme o esperado. |
+
+</details>
+
+
+<a id="ct59"></a>
+
+<details>
+<summary><strong>CT59 - FÍSICO - Acionamento sonoro do buzzer em bancada | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **Objetivo** | Verificar o acionamento sonoro do buzzer instalado na placa-base. |
+| **Pré-condições** | Protótipo ligado e buzzer conectado. |
+| **Procedimento** | Provocar o acionamento do buzzer na bancada e gravar o som com a placa-base visível. |
+| **Resultado esperado e critério de aprovação** | O buzzer emite um sinal sonoro audível, registrado em vídeo com a bancada visível. |
+| **Evidência** | [Vídeo do CT59 — acionamento do buzzer](../assets/computacao/prototipo-final/ct59-buzzer.mp4). |
+| **Resultado obtido / Status** | **Aprovado quanto ao acionamento sonoro.** O trecho registra o apito com a placa-base visível. |
+
+</details>
+
 
 # <a name="c4"></a>4. Conclusões e Recomendações
 
