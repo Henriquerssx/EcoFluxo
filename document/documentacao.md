@@ -5072,6 +5072,10 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 #### 3.4.5.3. Vídeo de funcionamento do protótipo final
 
+&nbsp;&nbsp;&nbsp;&nbsp;O vídeo demonstrativo final da solução tem 2 minutos e 45 segundos, com narração e legendas.
+
+[Assistir ao vídeo demonstrativo final do EcoFluxo](https://youtu.be/Cb8uwLyWj3o)
+
 &nbsp;&nbsp;&nbsp;&nbsp;A gravação de 44 segundos mostra a montagem do protótipo em bancada, a sinalização dos LEDs e o módulo de ambiente.
 
 [Assistir à demonstração do protótipo físico em bancada](https://youtu.be/RGZflG_L_d8)
