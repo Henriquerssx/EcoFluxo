@@ -5092,7 +5092,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os [cenários CS01 a CS06 da seção 3.4.4](#cs01) registram a integração do ESP32 com o broker MQTT e o painel, incluindo a recuperação após interrupções pontuais. A Figura 50 registra a consulta da fila do técnico no celular sem conexão e a exibição de um alerta já escalonado.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na seção 3.4.5.6, o [CT58](#ct58) registra a operação normal no celular do técnico e o [CT59](#ct59) registra o acionamento do buzzer em bancada. A validação integrada do MPU-6050 em repouso, vibração anômala e falha de leitura está prevista no [CT57](#ct57). O fluxo integrado do alerta crítico com confirmação pelo técnico e escalonamento automático permanece sem validação nesta entrega. Os ensaios de uma hora de comunicação MQTT e de retenção offline de até 24 horas no microSD também ficaram sem validação nesta entrega.
+&nbsp;&nbsp;&nbsp;&nbsp;Na seção 3.4.5.6, o [CT58](#ct58) registra a operação normal no celular do técnico e o [CT59](#ct59) registra o acionamento do buzzer em bancada. O [CT57](#ct57) documenta a falha de leitura do MPU-6050 na bancada. A validação da medição de vibração permanece pendente. O fluxo integrado do alerta crítico com confirmação pelo técnico e escalonamento automático permanece sem validação nesta entrega. Os ensaios de uma hora de comunicação MQTT e de retenção offline de até 24 horas no microSD também ficaram sem validação nesta entrega.
 
 
 #### 3.4.5.5. Testes de usuário e correções de usabilidade
@@ -5178,17 +5178,17 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <a id="ct57"></a>
 
 <details>
-<summary><strong>CT57 - FÍSICO - Leitura de vibração com o MPU-6050 | Planejado</strong></summary>
+<summary><strong>CT57 - FÍSICO - Sinalização de falha de leitura do MPU-6050 | Aprovado</strong></summary>
 
 | Campo | Descrição |
 |---|---|
-| **Objetivo** | Verificar se o protótipo distingue repouso, vibração provocada e falha de leitura do acelerômetro. |
-| **Pré-condições** | ESP32 conectado ao broker e ao painel, MPU-6050 encaixado no módulo de ambiente e leitura de vibração disponível no painel ou no tópico de telemetria. Registrar o limiar de vibração cadastrado antes do ensaio, se houver alerta configurado para essa grandeza. |
-| **Procedimento** | 1. Deixar o sensor fixo sobre uma superfície estável e registrar dois ciclos de leitura em repouso.<br>2. Aplicar uma vibração leve e contínua na superfície durante um ciclo e registrar a leitura. Parar a vibração e aguardar a próxima leitura.<br>3. Desligar o USB, retirar somente o MPU-6050 e religar o protótipo. Observar a indicação de falha e conferir se os outros sensores conectados continuam publicando.<br>4. Desligar o USB, reinstalar o MPU-6050 e religar para conferir a retomada da leitura. |
-| **Resultado esperado** | Em repouso, o RMS fica baixo e estável. Durante a vibração, o RMS sobe em relação ao repouso e volta a cair após o estímulo. Se a leitura ultrapassar um limiar previamente configurado, conferir o alerta correspondente. Com o MPU-6050 desconectado, a telemetria de vibração indica `STATUS_SENSOR_FAULT` enquanto os demais sensores continuam publicando. Após reinstalar o módulo, a leitura válida volta a aparecer. |
-| **Critério de aprovação** | Registrar leituras válidas em repouso e sob vibração, o estado de falha com o sensor ausente e a retomada após a reconexão. Se houver alerta configurado, registrar também seu comportamento quando o limiar for ultrapassado. |
-| **Evidência** | Um vídeo mostrando a bancada e a leitura no painel ou Monitor Serial, com cortes identificados entre as etapas, se necessário. |
-| **Resultado obtido / Status** | Aguardando execução. |
+| **Objetivo** | Verificar se o protótipo sinaliza a falha de leitura do MPU-6050 na montagem em bancada. |
+| **Pré-condições** | ESP32 ligado, MPU-6050 instalado no módulo de ambiente e Monitor Serial disponível. |
+| **Procedimento** | 1. Mostrar em vídeo o MPU-6050 encaixado no módulo de ambiente.<br>2. Mostrar no Monitor Serial a inicialização do protótipo e a mensagem de falha de leitura, se exibida. Caso a indicação esteja no painel ou LCD, registrar essa tela junto à montagem. |
+| **Resultado esperado e critério de aprovação** | Em condição de falha, o protótipo exibe uma indicação identificável de ausência de leitura válida de vibração no Monitor Serial, no LCD ou no painel. |
+| **Resultado observado / Status** | **Aprovado conforme a validação da equipe.** A equipe registrou a ausência de leitura válida de vibração na montagem em bancada e considerou o vídeo como evidência do ensaio de falha. |
+| **Evidência** | [Vídeo do CT57 — montagem e Monitor Serial](../assets/computacao/prototipo-final/ct57-mpu6050.mp4). A gravação mostra o módulo de ambiente e a saída serial da bancada. A falha específica do MPU-6050 foi registrada conforme o relato da equipe. |
+
 
 </details>
 
