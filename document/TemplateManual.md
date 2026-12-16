@@ -41,6 +41,7 @@
 | 14/12/2026 | 1.3 | Grupo HydroVolt | Sprint 5 (ocorrência de usabilidade da tarefa de trocar a tela): rótulos do display padronizados (nome da grandeza na linha 1, valor com unidade ou estado na linha 2), aviso do cartão por extenso (`Cartao SD: ERRO`) no lugar de `SD!`, Tabela 6 reescrita e etiqueta da bancada com a legenda (Figura 18a) |
 | 15/12/2026 | 1.4 | Grupo HydroVolt | Respostas às devolutivas dos professores sobre o manual: descarte mais específico na Seção 6, com o localizador da Green Eletron e a categoria a escolher, a lista do que ela aceita, os Ecopontos corrigidos (só recebem recicláveis comuns), a Cataki, o aviso de que Green Eletron e ABREE não emitem certificado para empresas e a nova Tabela 12 (onde entregar cada item e o que fazer antes); conversor de nível coerente em todo o manual, com o display ligado direto ao `ESP32` como na bancada e na placa, e aviso no Passo 4 para medir `SDA` e `SCL` e usar o conversor só se o adaptador puxar para 5 V; caminho do técnico pelo celular na Seção 4.5 (Início → quadro Estado dos ativos) |
 | 15/12/2026 | 1.5 | Grupo HydroVolt | Revisão final do manual: comportamentos conferidos com o firmware e o painel (buzzer ao reiniciar com alerta Crítico aberto, causa do modo degradado, portal que desconecta o Wi-Fi do prédio, LEDs amarelo e azul sem servidor, mensagens do painel e nomes dos perfis); Tabela 8 completa com as mensagens do portal; prints do painel atualizados (Figuras 22 a 26); coerência entre tabelas, seções e figuras (Passo 1 e esquemático com o `XY-K485`, Tabela 11 sem Ecoponto); termos padronizados (painel, quadro, sensor de vazão, microSD, placa de encaixe) e títulos e cabeçalhos em caixa de frase; nova Seção 5.6 (manutenção periódica) |
+| 16/12/2026 | 1.6 | Grupo HydroVolt | Detalhes conferidos com o firmware e o painel: medidor ultrassônico ligado por último (Seção 3.5), aviso do cartão em toda a segunda linha do display, `Passagens --` na falha do `VL53L0X` e LED amarelo aceso com o vermelho piscando no ciclo atrasado (Seção 3.6 e Tabela 10), quatro coisas acontecendo quando o alerta chega e título do aviso da gestão escrito pelo gestor (Seção 5.4); Figuras 20 e 21 refeitas com a página atual do portal Wi-Fi (**Testar e salvar**, campo **Ou digite o nome da rede** e tela **Conectado e salvo**) |
 
 ---
 
@@ -699,7 +700,7 @@ O passo a passo completo, com a tabela de menus, está no [guia de montagem do p
 
 ### 3.5. Ligar o dispositivo
 
-1. Confira se o cartão de memória está encaixado, se os sensores habilitados estão conectados e, no perfil padrão, se o medidor `TUF-2000M` está ligado.
+1. Confira se o cartão de memória está encaixado, se os sensores habilitados estão conectados e, no perfil padrão, se o medidor `TUF-2000M` está conectado (ele é ligado por último, Seção 5.1).
 2. Ligue o carregador USB na tomada. Todos os LEDs acendem juntos por cerca de 1 segundo (teste das lâmpadas).
 3. O display mostra `Todos sensores` na primeira linha e `Cartao SD: OK` na segunda. Se aparecer `Cartao SD: ERRO`, desligue o dispositivo, reencaixe o cartão e ligue de novo.
 4. Cerca de 10 segundos depois, o display passa a mostrar as medições.
@@ -759,7 +760,7 @@ Em todas as telas, a **linha 1** diz o que é medido e a **linha 2** mostra o va
 * **Se estiver diferente:** **amarelo aceso sozinho** quer dizer que o dispositivo não entrou no Wi-Fi: refaça a configuração da Seção 4 ou procure um ponto com sinal melhor. **Amarelo e azul acesos** quer dizer que o Wi-Fi funciona, mas o dispositivo não chega ao servidor: peça à TI do edifício para liberar a porta **8883** (Seção 1.2.4).
 
 **4. Cartão de memória**
-* **Onde olhar:** no display, logo ao ligar, e no fim da segunda linha de qualquer tela.
+* **Onde olhar:** no display, logo ao ligar, e na segunda linha de qualquer tela.
 * **O que esperar:** `Cartao SD: OK` ao ligar e nenhum aviso `Cartao SD: ERRO` depois. Sem o cartão funcionando, as medições feitas enquanto a rede estiver fora do ar são perdidas.
 * **Se estiver diferente:** desligue o dispositivo, reencaixe o cartão e ligue de novo. Se o aviso voltar, chame a equipe técnica.
 
@@ -780,7 +781,7 @@ Se as cinco conferências derem certo, a instalação está concluída. Deixe o 
 | Verde + amarelo (e `Cartao SD: ERRO` no display) | Cartão de memória ausente ou com erro | Desligar, reencaixar o cartão e ligar de novo. |
 | Verde + amarelo + azul | O cartão de memória gravou só parte das medições (por exemplo, cartão cheio) | Desligar, reencaixar o cartão e ligar de novo. Se continuar, trocar o cartão ou chamar a equipe técnica. |
 | Verde + azul | Display sem resposta | Conferir os cabos do display na protoboard. |
-| Amarelo + azul + vermelho piscando | Sensor ambiental, de distância ou de vibração sem resposta, ou medidor ultrassônico sem comunicação (`Sem Modbus` na tela `Sinal` do display) | Ver qual tela mostra `SEM LEITURA` e conferir os cabos desse sensor. No `TUF-2000M`, conferir também se ele está ligado, os fios A e B (sem inverter), o GND comum e os menus M46, M62 e M63 (Seção 3.4.8). |
+| Amarelo + azul + vermelho piscando | Sensor ambiental, de distância ou de vibração sem resposta, ou medidor ultrassônico sem comunicação (`Sem Modbus` na tela `Sinal` do display) | Ver qual tela mostra `SEM LEITURA` (no `VL53L0X`, `Passagens --`) e conferir os cabos desse sensor. No `TUF-2000M`, conferir também se ele está ligado, os fios A e B (sem inverter), o GND comum e os menus M46, M62 e M63 (Seção 3.4.8). |
 | Vermelho piscando | Sinal fora do esperado num sensor: energia (inclusive corrente acima de cerca de 24 A), vazamento (sinal instável ou sensor solto), vibração, ou erro grave do medidor ultrassônico (sem sinal ou cano vazio) | Ver a tela desse sensor (Tabela 6) e conferir os cabos. No `TUF-2000M`, conferir se o cano está cheio, o gel e a distância entre os transdutores (Seção 3.4.8). |
 | Azul + vermelho piscando | Leitura acima do limite do sensor (vazão, corrente, tensão ou vibração) | Conferir se o sensor é adequado ao equipamento (Seção 3.4). |
 | Amarelo + vermelho piscando | Ciclo de medição atrasado | Desligar e ligar de novo. Se continuar, chamar a equipe técnica. |
@@ -802,7 +803,7 @@ Chame a equipe técnica responsável pelo dispositivo quando:
 
 * o LED verde ficar aceso com o vermelho piscando, ou o display mostrar `Cartao desligado` ao ligar, sinal de que o dispositivo reiniciou várias vezes seguidas;
 * um sensor continuar em `SEM LEITURA` depois de conferir os cabos dele (Seção 2);
-* os LEDs amarelo e vermelho voltarem a piscar depois de desligar e ligar o dispositivo;
+* o LED amarelo aceso com o vermelho piscando voltar depois de desligar e ligar o dispositivo;
 * os valores continuarem fora do esperado depois de conferir o posicionamento (Seção 3.4), por exemplo uma tensão longe de 127 V ou uma potência negativa mesmo depois de virar o `SCT-013-030`, o que pede nova calibração;
 * for preciso trocar os sensores lidos ou ajustar algum limite, o que exige gravar o software de novo (Seção 3.7).
 
@@ -876,9 +877,9 @@ Nesta parte você coloca o dispositivo na internet e confere se os dados estão 
 
 <div align="center">
 
-*Figura 21: Confirmação de que a rede foi salva.*
+*Figura 21: Confirmação de que a rede foi testada e salva (reprodução com nome de rede de exemplo).*
 
-![Figura 21 - Rede salva](../assets/manual/configuracao/portal-rede-salva.png)
+![Figura 21 - Conectado e salvo](../assets/manual/configuracao/portal-rede-salva.png)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -1044,7 +1045,7 @@ Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê um
 
 ### 5.4. Receber e atender um alerta (técnico)
 
-**Como o alerta chega.** Quando uma medição passa do limite (Seção 4.6), a plataforma abre um alerta. Três coisas acontecem juntas:
+**Como o alerta chega.** Quando uma medição passa do limite (Seção 4.6), a plataforma abre um alerta. Quatro coisas acontecem juntas:
 
 1. O alerta aparece na hora no app de campo do técnico responsável pelo prédio e no painel do gestor. Para receber na hora, **deixe o painel aberto no celular**: o alerta aparece na tela sem precisar recarregar a página.
 2. No dispositivo, o **LED verde fica aceso e o amarelo começa a piscar**. Se o alerta for **Crítico**, o **buzzer também toca por 5 segundos** e para sozinho. O LED continua piscando até o alerta ser resolvido, e o buzzer só toca de novo se aparecer outro alerta Crítico ou se o alerta subir para Crítico. Religar o dispositivo com o alerta aberto faz o LED voltar a piscar, mas não toca o buzzer.
@@ -1065,7 +1066,7 @@ Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê um
 
 * **Alerta:** algo passou do limite e precisa de ação. Acende o LED amarelo piscando no dispositivo (e, se for Crítico, o buzzer toca por 5 segundos) e precisa de atendimento no app.
 * **Aviso de comunicação:** o painel ficou um tempo sem receber medições do dispositivo. É só informativo: não acende o LED, não toca o buzzer e se resolve sozinho quando as medições voltam. Confira o Wi-Fi do local (Tabela 7).
-* **Aviso da gestão:** um recado do gestor para os técnicos do prédio. Aparece na fila como **"Aviso da gestão"** e é atendido do mesmo jeito que um alerta. O dispositivo repete grupos de **2 bipes curtos** (3, se o aviso for Crítico) por 5 segundos, sem acender o LED.
+* **Aviso da gestão:** um recado do gestor para os técnicos do prédio. Aparece na fila com o título escrito pelo gestor e, ao abrir, com a etiqueta **"Aviso da gestão"**, e é atendido do mesmo jeito que um alerta. O dispositivo repete grupos de **2 bipes curtos** (3, se o aviso for Crítico) por 5 segundos, sem acender o LED.
 * **Aviso do cartão de memória:** o cartão parou de gravar. Aparece na fila como **"Falha identificada no cartão microSD"**, e o dispositivo repete grupos de **2 bipes curtos** por 5 segundos. Siga a linha do `Cartao SD: ERRO` na Tabela 10. O aviso some sozinho quando o cartão volta a gravar e fica 5 minutos sem falhar.
 * **Aviso de falha no sensor:** um sensor ficou 3 leituras seguidas sem ler. Aparece na fila como **"Falha no sensor"**, com o nome do sensor, e o dispositivo repete grupos de **2 bipes curtos** por 5 segundos. Siga a linha do `SEM LEITURA` na Tabela 10. O aviso some sozinho quando o sensor volta a ler.
 * **Teste do LED:** a equipe técnica ou o(a) gestor(a) (quadro **Luz de alerta**, na tela **Ativos**) pode acender o LED amarelo de propósito, para testar o dispositivo. Se o LED estiver piscando e **não houver nenhum alerta aberto** para aquele equipamento no app, é um teste ou o alerta local de temperatura alta da bancada (35 °C ou mais). Não é preciso registrar atendimento: confirme com a equipe técnica.
