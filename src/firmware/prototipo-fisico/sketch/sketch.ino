@@ -195,7 +195,10 @@ void fechaPeriodo(uint32_t agora) {
   guardaNumeracao(c.amostra);   // memoria RTC: o proximo boot nao repete este numero
   montaTimestamp(c);
 
-  Leitura leituras[NUM_SENSORES] = {};
+  // Estatico (memoria global), nao na pilha do loop(): com 4 telas por sensor sao ~1,9 KB, e esta
+  // funcao ainda grava no cartao e publica no MQTT. So o loop() chama, entao nao ha reentrada.
+  static Leitura leituras[NUM_SENSORES];
+  memset(leituras, 0, sizeof(leituras));
   for (uint8_t i = 0; i < NUM_SENSORES; i++) SENSORES[i]->fecha(leituras[i]);
 
   gravaCiclo(c, leituras);
@@ -362,6 +365,7 @@ void loop() {
   }
   tratarMensagemRecebida();   // comandos do broker: alerta nos LEDs e ON/OFF do buzzer ativo
   atualizaLeds(agora);
+  atualizaAvisoLcd(agora);   // cartao sem gravar: linha 2 alterna com "Cartao SD: ERRO"
   atualizaBuzzer(agora);
   // O que o buzzer esta tocando, para a plataforma ({base}/evento/buzzer, retido): publicado na
   // mudanca e, se o broker estiver fora nesse momento, na proxima conexao.

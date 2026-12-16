@@ -171,6 +171,37 @@ test('evento/buzzer: repassa o modo ao painel; modo inválido é rejeitado e out
   assert.equal(ing.estadoIngestao.rejeitadas - rejAntes, 1, 'modo desconhecido conta como rejeitada');
 });
 
+test('evento/botao: toque válido vai ao painel e fica como último toque; inválido e de outro tópico, não', async () => {
+  const { ultimoToque, _reiniciar } = await import('../services/botaoService.js');
+  _reiniciar();
+  const botao = () => emitidos.filter(e => e.tipo === 'botao').map(e => e.dados);
+  emitidos.length = 0;
+  const rejAntes = ing.estadoIngestao.rejeitadas;
+  const toque = (o = {}) => ({ device_id: 'esp32-bancada-01', evento: 'botao', acionamento: 3, tela: 2, total_telas: 9, timestamp_coleta: '2026-12-15T10:00:00-03:00', hora_valida: true, uptime_s: 120, ...o });
+  publicar(toque(), TOPICO + '/evento/botao');
+  publicar(toque({ acionamento: 0 }), TOPICO + '/evento/botao');            // contador começa em 1
+  publicar(toque({ tela: 10 }), TOPICO + '/evento/botao');                 // tela além do total
+  publicar(toque({ device_id: 7 }), TOPICO + '/evento/botao');             // device_id não é texto
+  publicar(toque({ tela: 0 }), TOPICO + '/evento/botao');                  // com telas, a numeração começa em 1
+  publicar(toque({ tela: 1, total_telas: 0 }), TOPICO + '/evento/botao');  // sem telas, só tela 0
+  publicar(toque({ acionamento: 4, propriedade: 'invasor' }), 'jll/outro-predio/x/evento/botao');   // tópico de outro dispositivo
+  ing.receberMensagem(TOPICO + '/evento/botao', Buffer.from('{quebrado'));
+  assert.deepEqual(botao().map(d => [d.propriedade, d.ativo, d.dispositivo, d.acionamento, d.tela, d.totalTelas]),
+    [['predio-01', 'bancada-01', 'esp32-bancada-01', 3, 2, 9]]);
+  assert.equal(ing.estadoIngestao.rejeitadas - rejAntes, 6, 'cinco payloads fora do formato e um JSON quebrado');
+  const ultimo = ultimoToque('esp32-bancada-01');
+  assert.equal(ultimo.acionamento, 3);
+  assert.equal(ultimo.horaColeta, '2026-12-15T10:00:00-03:00');
+  // Sem hora válida no aparelho, a hora da coleta não é exibida (fica a hora de chegada, "em").
+  publicar(toque({ acionamento: 5, hora_valida: false }), TOPICO + '/evento/botao');
+  assert.equal(ultimoToque('esp32-bancada-01').acionamento, 5);
+  assert.equal(ultimoToque('esp32-bancada-01').horaColeta, null);
+  assert.ok(ultimoToque('esp32-bancada-01').em);
+  // Antes do primeiro ciclo o display não tem telas: tela 0 de 0 é aceita e chega ao painel assim.
+  publicar(toque({ acionamento: 6, tela: 0, total_telas: 0 }), TOPICO + '/evento/botao');
+  assert.deepEqual([ultimoToque('esp32-bancada-01').tela, ultimoToque('esp32-bancada-01').totalTelas], [0, 0]);
+});
+
 test('RF06: rejeita JSON malformado, payload incompleto, status inválido e valor não numérico sem gravar', async () => {
   limpar();
   const rejAntes = ing.estadoIngestao.rejeitadas;

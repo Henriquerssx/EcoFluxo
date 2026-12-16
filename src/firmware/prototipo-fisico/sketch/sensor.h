@@ -10,13 +10,26 @@
 const uint8_t MAX_MEDICOES = 5;        // medicoes (linhas do CSV) por sensor e periodo
 const uint8_t MAX_FALHAS_SENSOR = 4;   // tipos de falha de medicao por sensor
 const uint8_t TAM_TEXTO_LCD = 24;
-const uint8_t MAX_TELAS_SENSOR = 3;    // telas do LCD por sensor (o botao alterna entre elas)
+const uint8_t MAX_TELAS_SENSOR = 4;    // telas do LCD por sensor (o botao alterna entre elas)
+
+// Padrao das telas (SP05, ocorrencia de usabilidade da tarefa de trocar a tela):
+//   - linha 1: o nome da grandeza por extenso ou com abreviacao clara (Potencia, Temp., Vazao),
+//     sem codigo de uma letra ("P:", "T:", "V:"); o display nao tem acentos;
+//   - linha 2: o valor com a unidade separada por espaco (156.2 W, 24.3 C, 1.25 L/min) ou o
+//     estado por extenso (SEM LEITURA, FALHA TENSAO). Com o cartao falhando, a linha 2 alterna
+//     com "Cartao SD: ERRO" (saidas.cpp), no lugar do antigo aviso "SD!" no fim da linha;
+//   - nenhuma linha passa de COLUNAS_LCD: guardaTelas avisa na serial se alguma passar.
+// As abreviacoes que continuam (DC, Pico, Sinal, X/Y/Z, g) estao na legenda da etiqueta da bancada
+// (assets/manual/etiqueta-legenda-display.svg).
+const uint8_t COLUNAS_LCD = 16;
+// Simbolo de grau na tabela de caracteres do controlador do display (HD44780, ROM A00).
+#define GRAU_LCD "\xDF"
 
 // Contador "n/N" das telas de sensores com mais de uma tela. O texto ocupa as colunas
-// anteriores ao contador (completado com espacos ou cortado), e o contador fica sempre
-// visivel no fim: colunas 13 a 16 na linha 1; na linha 2, antes do espaco do aviso " SD!".
+// anteriores ao contador (completado com espacos ou cortado), e o contador fica sempre visivel
+// nas colunas 13 a 16 (na linha 1 ou na linha 2, conforme a tela).
 const uint8_t LARGURA_CONTADOR_L1 = 12;   // 16 colunas - " n/N"
-const uint8_t LARGURA_CONTADOR_L2 = 8;    // 12 colunas livres com " SD!" - " n/N"
+const uint8_t LARGURA_CONTADOR_L2 = 12;   // a linha 2 nao reserva mais espaco para o "SD!"
 
 // destino e texto devem ser buffers diferentes.
 inline void textoComContador(char* destino, const char* texto, uint8_t largura,
@@ -39,7 +52,7 @@ struct Leitura {
   uint8_t n;                          // quantas medicoes foram preenchidas
   bool falha;                         // STATUS_SENSOR_FAULT (gravada, fora do total, RN08)
   uint8_t nTelas;                     // quantas telas do LCD foram preenchidas (1 a MAX_TELAS_SENSOR)
-  char tela[MAX_TELAS_SENSOR][2][TAM_TEXTO_LCD];   // linhas 1 e 2 de cada tela (sem o aviso "SD!")
+  char tela[MAX_TELAS_SENSOR][2][TAM_TEXTO_LCD];   // linhas 1 e 2 de cada tela (ate COLUNAS_LCD cada)
 };
 
 struct Sensor {

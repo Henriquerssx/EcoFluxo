@@ -90,6 +90,6 @@
 <text x="700.0" y="144" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="middle" fill="#6b6b6b" font-weight="normal">GND → GND comum</text>
 <rect x="20" y="1350" width="780" height="92" rx="6" fill="#ffffff" stroke="#6b6b6b" stroke-width="2" stroke-dasharray="6 4"/>
 <text x="32" y="1374" font-family="Helvetica, Arial, sans-serif" font-size="15.0" text-anchor="start" fill="#222222" font-weight="bold">Fora desta montagem</text>
-<text x="32" y="1398" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="start" fill="#6b6b6b" font-weight="normal">DS18B20 (T1) e HC-SR04 (US1): planejados, sem pino definido.</text>
+<text x="32" y="1398" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="start" fill="#6b6b6b" font-weight="normal">DS18B20 (T1) e HC-SR04 (US1): saíram do kit.</text>
 <text x="32" y="1417" font-family="Helvetica, Arial, sans-serif" font-size="13.8" text-anchor="start" fill="#6b6b6b" font-weight="normal">Potenciômetro E06: só na simulação do Wokwi.</text>
 </svg>
