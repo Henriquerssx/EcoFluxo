@@ -41,6 +41,7 @@
 | 14/12/2026 | 1.3 | Grupo HydroVolt | Sprint 5 (ocorrência de usabilidade da tarefa de trocar a tela): rótulos do display padronizados (nome da grandeza na linha 1, valor com unidade ou estado na linha 2), aviso do cartão por extenso (`Cartao SD: ERRO`) no lugar de `SD!`, Tabela 6 reescrita e etiqueta da bancada com a legenda (Figura 18a) |
 | 15/12/2026 | 1.4 | Grupo HydroVolt | Respostas às devolutivas dos professores sobre o manual: descarte mais específico na Seção 6, com o localizador da Green Eletron e a categoria a escolher, a lista do que ela aceita, os Ecopontos corrigidos (só recebem recicláveis comuns), a Cataki, o aviso de que Green Eletron e ABREE não emitem certificado para empresas e a nova Tabela 12 (onde entregar cada item e o que fazer antes); conversor de nível coerente em todo o manual, com o display ligado direto ao `ESP32` como na bancada e na placa, e aviso no Passo 4 para medir `SDA` e `SCL` e usar o conversor só se o adaptador puxar para 5 V; caminho do técnico pelo celular na Seção 4.5 (Início → quadro Estado dos ativos) |
 | 15/12/2026 | 1.5 | Grupo HydroVolt | Revisão final do manual: comportamentos conferidos com o firmware e o painel (buzzer ao reiniciar com alerta Crítico aberto, causa do modo degradado, portal que desconecta o Wi-Fi do prédio, LEDs amarelo e azul sem servidor, mensagens do painel e nomes dos perfis); Tabela 8 completa com as mensagens do portal; prints do painel atualizados (Figuras 22 a 26); coerência entre tabelas, seções e figuras (Passo 1 e esquemático com o `XY-K485`, Tabela 11 sem Ecoponto); termos padronizados (painel, quadro, sensor de vazão, microSD, placa de encaixe) e títulos e cabeçalhos em caixa de frase; nova Seção 5.6 (manutenção periódica) |
+| 16/12/2026 | 1.6 | Grupo HydroVolt | Montagem na placa de circuito impresso: Guia de montagem (Seção 2) refeito para a placa-base e os quatro módulos já soldados, com o esquemático da placa-base (Figura 2), a Tabela 3 com a ordem dos pinos de cada conector, os Passos 1 a 9 e as fotos das placas (Figuras 3 a 7); Figura 1 trocada pela foto da montagem completa, com os componentes numerados (atende à devolutiva sobre a foto com o `MPU-6050` e o `TUF-2000M`); Tabela 1 com as placas e os cabos no lugar dos resistores, capacitores, jack e protoboard; protoboard retirada da Tabela 4, da Seção 3.2, da Tabela 10 e das Seções 6 e 7; aviso de que a versão entregue não tem caixa de proteção (*case*), com a caixa IP65 prevista para a instalação definitiva; figuras seguintes renumeradas (Figuras 8 a 16) |
 
 ---
 
@@ -562,7 +563,7 @@ Faça as cinco conferências abaixo, na ordem. Cada uma diz onde olhar, o que es
 
 **Tabela 6: Telas do display e teste rápido de cada sensor**
 
-Em todas as telas, a **linha 1** diz o que é medido e a **linha 2** mostra o valor com a unidade (por exemplo, `156.2 W`) ou um estado por extenso (por exemplo, `SEM LEITURA`). O número `1/3` no canto direito de uma das linhas mostra em qual tela daquele sensor você está: `1/3` é a primeira de três. O display não tem acentos, por isso aparece `Agua`, `Tensao` e `Vazao`. As abreviações e unidades estão explicadas na **etiqueta da frente da bancada** (Figura 18a). As telas "Alternativa" só aparecem nas montagens com `YF-S201` (perfis `PERFIL_AGUA` e `PERFIL_AGUA_VAZAMENTO`).
+Em todas as telas, a **linha 1** diz o que é medido e a **linha 2** mostra o valor com a unidade (por exemplo, `156.2 W`) ou um estado por extenso (por exemplo, `SEM LEITURA`). O número `1/3` no canto direito de uma das linhas mostra em qual tela daquele sensor você está: `1/3` é a primeira de três. O display não tem acentos, por isso aparece `Agua`, `Tensao` e `Vazao`. As abreviações e unidades estão explicadas na **etiqueta da frente da bancada** (Figura 8). As telas "Alternativa" só aparecem nas montagens com `YF-S201` (perfis `PERFIL_AGUA` e `PERFIL_AGUA_VAZAMENTO`).
 
 | Tela no perfil padrão | Sensor | O que aparece | Teste rápido |
 | :---: | :--- | :--- | :--- |
@@ -586,9 +587,9 @@ Em todas as telas, a **linha 1** diz o que é medido e a **linha 2** mostra o va
 
 <div align="center">
 
-*Figura 18a: Etiqueta da frente da bancada, com a legenda do display (imprimir em 120 × 80 mm).*
+*Figura 8: Etiqueta da frente da bancada, com a legenda do display (imprimir em 120 × 80 mm).*
 
-![Figura 18a - Etiqueta com a legenda do display](../assets/manual/operacao/etiqueta-legenda-display.svg)
+![Figura 8 - Etiqueta com a legenda do display](../assets/manual/operacao/etiqueta-legenda-display.svg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -670,15 +671,15 @@ Nesta parte você coloca o dispositivo na internet e confere se os dados estão 
 ### 4.2. Ligar o dispositivo ao Wi-Fi do prédio
 
 1. Ligue o dispositivo (Seção 3.5) e espere uns 10 segundos, até aparecerem números no display.
-2. Aperte o botão e **segure por 10 segundos**, sem soltar. O display passa a mostrar `Wi-Fi EcoFluxo` e `4.3.2.1`, o LED verde fica aceso e o azul começa a piscar (Figura 19). O dispositivo continua medindo normalmente enquanto isso e guarda as medições no cartão. Até a configuração terminar, o painel pode mostrar o equipamento como `Desconectado`.
+2. Aperte o botão e **segure por 10 segundos**, sem soltar. O display passa a mostrar `Wi-Fi EcoFluxo` e `4.3.2.1`, o LED verde fica aceso e o azul começa a piscar (Figura 9). O dispositivo continua medindo normalmente enquanto isso e guarda as medições no cartão. Até a configuração terminar, o painel pode mostrar o equipamento como `Desconectado`.
 3. No celular, abra o Wi-Fi e entre na rede **EcoFluxo**, com a senha que a equipe técnica passou.
-4. A página de configuração abre sozinha (Figura 20). Se não abrir, abra o navegador do celular e digite `http://4.3.2.1`. Se aparecer "Procurando redes...", espere alguns segundos.
+4. A página de configuração abre sozinha (Figura 10). Se não abrir, abra o navegador do celular e digite `http://4.3.2.1`. Se aparecer "Procurando redes...", espere alguns segundos.
 5. Em **Rede**, escolha o Wi-Fi do prédio. A lista só mostra redes de **2,4 GHz**, as únicas que o dispositivo aceita. O número ao lado do nome mostra a força do sinal: quanto mais perto de zero, mais forte (por exemplo, -58 é mais forte que -74).
    * Redes **corporativas** (que pedem usuário e certificado, como WPA2-Enterprise) e redes com segurança antiga (WEP ou WPA) aparecem em cinza, com o aviso "não suportada", e não podem ser escolhidas. Peça à TI uma rede de 2,4 GHz com senha simples (WPA2 Pessoal).
    * Se a rede não aparecer, toque em **Procurar redes de novo**. Redes de **5 GHz** e redes ocultas não aparecem na lista. Nesse caso, digite o nome da rede em **Ou digite o nome da rede**. Se ela for só de 5 GHz, o teste vai avisar.
 6. Digite a senha do Wi-Fi em **Senha** e toque em **Testar e salvar**.
 7. A página mostra o teste em três etapas, que vão sendo marcadas: **1. Rede Wi-Fi (senha aceita)**, **2. Endereço IP obtido** e **3. Plataforma EcoFluxo conectada**. Leva cerca de 1 minuto. Se o celular sair da rede EcoFluxo durante o teste, conecte de novo e abra `http://4.3.2.1`: a página volta no ponto em que estava.
-8. Quando as três etapas ficam marcadas, a página mostra **Conectado e salvo** (Figura 21). Em uns 8 segundos, a rede EcoFluxo some e o dispositivo continua no Wi-Fi do prédio, sem reiniciar. O celular volta sozinho para a rede dele, e o LED azul para de piscar.
+8. Quando as três etapas ficam marcadas, a página mostra **Conectado e salvo** (Figura 11). Em uns 8 segundos, a rede EcoFluxo some e o dispositivo continua no Wi-Fi do prédio, sem reiniciar. O celular volta sozinho para a rede dele, e o LED azul para de piscar.
 9. Se uma etapa falhar, a página marca **em qual** e explica o que fazer (Tabela 8). A rede que estava salva não muda. Toque em **Tentar de novo**, corrija e envie outra vez, sem reiniciar o dispositivo.
 
 **Tabela 8: O que a página mostra quando o teste falha**
@@ -697,19 +698,9 @@ Nesta parte você coloca o dispositivo na internet e confere se os dados estão 
 
 <div align="center">
 
-*Figura 19: Display e LEDs com a configuração do Wi-Fi aberta.*
+*Figura 9: Display e LEDs com a configuração do Wi-Fi aberta.*
 
-![Figura 19 - Display com a configuração do Wi-Fi aberta](../assets/manual/configuracao/lcd-portal-aberto.svg)
-
-*Fonte: Elaborado pelos autores (2026).*
-
-</div>
-
-<div align="center">
-
-*Figura 20: Página de configuração do Wi-Fi no celular (reprodução com nomes de rede de exemplo).*
-
-![Figura 20 - Página de configuração do Wi-Fi](../assets/manual/configuracao/portal-pagina.png)
+![Figura 9 - Display com a configuração do Wi-Fi aberta](../assets/manual/configuracao/lcd-portal-aberto.svg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -717,9 +708,19 @@ Nesta parte você coloca o dispositivo na internet e confere se os dados estão 
 
 <div align="center">
 
-*Figura 21: Confirmação de que a rede foi salva.*
+*Figura 10: Página de configuração do Wi-Fi no celular (reprodução com nomes de rede de exemplo).*
 
-![Figura 21 - Rede salva](../assets/manual/configuracao/portal-rede-salva.png)
+![Figura 10 - Página de configuração do Wi-Fi](../assets/manual/configuracao/portal-pagina.png)
+
+*Fonte: Elaborado pelos autores (2026).*
+
+</div>
+
+<div align="center">
+
+*Figura 11: Confirmação de que a rede foi salva.*
+
+![Figura 11 - Rede salva](../assets/manual/configuracao/portal-rede-salva.png)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -752,19 +753,19 @@ Para saber se deu certo, olhe os LEDs e compare com a Tabela 9. O LED branco pis
 ### 4.4. Entrar no painel
 
 1. No celular ou no computador, abra o link do painel EcoFluxo. Use o Chrome ou o Edge no computador, o Chrome no Android ou o Safari no iPhone (Seção 1.2.5).
-2. Na tela de entrada (Figura 22), digite o seu **e-mail institucional** e a sua **senha** e toque em **Entrar**. O painel não tem cadastro: as contas são criadas pela equipe técnica, já com o perfil de cada pessoa.
+2. Na tela de entrada (Figura 12), digite o seu **e-mail institucional** e a sua **senha** e toque em **Entrar**. O painel não tem cadastro: as contas são criadas pela equipe técnica, já com o perfil de cada pessoa.
 3. Se a sua conta tiver a verificação em 2 etapas ligada (veja abaixo), o painel pede um código logo depois da senha. Abra o aplicativo autenticador no celular, digite o código de 6 dígitos que aparece nele e toque em **Verificar**. Sem o celular, toque em **Usar código de recuperação** e digite um dos seus códigos de recuperação.
 4. Se esqueceu a senha, toque em **Esqueceu a senha?** e siga o e-mail que você vai receber. Se a sua conta Google estiver cadastrada na plataforma, você também pode entrar pelo botão **Entrar com Google**. No primeiro acesso, ele pode pedir a senha da EcoFluxo.
 5. Cada perfil entra direto na sua própria tela:
-   * **Gestor(a) de facilities:** a **Visão geral** (Figura 23), com o consumo, os alertas e o estado dos equipamentos do prédio.
+   * **Gestor(a) de facilities:** a **Visão geral** (Figura 13), com o consumo, os alertas e o estado dos equipamentos do prédio.
    * **Consultor(a) de sustentabilidade ESG:** os **Indicadores de consumo**, com o consumo de energia e de água e o botão **Exportar dados**.
    * **Técnico(a) de manutenção:** a tela de campo, com os alertas que esperam atendimento.
 
 <div align="center">
 
-*Figura 22: Tela de entrada do painel EcoFluxo.*
+*Figura 12: Tela de entrada do painel EcoFluxo.*
 
-![Figura 22 - Tela de entrada do painel](../assets/manual/configuracao/painel-login.jpeg)
+![Figura 12 - Tela de entrada do painel](../assets/manual/configuracao/painel-login.jpeg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -772,9 +773,9 @@ Para saber se deu certo, olhe os LEDs e compare com a Tabela 9. O LED branco pis
 
 <div align="center">
 
-*Figura 23: Visão geral do painel, no perfil de gestor(a) de facilities.*
+*Figura 13: Visão geral do painel, no perfil de gestor(a) de facilities.*
 
-![Figura 23 - Visão geral do painel](../assets/manual/configuracao/painel-visao-geral.jpeg)
+![Figura 13 - Visão geral do painel](../assets/manual/configuracao/painel-visao-geral.jpeg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -810,22 +811,22 @@ O painel pode ficar na tela inicial do celular, como um aplicativo. Ele abre dir
 3. Na coluna **Atualizado**, o horário deve ser de poucos segundos atrás, e o estado não pode ser `Desconectado`.
 4. Toque no equipamento para ver os detalhes. Confira se os valores batem com os do display do dispositivo.
 
-Se aparecer o aviso **"Bancada sem conexão"** no topo da Visão geral ou dos Indicadores (como na Figura 26) ou se o equipamento continuar como `Desconectado`, olhe os LEDs do dispositivo (Tabela 9) e confira o Wi-Fi do prédio. Se o equipamento nem aparecer na lista, peça à equipe técnica para cadastrar o dispositivo.
+Se aparecer o aviso **"Bancada sem conexão"** no topo da Visão geral ou dos Indicadores (como na Figura 16) ou se o equipamento continuar como `Desconectado`, olhe os LEDs do dispositivo (Tabela 9) e confira o Wi-Fi do prédio. Se o equipamento nem aparecer na lista, peça à equipe técnica para cadastrar o dispositivo.
 
 ### 4.6. Ajustar os limites de alerta (gestor)
 
 Os limites dizem a partir de que valor uma medição vira alerta. Só o perfil de gestor(a) pode mudar.
 
-1. No menu da esquerda, toque em **Limites de alerta** (Figura 24).
+1. No menu da esquerda, toque em **Limites de alerta** (Figura 14).
 2. Cada medição mostra uma barra com três faixas: verde (**Normal**, sem alerta), amarela (**Atenção**, alerta para o técnico) e vermelha (**Crítico**, alerta com prioridade).
 3. Toque em **Editar** na medição que quer mudar, ajuste os valores e toque em **Salvar limite**.
 4. O valor novo já vale a partir da próxima leitura, sem mexer no dispositivo. Enquanto ninguém mudar, valem os valores-padrão das normas, que aparecem na barra de cada medição. O alerta local de temperatura da bancada (35 °C, Tabela 7) é fixo no dispositivo e não muda por esta tela.
 
 <div align="center">
 
-*Figura 24: Tela de limites de alerta, com as faixas de cada medição.*
+*Figura 14: Tela de limites de alerta, com as faixas de cada medição.*
 
-![Figura 24 - Limites de alerta](../assets/manual/configuracao/painel-limites.jpeg)
+![Figura 14 - Limites de alerta](../assets/manual/configuracao/painel-limites.jpeg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -859,15 +860,15 @@ O display e os LEDs funcionam **mesmo sem internet**. Por isso, em casas de máq
 
 Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê uma tela diferente:
 
-* **Gestor(a) de facilities:** na **Visão geral** (Figura 23), o consumo de energia e de água das últimas 24 horas, os alertas abertos e quantos equipamentos estão fora do normal. Os **Alertas recentes** ficam à direita (Figura 25). Em **Ativos**, a lista de equipamentos com o estado de cada um; em **Alertas**, todos os alertas e avisos, com filtros. Um aviso como **"Bancada sem conexão"** no topo quer dizer que o painel parou de receber medições do dispositivo. Em **Fechamento de ontem** (menu da esquerda), o consumo do dia anterior de cada prédio.
-* **Consultor(a) de sustentabilidade ESG:** nos **Indicadores de consumo**, a energia e a água por hora e quantas leituras foram válidas (Figura 26). As leituras com falha de sensor ficam de fora dos totais. Em **Comparar edifícios** e **Exportar dados**, a comparação entre prédios e o arquivo com os dados, em planilha do Excel (`.xlsx`) ou `.csv`. Em **Validar fatura**, a fatura de energia ou de água comparada com o consumo medido e a tarifa contratada.
+* **Gestor(a) de facilities:** na **Visão geral** (Figura 13), o consumo de energia e de água das últimas 24 horas, os alertas abertos e quantos equipamentos estão fora do normal. Os **Alertas recentes** ficam à direita (Figura 15). Em **Ativos**, a lista de equipamentos com o estado de cada um; em **Alertas**, todos os alertas e avisos, com filtros. Um aviso como **"Bancada sem conexão"** no topo quer dizer que o painel parou de receber medições do dispositivo. Em **Fechamento de ontem** (menu da esquerda), o consumo do dia anterior de cada prédio.
+* **Consultor(a) de sustentabilidade ESG:** nos **Indicadores de consumo**, a energia e a água por hora e quantas leituras foram válidas (Figura 16). As leituras com falha de sensor ficam de fora dos totais. Em **Comparar edifícios** e **Exportar dados**, a comparação entre prédios e o arquivo com os dados, em planilha do Excel (`.xlsx`) ou `.csv`. Em **Validar fatura**, a fatura de energia ou de água comparada com o consumo medido e a tarifa contratada.
 * **Técnico(a) de manutenção:** o app de campo, explicado na Seção 5.4.
 
 <div align="center">
 
-*Figura 25: Visão geral do gestor, com o consumo de energia e os alertas recentes.*
+*Figura 15: Visão geral do gestor, com o consumo de energia e os alertas recentes.*
 
-![Figura 25 - Visão geral com alertas recentes](../assets/manual/operacao/painel-alertas-recentes.jpeg)
+![Figura 15 - Visão geral com alertas recentes](../assets/manual/operacao/painel-alertas-recentes.jpeg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -875,9 +876,9 @@ Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê um
 
 <div align="center">
 
-*Figura 26: Indicadores de consumo do consultor, com a energia e a água das últimas 24 horas.*
+*Figura 16: Indicadores de consumo do consultor, com a energia e a água das últimas 24 horas.*
 
-![Figura 26 - Indicadores de consumo](../assets/manual/operacao/painel-indicadores.jpeg)
+![Figura 16 - Indicadores de consumo](../assets/manual/operacao/painel-indicadores.jpeg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
