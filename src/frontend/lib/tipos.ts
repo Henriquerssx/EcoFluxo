@@ -421,3 +421,29 @@ export interface GrupoConsolidadoAgua {
   qualidade: { media: number | null; minima: number | null; abaixoPct: number; limite: number } | null;
 }
 export interface ConsolidadoAgua { dias: number; desde: string; geradoEm: string; origem: 'banco' | 'backend' | 'amostra'; grupos: GrupoConsolidadoAgua[] }
+
+/** Vibração do ar-condicionado (GET /api/vibracao): MPU-6050, RMS em g. */
+export interface LeituraVibracao {
+  /** Resultante; null quando o sensor falhou (STATUS_SENSOR_FAULT). */
+  valor: number | null;
+  eixos: { x: number | null; y: number | null; z: number | null };
+  status: StatusLeitura;
+  em: string;
+  sensor: string;
+  dispositivo: string;
+  /** Sem leitura nova dentro do heartbeat (3 ciclos): o valor é o último recebido. */
+  semSinal: boolean;
+}
+export interface VibracaoAtivo {
+  id: string;
+  codigo: string;
+  nome: string;
+  site: string;
+  local: string;
+  /** Limites que valem agora: cadastro da gestão ou padrão (ISO 10816 como base). */
+  limiares: { atencao: number | null; critico: number | null; origem: 'cadastro' | 'padrao' };
+  atual: LeituraVibracao | null;
+  /** Maior valor válido de cada janela, em ordem cronológica (janelas sem leitura ficam de fora). */
+  serie: { em: string; valor: number }[];
+}
+export interface Vibracao { atualizadoEm: string; horas: number; janelaMin: number; ativos: VibracaoAtivo[] }

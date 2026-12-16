@@ -9,6 +9,7 @@ import type { AcaoLuz, DispositivoLuz, LuzAlerta as Dados, ToqueBotao } from '@/
 import { buscarLuzAlerta, comandarLuzAlerta } from '@/lib/api';
 import { dataHoraBrt, haQuanto } from '@/lib/formato';
 import { Icone } from './ui';
+import { useIdioma } from './IdiomaProvider';
 
 const NOME_ACAO: Record<AcaoLuz, string> = { ligar: 'Acender', desligar: 'Apagar', automatico: 'Voltar ao automático' };
 const ESTADO: Record<'ligar' | 'desligar', string> = { ligar: 'acesa', desligar: 'apagada' };
@@ -27,9 +28,13 @@ const textoToque = (t: ToqueBotao) =>
 function Aparelho({ d, aoEnviar }: { d: DispositivoLuz; aoEnviar: (m: string) => void }) {
   const [enviando, setEnviando] = useState<AcaoLuz | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const { t } = useIdioma();
   const c = d.ultimoComando;
-  const t = d.ultimoToque ?? null;
+  const toque = d.ultimoToque ?? null;
+  // "luz acesa" / "luz apagada" no meio da frase: a regra de tradução casa com "Luz ..." no começo.
+  const luz = (e: 'ligar' | 'desligar') => { const s = t('Luz ' + ESTADO[e]); return s.charAt(0).toLowerCase() + s.slice(1); };
   const manualDiferente = !!c && c.entregue && c.acao !== 'automatico' && c.enviada !== d.automatico;
+  const alertas = d.alertasAbertos;
   const enviar = async (acao: AcaoLuz) => {
     setEnviando(acao); setErro(null);
     try {
@@ -45,44 +50,54 @@ function Aparelho({ d, aoEnviar }: { d: DispositivoLuz; aoEnviar: (m: string) =>
     <div className="luz-disp">
       <div className="luz-cab">
         <div>
-          <b>{d.dispositivo}{d.ativo ? ' · ' + d.ativo : ''}</b>
-          <span className="agua-sub">{d.topico ?? 'tópico ainda desconhecido (aguardando a primeira leitura)'}</span>
+          <b>{d.ativo || d.dispositivo}</b>
+          <span className="agua-sub">{d.ativo ? d.dispositivo : t('Dispositivo de sinalização')}</span>
         </div>
         <span className={'chip chip--plain luz-com' + (d.comunicando ? ' luz-com--ok' : '')}>
           <Icone n={d.comunicando ? 'signal' : 'off'} cls="sm" />
-          {d.comunicando ? 'Comunicando · ' + haQuanto(d.ultimaComunicacao) : 'Sem comunicação'}
+          {d.comunicando ? t('Comunicando · ' + t(haQuanto(d.ultimaComunicacao))) : t('Sem comunicação')}
         </span>
       </div>
-      <dl className="luz-info">
-        <div><dt>Pelos alertas</dt><dd>{'Luz ' + ESTADO[d.automatico] + (d.alertasAbertos ? ' · ' + d.alertasAbertos + ' alerta' + (d.alertasAbertos === 1 ? '' : 's') + ' aberto' + (d.alertasAbertos === 1 ? '' : 's') : ' · nenhum alerta aberto')}</dd></div>
+      <div className={'luz-estado' + (d.automatico === 'ligar' ? ' luz-estado--on' : '')}>
+        <span className="luz-estado__icone" aria-hidden="true"><Icone n={d.automatico === 'ligar' ? 'bell' : 'off'} /></span>
         <div>
-          <dt>Último comando manual</dt>
-          <dd>
-            {c ? NOME_ACAO[c.acao] + (c.acao === 'automatico' ? ' (luz ' + ESTADO[c.enviada] + ')' : '') + ' · ' + c.por + ' · ' + dataHoraBrt(c.em) : 'Nenhum desde que o servidor ligou'}
-            {c ? <small className={c.entregue ? 'luz-ok' : 'luz-falha'}>{c.entregue ? 'Broker confirmou o recebimento' : 'Não entregue: ' + (c.erro ?? 'sem resposta do broker')}</small> : null}
-          </dd>
+          <b>{t('Luz ' + ESTADO[d.automatico])}</b>
+          <span>{t(manualDiferente ? 'Controle manual ativo' : 'Controle automático')}{' · '}{t(alertas ? alertas + ' alerta' + (alertas === 1 ? '' : 's') + ' aberto' + (alertas === 1 ? '' : 's') : 'nenhum alerta aberto')}</span>
         </div>
-        <div className="luz-info__botao">
-          <dt>Botão da bancada</dt>
-          <dd>
-            {/* Só o toque é anunciado ao leitor de tela; o "há X s" muda sozinho e ficaria repetindo. */}
-            <span><span aria-live="polite">{t ? textoToque(t) : 'Nenhum toque desde que o servidor ligou'}</span>{t ? ' · ' + haQuanto(t.em) : ''}</span>
-            <small>{t ? 'Recebido em ' + dataHoraBrt(t.em) + (t.horaColeta ? ' (tocado às ' + dataHoraBrt(t.horaColeta).slice(-5) + ' no aparelho)' : '') : 'Toque no botão do aparelho: a tela do display muda e o toque aparece aqui.'}</small>
-          </dd>
-        </div>
-      </dl>
+      </div>
+      <p className="luz-nota">{t('No automático, acende com alerta aberto ou temperatura de 35 °C ou mais. Confirme a luz na bancada: verde fixo e amarelo piscando indica alerta.')}</p>
       {!d.comunicando ? (
-        <div className="agua-aviso agua-aviso--warn" role="status"><Icone n="tri" cls="sm" /><span>O aparelho está sem comunicação: o comando fica retido no broker e é aplicado quando ele reconectar.</span></div>
+        <div className="agua-aviso agua-aviso--warn" role="status"><Icone n="tri" cls="sm" /><span>{t('Sem comunicação. O comando fica pendente até o aparelho reconectar.')}</span></div>
       ) : null}
       {manualDiferente ? (
-        <div className="agua-aviso agua-aviso--info" role="status"><Icone n="info" cls="sm" /><span>A luz está em teste manual, diferente do estado dos alertas. Ao terminar o teste, use “Voltar ao automático”.</span></div>
+        <div className="agua-aviso agua-aviso--info" role="status"><Icone n="info" cls="sm" /><span>{t('Luz em teste manual. Ao terminar, use “Voltar ao automático”.')}</span></div>
       ) : null}
-      {erro ? <div className="err" role="alert"><Icone n="oct" cls="sm" />{erro}</div> : null}
+      {erro ? <div className="err" role="alert"><Icone n="oct" cls="sm" />{t(erro)}</div> : null}
+      <details className="luz-detalhes">
+        <summary>{t('Detalhes e atividade')}</summary>
+        <dl className="luz-info">
+          <div><dt>{t('Tópico do aparelho')}</dt><dd>{d.topico ?? t('Aguardando a primeira leitura')}</dd></div>
+          <div>
+            <dt>{t('Último comando')}</dt>
+            <dd>
+              {c ? t(NOME_ACAO[c.acao]) + (c.acao === 'automatico' ? ' (' + luz(c.enviada) + ')' : '') + ' · ' + c.por + ' · ' + t(dataHoraBrt(c.em)) : t('Nenhum desde que o servidor ligou')}
+              {c ? <small className={c.entregue ? 'luz-ok' : 'luz-falha'}>{c.entregue ? t('Broker confirmou o recebimento') : t('Não entregue: ' + t(c.erro ?? 'sem resposta do broker'))}</small> : null}
+            </dd>
+          </div>
+          <div className="luz-info__botao">
+            <dt>{t('Botão da bancada')}</dt>
+            <dd>
+              <span><span aria-live="polite">{t(toque ? textoToque(toque) : 'Nenhum toque desde que o servidor ligou')}</span>{toque ? ' · ' + t(haQuanto(toque.em)) : ''}</span>
+              <small>{t(toque ? 'Recebido em ' + dataHoraBrt(toque.em) + (toque.horaColeta ? ' (tocado às ' + dataHoraBrt(toque.horaColeta).slice(-5) + ' no aparelho)' : '') : 'Toque no botão do aparelho para mudar a tela do display.')}</small>
+            </dd>
+          </div>
+        </dl>
+      </details>
       <div className="luz-acoes">
         {(['ligar', 'desligar', 'automatico'] as AcaoLuz[]).map((a) => (
           <button key={a} className={'btn ' + (a === 'automatico' ? 'btn--soft' : 'btn--cta')} disabled={!!enviando || !d.topico} onClick={() => void enviar(a)}>
             <Icone n={a === 'ligar' ? 'bell' : a === 'desligar' ? 'off' : 'refresh'} cls="sm" />
-            {enviando === a ? 'Enviando…' : NOME_ACAO[a]}
+            {t(enviando === a ? 'Enviando…' : a === 'automatico' ? NOME_ACAO[a] : NOME_ACAO[a] + ' para testar')}
           </button>
         ))}
       </div>
@@ -91,6 +106,7 @@ function Aparelho({ d, aoEnviar }: { d: DispositivoLuz; aoEnviar: (m: string) =>
 }
 
 export function LuzAlerta({ versao = 0, aviso }: { versao?: number; aviso?: (m: string) => void }) {
+  const { t } = useIdioma();
   const [d, setD] = useState<Dados | null>(null);
   const [falha, setFalha] = useState(false);
   const [recarga, setRecarga] = useState(0);
@@ -116,13 +132,11 @@ export function LuzAlerta({ versao = 0, aviso }: { versao?: number; aviso?: (m: 
     window.addEventListener('ecofluxo:botao', aoTocar);
     return () => window.removeEventListener('ecofluxo:botao', aoTocar);
     // comToquesAoVivo só lê a ref: não precisa recriar o ouvinte.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     let vivo = true;
     void buscarLuzAlerta().then((r) => { if (!vivo) return; if (r?.dispositivos) { setD(comToquesAoVivo(r)); setFalha(false); } else setFalha(true); });
     return () => { vivo = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [versao, recarga]);
   // "há X s" do último toque e da última comunicação: redesenha a cada 15 s para não ficar parado.
   useEffect(() => {
@@ -131,19 +145,17 @@ export function LuzAlerta({ versao = 0, aviso }: { versao?: number; aviso?: (m: 
   }, []);
   if (d && !d.dispositivos.length) return null;
   return (
-    <section className="card luz" aria-label="Luz de alerta">
+    <section className="card luz" aria-labelledby="luz-t">
       <div className="chead">
         <div>
-          <h3>Luz de alerta</h3>
-          <div className="cap">Teste à distância (CT56): acenda e apague a luz do aparelho pelo painel</div>
+          <h3 id="luz-t">{t('Luz de alerta')}</h3>
+          <div className="cap">{t('Estado e teste do sinalizador')}</div>
         </div>
       </div>
-      <p className="luz-nota">
-        A plataforma acende a luz sozinha quando nasce um alerta e apaga quando não sobra nenhum aberto. O aparelho não devolve confirmação:
-        confira na bancada (verde fixo com amarelo piscando = alerta). Ele também acende sozinho com a temperatura a partir de 35 °C.
-      </p>
       {!d ? (
-        <div className={'empty' + (falha ? ' empty--falha' : '')}>{falha ? <><Icone n="tri" cls="sm" />Não foi possível carregar a luz de alerta agora.</> : 'Carregando os aparelhos…'}</div>
+        <div className={'empty' + (falha ? ' empty--falha' : '')} role={falha ? 'alert' : 'status'}>
+          {falha ? <><Icone n="tri" cls="sm" />{t('Não foi possível carregar a luz de alerta.')}{' '}<button type="button" className="btn btn--white" onClick={() => setRecarga((n) => n + 1)}>{t('Tentar de novo')}</button></> : t('Carregando os aparelhos…')}
+        </div>
       ) : (
         d.dispositivos.map((x) => <Aparelho key={x.dispositivo} d={x} aoEnviar={(m) => { aviso?.(m); setRecarga((n) => n + 1); }} />)
       )}

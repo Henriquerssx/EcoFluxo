@@ -28,10 +28,10 @@ mock.module('../services/eventosService.js', { namedExports: { emitir: (t, d) =>
 mock.module('../services/auditoriaService.js', { namedExports: { auditar: async (req, e) => { estado.auditados.push(e); } } });
 mock.module('../services/visaoGeralService.js', { namedExports: { invalidarCache: () => {} } });
 mock.module('../services/mqttService.js', { namedExports: { publicar: (topico, msg, op) => { estado.publicados.push({ topico, msg, op }); return true; } } });
-let prefixoConhecido = 'jll/predio-01/bancada-01';
-mock.module('../services/ingestaoService.js', { namedExports: { prefixoDoDispositivo: () => prefixoConhecido } });
-
 const motor = await import('../services/motorAlertasService.js');
+// Tópico do dispositivo como a ingestão aprende da primeira mensagem (services/prefixoMqttService.js).
+const prefixos = await import('../services/prefixoMqttService.js');
+prefixos.aprenderTopico(disp.device_code, 'jll/predio-01/bancada-01');
 const cadastro = { ativosPorId: new Map([['ar', hvac], ['q', quadro]]), porId: new Map([['d1', disp]]) };
 const leitura = (tipo, valor, extra = {}) => ({ id: Math.floor(Math.random() * 1e6), device_id: 'd1', asset_id: 'ar', tipo_medicao: tipo, valor, unidade: 'C', status: 'STATUS_NORMAL', recorded_at: iso(AGORA - 5000), ...extra });
 
@@ -118,10 +118,10 @@ test('Comunicação: abaixo de 1 min o aviso fala em segundos, nunca "0 min"', a
 });
 
 test('LED: sem tópico aprendido (backend reiniciado), usa MQTT_PREFIXO_PADRAO', async () => {
-  prefixoConhecido = null;
+  prefixos._reiniciar();
   assert.equal(await motor.comandoLed(disp, 'desligar'), true);
   assert.match(estado.publicados.at(-1).topico, /\/comando$/);
-  prefixoConhecido = 'jll/predio-01/bancada-01';
+  prefixos.aprenderTopico(disp.device_code, 'jll/predio-01/bancada-01');
   assert.equal(await motor.comandoLed({ id: 'x' }, 'ligar'), false, 'dispositivo sem código');
 });
 

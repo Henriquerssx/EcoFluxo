@@ -16,6 +16,7 @@ import { emitir } from './eventosService.js';
 import { auditar } from './auditoriaService.js';
 import { invalidarCache } from './visaoGeralService.js';
 import { publicar } from './mqttService.js';
+import { prefixoMqtt } from './prefixoMqttService.js';
 
 const RECARGA_LIMIARES_MS = 60000;
 /** Leitura mais antiga que isso (reenvio do cartão microSD, RF03) é gravada, mas não dispara alerta nem LED. */
@@ -40,20 +41,6 @@ async function carregarLimiares() {
   limiares = await alertasRepo.listarLimiares();
   limiaresEm = Date.now();
   return limiares;
-}
-
-// Módulo de ingestão (tópico MQTT de cada dispositivo), carregado uma vez e já no início: o import é
-// dinâmico para evitar o ciclo entre os serviços, e a mesma promessa já resolvida faz o LED e o buzzer
-// saírem na ordem em que foram pedidos (antes, cada chamada fazia o próprio import e, sob carga, a
-// ordem podia inverter). Carregar o módulo não inicia nada: a fila só começa em iniciarIngestao().
-let ingestaoCarregada = null;
-const modIngestao = () => (ingestaoCarregada ??= import('./ingestaoService.js'));
-modIngestao().catch(() => { ingestaoCarregada = null; });
-
-export async function prefixoMqtt(dispositivo) {
-  if (!dispositivo?.device_code) return null;
-  const { prefixoDoDispositivo } = await modIngestao();
-  return prefixoDoDispositivo(dispositivo.device_code) ?? config.mqtt.prefixoPadrao ?? null;
 }
 
 /**

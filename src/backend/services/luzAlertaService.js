@@ -11,7 +11,7 @@ import * as ativosRepo from '../repositories/ativoRepository.js';
 import * as alertasRepo from '../repositories/alertaRepository.js';
 import { heartbeatDe } from '../models/ativo.js';
 import { TIPOS_AVISO } from '../models/alerta.js';
-import { prefixoMqtt } from './motorAlertasService.js';
+import { prefixoMqtt } from './prefixoMqttService.js';
 import { publicarConfirmado } from './mqttService.js';
 import { emitir } from './eventosService.js';
 import { ultimoToque } from './botaoService.js';

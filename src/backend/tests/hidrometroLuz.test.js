@@ -32,10 +32,11 @@ mock.module('../services/mqttService.js', { namedExports: {
   publicar: (topico, msg, op) => { estado.publicados.push({ topico, msg, op }); return true; },
   publicarConfirmado: async (topico, msg, op) => { estado.confirmados.push({ topico, msg, op }); return estado.brokerFalha ? { ok: false, erro: estado.brokerFalha } : { ok: true }; },
 } });
-mock.module('../services/ingestaoService.js', { namedExports: { prefixoDoDispositivo: () => 'jll/predio-01/bancada-01' } });
 
 const motor = await import('../services/motorAlertasService.js');
 const luz = await import('../services/luzAlertaService.js');
+// Tópico do dispositivo como a ingestão aprende da primeira mensagem (services/prefixoMqttService.js).
+(await import('../services/prefixoMqttService.js')).aprenderTopico(disp.device_code, 'jll/predio-01/bancada-01');
 const regras = await import('../models/regrasAlerta.js');
 const silenciar = () => mock.method(console, 'log', () => {});
 
