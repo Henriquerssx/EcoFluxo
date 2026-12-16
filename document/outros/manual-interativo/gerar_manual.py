@@ -11,7 +11,8 @@ pode ser mandado por e-mail ou mensagem:
 * a página, o estilo e a cena 3D (pasta fonte), o Three.js e as fontes.
 
 Os links do manual apontam para o repositório no GitLab, porque o arquivo
-sai da pasta. Sempre que o manual, as placas ou a pasta fonte mudarem, rode
+sai da pasta. Grava também a cópia servida pelo painel web
+(src/frontend/public/manual-interativo.html). Sempre que o manual, as placas ou a pasta fonte mudarem, rode
 da raiz do repositório:
 
     python3 document/outros/manual-interativo/gerar_manual.py
@@ -34,6 +35,8 @@ RAIZ = os.path.abspath(os.path.join(AQUI, "..", "..", ".."))
 MANUAL = os.path.join(RAIZ, "document", "TemplateManual.md")
 FONTE = os.path.join(AQUI, "fonte")
 SAIDA = os.path.join(AQUI, "manual-interativo.html")
+# Cópia servida pelo painel web (menu do usuário → Manual de instruções, em /manual-interativo.html).
+SAIDA_PAINEL = os.path.join(RAIZ, "src", "frontend", "public", "manual-interativo.html")
 GITLAB = "https://git.inteli.edu.br/graduacao/2026-2b/t26/g01/-/{tipo}/main/{caminho}"
 FOTO_LADO = 1100  # maior lado das fotos, em pixels
 FOTO_QUALIDADE = 68
@@ -400,15 +403,16 @@ def empacotar(dados):
     ):
         assert marca in pagina, marca
         pagina = pagina.replace(marca, valor)
-    with open(SAIDA, "w", encoding="utf-8") as f:
-        f.write(pagina)
+    for destino in (SAIDA, SAIDA_PAINEL):
+        with open(destino, "w", encoding="utf-8") as f:
+            f.write(pagina)
     return len(pagina.encode("utf-8"))
 
 
 def main():
     dados = {"placas": ler_placas(), "manual": ler_manual()}
     tamanho = empacotar(dados)
-    print(os.path.relpath(SAIDA, RAIZ), "%.0f KB" % (tamanho / 1024))
+    print(os.path.relpath(SAIDA, RAIZ), "e", os.path.relpath(SAIDA_PAINEL, RAIZ), "%.0f KB" % (tamanho / 1024))
     for chave, d in dados["placas"].items():
         print(chave, d["contorno"], len(d["componentes"]), "componentes,", len(d["trilhas"]), "trilhas")
     m = dados["manual"]

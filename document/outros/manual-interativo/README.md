@@ -8,9 +8,11 @@ O manual é um arquivo só: `manual-interativo.html`. Dê dois cliques nele para
 
 No GitLab, o arquivo aparece como código. Para ver a página, baixe o arquivo e abra no computador. Os links da página (manual completo, documentação) apontam para o repositório no GitLab.
 
+No painel web, o manual abre pelo menu do usuário (avatar no canto superior direito) → **Manual de instruções**. O painel serve a cópia `src/frontend/public/manual-interativo.html`.
+
 ## Como atualizar
 
-O `manual-interativo.html` é gerado; não edite à mão. Sempre que o manual, as placas ou os arquivos da pasta `fonte` mudarem, gere de novo a partir da raiz do repositório:
+O `manual-interativo.html` é gerado, assim como a cópia do painel em `src/frontend/public`; não edite nenhum dos dois à mão. Sempre que o manual, as placas ou os arquivos da pasta `fonte` mudarem, gere de novo a partir da raiz do repositório:
 
 ```bash
 python3 document/outros/manual-interativo/gerar_manual.py
