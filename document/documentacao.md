@@ -5075,6 +5075,62 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;Conforme previsto na seção 3.3.3.1, por ter sido conduzida em sala com estudantes do Inteli (letramento digital superior ao do técnico em campo), com a Tarefa 2 executada em computador (sem luvas nem cronometragem formal de `≤ 30 s` e `≤ 3 toques`) e sem as tarefas de exportação e comparação ESG do Consultor, esta rodada caracteriza-se como **validação preliminar** do [**RNF04**](#rnf04). A validação formal com cinco usuários reais por perfil da JLL permanece recomendada para o piloto (seção 4).
 
+#### 3.4.5.4. Casos de teste complementares do protótipo físico
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os casos abaixo definem os procedimentos para validar a medição de vibração e a operação normal no celular do técnico. Os resultados serão registrados após a execução.
+
+<a id="ct57"></a>
+
+<details>
+<summary><strong>CT57 - FÍSICO - Leitura de vibração com o MPU-6050 | Planejado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **Objetivo** | Verificar se o protótipo distingue repouso, vibração provocada e falha de leitura do acelerômetro. |
+| **Pré-condições** | ESP32 conectado ao broker e ao painel, MPU-6050 encaixado no módulo de ambiente e leitura de vibração disponível no painel ou no tópico de telemetria. Registrar o limiar de vibração cadastrado antes do ensaio, se houver alerta configurado para essa grandeza. |
+| **Procedimento** | 1. Deixar o sensor fixo sobre uma superfície estável e registrar dois ciclos de leitura em repouso.<br>2. Aplicar uma vibração leve e contínua na superfície durante um ciclo e registrar a leitura. Parar a vibração e aguardar a próxima leitura.<br>3. Desligar o USB, retirar somente o MPU-6050 e religar o protótipo. Observar a indicação de falha e conferir se os outros sensores conectados continuam publicando.<br>4. Desligar o USB, reinstalar o MPU-6050 e religar para conferir a retomada da leitura. |
+| **Resultado esperado** | Em repouso, o RMS fica baixo e estável. Durante a vibração, o RMS sobe em relação ao repouso e volta a cair após o estímulo. Se a leitura ultrapassar um limiar previamente configurado, conferir o alerta correspondente. Com o MPU-6050 desconectado, a telemetria de vibração indica `STATUS_SENSOR_FAULT` enquanto os demais sensores continuam publicando. Após reinstalar o módulo, a leitura válida volta a aparecer. |
+| **Critério de aprovação** | Registrar leituras válidas em repouso e sob vibração, o estado de falha com o sensor ausente e a retomada após a reconexão. Se houver alerta configurado, registrar também seu comportamento quando o limiar for ultrapassado. |
+| **Evidência** | Um vídeo mostrando a bancada e a leitura no painel ou Monitor Serial, com cortes identificados entre as etapas, se necessário. |
+| **Resultado obtido / Status** | Aguardando execução. |
+
+</details>
+
+<a id="ct58"></a>
+
+<details>
+<summary><strong>CT58 - INTEGRADO - Operação normal no celular do técnico | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **Objetivo** | Complementar o [CS01](#cs01), verificando a consulta de um ativo em operação normal pelo perfil de técnico em um celular. |
+| **Pré-condições** | Celular conectado à internet, conta de técnico com acesso à bancada e ESP32 transmitindo leituras válidas para pelo menos um ativo em estado Normal. |
+| **Procedimento** | 1. Abrir o EcoFluxo no navegador do celular e entrar com a conta de técnico.<br>2. Na tela inicial, localizar o ativo na área de estado dos ativos e conferir seu estado e a leitura disponível, com a unidade quando exibida.<br>3. Aguardar dois ciclos de coleta e conferir se a tela continua online e se a leitura ou a indicação de atualização acompanha os dados recebidos. Comparar com a telemetria ou a referência do mesmo ativo e período. |
+| **Resultado esperado** | A interface abre no perfil de técnico e mostra o ativo da bancada em estado Normal. A leitura exibida corresponde à referência do mesmo período, respeitado o arredondamento da interface, e o painel atualiza os dados durante a operação. |
+| **Critério de aprovação** | Identificar o ativo, seu estado Normal e a leitura no celular, com evidência de atualização durante o teste. |
+| **Evidência** | [Vídeo do CT58 — operação no celular do técnico](https://youtube.com/shorts/eyWtqCZpbuE?feature=share) |
+| **Resultado obtido / Status** | **Aprovado.** Conforme o relato da equipe, a interface abriu com o perfil de técnico, exibiu o ativo da bancada em estado Normal e apresentou a leitura e sua atualização conforme o esperado. |
+
+</details>
+
+
+<a id="ct59"></a>
+
+<details>
+<summary><strong>CT59 - FÍSICO - Acionamento sonoro do buzzer em bancada | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **Objetivo** | Verificar o acionamento sonoro do buzzer instalado na placa-base. |
+| **Pré-condições** | Protótipo ligado e buzzer conectado. |
+| **Procedimento** | Provocar o acionamento do buzzer na bancada e gravar o som com a placa-base visível. |
+| **Resultado esperado e critério de aprovação** | O buzzer emite um sinal sonoro audível, registrado em vídeo com a bancada visível. |
+| **Evidência** | [Vídeo do CT59 — acionamento do buzzer](../assets/computacao/prototipo-final/ct59-buzzer.mp4). |
+| **Resultado obtido / Status** | **Aprovado quanto ao acionamento sonoro.** O trecho registra o apito com a placa-base visível. |
+
+</details>
+
+
 # <a name="c4"></a>4. Conclusões e Recomendações
 
 &nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 4, o EcoFluxo demonstrou em bancada a integração entre a coleta do ESP32, o registro local no microSD, a publicação por MQTT no EMQX Cloud, o armazenamento no Supabase e a visualização no painel web. No [CS01](#cs01), os quatro ativos permaneceram no estado Normal durante 12 ciclos, e os valores do painel coincidiram com os do LCD. No [CS02](#cs02), a temperatura acima do limiar cadastrado gerou um único alerta de Atenção e acionou o LED da bancada. No [CS03](#cs03), a tensão, a corrente e a potência ativa exibidas no painel coincidiram com as do LCD em cinco ciclos.
