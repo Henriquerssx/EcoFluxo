@@ -41,7 +41,7 @@
 | 14/12/2026 | 1.3 | Grupo HydroVolt | Sprint 5 (ocorrência de usabilidade da tarefa de trocar a tela): rótulos do display padronizados (nome da grandeza na linha 1, valor com unidade ou estado na linha 2), aviso do cartão por extenso (`Cartao SD: ERRO`) no lugar de `SD!`, Tabela 6 reescrita e etiqueta da bancada com a legenda (Figura 18a) |
 | 15/12/2026 | 1.4 | Grupo HydroVolt | Respostas às devolutivas dos professores sobre o manual: descarte mais específico na Seção 6, com o localizador da Green Eletron e a categoria a escolher, a lista do que ela aceita, os Ecopontos corrigidos (só recebem recicláveis comuns), a Cataki, o aviso de que Green Eletron e ABREE não emitem certificado para empresas e a nova Tabela 12 (onde entregar cada item e o que fazer antes); conversor de nível coerente em todo o manual, com o display ligado direto ao `ESP32` como na bancada e na placa, e aviso no Passo 4 para medir `SDA` e `SCL` e usar o conversor só se o adaptador puxar para 5 V; caminho do técnico pelo celular na Seção 4.5 (Início → quadro Estado dos ativos) |
 | 15/12/2026 | 1.5 | Grupo HydroVolt | Revisão final do manual: comportamentos conferidos com o firmware e o painel (buzzer ao reiniciar com alerta Crítico aberto, causa do modo degradado, portal que desconecta o Wi-Fi do prédio, LEDs amarelo e azul sem servidor, mensagens do painel e nomes dos perfis); Tabela 8 completa com as mensagens do portal; prints do painel atualizados (Figuras 22 a 26); coerência entre tabelas, seções e figuras (Passo 1 e esquemático com o `XY-K485`, Tabela 11 sem Ecoponto); termos padronizados (painel, quadro, sensor de vazão, microSD, placa de encaixe) e títulos e cabeçalhos em caixa de frase; nova Seção 5.6 (manutenção periódica) |
-| 16/12/2026 | 1.6 | Grupo HydroVolt | Detalhes conferidos com o firmware e o painel: medidor ultrassônico ligado por último (Seção 3.5), aviso do cartão em toda a segunda linha do display, `Passagens --` na falha do `VL53L0X` e LED amarelo aceso com o vermelho piscando no ciclo atrasado (Seção 3.6 e Tabela 10), quatro coisas acontecendo quando o alerta chega e título do aviso da gestão escrito pelo gestor (Seção 5.4) |
+| 16/12/2026 | 1.6 | Grupo HydroVolt | Detalhes conferidos com o firmware e o painel: medidor ultrassônico ligado por último (Seção 3.5), aviso do cartão em toda a segunda linha do display, `Passagens --` na falha do `VL53L0X` e LED amarelo aceso com o vermelho piscando no ciclo atrasado (Seção 3.6 e Tabela 10), quatro coisas acontecendo quando o alerta chega e título do aviso da gestão escrito pelo gestor (Seção 5.4); Figuras 20 e 21 refeitas com a página atual do portal Wi-Fi (**Testar e salvar**, campo **Ou digite o nome da rede** e tela **Conectado e salvo**) |
 
 ---
 
@@ -877,9 +877,9 @@ Nesta parte você coloca o dispositivo na internet e confere se os dados estão 
 
 <div align="center">
 
-*Figura 21: Confirmação de que a rede foi salva.*
+*Figura 21: Confirmação de que a rede foi testada e salva (reprodução com nome de rede de exemplo).*
 
-![Figura 21 - Rede salva](../assets/manual/configuracao/portal-rede-salva.png)
+![Figura 21 - Conectado e salvo](../assets/manual/configuracao/portal-rede-salva.png)
 
 *Fonte: Elaborado pelos autores (2026).*
 
