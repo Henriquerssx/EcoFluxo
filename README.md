@@ -64,12 +64,11 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;A plataforma web está publicada na Vercel com proxy `/api/*` (`BACKEND_URL`) apontando para o backend HTTPS em produção e validado em `/api/saude` (`HTTP 200 {"ok":true}`), login (e-mail/senha e Google OAuth) e consultas ao Supabase:
 
+- **Vídeo demonstrativo final da solução (YouTube · 2m45s, narrado e legendado):** https://youtu.be/Cb8uwLyWj3o
 - **Painel web publicado (Vercel):** https://ecofluxog1-wflc.vercel.app/ *(integrado ao backend HTTP em https://ecofluxog1.vercel.app/)*
 - **Simulação da Sprint 1 (Wokwi):** https://wokwi.com/projects/478420812394755073
 
 > **Status da integração MQTT em nuvem:** na publicação atual em modo *serverless* na Vercel, a interface web, a autenticação e os painéis sobre o Supabase estão operacionais, mas a **ingestão MQTT contínua (`EMQX Cloud :8883`) e a validação em produção de telemetria/alertas ao vivo da bancada** permanecem pendentes de um contêiner persistente (*always-on* no Render ou execução local via `docker compose up` / `npm start` durante o uso do ESP32).
-
-&nbsp;&nbsp;&nbsp;&nbsp;O vídeo de demonstração final da EcoFluxo será incluído na sprint 5.
 
 ## Estrutura de pastas
 
