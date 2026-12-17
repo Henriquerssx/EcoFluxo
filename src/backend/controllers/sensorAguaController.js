@@ -1,4 +1,4 @@
-// Sensores de água (#218): qual sensor mede cada dispositivo (YF-S201 invasivo ou TUF-2000M
+// Sensores de água: qual sensor mede cada dispositivo (YF-S201 invasivo ou TUF-2000M
 // ultrassônico) e a resposta da gestão quando a plataforma não reconhece o sensor.
 import { consolidadoAgua, definirSensor, situacaoSensores } from '../services/sensorAguaService.js';
 import { auditar } from '../services/auditoriaService.js';

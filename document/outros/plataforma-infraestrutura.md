@@ -1,7 +1,7 @@
 # Plataforma e Infraestrutura — EcoFluxo (Banco de Dados, Broker MQTT e Nuvem)
 
 **Projeto:** EcoFluxo | **Grupo:** 1 — HydroVolt | **Parceiro de Negócio:** JLL  
-**Documentação Principal:** [documentacao.md](../documentacao.md#335-arquitetura-da-solução-sprint-3) | **Scripts SQL:** [`database/schema.sql`](../../database/schema.sql) e [`database/seeds.sql`](../../database/seeds.sql)  
+**Documentação Principal:** [documentacao.md](../documentacao.md#335-arquitetura-da-solução) | **Scripts SQL:** [`database/schema.sql`](../../database/schema.sql) e [`database/seeds.sql`](../../database/seeds.sql)  
 **Última atualização:** 02/12/2026 | **Versão:** 1.3 (Inclusão da camada PWA offline e sincronização idempotente)
 
 ---
@@ -29,7 +29,7 @@
 
 ## 1. Visão Geral da Plataforma
 
-Este documento consolida a especificação técnica das camadas de **Comunicação** e **Aplicação** da plataforma **EcoFluxo**, complementando a visão geral da arquitetura descrita na [seção 3.3.5 da documentação principal](../documentacao.md#335-arquitetura-da-solução-sprint-3):
+Este documento consolida a especificação técnica das camadas de **Comunicação** e **Aplicação** da plataforma **EcoFluxo**, complementando a visão geral da arquitetura descrita na [seção 3.3.5 da documentação principal](../documentacao.md#335-arquitetura-da-solução):
 
 - **Persistência e APIs em Nuvem (Supabase / PostgreSQL 15):** armazenamento de séries temporais multi-sensor, controle de acesso por perfil (RBAC/RLS), verificação em 2 etapas **2FA/TOTP** (`public.user_mfa` com `AES-256-GCM` e RPCs atômicas em `database/migracao-mfa-2fa.sql`) e suporte à consolidação diária D-1 para indicadores ESG; a entrega em tempo real à interface é feita pelo backend Express via **Server-Sent Events (`SSE` em `/api/eventos`)**.
 - **Mensageria e Infraestrutura (Docker / Broker MQTT / Nuvem):** roteamento assíncrono de telemetrias e alertas via MQTT (`QoS 1`, TLS) e empacotamento dos serviços de borda/nuvem em containers.
@@ -45,7 +45,7 @@ A plataforma **EcoFluxo** monitora continuamente ativos prediais críticos (HVAC
 
 1. **Ingestão Multi-Sensor e Desduplicação de Séries Temporais (`RF03`, `RF04`, `RF05`, `RNF05`):** armazena fluxos contínuos de medições colhidas pelos sensores do ESP32 (`YF-S201`, `SCT-013-030`, `ZMPT101B`, `AHT10`, `VL53L0X`, `MPU-6050` e sensor de vazamento), preservando os carimbos originais de coleta (`timestamp_coleta`, `boot_id`, `amostra`, `uptime_s`) e impedindo duplicidades durante o *flush* FIFO do cartão microSD ou retransmissões MQTT (`QoS 1`).
 2. **Isolamento de Falhas e Limiares Parametrizáveis (`RF06`, `RF08`, `RN08`, `RNF07`):** segrega leituras válidas (`STATUS_NORMAL`) de leituras fisicamente impossíveis ou corrompidas (`STATUS_SENSOR_FAULT`), mantendo os registros brutos para auditoria sem contaminar totalizadores, e permite ajustar limiares (`Atenção` e `Crítico`) sem regravar o firmware.
-3. **Segregação Operacional D-1, Benchmarking ESG e Coexistência (`RF09`, `RF10`, `RF12`, `RN01`, `RN02`, `RN05`):** separa a visão de campo em tempo real da base gerencial consolidada em **D-1** (`00:00 BRT`, com recálculo *upsert*), normalizada por ocupação (`colaboradores`) e por área construída útil (`m²`), sem criar fluxo paralelo ao sistema de Ordens de Serviço da JLL.
+3. **Segregação Operacional D-1, Benchmarking ESG e Coexistência (`RF09`, `RF10`, `RF12`, `RN01`, `RN02`, `RN05`):** separa a visão de campo em tempo real da base gerencial consolidada em **D-1** (`00:05 BRT`, com recálculo *upsert*), normalizada por ocupação (`colaboradores`) e por área construída útil (`m²`), sem criar fluxo paralelo ao sistema de Ordens de Serviço da JLL.
 4. **Conformidade Regulatória e Controle de Acesso no Servidor (`RF01`, `RNF06`, LGPD e Marco Civil):** aplica *Row Level Security* (RLS) em 100% das tabelas conforme os três perfis da solução (Quadro 3 do IoTDoc) e retém logs de acesso por 6 meses (Art. 15 da Lei Federal nº 12.965/2014).
 
 ### 2.2 Modelo Conceitual (Entidades e Cardinalidades)
@@ -388,7 +388,7 @@ erDiagram
 | `avg_occupants` | `INTEGER` | — | Sim | `NULL` | Ocupação média apurada no dia para normalização *per capita* (`RF12`, `RN05`). |
 | `valid_samples_count` | `INTEGER` | — | Não | `0` | Quantidade de leituras `STATUS_NORMAL` recebidas no dia (meta $\ge 95\%$ — `RNF05`). |
 | `fault_samples_count` | `INTEGER` | — | Não | `0` | Quantidade de leituras `STATUS_SENSOR_FAULT` isoladas no dia (`RF06`, `RN08`). |
-| `consolidated_at` | `TIMESTAMPTZ` | — | Não | `now()` | Horário de execução da rotina diária D-1 (`00:00 BRT`). |
+| `consolidated_at` | `TIMESTAMPTZ` | — | Não | `now()` | Horário de execução da rotina diária D-1 (`00:05 BRT`). |
 | `reprocessed_at` | `TIMESTAMPTZ` | — | Sim | `NULL` | Carimbo de recálculo (*upsert*) após recepção de buffer offline atrasado (`RF10`, `RN01`). |
 
 </details>
@@ -501,9 +501,9 @@ flowchart TD
 ### 4.1 Broker MQTT e Containerização (Docker)
 
 - **Broker em uso:** EMQX Cloud (plano Serverless), com TLS na porta `8883`, QoS 1 e ACL por usuário (seção 3.4.3.22 da documentação). Não há broker local: o Docker sobe só o backend e o painel.
-- **Documentação detalhada:** [infraestrutura Docker](infraestrutura_docker_card132.md).
+- **Documentação detalhada:** [infraestrutura Docker](infraestrutura_docker.md).
 
 ### 4.2 Orquestração e Implantação em Nuvem
 
 - **Serviço:** Integração do Broker MQTT (EMQX Cloud) ao backend Docker em processo persistente (`src/backend`, local durante a bancada, com o blueprint `render.yaml` previsto), com a API publicada em modo *serverless* na **Vercel** (`src/backend/api/index.js`); o backend é o único serviço que grava no Supabase e expõe REST, 2FA/TOTP (`mfaService.js`), SSE (`/api/eventos`), `/api/saude` e sincronização idempotente (`idempotenciaService.js`), e à aplicação web/mobile **PWA** na **Vercel** (`src/frontend`, `vercel.json`, `manifest.webmanifest`, `public/sw.js`, *IndexedDB* e rewrite *first-party* `/api/*` → `BACKEND_URL`).
-- **Documentação detalhada:** [infraestrutura em nuvem](infraestrutura_nuvem_card133.md).
+- **Documentação detalhada:** [infraestrutura em nuvem](infraestrutura_nuvem.md).

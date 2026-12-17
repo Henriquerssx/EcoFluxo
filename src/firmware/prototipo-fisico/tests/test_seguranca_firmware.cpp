@@ -1,4 +1,4 @@
-// Suite comportamental de seguranca do firmware (Card #275, RNF06).
+// Suite comportamental de seguranca do firmware (RNF06).
 // Compila os 5 modulos reais do sketch (rede.cpp, portal.cpp, comandos.cpp, saidas.cpp, envio.cpp)
 // contra stubs minimos de Arduino/ESP-IDF e segredos.example.h.
 #include <assert.h>

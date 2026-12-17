@@ -103,4 +103,4 @@ npx vercel env add BACKEND_URL production   # informe https://<seu-backend>.onre
 npx vercel --prod
 ```
 
-&ensp; Após o deploy, cadastre a URL gerada (`https://<seu-app>.vercel.app`) na variável `PAINEL_URL` do backend no Render e adicione `https://<seu-app>.vercel.app/redefinir-senha` em **Supabase > Authentication > URL Configuration > Redirect URLs**. Para o fluxo completo de infraestrutura em nuvem e PWA, consulte [src/backend/README.md](../backend/README.md) e [document/outros/infraestrutura_nuvem_card133.md](../../document/outros/infraestrutura_nuvem_card133.md).
+&ensp; Após o deploy, cadastre a URL gerada (`https://<seu-app>.vercel.app`) na variável `PAINEL_URL` do backend no Render e adicione `https://<seu-app>.vercel.app/redefinir-senha` em **Supabase > Authentication > URL Configuration > Redirect URLs**. Para o fluxo completo de infraestrutura em nuvem e PWA, consulte [src/backend/README.md](../backend/README.md) e [document/outros/infraestrutura_nuvem.md](../../document/outros/infraestrutura_nuvem.md).

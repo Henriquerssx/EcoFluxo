@@ -1,4 +1,4 @@
-# Testes Comportamentais de Segurança do Firmware (`RNF06` / Card `#275`)
+# Testes Comportamentais de Segurança do Firmware (`RNF06`)
 
 Suíte local em C++17 que compila os cinco módulos reais do firmware (`rede.cpp`, `portal.cpp`, `comandos.cpp`, `saidas.cpp`, `envio.cpp`) contra *stubs* mínimos das APIs do ESP32/Arduino (`stubs/`) e o arquivo de modelo `../sketch/segredos.example.h`.
 

@@ -169,7 +169,7 @@ const DIC_BASE: Record<string, string> = {
   'Não foi possível carregar o fechamento agora.': 'Could not load the closing right now.', 'Nenhum edifício cadastrado para fechar o dia.': 'No buildings registered to close the day.',
   'Fechamentos diários (D-1)': 'Daily closings (D-1)', 'Totais fechados à meia-noite: consumo, emissões, custo e medição completa': 'Totals closed at midnight: consumption, emissions, cost and complete metering',
   'Carregando os fechamentos diários…': 'Loading daily closings…', 'Não foi possível carregar os fechamentos agora. Tente “Atualizar agora”.': 'Could not load the closings right now. Try “Refresh now”.',
-  // Medidor de água: YF-S201 invasivo ou TUF-2000M ultrassônico (#218)
+  // Medidor de água: YF-S201 invasivo ou TUF-2000M ultrassônico
   'Medidor de água': 'Water meter', 'O sensor é identificado a cada leitura: invasivo (YF-S201) ou ultrassônico (TUF-2000M)': 'The sensor is identified on every reading: invasive (YF-S201) or ultrasonic (TUF-2000M)',
   'Verificando o sensor de água…': 'Checking the water sensor…', 
   'identificado pelo sensor_id da leitura': 'identified by the reading’s sensor_id', 'identificado pelas medições e unidades da leitura': 'identified by the reading’s measurements and units',
@@ -189,7 +189,7 @@ const DIC_BASE: Record<string, string> = {
   'Invasivo (YF-S201) ou ultrassônico (TUF-2000M): volume, vazão e qualidade do sinal': 'Invasive (YF-S201) or ultrasonic (TUF-2000M): volume, flow and signal quality',
   'Mínimo, média e máximo de cada medição, na unidade publicada e em L/min': 'Minimum, average and maximum of each measurement, in the published unit and in L/min',
   'Consolidando as leituras de água…': 'Consolidating water readings…', 'Não foi possível consolidar as leituras de água agora. Tente “Atualizar agora”.': 'Could not consolidate water readings right now. Try “Refresh now”.',
-  // Hidrômetro parado (CT36) e luz de alerta comandada pelo painel (CT56)
+  // Hidrômetro parado (CT36) e luz de alerta comandada pelo painel
   'Hidrômetro sem registrar consumo': 'Water meter not recording consumption',
   'Luz de alerta': 'Alert light', 
   'A plataforma acende a luz sozinha quando nasce um alerta e apaga quando não sobra nenhum aberto. O aparelho não devolve confirmação:': 'The platform turns the light on when an alert opens and off when none is left. The device sends no confirmation:',
@@ -200,7 +200,7 @@ const DIC_BASE: Record<string, string> = {
   'Acender': 'Turn on', 'Apagar': 'Turn off', 'Voltar ao automático': 'Back to automatic',
   'tópico ainda desconhecido (aguardando a primeira leitura)': 'topic not known yet (waiting for the first reading)',
   'Erro 403 · acesso negado': 'Error 403 · access denied', 'Esta área não pertence ao seu perfil': 'This area is not part of your profile',
-  // Lacunas encontradas na migração para t() (#243)
+  // Lacunas encontradas na migração para t()
   'aberto': 'open', 'enviado': 'sent', 'Conferindo…': 'Checking…', 'Calculando…': 'Calculating…', 'Validando…': 'Validating…',
   'Desativando…': 'Disabling…', 'Fontes:': 'Sources:', 'Botão da bancada': 'Bench button', 'sem resposta do broker': 'no response from the broker',
 };
@@ -228,7 +228,7 @@ const REGRAS_BASE: [RegExp, string | ((...m: string[]) => string)][] = [
   [/^energia (.+) · água (.+)$/, 'energy $1 · water $2'],
   [/^(\d+) edifícios? · (\d+) medidor(es)?, todos com leitura no dia$/, '$1 building(s) · $2 meter(s), all read during the day'],
   [/^Medição parcial: (.+) sem leitura de todos os medidores$/, (_, m) => 'Partial metering: ' + m.replace('energia', 'energy').replace(' e ', ' and ').replace('água', 'water') + ' without readings from every meter'],
-  // Medidor de água (#218)
+  // Medidor de água
   [/^Sinal bom \(mínimo confiável: (\d+)\)$/, 'Good signal (reliable minimum: $1)'],
   [/^= ([\d.,]+) L\/min$/, '= $1 L/min'],
   [/^(-[\d.,]+) L\/min: fluxo reverso ou ruído perto do zero$/, '$1 L/min: reverse flow or noise near zero'],

@@ -1,5 +1,5 @@
 'use client';
-// Medidor de água (#218), no gestor (Visão geral) e no consultor (Indicadores). A plataforma identifica
+// Medidor de água, no gestor (Visão geral) e no consultor (Indicadores). A plataforma identifica
 // o sensor a cada leitura (YF-S201 invasivo ou TUF-2000M ultrassônico, backend models/sensoresAgua.js)
 // e esta tela muda junto: o TUF-2000M mostra a vazão nos dois sentidos, a velocidade do fluxo, a
 // qualidade do sinal e o totalizador do medidor; o YF-S201 continua como antes (vazão, volume do ciclo

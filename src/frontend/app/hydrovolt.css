@@ -1456,7 +1456,7 @@ body.luna-travada #app{user-select:none}
 @media (max-width:1100px){.fech .fech-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.fech .fech-grid{grid-template-columns:1fr}}
 
-/* Medidor de água (#218): YF-S201 invasivo ou TUF-2000M ultrassônico, identificado a cada leitura */
+/* Medidor de água: YF-S201 invasivo ou TUF-2000M ultrassônico, identificado a cada leitura */
 .agua-disp{display:flex;flex-direction:column;gap:10px}
 .agua-disp+.agua-disp{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .agua-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
@@ -1503,7 +1503,7 @@ body.luna-travada #app{user-select:none}
 @media (max-width:1100px){.agua-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.agua-grid--3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:640px){.agua-grid,.agua-grid--3,.agua-opcoes{grid-template-columns:1fr}}
 
-/* Luz de alerta comandada pelo painel (CT55), na tela Ativos */
+/* Luz de alerta comandada pelo painel, na tela Ativos */
 .luz{margin-top:16px}
 .luz-nota{margin:0 0 14px;font-size:13px;color:var(--muted);max-width:820px}
 .luz-disp{display:flex;flex-direction:column;gap:12px}
@@ -1569,7 +1569,7 @@ body.luna-travada #app{user-select:none}
 .esc-cont--perto,.esc-cont--perto .num{color:var(--warn)}
 .esc-cont--fim{color:var(--warn);font-weight:600;white-space:normal}
 .tbl td .esc-cont,.m-card .esc-cont{display:flex;margin-top:6px}
-/* Selo da natureza (#237) no cartao da fila: linha propria, para o nome do ativo nao quebrar ao lado dele. */
+/* Selo da natureza no cartao da fila: linha propria, para o nome do ativo nao quebrar ao lado dele. */
 .acard .selo-nat{display:flex}
 
 /* ================= Acessibilidade (WCAG 2.2 AA) ================= */

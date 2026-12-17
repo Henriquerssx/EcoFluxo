@@ -1,8 +1,8 @@
-// Camada de identificação dos sensores de água (SP04, #218). A caixa d'água pode ser medida por dois
+// Camada de identificação dos sensores de água (SP04). A caixa d'água pode ser medida por dois
 // sensores bem diferentes:
 //   - YF-S201: sensor de fluxo invasivo (turbina no cano, pulsos). Publica vazao_instantanea (L/min),
 //     volume_periodo (L) e volume_acumulado (L), contado pelo próprio ESP32;
-//   - TUF-2000M: medidor ultrassônico não invasivo (transdutores por fora do cano, Modbus RTU, #215).
+//   - TUF-2000M: medidor ultrassônico não invasivo (transdutores por fora do cano, Modbus RTU).
 //     Publica vazao_instantanea (m3/h, pode ser negativa: fluxo reverso ou ruído perto do zero),
 //     velocidade_fluxo (m/s), qualidade_sinal (0-99), volume_periodo (m3) e volume_acumulado (m3, o
 //     totalizador do medidor, que conta mesmo com o ESP32 desligado).

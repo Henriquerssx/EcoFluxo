@@ -121,7 +121,7 @@ export async function mfaAtivoParaUsuario(userId) {
 
 /**
  * Emite cookie temporário HttpOnly de desafio 2FA (purpose: 'mfa_challenge', 5 min) sem conceder ecofluxo_sessao.
- * Usado tanto no login com e-mail/senha quanto no callback do login com Google (#205).
+ * Usado tanto no login com e-mail/senha quanto no callback do login com Google.
  */
 export async function iniciarDesafioMfa(sessao, { amr = 'password', seguro = false } = {}) {
   const tokenDesafio = await new SignJWT({

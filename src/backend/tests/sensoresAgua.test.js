@@ -1,4 +1,4 @@
-// Camada de atualização para o sensor ultrassônico TUF-2000M (#218): identificação do sensor de água
+// Camada de atualização para o sensor ultrassônico TUF-2000M: identificação do sensor de água
 // (sensor_id, escolha da gestão, assinatura), tratamento por perfil (faixa física e alertas na unidade
 // de referência), sem regressão no YF-S201 invasivo, troca de sensor sem ajuste manual, leitura não
 // reconhecida rejeitada e guardada até a gestão responder, e consumo que não mistura os dois contadores.

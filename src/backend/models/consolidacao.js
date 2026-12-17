@@ -14,7 +14,7 @@ export const GRUPOS = {
   agua: {
     nome: 'Água',
     ativo: "Caixa d'água",
-    // velocidade_fluxo e qualidade_sinal: medidor ultrassônico TUF-2000M (#218, models/sensoresAgua.js).
+    // velocidade_fluxo e qualidade_sinal: medidor ultrassônico TUF-2000M (models/sensoresAgua.js).
     medicoes: ['vazao_instantanea', 'velocidade_fluxo', 'qualidade_sinal', 'volume_periodo', 'volume_acumulado', 'sinal_vazamento', 'vazamento_detectado'],
     principal: 'vazao_instantanea',
     relacionadas: [],

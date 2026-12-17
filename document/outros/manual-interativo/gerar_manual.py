@@ -5,7 +5,7 @@ pode ser mandado por e-mail ou mensagem:
 
 * as placas de circuito impresso, lidas dos arquivos .kicad_pcb (contorno,
   componentes, pads e trilhas de cobre);
-* o texto do manual de instruções (document/TemplateManual.md): cuidados e
+* o texto do manual de instruções (document/manual-de-instrucoes.md): cuidados e
   passos do guia de montagem, as Tabelas 3, 6 e 7 e a Seção 7;
 * as fotos das placas citadas nos passos, reduzidas e em WebP;
 * a página, o estilo e a cena 3D (pasta fonte), o Three.js e as fontes.
@@ -32,7 +32,7 @@ from PIL import Image, ImageOps
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.abspath(os.path.join(AQUI, "..", "..", ".."))
-MANUAL = os.path.join(RAIZ, "document", "TemplateManual.md")
+MANUAL = os.path.join(RAIZ, "document", "manual-de-instrucoes.md")
 FONTE = os.path.join(AQUI, "fonte")
 SAIDA = os.path.join(AQUI, "manual-interativo.html")
 # Cópia servida pelo painel web (menu do usuário → Manual de instruções, em /manual-interativo.html).
@@ -351,7 +351,7 @@ def ler_manual():
     montagem = trecho(linhas, "## 2. Guia de montagem")
     instalacao = trecho(linhas, "### 3.6. ")
     return {
-        "fonte": "document/TemplateManual.md",
+        "fonte": "document/manual-de-instrucoes.md",
         "url": gitlab(MANUAL),
         "documento": versao(linhas),
         "cuidados": cuidados(montagem),

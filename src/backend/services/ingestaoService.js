@@ -276,7 +276,7 @@ export async function descarregar() {
         }
         continue;
       }
-      // Água (#218): identifica o sensor (YF-S201 invasivo ou TUF-2000M ultrassônico) e aplica o perfil;
+      // Água: identifica o sensor (YF-S201 invasivo ou TUF-2000M ultrassônico) e aplica o perfil;
       // sem reconhecimento, a leitura é rejeitada no log e fica na quarentena até a gestão responder.
       const sensor = verificarLeitura(item, d);
       if (!sensor.aceitar) { estadoIngestao.rejeitadas++; retidas.add(item); continue; }

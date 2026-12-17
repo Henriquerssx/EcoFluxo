@@ -129,7 +129,7 @@ export function abaMetodologia(c: Comparacao | null, extras: Valor[][] = []): Ab
   return { nome: 'Metodologia', subtitulo: 'Como cada número da planilha foi calculado', colunas: ['Item', 'Descrição'], linhas: [...linhas, ...extras] };
 }
 
-/* ===== Medidor de água por sensor (#218): YF-S201 invasivo ou TUF-2000M ultrassônico ===== */
+/* ===== Medidor de água por sensor: YF-S201 invasivo ou TUF-2000M ultrassônico ===== */
 const TIPO_SENSOR: Record<string, string> = { invasivo: 'Invasivo', ultrassonico: 'Ultrassônico (não invasivo)' };
 const ORIGEM_AGUA: Record<string, string> = {
   banco: 'agregado no banco (todas as leituras do período)',

@@ -56,7 +56,7 @@ src/firmware/
     │   ├── referencia/               # referencia_json.h: JSON gerado pelo firmware anterior à unificação do formato
     │   ├── captura/                  # capturar_json.sh: gera a referência (fora do CI)
     │   └── unity/                    # Unity v2.7.0 (unity.c, unity.h, unity_internals.h e licença MIT)
-    ├── tests/                        # Suíte de segurança (#275); não vai para o ESP32
+    ├── tests/                        # Suíte de segurança; não vai para o ESP32
     │   ├── test_seguranca_firmware.cpp # Rede, portal, comandos, saídas e envio contra os stubs
     │   ├── stubs/                    # APIs mínimas do Arduino e do ESP32 (também usadas pelo testes_envio.cpp)
     │   └── README.md                 # Cobertura e execução da suíte
@@ -242,7 +242,7 @@ Os testes de [`prototipo-fisico/testes/`](prototipo-fisico/testes/) usam a bibli
 sh src/firmware/prototipo-fisico/testes/rodar_testes.sh
 ```
 
-O script também compila e roda a suíte de segurança de `tests/` (`test_seguranca_firmware.cpp`, #275): `rede.cpp`, `portal.cpp`, `comandos.cpp`, `saidas.cpp` e `envio.cpp` contra os stubs de `tests/stubs/`, com o `segredos.h` local, se existir, ou o `segredos.example.h` (caso do CI). A suíte para na primeira asserção que falhar.
+O script também compila e roda a suíte de segurança de `tests/` (`test_seguranca_firmware.cpp`): `rede.cpp`, `portal.cpp`, `comandos.cpp`, `saidas.cpp` e `envio.cpp` contra os stubs de `tests/stubs/`, com o `segredos.h` local, se existir, ou o `segredos.example.h` (caso do CI). A suíte para na primeira asserção que falhar.
 
 O script exige `gcc` e `g++` no PATH (no Windows, por exemplo, MSYS2 com o pacote `mingw-w64-ucrt-x86_64-gcc`, ou um contêiner `gcc:14`) e termina com código diferente de zero se algum teste falhar. Para um teste novo, basta criar `testes/testes_<assunto>.cpp` com um `main` que chame `UNITY_BEGIN()`, `RUN_TEST(...)` e `UNITY_END()`.
 
@@ -264,7 +264,7 @@ No GitLab, o `.gitlab-ci.yml` roda dois jobs do firmware a cada push:
 
 * [Guia de montagem do protótipo físico](../../document/outros/montagem-prototipo-fisico.md) — esquema elétrico, resistores, divisores de tensão e testes de bancada.
 * [Guia do código-fonte](../../document/outros/guia-codigo-fonte.md) — visão consolidada da arquitetura de firmware e software.
-* [Manual de Instruções (Seção 1.2 — Requisitos de Conectividade)](../../document/TemplateManual.md) — requisitos de Wi-Fi 2,4 GHz, portas de firewall, EMQX Cloud e dashboard.
+* [Manual de Instruções (Seção 1.2 — Requisitos de Conectividade)](../../document/manual-de-instrucoes.md) — requisitos de Wi-Fi 2,4 GHz, portas de firewall, EMQX Cloud e dashboard.
 * [Documentação principal (Seção 3.4.3.22)](../../document/documentacao.md#34322-configuração-do-broker-e-do-cliente-de-testes) — configuração do broker EMQX Cloud, credenciais e ACLs.
 
 ---

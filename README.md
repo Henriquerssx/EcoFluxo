@@ -52,23 +52,23 @@
 - Leituras fisicamente impossíveis ou de sensores desconectados recebem `STATUS_SENSOR_FAULT`: ficam gravadas para auditoria, mas são excluídas das médias e dos cálculos de consumo.
 
 **4. Alertas e integração sem conflito com o legado (RF07–RF09 / RN02, RN03)**
-- Desvio de +10% gera **Atenção**; +15% ou temperatura acima de 85 °C gera **Crítico**; 90 s sem sinal marca o ativo como **Desconectado**, com supressão de 60 min e escalonamento automático ao Coordenador se não houver confirmação em 30 min.
+- Leituras acima dos limites cadastrados pela gestão (ou, sem cadastro, de limites baseados em normas, como 27 °C e 30 °C para temperatura) geram **Atenção** ou **Crítico**; 90 s sem sinal marca o ativo como **Desconectado**, sem alerta repetido enquanto o anterior estiver aberto e com escalonamento automático ao Coordenador se não houver confirmação em 30 min.
 - A plataforma gera ficha técnica em PDF para impressão sem abrir ordens de serviço próprias, preservando o sistema de chamados da JLL.
 
 **5. Indicadores ESG, dashboards e assistente IA (RF10–RF13 / RN05, RN06)**
-- Consolidação diária D-1 às 00:00 (disponível às 06:00 BRT), correlação entre falhas e desperdício (kWh e m³), bloqueio de comparações entre bases incompatíveis, exportação em `.xlsx`/`.csv` e assistente IA **Luna** contextualizada por perfil.
+- Consolidação diária D-1 às 00:05 BRT por edifício, com custo estimado por tarifas de referência, mapa de ocorrências dos alertas, bloqueio de comparações entre bases incompatíveis, exportação em `.xlsx`/`.csv` e assistente IA **Luna** contextualizada por perfil.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O projeto evoluiu da simulação de alertas no Wokwi (Sprint 1) ao protótipo físico offline com microSD (Sprint 2), à telemetria multi-sensor via MQTT/EMQX Cloud (Sprint 3), à integração completa em bancada com `MPU-6050`, `TUF-2000M`, portal Wi-Fi, buzzer e plataforma web/PWA na Vercel (Sprint 4) e ao refinamento final de usabilidade, arquitetura e critérios de publicação (Sprint 5). A documentação completa está em [document/documentacao.md](document/documentacao.md).
+&nbsp;&nbsp;&nbsp;&nbsp;O projeto evoluiu da simulação de alertas no Wokwi (Sprint 1) ao protótipo físico offline com microSD (Sprint 2), à telemetria multi-sensor via MQTT/EMQX Cloud (Sprint 3), à integração completa em bancada com `MPU-6050`, `TUF-2000M`, portal Wi-Fi, buzzer e plataforma web/PWA na Vercel (Sprint 4) e, na Sprint 5, às placas de circuito impresso e ao refinamento final de usabilidade, arquitetura e critérios de publicação. A documentação completa está em [document/documentacao.md](document/documentacao.md).
 
 ## Link de demonstração
 
 &nbsp;&nbsp;&nbsp;&nbsp;A plataforma web está publicada na Vercel com proxy `/api/*` (`BACKEND_URL`) apontando para o backend HTTPS em produção e validado em `/api/saude` (`HTTP 200 {"ok":true}`), login (e-mail/senha e Google OAuth) e consultas ao Supabase:
 
 - **Vídeo demonstrativo final da solução (YouTube · 2m45s, narrado e legendado):** https://youtu.be/Cb8uwLyWj3o
-- **Painel web publicado (Vercel):** https://ecofluxog1-wflc.vercel.app/ *(integrado ao backend HTTP em https://ecofluxog1.vercel.app/)*
+- **Painel web publicado (Vercel):** https://ecofluxog1-wflc.vercel.app/ *(integrado ao backend no Render: https://ecofluxo-backend.onrender.com/api/saude)*
 - **Simulação da Sprint 1 (Wokwi):** https://wokwi.com/projects/478420812394755073
 
-> **Status da integração MQTT em nuvem:** na publicação atual em modo *serverless* na Vercel, a interface web, a autenticação e os painéis sobre o Supabase estão operacionais, mas a **ingestão MQTT contínua (`EMQX Cloud :8883`) e a validação em produção de telemetria/alertas ao vivo da bancada** permanecem pendentes de um contêiner persistente (*always-on* no Render ou execução local via `docker compose up` / `npm start` durante o uso do ESP32).
+> **Status da integração MQTT em nuvem:** o backend persistente está publicado no Render (`render.yaml`), recebe pela Vercel todas as chamadas `/api/*` do painel e mantém a assinatura MQTT contínua (`EMQX Cloud :8883`). No plano gratuito, o serviço entra em *spin-down* após ~15 min sem acesso HTTP, o que interrompe a ingestão até o próximo acesso; para operação 24/7 na JLL, exige-se plano *always-on*.
 
 ## Estrutura de pastas
 
@@ -78,10 +78,10 @@
 .
 ├── assets/               # Imagens usadas na documentação, no manual e no README
 ├── database/             # Scripts SQL do banco Supabase (schema, seeds, migrações, retenção e testes)
-├── document/             # Documentação do projeto (documentacao.md e TemplateManual.md)
+├── document/             # Documentação do projeto (documentacao.md e manual-de-instrucoes.md)
 │   └── outros/           # Guias de marca, infraestrutura, Google OAuth, Docker, nuvem, código-fonte e montagem
 ├── src/                  # Código-fonte completo da solução (web e firmware embarcado)
-├── .gitlab-ci.yml        # Pipeline CI: varredura de segredos, auditoria, testes do backend e typecheck do frontend
+├── .gitlab-ci.yml        # Pipeline CI: varredura de segredos, auditoria, testes do backend, do frontend e do firmware, typecheck/lint do frontend e build do firmware
 ├── docker-compose.yml    # Orquestração Docker do backend (MQTT + API + notificações) e do dashboard
 ├── render.yaml           # Blueprint de deploy do backend Docker no Render (nuvem)
 └── README.md             # Guia introdutório e instruções de execução da solução
@@ -116,14 +116,17 @@ src/
 │   ├── .env.example             # Modelo da variável BACKEND_URL
 │   ├── Dockerfile               # Imagem Docker multi-stage standalone do dashboard
 │   └── README.md                # Guia de estrutura, execução local, Docker e deploy na Vercel do dashboard
-└── firmware/
-    ├── README.md                # Compilação, gravação, bibliotecas e proteção de credenciais do firmware
-    ├── prototipo-wokwi/         # Sprint 1: simulação no Wokwi (seção 3.4.1)
-    │   ├── prototipo-wokwi.ino  # Firmware do ESP32 (compatível com Arduino IDE e Wokwi)
-    │   ├── sketch.yaml          # Configuração da placa (esp32:esp32:esp32)
-    │   ├── diagram.json         # Circuito montado no Wokwi
-    │   └── libraries.txt        # Bibliotecas usadas pelo Wokwi
-    └── prototipo-fisico/        # Sprint 2 em diante: ESP32 em bancada com sensores reais (seções 3.4.2 a 3.4.5)
+├── firmware/
+│   ├── README.md                # Compilação, gravação, bibliotecas e proteção de credenciais do firmware
+│   ├── prototipo-wokwi/         # Sprint 1: simulação no Wokwi (seção 3.4.1)
+│   │   ├── prototipo-wokwi.ino  # Firmware do ESP32 (compatível com Arduino IDE e Wokwi)
+│   │   ├── sketch.yaml          # Configuração da placa (esp32:esp32:esp32)
+│   │   ├── diagram.json         # Circuito montado no Wokwi
+│   │   └── libraries.txt        # Bibliotecas usadas pelo Wokwi
+│   └── prototipo-fisico/        # Sprint 2 em diante: ESP32 em bancada com sensores reais (seções 3.4.2 a 3.4.5)
+└── hardware/
+    ├── pcb/                     # Projetos das placas de circuito impresso (placa-base e módulos)
+    └── cnc/                     # Arquivos para fresar as placas na CNC
 ```
 
 ### Organização dos componentes da solução web
@@ -132,9 +135,9 @@ src/
 
 | Componente web | Localização no repositório / serviço | Responsabilidade e guia dedicado |
 |---|---|---|
-| **Broker MQTT e Ingestão** | **EMQX Cloud Serverless** (broker gerenciado em nuvem via MQTT/TLS porta `8883`, QoS 1 — sem broker local) + cliente, ingestão e sincronização em `src/backend/services/` (`mqttService.js`, `ingestaoService.js`, `syncService.js`, `cartaoSdService.js`) e modelo de configuração em `src/backend/.env.example` | Assina efetivamente (com `MQTT_TOPICO_BASE=jll`, em `mqttService.js`) os tópicos `jll/+/+/telemetria`, `jll/+/+/telemetria/lote`, `jll/+/+/status`, `jll/+/+/evento/botao`, `jll/+/+/evento/sd`, `jll/+/+/evento/buzzer` e `jll/+/+/sync/pedido`, aplica desduplicação (`uq_telemetry_dedup`) e persiste no Supabase. Guias: [src/backend/README.md](src/backend/README.md) e [infraestrutura_nuvem_card133.md](document/outros/infraestrutura_nuvem_card133.md). |
+| **Broker MQTT e Ingestão** | **EMQX Cloud Serverless** (broker gerenciado em nuvem via MQTT/TLS porta `8883`, QoS 1 — sem broker local) + cliente, ingestão e sincronização em `src/backend/services/` (`mqttService.js`, `ingestaoService.js`, `syncService.js`, `cartaoSdService.js`) e modelo de configuração em `src/backend/.env.example` | Assina efetivamente (com `MQTT_TOPICO_BASE=jll`, em `mqttService.js`) os tópicos `jll/+/+/telemetria`, `jll/+/+/telemetria/lote`, `jll/+/+/status`, `jll/+/+/evento/botao`, `jll/+/+/evento/sd`, `jll/+/+/evento/buzzer`, `jll/+/+/evento/comando` e `jll/+/+/sync/pedido`, aplica desduplicação (`uq_telemetry_dedup`) e persiste no Supabase. Guias: [src/backend/README.md](src/backend/README.md) e [infraestrutura_nuvem.md](document/outros/infraestrutura_nuvem.md). |
 | **Dashboard (Painel Web / PWA)** | Diretório dedicado [`src/frontend/`](src/frontend/) (`app/`, `components/`, `lib/`, `public/`, `middleware.ts`, `next.config.ts`, `vercel.json`, `Dockerfile`) | Interface web responsiva em Next.js 15 com controle de acesso por perfil (`RF01`), gráficos, fechamento D-1, indicadores ESG, exportação CSV/XLSX, agente IA Luna e modo offline/PWA. Guia: [src/frontend/README.md](src/frontend/README.md). |
-| **Sistema de Notificações, Alertas e Atuação** | Motor de regras, alertas, avisos, eventos em tempo real (SSE) e comandos MQTT (LED/buzzer) em `src/backend/` (`models/alerta.js`, `models/regrasAlerta.js`, `repositories/alertaRepository.js`, `services/motorAlertasService.js`, `services/alertasService.js`, `services/avisosService.js`, `services/eventosService.js`, `services/luzAlertaService.js`, `controllers/alertasController.js`, `controllers/eventosController.js`, `controllers/limitesController.js`, `controllers/luzAlertaController.js`) + interface de notificações em `src/frontend/components/` (`Alertas.tsx`, `Avisos.tsx`, `LuzAlerta.tsx`, `Campo.tsx`) | Avalia cada leitura contra os limiares (`RF08`), aplica histerese e escalonamento em 30 min, envia notificações ao vivo via SSE (`/api/eventos`) e publica comandos retidos de LED (`{base}/comando`) e buzzer (`{base}/comando/buzzer`) para o ESP32 via MQTT. Guia: seção "Alertas e visão do técnico" em [src/backend/README.md](src/backend/README.md). |
+| **Sistema de Notificações, Alertas e Atuação** | Motor de regras, alertas, avisos, eventos em tempo real (SSE) e comandos MQTT (LED/buzzer) em `src/backend/` (`models/alerta.js`, `models/regrasAlerta.js`, `repositories/alertaRepository.js`, `services/motorAlertasService.js`, `services/alertasService.js`, `services/avisosService.js`, `services/eventosService.js`, `services/luzAlertaService.js`, `controllers/alertasController.js`, `controllers/eventosController.js`, `controllers/limitesController.js`, `controllers/luzAlertaController.js`) + interface de notificações em `src/frontend/components/` (`Alertas.tsx`, `Avisos.tsx`, `LuzAlerta.tsx`, `Campo.tsx`) | Avalia cada leitura contra os limiares (`RF08`), aplica histerese e escalonamento em 30 min, envia notificações ao vivo via SSE (`/api/eventos`) e publica o comando retido do LED (`{base}/comando`) e o do buzzer (`{base}/comando/buzzer`, sem retenção ao ligar e com validade de 60 s) para o ESP32 via MQTT. Guia: seção "Alertas e visão do técnico" em [src/backend/README.md](src/backend/README.md). |
 
 ## Configuração para desenvolvimento e execução do código
 
@@ -142,8 +145,8 @@ src/
 - **Firmware ESP32:** [src/firmware/README.md](src/firmware/README.md) e [guia de montagem](document/outros/montagem-prototipo-fisico.md)
 - **Backend, MQTT e Sistema de Notificações:** [src/backend/README.md](src/backend/README.md)
 - **Dashboard (Painel Web / PWA):** [src/frontend/README.md](src/frontend/README.md)
-- **Docker, Autenticação Google OAuth e Infraestrutura em Nuvem (Render + Vercel):** [infraestrutura_docker_card132.md](document/outros/infraestrutura_docker_card132.md), [infraestrutura_nuvem_card133.md](document/outros/infraestrutura_nuvem_card133.md) e [google-auth-setup.md](document/outros/google-auth-setup.md)
-- **Manual de Instruções:** [document/TemplateManual.md](document/TemplateManual.md)
+- **Docker, Autenticação Google OAuth e Infraestrutura em Nuvem (Render + Vercel):** [infraestrutura_docker.md](document/outros/infraestrutura_docker.md), [infraestrutura_nuvem.md](document/outros/infraestrutura_nuvem.md) e [google-auth-setup.md](document/outros/google-auth-setup.md)
+- **Manual de Instruções:** [document/manual-de-instrucoes.md](document/manual-de-instrucoes.md)
 
 ### Pré-requisitos e dependências
 
@@ -153,6 +156,8 @@ src/
 - **Arduino IDE 2.x** (ou `arduino-cli`) com pacote **`esp32` (`3.3.12`)** e bibliotecas listadas em [src/firmware/README.md](src/firmware/README.md), para verificar/compilar e gravar os arquivos `.ino` do firmware.
 - **Serviços gerenciados em nuvem (plano gratuito):** projeto no **Supabase** (PostgreSQL + Auth) e instância no **EMQX Cloud Serverless** (broker MQTT/TLS porta `8883` com usuário do backend autorizado para `Subscribe` e `Publish` em `jll/#`).
 - **Opcional:** chave da API do **Google Gemini** (Luna com IA), credenciais **Google OAuth 2.0** (botão *Entrar com Google*), conta gratuita no [Wokwi](https://wokwi.com/) (simulação da Sprint 1) e [MQTTX Web](https://mqttx.app/web-client) (testes manuais no broker).
+
+Para a execução local, use um terminal compatível com os comandos de shell abaixo, como Bash ou Git Bash. Após clonar o projeto, abra cada novo terminal na raiz do repositório. O comando `npm ci` instala as versões registradas no `package-lock.json` e substitui o diretório `node_modules` do componente.
 
 ### 1. Baixar o código
 
@@ -198,7 +203,7 @@ cp src/backend/.env.example src/backend/.env
 
 ```sh
 cd src/backend
-npm install
+npm ci
 npm run usuarios:teste   # cria os 3 perfis de teste (gestor, consultor e técnico)
 npm start                # API em http://127.0.0.1:3000/api (saúde em /api/saude)
 ```
@@ -207,18 +212,21 @@ npm start                # API em http://127.0.0.1:3000/api (saúde em /api/saud
 
 ```sh
 cd src/frontend
-npm install
+npm ci
 # Opcional: cp .env.example .env.local (padrão BACKEND_URL=http://127.0.0.1:3000)
 npm run build
 npm start                # painel em http://localhost:3001 (ou npm run dev para desenvolvimento)
 ```
 
-6. **Validar testes automatizados, banco SQL e tipagem:**
+6. **Conferir a integração.** Abra [a rota de saúde pelo painel](http://localhost:3001/api/saude) e confira se a resposta contém `"ok":true`. Se falhar, consulte [a API diretamente](http://127.0.0.1:3000/api/saude). Se apenas a API responder, confira `BACKEND_URL` e refaça o build do painel. Para verificar a ingestão, compare o horário da última leitura no painel com o de uma nova amostra enviada pela bancada.
+
+7. **Validar testes automatizados, banco SQL e tipagem.** Em outro terminal, após instalar as dependências dos dois componentes, execute os comandos a partir da raiz. A suíte do firmware requer um ambiente com `sh`, `gcc` e `g++`, como o Linux.
 
 ```sh
-cd src/backend && npm test                     # suíte de 214 testes unitários e de integração (sem banco/broker)
-cd ../frontend && npm run typecheck            # verificação de tipos TypeScript
-cd ../../database/testes && npm install && npm test  # conferências SQL/PGlite do schema e das migrações
+cd src/backend && npm test                     # suíte de 227 testes unitários e de integração (sem banco/broker)
+cd ../frontend && npm run typecheck && npm run lint && npm test  # tipos TypeScript e 179 testes
+cd ../../database/testes && npm ci && npm test  # conferências SQL/PGlite do schema e das migrações
+cd ../.. && sh src/firmware/prototipo-fisico/testes/rodar_testes.sh  # 92 testes unitários do firmware (gcc/g++)
 ```
 
 ### 5. Executar a plataforma completa com Docker Compose
@@ -252,7 +260,7 @@ docker compose logs -f backend     # acompanha a conexão MQTT e a ingestão
 docker compose down
 ```
 
-> Não execute o backend via `npm start` ao mesmo tempo que o Docker Compose: duas instâncias com o mesmo `MQTT_CLIENT_ID` derrubam uma à outra no broker EMQX Cloud. Para detalhes completos de variáveis, usuários de teste e arquitetura Docker, consulte [src/backend/README.md](src/backend/README.md) e [infraestrutura_docker_card132.md](document/outros/infraestrutura_docker_card132.md).
+> Não execute o backend via `npm start` ao mesmo tempo que o Docker Compose: duas instâncias com o mesmo `MQTT_CLIENT_ID` derrubam uma à outra no broker EMQX Cloud. Para detalhes completos de variáveis, usuários de teste e arquitetura Docker, consulte [src/backend/README.md](src/backend/README.md) e [infraestrutura_docker.md](document/outros/infraestrutura_docker.md).
 
 ### 6. Deploy em nuvem (Vercel + Render)
 
@@ -262,12 +270,11 @@ docker compose down
    - Conecte o repositório espelho no GitHub (ou publique a imagem `linux/amd64` no Docker Hub com `docker build --platform linux/amd64 -t <usuario>/ecofluxo-backend:latest ./src/backend && docker push <usuario>/ecofluxo-backend:latest`).
    - Crie o **Web Service** no Render via **New > Blueprint** (`render.yaml`) ou **New > Web Service** com runtime **Docker**, *Root Directory* `src/backend` e *Health Check Path* `/api/saude`.
    - Cadastre no cofre do backend as variáveis de ambiente (`SUPABASE_URL`, `SUPABASE_CHAVE_SERVICO`, `MQTT_URL`, `MQTT_USUARIO`, `MQTT_SENHA`, `MQTT_CLIENT_ID=ecofluxo-backend-cloud-01`, `SESSAO_SEGREDO`, `MFA_CHAVE_CRIPTO`, `TRUST_PROXY=1`, `PAINEL_URL` e opcionais).
-   - *(Alternativa atualmente publicada para MVP web/API: backend HTTP em modo serverless na Vercel em https://ecofluxog1.vercel.app/, que atende `/api/*`, autenticação e leitura do Supabase, mantendo pendente um contêiner persistente para ingestão MQTT contínua em nuvem.)*
 2. **Dashboard na Vercel (`src/frontend`):**
-   - Importe o repositório na Vercel definindo **Root Directory** = `src/frontend`, configure **`BACKEND_URL`** com o endereço HTTPS público do backend (sem barra no final; atualmente `https://ecofluxog1.vercel.app`) e faça **Redeploy sem cache** sempre que alterar `BACKEND_URL` (o Next.js grava o rewrite `/api/*` no build).
+   - Importe o repositório na Vercel definindo **Root Directory** = `src/frontend`, configure **`BACKEND_URL`** com o endereço HTTPS público do backend (sem barra no final; atualmente `https://ecofluxo-backend.onrender.com`) e faça **Redeploy sem cache** sempre que alterar `BACKEND_URL` (o Next.js grava o rewrite `/api/*` no build).
 3. **Fechar a integração HTTPS e validar:** atualize `PAINEL_URL` no backend com `https://ecofluxog1-wflc.vercel.app`, cadastre `https://ecofluxog1-wflc.vercel.app/redefinir-senha` no Supabase (*Redirect URLs*), cadastre `https://ecofluxog1-wflc.vercel.app/api/auth/google/callback` no Google Cloud Console (se usar login Google) e valide `https://ecofluxog1-wflc.vercel.app/api/saude` (`HTTP 200 {"ok":true}`).
 
-&nbsp;&nbsp;&nbsp;&nbsp;Passo a passo completo e checklist de validação pós-deploy em [infraestrutura_nuvem_card133.md](document/outros/infraestrutura_nuvem_card133.md).
+&nbsp;&nbsp;&nbsp;&nbsp;Passo a passo completo e checklist de validação pós-deploy em [infraestrutura_nuvem.md](document/outros/infraestrutura_nuvem.md).
 
 ## Histórico de lançamentos
 
@@ -275,7 +282,7 @@ docker compose down
 - 0.2.0 — 06/11/2026 — Jornada do usuário e storyboard, requisitos não funcionais, protótipo físico offline e casos de teste de bancada.
 - 0.3.0 — 20/11/2026 — Metodologia RM-ODP, arquitetura da solução, protótipo com MQTT e I2C, Manual de Instruções (versão inicial) e anexo do circuito RC.
 - 0.4.0 — 04/12/2026 — Solução web completa no GitLab: backend Express com ingestão MQTT/TLS, motor de alertas/notificações em tempo real (SSE + LED/buzzer), fechamento D-1, suporte ao sensor ultrassônico TUF-2000M, autenticação RBAC + Google OAuth + 2FA/MFA, agente IA Luna, dashboard Next.js/PWA offline, Docker Compose multi-stage e deploy em nuvem (Render + Vercel).
-- 0.5.0 — 18/12/2026 — Consolidação final para publicação: refinamento da arquitetura (seção 3.3.7), melhorias de usabilidade no protótipo físico e no painel web (seção 3.4.5), consolidação do Manual de Instruções (Troubleshooting), revisão final da documentação e adequação integral do repositório aos critérios de publicação do GitLab.
+- 0.5.0 — 18/12/2026 — Consolidação final para publicação: refinamento da arquitetura (seção 3.3.7), melhorias de usabilidade no protótipo físico e no painel web (seção 3.4.5), consolidação do Manual de Instruções (Troubleshooting), revisão final da documentação e revisão do repositório conforme os critérios de publicação do GitLab.
 
 ## Licença
 

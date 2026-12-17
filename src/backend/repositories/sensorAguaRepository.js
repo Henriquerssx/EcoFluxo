@@ -1,4 +1,4 @@
-// Sensores de água (SP04, #218): escolhas da gestão (tabela sensores_agua_escolhas) e consolidação das
+// Sensores de água (SP04): escolhas da gestão (tabela sensores_agua_escolhas) e consolidação das
 // leituras no banco (função consolidar_agua, database/migracao-sensor-ultrassonico.sql). Devolve o
 // resultado do Supabase ({ data, error }) sem lançar: services/sensorAguaService.js trata a tabela ou a
 // função ausente e confere antes se o banco está configurado.

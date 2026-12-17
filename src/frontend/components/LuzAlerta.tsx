@@ -1,5 +1,5 @@
 'use client';
-// Luz de alerta comandada pelo painel (CT56), na tela Ativos do gestor. Normalmente o motor de alertas
+// Luz de alerta comandada pelo painel, na tela Ativos do gestor. Normalmente o motor de alertas
 // acende a luz do aparelho quando nasce um alerta e apaga quando não sobra nenhum aberto. Aqui a gestão
 // acende e apaga à distância para testar o caminho painel -> backend -> broker MQTT -> ESP32 e depois
 // devolve ao automático. A tela mostra se o broker confirmou o comando; o aparelho não confirma a
