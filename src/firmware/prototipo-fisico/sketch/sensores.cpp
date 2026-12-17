@@ -22,30 +22,55 @@
 #include "sensor_ultrassom.h"
 #endif
 
-// A ordem desta lista e a ordem das telas do LCD.
-const Sensor* const SENSORES[NUM_SENSORES] = {
+// Uma instancia por sensor do perfil, com os pinos e enderecos padrao de cada classe. Cada
+// instancia guarda o proprio estado: um segundo medidor do mesmo tipo seria outra instancia,
+// com os seus pinos.
 #if USA_AGUA
-  &sensorAgua,
+static SensorAgua agua;
 #endif
 #if USA_ENERGIA
-  &sensorEnergia,
+static SensorEnergia energia;
 #endif
 #if USA_VAZAMENTO
-  &sensorVazamento,
+static SensorVazamento vazamento;
 #endif
 #if USA_AMBIENTE
-  &sensorAmbiente,
+static SensorAmbiente ambiente;
 #endif
 #if USA_PRESENCA
-  &sensorPresenca,
+static SensorPresenca presenca;
 #endif
 #if USA_VIBRACAO
-  &sensorVibracao,
+static SensorVibracao vibracao;
+#endif
+#if USA_ULTRASSOM
+static SensorUltrassom ultrassom;
+#endif
+
+// A ordem desta lista e a ordem das telas do LCD.
+Sensor* const SENSORES[NUM_SENSORES] = {
+#if USA_AGUA
+  &agua,
+#endif
+#if USA_ENERGIA
+  &energia,
+#endif
+#if USA_VAZAMENTO
+  &vazamento,
+#endif
+#if USA_AMBIENTE
+  &ambiente,
+#endif
+#if USA_PRESENCA
+  &presenca,
+#endif
+#if USA_VIBRACAO
+  &vibracao,
 #endif
 // Por ultimo: as leituras Modbus ocupam o loop() por ate ~0,4 s, e assim nao atrasam a captura
 // dos sensores que medem a janela (agua, por exemplo).
 #if USA_ULTRASSOM
-  &sensorUltrassom,
+  &ultrassom,
 #endif
 };
 

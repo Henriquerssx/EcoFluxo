@@ -65,7 +65,8 @@ frontend_tests:
     - if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
     - npm test
 
-# Testes unitarios do firmware (Unity + g++), no PC: so a logica sem Arduino.h. Nada vai para o ESP32.
+# Testes do firmware no PC (g++): os unitarios (Unity, testes/) e a suite de seguranca (tests/), com
+# stubs do Arduino e do ESP32 onde o codigo depende deles. Nada vai para o ESP32.
 firmware_tests:
   stage: test
   image: gcc:14

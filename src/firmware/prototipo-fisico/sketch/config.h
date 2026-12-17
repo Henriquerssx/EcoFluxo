@@ -113,7 +113,7 @@ const uint8_t PINO_SDA_WIRE1 = 16;
 const uint8_t PINO_SCL_WIRE1 = 17;
 
 // O medidor ultrassonico TUF-2000M usa a UART2 (Serial2) nos GPIO 14 (RX) e 15 (TX), por um
-// modulo TTL-RS485 (pinos em sensor_ultrassom.cpp).
+// modulo TTL-RS485 (pinos em sensor_ultrassom.h).
 
 // Buzzer ativo: GPIO 13, livre e fora dos pinos de strapping (0, 2, 5, 12, 15).
 // Acionamento em {base}/comando/buzzer (saidas.h, comandos.cpp): ON transitorio (retain: false + ts)

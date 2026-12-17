@@ -66,14 +66,22 @@ int montaLinhaLote(char*, size_t, const LinhaCsv&) { return 0; }
 bool montaTelemetriaCsv(char*, size_t, const char*, const LinhaCsv&) { return false; }
 uint32_t uptimeSegundos() { return g_mockMillis / 1000; }
 
-static bool semFalha(uint8_t) { return false; }
-static const Sensor s0 = {"energia", "energia", "energia.csv", "", 0, nullptr, nullptr, nullptr, nullptr, nullptr, semFalha};
-static const Sensor s1 = {"vazamento", "vazamento", "vaz.csv", "", 0, nullptr, nullptr, nullptr, nullptr, nullptr, semFalha};
-static const Sensor s2 = {"ambiente", "ambiente", "amb.csv", "", 0, nullptr, nullptr, nullptr, nullptr, nullptr, semFalha};
-static const Sensor s3 = {"presenca", "presenca", "pres.csv", "", 0, nullptr, nullptr, nullptr, nullptr, nullptr, semFalha};
-static const Sensor s4 = {"vibracao", "vibracao", "vib.csv", "", 0, nullptr, nullptr, nullptr, nullptr, nullptr, semFalha};
-static const Sensor s5 = {"ultrassom", "ultrassom", "ult.csv", "", 0, nullptr, nullptr, nullptr, nullptr, nullptr, semFalha};
-const Sensor* const SENSORES[NUM_SENSORES] = {&s0, &s1, &s2, &s3, &s4, &s5};
+// Sensor falso: so a identificacao, sem falhas (Sensor e uma classe abstrata, sensor.h).
+class SensorFalso : public Sensor {
+ public:
+  SensorFalso(const char* id, const char* arquivo) : Sensor(id, id, arquivo, "", 0, nullptr) {}
+  void inicia() override {}
+  void captura(uint32_t, bool) override {}
+  void fecha(Leitura&) const override {}
+  bool falhaAtiva(uint8_t) const override { return false; }
+};
+static SensorFalso s0("energia", "energia.csv");
+static SensorFalso s1("vazamento", "vaz.csv");
+static SensorFalso s2("ambiente", "amb.csv");
+static SensorFalso s3("presenca", "pres.csv");
+static SensorFalso s4("vibracao", "vib.csv");
+static SensorFalso s5("ultrassom", "ult.csv");
+Sensor* const SENSORES[NUM_SENSORES] = {&s0, &s1, &s2, &s3, &s4, &s5};
 const char* const TELAS_PENDENTES[] = {""};
 const uint8_t NUM_TELAS_PENDENTES = 0;
 
