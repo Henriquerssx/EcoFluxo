@@ -59,30 +59,36 @@ const led = (dispositivo, acao) => comandoLed(dispositivo, acao).catch(err => co
 
 /**
  * Liga ('on') ou desliga ('off') o buzzer ativo do dispositivo em alertas Críticos (RF08).
- * Publica com retain no tópico próprio {base}/comando/buzzer para não sobrescrever led_alerta
- * em {base}/comando e garantir sincronização após quedas de rede ou reinício do ESP32.
- * Quando acao === 'on', envia alerta_id (se informado) para o firmware distinguir um novo
- * alerta Crítico de uma reentrega retida de um alerta cujo toque de 5 s já foi concluído.
+ * Publica em tópico próprio {base}/comando/buzzer (separado de led_alerta em {base}/comando):
+ *   - acao === 'on' (evento transitório de 5 s): publicado com retain: false, alerta_id (se informado)
+ *     e timestamp Unix em segundos (ts) para validação da janela TTL (TTL_COMANDO_TRANSITORIO_S) e
+ *     deduplicação em anel — evitando reentrega retida e falsos-positivos em audit_logs na reconexão.
+ *   - acao === 'off' (estado seguro persistente): publicado com retain: true para encerrar qualquer
+ *     acionamento anterior e limpar eventual mensagem retida no broker.
  */
 export async function comandoBuzzer(dispositivo, acao, alertaId = null) {
   if (!dispositivo?.device_code) return false;
   if (acao !== 'on' && acao !== 'off') return false;
   const prefixo = await prefixoMqtt(dispositivo);
   if (!prefixo) { console.warn('[alertas] Buzzer: tópico do dispositivo ' + dispositivo.device_code + ' desconhecido'); return false; }
-  const payload = acao === 'on' && alertaId ? { comando: 'buzzer', acao, alerta_id: String(alertaId) } : { comando: 'buzzer', acao };
-  return publicar(prefixo + '/comando/buzzer', payload, { retain: true });
+  const payload = { comando: 'buzzer', acao };
+  if (acao === 'on') {
+    if (alertaId) payload.alerta_id = String(alertaId);
+    payload.ts = Math.floor(Date.now() / 1000);
+  }
+  return publicar(prefixo + '/comando/buzzer', payload, { retain: acao === 'off' });
 }
 /**
  * Aviso sonoro de 5 s no buzzer (cartão microSD em falha, falha de sensor, aviso da gestão): grupos de
  * bipes curtos com pausa, 2 bipes por grupo para Atenção e 3 para Crítico, diferente do toque contínuo
- * de 5 s do alerta Crítico de medição. Sem retain: é um toque único na hora do aviso, que não substitui o último estado retido de {base}/comando/buzzer nem
- * toca de novo quando o ESP32 reconecta.
+ * de 5 s do alerta Crítico de medição. Sem retain e com ts (epoch em segundos) + alerta_id opcional:
+ * o firmware descarta entregas fora da janela TTL e deduplica bipes repetidos.
  */
 export async function comandoBipe(dispositivo, nivel = 'atencao', alertaId = null) {
   if (!dispositivo?.device_code) return false;
   const prefixo = await prefixoMqtt(dispositivo);
   if (!prefixo) { console.warn('[alertas] Bipe: tópico do dispositivo ' + dispositivo.device_code + ' desconhecido'); return false; }
-  const payload = { comando: 'buzzer', acao: 'bipe', vezes: nivel === 'critico' ? 3 : 2 };
+  const payload = { comando: 'buzzer', acao: 'bipe', vezes: nivel === 'critico' ? 3 : 2, ts: Math.floor(Date.now() / 1000) };
   if (alertaId) payload.alerta_id = String(alertaId);
   return publicar(prefixo + '/comando/buzzer', payload, { retain: false });
 }
