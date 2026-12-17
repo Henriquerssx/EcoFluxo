@@ -1,6 +1,6 @@
 # Protótipo físico — Montagem e execução
 
-Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corrente SCT-013, sensor de tensão ZMPT101B, sensor ambiental AHT10, sensor de distância VL53L0X, sensor de vibração MPU-6050, medidor de vazão ultrassônico TUF-2000M, LCD 16×2 I2C, módulo microSD, cinco LEDs e botão de troca de tela e de configuração do Wi-Fi. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../documentacao.md#342-protótipo-físico-do-projeto-offline-sprint-2).
+Guia da bancada com ESP32, sensor YF-S201, sensor de vazamento, sensor de corrente SCT-013, sensor de tensão ZMPT101B, sensor ambiental AHT10, sensor de distância VL53L0X, sensor de vibração MPU-6050, medidor de vazão ultrassônico TUF-2000M, LCD 16×2 I2C, módulo microSD, cinco LEDs e botão de troca de tela e de configuração do Wi-Fi. O funcionamento, a modularização e os casos de teste estão na [seção 3.4.2 da documentação](../documentacao.md#342-protótipo-físico-do-projeto-offline).
 
 ## Materiais e conexões
 

@@ -2,7 +2,7 @@
 
 **Projeto:** EcoFluxo | **Grupo:** HydroVolt (Grupo 1) | **Parceiro:** JLL  
 **Requisitos vinculados:** `RF01`, `RF03`, `RF05`, `RF07`, `RF08`, `RN01`, `RNF06`, `RNF07`  
-**Data:** 01/12/2026 *(atualizado em 16/12/2026 — Card #275)*
+**Data:** 01/12/2026 *(atualizado em 16/12/2026)*
 
 ---
 
@@ -65,7 +65,7 @@ Assim que o deploy em nuvem estiver publicado:
 
 ---
 
-## 4. Hardening de Segurança IoT (Firmware, MQTT, Portal Wi-Fi e Sincronização — Card #275)
+## 4. Hardening de Segurança IoT (Firmware, MQTT, Portal Wi-Fi e Sincronização)
 
 Consolidação das correções aplicadas no firmware (`src/firmware/prototipo-fisico/sketch/`) e no backend (`src/backend/`) em resposta à revisão de segurança IoT da Sprint 5 (autenticação/autorização MQTT, portal cativo HTTP, comandos transitórios vs. retidos, sincronização e integridade de armazenamento).
 
