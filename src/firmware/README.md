@@ -44,12 +44,17 @@ src/firmware/
 │   ├── diagram.json                  # Circuito no Wokwi
 │   └── libraries.txt                 # Lista de bibliotecas do Wokwi (LiquidCrystal I2C)
 └── prototipo-fisico/                 # Protótipo físico modular (Sprints 2 a 4)
+    ├── testes/                       # Testes unitários no PC (Unity + g++); não vão para o ESP32
+    │   ├── rodar_testes.sh           # Compila e roda todos os testes_*.cpp
+    │   ├── testes_tempo.cpp          # Estrutura Espera (tempo.h) e virada do millis()
+    │   └── unity/                    # Unity v2.7.0 (unity.c, unity.h, unity_internals.h e licença MIT)
     └── sketch/
         ├── sketch.ino                # Esqueleto principal: setup, loop, ciclo e watchdog
-        ├── sketch.yaml               # Configuração padrão da placa (esp32:esp32:esp32)
+        ├── sketch.yaml               # Placa padrão (esp32:esp32:esp32) e perfil ci com versões fixas
         ├── config.h                  # Seleção de perfil (#define PERFIL), pinos e parâmetros
         ├── segredos.example.h        # Modelo de credenciais sem segredos reais (copiar para segredos.h)
         ├── ciclo.h                   # Identificação de períodos fechados
+        ├── tempo.h                   # Esperas por tempo decorrido, seguras na virada do millis()
         ├── hora.h / hora.cpp         # Fuso horário (UTC-3) e carimbo NTP
         ├── reinicio.h / reinicio.cpp # Motivo de reset, modo degradado e heap mínimo
         ├── sensor.h                  # Contrato comum (struct Sensor)
@@ -211,6 +216,21 @@ Segurança do portal: ele só atende pela própria rede `EcoFluxo` (nunca pela r
 ### 6. Executar o protótipo simulado (Wokwi)
 
 O simulador da Sprint 1 está disponível online em [wokwi.com/projects/478420812394755073](https://wokwi.com/projects/478420812394755073) e espelhado localmente em [`prototipo-wokwi/`](prototipo-wokwi/) (`prototipo-wokwi.ino`, `sketch.yaml`, `diagram.json` e `libraries.txt`), podendo também ser verificado diretamente na Arduino IDE ou com `arduino-cli compile src/firmware/prototipo-wokwi`.
+
+### 7. Testes unitários e compilação no CI
+
+Os testes de [`prototipo-fisico/testes/`](prototipo-fisico/testes/) usam a biblioteca **Unity** (v2.7.0, copiada em `testes/unity/`) e são compilados com `g++` no PC. Só entra nos testes o código do `sketch/` que compila sem `Arduino.h` (hoje, o `tempo.h`). A Unity não é gravada no ESP32 e não altera flash nem RAM do dispositivo.
+
+```sh
+sh src/firmware/prototipo-fisico/testes/rodar_testes.sh
+```
+
+O script exige `gcc` e `g++` no PATH (no Windows, por exemplo, MSYS2 com o pacote `mingw-w64-ucrt-x86_64-gcc`, ou um contêiner `gcc:14`) e termina com código diferente de zero se algum teste falhar. Para um teste novo, basta criar `testes/testes_<assunto>.cpp` com um `main` que chame `UNITY_BEGIN()`, `RUN_TEST(...)` e `UNITY_END()`.
+
+No GitLab, o `.gitlab-ci.yml` roda dois jobs do firmware a cada push:
+
+* **`firmware_tests`:** imagem `gcc:14`, executa o `rodar_testes.sh`.
+* **`firmware_build`:** instala o `arduino-cli` 1.6.0, copia `segredos.example.h` para `segredos.h` só dentro do job e compila com o perfil `ci` do `sketch.yaml`, que fixa o core `esp32:esp32` 3.3.12 e as bibliotecas. O tamanho do binário aparece no log (`Sketch uses ... bytes`). Para reproduzir localmente: `arduino-cli compile --profile ci sketch`, a partir de `src/firmware/prototipo-fisico/`.
 
 ---
 

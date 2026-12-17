@@ -9,6 +9,7 @@
 #include "reinicio.h"
 #include "rede.h"
 #include "alerta.h"
+#include "tempo.h"
 
 const uint8_t LCD_ENDERECO = 0x27;    // se nao funcionar, troque 0x27 por 0x3F
 static LiquidCrystal_I2C lcd(LCD_ENDERECO, 16, 2);
@@ -49,7 +50,7 @@ const uint32_t TESTE_LAMPADAS_MS = 1000;       // todos os LEDs acesos apos a in
 
 bool lcdOk = true;
 static uint8_t ultimaMascara = 0xFF;           // forca a primeira escrita nos LEDs
-static uint32_t fimTesteLampadas = 0;
+static Espera testeLampadas;                   // todos os LEDs acesos por TESTE_LAMPADAS_MS apos o setup()
 
 // ---------- LCD ----------
 
@@ -231,9 +232,9 @@ void iniciaLeds() {
   }
 }
 
-// Marca ate quando todos os LEDs ficam acesos no teste de lampadas.
+// Comeca o teste de lampadas: todos os LEDs acesos por TESTE_LAMPADAS_MS a partir de agora.
 void iniciaTesteLampadas(uint32_t agora) {
-  fimTesteLampadas = agora + TESTE_LAMPADAS_MS;
+  testeLampadas.inicia(agora);
 }
 
 // Aplica a mascara aos pinos, sem reescrever se nada mudou.
@@ -259,7 +260,7 @@ static uint8_t mascaraBranco(uint32_t agora) {
 // Escolhe a combinacao de LEDs conforme as falhas ativas, sem bloquear o loop.
 void atualizaLeds(uint32_t agora) {
   uint8_t mascara;
-  if (agora < fimTesteLampadas) {
+  if (!testeLampadas.liberada(agora, TESTE_LAMPADAS_MS)) {
     mascara = MASCARA_TESTE;
   } else {
     // Combinacoes das falhas ativas: primeiro as dos sensores, depois as do sistema.

@@ -336,7 +336,11 @@ uint32_t buscaAmostra(uint8_t sensor, uint32_t alvo) {
   LinhaCsv l;
   uint32_t prox;
   uint32_t lo = 0, hi = tamanho[sensor];   // lo e sempre inicio de linha; a resposta fica em [lo, hi]
+  // Cartao com mau contato: cada leitura pode esperar o timeout do driver, e a busca inteira passaria
+  // do prazo do watchdog. Os dois lacos alimentam o watchdog uma vez por volta; isso so e seguro
+  // porque ambos sempre avancam (a busca binaria reduz hi - lo; a linear sempre leva o >= prox > o).
   while (hi - lo > 2 * TAM_LINHA_CSV) {
+    esp_task_wdt_reset();
     uint32_t meio = lo + (hi - lo) / 2;
     // Inicio da linha seguinte ao meio.
     if (!abreLeitura(sensor) || !leitor.seek(meio)) return lo;
@@ -361,6 +365,7 @@ uint32_t buscaAmostra(uint8_t sensor, uint32_t alvo) {
   // Trecho curto: busca linear a partir de lo.
   uint32_t o = lo;
   while (o < tamanho[sensor]) {
+    esp_task_wdt_reset();
     ResultadoLinha r = leLinhaSensor(sensor, o, buf, l, &prox);
     if (r == LINHA_OK && l.amostra >= alvo) return o;
     if (r != LINHA_OK && r != LINHA_INVALIDA) return o;   // fim (linha em escrita) ou erro
