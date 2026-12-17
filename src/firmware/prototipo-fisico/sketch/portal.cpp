@@ -13,6 +13,19 @@ static WebServer servidor(80);
 static DNSServer dns;
 static bool rotasRegistradas = false;
 
+// Cabecalhos defensivos aplicados em todas as respostas do portal (RNF06).
+static void enviaCabecalhosSeguranca() {
+  servidor.sendHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0", true);
+  servidor.sendHeader("Pragma", "no-cache", true);
+  servidor.sendHeader("X-Frame-Options", "DENY", true);
+  servidor.sendHeader("X-Content-Type-Options", "nosniff", true);
+  servidor.sendHeader("Referrer-Policy", "no-referrer", true);
+  servidor.sendHeader("Content-Security-Policy",
+                      "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; "
+                      "form-action 'self'; frame-ancestors 'none'",
+                      true);
+}
+
 // ---------- Envio da pagina em pedacos ----------
 
 // Junta o texto num buffer na pilha e manda um pedaco (chunk) a cada TAM_PEDACO bytes.
@@ -23,6 +36,7 @@ class Pagina {
 
   // Comeca a resposta com tamanho desconhecido: o servidor usa chunked e fecha no fim.
   explicit Pagina(int codigoHttp) {
+    enviaCabecalhosSeguranca();
     servidor.setContentLength(CONTENT_LENGTH_UNKNOWN);
     servidor.send(codigoHttp, "text/html; charset=utf-8", "");
   }
@@ -94,8 +108,6 @@ static void abreHtml(Pagina& p, bool atualizaSozinha) {
         "button{margin-top:22px;width:100%;padding:14px;font:600 16px system-ui,sans-serif;color:#fff;"
         "background:#0B4A5A;border:0;border-radius:999px}"
         "button:active{background:#083B48}"
-        ".b2{display:block;margin-top:12px;padding:12.5px;text-align:center;border:1.5px solid #0B4A5A;"
-        "border-radius:999px;color:#0B4A5A}.b2:active{background:#E9EEEF}"
         "a{color:#0E8F85;font-weight:600;text-decoration:none}"
         ".n{margin:20px 0 24px;color:#44575E;font-size:13px}.n p{margin:0 0 10px;color:#44575E}"
         ".av{margin:0 0 18px;padding:12px 14px;border-radius:12px;background:#FFF6E0;color:#5C4300;font-size:14px}"
@@ -142,15 +154,75 @@ static void enviaMensagem(int codigoHttp, const char* titulo, const char* texto,
 // web nao pode ficar acessivel por ela: o pedido que chega por outra interface e recusado.
 static bool pelaRedeDoPortal() {
   if (servidor.client().localIP() == WiFi.softAPIP()) return true;
+  Serial.println("!!! Portal: requisicao recusada fora da interface AP");
+  enviaCabecalhosSeguranca();
   servidor.send(403, "text/plain", "");
   return false;
 }
 
-// Pedido que altera algo precisa do codigo da sessao do portal (muda a cada abertura pelo botao):
-// outra pagina aberta no celular nao consegue trocar a rede.
+// Confere se o cabecalho Host corresponde exatamente ao IP do SoftAP (com ou sem :80).
+// Impede DNS rebinding em GET (evita exposicao do token de 128 bits) e exige Host presente em POST.
+static bool hostDoPortal() {
+  IPAddress ip = WiFi.softAPIP();
+  char hostSemPorta[20];
+  char hostComPorta[24];
+  snprintf(hostSemPorta, sizeof(hostSemPorta), "%u.%u.%u.%u", ip[0], ip[1], ip[2], ip[3]);
+  snprintf(hostComPorta, sizeof(hostComPorta), "%s:80", hostSemPorta);
+  String host = servidor.header("Host");
+  return host.length() > 0 &&
+         (strcmp(host.c_str(), hostSemPorta) == 0 || strcmp(host.c_str(), hostComPorta) == 0);
+}
+
+// Valida Host (obrigatorio, contra DNS rebinding) e Origin/Referer (contra CSRF / requisicao
+// forjada de outra origem) em todas as rotas POST que alteram estado do dispositivo.
+static bool origemDoPortal() {
+  if (!hostDoPortal()) {
+    Serial.println("!!! Portal: requisicao recusada (cabecalho Host ausente ou invalido)");
+    enviaMensagem(403, "Origem n&atilde;o autorizada",
+                  "Acesse o portal diretamente pelo endere&ccedil;o exibido no display.", nullptr, true);
+    return false;
+  }
+
+  IPAddress ip = WiFi.softAPIP();
+  char origemSemPorta[28];
+  char origemComPorta[32];
+  snprintf(origemSemPorta, sizeof(origemSemPorta), "http://%u.%u.%u.%u", ip[0], ip[1], ip[2], ip[3]);
+  snprintf(origemComPorta, sizeof(origemComPorta), "%s:80", origemSemPorta);
+
+  String origin = servidor.header("Origin");
+  if (origin.length() > 0) {
+    if (strcmp(origin.c_str(), origemSemPorta) != 0 && strcmp(origin.c_str(), origemComPorta) != 0) {
+      Serial.println("!!! Portal: requisicao recusada (cabecalho Origin de outra origem)");
+      enviaMensagem(403, "Origem n&atilde;o autorizada",
+                    "Requisi&ccedil;&atilde;o bloqueada por origem inv&aacute;lida.", nullptr, true);
+      return false;
+    }
+    return true;
+  }
+
+  String referer = servidor.header("Referer");
+  if (referer.length() > 0) {
+    size_t lenSem = strlen(origemSemPorta);
+    size_t lenCom = strlen(origemComPorta);
+    const char* ref = referer.c_str();
+    bool okSem = strncmp(ref, origemSemPorta, lenSem) == 0 && (ref[lenSem] == '\0' || ref[lenSem] == '/');
+    bool okCom = strncmp(ref, origemComPorta, lenCom) == 0 && (ref[lenCom] == '\0' || ref[lenCom] == '/');
+    if (!okSem && !okCom) {
+      Serial.println("!!! Portal: requisicao recusada (cabecalho Referer de outra origem)");
+      enviaMensagem(403, "Origem n&atilde;o autorizada",
+                    "Requisi&ccedil;&atilde;o bloqueada por refer&ecirc;ncia inv&aacute;lida.", nullptr, true);
+      return false;
+    }
+  }
+  return true;
+}
+
+// Pedido que altera algo precisa do codigo da sessao do portal (128 bits, muda a cada abertura
+// pelo botao e apos salvar): outra pagina aberta no celular nao consegue trocar a rede.
 static bool comToken() {
   String t = servidor.arg("t");
   if (tokenPortalValido(t.c_str())) return true;
+  Serial.println("!!! Portal: requisicao recusada (token de sessao ausente ou invalido)");
   enviaMensagem(403, "Sess&atilde;o expirada",
                 "Abra a p&aacute;gina de novo pelo endere&ccedil;o do display e repita a opera&ccedil;&atilde;o.",
                 nullptr, true);
@@ -223,6 +295,7 @@ static void redireciona(const char* caminho, int codigo = 302) {
   char url[48];
   IPAddress ip = WiFi.softAPIP();
   snprintf(url, sizeof(url), "http://%u.%u.%u.%u%s", ip[0], ip[1], ip[2], ip[3], caminho);
+  enviaCabecalhosSeguranca();
   servidor.sendHeader("Location", url, true);
   servidor.send(codigo, "text/plain", "");
 }
@@ -306,6 +379,7 @@ static void linhaEtapa(Pagina& p, uint8_t n, const char* nome, const SituacaoTes
 // Progresso do teste: Wi-Fi -> IP obtido -> plataforma conectada. Atualiza sozinha enquanto testa.
 static void trataStatus() {
   if (!pelaRedeDoPortal()) return;
+  if (!hostDoPortal()) return redireciona("/");
   SituacaoTeste s = situacaoTeste();
   if (s.resultado == TESTE_PARADO) return redireciona("/");
   Pagina p(200);
@@ -339,7 +413,9 @@ static void trataStatus() {
       campoToken(p);
       p.add("<button type='submit' class='b3'>Usar esta rede assim mesmo</button></form>");
     }
-    p.add("<a class='b2' href='/?novo=1'>Tentar de novo</a>");
+    p.add("<form method='POST' action='/novo'>");
+    campoToken(p);
+    p.add("<button type='submit' class='b3'>Tentar de novo</button></form>");
   }
   p.add("</main></body></html>");
 }
@@ -348,13 +424,10 @@ static void trataStatus() {
 // de uma rede que nao aparece e a senha.
 static void trataInicio() {
   if (!pelaRedeDoPortal()) return;
+  if (!hostDoPortal()) return redireciona("/");
   SituacaoTeste s = situacaoTeste();
-  if (s.resultado == TESTE_ANDAMENTO || s.resultado == TESTE_OK) return redireciona("/status");
-  if (s.resultado == TESTE_FALHOU) {
-    // So o botao "Tentar de novo" (/?novo=1) descarta o resultado. Uma visita automatica a "/"
-    // (teste de portal cativo do celular) volta para o resultado, sem apagar a falha.
-    if (!servidor.hasArg("novo")) return redireciona("/status");
-    encerraTesteRede();
+  if (s.resultado == TESTE_ANDAMENTO || s.resultado == TESTE_OK || s.resultado == TESTE_FALHOU) {
+    return redireciona("/status");
   }
   ligaDns();
   int16_t qtd = WiFi.scanComplete();
@@ -405,7 +478,9 @@ static void trataInicio() {
         "autocomplete='off' placeholder='Rede oculta ou que n&atilde;o aparece'></label>"
         "<label>Senha<input name='senha' type='password' maxlength='63' placeholder='Vazia para rede aberta'>"
         "</label><button type='submit'>Testar e salvar</button></form>"
-        "<a class='b2' href='/procurar'>Procurar redes de novo</a>"
+        "<form method='POST' action='/procurar'>");
+  campoToken(p);
+  p.add("<button type='submit' class='b3'>Procurar redes de novo</button></form>"
         "<div class='n'><p>Antes de salvar, o medidor testa a rede: senha, endere&ccedil;o IP e conex&atilde;o com a "
         "plataforma. Se algo falhar, a p&aacute;gina mostra onde e a rede atual continua valendo. Sem reiniciar o "
         "medidor; a medi&ccedil;&atilde;o continua normalmente.</p></div>"
@@ -415,7 +490,7 @@ static void trataInicio() {
 // Recebe a rede e a senha, confere a compatibilidade e comeca o teste (rede.cpp). Os valores
 // passam por String (API do WebServer) so durante o pedido e sao copiados para buffers fixos.
 static void trataSalvar() {
-  if (!pelaRedeDoPortal() || !comToken()) return;
+  if (!pelaRedeDoPortal() || !origemDoPortal() || !comToken()) return;
   SituacaoTeste s = situacaoTeste();
   if (s.resultado == TESTE_ANDAMENTO || s.resultado == TESTE_OK) return redireciona("/status", 303);
   if (WiFi.scanComplete() == WIFI_SCAN_RUNNING) {
@@ -488,23 +563,48 @@ static void trataSalvar() {
 
 // Depois de uma falha so na plataforma (o Wi-Fi funcionou): grava a rede assim mesmo.
 static void trataUsar() {
-  if (!pelaRedeDoPortal() || !comToken()) return;
+  if (!pelaRedeDoPortal() || !origemDoPortal() || !comToken()) return;
   usaRedeTestada();
   redireciona("/status", 303);
+}
+
+// Reinicia a busca de redes por POST autenticado (evita DoS de scan via GET de outra origem).
+static void trataProcurar() {
+  if (!pelaRedeDoPortal() || !origemDoPortal() || !comToken()) return;
+  if (situacaoTeste().resultado != TESTE_ANDAMENTO) procuraRedes();
+  redireciona("/", 303);
+}
+
+// Descarta o resultado de um teste que falhou por POST autenticado e volta ao formulario.
+static void trataNovo() {
+  if (!pelaRedeDoPortal() || !origemDoPortal() || !comToken()) return;
+  if (situacaoTeste().resultado == TESTE_FALHOU) encerraTesteRede();
+  redireciona("/", 303);
+}
+
+static void trataMetodoNaoPermitido() {
+  if (!pelaRedeDoPortal()) return;
+  Serial.println("!!! Portal: metodo HTTP nao permitido em rota de alteracao");
+  enviaCabecalhosSeguranca();
+  servidor.sendHeader("Allow", "POST", true);
+  servidor.send(405, "text/plain", "Method Not Allowed");
 }
 
 static void registraRotas() {
   if (rotasRegistradas) return;
   rotasRegistradas = true;
+  static const char* CABECALHOS_PORTAL[] = {"Origin", "Referer", "Host"};
+  servidor.collectHeaders(CABECALHOS_PORTAL, 3);
   servidor.on("/", HTTP_GET, trataInicio);
   servidor.on("/status", HTTP_GET, trataStatus);
-  servidor.on("/procurar", HTTP_GET, []() {
-    if (!pelaRedeDoPortal()) return;
-    if (situacaoTeste().resultado != TESTE_ANDAMENTO) procuraRedes();
-    redireciona("/");
-  });
+  servidor.on("/procurar", HTTP_POST, trataProcurar);
+  servidor.on("/procurar", HTTP_GET, trataMetodoNaoPermitido);
+  servidor.on("/novo", HTTP_POST, trataNovo);
+  servidor.on("/novo", HTTP_GET, trataMetodoNaoPermitido);
   servidor.on("/salvar", HTTP_POST, trataSalvar);
+  servidor.on("/salvar", HTTP_GET, trataMetodoNaoPermitido);
   servidor.on("/usar", HTTP_POST, trataUsar);
+  servidor.on("/usar", HTTP_GET, trataMetodoNaoPermitido);
   // Portal cativo: qualquer outro endereco (testes de conexao do Android/iOS) vai para a pagina.
   servidor.onNotFound(redirecionaParaPagina);
 }

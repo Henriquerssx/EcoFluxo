@@ -72,7 +72,7 @@
 //                       VCC -> 5V | GND -> GND
 // LEDs (cada um com resistor proprio, catodo no GND):
 //   verde GPIO 33 | amarelo GPIO 25 | vermelho GPIO 26 | azul GPIO 32 | branco GPIO 4
-// Buzzer ativo: GPIO 13 (ON/OFF por comando MQTT retido em {base}/comando/buzzer;
+// Buzzer ativo: GPIO 13 (em {base}/comando/buzzer: ON transitorio sem retain + ts, OFF retido;
 //   inicia desligado, toca continuamente por 5 s ao receber ON e desliga sozinho ou ao receber OFF)
 // Botao: GPIO 35, com pull-up de 10k no 3V3, botao do pull-up ao GND,
 //   10k do pull-up ao pino e capacitor de 100nF do pino ao GND; leitura por ADC com

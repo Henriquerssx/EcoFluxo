@@ -433,12 +433,16 @@ static void publicaPedido(uint32_t agora) {
 }
 
 void aoReceberSync(const RespostaSync& r) {
-  if (!aguardandoResposta) return;   // resposta repetida de um pedido ja atendido
+  if (!aguardandoResposta || pedidoAtual == 0) {
+    Serial.println("Resposta de sincronizacao ignorada: fora da janela de espera");
+    return;
+  }
   if (r.pedido != pedidoAtual) {     // de outro pedido (antigo) ou publicada por outro cliente
     Serial.println("Resposta de sincronizacao ignorada: nao corresponde ao pedido em curso");
     return;
   }
   aguardandoResposta = false;
+  pedidoAtual = 0;
 
   // Numeracao: cartao nao lido (NUM_PENDENTE) ou vazio (NUM_PROVISORIA).
   uint32_t base = 0;
@@ -508,6 +512,7 @@ static void novaSessao() {
   }
   conferindo = false;
   aguardandoResposta = false;
+  pedidoAtual = 0;
   precisaPedido = true;
   estado = AGUARDANDO_SYNC;
 }

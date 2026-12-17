@@ -169,14 +169,23 @@ export function receberMensagem(topico, payload) {
     return;
   }
   if (t.subtopico === 'evento/comando') {
-    // Comandos que o ESP32 descartou (fila de 4 cheia: sai o mais antigo; fragmentados ou grandes
-    // demais): ficam na trilha de auditoria, com o dispositivo e a quantidade.
+    // Comandos que o ESP32 descartou (fila de 4 cheia, fragmentados, grandes demais, tópico
+    // incompatível, retidos transitórios, expirados por TTL ou duplicados): ficam na trilha de
+    // auditoria, com o dispositivo, quantidade e (quando informado pelo firmware) motivo e origem.
     const n = obj?.descartados;
     if (typeof obj?.device_id !== 'string' || !Number.isInteger(n) || n < 1 || n > 1000000) { estadoIngestao.rejeitadas++; return; }
     if (!origemConfere(obj.device_id, prefixo)) return;
+    const detalhes = {
+      device_id: obj.device_id,
+      descartados: n,
+      total: Number.isInteger(obj.total) ? obj.total : null,
+      uptime_s: Number.isInteger(obj.uptime_s) ? obj.uptime_s : null,
+    };
+    if (typeof obj.motivo === 'string' && /^[a-z0-9_]{1,48}$/.test(obj.motivo)) detalhes.motivo = obj.motivo;
+    if (obj.origem === 'led' || obj.origem === 'buzzer') detalhes.origem = obj.origem;
     auditar(null, {
       acao: 'comando_descartado', resultado: 'falha', rota: 'mqtt ' + prefixo + '/evento/comando',
-      detalhes: { device_id: obj.device_id, descartados: n, total: Number.isInteger(obj.total) ? obj.total : null, uptime_s: Number.isInteger(obj.uptime_s) ? obj.uptime_s : null },
+      detalhes,
     });
     return;
   }
