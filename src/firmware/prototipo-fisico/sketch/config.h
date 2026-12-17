@@ -166,6 +166,7 @@ const uint8_t ENVIO_JANELA = 8;                 // mensagens aguardando PUBACK a
 const uint8_t ENVIO_LINHAS_POR_LOOP = 4;        // linhas lidas do cartao por chamada no loop()
 const uint32_t ENVIO_PRAZO_PUBACK_MS = 15000;   // sem PUBACK nesse prazo: reenvia a partir do cursor confirmado
 const uint32_t SYNC_REPETE_MS = 30000;          // sem resposta da sincronizacao: repete o pedido
+const uint32_t ESPERA_ERRO_SD_MS = 1000;        // apos erro de leitura do cartao: nova leitura so depois disso
 // Em dia com a plataforma: confere de novo a cada SYNC_PERIODICO_MS. Recupera o que o backend perdeu
 // depois do PUBACK (fila em memoria descartada ou backend reiniciado), sem esperar uma nova conexao.
 const uint32_t SYNC_PERIODICO_MS = 600000;      // 10 min
