@@ -114,7 +114,7 @@ export const DIC_EN: Record<string, string> = {
   'Gestor(a) de facilities': 'Facilities manager', 'Consultor(a) de sustentabilidade ESG': 'ESG sustainability consultant', 'Técnico(a) de manutenção': 'Maintenance technician',
   'Se precisar destes dados, fale com a gestão de facilities.': 'If you need this data, talk to facilities management.',
   // Verificação em 2 etapas (2FA)
-  'Verificação em 2 etapas': 'Two-step verification', 'Segurança (2FA)': 'Security (2FA)', 'Segurança da conta (2FA)': 'Account security (2FA)', 'Voltar ao painel': 'Back to dashboard',
+  'Verificação em 2 etapas': 'Two-step verification', 'Segurança (2FA)': 'Security (2FA)', 'Manual de instruções': 'Instruction manual', 'Segurança da conta (2FA)': 'Account security (2FA)', 'Voltar ao painel': 'Back to dashboard',
   'Ao entrar, além da senha, a plataforma pede um código do seu aplicativo autenticador (Google Authenticator, Authy ou Microsoft Authenticator).': 'When you sign in, besides the password, the platform asks for a code from your authenticator app (Google Authenticator, Authy or Microsoft Authenticator).',
   'Carregando…': 'Loading…', 'A verificação em 2 etapas está desativada.': 'Two-step verification is disabled.', 'Como confirmar': 'How to confirm',
   'Ativar verificação em 2 etapas': 'Enable two-step verification', 'Preparando QR Code…': 'Preparing QR code…', 'Desativar verificação em 2 etapas': 'Disable two-step verification',

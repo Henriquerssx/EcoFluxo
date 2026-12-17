@@ -327,6 +327,8 @@ export default function Painel({ inicial = 'visao' }: { inicial?: Tela }) {
               <div className="sep" />
               <button onClick={recarregar}><Icone n="refresh" cls="sm" />{t('Atualizar agora')}</button>
               <button onClick={() => { setMenu(false); location.assign('/seguranca'); }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>{t('Segurança (2FA)')}</button>
+              {/* Manual interativo de montagem (document/outros/manual-interativo), servido de public/. Abre em outra aba para não perder o painel. */}
+              <button onClick={() => { setMenu(false); window.open('/manual-interativo.html', '_blank', 'noopener'); }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z" /><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" /></svg>{t('Manual de instruções')}</button>
               <button onClick={() => { setMenu(false); void sair(); }}><Icone n="logout" cls="sm" />{t('Sair')}</button>
             </div>
           ) : null}

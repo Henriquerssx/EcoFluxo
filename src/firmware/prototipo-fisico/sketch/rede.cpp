@@ -526,10 +526,11 @@ void iniciaRede() {
 static void novoToken() {
   uint8_t bytes[16];
   esp_fill_random(bytes, sizeof(bytes));
-  static const char DIG_HEX[] = "0123456789abcdef";
+  // HEX e uma macro definida por Print.h no core Arduino-ESP32.
+  static const char DIGITOS_HEXADECIMAIS[] = "0123456789abcdef";
   for (uint8_t i = 0; i < 16; i++) {
-    token[i * 2] = DIG_HEX[bytes[i] >> 4];
-    token[i * 2 + 1] = DIG_HEX[bytes[i] & 0x0F];
+    token[i * 2] = DIGITOS_HEXADECIMAIS[bytes[i] >> 4];
+    token[i * 2 + 1] = DIGITOS_HEXADECIMAIS[bytes[i] & 0x0F];
   }
   token[32] = '\0';
   memset(bytes, 0, sizeof(bytes));
