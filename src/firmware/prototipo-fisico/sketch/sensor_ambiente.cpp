@@ -3,14 +3,12 @@
 
 #if USA_AMBIENTE
 
-#include <math.h>
 #include <Wire.h>
-#include <Adafruit_AHTX0.h>
 #include "sensor_ambiente.h"
 #include "barramento.h"
 #include "saidas.h"
 
-// Sensor ambiental AHT10 (temperatura e umidade relativa), I2C no endereco fixo 0x38.
+// Sensor ambiental AHT10 (temperatura e umidade relativa), I2C no endereco 0x38.
 //
 // Fica no segundo barramento I2C do ESP32 (Wire1), separado do LCD: o adaptador do LCD tem
 // pull-ups para 5 V no seu barramento, e este fica so em 3,3 V. O Wire1 e iniciado no setup()
@@ -29,46 +27,37 @@ static const char SENSOR_ID[] = "AHT10";
 // Espera pelo Wire1 quando o sensor de presenca esta usando o barramento.
 static const uint32_t ESPERA_WIRE1_MS = 300;
 
-static const uint8_t ENDERECO = 0x38;   // fixo no AHT10
+static const uint8_t MASCARA_FALHA_AMBIENTE[] = {
+  LED_A | LED_R | LED_Z,   // 0: sensor ambiente sem resposta ou fora da faixa
+};
 
-// Faixas de operacao do AHT10. Fora delas a leitura e tratada como falha.
-static const float TEMP_MIN_C = -40.0f;
-static const float TEMP_MAX_C = 85.0f;
-static const float UMID_MIN = 0.0f;
-static const float UMID_MAX = 100.0f;
-
-static Adafruit_AHTX0 aht;
-static bool conectado = false;          // begin() ja teve sucesso
-
-// Capturado no fim de cada janela e usado em fecha().
-static float temperatura = 0.0f;
-static float umidade = 0.0f;
-static bool falhaSensor = false;        // sem resposta no I2C ou fora da faixa
-static bool falhaPeriodo = false;
-static bool falhaSensorAntes = false;
+SensorAmbiente::SensorAmbiente(uint8_t endereco_)
+    : Sensor(SENSOR_ID, "ambiente", "/telemetria_ambiente.csv", "temperatura_ambiente",
+             sizeof(MASCARA_FALHA_AMBIENTE), MASCARA_FALHA_AMBIENTE),
+      endereco(endereco_) {}
 
 // Inicializa o AHT10 no Wire1 (a biblioteca espera ~40 ms na inicializacao).
-static bool conecta() {
-  conectado = aht.begin(&Wire1, 0, ENDERECO);
+bool SensorAmbiente::conecta() {
+  conectado = aht.begin(&Wire1, 0, endereco);
   return conectado;
 }
 
 // Verifica se o sensor ainda responde no endereco.
-static bool responde() {
+bool SensorAmbiente::responde() {
   if (!conectado) return false;
-  Wire1.beginTransmission(ENDERECO);
+  Wire1.beginTransmission(endereco);
   return Wire1.endTransmission() == 0;
 }
 
 // O Wire1 ja foi iniciado no setup() (barramento.h).
-static void inicia() {
+void SensorAmbiente::inicia() {
   bool ok = false;
   if (travaWire1(ESPERA_WIRE1_MS)) {
     ok = conecta();
     liberaWire1();
   }
   if (ok) {
-    Serial.println("AHT10 (temperatura e umidade) no endereco 0x38");
+    Serial.printf("AHT10 (temperatura e umidade) no endereco 0x%02X\n", endereco);
     return;
   }
   Serial.println("!!! Sensor ambiente nao iniciado (confira SDA no GPIO 16, SCL no GPIO 17 e 3V3)");
@@ -76,28 +65,22 @@ static void inicia() {
 
 // Le o periodo. Se o sensor parou de responder, tenta reconecta-lo (o begin() da biblioteca
 // espera ~40 ms, so na tentativa de reconexao). Sem o barramento no prazo, o periodo e
-// marcado como falha.
-static void captura(uint32_t decorridoMs, bool janelaAtrasada) {
+// marcado como falha. A faixa de operacao e conferida em CalculoAmbiente.
+void SensorAmbiente::captura(uint32_t decorridoMs, bool janelaAtrasada) {
   (void)decorridoMs;
   bool travou = travaWire1(ESPERA_WIRE1_MS);
-  bool ok = travou && (responde() || conecta());
-  if (ok) {
+  bool lida = travou && (responde() || conecta());
+  float t = NAN, u = NAN;
+  if (lida) {
     sensors_event_t evUmid, evTemp;
-    ok = aht.getEvent(&evUmid, &evTemp);
-    float t = evTemp.temperature;
-    float u = evUmid.relative_humidity;
-    ok = ok && !isnan(t) && !isnan(u) && t >= TEMP_MIN_C && t <= TEMP_MAX_C &&
-         u >= UMID_MIN && u <= UMID_MAX;
-    if (ok) {
-      temperatura = t;
-      umidade = u;
-      wire1Respondeu();
-    }
+    lida = aht.getEvent(&evUmid, &evTemp);
+    t = evTemp.temperature;
+    u = evUmid.relative_humidity;
   }
+  calculo.captura(lida, t, u, janelaAtrasada);
+  bool falhaSensor = calculo.falhaDoSensor();
+  if (!falhaSensor) wire1Respondeu();
   if (travou) liberaWire1();
-
-  falhaSensor = !ok;
-  falhaPeriodo = janelaAtrasada || falhaSensor;
 
   if (falhaSensor != falhaSensorAntes) {   // aviso so na mudanca de estado
     Serial.println(falhaSensor ? "!!! Sensor ambiente sem resposta ou leitura fora da faixa"
@@ -105,43 +88,5 @@ static void captura(uint32_t decorridoMs, bool janelaAtrasada) {
     falhaSensorAntes = falhaSensor;
   }
 }
-
-static void fecha(Leitura& r) {
-  r.falha = falhaPeriodo;
-  // Em falha, grava os ultimos valores validos com STATUS_SENSOR_FAULT (RN08). A temperatura
-  // e sempre a ultima medicao do periodo: e o tipoRestauro (so recupera amostra e boot_id).
-  r.n = 0;
-  r.med[r.n++] = {"umidade_relativa", "%", umidade, 1, 0};
-  r.med[r.n++] = {"temperatura_ambiente", "C", temperatura, 1, 0};
-
-  // Uma tela: "Temp. e umidade" / "24.3 C  55%" (com o simbolo de grau). Pior caso: "-40.0 C  100%".
-  r.nTelas = 1;
-  snprintf(r.tela[0][0], TAM_TEXTO_LCD, "Temp. e umidade");
-  if (falhaPeriodo) snprintf(r.tela[0][1], TAM_TEXTO_LCD, "SEM LEITURA");
-  else snprintf(r.tela[0][1], TAM_TEXTO_LCD, "%.1f" GRAU_LCD "C  %.0f%%", temperatura, umidade);
-}
-
-// Informa se a falha i esta ativa (0: sem resposta ou fora da faixa).
-static bool falhaAtiva(uint8_t i) {
-  return i == 0 && falhaSensor;
-}
-
-static const uint8_t MASCARA_FALHA_AMBIENTE[] = {
-  LED_A | LED_R | LED_Z,   // 0: sensor ambiente sem resposta ou fora da faixa
-};
-
-const Sensor sensorAmbiente = {
-  SENSOR_ID,
-  "ambiente",
-  "/telemetria_ambiente.csv",
-  "temperatura_ambiente",
-  sizeof(MASCARA_FALHA_AMBIENTE),
-  MASCARA_FALHA_AMBIENTE,
-  inicia,
-  captura,
-  fecha,
-  nullptr,   // restaura: sem total acumulado (temperatura e umidade sao lidas de novo a cada periodo)
-  falhaAtiva,
-};
 
 #endif

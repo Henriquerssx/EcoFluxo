@@ -2,10 +2,20 @@
 #include <stdint.h>
 #include <stdio.h>
 
-// Contrato entre o esqueleto (sketch, armazenamento, saidas) e cada sensor.
-// O esqueleto nao conhece nenhum sensor: so percorre a lista SENSORES (sensores.h).
-// Para incluir um sensor novo, basta criar sensor_xxx.* com uma constante Sensor
-// e acrescentar uma linha em sensores.cpp.
+// Contrato entre o esqueleto (sketch, armazenamento, saidas) e cada sensor: a classe abstrata
+// Sensor. O esqueleto nao conhece nenhum sensor: so percorre a lista SENSORES (sensores.h).
+// Cada sensor e uma classe derivada (sensor_xxx.h/.cpp) com o seu estado na propria instancia,
+// e as instancias sao criadas em sensores.cpp. Para incluir um sensor novo, basta criar a classe
+// e acrescentar uma instancia em sensores.cpp.
+//
+// Cada sensor fica em duas partes:
+//   - sensor_xxx.*: o acesso ao hardware (pinos, interrupcao, I2C, ADC, Modbus, tarefa do
+//     FreeRTOS) e os avisos na serial;
+//   - calculo_xxx.*: as contas e as regras de falha, sem Arduino.h, testadas no PC
+//     (testes/testes_sensores.cpp).
+// As telas do LCD (Leitura::tela) e as combinacoes de LEDs das falhas (mascaraFalha) continuam
+// declaradas por cada sensor, com os rotulos padronizados abaixo: o sensor so declara os textos
+// e as mascaras, e quem escreve no LCD e acende os LEDs e saidas.cpp.
 
 const uint8_t MAX_MEDICOES = 5;        // medicoes (linhas do CSV) por sensor e periodo
 const uint8_t MAX_FALHAS_SENSOR = 4;   // tipos de falha de medicao por sensor
@@ -55,26 +65,36 @@ struct Leitura {
   char tela[MAX_TELAS_SENSOR][2][TAM_TEXTO_LCD];   // linhas 1 e 2 de cada tela (ate COLUNAS_LCD cada)
 };
 
-struct Sensor {
-  const char* id;                     // sensor_id no CSV
-  const char* nome;                   // nome curto do sensor na serial (ex.: "ambiente")
-  const char* arquivo;                // CSV do sensor no cartao (ex.: "/telemetria_agua.csv")
+class Sensor {
+ public:
+  const char* const id;               // sensor_id no CSV
+  const char* const nome;             // nome curto do sensor na serial (ex.: "ambiente")
+  const char* const arquivo;          // CSV do sensor no cartao (ex.: "/telemetria_agua.csv")
   // Tipo da medicao usada para restaurar o estado apos reinicio. Deve ser a ultima
   // medicao do sensor em cada periodo, e a sua coluna "pulsos" carrega o estado.
-  const char* tipoRestauro;
+  const char* const tipoRestauro;
 
-  uint8_t nFalhas;                    // tipos de falha de medicao (ate MAX_FALHAS_SENSOR)
-  const uint8_t* mascaraFalha;        // combinacao de LEDs de cada falha (bits LED_* de saidas.h, sem LED_B)
+  const uint8_t nFalhas;              // tipos de falha de medicao (ate MAX_FALHAS_SENSOR)
+  const uint8_t* const mascaraFalha;  // combinacao de LEDs de cada falha (bits LED_* de saidas.h, sem LED_B)
 
-  void (*inicia)();                   // pinos, interrupcoes, perifericos do sensor
+  // Pinos, interrupcoes, perifericos e tarefa do sensor (no setup()).
+  virtual void inicia() = 0;
   // Fim da janela: le e zera o que o sensor acumulou. Roda antes do cartao ser consultado,
   // para que o tempo gasto no cartao nao altere a contagem deste periodo.
-  void (*captura)(uint32_t decorridoMs, bool janelaAtrasada);
+  virtual void captura(uint32_t decorridoMs, bool janelaAtrasada) = 0;
   // Monta as medicoes e as telas do LCD a partir do que foi capturado.
-  void (*fecha)(Leitura& r);
-  // Recebe a coluna "pulsos" da ultima linha tipoRestauro. nullptr: o sensor nao tem total
-  // acumulado (a medicao e refeita a cada periodo); a linha tipoRestauro continua restaurando
-  // a amostra e o boot_id.
-  void (*restaura)(uint32_t pulsos);
-  bool (*falhaAtiva)(uint8_t i);      // a falha i (0 a nFalhas-1) esta ativa?
+  virtual void fecha(Leitura& r) const = 0;
+  // Recebe a coluna "pulsos" da ultima linha tipoRestauro. O padrao nao faz nada: serve ao
+  // sensor sem total acumulado (a medicao e refeita a cada periodo); a linha tipoRestauro
+  // continua restaurando a amostra e o boot_id.
+  virtual void restaura(uint32_t pulsos) { (void)pulsos; }
+  virtual bool falhaAtiva(uint8_t i) const = 0;   // a falha i (0 a nFalhas-1) esta ativa?
+
+ protected:
+  constexpr Sensor(const char* id_, const char* nome_, const char* arquivo_,
+                   const char* tipoRestauro_, uint8_t nFalhas_, const uint8_t* mascaraFalha_)
+      : id(id_), nome(nome_), arquivo(arquivo_), tipoRestauro(tipoRestauro_),
+        nFalhas(nFalhas_), mascaraFalha(mascaraFalha_) {}
+  // As instancias sao globais (sensores.cpp) e nunca apagadas: sem destrutor virtual.
+  ~Sensor() = default;
 };

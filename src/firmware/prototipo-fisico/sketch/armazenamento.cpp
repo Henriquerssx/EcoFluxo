@@ -93,7 +93,7 @@ uint32_t bootAtual() { return bootId; }
 // Le o fim do CSV do sensor e procura, de tras para frente, a ultima linha completa do seu
 // tipoRestauro. Assim a contagem sobrevive a reinicios sem gravar nada na flash do ESP32.
 // Devolve a amostra e o boot_id dessa linha; o sensor recebe o seu estado (Sensor::restaura).
-static bool restauraSensor(const Sensor* sensor, const char* caminho, uint32_t* amostra,
+static bool restauraSensor(Sensor* sensor, const char* caminho, uint32_t* amostra,
                            uint32_t* boot) {
   File f = SD.open(caminho, FILE_READ);
   if (!f) return false;
@@ -112,7 +112,7 @@ static bool restauraSensor(const Sensor* sensor, const char* caminho, uint32_t* 
   }
   *amostra = l.amostra;
   *boot = l.boot;
-  if (sensor->restaura) sensor->restaura(l.pulsos);
+  sensor->restaura(l.pulsos);   // sem total acumulado: Sensor::restaura nao faz nada
   return true;
 }
 
@@ -193,103 +193,52 @@ bool inicioDeLinha(uint8_t sensor, uint32_t offset) {
   return leitor.read() == '\n';
 }
 
-// Le a linha que comeca em offset num arquivo aberto de tamanho tam, sem interpretar os campos.
-// LINHA_OK: buf termina em zero (sem '\n' nem '\r') e *prox aponta a linha seguinte.
-static ResultadoLinha leLinhaBruta(File& f, uint32_t tam, uint32_t offset, char* buf,
-                                   uint32_t* prox) {
-  if (offset >= tam) return LINHA_FIM;
-  if (!f.seek(offset)) return LINHA_ERRO;
-  uint32_t resta = tam - offset;
-  size_t pedir = resta < TAM_LINHA_CSV ? resta : TAM_LINHA_CSV;
-  size_t n = f.read((uint8_t*)buf, pedir);
-  if (n == 0) return LINHA_ERRO;
-  size_t fim = 0;
-  while (fim < n && buf[fim] != '\n') fim++;
-  if (fim == n) {
-    if (n < TAM_LINHA_CSV) return LINHA_FIM;   // ultima linha ainda sem '\n' (em escrita ou cortada)
-    // Linha maior que o buffer: e corrompida. Pula ate o proximo '\n'.
-    uint32_t pos = offset + n;
-    while (pos < tam) {
-      int c = f.read();
-      if (c < 0) return LINHA_ERRO;
-      pos++;
-      if (c == '\n') {
-        *prox = pos;
-        return LINHA_INVALIDA;
-      }
-    }
-    return LINHA_FIM;   // sem '\n' ate o fim: espera o resto da linha
-  }
-  *prox = offset + fim + 1;
-  buf[fim] = 0;
-  if (fim > 0 && buf[fim - 1] == '\r') buf[fim - 1] = 0;   // cabecalho gravado com println
-  return LINHA_OK;
-}
+// O File do cartao visto pela leitura de linhas (leitura_csv.h).
+class ArquivoSd : public ArquivoCsv {
+ public:
+  explicit ArquivoSd(File& f) : arquivo(f) {}
+  bool posiciona(uint32_t offset) override { return arquivo.seek(offset); }
+  size_t le(uint8_t* destino, size_t n) override { return arquivo.read(destino, n); }
+  int leByte() override { return arquivo.read(); }
+
+ private:
+  File& arquivo;
+};
 
 ResultadoLinha leLinhaSensor(uint8_t sensor, uint32_t offset, char* buf, LinhaCsv& l,
                              uint32_t* prox) {
   if (!sdOk) return LINHA_ERRO;
   if (offset >= tamanho[sensor]) return LINHA_FIM;
   if (!abreLeitura(sensor)) return LINHA_ERRO;
-  ResultadoLinha r = leLinhaBruta(leitor, tamanho[sensor], offset, buf, prox);
+  ArquivoSd a(leitor);
+  ResultadoLinha r = leLinhaCsv(a, tamanho[sensor], offset, SENSORES[sensor]->id, buf, l, prox);
   if (r == LINHA_ERRO) fechaLeitura();
-  if (r != LINHA_OK) return r;
-  return interpretaLinha(buf, SENSORES[sensor]->id, l) ? LINHA_OK : LINHA_INVALIDA;
+  return r;
 }
 
-// Primeira linha valida a partir de *offset (pula ate 8 invalidas). true se achou.
-static bool proximaValida(uint8_t sensor, uint32_t* offset, char* buf, LinhaCsv& l,
-                          uint32_t* prox) {
-  for (uint8_t i = 0; i < 8; i++) {
-    ResultadoLinha r = leLinhaSensor(sensor, *offset, buf, l, prox);
-    if (r == LINHA_OK) return true;
-    if (r != LINHA_INVALIDA) return false;
-    *offset = *prox;
+// O CSV de um sensor no cartao, visto pela busca (leitura_csv.h).
+class FonteSd : public FonteCsv {
+ public:
+  explicit FonteSd(uint8_t s) : sensor(s) {}
+  uint32_t tamanho() const override { return ::tamanho[sensor]; }
+  bool posiciona(uint32_t offset) override { return abreLeitura(sensor) && leitor.seek(offset); }
+  int leByte() override { return leitor.read(); }
+  ResultadoLinha linha(uint32_t offset, char* buf, LinhaCsv& l, uint32_t* prox) override {
+    return leLinhaSensor(sensor, offset, buf, l, prox);
   }
-  return false;
-}
+
+ private:
+  const uint8_t sensor;
+};
+
+// Cartao com mau contato: cada leitura pode esperar o timeout do driver, e a busca inteira passaria
+// do prazo do watchdog. A busca chama esta funcao uma vez por volta dos seus dois lacos; isso so e
+// seguro porque ambos sempre avancam (testes/testes_busca.cpp).
+static void alimentaWatchdog() { esp_task_wdt_reset(); }
 
 uint32_t buscaAmostra(uint8_t sensor, uint32_t alvo) {
-  char buf[TAM_LINHA_CSV + 1];
-  LinhaCsv l;
-  uint32_t prox;
-  uint32_t lo = 0, hi = tamanho[sensor];   // lo e sempre inicio de linha; a resposta fica em [lo, hi]
-  // Cartao com mau contato: cada leitura pode esperar o timeout do driver, e a busca inteira passaria
-  // do prazo do watchdog. Os dois lacos alimentam o watchdog uma vez por volta; isso so e seguro
-  // porque ambos sempre avancam (a busca binaria reduz hi - lo; a linear sempre leva o >= prox > o).
-  while (hi - lo > 2 * TAM_LINHA_CSV) {
-    esp_task_wdt_reset();
-    uint32_t meio = lo + (hi - lo) / 2;
-    // Inicio da linha seguinte ao meio.
-    if (!abreLeitura(sensor) || !leitor.seek(meio)) return lo;
-    uint32_t s = meio;
-    int c;
-    do {
-      c = leitor.read();
-      s++;
-    } while (c >= 0 && c != '\n' && s < hi);
-    if (c != '\n' || s >= hi) {
-      hi = meio;
-      continue;
-    }
-    uint32_t o = s;
-    if (!proximaValida(sensor, &o, buf, l, &prox) || o >= hi) {
-      hi = meio;
-      continue;
-    }
-    if (l.amostra < alvo) lo = o;
-    else hi = o;
-  }
-  // Trecho curto: busca linear a partir de lo.
-  uint32_t o = lo;
-  while (o < tamanho[sensor]) {
-    esp_task_wdt_reset();
-    ResultadoLinha r = leLinhaSensor(sensor, o, buf, l, &prox);
-    if (r == LINHA_OK && l.amostra >= alvo) return o;
-    if (r != LINHA_OK && r != LINHA_INVALIDA) return o;   // fim (linha em escrita) ou erro
-    o = prox;
-  }
-  return o;
+  FonteSd f(sensor);
+  return buscaAmostraCsv(f, alvo, alimentaWatchdog);
 }
 
 // ---------- Montagem e gravacao ----------
@@ -534,13 +483,14 @@ static int copiaLinhas(uint8_t i, uint8_t maxLinhas) {
     origem.close();
     return -1;
   }
+  ArquivoSd leituraOrigem(origem);
   char buf[TAM_LINHA_CSV + 1];
   char saida[TAM_LINHA_CSV];
   int lidas = 0;
   copiaNoFim[i] = false;
   while (lidas < maxLinhas) {
     uint32_t prox = 0;
-    ResultadoLinha r = leLinhaBruta(origem, tamanhoProv[i], copiaOffset[i], buf, &prox);
+    ResultadoLinha r = leLinhaBruta(leituraOrigem, tamanhoProv[i], copiaOffset[i], buf, &prox);
     if (r == LINHA_FIM) {
       copiaNoFim[i] = true;
       break;

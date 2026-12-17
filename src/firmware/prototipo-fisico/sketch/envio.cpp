@@ -8,6 +8,7 @@
 #include "telemetria.h"
 #include "envio.h"
 #include "tempo.h"
+#include "prazos_envio.h"
 
 // Posicao de envio de um sensor no seu CSV.
 struct CursorSensor {
@@ -538,7 +539,7 @@ void atualizaEnvio(uint32_t agora) {
     conferindo = false;
     estado = AGUARDANDO_SYNC;
   }
-  if (precisaPedido || (aguardandoResposta && agora - pedidoEm >= SYNC_REPETE_MS)) {
+  if (publicarPedidoSync(precisaPedido, aguardandoResposta, agora, pedidoEm)) {
     publicaPedido(agora);
   }
 
@@ -555,7 +556,7 @@ void atualizaEnvio(uint32_t agora) {
   if (!cursorValido) return;   // sem cursor: espera a resposta
 
   if (nJanela > 0 && !janela[iniJanela].confirmado &&
-      agora - janela[iniJanela].enviadoEm >= ENVIO_PRAZO_PUBACK_MS) {
+      pubackVencido(agora, janela[iniJanela].enviadoEm)) {
     Serial.println("!!! Envio: PUBACK fora do prazo, reenviando a partir do cursor confirmado");
     rebobina();
   }
@@ -584,7 +585,8 @@ void atualizaEnvio(uint32_t agora) {
 
   // Em dia: confere de tempos em tempos. Se o backend perdeu linhas depois do PUBACK (fila cheia
   // ou reinicio), a resposta traz o intervalo que falta e o envio volta a buscar no cartao.
-  if (estado == EM_DIA && nJanela == 0 && !aguardandoResposta && agora - conferidoEm >= SYNC_PERIODICO_MS) {
+  if (estado == EM_DIA && nJanela == 0 && !aguardandoResposta &&
+      conferenciaPeriodicaVencida(agora, conferidoEm)) {
     for (uint8_t i = 0; i < NUM_SENSORES; i++) seg[i].fotoPedido = seg[i].maiorConfirmada;
     conferindo = true;
     publicaPedido(agora);

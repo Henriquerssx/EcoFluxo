@@ -23,6 +23,16 @@ uint32_t gBoot = 7;               // bootAtual()
 bool gRelogioValido = false;      // horaDoUptime() devolve true e a hora abaixo
 const char HORA_RECALCULADA[] = "2026-11-18T09:59:50-03:00";
 
+// Sensor so com o sensor_id: montaTelemetria le s->id (Sensor e uma classe abstrata, sensor.h).
+class SensorFalso : public Sensor {
+ public:
+  explicit SensorFalso(const char* id) : Sensor(id, id, "", "", 0, nullptr) {}
+  void inicia() override {}
+  void captura(uint32_t, bool) override {}
+  void fecha(Leitura&) const override {}
+  bool falhaAtiva(uint8_t) const override { return false; }
+};
+
 // ---------- Casos ----------
 
 struct CicloRef {
@@ -290,8 +300,7 @@ int main() {
   for (const CasoRam& k : CASOS_RAM) {
     Ciclo c;
     cicloDe(CICLOS[k.ciclo], c);
-    Sensor s = {};
-    s.id = k.sensorId;
+    SensorFalso s(k.sensorId);
     bool okRam = montaTelemetria(json, sizeof(json), c, &s, k.falha, k.m);
     char valorCsv[16];
     LinhaCsv l;
@@ -367,8 +376,7 @@ int main() {
     const CasoRam& k = CASOS_RAM[0];
     Ciclo c;
     cicloDe(CICLOS[k.ciclo], c);
-    Sensor s = {};
-    s.id = k.sensorId;
+    SensorFalso s(k.sensorId);
     montaTelemetria(json, sizeof(json), c, &s, k.falha, k.m);
     size_t n = strlen(json);
     limite("montaTelemetria", n, montaTelemetria(json2, n, c, &s, k.falha, k.m));
@@ -413,4 +421,4 @@ void montaTimestamp(Ciclo& c) {
 bool mqttConectado() { return false; }
 int publicaMqtt(const char*, const char*, bool) { return 0; }
 uint8_t codigoReinicio() { return 0; }
-const Sensor* const SENSORES[NUM_SENSORES] = {};
+Sensor* const SENSORES[NUM_SENSORES] = {};

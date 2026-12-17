@@ -49,6 +49,9 @@ src/firmware/
     │   ├── testes_tempo.cpp          # Estrutura Espera (tempo.h) e virada do millis()
     │   ├── testes_formato.cpp        # Linha do CSV e JSON de telemetria (formato.cpp) contra a referência
     │   ├── testes_restauracao.cpp    # Restauração da contagem pelo fim do CSV (ultimaLinhaDoTipo)
+    │   ├── testes_sensores.cpp       # Falhas de cada sensor (calculo_*.cpp e modbus.cpp): limites, flag, total e volta ao normal
+    │   ├── testes_busca.cpp          # Fechamento dos laços da busca no CSV (leitura_csv.cpp), com erros de leitura
+    │   ├── testes_prazos.cpp         # Prazos de PUBACK e sincronização (prazos_envio.h) na virada do millis()
     │   ├── referencia/               # referencia_json.h: JSON gerado pelo firmware anterior à unificação do formato
     │   ├── captura/                  # capturar_json.sh: gera a referência (fora do CI)
     │   └── unity/                    # Unity v2.7.0 (unity.c, unity.h, unity_internals.h e licença MIT)
@@ -61,7 +64,7 @@ src/firmware/
         ├── tempo.h                   # Esperas por tempo decorrido, seguras na virada do millis()
         ├── hora.h / hora.cpp         # Fuso horário (UTC-3) e carimbo NTP
         ├── reinicio.h / reinicio.cpp # Motivo de reset, modo degradado e heap mínimo
-        ├── sensor.h                  # Contrato comum (struct Sensor)
+        ├── sensor.h                  # Contrato comum (classe abstrata Sensor)
         ├── sensores.h / sensores.cpp # Registro dos sensores ativos por perfil
         ├── sensor_agua.h / .cpp      # Vazão e volume — YF-S201 (GPIO 27)
         ├── sensor_energia.h / .cpp   # Corrente e tensão RMS — SCT-013 30A/1V (GPIO 39) e ZMPT101B (GPIO 36)
@@ -70,9 +73,12 @@ src/firmware/
         ├── sensor_presenca.h / .cpp  # Contagem de passagens — VL53L0X (I2C Wire1, 0x29)
         ├── sensor_vibracao.h / .cpp  # Aceleração RMS por eixo — MPU-6050 / GY-521 (I2C Wire1, 0x68)
         ├── sensor_ultrassom.h / .cpp # Vazão e volume: TUF-2000M (Modbus RTU via TTL-RS485, RX GPIO 14 / TX GPIO 15)
+        ├── calculo_<sensor>.h / .cpp # Lógica de cada sensor sem Arduino.h: janela, limites, falhas e linhas do LCD
+        ├── modbus.h / modbus.cpp     # Pedido, CRC16 e validação da resposta Modbus RTU, sem Arduino.h
         ├── barramento.h / .cpp       # Barramento I2C secundário (Wire1), mutex e recuperação de trava
         ├── adc_compartilhado.h / .cpp# Trava de acesso compartilhado ao ADC
         ├── formato.h / formato.cpp   # Linha do CSV e JSON de telemetria, sem Arduino.h (coberto pelos testes unitários)
+        ├── leitura_csv.h / .cpp      # Leitura de linha e busca por amostra no CSV, sem Arduino.h (o cartão entra por interface)
         ├── armazenamento.h / .cpp    # Cartão microSD (SPI/FAT32): CSV e restauração de contadores
         ├── saidas.h / saidas.cpp     # Display LCD 16×2 (I2C Wire, 0x27), 5 LEDs de estado e buzzer ativo (GPIO 13)
         ├── botao.h / botao.cpp       # Botão com filtro RC: troca de tela e abertura do portal Wi-Fi
@@ -80,6 +86,7 @@ src/firmware/
         ├── portal.h / portal.cpp     # Portal cativo Wi-Fi (AP EcoFluxo, DNS cativo e servidor web)
         ├── telemetria.h / .cpp       # Publicação MQTT de medições e eventos (o JSON da telemetria vem de formato.cpp)
         ├── envio.h / envio.cpp       # Envio da telemetria a partir do cartão (PUBACK, sync/pedido, sync/resposta e telemetria/lote)
+        ├── prazos_envio.h            # Prazos do envio e da sincronização, seguros na virada do millis()
         ├── comandos.h / comandos.cpp # Validação e execução de comandos recebidos via MQTT (led_alerta e buzzer ON/OFF)
         └── alerta.h / alerta.cpp     # Controle de LEDs de alerta por comando MQTT e limiar local
 ```
@@ -224,7 +231,7 @@ O simulador da Sprint 1 está disponível online em [wokwi.com/projects/47842081
 
 ### 7. Testes unitários e compilação no CI
 
-Os testes de [`prototipo-fisico/testes/`](prototipo-fisico/testes/) usam a biblioteca **Unity** (v2.7.0, copiada em `testes/unity/`) e são compilados com `g++`. Só entra nos testes o código do `sketch/` que compila sem `Arduino.h` (hoje, o `tempo.h` e o `formato.h`/`formato.cpp`). A Unity não é gravada no ESP32 e não altera flash nem RAM do dispositivo.
+Os testes de [`prototipo-fisico/testes/`](prototipo-fisico/testes/) usam a biblioteca **Unity** (v2.7.0, copiada em `testes/unity/`) e são compilados com `g++`. Só entra nos testes o código do `sketch/` que compila sem `Arduino.h`: `tempo.h`, `formato`, `calculo_<sensor>`, `modbus`, `leitura_csv` e `prazos_envio.h`. Cada sensor tem duas partes: o `sensor_<sensor>.cpp`, com o acesso ao hardware (interrupção, tarefa, I2C, ADC, Modbus e logs), e o `calculo_<sensor>.cpp`, com a lógica testada no PC. A Unity não é gravada no ESP32 e não altera flash nem RAM do dispositivo.
 
 ```sh
 sh src/firmware/prototipo-fisico/testes/rodar_testes.sh
