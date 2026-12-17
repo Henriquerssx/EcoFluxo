@@ -129,6 +129,11 @@ const uint32_t DURACAO_BUZZER_MS = 5000;
 const uint32_t DURACAO_AVISO_MS = 5000;
 const uint32_t BIPE_MS = 100;          // cada bipe e cada intervalo entre os bipes do grupo
 const uint32_t PAUSA_GRUPO_MS = 700;   // silencio depois do ultimo bipe do grupo
+// Validade maxima de comandos transitorios (bipe / buzzer on) quando o relogio NTP esta valido:
+// evita que um comando atrasado em fila QoS 1 ou reenviado apos queda volte a tocar.
+const uint32_t TTL_COMANDO_TRANSITORIO_S = 60;
+// Prazo maximo para o broker confirmar as assinaturas MQTT (SUBACK) antes de sinalizar sem_comando.
+const uint32_t PRAZO_SUBACK_MS = 10000;
 
 // Periodo de registro (RP10, RP13): 10 s, como no prototipo do Wokwi.
 const uint32_t INTERVALO_MS = 10000;

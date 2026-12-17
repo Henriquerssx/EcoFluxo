@@ -40,6 +40,10 @@ static char topicoComandoBuzzer[96];
 static char topicoSync[80];
 static_assert(sizeof("jll/" MQTT_PROPRIEDADE "/" MQTT_ATIVO) <= sizeof(topicoBase),
               "MQTT_PROPRIEDADE + MQTT_ATIVO longos demais para o topico base (64 bytes)");
+static_assert(sizeof("jll/" MQTT_PROPRIEDADE "/" MQTT_ATIVO "/status") <= sizeof(topicoStatus),
+              "topico de status truncado: encurte MQTT_PROPRIEDADE ou MQTT_ATIVO");
+static_assert(sizeof("jll/" MQTT_PROPRIEDADE "/" MQTT_ATIVO "/comando") <= sizeof(topicoComando),
+              "topico de comando truncado: encurte MQTT_PROPRIEDADE ou MQTT_ATIVO");
 static_assert(sizeof("jll/" MQTT_PROPRIEDADE "/" MQTT_ATIVO "/comando/buzzer") <= sizeof(topicoComandoBuzzer),
               "topico de comando do buzzer truncado: encurte MQTT_PROPRIEDADE ou MQTT_ATIVO");
 static_assert(sizeof("jll/" MQTT_PROPRIEDADE "/" MQTT_ATIVO "/sync/resposta") <= sizeof(topicoSync),
@@ -71,7 +75,7 @@ static volatile bool portalAtivo = false;   // lido pela tarefa de eventos do Wi
 static uint32_t aberturaPortal = 0;         // ultima atividade do portal (abertura ou teste)
 static bool trocaPendente = false;          // rede salva: fecha o portal em instanteTroca
 static uint32_t instanteTroca = 0;
-static char token[17];                      // autorizacao da sessao do portal (16 hex)
+static char token[33];                      // autorizacao da sessao do portal (128 bits, 32 hex)
 
 // Teste da rede pelo portal (SP05). A tarefa de eventos do Wi-Fi so marca os fatos (associou,
 // caiu e por que); o loop() decide a etapa e o resultado.
@@ -91,6 +95,8 @@ static volatile int idsAssinatura[NUM_ASSINATURAS];
 static volatile uint8_t assinaturasPendentes = 0;
 static volatile bool assinaturaRecusada = false;
 static volatile bool canalPronto = false;
+static volatile uint32_t inicioAssinaturasMs = 0;
+static volatile bool statusSubPublicado = false;
 
 // SSID de 1 a 32 caracteres; senha vazia (rede aberta) ou de 8 a 63 (WPA/WPA2).
 static bool redeValida(const char* ssid, const char* senha) {
@@ -257,21 +263,28 @@ static void aoEventoWifi(WiFiEvent_t evento, WiFiEventInfo_t info) {
 // loop() sem tocar em GPIO. Com a fila cheia, sai a mensagem mais antiga: a ultima ordem e a que
 // vale (um "desligar" novo nao se perde atras de ordens velhas).
 static void recebeDados(esp_mqtt_event_handle_t ev) {
+  if (!ev) return;
   if (ev->current_data_offset == 0) {
+    // Resposta de sincronizacao retida nao e aceita: deve vir apenas de um pedido em curso.
+    if (topicoIgual(ev, topicoSync) && ev->retain) {
+      montandoSync = false;
+      Serial.println("Resposta de sincronizacao ignorada: mensagem retida nao permitida");
+      return;
+    }
     // Primeiro pedaco (o unico com o topico): resposta da sincronizacao?
     montandoSync = topicoIgual(ev, topicoSync) && !syncPronto && ev->total_data_len > 0 &&
                    ev->total_data_len <= MAX_PAYLOAD_SYNC;
   }
   if (montandoSync) {
     int ini = ev->current_data_offset;
-    if (ini + ev->data_len > ev->total_data_len) {
+    if (ini < 0 || ev->data_len < 0 || !ev->data || ini + ev->data_len > ev->total_data_len) {
       montandoSync = false;
       return;
     }
-    memcpy(bufSync + ini, ev->data, ev->data_len);
+    memcpy(bufSync + ini, ev->data, (size_t)ev->data_len);
     if (ini + ev->data_len == ev->total_data_len) {
       bufSync[ev->total_data_len] = 0;
-      tamSync = ev->total_data_len;
+      tamSync = (uint16_t)ev->total_data_len;
       montandoSync = false;
       __sync_synchronize();   // o texto fica completo antes de o loop() ver a flag
       syncPronto = true;
@@ -285,16 +298,19 @@ static void recebeDados(esp_mqtt_event_handle_t ev) {
   else return;
 
   MensagemComando m = {};
-  m.tamanho = ev->total_data_len;
+  m.tamanho = ev->total_data_len > 0 ? (uint32_t)ev->total_data_len : 0;
   m.origem = origem;
   m.retida = ev->retain;
   m.grande = ev->total_data_len > MAX_PAYLOAD_COMANDO;
-  m.incompleta = !m.grande && ev->data_len != ev->total_data_len;
-  if (!m.grande && !m.incompleta && ev->data_len >= 0) {
-    memcpy(m.texto, ev->data, ev->data_len);
+  m.incompleta = !m.grande && (ev->total_data_len < 0 || ev->data_len < 0 || ev->data_len != ev->total_data_len ||
+                               (ev->data_len > 0 && !ev->data));
+  if (!m.grande && !m.incompleta && ev->data_len > 0) {
+    memcpy(m.texto, ev->data, (size_t)ev->data_len);
     m.texto[ev->data_len] = 0;
+  } else if (!m.grande && !m.incompleta && ev->data_len == 0) {
+    m.texto[0] = 0;
   } else {
-    comandosDescartados = comandosDescartados + 1;   // vai para a fila so para o motivo aparecer na serial
+    comandosDescartados = comandosDescartados + 1;   // vai para a fila so para o motivo aparecer na serial e auditoria
   }
   if (xQueueSend(filaComandos, &m, 0) != pdTRUE) {
     MensagemComando velha;
@@ -308,6 +324,7 @@ static void recebeDados(esp_mqtt_event_handle_t ev) {
 // "online" se todas foram aceitas, "sem_comando" se o broker recusou alguma (a ACL nao libera o
 // topico): o painel nao mostra o dispositivo pronto para comandos que nao chegariam.
 static void aoAssinar(esp_mqtt_event_handle_t ev) {
+  if (statusSubPublicado) return;
   int8_t i = -1;
   for (uint8_t k = 0; k < NUM_ASSINATURAS; k++) {
     if (idsAssinatura[k] > 0 && idsAssinatura[k] == ev->msg_id) i = k;
@@ -319,6 +336,7 @@ static void aoAssinar(esp_mqtt_event_handle_t ev) {
   if (recusada) assinaturaRecusada = true;
   if (assinaturasPendentes > 0) assinaturasPendentes = assinaturasPendentes - 1;
   if (assinaturasPendentes > 0) return;
+  statusSubPublicado = true;
   if (assinaturaRecusada) {
     esp_mqtt_client_publish(cliente, topicoStatus, "sem_comando", 0, 1, 1);
     Serial.println("!!! MQTT: o broker recusou a assinatura dos comandos (confira a ACL): status sem_comando");
@@ -340,6 +358,8 @@ static void aoEventoMqtt(void*, esp_event_base_t, int32_t id, void* dados) {
       sessaoAtiva = true;
       canalPronto = false;
       assinaturaRecusada = false;
+      statusSubPublicado = false;
+      inicioAssinaturasMs = millis();
       const char* topicos[NUM_ASSINATURAS] = {topicoComando, topicoComandoBuzzer, topicoSync};
       uint8_t pendentes = 0;
       for (uint8_t k = 0; k < NUM_ASSINATURAS; k++) {
@@ -356,6 +376,7 @@ static void aoEventoMqtt(void*, esp_event_base_t, int32_t id, void* dados) {
       Serial.print(" e ");
       Serial.println(topicoSync);
       if (pendentes == 0) {
+        statusSubPublicado = true;
         esp_mqtt_client_publish(cliente, topicoStatus, "sem_comando", 0, 1, 1);
         Serial.println("!!! MQTT: nao foi possivel pedir as assinaturas: status sem_comando");
       }
@@ -368,6 +389,8 @@ static void aoEventoMqtt(void*, esp_event_base_t, int32_t id, void* dados) {
       if (sessaoAtiva) Serial.println(" MQTT desconectado do broker, tentando reconectar");
       sessaoAtiva = false;
       canalPronto = false;
+      assinaturasPendentes = 0;
+      statusSubPublicado = false;
       break;
     case MQTT_EVENT_DATA:
       recebeDados(ev);
@@ -391,11 +414,16 @@ static void aoEventoMqtt(void*, esp_event_base_t, int32_t id, void* dados) {
 }
 
 void iniciaRede() {
-  snprintf(topicoBase, sizeof(topicoBase), "jll/%s/%s", MQTT_PROPRIEDADE, MQTT_ATIVO);
-  montaTopico(topicoStatus, sizeof(topicoStatus), "status");
-  montaTopico(topicoComando, sizeof(topicoComando), "comando");
-  montaTopico(topicoComandoBuzzer, sizeof(topicoComandoBuzzer), "comando/buzzer");
-  montaTopico(topicoSync, sizeof(topicoSync), "sync/resposta");
+  int nBase = snprintf(topicoBase, sizeof(topicoBase), "jll/%s/%s", MQTT_PROPRIEDADE, MQTT_ATIVO);
+  bool topicosOk = nBase > 0 && (size_t)nBase < sizeof(topicoBase) &&
+                   montaTopico(topicoStatus, sizeof(topicoStatus), "status") &&
+                   montaTopico(topicoComando, sizeof(topicoComando), "comando") &&
+                   montaTopico(topicoComandoBuzzer, sizeof(topicoComandoBuzzer), "comando/buzzer") &&
+                   montaTopico(topicoSync, sizeof(topicoSync), "sync/resposta");
+  if (!topicosOk) {
+    Serial.println("!!! Rede: topico MQTT truncado na inicializacao, cliente MQTT nao iniciado");
+    return;
+  }
   filaComandos = xQueueCreate(TAM_FILA_COMANDOS, sizeof(MensagemComando));
   filaConfirmacoes = xQueueCreate(TAM_FILA_CONFIRMACOES, sizeof(int));
 
@@ -451,15 +479,23 @@ void iniciaRede() {
 // ---------- Portal ----------
 
 static void novoToken() {
-  snprintf(token, sizeof(token), "%08lx%08lx", (unsigned long)esp_random(), (unsigned long)esp_random());
+  uint8_t bytes[16];
+  esp_fill_random(bytes, sizeof(bytes));
+  static const char HEX[] = "0123456789abcdef";
+  for (uint8_t i = 0; i < 16; i++) {
+    token[i * 2] = HEX[bytes[i] >> 4];
+    token[i * 2 + 1] = HEX[bytes[i] & 0x0F];
+  }
+  token[32] = '\0';
+  memset(bytes, 0, sizeof(bytes));
 }
 
 const char* tokenPortal() { return token; }
 
 bool tokenPortalValido(const char* t) {
-  if (!portalAtivo || !t || strlen(t) != 16) return false;
+  if (!portalAtivo || trocaPendente || !t || strlen(t) != 32) return false;
   uint8_t dif = 0;
-  for (uint8_t i = 0; i < 16; i++) dif |= (uint8_t)(t[i] ^ token[i]);   // tempo constante
+  for (uint8_t i = 0; i < 32; i++) dif |= (uint8_t)(t[i] ^ token[i]);   // tempo constante
   return dif == 0;
 }
 
@@ -591,6 +627,7 @@ static void concluiTeste(uint32_t agora) {
     return;
   }
   memset(senhaTeste, 0, sizeof(senhaTeste));
+  novoToken();   // rotaciona o token apos salvar (e trocaPendente bloqueia novos POSTs)
   teste.resultado = TESTE_OK;
   teste.etapa = ETAPA_CONCLUIDA;
   trocaPendente = true;
@@ -670,15 +707,30 @@ static void atualizaTeste(uint32_t agora) {
 
 // ---------- Atualizacao no loop ----------
 
+// Se o broker nao responder todos os SUBACK dentro de PRAZO_SUBACK_MS, sinaliza "sem_comando"
+// em vez de permanecer indefinidamente sem status confiavel.
+static void verificaPrazoAssinaturas(uint32_t agora) {
+  if (!sessaoAtiva || statusSubPublicado || assinaturasPendentes == 0) return;
+  if (desde(agora, inicioAssinaturasMs) < PRAZO_SUBACK_MS) return;
+  assinaturaRecusada = true;
+  assinaturasPendentes = 0;
+  statusSubPublicado = true;
+  canalPronto = false;
+  if (cliente) esp_mqtt_client_publish(cliente, topicoStatus, "sem_comando", 0, 1, 1);
+  Serial.println("!!! MQTT: prazo de confirmacao (SUBACK) esgotado: status sem_comando");
+}
+
 // Com o portal aberto: atende a pagina, avanca o teste da rede e fecha o portal depois de salvar
 // ou no tempo maximo sem atividade. Sem portal: a reconexao automatica do Wi-Fi as vezes desiste
 // quando o roteador demora a voltar. Com o primeiro IP, inicia a sincronizacao da hora (NTP).
 void atualizaRede(uint32_t agora) {
+  verificaPrazoAssinaturas(agora);
   if (portalAtivo) {
     atendePaginaPortal();
     // A pagina pode ter comecado um teste ou voltado ao formulario agora (inicioEtapa e aberturaPortal
     // com millis() desse instante): os prazos abaixo contam a partir de um "agora" atualizado.
     agora = millis();
+    verificaPrazoAssinaturas(agora);
     atualizaTeste(agora);
     if (trocaPendente) {
       if ((int32_t)(agora - instanteTroca) >= 0) fechaPortal(agora);

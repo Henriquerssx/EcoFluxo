@@ -1,7 +1,9 @@
 #include <Arduino.h>
 #include <ctype.h>
 #include <string.h>
+#include <time.h>
 #include "cJSON.h"   // leitor de JSON do ESP-IDF, ja incluido no pacote ESP32
+#include "config.h"
 #include "rede.h"
 #include "alerta.h"
 #include "saidas.h"
@@ -16,8 +18,16 @@ enum TipoComando : uint8_t {
   CMD_BUZZER,
 };
 
-static uint32_t perdidosAvisados = 0;    // ja escritos na serial
-static uint32_t perdidosPublicados = 0;   // ja enviados a auditoria da plataforma
+static const time_t EPOCH_NTP_MINIMO = 1700000000L;   // ~nov/2023: indica relogio sincronizado via NTP
+static const uint8_t MAX_BIPES_RECENTES = 8;
+static char bipesRecentes[MAX_BIPES_RECENTES][48] = {};
+static uint8_t proxBipeRecente = 0;
+
+static uint32_t perdidosAvisados = 0;      // ja escritos na serial (fila/RX em rede.cpp)
+static uint32_t descartadosValidacao = 0;  // descartados em executa() por validacao/seguranca
+static uint32_t totalPublicados = 0;       // ja enviados a auditoria da plataforma
+static char ultimoMotivoDescarte[40] = "";
+static int8_t ultimaOrigemDescarte = -1;
 
 // Compara duas strings ASCII ignorando maiusculas e minusculas.
 static bool igualSemCaixa(const char* a, const char* b) {
@@ -29,12 +39,46 @@ static bool igualSemCaixa(const char* a, const char* b) {
   return *a == '\0' && *b == '\0';
 }
 
-// Registra na serial que o payload foi ignorado e por que.
-static void ignora(const MensagemComando& m, const char* motivo) {
+// Inteiro sem sinal de 32 bits num item cJSON (numero inteiro de 0 a 4294967295).
+static bool inteiro32(const cJSON* item, uint32_t* v) {
+  if (!cJSON_IsNumber(item)) return false;
+  double d = item->valuedouble;
+  if (d < 0 || d > 4294967295.0 || d != (double)(uint32_t)d) return false;
+  *v = (uint32_t)d;
+  return true;
+}
+
+static const char* nomeOrigem(OrigemComando origem) {
+  return origem == ORIGEM_LED ? "led" : "buzzer";
+}
+
+static bool bipeJaProcessado(const char* id) {
+  if (!id || !id[0]) return false;
+  for (uint8_t i = 0; i < MAX_BIPES_RECENTES; i++) {
+    if (strcmp(bipesRecentes[i], id) == 0) return true;
+  }
+  return false;
+}
+
+static void registraBipeProcessado(const char* id) {
+  if (!id || !id[0] || bipeJaProcessado(id)) return;
+  snprintf(bipesRecentes[proxBipeRecente], sizeof(bipesRecentes[0]), "%s", id);
+  proxBipeRecente = (proxBipeRecente + 1) % MAX_BIPES_RECENTES;
+}
+
+// Registra na serial e acumula para auditoria ({base}/evento/comando) o descarte e seu motivo.
+static void ignora(const MensagemComando& m, const char* codigo, const char* detalhe, bool jaContadoNaRede = false) {
+  snprintf(ultimoMotivoDescarte, sizeof(ultimoMotivoDescarte), "%s", codigo);
+  ultimaOrigemDescarte = (int8_t)m.origem;
+  if (!jaContadoNaRede) descartadosValidacao++;
   Serial.print("Comando ignorado (");
   Serial.print(m.tamanho);
-  Serial.print(" bytes): ");
-  Serial.println(motivo);
+  Serial.print(" bytes, ");
+  Serial.print(nomeOrigem(m.origem));
+  Serial.print(", ");
+  Serial.print(codigo);
+  Serial.print("): ");
+  Serial.println(detalhe);
 }
 
 // Valida o payload e executa o comando. Retorna sem agir em qualquer erro: nada chega ao GPIO
@@ -44,55 +88,86 @@ static void ignora(const MensagemComando& m, const char* motivo) {
 //   - Mensagem retida reentregue ao assinar (reconexao ou reinicio): o LED e um estado persistente
 //     e e restaurado; no buzzer, so o "desligar" vale. Ligar (toque de 5 s) e bipe sao eventos
 //     transitorios de quando foram publicados e nao tocam de novo depois.
+//   - Comandos transitorios com campo "ts" (epoch em segundos) sao descartados fora da janela de
+//     TTL_COMANDO_TRANSITORIO_S quando o relogio NTP esta sincronizado; bipes com "alerta_id" (ou
+//     "cmd_id") sao deduplicados em buffer circular.
 static void executa(const MensagemComando& m) {
-  if (m.grande) return ignora(m, "payload maior que o limite");
-  if (m.incompleta) return ignora(m, "mensagem fragmentada");
-  if (m.tamanho == 0) return ignora(m, "payload vazio");
+  if (m.grande) return ignora(m, "payload_grande", "payload maior que o limite", true);
+  if (m.incompleta) return ignora(m, "mensagem_fragmentada", "mensagem fragmentada", true);
+  if (m.tamanho == 0) return ignora(m, "payload_vazio", "payload vazio");
 
   cJSON* raiz = cJSON_ParseWithLength(m.texto, m.tamanho);
   if (!raiz || !cJSON_IsObject(raiz)) {
     cJSON_Delete(raiz);
-    return ignora(m, "nao e um JSON valido");
+    return ignora(m, "json_invalido", "nao e um JSON valido");
   }
   const cJSON* comando = cJSON_GetObjectItemCaseSensitive(raiz, "comando");
   const cJSON* acao = cJSON_GetObjectItemCaseSensitive(raiz, "acao");
   const cJSON* alertaIdJson = cJSON_GetObjectItemCaseSensitive(raiz, "alerta_id");
-  const char* motivo = nullptr;
+  const cJSON* cmdIdJson = cJSON_GetObjectItemCaseSensitive(raiz, "cmd_id");
+  const cJSON* tsJson = cJSON_GetObjectItemCaseSensitive(raiz, "ts");
+  const char* codigoErro = nullptr;
+  const char* detalheErro = nullptr;
   TipoComando tipo = CMD_NENHUM;
   bool ligar = false;
   uint8_t bipes = 0;   // acao "bipe": aviso de 5 s em grupos de bipes curtos (sem retain)
   char alertaId[48] = "";
+  bool temTs = (tsJson != nullptr);
+  uint32_t ts = 0;
+  bool tsValido = temTs && inteiro32(tsJson, &ts);
 
   if (!cJSON_IsString(comando)) {
-    motivo = "sem o campo comando";
+    codigoErro = "sem_comando";
+    detalheErro = "sem o campo comando";
   } else if (strcmp(comando->valuestring, "led_alerta") == 0) {
     tipo = CMD_LED_ALERTA;
-    if (!cJSON_IsString(acao)) motivo = "sem o campo acao";
+    if (!cJSON_IsString(acao)) { codigoErro = "sem_acao"; detalheErro = "sem o campo acao"; }
     else if (strcmp(acao->valuestring, "ligar") == 0) ligar = true;
-    else if (strcmp(acao->valuestring, "desligar") != 0) motivo = "acao desconhecida";
+    else if (strcmp(acao->valuestring, "desligar") != 0) { codigoErro = "acao_desconhecida"; detalheErro = "acao desconhecida"; }
   } else if (strcmp(comando->valuestring, "buzzer") == 0) {
     tipo = CMD_BUZZER;
-    if (!cJSON_IsString(acao)) motivo = "sem o campo acao";
+    if (!cJSON_IsString(acao)) { codigoErro = "sem_acao"; detalheErro = "sem o campo acao"; }
     else if (igualSemCaixa(acao->valuestring, "on") || igualSemCaixa(acao->valuestring, "ligar")) ligar = true;
     else if (igualSemCaixa(acao->valuestring, "bipe")) {
       const cJSON* vezes = cJSON_GetObjectItemCaseSensitive(raiz, "vezes");
       bipes = 2;
       if (cJSON_IsNumber(vezes) && vezes->valuedouble >= 1 && vezes->valuedouble <= 5) bipes = (uint8_t)vezes->valuedouble;
     }
-    else if (!igualSemCaixa(acao->valuestring, "off") && !igualSemCaixa(acao->valuestring, "desligar")) motivo = "acao desconhecida";
-    if (!motivo && cJSON_IsString(alertaIdJson) && alertaIdJson->valuestring) {
-      snprintf(alertaId, sizeof(alertaId), "%s", alertaIdJson->valuestring);
+    else if (!igualSemCaixa(acao->valuestring, "off") && !igualSemCaixa(acao->valuestring, "desligar")) {
+      codigoErro = "acao_desconhecida";
+      detalheErro = "acao desconhecida";
+    }
+    if (!codigoErro) {
+      if (cJSON_IsString(alertaIdJson) && alertaIdJson->valuestring && alertaIdJson->valuestring[0]) {
+        snprintf(alertaId, sizeof(alertaId), "%s", alertaIdJson->valuestring);
+      } else if (cJSON_IsString(cmdIdJson) && cmdIdJson->valuestring && cmdIdJson->valuestring[0]) {
+        snprintf(alertaId, sizeof(alertaId), "%s", cmdIdJson->valuestring);
+      }
     }
   } else {
-    motivo = "comando desconhecido";
+    codigoErro = "comando_desconhecido";
+    detalheErro = "comando desconhecido";
   }
   cJSON_Delete(raiz);
-  if (motivo) return ignora(m, motivo);
+  if (codigoErro) return ignora(m, codigoErro, detalheErro);
   if ((tipo == CMD_LED_ALERTA && m.origem != ORIGEM_LED) || (tipo == CMD_BUZZER && m.origem != ORIGEM_BUZZER)) {
-    return ignora(m, "comando fora do topico dele");
+    return ignora(m, "topico_incompativel", "comando fora do topico dele");
   }
   if (tipo == CMD_BUZZER && m.retida && (ligar || bipes)) {
-    return ignora(m, "ordem retida de tocar (evento antigo, nao repete na reconexao)");
+    return ignora(m, "retido_transitorio", "ordem retida de tocar (evento antigo, nao repete na reconexao)");
+  }
+  if (tipo == CMD_BUZZER && (ligar || bipes) && temTs) {
+    if (!tsValido) return ignora(m, "ts_invalido", "campo ts invalido");
+    time_t agoraEpoch = time(nullptr);
+    if (agoraEpoch >= EPOCH_NTP_MINIMO) {
+      int64_t diferenca = (int64_t)agoraEpoch - (int64_t)ts;
+      if (diferenca > (int64_t)TTL_COMANDO_TRANSITORIO_S) {
+        return ignora(m, "comando_expirado", "comando transitorio fora da janela de validade");
+      }
+      if (diferenca < -(int64_t)TTL_COMANDO_TRANSITORIO_S) {
+        return ignora(m, "timestamp_futuro", "timestamp do comando acima da tolerancia futura");
+      }
+    }
   }
 
   if (tipo == CMD_LED_ALERTA) {
@@ -100,29 +175,26 @@ static void executa(const MensagemComando& m) {
     Serial.print("Comando recebido: led_alerta ");
     Serial.println(ligar ? "ligar" : "desligar");
   } else if (tipo == CMD_BUZZER && bipes) {
+    if (alertaId[0] && bipeJaProcessado(alertaId)) {
+      return ignora(m, "bipe_duplicado", "aviso sonoro ja processado para este alerta");
+    }
     bool tocou = bipaAviso(bipes);
+    if (tocou && alertaId[0]) registraBipeProcessado(alertaId);
     Serial.print("Comando recebido: buzzer aviso de 5 s, grupos de ");
     Serial.print(bipes);
     Serial.println(tocou ? " bipes" : " bipes (ignorado: toque de alerta Critico em curso)");
   } else if (tipo == CMD_BUZZER) {
     bool mudou = acionaBuzzer(ligar, alertaId[0] ? alertaId : nullptr);
+    if (!mudou && ligar && buzzerConcluidoAlerta()) {
+      return ignora(m, "alerta_ja_concluido", "ciclo de 5 s ja concluido para este alerta");
+    }
     Serial.print("Comando recebido: buzzer ");
     Serial.print(ligar ? "ON" : "OFF");
     if (!mudou) {
-      if (ligar && buzzerConcluidoAlerta()) Serial.print(" (ciclo de 5 s ja concluido para este alerta)");
-      else Serial.print(ligar ? " (ja estava ligado)" : " (ja estava desligado)");
+      Serial.print(ligar ? " (ja estava ligado)" : " (ja estava desligado)");
     }
     Serial.println();
   }
-}
-
-// Inteiro sem sinal de 32 bits num item cJSON (numero inteiro de 0 a 4294967295).
-static bool inteiro32(const cJSON* item, uint32_t* v) {
-  if (!cJSON_IsNumber(item)) return false;
-  double d = item->valuedouble;
-  if (d < 0 || d > 4294967295.0 || d != (double)(uint32_t)d) return false;
-  *v = (uint32_t)d;
-  return true;
 }
 
 // Interpreta {base}/sync/resposta e entrega ao envio. Sensor desconhecido e ignorado; resposta
@@ -182,17 +254,35 @@ void tratarMensagemRecebida() {
   }
   uint32_t perdidos = comandosPerdidos();
   if (perdidos != perdidosAvisados) {
-    Serial.print("!!! Comandos descartados (fila cheia, sai o mais antigo): ");
+    Serial.print("!!! Comandos descartados na recepcao/fila: ");
     Serial.println(perdidos - perdidosAvisados);
+    if (ultimoMotivoDescarte[0] == '\0') {
+      snprintf(ultimoMotivoDescarte, sizeof(ultimoMotivoDescarte), "fila_cheia");
+      ultimaOrigemDescarte = -1;
+    }
     perdidosAvisados = perdidos;
   }
-  // A plataforma grava o descarte na auditoria ({base}/evento/comando). Sem broker, tenta de novo
-  // depois, com o acumulado.
-  if (perdidos != perdidosPublicados && mqttConectado()) {
-    char p[128];
-    int n = snprintf(p, sizeof(p), "{\"device_id\":\"%s\",\"descartados\":%lu,\"total\":%lu,\"uptime_s\":%lu}",
-                     DEVICE_ID, (unsigned long)(perdidos - perdidosPublicados), (unsigned long)perdidos,
-                     (unsigned long)uptimeSegundos());
-    if (n > 0 && (size_t)n < sizeof(p) && publicaMqtt("evento/comando", p) > 0) perdidosPublicados = perdidos;
+  // A plataforma grava o descarte (fila cheia ou rejeicao de seguranca) na auditoria
+  // ({base}/evento/comando). Sem broker, tenta de novo depois, com o acumulado.
+  uint32_t total = perdidos + descartadosValidacao;
+  if (total != totalPublicados && mqttConectado()) {
+    char p[192];
+    int n = snprintf(p, sizeof(p), "{\"device_id\":\"%s\",\"descartados\":%lu,\"total\":%lu",
+                     DEVICE_ID, (unsigned long)(total - totalPublicados), (unsigned long)total);
+    if (n > 0 && (size_t)n < sizeof(p) && ultimoMotivoDescarte[0]) {
+      n += snprintf(p + n, sizeof(p) - (size_t)n, ",\"motivo\":\"%s\"", ultimoMotivoDescarte);
+    }
+    if (n > 0 && (size_t)n < sizeof(p) && ultimaOrigemDescarte >= 0) {
+      n += snprintf(p + n, sizeof(p) - (size_t)n, ",\"origem\":\"%s\"",
+                    nomeOrigem((OrigemComando)ultimaOrigemDescarte));
+    }
+    if (n > 0 && (size_t)n < sizeof(p)) {
+      n += snprintf(p + n, sizeof(p) - (size_t)n, ",\"uptime_s\":%lu}", (unsigned long)uptimeSegundos());
+    }
+    if (n > 0 && (size_t)n < sizeof(p) && publicaMqtt("evento/comando", p) > 0) {
+      totalPublicados = total;
+      ultimoMotivoDescarte[0] = '\0';
+      ultimaOrigemDescarte = -1;
+    }
   }
 }

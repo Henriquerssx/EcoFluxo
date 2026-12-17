@@ -88,8 +88,9 @@ SituacaoTeste situacaoTeste();
 bool usaRedeTestada();
 // Volta ao formulario: encerra o teste em curso ou o resultado de falha, sem mexer na rede salva.
 void encerraTesteRede();
-// Codigo de autorizacao da sessao do portal (muda a cada abertura): a pagina o envia em cada
-// pedido que altera algo. Comparacao em tempo constante.
+// Codigo de autorizacao da sessao do portal (128 bits, 32 hex; muda a cada abertura pelo botao
+// e e rotacionado apos salvar): a pagina o envia em cada pedido POST que altera estado.
+// Comparacao em tempo constante.
 const char* tokenPortal();
 bool tokenPortalValido(const char* token);
 
