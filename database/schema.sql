@@ -2,7 +2,7 @@
 -- PROJETO: EcoFluxo - HydroVolt (Parceria JLL)
 -- PLATAFORMA IOT PARA GESTÃO INTEGRADA DE FACILITIES E SUSTENTABILIDADE (ESG)
 -- Script de Criação do Banco de Dados - Supabase (PostgreSQL 15+)
--- Versão 1.2 - Envio a partir do cartão microSD com sincronização (#203)
+-- Versão 1.2 - Envio a partir do cartão microSD com sincronização
 -- Banco novo: rode este arquivo e depois o seeds.sql.
 -- Banco criado com a v1.1: NÃO rode este arquivo; rode database/migracao-envio-sd.sql, que leva os
 -- dados existentes à v1.2 (com o backend parado; ordem no topo da migração).

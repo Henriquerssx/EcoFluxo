@@ -34,7 +34,7 @@ if [ "$TOTAL" -eq 0 ]; then
   exit 1
 fi
 
-# Suite de seguranca (tests/, #275, RNF06): rede, portal, comandos, saidas e envio reais contra os
+# Suite de seguranca (tests/, RNF06): rede, portal, comandos, saidas e envio reais contra os
 # stubs de tests/stubs. Sem segredos.h, usa o segredos.example.h (-Wno-cpp cala o #warning de
 # rede.cpp). Termina com codigo diferente de zero na primeira assercao que falhar.
 SEG="$DIR/../tests"

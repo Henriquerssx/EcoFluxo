@@ -169,7 +169,7 @@ export async function avaliarLeituras(linhas, { ativosPorId, porId }, agoraMs = 
     if (!ativo) continue;
     const lims = limiaresPara(ativo, l.tipo_medicao, cadastrados);
     if (!lims.length) continue;
-    // Água (#218): a vazão do TUF-2000M chega em m³/h e os limiares são em L/min: compara na referência.
+    // Água: a vazão do TUF-2000M chega em m³/h e os limiares são em L/min: compara na referência.
     const v = valorParaAlerta(l.tipo_medicao, l.valor, l.unidade);
     const r = avaliar(v.valor, lims);
     if (!r) continue;

@@ -353,7 +353,7 @@ export interface Fechamentos {
   fechamentos: Fechamento[];
 }
 
-/** Sensor de água (#218): YF-S201 invasivo ou TUF-2000M ultrassônico. GET /api/sensores-agua. */
+/** Sensor de água: YF-S201 invasivo ou TUF-2000M ultrassônico. GET /api/sensores-agua. */
 export type PerfilSensorAguaId = 'YF-S201' | 'TUF-2000M';
 export interface PerfilSensorAgua {
   id: PerfilSensorAguaId;
@@ -392,7 +392,7 @@ export interface PendenciaSensorAgua {
 }
 export interface SensoresAgua { perfis: PerfilSensorAgua[]; dispositivos: DispositivoAgua[]; pendentes: PendenciaSensorAgua[]; persistido: boolean }
 
-// Luz de alerta comandada pelo painel (CT56).
+// Luz de alerta comandada pelo painel.
 export type AcaoLuz = 'ligar' | 'desligar' | 'automatico';
 export interface ComandoLuz { acao: AcaoLuz; enviada: 'ligar' | 'desligar'; em: string; por: string; entregue: boolean; erro: string | null; topico: string }
 /** Último toque no botão da bancada ({base}/evento/botao), guardado pelo backend desde que ligou. */

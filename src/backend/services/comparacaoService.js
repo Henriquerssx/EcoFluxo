@@ -62,7 +62,7 @@ async function consumoDoDispositivo(d, tipo, converter, fronteiras, fila) {
   }
   if (j < 0) return null;
   const lidaNoDia = i => !!lidos[i + 1] && new Date(lidos[i + 1].recorded_at) > fronteiras[i];
-  // Água (#218): sem somar a troca de sensor nem salto maior que o sensor mede entre as duas leituras.
+  // Água: sem somar a troca de sensor nem salto maior que o sensor mede entre as duas leituras.
   const maximos = tipo === 'volume_acumulado' ? maximosDoAcumulado(lidos, fronteiras) : null;
   return { porDia: consumoPorIntervalo(valores, lidos.map(l => l?.sensor_id ?? null), maximos), comDados: valores.slice(0, -1).map((v, i) => v !== null && valores[i + 1] !== null && lidaNoDia(i)) };
 }

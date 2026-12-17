@@ -124,7 +124,7 @@ export async function validarFatura(dados: Record<string, string>): Promise<Resu
 export const informarSensorAgua = (dispositivo: string, sensorId: string, perfil: PerfilSensorAguaId) =>
   enviar('/api/sensores-agua/identificar', 'POST', { dispositivo, sensorId, perfil });
 
-/** Luz de alerta (CT56): aparelhos, comunicação, estado pelos alertas e último comando manual. */
+/** Luz de alerta: aparelhos, comunicação, estado pelos alertas e último comando manual. */
 export const buscarLuzAlerta = () => buscarJson<LuzAlerta>('/api/luz-alerta');
 /**
  * Acende, apaga ou devolve ao automático. Devolve o comando com a confirmação do broker; erro com o

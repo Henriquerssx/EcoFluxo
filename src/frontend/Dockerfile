@@ -1,5 +1,5 @@
 # EcoFluxo · painel web (Next.js). Repassa /api/* para o backend.
-# Build multi-stage (#188): separa dependências, compilação Next.js e imagem final standalone,
+# Build multi-stage: separa dependências, compilação Next.js e imagem final standalone,
 # sem devDependencies, sem código-fonte TypeScript e sem arquivos .env na imagem final.
 
 # Etapa 1: instala dependências completas necessárias para a compilação

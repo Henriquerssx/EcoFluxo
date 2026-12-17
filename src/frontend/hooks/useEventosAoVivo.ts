@@ -10,7 +10,7 @@ export const EVENTOS_LEITURA = ['telemetria', 'status', 'sensor_agua', 'luz_aler
 export const REABRIR_MS = 10000;
 
 export interface ManipuladoresEventos {
-  /** Leitura nova, troca de sensor (#218) ou comando da luz de alerta (CT56). */
+  /** Leitura nova, troca de sensor ou comando da luz de alerta. */
   aoLeitura: () => void;
   /** Alerta novo ou mudança de situação (com os dados do evento, em JSON). */
   aoAlerta: (dados: string) => void;

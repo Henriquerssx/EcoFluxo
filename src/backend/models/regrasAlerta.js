@@ -100,7 +100,7 @@ export const LIMITES_FISICOS = {
   vibracao_rms: [0, 16], vibracao_rms_x: [0, 16], vibracao_rms_y: [0, 16], vibracao_rms_z: [0, 16],
   corrente_rms: [0, 100], tensao_rms: [0, 300], potencia_ativa: [0, 30000], energia_acumulada: [0, null],
   vazao_instantanea: [0, 60], volume_periodo: [0, null], volume_acumulado: [0, null], vazamento_detectado: [0, 1],
-  // TUF-2000M (#218): velocidade nos dois sentidos até ±32 m/s e qualidade do sinal de 0 a 99. As faixas
+  // TUF-2000M: velocidade nos dois sentidos até ±32 m/s e qualidade do sinal de 0 a 99. As faixas
   // da água por sensor ficam nos perfis (models/sensoresAgua.js), na unidade de referência.
   velocidade_fluxo: [-32, 32], qualidade_sinal: [0, 99],
   passagens: [0, 1000],

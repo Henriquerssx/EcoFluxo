@@ -1,6 +1,6 @@
 # ==============================================================================
 # PROJETO: EcoFluxo - HydroVolt | Parceria JLL
-# Blueprint Render — Backend Docker da plataforma (Card #189)
+# Blueprint Render — Backend Docker da plataforma
 # ==============================================================================
 # Provisiona o serviço web Docker do backend (src/backend), responsável por:
 #   - Assinar o broker EMQX Cloud via MQTT/TLS (porta 8883, QoS 1)
@@ -71,7 +71,7 @@ services:
         generateValue: true
       - key: PAINEL_URL
         sync: false
-      # Segredos opcionais (Login Google OAuth #205 e Luna IA)
+      # Segredos opcionais (Login Google OAuth e Luna IA)
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET

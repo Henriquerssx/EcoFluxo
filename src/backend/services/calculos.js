@@ -24,9 +24,9 @@ export function paraM3(valor, unidade) {
  * contado desde o zero. Ex.: TUF-2000M zerado às 16:45 de 1.611,386 m³ para 0 e em 1,58 m³ no fim da
  * hora: a hora tem 1,58 m³, e não zero. Uma queda pequena (ruído do medidor) conta como zero, nunca
  * como consumo negativo. O consumo de antes do reinício, dentro do mesmo intervalo, não é conhecido.
- * Troca de sensor (#218): o contador do YF-S201 (ESP32, em L) e o totalizador do TUF-2000M (do medidor,
+ * Troca de sensor: o contador do YF-S201 (ESP32, em L) e o totalizador do TUF-2000M (do medidor,
  * em m³) não se comparam. O intervalo em que o sensor muda conta como zero, como um reinício.
- * Salto impossível (#218): um aumento maior que o sensor consegue medir no intervalo (maximos[i], a
+ * Salto impossível: um aumento maior que o sensor consegue medir no intervalo (maximos[i], a
  * vazão máxima do perfil × a duração) também conta como zero. Ex.: o totalizador do TUF-2000M publicado
  * como 0 antes de ser lido e depois com o valor real (1.610 m³ numa hora).
  * @param {(number|null)[]} fronteiras  n + 1 valores

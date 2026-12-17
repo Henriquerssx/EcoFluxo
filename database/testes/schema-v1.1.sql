@@ -3,7 +3,7 @@
 -- PLATAFORMA IOT PARA GESTÃO INTEGRADA DE FACILITIES E SUSTENTABILIDADE (ESG)
 -- Script de Criação do Banco de Dados - Supabase (PostgreSQL 15+)
 -- Versão 1.1 - Idempotente em instâncias limpas ou reexecuções da v1.1
--- Nota de migração: instâncias que executaram a v1.0 (Card #130 inicial)
+-- Nota de migração: instâncias que executaram a v1.0
 -- devem passar por reset ou migração prévia antes de aplicar esta versão.
 -- ==============================================================================
 

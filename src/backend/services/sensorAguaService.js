@@ -1,4 +1,4 @@
-// Camada de verificação das leituras de água na ingestão (SP04, #218; perfis em models/sensoresAgua.js).
+// Camada de verificação das leituras de água na ingestão (SP04; perfis em models/sensoresAgua.js).
 // Para cada leitura de fluxo de água:
 //   1. identifica o sensor (sensor_id, escolha da gestão ou assinatura da leitura);
 //   2. reconhecida: segue com o tratamento do perfil (faixa física e alertas na unidade de referência)

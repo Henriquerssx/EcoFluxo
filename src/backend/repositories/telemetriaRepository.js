@@ -72,7 +72,7 @@ export async function estadoSincronizacao(deviceId, apos = {}) {
 
 /**
  * Último valor válido de uma medição até um instante (usado nos acumulados de energia e água).
- * sensor_id: o consumo não é calculado entre leituras de sensores diferentes (troca de sensor, #218).
+ * sensor_id: o consumo não é calculado entre leituras de sensores diferentes (troca de sensor).
  * @returns {Promise<{ valor: number, unidade: string, recorded_at: string, sensor_id: string } | null>}
  */
 export async function ultimoValorAte(deviceId, tipo, ateIso) {
