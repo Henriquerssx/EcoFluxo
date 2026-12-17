@@ -49,8 +49,8 @@ export async function responderSync(prefixo, obj, ingestao, espera = { maxMs: ES
   // mesmo (o que for reenviado a mais é descartado pela chave única).
   for (let t = 0; t < espera.maxMs && ingestao.filaTemDoDispositivo(v.codigo); t += espera.passoMs) await dormir(espera.passoMs);
   const estado = await telemetria.estadoSincronizacao(dispositivo.id, v.apos);
-  // Firmware anterior (sem "pedido") recebe a resposta como antes.
+  // Firmware anterior (sem "pedido") recebe a resposta como antes; nunca retida (evita replay).
   const resposta = v.pedido === undefined ? estado : { pedido: v.pedido, ...estado };
-  publicar(prefixo + '/sync/resposta', resposta);
+  publicar(prefixo + '/sync/resposta', resposta, { retain: false });
   return resposta;
 }

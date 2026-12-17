@@ -15,9 +15,11 @@ import { motivoSemConsumo } from '@/lib/comunicacao';
 import { AvisoDispositivo } from './VisaoGeral';
 import { FechamentoOntem } from './Fechamento';
 import { Contador, GraficoConsumo, unidadeAgua, unidadeEnergia } from './Graficos';
-import { Cabecalho, Icone, Rb, Segmentado, type NomeIcone } from './ui';
+import { AreaRolavel, Cabecalho, Icone, Rb, Segmentado, type NomeIcone } from './ui';
+import { useIdioma } from './IdiomaProvider';
 
 function Kpi({ dark, icone, lb, val, unit, cls, sic, stx }: { dark?: boolean; icone: NomeIcone; lb: React.ReactNode; val: React.ReactNode; unit: string; cls: string; sic: NomeIcone; stx: string }) {
+  const { t } = useIdioma();
   return (
     <section className={'card kpi' + (dark ? ' card--dark' : '')}>
       <div className="top-row">
@@ -25,7 +27,7 @@ function Kpi({ dark, icone, lb, val, unit, cls, sic, stx }: { dark?: boolean; ic
         <span className="lb">{lb}</span>
       </div>
       <div className="big num">{val}{unit ? <small>{unit}</small> : null}</div>
-      <div className={'kst ' + cls}><Icone n={sic} />{stx}</div>
+      <div className={'kst ' + cls}><Icone n={sic} />{t(stx)}</div>
     </section>
   );
 }
@@ -38,6 +40,7 @@ const emUnidade = (c: Consumo | null, tipo: 'energia' | 'agua') => {
 };
 
 export function TelaIndicadores({ d, edificio, gatilho, irExportar }: { d: Indicadores | null; edificio: string; gatilho: number; irExportar: () => void }) {
+  const { t } = useIdioma();
   const [tabE, setTabE] = useState(false);
   const [tabA, setTabA] = useState(false);
   const en = d?.energia ?? null, wa = d?.agua ?? null;
@@ -62,20 +65,20 @@ export function TelaIndicadores({ d, edificio, gatilho, irExportar }: { d: Indic
     <>
       <Cabecalho
         titulo="Indicadores de consumo" crumb={'Indicadores · ' + edificio}
-        acoes={<button className="btn btn--cta" onClick={irExportar}><Icone n="download" cls="sm" />Exportar dados</button>}
+        acoes={<button className="btn btn--cta" onClick={irExportar}><Icone n="download" cls="sm" />{t('Exportar dados')}</button>}
       />
       {todosDesligados ? <AvisoDispositivo ultimoContato={cx?.ultimoContato ?? null} /> : null}
       <div className="grid g4">
-        <Kpi dark icone="bolt" lb={<>Energia nas<br />últimas 24 h</>} val={en ? <Contador valor={e.v} dec={casas(e.v)} texto={fAuto(e.v)} gatilho={gatilho} /> : '—'} unit={en ? e.un : ''} cls={se[0]} sic={se[1]} stx={se[2]} />
-        <Kpi icone="drop" lb={<>Água nas<br />últimas 24 h</>} val={wa ? <Contador valor={a.v} dec={casas(a.v)} texto={fAuto(a.v)} gatilho={gatilho} /> : '—'} unit={wa ? a.un : ''} cls={sa[0]} sic={sa[1]} stx={sa[2]} />
+        <Kpi dark icone="bolt" lb={<>{t('Energia nas')}<br />{t('últimas 24 h')}</>} val={en ? <Contador valor={e.v} dec={casas(e.v)} texto={fAuto(e.v)} gatilho={gatilho} /> : '—'} unit={en ? e.un : ''} cls={se[0]} sic={se[1]} stx={se[2]} />
+        <Kpi icone="drop" lb={<>{t('Água nas')}<br />{t('últimas 24 h')}</>} val={wa ? <Contador valor={a.v} dec={casas(a.v)} texto={fAuto(a.v)} gatilho={gatilho} /> : '—'} unit={wa ? a.un : ''} cls={sa[0]} sic={sa[1]} stx={sa[2]} />
         <Kpi
-          icone="wave" lb={<>Pico de energia<br />por hora</>}
-          val={en ? fAuto(en.pico.valor * (picoUn === 'Wh' ? 1000 : 1)) : '—'} unit={en ? picoUn : ''}
+          icone="wave" lb={<>{t('Pico de energia')}<br />{t('por hora')}</>}
+          val={en ? t(fAuto(en.pico.valor * (picoUn === 'Wh' ? 1000 : 1))) : '—'} unit={en ? picoUn : ''}
           cls={en ? 'ok' : 'warn'} sic={en ? 'clock' : falhaE ? 'tri' : 'info'} stx={en ? 'às ' + en.pico.rotulo : me.curto}
         />
         <Kpi
-          icone="leaf" lb={<>Leituras válidas<br />nas últimas 24 h</>}
-          val={pctValidas === null ? '—' : fDec(pctValidas, 1)} unit={pctValidas === null ? '' : '%'}
+          icone="leaf" lb={<>{t('Leituras válidas')}<br />{t('nas últimas 24 h')}</>}
+          val={pctValidas === null ? '—' : t(fDec(pctValidas, 1))} unit={pctValidas === null ? '' : '%'}
           cls={l?.falhas ? 'warn' : 'ok'} sic={pctValidas === null ? 'info' : l?.falhas ? 'tri' : 'check'}
           stx={pctValidas === null ? 'Aguardando leituras' : (l?.falhas ?? 0) + ' leitura' + (l?.falhas === 1 ? '' : 's') + ' com falha, fora dos totais'}
         />
@@ -84,40 +87,40 @@ export function TelaIndicadores({ d, edificio, gatilho, irExportar }: { d: Indic
       <FechamentoOntem perfil="consultor" />
 
       {fora ? (
-        <section className={'esg-dest esg-dest--um' + (fora.pct > 40 ? ' esg-dest--warn' : '')} aria-label="Energia fora do horário comercial">
+        <section className={'esg-dest esg-dest--um' + (fora.pct > 40 ? ' esg-dest--warn' : '')} aria-label={t('Energia fora do horário comercial')}>
           <div className={'esg-dest-it' + (fora.pct > 40 ? ' esg-dest-it--warn' : ' esg-dest-it--ok')}>
             <span className="esg-dest-ic" aria-hidden="true"><Icone n="clock" cls="sm" /></span>
-            <div><small>Energia fora do horário comercial (19h às 7h) · últimas 24 h</small>
-              <b className="num">{fDec(fora.pct, 0) + '%'}</b>
-              <span>{fAuto(fora.kwh * (picoUn === 'Wh' ? 1000 : 1)) + ' ' + picoUn + (fora.pct > 40 ? ' · carga alta com o prédio vazio: verificar equipamentos ligados à noite' : ' · carga noturna dentro do esperado')}</span></div>
+            <div><small>{t('Energia fora do horário comercial (19h às 7h) · últimas 24 h')}</small>
+              <b className="num">{t(fDec(fora.pct, 0) + '%')}</b>
+              <span>{t(fAuto(fora.kwh * (picoUn === 'Wh' ? 1000 : 1)))} {picoUn} · {t(fora.pct > 40 ? 'Acima de 40%: verificar equipamentos ligados à noite' : 'Carga noturna dentro do esperado')}</span></div>
           </div>
         </section>
       ) : null}
 
       <div className="grid g2">
-        <section className="card" aria-label="Energia por hora">
+        <section className="card" aria-labelledby="ind-e-tit">
           <div className="chead" style={{ marginBottom: 6 }}>
-            <div><h3>Energia por hora</h3><div className="cap">{(en ? unidadeEnergia(en) : 'kWh') + ' · últimas 24 h × 24 h anteriores'}</div></div>
-            <Segmentado chave="tbl-e" valor={tabE ? '1' : '0'} label="Forma de exibição" opcoes={[['0', 'Gráfico'], ['1', 'Tabela']]} aoMudar={(v) => setTabE(v === '1')} />
+            <div><h3 id="ind-e-tit">{t('Energia por hora')}</h3><div className="cap">{t((en ? unidadeEnergia(en) : 'kWh') + ' · últimas 24 h × 24 h anteriores')}</div></div>
+            <Segmentado chave="tbl-e" valor={tabE ? '1' : '0'} label="Exibição da energia por hora" opcoes={[['0', 'Gráfico'], ['1', 'Tabela']]} aoMudar={(v) => setTabE(v === '1')} />
           </div>
           {en ? (
             <>
-              {tabE ? null : <div className="lgl"><span><i />Últimas 24 h</span><span><i className="prev" />24 h anteriores</span></div>}
+              {tabE ? null : <div className="lgl"><span><i />{t('Últimas 24 h')}</span><span><i className="prev" />{t('24 h anteriores')}</span></div>}
               <GraficoConsumo c={en} tipo="energia" tabela={tabE} />
             </>
-          ) : <div className={'empty' + (falhaE ? ' empty--falha' : '')}>{falhaE ? <Icone n="tri" cls="sm" /> : null}{me.longo}</div>}
+          ) : <div className={'empty' + (falhaE ? ' empty--falha' : '')}>{falhaE ? <Icone n="tri" cls="sm" /> : null}{t(me.longo)}</div>}
         </section>
-        <section className="card" aria-label="Água por hora">
+        <section className="card" aria-labelledby="ind-a-tit">
           <div className="chead" style={{ marginBottom: 6 }}>
-            <div><h3>Água por hora</h3><div className="cap">{(wa ? unidadeAgua(wa) : 'm³') + ' · últimas 24 h × 24 h anteriores'}</div></div>
-            <Segmentado chave="tbl-a" valor={tabA ? '1' : '0'} label="Forma de exibição" opcoes={[['0', 'Gráfico'], ['1', 'Tabela']]} aoMudar={(v) => setTabA(v === '1')} />
+            <div><h3 id="ind-a-tit">{t('Água por hora')}</h3><div className="cap">{t((wa ? unidadeAgua(wa) : 'm³') + ' · últimas 24 h × 24 h anteriores')}</div></div>
+            <Segmentado chave="tbl-a" valor={tabA ? '1' : '0'} label="Exibição da água por hora" opcoes={[['0', 'Gráfico'], ['1', 'Tabela']]} aoMudar={(v) => setTabA(v === '1')} />
           </div>
           {wa ? (
             <>
-              {tabA ? null : <div className="lgl"><span><i style={{ borderColor: 'var(--aqua)' }} />Últimas 24 h</span><span><i className="prev" />24 h anteriores</span></div>}
+              {tabA ? null : <div className="lgl"><span><i style={{ borderColor: 'var(--aqua)' }} />{t('Últimas 24 h')}</span><span><i className="prev" />{t('24 h anteriores')}</span></div>}
               <GraficoConsumo c={wa} tipo="agua" tabela={tabA} />
             </>
-          ) : <div className={'empty' + (falhaA ? ' empty--falha' : '')}>{falhaA ? <Icone n="tri" cls="sm" /> : null}{ma.longo}</div>}
+          ) : <div className={'empty' + (falhaA ? ' empty--falha' : '')}>{falhaA ? <Icone n="tri" cls="sm" /> : null}{t(ma.longo)}</div>}
         </section>
       </div>
 
@@ -139,6 +142,7 @@ const CONJUNTOS: [Conjunto, string, string][] = [
 ];
 
 export function TelaExportar({ d, edificio, voltar, aviso, versao = 0 }: { d: Indicadores | null; edificio: string; voltar: () => void; aviso: (m: string) => void; versao?: number }) {
+  const { t } = useIdioma();
   const [formato, setFormato] = useState<Formato>('xlsx');
   const [sel, setSel] = useState<Set<Conjunto>>(new Set(['indicadores', 'diario', 'rastreabilidade']));
   const [periodo, setPeriodo] = useState<PeriodoEsg>('30');
@@ -198,14 +202,15 @@ export function TelaExportar({ d, edificio, voltar, aviso, versao = 0 }: { d: In
   }, [cmp, fech, agua, d, sel, horas, edificio]);
   const registros = abas.reduce((a, b) => a + b.linhas.length, 0);
   const erro = !sel.size ? 'Selecione ao menos um conjunto de dados.'
-    : formato === 'csv' && sel.size > 1 ? 'O CSV traz um conjunto por arquivo. Deixe só um marcado ou use o Excel (uma aba por conjunto).'
+    : formato === 'csv' && sel.size > 1 ? 'O CSV leva um conjunto por arquivo: deixe só um marcado ou escolha Excel.'
     : carregando && precisaCmp && !cmp ? 'Calculando os indicadores do período…'
     : precisaCmp && !cmp ? 'Não foi possível carregar os indicadores agora. Tente “Atualizar agora”.'
     : carregandoFech && precisaFech && !fech ? 'Carregando os fechamentos diários…'
     : precisaFech && !fech ? 'Não foi possível carregar os fechamentos agora. Tente “Atualizar agora”.'
     : carregandoAgua && precisaAgua && !agua ? 'Consolidando as leituras de água…'
     : precisaAgua && !agua ? 'Não foi possível consolidar as leituras de água agora. Tente “Atualizar agora”.'
-    : !registros ? 'Ainda não há leituras para exportar.' : '';
+    : !registros ? 'Sem leituras no período escolhido. Escolha outro período ou conjunto.' : '';
+  const aguardando = erro.endsWith('…');   // mensagem de carregamento, não de erro
   const mudar = (fn: () => void) => { fn(); setArquivo(null); };
   const alternar = (c: Conjunto) => mudar(() => setSel((s) => { const n = new Set(s); if (n.has(c)) n.delete(c); else n.add(c); return n; }));
 
@@ -224,12 +229,13 @@ export function TelaExportar({ d, edificio, voltar, aviso, versao = 0 }: { d: In
     const csv = montarCsv(linhasCsv(a));
     const nome = 'ecofluxo_' + a.nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\W+/g, '_') + '_' + sufixo + '.csv';
     setArquivo({ nome, csv, n: a.linhas.length, abas: 1 });
-    baixarCsv(csv, nome); // sem download, o arquivo fica para copiar
-    aviso('Arquivo gerado: ' + a.linhas.length + ' registros. Use “Copiar CSV” se o download não iniciar.');
+    const ok = baixarCsv(csv, nome); // sem download, o arquivo fica para copiar
+    aviso(ok ? 'Arquivo gerado: ' + a.linhas.length + ' registros. Use “Copiar CSV” se o download não iniciar.' : 'O navegador bloqueou o download. Use “Copiar CSV”.');
   };
   const copiar = () => {
     if (!arquivo?.csv) return;
-    navigator.clipboard?.writeText(arquivo.csv).then(() => aviso('CSV copiado para a área de transferência.'), () => aviso('O navegador bloqueou a cópia. Selecione o texto manualmente.'));
+    if (!navigator.clipboard) { aviso('O navegador bloqueou a cópia. Selecione o texto manualmente.'); return; }
+    navigator.clipboard.writeText(arquivo.csv).then(() => aviso('CSV copiado para a área de transferência.'), () => aviso('O navegador bloqueou a cópia. Selecione o texto manualmente.'));
   };
 
   const previa = abas[0];
@@ -238,34 +244,41 @@ export function TelaExportar({ d, edificio, voltar, aviso, versao = 0 }: { d: In
   const celulaPrevia = (v: Valor) => (v === null || v === undefined || v === '' ? '—' : typeof v === 'number' ? v.toLocaleString('pt-BR', { maximumFractionDigits: 6 }) : v);
   const eds = cmp?.edificios ?? [];
   const meta = cmp?.metodologia.metaQualidade ?? 0.95;
+  const fator = cmp?.metodologia.fatorEmissaoKgKwh ?? null;
+  const okCadastro = eds.filter((e) => e.areaM2 && e.ocupantes).length, okQualidade = eds.filter((e) => (e.qualidade.validas ?? 0) >= meta).length;
+  const checagem: [boolean, string][] = [
+    [okCadastro === eds.length, 'Área e ocupação cadastradas: ' + okCadastro + ' de ' + eds.length + ' edifícios (RN05)'],
+    [okQualidade === eds.length, 'Leituras válidas ≥ ' + fDec(meta * 100, 0) + '%: ' + okQualidade + ' de ' + eds.length + ' edifícios · ' + eds.reduce((a, e) => a + e.leituras.falhas, 0) + ' falhas de sensor fora dos totais (RN08)'],
+    [!!fator, fator ? 'Escopo 2: fator de ' + fDec(fator, 4) + ' kg CO₂e/kWh' : 'Escopo 2 não calculado: fator do SIN indisponível'],
+  ];
   return (
     <>
-      <Cabecalho titulo="Exportar dados" crumb={'Exportar dados · ' + edificio} acoes={<button className="btn btn--white" onClick={voltar}><Icone n="arrowL" cls="sm" />Voltar aos indicadores</button>} />
+      <Cabecalho titulo="Exportar dados" crumb={'Exportar dados · ' + edificio} acoes={<button className="btn btn--white" onClick={voltar}><Icone n="arrowL" cls="sm" />{t('Voltar aos indicadores')}</button>} />
       <div className="grid" id="exp-grid" style={{ gridTemplateColumns: 'minmax(0,420px) minmax(0,1fr)' }}>
-        <section className="card" aria-label="Opções da exportação" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          <h3>Montar o arquivo</h3>
+        <section className="card" aria-labelledby="exp-tit" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <h3 id="exp-tit">{t('Montar o arquivo')}</h3>
           <ol className="steps">
-            <li><span className="no">01</span><div><h4>Formato</h4>
+            <li><span className="no" aria-hidden="true">01</span><div><h4>{t('Formato')}</h4>
               <Segmentado chave="exp-fmt" valor={formato} label="Formato do arquivo" opcoes={[['xlsx', 'Excel (.xlsx)'], ['csv', 'CSV']]} aoMudar={(v) => mudar(() => setFormato(v))} />
-              <div className="cap" style={{ marginTop: 6 }}>{formato === 'xlsx' ? 'Uma aba por conjunto, números como número e a aba Metodologia.' : 'Um conjunto por arquivo, UTF-8, separado por ponto e vírgula.'}</div>
+              <div className="cap" style={{ marginTop: 6 }}>{t(formato === 'xlsx' ? 'Uma aba por conjunto, números como número e a aba Metodologia.' : 'Um conjunto por arquivo, UTF-8, separado por ponto e vírgula.')}</div>
             </div></li>
-            <li><span className="no">02</span><div><h4>Conjuntos de dados</h4>
-              <div className="toggles" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
-                {CONJUNTOS.map(([c, t, sub]) => (
+            <li><span className="no" aria-hidden="true">02</span><div><h4 id="exp-conj">{t('Conjuntos de dados')}</h4>
+              <div className="toggles" role="group" aria-labelledby="exp-conj" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+                {CONJUNTOS.map(([c, titulo, sub]) => (
                   <label className="tog" key={c} style={{ height: 'auto', minHeight: 40, padding: '6px 14px 6px 8px' }}>
                     <input type="checkbox" checked={sel.has(c)} onChange={() => alternar(c)} />
                     <span className="k"><Icone n="check" /></span>
-                    <span>{t}<br /><small style={{ opacity: 0.75, fontWeight: 400 }}>{sub}</small></span>
+                    <span>{t(titulo)}<br /><small style={{ opacity: 0.75, fontWeight: 400 }}>{t(sub)}</small></span>
                   </label>
                 ))}
               </div>
             </div></li>
-            <li><span className="no">03</span><div><h4>Período</h4>
+            <li><span className="no" aria-hidden="true">03</span><div><h4>{t('Período')}</h4>
               {precisaCmp || precisaFech || precisaAgua ? (
                 <>
-                  <label className="sr" htmlFor="exp-per">Período dos indicadores</label>
+                  <label className="sr" htmlFor="exp-per">{t('Período dos indicadores')}</label>
                   <select className="sel sel--soft" id="exp-per" value={periodo} onChange={(e) => mudar(() => setPeriodo(e.target.value as PeriodoEsg))}>
-                    <option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option>
+                    <option value="7">{t('Últimos 7 dias')}</option><option value="30">{t('Últimos 30 dias')}</option><option value="90">{t('Últimos 90 dias')}</option>
                   </select>
                 </>
               ) : null}
@@ -276,42 +289,43 @@ export function TelaExportar({ d, edificio, voltar, aviso, versao = 0 }: { d: In
               ) : null}
             </div></li>
           </ol>
-          {erro ? <div className="err" role="alert"><Icone n={carregando || carregandoFech || carregandoAgua ? 'clock' : 'oct'} cls="sm" />{erro}</div> : null}
-          <button className="btn btn--cta" style={{ marginTop: 'auto', width: '100%' }} disabled={!!erro} onClick={gerar}><Icone n="download" cls="sm" />{formato === 'xlsx' ? 'Exportar planilha' : 'Exportar CSV'}</button>
+          <div role="status" className="regiao-aviso">{erro ? <div className={'err' + (aguardando ? ' err--info' : '')} id="exp-msg"><Icone n={aguardando ? 'clock' : 'oct'} cls="sm" />{t(erro)}</div> : null}</div>
+          <button className="btn btn--cta" style={{ marginTop: 'auto', width: '100%' }} disabled={!!erro} aria-describedby={erro ? 'exp-msg' : undefined} onClick={gerar}><Icone n="download" cls="sm" />{t(formato === 'xlsx' ? 'Exportar planilha' : 'Exportar CSV')}</button>
         </section>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
-          <section className="card" aria-label="Pré-visualização">
+          <section className="card" aria-labelledby="exp-prev-tit">
             <div className="chead">
-              <div><h3>Pré-visualização{previa ? ' · ' + previa.nome : ''}</h3><div className="cap">{erro ? 'Ajuste as opções para gerar' : registros + ' registros · ' + abas.length + ' conjunto' + (abas.length === 1 ? '' : 's') + (formato === 'xlsx' ? ' + Metodologia' : '')}</div></div>
-              <span className="pill pill--soft">04</span>
+              <div><h3 id="exp-prev-tit">{t('Pré-visualização')}{previa ? ' · ' + t(previa.nome) : ''}</h3><div className="cap">{t(erro ? 'Ajuste as opções para gerar' : registros + ' registros · ' + abas.length + ' conjunto' + (abas.length === 1 ? '' : 's') + (formato === 'xlsx' ? ' + Metodologia' : ''))}</div></div>
+              <span className="pill pill--soft" aria-hidden="true">04</span>
             </div>
-            <div className="tw">
+            <AreaRolavel rotuloId="exp-prev-tit">
               <table className="tbl">
-                <thead><tr>{colsPrevia.map((t, i) => <th key={t} className={i > 1 ? 'r' : ''}>{t}</th>)}</tr></thead>
+                <caption className="sr">{t('Pré-visualização')}{previa ? ' · ' + t(previa.nome) : ''}</caption>
+                <thead><tr>{colsPrevia.map((col, i) => <th key={col} scope="col" className={i > 1 ? 'r' : ''}>{t(col)}</th>)}</tr></thead>
                 <tbody>
                   {linhasPrevia.length ? linhasPrevia.map((l, i) => (
                     <tr key={i} style={{ '--r': i } as CSSProperties}>
-                      {colsPrevia.map((t, j) => <td key={t} className={j > 1 ? 'r num' : ''}>{celulaPrevia(l[j])}</td>)}
+                      {colsPrevia.map((col, j) => <td key={col} className={j > 1 ? 'r num' : ''}>{t(celulaPrevia(l[j]))}</td>)}
                     </tr>
-                  )) : <tr><td colSpan={Math.max(1, colsPrevia.length)}><div className="empty">Sem registros para exibir.</div></td></tr>}
+                  )) : <tr><td colSpan={Math.max(1, colsPrevia.length)}><div className="empty">{t('Sem registros para exibir.')}</div></td></tr>}
                 </tbody>
               </table>
-            </div>
-            {linhasPrevia.length ? <div className="foot" style={{ marginTop: 8 }}>Mostrando {linhasPrevia.length} linhas e {colsPrevia.length} de {previa?.colunas.length} colunas; o arquivo traz tudo.</div> : null}
+            </AreaRolavel>
+            {linhasPrevia.length ? <div className="foot" style={{ marginTop: 8 }}>{t('Prévia de ' + linhasPrevia.length + ' linhas e ' + colsPrevia.length + ' de ' + (previa?.colunas.length ?? 0) + ' colunas; o arquivo traz tudo.')}</div> : null}
           </section>
           {cmp && precisaCmp ? (
-            <section className="card" aria-label="Checagem para o relatório ESG">
-              <div className="chead"><h3>Pronto para o relatório ESG?</h3></div>
-              <div className="cap" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span><Icone n={eds.every((e) => e.areaM2 && e.ocupantes) ? 'check' : 'tri'} cls="xs" /> Área e ocupação cadastradas em {eds.filter((e) => e.areaM2 && e.ocupantes).length} de {eds.length} edifícios (RN05)</span>
-                <span><Icone n={eds.every((e) => (e.qualidade.validas ?? 0) >= meta) ? 'check' : 'tri'} cls="xs" /> Leituras válidas ≥ {fDec(meta * 100, 0)}% em {eds.filter((e) => (e.qualidade.validas ?? 0) >= meta).length} de {eds.length}; {eds.reduce((a, e) => a + e.leituras.falhas, 0)} falhas de sensor fora dos totais (RN08)</span>
-                <span><Icone n={cmp.metodologia.fatorEmissaoKgKwh ? 'check' : 'info'} cls="xs" /> {cmp.metodologia.fatorEmissaoKgKwh ? 'Emissões de escopo 2 com ' + cmp.metodologia.fatorEmissaoKgKwh + ' kg CO2e/kWh' : 'Emissões de escopo 2 não calculadas: fator do SIN indisponível'}</span>
-              </div>
+            <section className="card" aria-labelledby="exp-chk-tit">
+              <div className="chead"><h3 id="exp-chk-tit">{t('Pronto para o relatório ESG?')}</h3></div>
+              <ul className="cap" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {checagem.map(([ok, texto]) => (
+                  <li key={texto}><Icone n={ok ? 'check' : 'tri'} cls="xs" /> <span className="sr">{t(ok ? 'Atende:' : 'Pendente:')} </span>{t(texto)}</li>
+                ))}
+              </ul>
             </section>
           ) : null}
           {arquivo ? (
-            <section className="card card--dark" aria-label="Arquivo gerado" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <section className="card card--dark" aria-label={t('Arquivo gerado')} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                 <span className="rb rb--dark" aria-hidden="true"><Icone n="doc" cls="sm" /></span>
                 <div style={{ display: 'flex', gap: 8 }}>
@@ -319,9 +333,14 @@ export function TelaExportar({ d, edificio, voltar, aviso, versao = 0 }: { d: In
                   <Rb icone="download" label="Baixar novamente" cls="rb--light" onClick={gerar} />
                 </div>
               </div>
-              <span className="tag tag--dark" style={{ alignSelf: 'flex-start' }}>Arquivo gerado · {arquivo.n} registros{arquivo.abas > 1 ? ' · ' + arquivo.abas + ' abas' : ''}</span>
+              <span className="tag tag--dark" style={{ alignSelf: 'flex-start' }}>{t('Arquivo gerado · ' + arquivo.n + ' registros' + (arquivo.abas > 1 ? ' · ' + arquivo.abas + ' abas' : ''))}</span>
               <div style={{ fontSize: 20, fontWeight: 500, letterSpacing: '-.02em', wordBreak: 'break-all' }}>{arquivo.nome}</div>
-              {arquivo.csv ? <pre className="csv" aria-label="Início do arquivo CSV">{arquivo.csv.split(/\r?\n/).slice(0, 4).join('\n')}</pre> : null}
+              {arquivo.csv ? (
+                <figure style={{ margin: 0 }}>
+                  <figcaption className="sr">{t('Início do arquivo CSV')}</figcaption>
+                  <AreaRolavel como="pre" className="csv" rotulo="Prévia do CSV">{arquivo.csv.split(/\r?\n/).slice(0, 4).join('\n')}</AreaRolavel>
+                </figure>
+              ) : null}
             </section>
           ) : null}
         </div>

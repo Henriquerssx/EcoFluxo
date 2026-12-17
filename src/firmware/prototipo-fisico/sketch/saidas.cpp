@@ -9,6 +9,7 @@
 #include "reinicio.h"
 #include "rede.h"
 #include "alerta.h"
+#include "tempo.h"
 
 const uint8_t LCD_ENDERECO = 0x27;    // se nao funcionar, troque 0x27 por 0x3F
 static LiquidCrystal_I2C lcd(LCD_ENDERECO, 16, 2);
@@ -49,7 +50,7 @@ const uint32_t TESTE_LAMPADAS_MS = 1000;       // todos os LEDs acesos apos a in
 
 bool lcdOk = true;
 static uint8_t ultimaMascara = 0xFF;           // forca a primeira escrita nos LEDs
-static uint32_t fimTesteLampadas = 0;
+static Espera testeLampadas;                   // todos os LEDs acesos por TESTE_LAMPADAS_MS apos o setup()
 
 // ---------- LCD ----------
 
@@ -231,9 +232,9 @@ void iniciaLeds() {
   }
 }
 
-// Marca ate quando todos os LEDs ficam acesos no teste de lampadas.
+// Comeca o teste de lampadas: todos os LEDs acesos por TESTE_LAMPADAS_MS a partir de agora.
 void iniciaTesteLampadas(uint32_t agora) {
-  fimTesteLampadas = agora + TESTE_LAMPADAS_MS;
+  testeLampadas.inicia(agora);
 }
 
 // Aplica a mascara aos pinos, sem reescrever se nada mudou.
@@ -259,7 +260,7 @@ static uint8_t mascaraBranco(uint32_t agora) {
 // Escolhe a combinacao de LEDs conforme as falhas ativas, sem bloquear o loop.
 void atualizaLeds(uint32_t agora) {
   uint8_t mascara;
-  if (agora < fimTesteLampadas) {
+  if (!testeLampadas.liberada(agora, TESTE_LAMPADAS_MS)) {
     mascara = MASCARA_TESTE;
   } else {
     // Combinacoes das falhas ativas: primeiro as dos sensores, depois as do sistema.
@@ -298,11 +299,15 @@ void atualizaLeds(uint32_t agora) {
 
 // ---------- Buzzer ----------
 
+static const uint8_t MAX_ALERTAS_CONCLUIDOS = 8;
 static bool estadoBuzzer = false;
 static bool buzzerConcluido = false;
+static bool concluidoSemId = false;
+static bool ultimoRecusadoConcluido = false;
 static uint32_t inicioBuzzerMs = 0;
 static char alertaBuzzerAtual[48] = "";
-static char alertaBuzzerConcluido[48] = "";
+static char alertasBuzzerConcluidos[MAX_ALERTAS_CONCLUIDOS][48] = {};
+static uint8_t proxAlertaConcluido = 0;
 // Aviso sonoro (bipaAviso): por DURACAO_AVISO_MS, grupos de bipesPorGrupo bipes. Cada grupo tem
 // 2 x bipesPorGrupo fases: as pares ligadas (BIPE_MS), as impares desligadas (BIPE_MS), e a ultima
 // desligada dura PAUSA_GRUPO_MS.
@@ -329,21 +334,49 @@ static void copiaIdAlerta(char* destino, size_t tamanho, const char* origem) {
   snprintf(destino, tamanho, "%s", origem);
 }
 
+static bool alertaJaConcluido(const char* id) {
+  if (!id || !id[0]) return concluidoSemId;
+  for (uint8_t i = 0; i < MAX_ALERTAS_CONCLUIDOS; i++) {
+    if (strcmp(alertasBuzzerConcluidos[i], id) == 0) return true;
+  }
+  return false;
+}
+
+static void registraAlertaConcluido(const char* id) {
+  if (!id || !id[0]) {
+    concluidoSemId = true;
+    return;
+  }
+  concluidoSemId = false;
+  if (alertaJaConcluido(id)) return;
+  copiaIdAlerta(alertasBuzzerConcluidos[proxAlertaConcluido], sizeof(alertasBuzzerConcluidos[0]), id);
+  proxAlertaConcluido = (proxAlertaConcluido + 1) % MAX_ALERTAS_CONCLUIDOS;
+}
+
 // Configura o pino do buzzer ativo como saida e garante inicio desligado (OFF).
 void iniciaBuzzer() {
   pinMode(PINO_BUZZER, OUTPUT);
   digitalWrite(PINO_BUZZER, LOW);
   estadoBuzzer = false;
   buzzerConcluido = false;
+  concluidoSemId = false;
+  ultimoRecusadoConcluido = false;
   inicioBuzzerMs = 0;
   alertaBuzzerAtual[0] = '\0';
-  alertaBuzzerConcluido[0] = '\0';
+  memset(alertasBuzzerConcluidos, 0, sizeof(alertasBuzzerConcluidos));
+  proxAlertaConcluido = 0;
 }
 
 // Liga (HIGH, continuo por DURACAO_BUZZER_MS) ou desliga (LOW) o buzzer ativo sem bloquear o loop.
 // Verifica o estado atual antes de atuar: retorna false se ja estava no estado pedido ou se
-// o pulso de 5 s ja foi concluido para esse mesmo alertaId (evita re-tocar em reconexao MQTT).
+// o pulso de 5 s ja foi concluido para esse mesmo alertaId (buffer circular evita re-tocar
+// alertas intercalados ou reentregues apos reconexao MQTT).
 bool acionaBuzzer(bool ligar, const char* alertaId) {
+  const char* id = alertaId ? alertaId : "";
+  if (ligar && alertaJaConcluido(id)) {
+    ultimoRecusadoConcluido = true;
+    return false;
+  }
   // O comando de alerta Critico (ligar ou desligar) encerra um bipe em curso e solta o pino; se for
   // para ligar, o toque continuo religa logo abaixo.
   if (bipando && !estadoBuzzer) digitalWrite(PINO_BUZZER, LOW);
@@ -351,21 +384,18 @@ bool acionaBuzzer(bool ligar, const char* alertaId) {
   bipeAlto = false;
   if (!ligar) {
     buzzerConcluido = false;
+    concluidoSemId = false;
+    ultimoRecusadoConcluido = false;
     alertaBuzzerAtual[0] = '\0';
-    alertaBuzzerConcluido[0] = '\0';
     if (!estadoBuzzer) return false;
     estadoBuzzer = false;
     digitalWrite(PINO_BUZZER, LOW);
     return true;
   }
 
-  const char* id = alertaId ? alertaId : "";
-  if (buzzerConcluido && strcmp(id, alertaBuzzerConcluido) == 0) {
-    return false;
-  }
-
   buzzerConcluido = false;
-  alertaBuzzerConcluido[0] = '\0';
+  concluidoSemId = false;
+  ultimoRecusadoConcluido = false;
   bool mesmoAlerta = strcmp(id, alertaBuzzerAtual) == 0;
   copiaIdAlerta(alertaBuzzerAtual, sizeof(alertaBuzzerAtual), id);
   if (estadoBuzzer) {
@@ -378,14 +408,22 @@ bool acionaBuzzer(bool ligar, const char* alertaId) {
   return true;
 }
 
-// Desliga o buzzer automaticamente apos DURACAO_BUZZER_MS (5 s), sem bloquear o loop().
-// Memoriza o alerta atual para que uma reconexao MQTT com retain nao religue o mesmo alerta.
+// Desliga o buzzer automaticamente apos DURACAO_BUZZER_MS (5 s), sem bloquear o loop() e sem
+// depender de Wi-Fi ou broker. Memoriza o alerta concluido em anel para evitar reexecucao.
 void atualizaBuzzer(uint32_t agora) {
   if (bipando && !estadoBuzzer) {
-    if (decorrido(agora, inicioAvisoMs) >= DURACAO_AVISO_MS) {
+    uint32_t duracaoAviso = decorrido(agora, inicioAvisoMs);
+    if (duracaoAviso >= DURACAO_AVISO_MS) {
       bipando = false;
       bipeAlto = false;
       digitalWrite(PINO_BUZZER, LOW);
+      Serial.print("Buzzer (aviso) desligado automaticamente apos ");
+      Serial.print(duracaoAviso);
+      Serial.print(" ms (saida=LOW, wifi=");
+      Serial.print(wifiConectado() ? "ON" : "OFF");
+      Serial.print(", mqtt=");
+      Serial.print(mqttConectado() ? "ON" : "OFF");
+      Serial.println(")");
     } else if (decorrido(agora, bipeFaseMs) >= duracaoFaseMs) {
       uint8_t fasesPorGrupo = bipesPorGrupo * 2;
       bipeFaseMs = agora;
@@ -396,12 +434,19 @@ void atualizaBuzzer(uint32_t agora) {
     }
   }
   if (!estadoBuzzer) return;
-  if (decorrido(agora, inicioBuzzerMs) < DURACAO_BUZZER_MS) return;
+  uint32_t duracaoBuzzer = decorrido(agora, inicioBuzzerMs);
+  if (duracaoBuzzer < DURACAO_BUZZER_MS) return;
   estadoBuzzer = false;
   digitalWrite(PINO_BUZZER, LOW);
   buzzerConcluido = true;
-  copiaIdAlerta(alertaBuzzerConcluido, sizeof(alertaBuzzerConcluido), alertaBuzzerAtual);
-  Serial.println("Buzzer desligado automaticamente apos 5 s (alerta permanece ativo no LED)");
+  registraAlertaConcluido(alertaBuzzerAtual);
+  Serial.print("Buzzer desligado automaticamente apos ");
+  Serial.print(duracaoBuzzer);
+  Serial.print(" ms (saida=LOW, wifi=");
+  Serial.print(wifiConectado() ? "ON" : "OFF");
+  Serial.print(", mqtt=");
+  Serial.print(mqttConectado() ? "ON" : "OFF");
+  Serial.println("; alerta permanece ativo no LED)");
 }
 
 bool buzzerLigado() {
@@ -409,7 +454,7 @@ bool buzzerLigado() {
 }
 
 bool buzzerConcluidoAlerta() {
-  return buzzerConcluido;
+  return buzzerConcluido || ultimoRecusadoConcluido;
 }
 
 // O toque continuo tem prioridade: com ele ligado, o aviso nao toca (bipaAviso).

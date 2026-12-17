@@ -7,6 +7,7 @@
 #include "rede.h"
 #include "telemetria.h"
 #include "envio.h"
+#include "tempo.h"
 
 // Posicao de envio de um sensor no seu CSV.
 struct CursorSensor {
@@ -63,7 +64,7 @@ static uint32_t pedidoAtual = 0;   // identificador do pedido em curso (aleatori
 static uint32_t conferidoEm = 0;     // ultimo pedido de sincronizacao (conferencia periodica em EM_DIA)
 static uint32_t montagemVista = 0;
 static uint32_t sessaoVista = 0;
-static uint32_t esperaAte = 0;         // apos erro de leitura do cartao, nova tentativa so depois disso
+static Espera esperaCartao;            // apos erro de leitura do cartao: nova tentativa so depois de ESPERA_ERRO_SD_MS
 static uint32_t tamMedioLinha = 100;   // bytes por linha, para estimar as linhas pendentes
 
 // Ultima linha lida (um unico buffer): quase sempre e a proxima a sair, o que evita ler duas vezes.
@@ -270,7 +271,7 @@ static bool espia(uint8_t i, uint32_t agora) {
       return false;
     }
     if (r == LINHA_ERRO) {
-      esperaAte = agora + 1000;
+      esperaCartao.inicia(agora);
       return false;
     }
     pulaLinha(i, prox);
@@ -433,12 +434,16 @@ static void publicaPedido(uint32_t agora) {
 }
 
 void aoReceberSync(const RespostaSync& r) {
-  if (!aguardandoResposta) return;   // resposta repetida de um pedido ja atendido
+  if (!aguardandoResposta || pedidoAtual == 0) {
+    Serial.println("Resposta de sincronizacao ignorada: fora da janela de espera");
+    return;
+  }
   if (r.pedido != pedidoAtual) {     // de outro pedido (antigo) ou publicada por outro cliente
     Serial.println("Resposta de sincronizacao ignorada: nao corresponde ao pedido em curso");
     return;
   }
   aguardandoResposta = false;
+  pedidoAtual = 0;
 
   // Numeracao: cartao nao lido (NUM_PENDENTE) ou vazio (NUM_PROVISORIA).
   uint32_t base = 0;
@@ -508,6 +513,7 @@ static void novaSessao() {
   }
   conferindo = false;
   aguardandoResposta = false;
+  pedidoAtual = 0;
   precisaPedido = true;
   estado = AGUARDANDO_SYNC;
 }
@@ -553,7 +559,7 @@ void atualizaEnvio(uint32_t agora) {
     Serial.println("!!! Envio: PUBACK fora do prazo, reenviando a partir do cursor confirmado");
     rebobina();
   }
-  if ((int32_t)(agora - esperaAte) < 0) return;
+  if (!esperaCartao.liberada(agora, ESPERA_ERRO_SD_MS)) return;
 
   bool nadaAEnviar = false;
   for (uint8_t k = 0; k < ENVIO_LINHAS_POR_LOOP && nJanela < ENVIO_JANELA; k++) {
@@ -570,7 +576,7 @@ void atualizaEnvio(uint32_t agora) {
 
   // Fim do backlog: conferencia com a plataforma (tudo confirmado e nada mais a ler).
   if (estado == ENVIANDO && nadaAEnviar && nJanela == 0 && !aguardandoResposta &&
-      (int32_t)(agora - esperaAte) >= 0) {
+      !esperaCartao.ativa) {
     for (uint8_t i = 0; i < NUM_SENSORES; i++) seg[i].fotoPedido = seg[i].maiorConfirmada;
     conferindo = true;
     publicaPedido(agora);

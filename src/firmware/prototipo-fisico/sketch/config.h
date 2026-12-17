@@ -116,8 +116,8 @@ const uint8_t PINO_SCL_WIRE1 = 17;
 // modulo TTL-RS485 (pinos em sensor_ultrassom.cpp).
 
 // Buzzer ativo: GPIO 13, livre e fora dos pinos de strapping (0, 2, 5, 12, 15).
-// Acionamento ON/OFF por comando MQTT retido em {base}/comando/buzzer (saidas.h, comandos.cpp):
-// toca continuamente por DURACAO_BUZZER_MS e desliga sozinho (ou antes, se receber OFF).
+// Acionamento em {base}/comando/buzzer (saidas.h, comandos.cpp): ON transitorio (retain: false + ts)
+// toca continuamente por DURACAO_BUZZER_MS e desliga sozinho; OFF retido (retain: true) encerra antes.
 const uint8_t PINO_BUZZER = 13;
 const uint32_t DURACAO_BUZZER_MS = 5000;
 // Avisos (cartao microSD, falha de sensor, aviso da gestao): sem retain, tocam por DURACAO_AVISO_MS
@@ -129,6 +129,11 @@ const uint32_t DURACAO_BUZZER_MS = 5000;
 const uint32_t DURACAO_AVISO_MS = 5000;
 const uint32_t BIPE_MS = 100;          // cada bipe e cada intervalo entre os bipes do grupo
 const uint32_t PAUSA_GRUPO_MS = 700;   // silencio depois do ultimo bipe do grupo
+// Validade maxima de comandos transitorios (bipe / buzzer on) quando o relogio NTP esta valido:
+// evita que um comando atrasado em fila QoS 1 ou reenviado apos queda volte a tocar.
+const uint32_t TTL_COMANDO_TRANSITORIO_S = 60;
+// Prazo maximo para o broker confirmar as assinaturas MQTT (SUBACK) antes de sinalizar sem_comando.
+const uint32_t PRAZO_SUBACK_MS = 10000;
 
 // Periodo de registro (RP10, RP13): 10 s, como no prototipo do Wokwi.
 const uint32_t INTERVALO_MS = 10000;
@@ -166,6 +171,7 @@ const uint8_t ENVIO_JANELA = 8;                 // mensagens aguardando PUBACK a
 const uint8_t ENVIO_LINHAS_POR_LOOP = 4;        // linhas lidas do cartao por chamada no loop()
 const uint32_t ENVIO_PRAZO_PUBACK_MS = 15000;   // sem PUBACK nesse prazo: reenvia a partir do cursor confirmado
 const uint32_t SYNC_REPETE_MS = 30000;          // sem resposta da sincronizacao: repete o pedido
+const uint32_t ESPERA_ERRO_SD_MS = 1000;        // apos erro de leitura do cartao: nova leitura so depois disso
 // Em dia com a plataforma: confere de novo a cada SYNC_PERIODICO_MS. Recupera o que o backend perdeu
 // depois do PUBACK (fila em memoria descartada ou backend reiniciado), sem esperar uma nova conexao.
 const uint32_t SYNC_PERIODICO_MS = 600000;      // 10 min

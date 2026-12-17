@@ -13,6 +13,7 @@
 // Os componentes leem o estado com usePwa() e ouvem 'ecofluxo:atualizar' para recarregar os dados
 // sozinhos quando a conexão volta ou a fila é enviada (sem recarregar a página).
 import { useSyncExternalStore } from 'react';
+import { requisitar } from './http';
 
 export interface AcaoPendente { alertaId: string; acao: 'atendimento' | 'resolver'; criadoEm: string }
 /** Confirmação rápida mostrada por alguns segundos depois de reconectar ou de enviar a fila. */
@@ -101,7 +102,7 @@ let timerSondagem: ReturnType<typeof setTimeout> | undefined;
 function sondar(): Promise<void> {
   if (!navigator.onLine) { definirConexao(false); return Promise.resolve(); }
   if (!sondando) {
-    sondando = fetch('/api/saude?pwa=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(1800) })
+    sondando = requisitar('/api/saude?pwa=' + Date.now(), { cache: 'no-store', sinal: AbortSignal.timeout(1800) })
       .then((r) => definirConexao(r.status < 500))   // 5xx: o backend está fora do ar
       .catch(() => definirConexao(false))
       .finally(() => { sondando = null; });

@@ -10,10 +10,12 @@ import { redefinirSenha } from '@/lib/sessao';
 import { esquemaRedefinir, forcaSenha, type DadosRedefinir } from '@/lib/validacao';
 import { Icone } from './ui';
 import { Aviso, CampoSenha, LayoutAcesso } from './acesso/Layout';
+import { useIdioma } from './IdiomaProvider';
 
 type Estado = { fase: 'lendo' } | { fase: 'pronto'; token: string } | { fase: 'invalido'; motivo: string };
 
 export default function RedefinirSenha() {
+  const { t } = useIdioma();
   const [estado, setEstado] = useState<Estado>({ fase: 'lendo' });
   const [erroServidor, setErroServidor] = useState('');
   const { register, handleSubmit, watch, setFocus, formState: { errors, isSubmitting } } = useForm<DadosRedefinir>({
@@ -46,25 +48,25 @@ export default function RedefinirSenha() {
   return (
     <LayoutAcesso>
       <form noValidate onSubmit={handleSubmit(enviar)} aria-busy={isSubmitting}>
-        <h1>Crie uma nova senha</h1>
+        <h1>{t('Crie uma nova senha')}</h1>
         {estado.fase === 'invalido' ? (
           <>
-            <Aviso tipo="erro">{estado.motivo} Peça um novo link para continuar.</Aviso>
-            <div className="row"><Link href="/login" className="red-link">Voltar ao login</Link><Link href="/recuperar-senha" className="btn btn--cta">Pedir novo link</Link></div>
+            <Aviso tipo="erro">{t(estado.motivo)} {t('Peça um novo link para continuar.')}</Aviso>
+            <div className="row"><Link href="/login" className="red-link">{t('Voltar ao login')}</Link><Link href="/recuperar-senha" className="btn btn--cta">{t('Pedir novo link')}</Link></div>
           </>
         ) : (
           <>
-            <p className="lead">Use pelo menos 10 caracteres, com letras e números. Evite senhas que você já usa em outros sites.</p>
-            <CampoSenha {...register('senha')} rotulo="Nova senha" id="senha" autoComplete="new-password" disabled={isSubmitting || estado.fase !== 'pronto'} erro={errors.senha?.message} />
+            <p className="lead" id="regra-senha">{t('Mínimo de 10 caracteres, com letras e números. Não repita senhas de outros sites.')}</p>
+            <CampoSenha {...register('senha')} rotulo="Nova senha" id="senha" autoComplete="new-password" required disabled={isSubmitting || estado.fase !== 'pronto'} erro={errors.senha?.message} />
             <div className={'forca n' + forca.nivel} aria-live="polite">
               <span className="barras" aria-hidden="true"><i /><i /><i /><i /></span>
-              <small>{forca.nivel ? 'Força da senha: ' + forca.rotulo : ' '}</small>
+              <small>{forca.nivel ? t('Força da senha: ' + forca.rotulo) : ' '}</small>
             </div>
-            <CampoSenha {...register('confirmacao')} rotulo="Repita a nova senha" id="confirmacao" autoComplete="new-password" disabled={isSubmitting || estado.fase !== 'pronto'} erro={errors.confirmacao?.message} />
-            {erroServidor ? <Aviso tipo="erro">{erroServidor}</Aviso> : null}
+            <CampoSenha {...register('confirmacao')} rotulo="Repita a nova senha" id="confirmacao" autoComplete="new-password" required disabled={isSubmitting || estado.fase !== 'pronto'} erro={errors.confirmacao?.message} />
+            {erroServidor ? <Aviso tipo="erro">{t(erroServidor)}</Aviso> : null}
             <div className="row">
-              <Link href="/login" className="red-link" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icone n="arrowL" cls="xs" />Voltar ao login</Link>
-              <button className="btn btn--cta" type="submit" disabled={isSubmitting || estado.fase !== 'pronto'}>{isSubmitting ? <><span className="giro" aria-hidden="true" />Salvando…</> : 'Salvar nova senha'}</button>
+              <Link href="/login" className="red-link" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icone n="arrowL" cls="xs" />{t('Voltar ao login')}</Link>
+              <button className="btn btn--cta" type="submit" disabled={isSubmitting || estado.fase !== 'pronto'}>{isSubmitting ? <><span className="giro" aria-hidden="true" />{t('Salvando…')}</> : t('Salvar nova senha')}</button>
             </div>
           </>
         )}

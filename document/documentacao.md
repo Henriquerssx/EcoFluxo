@@ -2,7 +2,7 @@
 
 ## Grupo HydroVolt | Plataforma EcoFluxo
 
-#### Integrantes
+### Integrantes
 
 - Ana Clara da Silva Silvestre
 - Fabiana Dias de Souza
@@ -12,7 +12,7 @@
 - Lorena Cordeiro Kopke
 - Nathiele Laisa de Mello Gonçalves
 
-<img src="../assets/inteli.png">
+<img src="../assets/inteli.png" alt="Logo Inteli">
 
 ## Sumário
 
@@ -26,31 +26,31 @@
   - [2.3. Correspondências entre Visões, Rastreabilidade e Conformidade](#23-correspondências-entre-visões-rastreabilidade-e-conformidade)
 - [3. Desenvolvimento e Resultados](#c3)
   - [3.1. Domínio de Fundamentos de Negócio](#31-domínio-de-fundamentos-de-negócio)
-    - [3.1.1. Contexto da Indústria](#311-contexto-da-indústria-sprint-1)
-    - [3.1.2. Análise SWOT](#312-análise-swot-sprint-1)
-    - [3.1.3. Descrição da Solução a ser Desenvolvida](#313-descrição-da-solução-a-ser-desenvolvida-sprint-1)
-    - [3.1.4. Value Proposition Canvas](#314-value-proposition-canvas-sprint-1)
-    - [3.1.5. Matriz de Riscos](#315-matriz-de-riscos-sprint-1)
-    - [3.1.6. Política de Privacidade de acordo com a LGPD](#316-política-de-privacidade-de-acordo-com-a-lgpd-sprint-1)
-    - [3.1.7. Bill of Material (BOM)](#317-bill-of-material-bom-sprint-1)
-    - [3.1.8. Business plan: viabilidade em budgets menores](#318-business-plan-viabilidade-em-budgets-menores-sprint-5)
+    - [3.1.1. Contexto da Indústria](#311-contexto-da-indústria)
+    - [3.1.2. Análise SWOT](#312-análise-swot)
+    - [3.1.3. Descrição da Solução a ser Desenvolvida](#313-descrição-da-solução-a-ser-desenvolvida)
+    - [3.1.4. Value Proposition Canvas](#314-value-proposition-canvas)
+    - [3.1.5. Matriz de Riscos](#315-matriz-de-riscos)
+    - [3.1.6. Política de Privacidade de acordo com a LGPD](#316-política-de-privacidade-de-acordo-com-a-lgpd)
+    - [3.1.7. Bill of Material (BOM)](#317-bill-of-material-bom)
+    - [3.1.8. Business plan: viabilidade em budgets menores](#318-business-plan-viabilidade-em-budgets-menores)
   - [3.2. Domínio de Fundamentos de Experiência de Usuário](#32-domínio-de-fundamentos-de-experiência-de-usuário)
-    - [3.2.1. Personas](#321-personas-sprint-1)
-    - [3.2.2. Jornada do Usuário e Storyboard](#322-jornada-do-usuário-e-storyboard-sprint-2)
+    - [3.2.1. Personas](#321-personas)
+    - [3.2.2. Jornada do Usuário e Storyboard](#322-jornada-do-usuário-e-storyboard)
   - [3.3. Solução Técnica](#33-solução-técnica)
-    - [3.3.1. Requisitos Funcionais](#331-requisitos-funcionais-sprint-1-refinar-e-atualizar-até-sprint-5)
-    - [3.3.2. Regras de Negócio](#332-regras-de-negócio-sprint-1-refinar-até-sprint-5)
-    - [3.3.3. Requisitos Não Funcionais: 8 Eixos ISO/IEC 25010](#333-requisitos-não-funcionais-8-eixos-isoiec-25010-sprints-2-a-5)
-    - [3.3.4. Matriz de Rastreabilidade (RTM)](#334-matriz-de-rastreabilidade-rtm-sprints-1-a-5)
-    - [3.3.5. Arquitetura da Solução](#335-arquitetura-da-solução-sprint-3)
-    - [3.3.6. Arquitetura do Protótipo](#336-arquitetura-do-protótipo-sprint-4)
-    - [3.3.7. Arquitetura Refinada da Solução](#337-arquitetura-refinada-da-solução-sprint-5)
+    - [3.3.1. Requisitos Funcionais](#331-requisitos-funcionais)
+    - [3.3.2. Regras de Negócio](#332-regras-de-negócio)
+    - [3.3.3. Requisitos Não Funcionais: 8 Eixos ISO/IEC 25010](#333-requisitos-não-funcionais-8-eixos-isoiec-25010)
+    - [3.3.4. Matriz de Rastreabilidade (RTM)](#334-matriz-de-rastreabilidade-rtm)
+    - [3.3.5. Arquitetura da Solução](#335-arquitetura-da-solução)
+    - [3.3.6. Arquitetura do Protótipo](#336-arquitetura-do-protótipo)
+    - [3.3.7. Arquitetura Refinada da Solução](#337-arquitetura-refinada-da-solução)
   - [3.4. Resultados](#34-resultados)
-    - [3.4.1. Protótipo Inicial do Projeto usando o Simulador Wokwi](#341-protótipo-inicial-do-projeto-usando-o-simulador-wokwi-sprint-1)
-    - [3.4.2. Protótipo Físico do Projeto (offline)](#342-protótipo-físico-do-projeto-offline-sprint-2)
-    - [3.4.3. Protótipo do Projeto com MQTT e I2C](#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3)
-    - [3.4.4. Protótipo Físico do Projeto (online)](#344-protótipo-físico-do-projeto-online-sprint-4)
-    - [3.4.5. Protótipo Final do Projeto](#345-protótipo-final-do-projeto-sprint-5)
+    - [3.4.1. Protótipo Inicial do Projeto usando o Simulador Wokwi](#341-protótipo-inicial-do-projeto-usando-o-simulador-wokwi)
+    - [3.4.2. Protótipo Físico do Projeto (offline)](#342-protótipo-físico-do-projeto-offline)
+    - [3.4.3. Protótipo do Projeto com MQTT e I2C](#343-protótipo-do-projeto-com-mqtt-e-i2c)
+    - [3.4.4. Protótipo Físico do Projeto (online)](#344-protótipo-físico-do-projeto-online)
+    - [3.4.5. Protótipo Final do Projeto](#345-protótipo-final-do-projeto)
 - [4. Conclusões e Recomendações](#c4)
 - [5. Referências](#c5)
 - [6. Anexos](#c6)
@@ -58,7 +58,7 @@
 
 <br>
 
-# <a name="c1"></a>1. Introdução (sprint 1)
+# <a name="c1"></a>1. Introdução
 
 &nbsp;&nbsp;&nbsp;&nbsp;A Jones Lang LaSalle Incorporated (JLL) é uma corporação global de serviços imobiliários comerciais e gestão de investimentos, integrante do ranking Fortune 500 e com presença em mais de 80 países [<sup>1</sup>](#r1). No Brasil, a companhia atua no mercado imobiliário corporativo com sede em São Paulo e escritório no Rio de Janeiro [<sup>2</sup>](#r2). Sua principal área de atuação é a gestão integrada de propriedades e *facilities* (*Workplace Management*), e a empresa se posiciona no mercado pela inovação e pela sustentabilidade (ESG), com foco na eficiência de recursos e na descarbonização do ambiente construído [<sup>1</sup>](#r1).
 
@@ -105,7 +105,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os ganhos de eficiência e as economias são benefícios esperados a partir do diagnóstico da JLL e serão confirmados nos testes do projeto (seção 3.1.3.5).
 
-# <a name="c2"></a>2. Metodologia (sprint 3)
+# <a name="c2"></a>2. Metodologia
 
 &nbsp;&nbsp;&nbsp;&nbsp;O desenvolvimento de sistemas distribuídos abertos e heterogêneos, categoria na qual se enquadram as plataformas baseadas em Internet das Coisas (IoT), por integrarem dispositivos de borda com recursos limitados, redes de comunicação sujeitas a intermitências e serviços de armazenamento e processamento em nuvem, demanda abordagens metodológicas capazes de organizar decisões técnicas e organizacionais em diferentes níveis de abstração. Para estruturar a concepção, a especificação e a evolução desse tipo de arquitetura sem acoplar precocemente o domínio do problema a uma tecnologia específica, adota-se como referência metodológica o **RM-ODP (*Reference Model of Open Distributed Processing*)**, normatizado pela série de padrões internacionais **ISO/IEC 10746** (equivalente às Recomendações ITU-T X.901 a X.904) [<sup>40</sup>](#r40), [<sup>41</sup>](#r41), [<sup>42</sup>](#r42), [<sup>43</sup>](#r43).
 
@@ -172,9 +172,9 @@
 
 ## 3.1. Domínio de Fundamentos de Negócio
 
-### 3.1.1. Contexto da Indústria (sprint 1)
+### 3.1.1. Contexto da Indústria
 
-&nbsp;&nbsp;&nbsp;&nbsp;A JLL atua no setor de serviços imobiliários comerciais (*Commercial Real Estate Services*), com foco no segmento de gestão integrada de propriedades e *facilities* (*Integrated *Facilities* Management*) para clientes corporativos. É um setor global, cada vez mais dependente de dados e tecnologia, no qual poucas multinacionais disputam os grandes contratos.
+&nbsp;&nbsp;&nbsp;&nbsp;A JLL atua no setor de serviços imobiliários comerciais (*Commercial Real Estate Services*), com foco no segmento de gestão integrada de propriedades e *facilities* (*Integrated Facilities Management*) para clientes corporativos. É um setor global, cada vez mais dependente de dados e tecnologia, no qual poucas multinacionais disputam os grandes contratos.
 
 &nbsp;&nbsp;&nbsp;&nbsp;**Concorrência.** O mercado é liderado por poucas consultorias globais, todas com operação no Brasil. A **CBRE Group**, maior empresa do setor, faturou US$ 40,6 bilhões em 2025, US$ 23,2 bilhões deles em gestão de *facilities* e propriedades, segmento que cresceu 14,9% puxado por *data centers* [<sup>3</sup>](#r3). A **Cushman & Wakefield** faturou US$ 10,3 bilhões (alta de 9%), US$ 3,6 bilhões deles em serviços de *facilities* [<sup>4</sup>](#r4). Já a **Colliers** faturou US$ 5,6 bilhões (alta de 15%) e se diferencia por combinar serviços imobiliários, engenharia e gestão de investimentos [<sup>5</sup>](#r5). A JLL é a segunda maior, com US$ 26,1 bilhões em 2025 [<sup>6</sup>](#r6), e compete pela escala do *Workplace Management*: 264 mil *sites* e 53 mil profissionais de *facilities* [<sup>1</sup>](#r1).
 
@@ -188,7 +188,7 @@
 
 <div align="center">
 <sub>Figura 1 – Análise das 5 Forças de Porter da JLL</sub><br>
-<img src="../assets/negocios/5-forcas-porter.png" width="100%"><br>
+<img src="../assets/negocios/5-forcas-porter.png" alt="Diagrama da análise das 5 Forças de Porter aplicada à JLL" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
@@ -204,13 +204,13 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;**Ameaça de produtos substitutos (média).** O principal substituto dos serviços da JLL é o próprio cliente cuidar da gestão de seus prédios com uma equipe interna (*in-house*) ou contratar cada serviço diretamente com fornecedores especializados, sem uma gestora integrada. O cliente também pode comprar sistemas de monitoramento direto dos fabricantes ou de startups. Ainda assim, internalizar a gestão exige formar equipes especializadas, administrar vários fornecedores e montar relatórios de consumo e de sustentabilidade, algo caro e difícil de fazer sem a escala da JLL. A solução reforça esse diferencial ao reunir manutenção, consumo e sustentabilidade em um só lugar.
 
-### 3.1.2. Análise SWOT (sprint 1)
+### 3.1.2. Análise SWOT
 
 &nbsp;&nbsp;&nbsp;&nbsp;A análise SWOT organiza, em quatro quadrantes, os fatores que influenciam a atuação de uma empresa. Forças (*Strengths*) e fraquezas (*Weaknesses*) são aspectos internos, que dependem da própria JLL. Oportunidades (*Opportunities*) e ameaças (*Threats*) são aspectos externos, que vêm do mercado, dos clientes e dos concorrentes. A análise usa os dados das seções 3.1.1 e 3.1.1.1 e da reunião de *kickoff* com a JLL. A Figura 2 apresenta a matriz.
 
 <div align="center">
 <sub>Figura 2 – Análise SWOT da JLL</sub><br>
-<img src="../assets/negocios/analise-swot.png" width="100%"><br>
+<img src="../assets/negocios/analise-swot.png" alt="Matriz SWOT da JLL no contexto de gestão predial e facilities" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
@@ -220,11 +220,11 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;**Oportunidades.** O setor passa por uma digitalização com IoT e inteligência artificial, em que a qualidade dos dados é a principal barreira [<sup>7</sup>](#r7), e clientes e investidores cobram cada vez mais metas ESG e certificações como o LEED [<sup>8</sup>](#r8). Há ainda a transição da manutenção preventiva para a preditiva, o crescimento de nichos críticos, como *data centers* [<sup>3</sup>](#r3), e uma grande base de clientes que ainda não tem monitoramento.
 
-&nbsp;&nbsp;&nbsp;&nbsp;**Ameaças.** Como mostra a análise de Porter (seção 3.1.1.1), a rivalidade é alta: CBRE, Cushman & Wakefield e Colliers oferecem serviços parecidos e disputam os mesmos clientes [<sup>3, 4, 5</sup>](#r3). Os clientes têm alto poder de negociação. Startups de tecnologia entram por partes da operação, como monitoramento e manutenção preditiva, e podem capturar o valor dos dados dos edifícios. Já os parceiros de tecnologia podem aumentar preços na renovação ou restringir o acesso aos dados, como já aconteceu com a JLL.
+&nbsp;&nbsp;&nbsp;&nbsp;**Ameaças.** Como mostra a análise de Porter (seção 3.1.1.1), a rivalidade é alta: CBRE, Cushman & Wakefield e Colliers oferecem serviços parecidos e disputam os mesmos clientes [<sup>3</sup>](#r3), [<sup>4</sup>](#r4), [<sup>5</sup>](#r5). Os clientes têm alto poder de negociação. Startups de tecnologia entram por partes da operação, como monitoramento e manutenção preditiva, e podem capturar o valor dos dados dos edifícios. Já os parceiros de tecnologia podem aumentar preços na renovação ou restringir o acesso aos dados, como já aconteceu com a JLL.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Em resumo, a JLL tem escala e contratos estáveis, mas ainda depende de processos manuais e de parceiros para monitorar os edifícios. A plataforma proposta aproveita a escala da JLL e a demanda por manutenção preditiva e por ESG para reduzir a dependência de fornecedores e comprovar os resultados aos clientes.
 
-### 3.1.3. Descrição da Solução a ser Desenvolvida (sprint 1)
+### 3.1.3. Descrição da Solução a ser Desenvolvida
 
 #### 3.1.3.1. Qual é o problema a ser resolvido
 
@@ -289,13 +289,13 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;As medidas serão verificadas primeiro nos testes do protótipo (seção 3.4) e depois na validação com as equipes técnicas e os gestores de *facilities* da JLL, prevista no TAPI [<sup>1</sup>](#r1). As metas de 95% e 80% foram definidas pela equipe como critérios de aceite da prova de conceito. Já a redução de custos e de consumo, citada na seção 3.1.3.4, só poderá ser medida depois que a solução for implantada em edifícios reais, comparando os indicadores antes e depois da instalação.
 
-### 3.1.4. Value Proposition Canvas (sprint 1)
+### 3.1.4. Value Proposition Canvas
 
 &nbsp;&nbsp;&nbsp;&nbsp;O *Value Proposition Canvas* mostra se uma solução atende, de fato, ao que o cliente precisa. Ele tem dois lados. O perfil do cliente reúne as tarefas que ele tenta realizar, as dores que atrapalham essas tarefas e os ganhos que ele espera ter. O mapa de valor reúne os produtos e serviços oferecidos, como eles aliviam essas dores e como criam esses ganhos [<sup>10</sup>](#r10). Neste canvas, o cliente é a operação de *facilities* da JLL, representada pelas três personas (seção 3.2.1). Quando o canvas fala em evitar paradas ou reduzir custos, refere-se aos edifícios dos clientes da JLL, que ela precisa atender bem para renovar os contratos. A Figura 3 apresenta o canvas.
 
 <div align="center">
 <sub>Figura 3 – Value Proposition Canvas da plataforma EcoFluxo</sub><br>
-<img src="../assets/negocios/canvas-proposta-valor.png" width="100%"><br>
+<img src="../assets/negocios/canvas-proposta-valor.png" alt="Value Proposition Canvas da plataforma EcoFluxo para a JLL" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
@@ -305,11 +305,11 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Cada dor do perfil do cliente tem pelo menos um alívio correspondente no mapa de valor, e os ganhos esperados estão ligados a funções que a plataforma vai oferecer. A manutenção preditiva completa, com avisos alinhados aos ciclos de manutenção preventiva da JLL (RN04), fica para depois do MVP. Por isso, esse encaixe ainda precisa ser confirmado nos testes do protótipo e nas validações com a JLL.
 
-### 3.1.5. Matriz de Riscos (sprint 1)
+### 3.1.5. Matriz de Riscos
 
 &nbsp;&nbsp;&nbsp;&nbsp;A Matriz de Riscos da plataforma EcoFluxo identifica e avalia as ameaças e oportunidades que podem influenciar o desenvolvimento do protótipo.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A matriz segue as diretrizes da ISO 31000:2018 e as boas práticas de gerenciamento de riscos do Project Management Institute [<sup>11, 12</sup>](#r11).
+&nbsp;&nbsp;&nbsp;&nbsp;A matriz segue as diretrizes da ISO 31000:2018 e as boas práticas de gerenciamento de riscos do Project Management Institute [<sup>11</sup>](#r11), [<sup>12</sup>](#r12).
 
 &nbsp;&nbsp;&nbsp;&nbsp;As ameaças envolvem qualidade dos dados, integração dos sistemas, segurança da informação, infraestrutura, organização da equipe e prazos. As oportunidades envolvem acesso antecipado aos dados da JLL, integração e validação antecipadas, troca de conhecimento e reaproveitamento de soluções.
 
@@ -317,7 +317,7 @@
 
 <div align="center">
 <sub>Figura 4 – Matriz de Riscos</sub><br>
-<img src="../assets/negocios/matriz_de_risco.png" width="100%"><br>
+<img src="../assets/negocios/matriz_de_risco.png" alt="Matriz de Riscos do projeto EcoFluxo com ameaças e oportunidades" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
@@ -524,7 +524,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os riscos relacionados à integração dos sistemas, à qualidade dos dados, à segurança da informação e ao cumprimento dos prazos terão atenção especial, por afetarem diretamente a entrega do MVP.
 
-### 3.1.6. Política de Privacidade de acordo com a LGPD (sprint 1)
+### 3.1.6. Política de Privacidade de acordo com a LGPD
 
 &nbsp;&nbsp;&nbsp;&nbsp;A Política de Privacidade da plataforma EcoFluxo apresenta as diretrizes de utilização e proteção dos dados empregados no protótipo acadêmico desenvolvido pelo Inteli em parceria com a JLL. O documento considera os princípios de finalidade, necessidade, transparência e segurança estabelecidos pela Lei Geral de Proteção de Dados Pessoais (LGPD), Lei nº 13.709/2018 [<sup>13</sup>](#r13).
 
@@ -607,7 +607,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Esta Política de Privacidade poderá ser atualizada ao longo do desenvolvimento do protótipo, especialmente caso ocorram alterações nas funcionalidades, nos dados utilizados, nas tecnologias de armazenamento ou nas medidas de segurança adotadas. As atualizações serão registradas na documentação do projeto.
 
-### 3.1.7. Bill of Material (BOM) (sprint 1)
+### 3.1.7. Bill of Material (BOM)
 
 &nbsp;&nbsp;&nbsp;&nbsp;O BOM (Bill of Material) é a lista completa dos materiais necessários para construir o produto. Neste projeto, ele detalha os componentes do protótipo físico da plataforma EcoFluxo, com quantidade, referência no esquema, modelo e valor estimado de cada item. As Tabelas 2 e 3 reproduzem o template de BOM fornecido, adaptado ao protótipo.
 
@@ -650,50 +650,50 @@
 | Item | Qtd. | Referência | Código do componente (fabricante) | Fornecedor / Distribuidor | Data Cotação | Link / Referência da Cotação | Valor unitário (R$) | Valor total (R$) |
 | --- | ---: | --- | --- | --- | :---: | :--- | ---: | ---: |
 | **Microcontrolador** | | | | | | | | |
-| ESP32 DevKit (30/38 pinos) | 1 | U1 | ESP32-DevKitC / ESP-WROOM-32 | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/esp32](https://curtocircuito.com.br) | 50,00 | 50,00 |
+| ESP32 DevKit (30/38 pinos) | 1 | U1 | ESP32-DevKitC / ESP-WROOM-32 | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br](https://curtocircuito.com.br) | 50,00 | 50,00 |
 | *Somatório* | — | — | — | — | — | — | — | **50,00** |
 | **Sensores** | | | | | | | | |
-| Sensor de corrente não invasivo SCT-013-030 (30 A / 1 V) | 1 | SCT1 | SCT-013-030 (saída 1 V) | CurtoCircuito | 18/11/2026 | [curtocircuito.com.br/sct013-030](https://curtocircuito.com.br) | 55,00 | 55,00 |
-| Sensor de tensão AC ZMPT101B | 1 | V1 | ZMPT101B (0–250 V AC) | RoboCore | 18/11/2026 | [robocore.net/zmpt101b](https://robocore.net) | 19,90 | 19,90 |
-| Sensor de vazão de água YF-S201 (1/2") | 1 | FS1 | YF-S201 | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/yfs201](https://baudaeletronica.com.br) | 30,00 | 30,00 |
-| Sensor de vazamento (nível de água / chuva) | 1 | LK1 | Módulo sensor de água/chuva (LM393) | Eletrogate | 18/11/2026 | [eletrogate.com/sensor-chuva](https://eletrogate.com) | 9,90 | 9,90 |
-| Sensor de temperatura e umidade do ambiente AHT10 | 1 | ENV1 | AHT10 (I2C 0x38) | CurtoCircuito | 18/11/2026 | [curtocircuito.com.br/aht10](https://curtocircuito.com.br) | 12,50 | 12,50 |
-| Sensor de distância a laser VL53L0X (ToF) para contagem de passagens | 1 | TOF1 | VL53L0X (I2C 0x29) | RoboCore | 28/10/2026 | [robocore.net/vl53l0x](https://robocore.net) | 70,00 | 70,00 |
-| Acelerômetro/giroscópio MPU-6050 (GY-521) | 1 | VIB1 | MPU-6050 / GY-521 (I2C 0x68) | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/mpu6050](https://baudaeletronica.com.br) | 18,00 | 18,00 |
+| Sensor de corrente não invasivo SCT-013-030 (30 A / 1 V) | 1 | SCT1 | SCT-013-030 (saída 1 V) | CurtoCircuito | 18/11/2026 | [curtocircuito.com.br](https://curtocircuito.com.br) | 55,00 | 55,00 |
+| Sensor de tensão AC ZMPT101B | 1 | V1 | ZMPT101B (0–250 V AC) | RoboCore | 18/11/2026 | [robocore.net](https://robocore.net) | 19,90 | 19,90 |
+| Sensor de vazão de água YF-S201 (1/2") | 1 | FS1 | YF-S201 | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br](https://www.baudaeletronica.com.br) | 30,00 | 30,00 |
+| Sensor de vazamento (nível de água / chuva) | 1 | LK1 | Módulo sensor de água/chuva (LM393) | Eletrogate | 18/11/2026 | [eletrogate.com](https://www.eletrogate.com) | 9,90 | 9,90 |
+| Sensor de temperatura e umidade do ambiente AHT10 | 1 | ENV1 | AHT10 (I2C 0x38) | CurtoCircuito | 18/11/2026 | [curtocircuito.com.br](https://curtocircuito.com.br) | 12,50 | 12,50 |
+| Sensor de distância a laser VL53L0X (ToF) para contagem de passagens | 1 | TOF1 | VL53L0X (I2C 0x29) | RoboCore | 28/10/2026 | [robocore.net](https://robocore.net) | 70,00 | 70,00 |
+| Acelerômetro/giroscópio MPU-6050 (GY-521) | 1 | VIB1 | MPU-6050 / GY-521 (I2C 0x68) | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br](https://www.baudaeletronica.com.br) | 18,00 | 18,00 |
 | Medidor de vazão ultrassônico TUF-2000M com transdutores de fixação externa TM-1 (DN50 a DN700) | 1 | UF1 | TUF-2000M / TM-1 (RS485, Modbus RTU) | Mercado Livre | 02/12/2026 | [mercadolivre.com.br/tuf-2000m](https://produto.mercadolivre.com.br/MLB-2639827233-medidor-fluxo-vazo-ultrassnico-digital-tuf-2000m-50-700mm-_JM) | 1.280,00 | 1.280,00 |
 | Módulo conversor TTL para RS485 com controle automático de direção (interface do TUF-2000M) | 1 | CV1 | XY-K485 | CurtoCircuito | 02/12/2026 | [curtocircuito.com.br/xy-k485](https://curtocircuito.com.br/conversor-ttl-para-rs485-xy-k485.html) | 19,90 | 19,90 |
 | *Somatório* | — | — | — | — | — | — | — | **1.515,20** |
 | **Sinalização e interface** | | | | | | | | |
-| LED 5mm verde - S01 Normal | 1 | S01 | LED 5mm difuso verde | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-verde](https://curtocircuito.com.br) | 0,30 | 0,30 |
-| LED 5mm amarelo - S02 Alerta | 1 | S02 | LED 5mm difuso amarelo | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-amarelo](https://curtocircuito.com.br) | 0,30 | 0,30 |
-| LED 5mm vermelho - S03 Crítico/Falha | 1 | S03 | LED 5mm difuso vermelho | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-vermelho](https://curtocircuito.com.br) | 0,30 | 0,30 |
-| LED 5mm azul - S04 Comunicação | 1 | S04 | LED 5mm difuso azul | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-azul](https://curtocircuito.com.br) | 0,30 | 0,30 |
-| LED 5mm branco - S06 Perfil | 1 | S06 | LED 5mm branco | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/led-branco](https://curtocircuito.com.br) | 0,50 | 0,50 |
-| Botão tátil (push button) 6x6mm (troca de tela) | 1 | BTN1 | Chave tátil 6x6x5mm | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/push-button](https://baudaeletronica.com.br) | 0,40 | 0,40 |
-| Potenciômetro 10kΩ (carga simulada, usado só na simulação do Wokwi) | 1 | E06 | Trimpot/pot linear B10K | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/pot-10k](https://baudaeletronica.com.br) | 3,00 | 3,00 |
-| Display LCD 16×2 (HD44780) | 1 | S07 | LCD 1602 (fundo azul) | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/lcd1602](https://curtocircuito.com.br) | 20,00 | 20,00 |
-| Módulo adaptador I2C para LCD (PCF8574) | 1 | S07 | PCF8574 backpack (I2C 0x27) | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/pcf8574](https://curtocircuito.com.br) | 8,00 | 8,00 |
+| LED 5mm verde - S01 Normal | 1 | S01 | LED 5mm difuso verde | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br](https://curtocircuito.com.br) | 0,30 | 0,30 |
+| LED 5mm amarelo - S02 Alerta | 1 | S02 | LED 5mm difuso amarelo | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br](https://curtocircuito.com.br) | 0,30 | 0,30 |
+| LED 5mm vermelho - S03 Crítico/Falha | 1 | S03 | LED 5mm difuso vermelho | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br](https://curtocircuito.com.br) | 0,30 | 0,30 |
+| LED 5mm azul - S04 Comunicação | 1 | S04 | LED 5mm difuso azul | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br](https://curtocircuito.com.br) | 0,30 | 0,30 |
+| LED 5mm branco - S06 Perfil | 1 | S06 | LED 5mm branco | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br](https://curtocircuito.com.br) | 0,50 | 0,50 |
+| Botão tátil (push button) 6x6mm (troca de tela) | 1 | BTN1 | Chave tátil 6x6x5mm | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br](https://www.baudaeletronica.com.br) | 0,40 | 0,40 |
+| Potenciômetro 10kΩ (carga simulada, usado só na simulação do Wokwi) | 1 | E06 | Trimpot/pot linear B10K | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br](https://www.baudaeletronica.com.br) | 3,00 | 3,00 |
+| Display LCD 16×2 (HD44780) | 1 | S07 | LCD 1602 (fundo azul) | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br](https://curtocircuito.com.br) | 20,00 | 20,00 |
+| Módulo adaptador I2C para LCD (PCF8574) | 1 | S07 | PCF8574 backpack (I2C 0x27) | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br](https://curtocircuito.com.br) | 8,00 | 8,00 |
 | Buzzer ativo para sinalização sonora | 1 | BZ1 | Buzzer ativo de 3 V com oscilador, bip contínuo | Mercado Livre | 03/12/2026 | [Mercado Livre – buzzer ativo de 3 V](https://www.mercadolivre.com.br/buzzer-continuo-com-oscilador-3v-pic-arduino/p/MLB2069100785?pdp_filters=item_id%3AMLB1386588709) | 12,69 | 12,69 |
 | *Somatório* | — | — | — | — | — | — | — | **45,79** |
 | **Armazenamento local** | | | | | | | | |
-| Módulo leitor de cartão microSD (SPI) | 1 | SD1 | Módulo micro SD card SPI | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/modulo-microsd](https://curtocircuito.com.br) | 50,00 | 50,00 |
+| Módulo leitor de cartão microSD (SPI) | 1 | SD1 | Módulo micro SD card SPI | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br](https://curtocircuito.com.br) | 50,00 | 50,00 |
 | Cartão microSD (16GB FAT32) | 1 | - | Cartão recebido pela equipe | Reaproveitamento / Equipe | 28/10/2026 | Material de Laboratório | 0,00 | 0,00 |
 | *Somatório* | — | — | — | — | — | — | — | **50,00** |
 | **Componentes passivos** | | | | | | | | |
-| Resistor 10kΩ 1/4W (divisores do YF-S201 e do ZMPT101B, filtro RC do botão e bias do SCT-013-030) | 7 | R1 a R7 | Resistor 10kΩ 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/res-10k](https://baudaeletronica.com.br) | 0,10 | 0,70 |
-| Resistor 6,8kΩ 1/4W (bias do SCT-013-030) | 1 | R8 | Resistor 6,8kΩ 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/res-6k8](https://baudaeletronica.com.br) | 0,10 | 0,10 |
-| Resistor 220Ω 1/4W (LEDs verde, amarelo, vermelho e branco) | 4 | R9 a R12 | Resistor 220Ω 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/res-220r](https://baudaeletronica.com.br) | 0,10 | 0,40 |
-| Resistor 100Ω 1/4W (LED azul) | 1 | R13 | Resistor 100Ω 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br/res-100r](https://baudaeletronica.com.br) | 0,10 | 0,10 |
+| Resistor 10kΩ 1/4W (divisores do YF-S201 e do ZMPT101B, filtro RC do botão e bias do SCT-013-030) | 7 | R1 a R7 | Resistor 10kΩ 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br](https://www.baudaeletronica.com.br) | 0,10 | 0,70 |
+| Resistor 6,8kΩ 1/4W (bias do SCT-013-030) | 1 | R8 | Resistor 6,8kΩ 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br](https://www.baudaeletronica.com.br) | 0,10 | 0,10 |
+| Resistor 220Ω 1/4W (LEDs verde, amarelo, vermelho e branco) | 4 | R9 a R12 | Resistor 220Ω 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br](https://www.baudaeletronica.com.br) | 0,10 | 0,40 |
+| Resistor 100Ω 1/4W (LED azul) | 1 | R13 | Resistor 100Ω 5% | Baú da Eletrônica | 18/11/2026 | [baudaeletronica.com.br](https://www.baudaeletronica.com.br) | 0,10 | 0,10 |
 | Capacitor cerâmico 100nF (filtro RC do botão) | 1 | C1 | Capacitor disco cerâmico 100nF 50V (104) | Ryndack Componentes | 19/11/2026 | [ryndackcomponentes.com.br/capacitor-disco-ceramico-100nf](https://www.ryndackcomponentes.com.br/capacitor-disco-ceramico-100nf-50v-y5v-104.html) | 0,12 | 0,12 |
 | Capacitor eletrolítico 10µF 16V (bias do SCT-013-030) | 1 | C2 | Capacitor eletrolítico 10µF x 16V | Eletrogate | 19/11/2026 | [eletrogate.com/capacitor-eletrolitico-10uf-x-16v](https://www.eletrogate.com/capacitor-eletrolitico-10uf-x-16v) | 0,19 | 0,19 |
 | *Somatório* | — | — | — | — | — | — | — | **1,61** |
 | **Diversos e infraestrutura** | | | | | | | | |
-| Protoboard 830 pontos | 1 | PB1 | Protoboard 830 furos | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/protoboard-830](https://curtocircuito.com.br) | 20,00 | 20,00 |
-| Kit jumpers macho-macho (40 un) | 1 | - | Jumper M-M 20cm | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/jumpers-mm](https://curtocircuito.com.br) | 12,00 | 12,00 |
-| Kit jumpers macho-fêmea (40 un) | 1 | - | Jumper M-F 20cm | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/jumpers-mf](https://curtocircuito.com.br) | 12,00 | 12,00 |
-| Conector P2 3,5mm fêmea (breakout) para SCT-013-030 | 1 | J1 | Jack P2 estéreo fêmea p/ protoboard | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br/jack-p2](https://baudaeletronica.com.br) | 3,00 | 3,00 |
-| Cabo de alimentação com plugue 2P (para ZMPT101B) | 1 | - | Cabo força 2P 1,5m | CurtoCircuito | 18/11/2026 | [curtocircuito.com.br/cabo-forca](https://curtocircuito.com.br) | 12,00 | 12,00 |
-| Cabo USB para ESP32 (micro-USB ou USB-C) | 1 | - | Cabo USB dados | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br/cabo-usb](https://curtocircuito.com.br) | 10,00 | 10,00 |
+| Protoboard 830 pontos | 1 | PB1 | Protoboard 830 furos | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br](https://curtocircuito.com.br) | 20,00 | 20,00 |
+| Kit jumpers macho-macho (40 un) | 1 | - | Jumper M-M 20cm | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br](https://curtocircuito.com.br) | 12,00 | 12,00 |
+| Kit jumpers macho-fêmea (40 un) | 1 | - | Jumper M-F 20cm | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br](https://curtocircuito.com.br) | 12,00 | 12,00 |
+| Conector P2 3,5mm fêmea (breakout) para SCT-013-030 | 1 | J1 | Jack P2 estéreo fêmea p/ protoboard | Baú da Eletrônica | 28/10/2026 | [baudaeletronica.com.br](https://www.baudaeletronica.com.br) | 3,00 | 3,00 |
+| Cabo de alimentação com plugue 2P (para ZMPT101B) | 1 | - | Cabo força 2P 1,5m | CurtoCircuito | 18/11/2026 | [curtocircuito.com.br](https://curtocircuito.com.br) | 12,00 | 12,00 |
+| Cabo USB para ESP32 (micro-USB ou USB-C) | 1 | - | Cabo USB dados | CurtoCircuito | 28/10/2026 | [curtocircuito.com.br](https://curtocircuito.com.br) | 10,00 | 10,00 |
 | *Somatório* | — | — | — | — | — | — | — | **69,00** |
 | **TOTAL GERAL** | **43** | — | — | — | — | — | — | **R$ 1.731,60** |
 
@@ -716,7 +716,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Em uma instalação real, o protótipo precisaria ser adaptado. Seriam necessários: caixa com proteção contra poeira e umidade (IP65) e fonte industrial; sensores de corrente dimensionados para a carga do equipamento monitorado; sensor de temperatura de contato e acelerômetro industrial no lugar do MPU-6050; placa de circuito impresso no lugar da protoboard; e conectividade planejada para o ambiente (Wi-Fi, 4G ou LoRaWAN). Essa evolução está prevista como etapa futura do projeto.
 
-### 3.1.8. Business plan: viabilidade em budgets menores (sprint 5)
+### 3.1.8. Business plan: viabilidade em budgets menores
 
 &nbsp;&nbsp;&nbsp;&nbsp;Na Planning da Sprint 5, a JLL pediu que o grupo mostrasse como a EcoFluxo cabe em orçamentos menores: o que custa a configuração de entrada, o que ela entrega e em que condições ela se paga. Esta seção responde em duas partes. A seção 3.1.8.1 levanta o custo inicial e o custo recorrente de uma unidade, e a seção 3.1.8.2 define o pacote mínimo, o público que consegue adotá-lo e as condições de retorno. Os dois cálculos partem do BOM da seção 3.1.7 e usam só valores com fonte.
 
@@ -923,7 +923,7 @@
 
 ## 3.2. Domínio de Fundamentos de Experiência de Usuário
 
-#### Distinção Fundamental entre Consumidor (Cliente B2B / Decisor) e Usuário (Operador da Solução)
+### Distinção Fundamental entre Consumidor (Cliente B2B / Decisor) e Usuário (Operador da Solução)
 
 &nbsp;&nbsp;&nbsp;&nbsp;No desenvolvimento de soluções de IoT industrial e automação predial B2B (*Business-to-Business*), como a plataforma EcoFluxo concebida para a **JLL (Jones Lang LaSalle)**, é indispensável estabelecer a distinção metodológica e operacional entre **Consumidor** (*Customer / Buyer*) e **Usuário** (*End-User*). Enquanto o consumidor é o agente corporativo que avalia o valor estratégico, financia a solução e toma a decisão contratual de compra, o usuário é o profissional que opera as interfaces, interage com o hardware e executa os procedimentos técnicos no dia a dia do edifício.
 
@@ -936,7 +936,7 @@
 | **Quem é no ecossistema** | **JLL Corporativa**, **Proprietários de Imóveis Comerciais** e **Gestores de Ativos Imobiliários**. | **Marcos Oliveira** (Técnico de Manutenção), **Juliana Ribeiro** (Coordenadora de *Facilities*) e **Pedro Vaz** (Consultor de Sustentabilidade). |
 | **Papel na tomada de decisão** | **Decisor Econômico e Estratégico:** Contrata a plataforma, aloca orçamento de implantação, define metas globais e homologa os níveis de serviço (SLA) com clientes corporativos. | **Operadores Técnicos e Táticos:** Utilizam a ferramenta no fluxo diário de trabalho para executar rondas, atender alertas no celular, despachar equipes e gerar relatórios. |
 | **Necessidades e Dores Centrais** | Redução da fatura de utilidades (contas de água e energia elétrica), prevenção de paradas não programadas em *chillers* que gerem multas contratuais, cumprimento de SLAs corporativos e comprovação de governança sustentável (ESG). | Falta de visibilidade prévia de falhas mecânicas, sobrecarga por anotações manuais em prancheta de papel, triplicidade de registros em sistemas legados, falta de sinal de rede em subsolos e ferramentas digitais complexas ou inadequadas para uso em campo com luvas. |
-| **Critérios de Sucesso e Valor** | Retorno sobre o Investimento (ROI), diminuição no consumo global de água ($m^3$) e energia ($kWh$), pontuação em auditorias de sustentabilidade (certificações LEED e AQUA-HQE, inventário de emissões pelo GHG Protocol) e preservação do patrimônio predial. | Facilidade de uso com luvas de proteção, alertas em tempo real com código semafórico de cores, confirmação de chamados em 1 toque, acesso a dados offline e emissão ágil de ficha técnica padronizada. |
+| **Critérios de Sucesso e Valor** | Retorno sobre o Investimento (ROI), diminuição no consumo global de água (m³) e energia (kWh), pontuação em auditorias de sustentabilidade (certificações LEED e AQUA-HQE, inventário de emissões pelo GHG Protocol) e preservação do patrimônio predial. | Facilidade de uso com luvas de proteção, alertas em tempo real com código semafórico de cores, confirmação de chamados em 1 toque, acesso a dados offline e emissão ágil de ficha técnica padronizada. |
 | **Touchpoints e Frequência de Interação** | Relatórios executivos mensais consolidados, reuniões trimestrais de prestação de contas de *facilities* e auditorias anuais de sustentabilidade. | Smartphone móvel em campo (contínuo), display LCD local 16×2 dos dispositivos (em cada ronda), dashboard gerencial desktop (diário) e exportações analíticas em `.csv`. |
 
 <div align="center">
@@ -945,24 +945,24 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;A conexão entre consumidor e usuário na plataforma EcoFluxo é regida por uma relação de **causa e efeito direta**: os resultados contratuais e financeiros demandados pelo **consumidor** (reduzir perdas hídricas, mitigar desperdício elétrico e prevenir quebras catastróficas de maquinário crítico) só se materializam se a solução entregar altíssima usabilidade e eficácia para o **usuário final**. Se o aplicativo móvel for complexo, lento ou inapto para operação com luvas no subsolo, os alertas não serão atendidos a tempo, a falha física ocorrerá e as metas econômicas do consumidor JLL serão frustradas. Por isso, as decisões de design da EcoFluxo equilibram o rigor das métricas corporativas da JLL com a ergonomia prática do operador em campo.
 
-### 3.2.1. Personas (sprint 1)
+### 3.2.1. Personas
 
 &nbsp;&nbsp;&nbsp;&nbsp;Uma persona é uma representação fictícia, porém realista, de um grupo de usuários da solução [<sup>16</sup>](#r16), construída a partir de informações reais sobre esse público [<sup>17</sup>](#r17). Neste projeto, as personas orientam a priorização dos requisitos funcionais e das regras de negócio (seções 3.3.1 e 3.3.2) e sustentam a rastreabilidade entre persona, requisito e teste na Matriz de Rastreabilidade (seção 3.3.4). Foram definidas três personas, do nível estratégico ao operacional: Consultor de Sustentabilidade, Coordenador de *Facilities* e Técnico de Manutenção.
 
-&nbsp;&nbsp;&nbsp;&nbsp;As três são protopersonas: registram o conhecimento disponível e as inferências da equipe, sem pesquisa direta inicial com usuários [<sup>18</sup>](#r18). Para reduzir a parte especulativa, combinam insumos levantados com a JLL (Termo de Abertura do Projeto - TAPI [<sup>1</sup>](#r1) e reunião de *kickoff*) com os *frameworks* O*NET OnLine [<sup>19</sup>](#r19) e DigComp 3.0 [<sup>25</sup>](#r25).
+&nbsp;&nbsp;&nbsp;&nbsp;As três são protopersonas: registram o conhecimento disponível e as inferências da equipe, sem pesquisa direta inicial com usuários [<sup>18</sup>](#r18). Para reduzir a parte especulativa, combinam insumos levantados com a JLL (Termo de Abertura do Projeto - TAPI [<sup>1</sup>](#r1) e reunião de *kickoff*) com os *frameworks* O\*NET OnLine [<sup>19</sup>](#r19) e DigComp 3.0 [<sup>25</sup>](#r25).
 
-##### Justificativa Metodológica: Framework O*NET versus CBO e Adaptação ao Contexto Brasileiro
+#### Justificativa Metodológica: Framework O\*NET versus CBO e Adaptação ao Contexto Brasileiro
 
-&nbsp;&nbsp;&nbsp;&nbsp;A escolha da base de dados ocupacional **O*NET (Occupational Information Network)** do Departamento de Trabalho dos EUA [<sup>19</sup>](#r19) frente à **CBO (Classificação Brasileira de Ocupações)** decorre de fundamentação metodológica centrada no usuário:
+&nbsp;&nbsp;&nbsp;&nbsp;A escolha da base de dados ocupacional **O\*NET (Occupational Information Network)** do Departamento de Trabalho dos EUA [<sup>19</sup>](#r19) frente à **CBO (Classificação Brasileira de Ocupações)** decorre de fundamentação metodológica centrada no usuário:
 1. **Limitação Instrumental da CBO:** A CBO brasileira foi estruturada primariamente para fins de registro cadastral, censitário, estatístico e fiscal/previdenciário pelo Ministério do Trabalho e Emprego (MTE). Dessa forma, a CBO descreve atribuições genéricas e títulos de cargos, mas carece de uma taxonomia detalhada sobre *Knowledge, Skills, Abilities (KSAs)*, estilos individuais de tomada de decisão, perfis de tarefas cognitivas e interações com tecnologias digitais e automação predial emergente.
-2. **Vantagem Analítica do O*NET:** O O*NET fornece métricas quantitativas e padronizadas sobre atividades de trabalho diárias (*Generalized Work Activities*), ferramentas de software utilizadas, estilos de trabalho (*Work Styles*) e níveis de tolerância ao estresse e à criticidade de falhas [<sup>20-24</sup>](#r20).
-3. **Equivalência e De-Para com o CBO:** Para assegurar que as personas reflitam com fidelidade o mercado de trabalho nacional, a equipe estabeleceu a correlação formal entre as ocupações O*NET e seus respectivos códigos na CBO brasileira, procedendo a adaptações essenciais à realidade operacional da JLL e às peculiaridades brasileiras:
+2. **Vantagem Analítica do O\*NET:** O O\*NET fornece métricas quantitativas e padronizadas sobre atividades de trabalho diárias (*Generalized Work Activities*), ferramentas de software utilizadas, estilos de trabalho (*Work Styles*) e níveis de tolerância ao estresse e à criticidade de falhas [<sup>20</sup>](#r20), [<sup>21</sup>](#r21), [<sup>22</sup>](#r22), [<sup>23</sup>](#r23), [<sup>24</sup>](#r24).
+3. **Equivalência e De-Para com o CBO:** Para assegurar que as personas reflitam com fidelidade o mercado de trabalho nacional, a equipe estabeleceu a correlação formal entre as ocupações O\*NET e seus respectivos códigos na CBO brasileira, procedendo a adaptações essenciais à realidade operacional da JLL e às peculiaridades brasileiras:
 
 <div align="center">
-<sub>Tabela 5 – Matriz de Equivalência O*NET x CBO e Adaptações à Realidade Brasileira</sub>
+<sub>Tabela 5 – Matriz de Equivalência O\*NET x CBO e Adaptações à Realidade Brasileira</sub>
 </div>
 
-| Nível Organizacional | Ocupação de Referência no O*NET | Código CBO Equivalente | Título Ocupacional CBO | Adaptações Específicas à Realidade Brasileira e à JLL |
+| Nível Organizacional | Ocupação de Referência no O\*NET | Código CBO Equivalente | Título Ocupacional CBO | Adaptações Específicas à Realidade Brasileira e à JLL |
 | :--- | :--- | :---: | :--- | :--- |
 | **Estratégico (Persona 1)** | *Sustainability Specialists* (13-1199.05) [<sup>24</sup>](#r24) | **2142-05** | Engenheiro civil | Adequação ao ecossistema regulatório nacional e metas ESG locais: comprovação de metas hídricas/energéticas perante concessionárias estaduais (ex.: Sabesp) e requisitos de certificações sustentáveis amplamente adotadas no Brasil (LEED Brasil e AQUA-HQE). |
 | **Tático / Intermediário (Persona 2)** | *Facilities Managers* (11-3013.00) [<sup>20</sup>](#r20) | **1421-05** | Gerente administrativo | Alinhamento com as normas técnicas brasileiras de instalações e manutenção: **ABNT NBR 5626** (Instalações prediais de água fria e quente) e **ABNT NBR 14037** (Manuais de operação e manutenção de edifícios), além de gestão de contratos com prestadores terceirizados locais. |
@@ -978,7 +978,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Isso fundamenta a decisão de design de **não exigir interpretação de dashboards complexos ou manipulação de parâmetros matemáticos na camada operacional de campo**, direcionando a experiência para alertas em cartões com código de cores semafórico universal, confirmações em 1 toque e leitura direta no display local do microcontrolador.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Como essas personas são hipóteses de trabalho [<sup>18, 26</sup>](#r18), cada ficha traz as suposições de maior risco e o rastreamento dos insumos fornecidos diretamente pela JLL nas reuniões com a equipe. A equipe utilizou ferramentas de IA generativa para refinamento sintático e estilístico das fichas, sendo que todos os dados factuais, dores e correlações técnicas foram propostos e validados criticamente pelo grupo.
+&nbsp;&nbsp;&nbsp;&nbsp;Como essas personas são hipóteses de trabalho [<sup>18</sup>](#r18), [<sup>26</sup>](#r26), cada ficha traz as suposições de maior risco e o rastreamento dos insumos fornecidos diretamente pela JLL nas reuniões com a equipe. A equipe utilizou ferramentas de IA generativa para refinamento sintático e estilístico das fichas, sendo que todos os dados factuais, dores e correlações técnicas foram propostos e validados criticamente pelo grupo.
 
 #### Persona 1: Pedro Vaz, Consultor de Sustentabilidade
 
@@ -994,8 +994,8 @@
 
 - **Idade:** 38 anos;
 - **Local de atuação:** escritório da JLL, com análise do portfólio de vários edifícios [<sup>1</sup>](#r1);
-- **Cargo:** Consultor de Sustentabilidade na equipe de Sustentabilidade e ESG da JLL, responde ao Gerente da área [<sup>1, 24</sup>](#r1);
-- **Escolaridade:** graduação em Engenharia Civil e pós-graduação em Construção Sustentável (ocupação de referência no O*NET adaptada ao mercado brasileiro e alinhada à CBO) [<sup>24, 32</sup>](#r24);
+- **Cargo:** Consultor de Sustentabilidade na equipe de Sustentabilidade e ESG da JLL, responde ao Gerente da área [<sup>1</sup>](#r1), [<sup>24</sup>](#r24);
+- **Escolaridade:** graduação em Engenharia Civil e pós-graduação em Construção Sustentável (ocupação de referência no O\*NET adaptada ao mercado brasileiro e alinhada à CBO) [<sup>24</sup>](#r24), [<sup>32</sup>](#r32);
 - **Experiência:** 14 anos de carreira, 8 deles em sustentabilidade de edifícios (ESG predial); a ocupação de referência pertence à Job Zone 4, que pressupõe vários anos de experiência [<sup>24</sup>](#r24);
 - **Letramento digital:** avançado em quatro das cinco áreas e intermediário em uma (DigComp 3.0) [<sup>25</sup>](#r25).
 
@@ -1042,10 +1042,10 @@
 - Criar e manter planos e documentos de projetos de sustentabilidade;
 - Ministrar treinamentos sobre sustentabilidade aos colaboradores.
 
-**Ferramentas que usa hoje** [<sup>1, 24</sup>](#r1)
+**Ferramentas que usa hoje** [<sup>1</sup>](#r1), [<sup>24</sup>](#r24)
 
 - Excel, Power BI, Tableau e SQL, para análise de dados [<sup>24</sup>](#r24);
-- Outlook, Word, PowerPoint e SharePoint, para comunicação e documentos [<sup>1, 24</sup>](#r1).
+- Outlook, Word, PowerPoint e SharePoint, para comunicação e documentos [<sup>1</sup>](#r1), [<sup>24</sup>](#r24).
 
 **Cenários de uso**
 
@@ -1072,7 +1072,7 @@
 
 &nbsp;&nbsp;&nbsp;&nbsp;Por ser uma protopersona, as características de Pedro Vaz são hipóteses de trabalho, elaboradas sem pesquisa direta com usuários [<sup>18</sup>](#r18). As suposições de maior risco são:
 
-- Pedro usa hoje as ferramentas típicas da ocupação de referência no O*NET. *Como validar:* perguntar à JLL quais ferramentas a equipe de Sustentabilidade e ESG utiliza;
+- Pedro usa hoje as ferramentas típicas da ocupação de referência no O\*NET. *Como validar:* perguntar à JLL quais ferramentas a equipe de Sustentabilidade e ESG utiliza;
 - Ele precisa de valores do impacto em reais, o que depende da homologação de tarifas pela JLL, pendência já registrada na documentação (seção 3.1.3.2, que apresenta o impacto em kWh e m³ enquanto não houver tarifas homologadas, e regra de negócio `RN06`, na seção 3.3.2, que condiciona a estimativa em reais a tarifas contratuais homologadas). *Como validar:* confirmar com a JLL a homologação das tarifas.
 
 **Rastreabilidade JLL: Insumos Coletados do Parceiro**
@@ -1095,9 +1095,9 @@
 
 - **Idade:** 38 anos;
 - **Local de atuação:** São Paulo (SP), onde coordena três edifícios corporativos atendidos pela JLL [<sup>1</sup>](#r1);
-- **Cargo:** Coordenadora de *Facilities*, responde ao Gestor de Contratos [<sup>1, 20, 21</sup>](#r1);
-- **Escolaridade:** graduação em Administração e pós-graduação em Gestão de *Facilities* (ocupação de referência no O*NET adaptada ao contexto brasileiro e alinhada à CBO) [<sup>20, 32</sup>](#r20);
-- **Experiência:** 15 anos em *facilities*, 5 deles na coordenação (Job Zone 4 no O*NET) [<sup>20</sup>](#r20);
+- **Cargo:** Coordenadora de *Facilities*, responde ao Gestor de Contratos [<sup>1</sup>](#r1), [<sup>20</sup>](#r20), [<sup>21</sup>](#r21);
+- **Escolaridade:** graduação em Administração e pós-graduação em Gestão de *Facilities* (ocupação de referência no O\*NET adaptada ao contexto brasileiro e alinhada à CBO) [<sup>20</sup>](#r20), [<sup>32</sup>](#r32);
+- **Experiência:** 15 anos em *facilities*, 5 deles na coordenação (Job Zone 4 no O\*NET) [<sup>20</sup>](#r20);
 - **Letramento digital:** avançado em duas das cinco áreas e intermediário em três (DigComp 3.0) [<sup>25</sup>](#r25).
 
 &nbsp;&nbsp;&nbsp;&nbsp;Juliana Ribeiro tem 38 anos e é coordenadora de *facilities* na JLL, responsável pela operação de três edifícios corporativos em São Paulo [<sup>1</sup>](#r1). Começou como analista, foi supervisora de manutenção e hoje divide a semana entre o edifício onde fica sua base e visitas aos outros dois. Acompanha o plano de manutenção preventiva de cada cliente, distribui as demandas entre as equipes técnicas e reúne os números de consumo e de ocorrências que viram relatório para o gestor de contratos e para o cliente. No escritório trabalha no notebook; em campo, no celular.
@@ -1134,22 +1134,22 @@
 - A manutenção preventiva segue um calendário fixo, de 3, 6 ou 12 meses, mesmo quando o equipamento não precisa, e não evita as falhas entre um ciclo e outro [<sup>1</sup>](#r1);
 - É difícil comparar edifícios de tamanhos e ocupações diferentes [<sup>1</sup>](#r1).
 
-**Responsabilidades** [<sup>20, 21</sup>](#r20)
+**Responsabilidades** [<sup>20</sup>](#r20), [<sup>21</sup>](#r21)
 
 - Garantir que os edifícios estejam seguros e bem mantidos [<sup>20</sup>](#r20);
-- Supervisionar a manutenção dos equipamentos, com atenção especial à climatização [<sup>1, 21</sup>](#r1);
+- Supervisionar a manutenção dos equipamentos, com atenção especial à climatização [<sup>1</sup>](#r1), [<sup>21</sup>](#r21);
 - Definir prioridades e distribuir as demandas entre os técnicos [<sup>21</sup>](#r21);
-- Acompanhar o plano de manutenção preventiva de cada cliente [<sup>1, 21</sup>](#r1);
-- Preparar os relatórios de operação e de consumo para o gestor de contratos e para o cliente [<sup>1, 20</sup>](#r1);
+- Acompanhar o plano de manutenção preventiva de cada cliente [<sup>1</sup>](#r1), [<sup>21</sup>](#r21);
+- Preparar os relatórios de operação e de consumo para o gestor de contratos e para o cliente [<sup>1</sup>](#r1), [<sup>20</sup>](#r20);
 - Controlar o orçamento de contratos, equipamentos e materiais [<sup>20</sup>](#r20);
 - Treinar a equipe nos procedimentos [<sup>21</sup>](#r21).
 
-**Ferramentas que usa hoje** [<sup>1, 20</sup>](#r1)
+**Ferramentas que usa hoje** [<sup>1</sup>](#r1), [<sup>20</sup>](#r20)
 
 - Notebook com planilhas, apresentações e e-mail [<sup>20</sup>](#r20);
 - Sistema de ordens de serviço da JLL, para acompanhar os chamados [<sup>1</sup>](#r1);
 - Plataformas de monitoramento de parceiros, nos edifícios que as possuem [<sup>1</sup>](#r1);
-- Sistema de automação predial (BMS), quando o edifício tem [<sup>1, 20</sup>](#r1);
+- Sistema de automação predial (BMS), quando o edifício tem [<sup>1</sup>](#r1), [<sup>20</sup>](#r20);
 - WhatsApp, para falar com técnicos e fornecedores (adaptação ao contexto brasileiro de comunicação operacional) [<sup>1</sup>](#r1).
 
 **Cenários de uso**
@@ -1200,9 +1200,9 @@
 
 - **Idade:** 34 anos;
 - **Local de atuação:** edifício corporativo atendido pela JLL em São Paulo (SP), onde atua como residente [<sup>1</sup>](#r1);
-- **Cargo:** Técnico de Manutenção Predial (elétrica, hidráulica e climatização), responde à Coordenadora de *Facilities* [<sup>1, 22, 23</sup>](#r1);
-- **Escolaridade:** curso técnico em Refrigeração e Climatização, com os treinamentos de segurança em eletricidade (NR-10) e de trabalho em altura (NR-35); cursa Eletrotécnica à noite (habilitação técnica brasileira adaptada do O*NET e alinhada à CBO) [<sup>22, 23, 32</sup>](#r22);
-- **Experiência:** 14 anos em manutenção predial, 10 deles como técnico (Job Zone 3 no O*NET) [<sup>23</sup>](#r23);
+- **Cargo:** Técnico de Manutenção Predial (elétrica, hidráulica e climatização), responde à Coordenadora de *Facilities* [<sup>1</sup>](#r1), [<sup>22</sup>](#r22), [<sup>23</sup>](#r23);
+- **Escolaridade:** curso técnico em Refrigeração e Climatização, com os treinamentos de segurança em eletricidade (NR-10) e de trabalho em altura (NR-35); cursa Eletrotécnica à noite (habilitação técnica brasileira adaptada do O\*NET e alinhada à CBO) [<sup>22</sup>](#r22), [<sup>23</sup>](#r23), [<sup>32</sup>](#r32);
+- **Experiência:** 14 anos em manutenção predial, 10 deles como técnico (Job Zone 3 no O\*NET) [<sup>23</sup>](#r23);
 - **Letramento digital:** intermediário em duas das cinco áreas e básico em três (DigComp 3.0) [<sup>25</sup>](#r25).
 
 &nbsp;&nbsp;&nbsp;&nbsp;Marcos Oliveira tem 34 anos e é técnico de manutenção residente em um edifício corporativo atendido pela JLL em São Paulo [<sup>1</sup>](#r1). Começou como auxiliar de manutenção e, depois do curso técnico, passou a trabalhar com ar-condicionado em prédios de escritórios. Hoje executa as manutenções preventivas, atende as ocorrências do prédio e anota à mão o consumo de água e energia nos medidores [<sup>1</sup>](#r1). Passa a maior parte do turno em casa de máquinas, subsolos e áreas técnicas, com o celular como principal canal com a coordenação [<sup>1</sup>](#r1).
@@ -1238,23 +1238,23 @@
 - Ferramentas com muitos gráficos e telas cheias não funcionam no celular em campo; ele prefere algo simples, focado em alertas;
 - A mesma ocorrência precisa ser registrada em vários lugares: na mensagem para a coordenação, no sistema de ordens de serviço da JLL e no papel [<sup>1</sup>](#r1).
 
-**Responsabilidades** [<sup>22, 23</sup>](#r22)
+**Responsabilidades** [<sup>22</sup>](#r22), [<sup>23</sup>](#r23)
 
-- Executar o plano de manutenção preventiva do cliente, em ciclos de 3, 6 ou 12 meses, com inspeção de motores e correias, troca de filtros e limpeza do ar-condicionado [<sup>1, 22</sup>](#r1);
-- Diagnosticar falhas, consultando manuais e diagramas dos fabricantes [<sup>22, 23</sup>](#r22);
+- Executar o plano de manutenção preventiva do cliente, em ciclos de 3, 6 ou 12 meses, com inspeção de motores e correias, troca de filtros e limpeza do ar-condicionado [<sup>1</sup>](#r1), [<sup>22</sup>](#r22);
+- Diagnosticar falhas, consultando manuais e diagramas dos fabricantes [<sup>22</sup>](#r22), [<sup>23</sup>](#r23);
 - Testar circuitos e componentes elétricos e trocar o que estiver com defeito [<sup>23</sup>](#r23);
 - Procurar vazamentos em tubulações e conexões [<sup>23</sup>](#r23);
 - Conversar com os ocupantes sobre problemas de climatização [<sup>22</sup>](#r22);
 - Registrar os serviços no sistema de ordens de serviço e imprimir o chamado quando necessário [<sup>1</sup>](#r1);
 - Levantar o consumo de água e energia nos medidores [<sup>1</sup>](#r1).
 
-**Ferramentas que usa hoje** [<sup>1, 22, 23</sup>](#r1)
+**Ferramentas que usa hoje** [<sup>1</sup>](#r1), [<sup>22</sup>](#r22), [<sup>23</sup>](#r23)
 
 - Celular, com WhatsApp e e-mail (adaptação ao contexto brasileiro de comunicação operacional) [<sup>1</sup>](#r1);
 - Computador do prédio, para consultar e imprimir chamados no sistema de ordens de serviço da JLL [<sup>1</sup>](#r1);
 - Planilhas, para lançar as leituras de consumo [<sup>1</sup>](#r1);
-- Sistema de automação predial (BMS), quando o prédio tem [<sup>1, 22</sup>](#r1);
-- Multímetro, alicate amperímetro e termômetro [<sup>22, 23</sup>](#r22).
+- Sistema de automação predial (BMS), quando o prédio tem [<sup>1</sup>](#r1), [<sup>22</sup>](#r22);
+- Multímetro, alicate amperímetro e termômetro [<sup>22</sup>](#r22), [<sup>23</sup>](#r23).
 
 **Cenários de uso**
 
@@ -1289,17 +1289,17 @@
 - **Onde Entrou na Ficha:** Seções *Desafios e dores* (apuração manual nos medidores e falhas descobertas tardiamente), *Metas* (eliminar anotações em papel) e *Cenários de uso* (atendimento em áreas ruidosas e com luvas).
 - **Implicação Direta na Interface EcoFluxo:** Interface mobile responsiva focada estritamente em fila de ocorrências (sem gráficos densos), cartões com semáforo visual de alta legibilidade, display LCD local para leitura física direta no barrilete e mecanismo de buffer offline para retenção de dados durante perda de sinal (RF01, RF03 e RF08).
 
-### 3.2.2. Jornada do Usuário e Storyboard (sprint 2)
+### 3.2.2. Jornada do Usuário e Storyboard
 
 #### Metodologia e Processo de Construção dos Artefatos de UX
 
-&nbsp;&nbsp;&nbsp;&nbsp;O mapeamento da experiência do usuário no projeto EcoFluxo foi concebido com base nos preceitos do *Design Thinking* e do design centrado no usuário (*User-Centered Design*, UCD) [<sup>16, 27</sup>](#r16), com foco exclusivo nas demandas operacionais da persona principal, **Marcos Oliveira** (Técnico de Manutenção Predial), e suas interações com as personas secundárias **Juliana Ribeiro** (Coordenadora de *Facilities*) e **Pedro Vaz** (Consultor de Sustentabilidade).
+&nbsp;&nbsp;&nbsp;&nbsp;O mapeamento da experiência do usuário no projeto EcoFluxo foi concebido com base nos preceitos do *Design Thinking* e do design centrado no usuário (*User-Centered Design*, UCD) [<sup>16</sup>](#r16), [<sup>27</sup>](#r27), com foco exclusivo nas demandas operacionais da persona principal, **Marcos Oliveira** (Técnico de Manutenção Predial), e suas interações com as personas secundárias **Juliana Ribeiro** (Coordenadora de *Facilities*) e **Pedro Vaz** (Consultor de Sustentabilidade).
 
 &nbsp;&nbsp;&nbsp;&nbsp;Para assegurar profundidade analítica, rastreabilidade técnica e coerência narrativa, o processo de construção dos artefatos seguiu quatro etapas estruturadas:
 
 1. **Definição de escopo e recorte operacional:** A equipe delimitou o início da jornada no momento da abertura do turno técnico matutino (inspeção e leitura de utilidades) e o término no fechamento do chamado técnico (registro formal da ocorrência). Esse recorte permitiu capturar o ciclo completo de um dia de trabalho real, desde a rotina preventiva até o tratamento de anomalias críticas em campo;
 2. **Construção e customização dos templates de jornada:** Em vez de utilizar modelos genéricos de mercado, a equipe elaborou um template específico para o contexto predial e IoT industrial, estruturado em cinco fases cronológicas e avaliado em nove dimensões sistemáticas: o que muda entre os cenários, ações executadas, interferência de outros atores, pensamento verbalizado, sentimento na escala de Likert de -2 (vale de frustração) a +2 (pico de satisfação), *touchpoints* tecnológicos, resposta esperada da plataforma, pontos de atenção para testes de campo e melhorias ancoradas diretamente nos Requisitos Funcionais ([RF01] a [RF13]);
-3. **Desenvolvimento do roteiro textual do *storyboard*:** Com base no mapa da jornada futura, foi elaborado um roteiro sequencial em seis cenas cronológicas (seguindo as diretrizes metodológicas do Nielsen Norman Group e de Buxton [<sup>27, 28</sup>](#r27)), detalhando o ambiente físico (iluminação, ruído, sinal Wi-Fi), as circunstâncias de uso com EPIs em campo, as decisões técnicas da persona, o comportamento reativo da aplicação móvel/IoT e as diretrizes estéticas e de enquadramento para a posterior ilustração gráfica dos quadros;
+3. **Desenvolvimento do roteiro textual do *storyboard*:** Com base no mapa da jornada futura, foi elaborado um roteiro sequencial em seis cenas cronológicas (seguindo as diretrizes metodológicas do Nielsen Norman Group e de Buxton [<sup>27</sup>](#r27), [<sup>28</sup>](#r28)), detalhando o ambiente físico (iluminação, ruído, sinal Wi-Fi), as circunstâncias de uso com EPIs em campo, as decisões técnicas da persona, o comportamento reativo da aplicação móvel/IoT e as diretrizes estéticas e de enquadramento para a posterior ilustração gráfica dos quadros;
 4. **Validação cruzada e matriz de transformação (De ➔ Para):** Os artefatos foram confrontados em uma matriz comparativa de transformação operacional (Quadro 1), assegurando que cada dor diagnosticada na jornada atual possua uma resposta funcional explícita na jornada futura e no *storyboard*.
 
 #### Jornada Atual do Usuário: Marcos Oliveira (Técnico de Manutenção Predial)
@@ -1519,7 +1519,7 @@
 
 #### Storyboard da Experiência com a Solução: Marcos Oliveira (Técnico de Manutenção Predial)
 
-&nbsp;&nbsp;&nbsp;&nbsp;A Figura 10 apresenta o *storyboard* visual da experiência futura de **Marcos Oliveira** ao longo de um turno de trabalho com a plataforma EcoFluxo, ilustrando em seis cenas sequenciais (*1. Contexto*, *2. Problema*, *3. Decisão de agir*, *4. Atendimento*, *5. Registro* e *6. Resultado*) o ambiente operacional, as interações e decisões do técnico, a articulação com os demais atores (**Juliana Ribeiro**, **Pedro Vaz**, **fornecedor** e **ocupante**) e as respostas automatizadas da solução [<sup>27, 28</sup>](#r27).
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 10 apresenta o *storyboard* visual da experiência futura de **Marcos Oliveira** ao longo de um turno de trabalho com a plataforma EcoFluxo, ilustrando em seis cenas sequenciais (*1. Contexto*, *2. Problema*, *3. Decisão de agir*, *4. Atendimento*, *5. Registro* e *6. Resultado*) o ambiente operacional, as interações e decisões do técnico, a articulação com os demais atores (**Juliana Ribeiro**, **Pedro Vaz**, **fornecedor** e **ocupante**) e as respostas automatizadas da solução [<sup>27</sup>](#r27), [<sup>28</sup>](#r28).
 
 <div align="center">
 <sub>Figura 10 – <i>Storyboard</i> da experiência com a plataforma EcoFluxo: um turno de Marcos Oliveira</sub><br>
@@ -1601,7 +1601,7 @@
    - **Ação e decisão da persona:** Marcos retorna à rotina sem cobranças;
    - **Quem interfere:** Pedro Vaz recebe os dados auditáveis de sustentabilidade sem erros de digitação ([RF13](#rf13)); os ocupantes seguem suas atividades sem perceber nenhuma interrupção;
    - **Interação e resposta da plataforma:** A plataforma mantém o histórico consolidado em D-1, calcula os indicadores WUI/EUI ([RF12](#rf12)) e exporta séries temporais completas ([RF13](#rf13));
-   - **Funcionamento Sistêmico da Plataforma (Arquitetura em Ação):** À meia-noite (00h00 BRT), o pipeline de dados de sustentabilidade (job em lote D-1) processa todas as séries temporais do edifício, calcula os índices de intensidade hídrica e energética (WUI em $m^3/m^2$ e EUI em $kWh/m^2$) e disponibiliza para o consultor Pedro Vaz a exportação de arquivos `.csv` auditáveis para o relatório ESG da JLL;
+   - **Funcionamento Sistêmico da Plataforma (Arquitetura em Ação):** À meia-noite (00h00 BRT), o pipeline de dados de sustentabilidade (job em lote D-1) processa todas as séries temporais do edifício, calcula os índices de intensidade hídrica e energética (WUI em m³/m² e EUI em kWh/m²) e disponibiliza para o consultor Pedro Vaz a exportação de arquivos `.csv` auditáveis para o relatório ESG da JLL;
    - **Relação com requisitos e testes:** Requisitos [**RF10**](#rf10), [**RF11**](#rf11), [**RF12**](#rf12) e [**RF13**](#rf13); Regras [**RN01**](#rn01), [**RN05**](#rn05), [**RN06**](#rn06), [**RN08**](#rn08), [**RP10**](#rp10) e [**RP13**](#rp13); Casos de Teste [**CT18**](#ct18) (totalização e WUI no Serial) e [**CT21**](#ct21) (consumo estabilizado);
    - **Sentimento e pensamento:** Aliviado (+1): *"Tudo registrado, sem cobranças"*;
    - **Orientação visual:** Plano médio de Marcos sorrindo, diante de uma tela com sinal de confirmação e gráficos;
@@ -1651,7 +1651,7 @@
 
 ## 3.3. Solução Técnica
 
-### 3.3.1. Requisitos Funcionais (sprint 1, refinar e atualizar até sprint 5)
+### 3.3.1. Requisitos Funcionais
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os requisitos funcionais a seguir definem o comportamento esperado e as capacidades operacionais da plataforma IoT de gestão predial da JLL no MVP. O escopo contempla o monitoramento contínuo de ativos críticos (sistemas de climatização HVAC, *chillers*, bombas e quadros elétricos), o acompanhamento do consumo de utilidades (água e energia elétrica), a detecção de anomalias com emissão de alertas e o fornecimento de dados para *benchmarking* de sustentabilidade.
 
@@ -1678,14 +1678,14 @@
 | <a id="rf09"></a>**RF09** | **Emissão de Ficha Técnica Padronizada e Histórico de Eventos** | O sistema deve permitir a consulta ao histórico de anomalias e eventos operacionais por meio de filtros e disponibilizar a geração de uma ficha técnica padronizada em formato para impressão/PDF ao selecionar um alerta, contendo dados do ativo, localização, leitura anômala causadora e formulário para registro manual de atendimento pela equipe de manutenção, sem criar workflow autônomo de ordens de serviço. | Módulo Operacional / Técnico de Manutenção ou Coordenador de *Facilities* | Parâmetros de busca (intervalo de datas, ativo, severidade) ou seleção de um alerta específico. | Tabela paginada com registros históricos de ocorrências ou documento formatado (layout para impressão/PDF) contendo os dados do ativo, localização predial (edifício, bloco, andar), valor medido no disparo, data/hora da ocorrência e campos para anotação da intervenção física. | O histórico retorna os eventos filtrados correspondentes aos critérios de busca; a geração da ficha padronizada renderiza todos os campos de identificação do evento e do equipamento sem acionar chamadas a sistemas externos de ordens de serviço ou criar concorrência com o sistema corporativo legado de chamados da JLL, atendendo integralmente à restrição de negócio da [**RN02**](#rn02) (ver [**RNF03**](#rnf03)); a ficha pode ser impressa pelo computador do edifício, como pediu a JLL no *kickoff*. | Média (MVP) | [**RN02**](#rn02), [**RN04**](#rn04) |
 | <a id="rf10"></a>**RF10** | **Consolidação Diária de Consumos e Desempenho em D-1** | O sistema deve executar rotina automática de consolidação diária agregando os volumes de consumo de água (m³), o consumo de energia elétrica (kWh) e as horas de operação dos ativos por setor e propriedade, referenciada ao fuso horário oficial de Brasília (BRT, UTC-3), tratando dados que cheguem com atraso e prevenindo duplicidades em reprocessamentos. | Serviço Agendador de Consolidação (Backend) | Amostras válidas de telemetria coletadas na janela compreendida entre as 00:00:00 e as 23:59:59 (BRT) do dia anterior (D-1). | Registros consolidados diários persistidos na base analítica por ativo, setor e edifício para disponibilização gerencial. | A rotina consolida os dados válidos do dia D-1 utilizando o fuso horário oficial (BRT); registros de telemetria que cheguem com atraso (decorrentes de descarregamento de buffer offline) são integrados aos totais diários correspondentes por recálculo completo do agregado do dia a partir dos dados brutos deduplicados, com sobrescrita do registro (upsert); a consolidação em D-1 para os gestores foi confirmada pela JLL no *kickoff*, mas o horário de execução às 00:00:00 BRT e a disponibilização dos relatórios às 06:00:00 BRT seguem como parâmetros preliminares da equipe, porque a JLL não os definiu; a correção dos totais consolidados segue o [**RNF01**](#rnf01). | Alta (MVP) | [**RN01**](#rn01), [**RN04**](#rn04) |
 | <a id="rf11"></a>**RF11** | **Dashboards Gerenciais e Representação Gráfica dos Dados Coletados** | O sistema deve fornecer painéis de controle visuais (dashboards) em ambiente web apresentando a **representação gráfica dos dados coletados** (gráficos de séries temporais de parâmetros operacionais como temperatura, corrente e vibração, e consumo de utilidades como água em m³ e energia em kWh), permitindo a seleção de ativos, grandezas e intervalos de tempo, e exibindo os eventos de anomalia sobrepostos à curva de consumo na mesma linha temporal quando houver dados suficientes. | Módulo de Dashboards (Frontend Web) / Coordenador de *Facilities* e Consultor de Sustentabilidade | Seleção de propriedade, ativo, grandezas físicas e intervalo de datas desejado. | Gráficos interativos de séries temporais (linhas e barras) com eixos dimensionados, unidades de engenharia identificadas e marcadores visuais de ocorrências de anomalia mecânica sobre a linha do tempo de consumo. | O painel renderiza os dados históricos solicitados exibindo com precisão a representação gráfica dos dados coletados (valor numérico, data/hora e unidade de medida em cada ponto da série temporal); quando existirem eventos de anomalia registrados no período, o gráfico apresenta marcadores visuais sobrepostos à curva de consumo para permitir análise comparativa pela equipe técnica, sem inferir causalidade definitiva de forma automatizada no escopo do MVP; os gráficos ficam no painel gerencial, e a interface móvel do técnico não exibe gráficos, como pediu a JLL no *kickoff*. | Alta (MVP) | [**RN01**](#rn01), [**RN03**](#rn03), [**RN06**](#rn06) |
-| <a id="rf12"></a>**RF12** | **Indicadores ESG Normalizados e *Benchmarking* de Consumo** | O sistema deve calcular indicadores de intensidade de consumo energético e hídrico aplicando normalização por ocupante e por área construída, e disponibilizar funcionalidade de comparação básica de desempenho (*benchmarking*) entre propriedades de clientes diferentes do portfólio da JLL que compartilhem a mesma metodologia de apuração, com prioridade para o indicador por colaborador, como indicou a JLL no *kickoff*. | Módulo de Sustentabilidade / Consultor de Sustentabilidade | Consumo mensal consolidado de energia (kWh) e água (m³), total médio de colaboradores alocados e área construída útil (m²) de cada edifício selecionado. | Indicadores de intensidade calculados (energético per capita em $\text{kWh/colaborador}$, energético por área em $\text{kWh/m}^2$, hídrico per capita em $\text{m}^3\text{/colaborador}$ e hídrico por área em $\text{m}^3\text{/m}^2$) e gráfico comparativo com classificação de eficiência entre propriedades com dados compatíveis. | O sistema calcula separadamente os indicadores per capita e por área conforme os critérios definidos na regra de negócio RN05; caso os dados de ocupação não estejam disponíveis para um edifício, o sistema omite o cálculo per capita e sinaliza explicitamente a ausência do dado, restringindo o *benchmarking* entre propriedades exclusivamente à métrica comum disponível (ou per capita, ou área), prevenindo rankings distorcidos ou incomparáveis. | Alta (MVP) | [**RN05**](#rn05) |
+| <a id="rf12"></a>**RF12** | **Indicadores ESG Normalizados e *Benchmarking* de Consumo** | O sistema deve calcular indicadores de intensidade de consumo energético e hídrico aplicando normalização por ocupante e por área construída, e disponibilizar funcionalidade de comparação básica de desempenho (*benchmarking*) entre propriedades de clientes diferentes do portfólio da JLL que compartilhem a mesma metodologia de apuração, com prioridade para o indicador por colaborador, como indicou a JLL no *kickoff*. | Módulo de Sustentabilidade / Consultor de Sustentabilidade | Consumo mensal consolidado de energia (kWh) e água (m³), total médio de colaboradores alocados e área construída útil (m²) de cada edifício selecionado. | Indicadores de intensidade calculados (energético per capita em kWh/colaborador, energético por área em kWh/m², hídrico per capita em m³/colaborador e hídrico por área em m³/m²) e gráfico comparativo com classificação de eficiência entre propriedades com dados compatíveis. | O sistema calcula separadamente os indicadores per capita e por área conforme os critérios definidos na regra de negócio RN05; caso os dados de ocupação não estejam disponíveis para um edifício, o sistema omite o cálculo per capita e sinaliza explicitamente a ausência do dado, restringindo o *benchmarking* entre propriedades exclusivamente à métrica comum disponível (ou per capita, ou área), prevenindo rankings distorcidos ou incomparáveis. | Alta (MVP) | [**RN05**](#rn05) |
 | <a id="rf13"></a>**RF13** | **Exportação de Séries Históricas e Telemetria em Formato .CSV** | O sistema deve permitir a exportação dos dados de medições de telemetria, indicadores consolidados de utilidades e histórico de anomalias em arquivos tabulares padronizados com extensão `.csv`, contendo metadados de identificação, cabeçalhos explicativos e codificação de caracteres padronizada para auditorias externas e análises em ferramentas de BI. | Usuário (Consultor de Sustentabilidade) / Módulo de Exportação | Seleção de propriedade, intervalo de datas, tipo de conjunto de dados a exportar (telemetria de ativos, consumo de utilidades ou histórico de alertas) e comando de exportação. | Arquivo tabular com extensão `.csv` em codificação UTF-8 com BOM e com `;` como delimitador, disponibilizado para download. | O arquivo gerado contém cabeçalho estruturado com colunas para identificador do ativo/dispositivo, data/hora em formato ISO 8601, grandeza, unidade de medida, valor numérico e rótulo de validação (`STATUS_NORMAL` ou `STATUS_SENSOR_FAULT`), e abre sem perda de caracteres conforme a meta do [**RNF03**](#rnf03); a funcionalidade é parte integrante do escopo mínimo sustentado pelo TAPI da JLL; a exportação em JSON e o acesso aos dados por API, pedidos pela JLL na Sprint Review 1, ficam registrados para a evolução da solução. | Alta (MVP) | N/A (Funcionalidade sustentada diretamente pela especificação do MVP no documento TAPI da JLL) |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-### 3.3.2. Regras de Negócio (sprint 1, refinar até sprint 5)
+### 3.3.2. Regras de Negócio
 
 &nbsp;&nbsp;&nbsp;&nbsp;As regras de negócio a seguir estabelecem as diretrizes corporativas, políticas de governança, restrições operacionais e lógicas de cálculo da plataforma IoT desenvolvida para a **JLL (Jones Lang LaSalle)**. O levantamento foi estruturado a partir das sessões formais de alinhamento com a liderança de engenharia e gestão de *facilities* da contratante, garantindo aderência estrita aos processos da empresa, aos contratos corporativos vigentes e às fronteiras de escopo do MVP. Todas as regras foram redigidas de forma objetiva, mensurável e testável e se associam aos Requisitos Funcionais (RFs) que as implementam e aos Requisitos Não Funcionais (RNFs) da seção 3.3.3, que definem o nível de qualidade mensurável para que cada regra seja cumprida. O status de homologação foi revisado após a Sprint Review 1. Como a validação das regras não ocorre diretamente com a JLL, elas seguem como preliminares até serem validadas no formulário aplicado aos técnicos de manutenção ou verificadas nos testes do protótipo. As regras estão descritas na Tabela 7.
 
@@ -1699,8 +1699,8 @@
 | <a id="rn02"></a>**RN02** | **Desacoplamento e Não Intervenção no Workflow Corporativo de Ordens de Serviço (OS):** Ao identificar anomalias ou violações de parâmetros operacionais, a plataforma DEVE gerar eventos de alerta e disponibilizar a emissão de ficha técnica padronizada para atendimento, sendo VEDADA a criação autônoma de workflow completo de OS no escopo da plataforma, de modo a prevenir conflito, redundância ou descontinuidade no sistema corporativo legado de chamados da JLL. | `RF08`<br>`RF09` | `RNF03` | Detecção de anomalia ou ultrapassagem de limiares operacionais cadastrados. | **E:** Registro de anomalia (`asset_id`, grandeza violada, severidade, timestamp de disparo).<br>**S:** Notificação de alerta na plataforma e ficha técnica padronizada para impressão/PDF. | A integração automatizada via API com o ERP/sistema de chamados da JLL é tratada como evolução futura, fora do escopo do MVP. | Confirmação de que o ciclo do alerta gera notificação e ficha descritiva sem acionar criação de chamado em software externo. | **Preliminar**<br>Revisada na Sprint Review 1, a verificar nos testes do protótipo |
 | <a id="rn03"></a>**RN03** | **Priorização Crítica de Sistemas HVAC / Climatização:** Equipamentos de ar-condicionado central, *chillers* e bombas de água gelada DEVEM ser classificados com nível de criticidade máxima (*Tier 1*). O monitoramento contínuo desses ativos tem prioridade operacional absoluta de processamento e resposta, tolerando desvios térmicos e mecânicos apenas dentro de faixas estritas de segurança para assegurar a continuidade de ambientes corporativos críticos. | `RF02`<br>`RF04`<br>`RF07`<br>`RF08`<br>`RF11` | `RNF02`<br>`RNF07`<br>`RNF08` | Cadastro de equipamentos, processamento contínuo de regras de alerta e categorização de risco. | **E:** Tipo de ativo (`HVAC_CHILLER`, `BOMBA`), telemetrias operacionais (temperatura de carcaça, corrente RMS, vibração mecânica).<br>**S:** Classificação 'Tier 1' no catálogo de ativos, estado operacional atualizado e alertas prioritários. | Restrições de instalação física: o sensoriamento deve ser estritamente não invasivo (sensores de contato e split-core), sem desmontagem ou perfuração que viole garantias do maquinário. | Simulação de anomalia térmica em *chiller* gerando notificação crítica prioritária em tempo hábil para a equipe técnica. | **Preliminar**<br>Revisada na Sprint Review 1, a validar no formulário com os técnicos |
 | <a id="rn04"></a>**RN04** | **Alinhamento à Periodicidade Contratual de Manutenção Preventiva:** O acompanhamento preditivo e o histórico de intervenções operacionais DEVEM sincronizar-se com os ciclos de manutenção preventiva padronizados adotados pela JLL: **trimestral (3 meses), semestral (6 meses) e anual (12 meses)**, emitindo avisos de antecedência para viabilizar o planejamento prévio de suprimentos e equipes. | `RF09`<br>`RF10` | *N/A (pós-MVP)* | Módulo de gestão de ativos, horímetros e acompanhamento de planos de manutenção. | **E:** Data da última preventiva realizada, horímetro acumulado do ativo e ciclo contratual cadastrado.<br>**S:** Contagem regressiva para a próxima intervenção e avisos preventivos programados. | **Restrição de escopo do MVP:** O cálculo automatizado de contagem regressiva por datas ou horímetros não foi contemplado no escopo funcional do MVP (Sprint 1), sendo mantida como regra de referência de governança para o backlog de sprints futuras. O MVP já fornece a base da regra: as horas de operação dos ativos consolidadas no RF10 e o histórico de eventos do RF09. | Aferição documental de conformidade dos ciclos em caso de desenvolvimento de módulo preventivo futuro; no MVP, atua como especificação de governança contratual. | **Planejada (pós-MVP)**<br>Escopo mantido na Sprint Review 1, com base de dados no RF09 e no RF10 |
-| <a id="rn05"></a>**RN05** | **Normalização de Consumo por Ocupação e Área Útil (*Benchmarking* ESG):** As comparações de consumo de utilidades (energia em kWh e água em m³) entre diferentes edifícios corporativos DEVEM ser normalizadas pelo volume de colaboradores alocados (Índice Per Capita), neutralizando distorções provocadas pelo trabalho híbrido. Na indisponibilidade comprovada de contagem de ocupantes, admite-se provisoriamente a normalização por área útil ($m^2$), com sinalização mandatória de ressalva. | `RF12` | `RNF01` | Geração de relatórios de sustentabilidade, auditorias ambientais (e.g. LEED) e rankings ESG. | **E:** Consumo total mensal medido (energia em kWh e água em m³), média de colaboradores alocados e área útil ($m^2$).<br>**S:** Indicadores per capita (kWh/colaborador e m³/colaborador), indicadores por área (kWh/m² e m³/m²) e *benchmarking* homogêneo. | Vedada a comparação direta de ranking entre edifícios avaliados sob bases métricas heterogêneas (per capita versus área útil). | Conferência dos cálculos dos indicadores e bloqueio de comparabilidade quando as bases métricas forem incompatíveis. | **Preliminar**<br>Revisada na Sprint Review 1, a verificar nos testes do protótipo |
-| <a id="rn06"></a>**RN06** | **Correlação Temporal entre Degradação Eletromecânica e Desperdício de Utilidades:** O sistema DEVE evidenciar a relação temporal e quantitativa entre a ocorrência de anomalias em equipamentos e os desvios de consumo energético e hídrico. No escopo do MVP, a análise fundamenta-se na sobreposição temporal entre os eventos de falha e a curva física de consumo ($\Delta\text{kWh}$ e $\Delta\text{m}^3$), sem arbitrar valores monetários fictícios na ausência de tarifas contratuais homologadas. | `RF11` | *Sem RNF específico* | Módulo analítico de correlação e relatórios consolidados de *facilities*. | **E:** Histórico de eventos de anomalia mecânica/térmica e séries temporais de consumo de utilidades.<br>**S:** Painel de correlação temporal demonstrando o desvio físico de consumo antes, durante e após a anomalia. | A estimativa financeira em Reais exige tarifas contratuais homologadas pela JLL; sem essas tarifas, o sistema expressa apenas o impacto físico ($\Delta\text{kWh}$, $\Delta\text{m}^3$). | Verificação no front-end da sobreposição correta dos marcadores de anomalia sobre a série temporal de consumo. | **Preliminar**<br>Revisada na Sprint Review 1, a verificar nos testes do protótipo |
+| <a id="rn05"></a>**RN05** | **Normalização de Consumo por Ocupação e Área Útil (*Benchmarking* ESG):** As comparações de consumo de utilidades (energia em kWh e água em m³) entre diferentes edifícios corporativos DEVEM ser normalizadas pelo volume de colaboradores alocados (Índice Per Capita), neutralizando distorções provocadas pelo trabalho híbrido. Na indisponibilidade comprovada de contagem de ocupantes, admite-se provisoriamente a normalização por área útil (m²), com sinalização mandatória de ressalva. | `RF12` | `RNF01` | Geração de relatórios de sustentabilidade, auditorias ambientais (e.g. LEED) e rankings ESG. | **E:** Consumo total mensal medido (energia em kWh e água em m³), média de colaboradores alocados e área útil (m²).<br>**S:** Indicadores per capita (kWh/colaborador e m³/colaborador), indicadores por área (kWh/m² e m³/m²) e *benchmarking* homogêneo. | Vedada a comparação direta de ranking entre edifícios avaliados sob bases métricas heterogêneas (per capita versus área útil). | Conferência dos cálculos dos indicadores e bloqueio de comparabilidade quando as bases métricas forem incompatíveis. | **Preliminar**<br>Revisada na Sprint Review 1, a verificar nos testes do protótipo |
+| <a id="rn06"></a>**RN06** | **Correlação Temporal entre Degradação Eletromecânica e Desperdício de Utilidades:** O sistema DEVE evidenciar a relação temporal e quantitativa entre a ocorrência de anomalias em equipamentos e os desvios de consumo energético e hídrico. No escopo do MVP, a análise fundamenta-se na sobreposição temporal entre os eventos de falha e a curva física de consumo (ΔkWh e Δm³), sem arbitrar valores monetários fictícios na ausência de tarifas contratuais homologadas. | `RF11` | *Sem RNF específico* | Módulo analítico de correlação e relatórios consolidados de *facilities*. | **E:** Histórico de eventos de anomalia mecânica/térmica e séries temporais de consumo de utilidades.<br>**S:** Painel de correlação temporal demonstrando o desvio físico de consumo antes, durante e após a anomalia. | A estimativa financeira em Reais exige tarifas contratuais homologadas pela JLL; sem essas tarifas, o sistema expressa apenas o impacto físico (ΔkWh, Δm³). | Verificação no front-end da sobreposição correta dos marcadores de anomalia sobre a série temporal de consumo. | **Preliminar**<br>Revisada na Sprint Review 1, a verificar nos testes do protótipo |
 | <a id="rn07"></a>**RN07** | **Continuidade Operacional e Preservação Cronológica sob Falhas de Conectividade:** A plataforma DEVE garantir resiliência e integridade na coleta de dados em ambientes prediais remotos ou de baixa cobertura de rede, exigindo que os dispositivos retenham as amostras localmente durante quedas de sinal e as retransmitam em estrita ordem cronológica após a recuperação da rede, sem perdas ou lacunas na série histórica. | `RF02`<br>`RF03`<br>`RF05`<br>`RF07` | `RNF05` | Aquisição, enfileiramento e transmissão de telemetrias em ambientes prediais (subsolos, casas de máquinas). | **E:** Amostras de telemetria coletadas na ponta e sinal de status do enlace de rede.<br>**S:** Transmissão em tempo real sob rede disponível; retenção local autônoma sob falha e descarregamento sequencial ordenado na reconexão. | As especificações dos mecanismos eletrônicos de armazenamento local e protocolos de comunicação são detalhadas nos requisitos técnicos. | Simulação de interrupção de enlace em bancada por período controlado, comprovando retransmissão integral sem lacunas temporais. | **Preliminar**<br>Revisada na Sprint Review 1, a verificar nos testes do protótipo |
 | <a id="rn08"></a>**RN08** | **Isolamento de Telemetrias Espúrias e Integridade da Base Analítica:** Leituras que apresentem valores fora dos limites físicos plausíveis ou corrompidas DEVEM receber imediatamente o rótulo `STATUS_SENSOR_FAULT`, ser registradas em log técnico de instrumentação e ser **excluídas compulsoriamente dos cálculos de médias prediais, totalizadores de consumo e *benchmarking* ESG**, preservando a integridade das auditorias. | `RF05`<br>`RF06` | `RNF01`<br>`RNF07` | Ingestão e validação sintático-semântica de telemetria no pipeline de backend. | **E:** Registros de telemetria recebidos e tabela de limites físicos absolutos de sensoriamento.<br>**S:** Registros válidos homologados; registros inválidos rotulados com `STATUS_SENSOR_FAULT` e descartados dos cálculos de utilidades. | O método definitivo de imputação ou interpolação estatística de dados ausentes permanece formalmente como pendência técnica pós-MVP. | Testes comprovando que registros marcados com `STATUS_SENSOR_FAULT` não afetam os totalizadores diários nem as médias de consumo. | **Preliminar**<br>Revisada na Sprint Review 1, a verificar nos testes do protótipo |
 
@@ -1708,7 +1708,7 @@
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-### 3.3.3. Requisitos Não Funcionais: 8 Eixos ISO/IEC 25010 (sprints 2 a 5)
+### 3.3.3. Requisitos Não Funcionais: 8 Eixos ISO/IEC 25010
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os requisitos não funcionais (RNFs) definem como o sistema deve se comportar, e não o que ele faz, estabelecendo restrições e níveis de qualidade que podem ser medidos [<sup>29</sup>](#r29). Na plataforma da JLL, eles se aplicam ao dispositivo de campo com os sensores reais, à comunicação com a plataforma e à plataforma web que recebe os dados e dispara os alertas.
 
@@ -1800,7 +1800,7 @@
 - **(b) Novos edifícios e equipamentos:** cadastrar um galpão logístico fictício com um ativo de tipo novo (por exemplo, uma bomba de recalque) e ligar a ele um dispositivo que envia leituras no formato do [**RF05**](#rf05). Meta: as leituras aparecem no painel e geram alertas com os limiares do novo tipo, sem nenhuma mudança no repositório;
 - **(c) Navegadores e telas:** abrir as telas de cada perfil (Quadro 3) no Chrome e no Edge no computador, no Chrome no Android e no Safari no iPhone, nas duas versões mais recentes de cada um, nas larguras de 360, 768 e 1366 px, em um celular Android e um iPhone reais e no modo responsivo do navegador. Meta: 100% das combinações sem rolagem horizontal, sem conteúdo cortado ou sobreposto e com todos os botões utilizáveis.
 
-### 3.3.4. Matriz de Rastreabilidade (RTM) (sprints 1 a 5)
+### 3.3.4. Matriz de Rastreabilidade (RTM)
 
 &nbsp;&nbsp;&nbsp;&nbsp;A Matriz de Rastreabilidade de Requisitos (RTM) consolida a rastreabilidade bidirecional da solução IoT desenvolvida para a **JLL**. Cada requisito funcional (RF) é ligado à persona ou ao ator que o usa, às regras de negócio (RNs) que implementa, aos requisitos não funcionais (RNFs) que o sustentam, ao critério de aceite, ao caso de teste que o verifica e à evidência planejada. Os atores seguem a Tabela 6, e os perfis com acesso a cada área seguem o Quadro 3 (seção 3.3.3.2). Os RNFs de cada RF são os mesmos da coluna "RF/RN relacionados" da Tabela 8, por isso a ligação vale nos dois sentidos, e todos os RNFs aparecem em pelo menos um RF.
 
@@ -1817,12 +1817,12 @@
 | **Dispositivo IoT** (firmware do ESP32) | [**RF03**](#rf03) | [**RN07**](#rn07) | [**RNF05**](#rnf05), [**RNF08**](#rnf08) | Conexão em **Wi-Fi 2,4 GHz WPA2-PSK** (sem 802.1X ou portal cativo externo no MVP), reconexão automática após queda, gravação local no microSD por até 24 h com `timestamp_coleta` original (ou reconstrução de `hora_origem`) e reenvio ordenado (FIFO, individual ou em lotes `{base}/telemetria/lote`) com sincronização `sync/pedido` → `sync/resposta`, `PUBACK` e desduplicação na base (`uq_telemetry_dedup`). | Bancada: [CT26](#ct26), [CT29](#ct29), [CT30](#ct30), [CT32](#ct32), [CT34](#ct34) e [CT35](#ct35) (microSD e restauro); [CT47](#ct47) e [CT54](#ct54) (Wi-Fi/broker).<br>Integrado: [CS05](#cs05) e [CS06](#cs06) (aprovados).<br>Backend e banco: `ingestao.test.js`, `telemetriaRepo.test.js`, `sync.test.js`, `hora.test.js`, `cartaoSd.test.js`, `motor.test.js` e 35 testes SQL/PGlite (`database/testes`, seção 3.4.4.8).<br>RNF: [**RNF05**](#rnf05) (quedas de 10 min e 24 h) e [**RNF08**](#rnf08) (configuração Wi-Fi).<br>**Status:** gravação/restauro no SD, reconexão Wi-Fi/broker, envio ordenado/sincronizado pelo microSD (seção 3.4.4.8) e desduplicação no banco estão implementados, cobertos em testes automatizados e comprovados no [CS05](#cs05); pendente o ensaio de 24 h do [**RNF05**](#rnf05). | CSV local ([CT30](#ct30)), vídeos ([CT34](#ct34), [CT35](#ct35), [CS05](#cs05), [CS06](#cs06)), testes do backend e `database/testes`. Pendente: ensaio de 24 h ([**RNF05**](#rnf05)). |
 | **Sensores** e **Dispositivo IoT** (hardware de campo) | [**RF04**](#rf04) | [**RN03**](#rn03) | [**RNF05**](#rnf05), [**RNF08**](#rnf08) | Coleta não invasiva em campo de temperatura e umidade ambiente, corrente RMS, tensão RMS, vibração, vazão e volume de água, energia, vazamento e contagem de pessoas (ciclo de 30 s no MVP; 10 s na bancada), preservando falhas com `STATUS_SENSOR_FAULT`. | Wokwi: CT18, CT22, CT25.<br>Bancada: [CT27](#ct27) (aprovado pelo critério revisado, erro de 13,4% em 1 L acumulado), [CT28](#ct28), [CT29](#ct29), [CT31](#ct31), [CT33](#ct33), [CT36](#ct36) a [CT43](#ct43) e [CT50](#ct50).<br>Online: [CT55](#ct55) do `TUF-2000M` (seção 3.4.4.2, aprovado em bancada), [CS01](#cs01) (aprovado) e [CS03](#cs03) (aprovado para a conferência entre LCD e painel: tensão, corrente e potência ativa consistentes por 5 ciclos).<br>RNF: [**RNF08**](#rnf08) e [**RNF05**](#rnf05).<br>**Status (ver tabela por grandeza na seção 3.3.5):** com CT dedicado aprovado: água em bancada (`YF-S201` em linha, CT27–CT31), corrente (`SCT-013-030`, CT41), clima (`AHT10`, CT42) e vazamento (`LM393`, CT43); tensão, corrente e potência ativa conferidas entre LCD e painel no [CS03](#cs03). Implementados sem CT dedicado aprovado: tensão (`ZMPT101B`), presença (`VL53L0X`), vibração (`MPU-6050`, Sprint 4). Também aprovado em bancada: vazão e volume de água por medição não invasiva com o `TUF-2000M` ([CT55](#ct55), Sprint 4). | Tabela de cobertura por grandeza (seção 3.3.5), evidências CT27 a CT50, vídeos do [CS01](#cs01) e do [CS03](#cs03) e `consolidacao.test.js`. Evidência do ultrassom: vídeo do [CT55](#ct55). Pendências: CTs dedicados de `ZMPT101B`, `VL53L0X` e `MPU-6050`. |
 | **Dispositivo IoT** (publicador MQTT) e **Plataforma Central** (assinante MQTT) | [**RF05**](#rf05) | [**RN07**](#rn07), [**RN08**](#rn08) | [**RNF02**](#rnf02), [**RNF03**](#rnf03), [**RNF05**](#rnf05), [**RNF06**](#rnf06), [**RNF08**](#rnf08) | Payload JSON com os 7 campos obrigatórios publicado em `jll/{propriedade}/{ativo}/telemetria` (e `telemetria/lote` no backlog) com `MQTT/TLS` (`QoS 1`, `ACL`), decodificado e gravado sem duplicidade no banco. | Bancada: [CT46](#ct46) a [CT50](#ct50) (aprovados).<br>Integrado e backend: [CS01](#cs01), [CS03](#cs03), [CS04](#cs04), [CS05](#cs05) e [CS06](#cs06) (aprovados), `modelos.test.js`, `ingestao.test.js`, `telemetriaRepo.test.js` e `sync.test.js` (aprovados).<br>RNF: [**RNF02**](#rnf02), [**RNF03**](#rnf03), [**RNF05**](#rnf05), [**RNF06**](#rnf06), [**RNF08**](#rnf08).<br>**Status:** publicação TLS/QoS 1 comprovada na bancada, fluxo normal e recuperação pós-queda validados ponta a ponta em [CS01](#cs01) e [CS05](#cs05) e ingestão idempotente comprovada no backend; resta o ensaio contínuo de 1 h ([**RNF03**](#rnf03)). | Payload capturado no broker, log TLS porta 8883, vídeos de [CS01](#cs01) e [CS05](#cs05) e suíte `npm test` (`src/backend/tests/`). |
-| **Pipeline de Validação** (backend) e **Borda** (firmware) | [**RF06**](#rf06) | [**RN08**](#rn08) | [**RNF01**](#rnf01), [**RNF04**](#rnf04), [**RNF07**](#rnf07) | Rejeição de payloads malformados na entrada; marcação de valores fisicamente impossíveis (fora de `LIMITES_FISICOS` ou `asset_thresholds`) como `STATUS_SENSOR_FAULT` com preservação bruta para auditoria e exclusão dos cálculos de consumo e alertas; anomalias plausíveis seguem para o [**RF08**](#rf08). | Wokwi: CT08, CT11, CT14, CT15, CT23.<br>Bancada (borda): [CT31](#ct31), [CT32](#ct32), [CT36](#ct36) e [CT51](#ct51) a [CT53](#ct53) (desconexão e limites locais).<br>Integrado: [CS04](#cs04) (sensor desconectado no painel sem gerar alerta, aprovado).<br>Backend (`src/backend/tests/`, 223 testes automatizados): `modelos.test.js`, `central.test.js`, `ingestao.test.js`, `motor.test.js`, `hidrometroLuz.test.js`, `fechamento.test.js` e `telemetriaRepo.test.js` (validação de esquema, faixas físicas, auditoria bruta, exclusão de alertas e filtro `status = 'STATUS_NORMAL'` no consumo).<br>RNF: [**RNF01**](#rnf01), [**RNF04**](#rnf04), [**RNF07**](#rnf07).<br>**Status:** borda comprovada em bancada e validação/exclusão, fechamento D-1 (`fechamentoService.js` → `fechamentos_diarios`, `00:05 BRT`) e aviso de hidrômetro parado (`horas_sem_fluxo`, [CT36](#ct36)) comprovados em testes automatizados; pendente conferência de 30 dias contínuos do D-1 ([**RNF01**](#rnf01)). | Execução de `npm test` em `src/backend` (223 testes automatizados), vídeo do [CS04](#cs04), CSV do [CT31](#ct31) e conferência futura de 30 dias da rotina D-1. |
+| **Pipeline de Validação** (backend) e **Borda** (firmware) | [**RF06**](#rf06) | [**RN08**](#rn08) | [**RNF01**](#rnf01), [**RNF04**](#rnf04), [**RNF07**](#rnf07) | Rejeição de payloads malformados na entrada; marcação de valores fisicamente impossíveis (fora de `LIMITES_FISICOS` ou `asset_thresholds`) como `STATUS_SENSOR_FAULT` com preservação bruta para auditoria e exclusão dos cálculos de consumo e alertas; anomalias plausíveis seguem para o [**RF08**](#rf08). | Wokwi: CT08, CT11, CT14, CT15, CT23.<br>Bancada (borda): [CT31](#ct31), [CT32](#ct32), [CT36](#ct36) e [CT51](#ct51) a [CT53](#ct53) (desconexão e limites locais).<br>Integrado: [CS04](#cs04) (sensor desconectado no painel sem gerar alerta, aprovado).<br>Backend (`src/backend/tests/`, 226 testes automatizados): `modelos.test.js`, `central.test.js`, `ingestao.test.js`, `motor.test.js`, `hidrometroLuz.test.js`, `fechamento.test.js` e `telemetriaRepo.test.js` (validação de esquema, faixas físicas, auditoria bruta, exclusão de alertas e filtro `status = 'STATUS_NORMAL'` no consumo).<br>RNF: [**RNF01**](#rnf01), [**RNF04**](#rnf04), [**RNF07**](#rnf07).<br>**Status:** borda comprovada em bancada e validação/exclusão, fechamento D-1 (`fechamentoService.js` → `fechamentos_diarios`, `00:05 BRT`) e aviso de hidrômetro parado (`horas_sem_fluxo`, [CT36](#ct36)) comprovados em testes automatizados; pendente conferência de 30 dias contínuos do D-1 ([**RNF01**](#rnf01)). | Execução de `npm test` em `src/backend` (226 testes automatizados), vídeo do [CS04](#cs04), CSV do [CT31](#ct31) e conferência futura de 30 dias da rotina D-1. |
 | **Técnico de Manutenção**, **Coordenador de Facilities** | [**RF07**](#rf07) | [**RN03**](#rn03), [**RN07**](#rn07) | [**RNF02**](#rnf02), [**RNF04**](#rnf04) | Estado de cada ativo, com prioridade para os Tier 1, em `Normal` (parâmetros na faixa nominal), `Atenção` ou `Crítico` (limiares do [**RF08**](#rf08)) e `Desconectado` (3 ciclos nominais sem telemetria, ou 90 segundos com o ciclo de 30 s), com a data e a hora da última comunicação; a interface mostra o novo estado assim que o backend o processa. | Wokwi: autoteste → CT01; diagnóstico I2C do LCD → CT24; RP01, RP02, RP05, RP07 → CT02, CT04, CT05, CT08, CT10, CT13, CT16, CT17<br>Protótipo físico: [CT26](#ct26) (inicialização), [CT33](#ct33) (erro do LCD), [CT37](#ct37) (alternância de falhas simultâneas) e [CT38](#ct38) (perfil de água), aprovados como apoio à sinalização local; não validam classificação dos ativos na interface nem usabilidade com os participantes do RNF04<br>Protótipo com MQTT: [CT44](#ct44) (troca de tela pelo botão) e [CT45](#ct45) (telas do display atualizadas a cada ciclo), aprovados como apoio à sinalização local<br>Protótipo online: [CS01](#cs01) a [CS06](#cs06) (estado dos ativos no painel), com o prazo de 3 ciclos sem telemetria para `Desconectado` comprovado no [CS05](#cs05) e no [CS06](#cs06)<br>Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefa T1 do coordenador e T3 do técnico<br>Teste do [**RNF02**](#rnf02) (Tabela 8): tempo entre a coleta e a exibição na interface<br>**Limitação:** no Wokwi, a perda de comunicação é simulada pelo botão E04 (CT14 a CT17). | Gravação de tela das transições de estado na interface web e teste do tempo limite de desconexão (*heartbeat*). |
 | **Técnico de Manutenção**, **Coordenador de Facilities** (só leitura na fila; cadastra os limiares) | [**RF08**](#rf08) | [**RN01**](#rn01), [**RN02**](#rn02), [**RN03**](#rn03) | [**RNF01**](#rnf01), [**RNF02**](#rnf02), [**RNF04**](#rnf04), [**RNF07**](#rnf07) | Alerta de `Atenção` com desvio de +10% e `Crítico` com +15% ou limites térmicos/operacionais configurados por ativo na própria plataforma (`asset_thresholds`); alerta registrado com ativo, grandeza, valor medido e severidade, sem abrir chamado no sistema da JLL ([**RN02**](#rn02)); com a rede disponível, o alerta aparece ao técnico em até 5 s no p95, e o de ativo Tier 1 fica no topo da lista; disparos repetidos da mesma anomalia são suprimidos por 60 minutos; o técnico confirma o recebimento (inclusive offline via fila *IndexedDB* do PWA com reenvio idempotente por `Idempotency-Key`), com o horário registrado, e, sem confirmação em 30 minutos, o alerta passa a `Crítico` e é notificado ao Coordenador de *Facilities*. | Wokwi: RP01, RP02, RP03, RP04, RP08, RP11, RP12 → CT02, CT03, CT05, CT06, CT07, CT08, CT09, CT10, CT12, CT13, CT17, CT19, CT20, CT21<br>Protótipo com MQTT: [CT43](#ct43) (vazamento detectado e encerrado), aprovado<br>Protótipo online: [CS02](#cs02) (alerta de temperatura e acionamento do LED) e [CS04](#cs04) (sem alerta para leitura com falha de sensor), aprovados<br>Backend (`src/backend/tests/`): `alertas.test.js`, `motor.test.js`, `limites.test.js` e `idempotencia.test.js` (sincronização offline idempotente e conferência de conta em aparelho compartilhado)<br>Teste do [**RNF07**](#rnf07) (seção 3.3.3.3): verificação (a), limiar e prazo de confirmação alterados na plataforma em até 5 minutos<br>Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefas T1 e T2 do técnico, com a confirmação de luvas em até 30 s e 3 toques, e T3 do coordenador<br>Teste do [**RNF02**](#rnf02) (Tabela 8): p95 de até 5 s e alerta Tier 1 no topo<br>Teste do [**RNF01**](#rnf01) (Tabela 8): 100% dos casos de alerta com a severidade correta<br>**Limitação:** no Wokwi, o prazo de confirmação é reduzido a 15 s (RP03) e os problemas são simulados por botões, sem os limiares de +10% e +15%; no protótipo online, o disparo de alerta com acionamento do LED e entrega em até 10 s foi comprovado no [CS02](#cs02) e a ordenação *Tier 1* em `central.test.js`, permanecendo o [**RNF02**](#rnf02) com status parcial até o registro tabular completo dos três critérios (30 disparos e 10 pares simultâneos) em `Render → Vercel`. | Registro do alerta no banco com a severidade correta, vídeo do [CS02](#cs02), horário da confirmação, testes de supressão/idempotência (`alertas.test.js`, `idempotencia.test.js`) e log da elevação a `Crítico` com o aviso ao coordenador. |
 | **Técnico de Manutenção**, **Coordenador de Facilities** | [**RF09**](#rf09) | [**RN02**](#rn02), [**RN04**](#rn04) (pós-MVP, ver nota) | [**RNF03**](#rnf03) | Histórico de eventos filtrado por intervalo de datas, ativo e severidade; ao selecionar um alerta, ficha técnica para impressão ou PDF com o ativo, a localização (edifício, bloco e andar), o valor medido, a data e a hora da ocorrência e campos para anotar o atendimento; nenhuma requisição sai da plataforma para o sistema de chamados da JLL ([**RN02**](#rn02)). | Wokwi: RP05 → CT04 (duração da ocorrência e tempo médio de reparo registrados).<br>Backend (`src/backend/tests/`): `alertas.test.js`, `perfis.test.js` e `central.test.js` (histórico, detalhe do alerta e ficha técnica sem chamadas externas).<br>Teste do [**RNF03**](#rnf03) (Tabela 8): nenhuma requisição ao sistema de chamados nos casos de teste de alerta.<br>**Status:** histórico filtrado e ficha técnica implementados no backend e no painel PWA; pendente evidência formal de impressão/PDF pós-deploy em nuvem. | Arquivo PDF gerado com os dados do evento, testes de histórico/ficha (`alertas.test.js`, `perfis.test.js`) e log de rede sem chamada à API de ordens de serviço externa. |
 | **Serviço Agendador de Consolidação** (backend), com os dados para o **Coordenador de Facilities** e o **Consultor de Sustentabilidade** | [**RF10**](#rf10) | [**RN01**](#rn01), [**RN04**](#rn04) (pós-MVP, ver nota) | [**RNF01**](#rnf01), [**RNF04**](#rnf04), [**RNF05**](#rnf05), [**RNF07**](#rnf07) | Rotina diária, às 00:00 BRT (UTC-3), que consolida por ativo, setor e edifício o consumo de água (m³) e de energia (kWh) e as horas de operação dos ativos das 00:00:00 às 23:59:59 do dia anterior (D-1), com os relatórios disponíveis às 06:00 BRT (horários preliminares); leituras atrasadas, vindas do cartão microSD após uma queda de rede, refazem o total do dia a partir dos dados brutos, sem duplicidade (*upsert*); leituras com `STATUS_SENSOR_FAULT` ficam fora dos totais; em 30 dias de dados, os totais são iguais, até a 2ª casa decimal, ao cálculo manual em planilha. | Teste do [**RNF01**](#rnf01) (Tabela 8): totais da consolidação D-1 iguais ao cálculo em planilha<br>Teste do [**RNF05**](#rnf05) (Tabela 8): queda de 24 horas absorvida pela consolidação D-1<br>Teste do [**RNF07**](#rnf07) (seção 3.3.3.3): verificação (b), cobertura do módulo de consolidação<br>Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefa T2 do coordenador, encontrar o consumo D-1 de um edifício | Registros da tabela agregada diária, log de execução da rotina às 00:00 BRT e planilha de conferência dos totais. |
-| **Coordenador de Facilities**, **Consultor de Sustentabilidade** | [**RF11**](#rf11) | [**RN01**](#rn01), [**RN03**](#rn03), [**RN06**](#rn06) | [**RNF04**](#rnf04), [**RNF07**](#rnf07), [**RNF08**](#rnf08) | Painéis gerenciais com a base consolidada em D-1 e gráficos de séries temporais de temperatura, corrente, vibração e consumo de água (m³) e energia (kWh), com seleção de propriedade, ativo, grandeza e período e com valor, data e hora e unidade em cada ponto; quando houver anomalias no período, marcadores sobre a curva de consumo mostram o desvio físico ($\Delta\text{kWh}$ e $\Delta\text{m}^3$), sem valores em reais e sem inferir a causa de forma automática; um edifício sem medidor de água mostra o painel de HVAC e informa que não há medição de água; telas sem rolagem horizontal a partir de 360 px. | Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefa T2 do coordenador, apontar no gráfico o momento de uma anomalia<br>Teste do [**RNF07**](#rnf07) (seção 3.3.3.3): verificação (c), edifício só com HVAC<br>Teste do [**RNF08**](#rnf08) (seção 3.3.3.4): verificação (c), navegadores e telas | Captura de tela do gráfico com o marcador da anomalia e o desvio físico, e capturas das telas nas larguras de 360, 768 e 1366 px. |
+| **Coordenador de Facilities**, **Consultor de Sustentabilidade** | [**RF11**](#rf11) | [**RN01**](#rn01), [**RN03**](#rn03), [**RN06**](#rn06) | [**RNF04**](#rnf04), [**RNF07**](#rnf07), [**RNF08**](#rnf08) | Painéis gerenciais com a base consolidada em D-1 e gráficos de séries temporais de temperatura, corrente, vibração e consumo de água (m³) e energia (kWh), com seleção de propriedade, ativo, grandeza e período e com valor, data e hora e unidade em cada ponto; quando houver anomalias no período, marcadores sobre a curva de consumo mostram o desvio físico (ΔkWh e Δm³), sem valores em reais e sem inferir a causa de forma automática; um edifício sem medidor de água mostra o painel de HVAC e informa que não há medição de água; telas sem rolagem horizontal a partir de 360 px. | Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefa T2 do coordenador, apontar no gráfico o momento de uma anomalia<br>Teste do [**RNF07**](#rnf07) (seção 3.3.3.3): verificação (c), edifício só com HVAC<br>Teste do [**RNF08**](#rnf08) (seção 3.3.3.4): verificação (c), navegadores e telas | Captura de tela do gráfico com o marcador da anomalia e o desvio físico, e capturas das telas nas larguras de 360, 768 e 1366 px. |
 | **Consultor de Sustentabilidade** | [**RF12**](#rf12) | [**RN05**](#rn05) | [**RNF01**](#rnf01), [**RNF04**](#rnf04), [**RNF06**](#rnf06), [**RNF07**](#rnf07) | Indicadores calculados separadamente por ocupante (kWh/colaborador e m³/colaborador) e por área útil (kWh/m² e m³/m²) a partir do consumo mensal consolidado; sem dado de ocupação, o indicador per capita é omitido e a ausência é sinalizada, e o *benchmarking* usa só a métrica comum aos edifícios, sem comparar per capita com área; em 30 dias de dados, os indicadores são iguais, até a 2ª casa decimal, ao cálculo manual em planilha. | Wokwi: RP13 → CT18 (consumo de água por m²)<br>Teste do [**RNF01**](#rnf01) (Tabela 8): indicadores iguais ao cálculo em planilha<br>Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefas T1 e T2 do consultor<br>Teste do [**RNF06**](#rnf06) (seção 3.3.3.2): verificação (a), indicadores negados ao técnico e ao coordenador<br>Teste do [**RNF07**](#rnf07) (seção 3.3.3.3): verificação (b), cobertura do módulo de indicadores<br>**Limitação:** o Wokwi calcula só o consumo de água por m², com a área fictícia de 2.000 m²; o indicador per capita e o bloqueio de comparação entre bases diferentes dependem da plataforma. | Relatório de sustentabilidade com memorial de cálculo, planilha de conferência e mensagem de bloqueio de comparação entre bases diferentes. |
 | **Consultor de Sustentabilidade** | [**RF13**](#rf13) | *N/A (sustentado pelo TAPI da JLL)* | [**RNF03**](#rnf03), [**RNF04**](#rnf04), [**RNF06**](#rnf06) | Exportação em `.csv` da telemetria, do consumo consolidado ou do histórico de alertas, por propriedade e período, em UTF-8 com BOM e com `;` como delimitador, com colunas de ativo ou dispositivo, data e hora em ISO 8601, grandeza, unidade, valor e rótulo de validação (`STATUS_NORMAL` ou `STATUS_SENSOR_FAULT`); em 10 exportações, o arquivo abre com duplo clique no Excel em pt-BR e é importado no Power BI sem perder acentos nem deslocar colunas. | Wokwi: RP10 → CT18 (consumo do período e total acumulado registrados)<br>Protótipo físico: [CT26](#ct26) (criação e estrutura do CSV, aprovado); [CT30](#ct30) e [CT33](#ct33) (apoio à persistência, aprovados); [CT34](#ct34) (retomada da gravação e preservação do histórico, aprovado no reteste); [CT35](#ct35) (interrupção da linha MISO, aprovado no reteste)<br>**Limitação:** arquivo local, com vírgula como delimitador, sem hora sincronizada e com identificadores provisórios; não comprova exportação por propriedade/período pela interface, UTF-8 com BOM e ponto e vírgula, nem os ensaios Excel/Power BI do RNF03<br>Teste do [**RNF03**](#rnf03) (Tabela 8): 10 exportações abertas no Excel e no Power BI<br>Teste do [**RNF04**](#rnf04) (seção 3.3.3.1): tarefa T3 do consultor<br>Teste do [**RNF06**](#rnf06) (seção 3.3.3.2): verificação (a), exportação negada ao técnico e ao coordenador | Arquivo `.csv` exportado, capturas da abertura no Excel e no Power BI e teste automatizado das colunas e da codificação. |
 
@@ -1832,15 +1832,15 @@
 
 > **Nota de rastreabilidade:** a [**RN04**](#rn04) (alinhamento à periodicidade contratual de manutenção preventiva) estabelece os ciclos de manutenção da JLL, trimestral, semestral e anual, e segue fora do MVP, por isso não tem RNF nem caso de teste próprio. A contagem regressiva e os avisos preventivos ficam para depois do MVP, mas a regra já se apoia em dados coletados no MVP: as horas de operação dos ativos, consolidadas pelo [**RF10**](#rf10), formam o horímetro, e o histórico de eventos do [**RF09**](#rf09) registra as intervenções.
 
-**Leitura dos resultados:** na bancada, os CT26 a CT38 somam 13 aprovados (incluindo o [CT27](#ct27) revisado, com erro de 13,4% em 1 L, e os retestes do CT34 e do CT35), e os CT39 a CT54 somam 16 aprovados. O [CT55](#ct55), do medidor ultrassônico não invasivo `TUF-2000M` (seção 3.4.4.2), foi aprovado em bancada. Nos cenários integrados (seção 3.4.4.3), **todos os seis cenários** ([CS01](#cs01), [CS02](#cs02), [CS03](#cs03) (que verificou a concordância entre LCD e painel), [CS04](#cs04), [CS05](#cs05) e [CS06](#cs06)) estão **aprovados**. No servidor, há **223 testes automatizados** no backend (`src/backend/tests/`, incluindo `idempotencia.test.js`, `fechamento.test.js`, `hidrometroLuz.test.js`, `fatura.test.js`, `mfa.test.js` e `nuvemConfig.test.js`) e **35 conferências SQL/PGlite** no banco (`database/testes`). Como testes parciais não equivalem à validação integral em campo, a RTM e o Quadro 9 separam o que está previsto, implementado e comprovado.
+**Leitura dos resultados:** na bancada, os CT26 a CT38 somam 13 aprovados (incluindo o [CT27](#ct27) revisado, com erro de 13,4% em 1 L, e os retestes do CT34 e do CT35), e os CT39 a CT54 somam 16 aprovados. O [CT55](#ct55), do medidor ultrassônico não invasivo `TUF-2000M` (seção 3.4.4.2), e os casos complementares [CT56](#ct56) a [CT58](#ct58) (seção 3.4.5.6 — sinalização de falha do MPU-6050, operação normal no celular do técnico e acionamento sonoro do buzzer) foram aprovados. Nos cenários integrados (seção 3.4.4.3), **todos os seis cenários** ([CS01](#cs01), [CS02](#cs02), [CS03](#cs03) (que verificou a concordância entre LCD e painel), [CS04](#cs04), [CS05](#cs05) e [CS06](#cs06)) estão **aprovados**. Na solução web, há **226 testes automatizados** no backend (`src/backend/tests/`, incluindo `idempotencia.test.js`, `fechamento.test.js`, `hidrometroLuz.test.js`, `fatura.test.js`, `mfa.test.js` e `nuvemConfig.test.js`), **9 arquivos de teste no frontend** (`src/frontend/**/*.test.ts*`, incluindo acessibilidade e contraste em `src/frontend/tests/a11y/`) e **35 conferências SQL/PGlite** no banco (`database/testes`). Como testes parciais não equivalem à validação integral em campo, a RTM e o Quadro 9 separam o que está previsto, implementado e comprovado.
 
-### 3.3.5. Arquitetura da Solução (sprint 3)
+### 3.3.5. Arquitetura da Solução
 
 _Vídeo de explicação sobre a arquitetura da solução:_ [▶ Assistir ao vídeo EcoFluxo - Arquitetura da Solução](https://youtu.be/u3PHrYxwm0A)
 
 &nbsp;&nbsp;&nbsp;&nbsp;A arquitetura da solução **EcoFluxo** (Figura 11) organiza-se em quatro camadas (**Percepção**, **Processamento na Borda**, **Comunicação** e **Aplicação**) e é detalhada nas visões **Computacional** e de **Engenharia** do **RM-ODP** (Figura 11b) e na Tabela 10. Na bancada, estão implementados o núcleo de borda (`ESP32 DevKitC`, LCD 16×2 I2C, botão com filtro RC, cinco LEDs, buzzer ativo `BZ1` no `GPIO 13` com publicação de estado em `evento/buzzer` e microSD FAT32 com envio sincronizado), oito sensores (`YF-S201`, `TUF-2000M` não invasivo via RS485/Modbus RTU, `SCT-013-030`, `ZMPT101B`, `LM393`, `AHT10`, `VL53L0X` e `MPU-6050`) e a comunicação **Wi-Fi 2,4 GHz WPA2-PSK**, **NTP** e **MQTT/TLS (`QoS 1`)** no **EMQX Cloud**.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na camada de **Aplicação**, o backend (`Express`, com a API publicada em modo *serverless* na **Vercel** e a ingestão MQTT contínua em processo persistente, local durante a bancada, com o **Render** previsto), o banco (`Supabase`) e o painel **PWA** (`Next.js` na **Vercel**) implementam ingestão, alertas ao vivo, fechamento diário **D-1** (`fechamentoService.js` → `fechamentos_diarios`, `00:05 BRT`), autenticação com **OAuth 2.0** e **2FA/TOTP**, operação offline isolada por conta com sincronização idempotente, validação de faturas ESG e o agente **Luna** (texto e voz). O núcleo está coberto por **223 testes automatizados** no backend, **35 conferências SQL/PGlite** no banco e pelos seis cenários integrados ([CS01](#cs01) a [CS06](#cs06)) e pelo [CT55](#ct55) do `TUF-2000M`, todos aprovados, restando a conferência de 30 dias contínuos da rotina **D-1** ([**RF10**](#rf10)) e a ingestão MQTT contínua em nuvem.
+&nbsp;&nbsp;&nbsp;&nbsp;Na camada de **Aplicação**, o backend (`Express`, com a API publicada em modo *serverless* na **Vercel** e a ingestão MQTT contínua em processo persistente, local durante a bancada, com o **Render** previsto), o banco (`Supabase`) e o painel **PWA** (`Next.js` na **Vercel**) implementam ingestão, alertas ao vivo, fechamento diário **D-1** (`fechamentoService.js` → `fechamentos_diarios`, `00:05 BRT`), autenticação com **OAuth 2.0** e **2FA/TOTP**, operação offline isolada por conta com sincronização idempotente, validação de faturas ESG e o agente **Luna** (texto e voz). O núcleo está coberto por **226 testes automatizados** no backend, **35 conferências SQL/PGlite** no banco e pelos seis cenários integrados ([CS01](#cs01) a [CS06](#cs06)) e pelo [CT55](#ct55) do `TUF-2000M`, todos aprovados, restando a conferência de 30 dias contínuos da rotina **D-1** ([**RF10**](#rf10)) e a ingestão MQTT contínua em nuvem.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Por diretriz de negócio ([**RN02**](#rn02), [**RN03**](#rn03), [**RNF03**](#rnf03), [**RNF08**](#rnf08)), a solução opera em **monitoramento exclusivamente passivo**: não há atuadores para intervir nos equipamentos da JLL nem integração com o sistema legado de Ordens de Serviço, e os comandos descendentes (`led_alerta` e `buzzer`) atuam somente nos sinalizadores locais do protótipo. Além disso, a montagem atual do `YF-S201` em linha na bancada ainda não comprova a instalação não invasiva em campo prevista no [**RF04**](#rf04), e o Wi-Fi do MVP está delimitado no [**RF03**](#rf03) a redes **2,4 GHz WPA2-PSK** (SSID e senha), sem suporte a `WPA2-Enterprise / 802.1X` ou portais cativos externos.
 
@@ -1942,7 +1942,7 @@ _Vídeo de explicação sobre a arquitetura da solução:_ [▶ Assistir ao víd
 | **Botão Tátil (`BTN1`)** | Interface Local | Alternar telas do LCD (toque curto) e abrir/fechar o portal Wi-Fi (segurar 10 s) ([**RNF04**](#rnf04)). | Filtro RC (`2 × 10 kΩ`, `100 nF`) com histerese (`< 1500 mV` / `> 2200 mV`) em tarefa FreeRTOS. | Cabeada: entrada ADC no **`GPIO 35`** (máx. `3,3 V`). | **Implementado** |
 | **Módulo microSD (`SD1`) + 16 GB FAT32** | Contingência Local | Gravar CSV por sensor, restaurar contadores no *boot* e operar como *buffer* FIFO de até 24 h com sincronização (`sync/*`) e envio em lotes (`telemetria/lote`) ([**RF03**](#rf03), [**RN07**](#rn07), [**RNF05**](#rnf05)). | 16 GB FAT32, CSV de 12 colunas por sensor; reenvio ordenado por `amostra` confirmado por `PUBACK` (`QoS 1`) e aviso de falha em `evento/sd` (seção 3.4.4.8). | Cabeada: **SPI (`VSPI`)** (`CS 5`, `SCK 18`, `MISO 19`, `MOSI 23`). | **Implementado** *([CS05](#cs05) aprovado; 24 h do [RNF05](#rnf05) pendente)* |
 | **Broker MQTT (`EMQX Cloud`)** | Mensageria | Receber e rotear `telemetria`, `telemetria/lote`, `status`, `evento/botao`, `evento/sd`, `evento/buzzer`, `sync/*` e comandos `led_alerta` e `buzzer` ([**RF05**](#rf05)). | EMQX Cloud Serverless, **TLS (porta 8883)**, **QoS 1** (`PUBACK`), credencial individual e **ACL** em `jll/{propriedade}/{ativo}/#`. | Wi-Fi 2,4 GHz WPA2-PSK (borda) e IP/TLS (backend). | **Implementado** |
-| **Backend (`Express`: API na `Vercel` e ingestão em processo persistente) e Banco (`Supabase`)** | Aplicação e Dados | Assinar MQTT, validar origem, esquema e limites físicos ([**RF06**](#rf06)), persistir sem duplicidade, sincronizar SD, gerar alertas/buzzer ([**RF08**](#rf08)), controlar *heartbeat*, consolidar **D-1**, validar faturas ESG, orquestrar a **Luna** (texto/voz), aplicar `RBAC`/`RLS`/OAuth 2.0/**2FA TOTP**, assegurar idempotência offline do PWA e enviar **SSE**. | PostgreSQL com `RLS` em 100% das tabelas (`user_mfa`, `migracao-mfa-2fa.sql`) e auditoria (6 meses); API Express em Docker *multi-stage* (`render.yaml`) com **223 testes automatizados** + 35 testes SQL/PGlite. | IP / HTTPS / SSE (`/api/eventos`, `/api/saude`, `Idempotency-Key`, `X-EcoFluxo-Autor`) e MQTT/TLS (`8883`). | **Parcial** *(núcleo, D-1, 2FA, Luna, faturas, deploy declarativo e idempotência PWA testados; conferência de 30 dias do D-1 e ingestão MQTT contínua em nuvem pendentes)* |
+| **Backend (`Express`: API na `Vercel` e ingestão em processo persistente) e Banco (`Supabase`)** | Aplicação e Dados | Assinar MQTT, validar origem, esquema e limites físicos ([**RF06**](#rf06)), persistir sem duplicidade, sincronizar SD, gerar alertas/buzzer ([**RF08**](#rf08)), controlar *heartbeat*, consolidar **D-1**, validar faturas ESG, orquestrar a **Luna** (texto/voz), aplicar `RBAC`/`RLS`/OAuth 2.0/**2FA TOTP**, assegurar idempotência offline do PWA e enviar **SSE**. | PostgreSQL com `RLS` em 100% das tabelas (`user_mfa`, `migracao-mfa-2fa.sql`) e auditoria (6 meses); API Express em Docker *multi-stage* (`render.yaml`) com **226 testes automatizados** + 35 testes SQL/PGlite. | IP / HTTPS / SSE (`/api/eventos`, `/api/saude`, `Idempotency-Key`, `X-EcoFluxo-Autor`) e MQTT/TLS (`8883`). | **Parcial** *(núcleo, D-1, 2FA, Luna, faturas, deploy declarativo e idempotência PWA testados; conferência de 30 dias do D-1 e ingestão MQTT contínua em nuvem pendentes)* |
 | **Painel Web e Mobile PWA (`Next.js` / `Vercel`)** | Interface (PWA) | Exibir estado dos ativos, fila móvel de alertas (online e offline), painéis, indicadores ESG (LEED O+M), validação de faturas, gestão de 2FA (`/seguranca`), agente **Luna** e exportação `.csv`/`.xlsx` ([**RF07**](#rf07), [**RF11**](#rf11) a [**RF13**](#rf13)). | Next.js 15 / React 19 responsivo (`≥ 360 px`) e **PWA instalável** (`manifest.webmanifest`, `vercel.json`, `sw.js`, *Cache Storage* isolado por conta, *IndexedDB* `ecofluxo-offline`, `lib/pwa.ts`), login tradicional, OAuth 2.0 e 2FA/TOTP; Docker *multi-stage*. | HTTPS (`443`), **SSE**, *Service Worker* / *Cache API* / *IndexedDB*. | **Parcial** *(PWA, 2FA e config nuvem implementados; [CS01](#cs01) a [CS06](#cs06) aprovados, incluindo conferência das leituras de energia no [CS03](#cs03); validação pós-deploy pendente)* |
 
 <div align="center">
@@ -1988,7 +1988,7 @@ _Vídeo de explicação sobre a arquitetura da solução:_ [▶ Assistir ao víd
 | **Medidor `TUF-2000M` (`UF1`) ↔ Conversor `XY-K485` (`CV1`) ↔ ESP32** | Par diferencial **RS485** (`A` e `B`) e **UART2** (TTL `3,3 V`) | `RX = GPIO 14` (`TXD` do conversor), `TX = GPIO 15` (`RXD` do conversor) | Conversor alimentado em `3,3 V`, com controle automático de direção (sem pino `DE`/`RE`); `A` e `B` do conversor ligados a `A(+)` e `B(-)` do medidor, com `GND` comum; integrado na Sprint 4 (seção 3.4.4.2). | **Implementado** *(Sprint 4)* |
 
 <div align="center">
-<sup>Fonte: elaborado pelos autores (2026). *Os valores de resistores e capacitores do Quadro 7 seguem o guia de montagem física (`montagem-prototipo-fisico.md`).</sup>
+<sup>Fonte: elaborado pelos autores (2026). <i>Os valores de resistores e capacitores do Quadro 7 seguem o guia de montagem física (`montagem-prototipo-fisico.md`).</i></sup>
 </div>
 
 **Comunicação Sem Fio (Enlace Wi-Fi e Delimitação do RF03)**
@@ -2016,7 +2016,7 @@ _Vídeo de explicação sobre a arquitetura da solução:_ [▶ Assistir ao víd
 | **Wi-Fi (`IEEE 802.11 b/g/n`)** | Comunicação | Sem fio (`2,4 GHz`, `WPA2-PSK`) | `ESP32` ↔ Ponto de Acesso Predial IoT | Enlace local sem fio conectando o dispositivo de borda à Internet e ao Broker MQTT (sem 802.1X no MVP). | **Implementado** |
 | **NTP** | Comunicação | Rede IP (`UDP`, porta `123`) | `ESP32` ↔ Servidor NTP (`UTC-3`) | Sincronização horária em BRT para preenchimento do `timestamp_coleta` (ISO 8601). | **Implementado** |
 | **MQTT (`v3.1.1+`) sobre TLS** | Comunicação ↔ Aplicação | Rede IP cifrada (`TCP`, porta `8883`), **QoS 1** (`PUBACK`) | `ESP32` ↔ `EMQX Cloud` → backend (`Express`, processo persistente) → `Supabase` | Publicação de `telemetria`, `telemetria/lote`, `status`, `evento/botao`, `evento/sd`, `evento/buzzer` e `sync/pedido`; assinatura de `sync/resposta`, `comando` (`led_alerta`) e `comando/buzzer`, com ACL por dispositivo. | **Implementado** *(CT46 a CT50, [CS01](#cs01) a [CS06](#cs06) aprovados)* |
-| **HTTPS (`HTTP sobre TLS`)** | Aplicação | Rede IP cifrada (`TCP`, porta `443`), cabeçalhos `Idempotency-Key` e `X-EcoFluxo-Autor` | `Vercel` ↔ `Express` (API *serverless* na `Vercel`) ↔ `Supabase` | Autenticação (e-mail/senha, Google OAuth 2.0 e **2FA/TOTP**), consultas, faturas ESG, Luna (texto/voz), exportação `.csv`/`.xlsx`, cadastro de ativos/limiares, confirmação/resolução idempotente de alertas e sondagem `/api/saude`. | **Implementado** *(API, OAuth 2.0, 2FA, RBAC, config nuvem e idempotência PWA com 223 testes automatizados; HTTPS validado na Vercel em 04/12/2026)* |
+| **HTTPS (`HTTP sobre TLS`)** | Aplicação | Rede IP cifrada (`TCP`, porta `443`), cabeçalhos `Idempotency-Key` e `X-EcoFluxo-Autor` | `Vercel` ↔ `Express` (API *serverless* na `Vercel`) ↔ `Supabase` | Autenticação (e-mail/senha, Google OAuth 2.0 e **2FA/TOTP**), consultas, faturas ESG, Luna (texto/voz), exportação `.csv`/`.xlsx`, cadastro de ativos/limiares, confirmação/resolução idempotente de alertas e sondagem `/api/saude`. | **Implementado** *(API, OAuth 2.0, 2FA, RBAC, config nuvem e idempotência PWA com 226 testes automatizados; HTTPS validado na Vercel em 04/12/2026)* |
 | **Server-Sent Events (`SSE`)** | Aplicação | Conexão HTTP persistente (`/api/eventos`, `compress: false`) | backend (`Express`, processo persistente) → `Vercel` → interface (navegador/PWA) | Entrega em tempo real de mudanças de estado e alertas para técnico e coordenador (não cacheado pelo *Service Worker*). | **Implementado** *(testado em `central.test.js`, [CS01](#cs01) a [CS06](#cs06))* |
 | **Web App Manifest, Service Worker, Cache API e IndexedDB (`PWA`)** | Aplicação (Cliente) | `manifest.webmanifest`, `vercel.json`, `public/sw.js` (`Service-Worker-Allowed: /`, `Cache-Control: no-cache`), `ecofluxo-offline` | Navegador / Smartphone ↔ `Next.js` (`Vercel`) ↔ `Express` (`Vercel`) | Instalabilidade como aplicativo móvel/desktop, leitura offline de telas e dados isolados por conta (`ecofluxo-dados-v1-<usuário>`) e fila offline de ações de campo com reenvio idempotente ao reconectar ([**RF08**](#rf08), [**RNF05**](#rnf05), [**RNF08**](#rnf08)). | **Implementado** *(`idempotencia.test.js`, `nuvemConfig.test.js` e `alertas.test.js` aprovados; validação pós-deploy HTTPS pendente)* |
 
@@ -2056,7 +2056,7 @@ _Vídeo de explicação sobre a arquitetura da solução:_ [▶ Assistir ao víd
 | [**RF03**](#rf03) | Wi-Fi (2,4 GHz WPA2-PSK) e buffer offline | `OC2`, `OC3`, `OC4` (Nós 1, 2, 3 e 4): Wi-Fi 2,4 GHz WPA2-PSK (sem 802.1X), microSD FIFO `24 h` com `PUBACK`, sincronização e `uq_telemetry_dedup`. | **Borda:** Wi-Fi WPA2-PSK, portal local (`4.3.2.1`/NVS), reconexão, CSV no SD, restauro, reenvio FIFO/lotes (`envio.cpp`), `sync/*` e `evento/sd`.<br>**Backend/BD:** `syncService`, `horaService`, `cartaoSdService`, `uq_telemetry_dedup` e filtro de alertas de backlog (seção 3.4.4.8). | **Comprovado:** SD/restauro ([CT26](#ct26), [CT30](#ct30), [CT34](#ct34), [CT35](#ct35)), reconexão e chegada do backlog em ordem e sem lacuna na `amostra` ([CT47](#ct47), [CT49](#ct49), [CT54](#ct54), [CS05](#cs05), [CS06](#cs06)), testes unitários (`sync.test.js`, `hora.test.js`, `cartaoSd.test.js`, `ingestao.test.js`, `telemetriaRepo.test.js`, `motor.test.js`) e 35 testes SQL/PGlite.<br>**Pendente:** ensaio de 24 h ([**RNF05**](#rnf05)). |
 | [**RF04**](#rf04) | Coleta não invasiva de grandezas e *utilities* | `OC1` (Nó 1, `sensor.h`): coleta não invasiva de todas as grandezas em ciclo parametrizável (`30 s` MVP; `10 s` bancada) com `STATUS_SENSOR_FAULT`. | **Bancada (8 sensores):** `YF-S201` (em linha), `TUF-2000M` (ultrassônico não invasivo via RS485/Modbus RTU, Sprint 4), `SCT-013-030`, `ZMPT101B`, `LM393`, `AHT10`, `VL53L0X` e `MPU-6050` (Sprint 4). | **Comprovado parcialmente:** ver tabela por grandeza abaixo ([CT27](#ct27) aprovado com erro de 13,4% em 1 L, [CT28](#ct28) a [CT31](#ct31), [CT39](#ct39) a [CT43](#ct43), [CT50](#ct50), [CS01](#cs01) e [CS03](#cs03)).<br>**Pendente:** CTs dedicados para `ZMPT101B`, `VL53L0X` e `MPU-6050` e validação em campo da medição não invasiva. O [CT55](#ct55) comprovou a detecção de fluxo pelo `TUF-2000M` em bancada. |
 | [**RF05**](#rf05) | Publicação e ingestão MQTT | `OC1` → `OC3` → `OC4` (Canais C2/C3): JSON de 7 campos em `MQTT/TLS` (`8883`, `QoS 1`, `ACL`) e ingestão idempotente. | **Borda:** JSON + `esp_mqtt` TLS/QoS 1 (`telemetria`, `telemetria/lote`, `sync/*`, `evento/buzzer`).<br>**Backend:** assinante `mqtt 5`, validação de origem/esquema e gravação em lote no Supabase. | **Comprovado:** publicação ([CT46](#ct46) a [CT50](#ct50)), integrado ([CS01](#cs01), [CS04](#cs04), [CS05](#cs05), [CS06](#cs06)) e unidade (`modelos.test.js`, `ingestao.test.js`, `telemetriaRepo.test.js`, `sync.test.js`).<br>**Pendente:** ensaio de 1 h ([**RNF03**](#rnf03)). |
-| [**RF06**](#rf06) | Validação de dados e isolamento de falhas | `OC1` (borda), `OC4` (validação backend) e `OC6` (exclusão analítica) nos Nós 1, 3 e 4. | **Borda:** marcação `STATUS_SENSOR_FAULT`.<br>**Backend:** `validarTelemetria`, `LIMITES_FISICOS` / `asset_thresholds`, auditoria bruta em `telemetry`, bloqueio no motor de alertas, aviso de hidrômetro parado (`horas_sem_fluxo`) e filtro `STATUS_NORMAL` no consumo. | **Comprovado:** borda ([CT31](#ct31), [CT32](#ct32), [CT51](#ct51) a [CT53](#ct53), [CS04](#cs04)) e **backend em testes automatizados** (`modelos.test.js`, `central.test.js`, `ingestao.test.js`, `motor.test.js`, `hidrometroLuz.test.js`, `fechamento.test.js`, `telemetriaRepo.test.js`, 223 testes automatizados).<br>**Pendente:** conferência de 30 dias contínuos da rotina D-1 ([**RNF01**](#rnf01)) e validação em campo do aviso de hidrômetro parado ([CT36](#ct36)). |
+| [**RF06**](#rf06) | Validação de dados e isolamento de falhas | `OC1` (borda), `OC4` (validação backend) e `OC6` (exclusão analítica) nos Nós 1, 3 e 4. | **Borda:** marcação `STATUS_SENSOR_FAULT`.<br>**Backend:** `validarTelemetria`, `LIMITES_FISICOS` / `asset_thresholds`, auditoria bruta em `telemetry`, bloqueio no motor de alertas, aviso de hidrômetro parado (`horas_sem_fluxo`) e filtro `STATUS_NORMAL` no consumo. | **Comprovado:** borda ([CT31](#ct31), [CT32](#ct32), [CT51](#ct51) a [CT53](#ct53), [CS04](#cs04)) e **backend em testes automatizados** (`modelos.test.js`, `central.test.js`, `ingestao.test.js`, `motor.test.js`, `hidrometroLuz.test.js`, `fechamento.test.js`, `telemetriaRepo.test.js`, 226 testes automatizados).<br>**Pendente:** conferência de 30 dias contínuos da rotina D-1 ([**RNF01**](#rnf01)) e validação em campo do aviso de hidrômetro parado ([CT36](#ct36)). |
 | [**RF07**](#rf07) | Estado dos ativos em tempo real | `OC5` e `OC8` (Nós 3 e 5, Canal C4): `Normal`, `Atenção`, `Crítico` e `Desconectado` (3 ciclos) via **SSE**. | LCD/LEDs locais; cálculo de *heartbeat*, `estadoDoAtivo` e SSE (`/api/eventos`) no backend e painel PWA (com última leitura em cache offline). | **Comprovado:** display ([CT44](#ct44), [CT45](#ct45)), operação normal ([CS01](#cs01)), transição para Atenção ([CS02](#cs02)), `Desconectado` ([CS05](#cs05), [CS06](#cs06)), falha sem falso `Desconectado` ([CS04](#cs04)), unidade (`modelos.test.js`, `central.test.js`, `telas.test.js`) e entrega em até 10 s no [CS02](#cs02) (confirmação tabular completa do [**RNF02**](#rnf02) em `Render → Vercel` pendente). |
 | [**RF08**](#rf08) | Detecção de anomalias e alertas | `OC5` e `OC8` (Nós 1, 3 e 5): limiares em `asset_thresholds`, prioridade *Tier 1*, supressão, escalonamento (`30 min`), `led_alerta`, `buzzer` (5 s contínuo em Crítico e grupos de bipes de 5 s em avisos, estado em `evento/buzzer`), fila offline PWA com reenvio idempotente e zero OS externa. | Implementado em `regrasAlerta.js`, `motorAlertasService.js`, `limitesService.js`, `campoService.js`, `idempotenciaService.js`, firmware (`comandos.cpp`/`saidas.cpp`) e telas do painel PWA (`sw.js`, `lib/pwa.ts`). | **Comprovado em unidade e bancada:** `alertas.test.js`, `central.test.js`, `limites.test.js`, `motor.test.js`, `idempotencia.test.js` (incluindo LED, buzzer e bipes), alerta de temperatura em até 10 s ([CS02](#cs02)) e priorização *Tier 1* em `central.test.js`.<br>**Pendente:** confirmação tabular completa dos três critérios do [**RNF02**](#rnf02) em `Render → Vercel`. |
 | [**RNF01**](#rnf01) | Correção funcional | `OC4`, `OC5`, `OC6` (Nós 3 e 4): exclusão de `STATUS_SENSOR_FAULT`, desduplicação e D-1 igual à planilha até 2ª casa decimal. | Filtro `STATUS_NORMAL` e `hora_origem != recepcao`, fechamento D-1 em `fechamentoService.js`, cálculos em `calculos.js`, `sustentabilidade.js`, `faturaService.js` e regras em `regrasAlerta.js`. | **Comprovado em unidade e integrado parcial:** `calculos.test.js`, `fechamento.test.js`, `comparacao.test.js`, `sustentabilidade.test.js`, `fatura.test.js`, `visaoGeral.test.js`, `telemetriaRepo.test.js`, `motor.test.js`; [CT27](#ct27) aprovado (13,4%) e [CS03](#cs03) aprovado (concordância de tensão, corrente e potência ativa entre LCD e painel).<br>**Pendente:** conferência de 30 dias contínuos do D-1 e exatidão com instrumento de referência. |
@@ -2099,14 +2099,14 @@ _Vídeo de explicação sobre a arquitetura da solução:_ [▶ Assistir ao víd
 &nbsp;&nbsp;&nbsp;&nbsp;Como testes de sensor desconectado não comprovam sozinhos o tratamento no servidor, o [**RF06**](#rf06) e a [**RN08**](#rn08) são verificados em dois níveis:
 
 - **Borda (comprovado em bancada):** o firmware detecta leituras fora da escala, janela `> 15 s` ou desconexão física, rotula como `STATUS_SENSOR_FAULT` sem descartar e exclui dos acumulados locais ([CT31](#ct31), [CT32](#ct32), [CT51](#ct51) a [CT53](#ct53) e [CS04](#cs04)).
-- **Backend (coberto por 223 testes automatizados em `src/backend/tests/`):**
+- **Backend (coberto por 226 testes automatizados em `src/backend/tests/`):**
   - *Esquema JSON e origem (`modelos.test.js`, `ingestao.test.js`):* rejeita JSON quebrado, campo obrigatório ausente, `status` inválido (como `"OK"`), `valor` nulo/não numérico, `boot_id`/`amostra` fora de faixa e mensagens de tópico incorreto sem gravar nem alertar.
   - *Limites físicos (`central.test.js`, `ingestao.test.js`):* intercepta valores fisicamente impossíveis (como `150 °C` no `AHT10`, `135 %` de umidade, `450 A` no `SCT-013` ou faixas customizadas de `asset_thresholds`) mesmo quando chegam como `STATUS_NORMAL`, convertendo-os em `STATUS_SENSOR_FAULT`.
   - *Auditoria e separação de anomalias (`ingestao.test.js`, `motor.test.js`):* grava a linha bruta com `STATUS_SENSOR_FAULT` em `telemetry` sem acionar o motor de alertas, enquanto anomalias plausíveis (como `31 °C`) permanecem `STATUS_NORMAL` e geram alerta ([**RF08**](#rf08)).
   - *Exclusão dos cálculos (`telemetriaRepo.test.js`, `fechamento.test.js`, `visaoGeral.test.js`, `comparacao.test.js`):* `ultimoValorAte` e `primeiroValorDesde` filtram apenas `status = 'STATUS_NORMAL'` (e `hora_origem != 'recepcao'`), enquanto `diagnosticoMedicao` contabiliza `STATUS_SENSOR_FAULT` separadamente.
 - **Pendências:** conferência em 30 dias contínuos da rotina D-1 ([**RF10**](#rf10), [**RNF01**](#rnf01)) e validação em campo do aviso de hidrômetro parado ([CT36](#ct36), já coberto em unidade por `hidrometroLuz.test.js`).
 
-### 3.3.6. Arquitetura do Protótipo (sprint 4)
+### 3.3.6. Arquitetura do Protótipo
 
 _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assistir ao vídeo EcoFluxo - Arquitetura do Protótipo](https://youtu.be/nBkLgg5lYvI)
 
@@ -2141,7 +2141,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;A plataforma em nuvem adota arquitetura modular baseada em tecnologias web padronizadas:
 
-- **Backend e ingestão:** API em **Node.js 22** com **Express 4**, `mqtt 5` e `@supabase/supabase-js` (`src/backend`), publicada em modo *serverless* na **Vercel** (`src/backend/api/index.js`); a ingestão MQTT contínua roda em processo persistente, empacotado em Docker *multi-stage* / **Docker Compose**, local durante a bancada e com deploy declarativo previsto no **Render** (`render.yaml`). O serviço assina o broker MQTT, valida origem, esquema e limites físicos ([**RF06**](#rf06)), sincroniza o microSD, reconstrói `hora_origem`, monitora *heartbeat*, consolida o fechamento diário **D-1** (`fechamentoService.js`), envia avisos operacionais (`POST /api/avisos`) e entrega eventos **SSE** (`/api/eventos`) e comandos locais (`led_alerta`, `buzzer` de 5 s e `bipe`). Também concentra autenticação (e-mail/senha, **Google OAuth 2.0** e **2FA/TOTP** em `mfaService.js`), defesa HTTP (`helmet`, `express-rate-limit` por IP, CSRF por `Origin`, tetos de payload `1–32 kb` e recarga de revogações em `audit_logs`), validação de faturas ESG (`faturaService.js`), orquestração do agente **Luna** (API **Google Gemini**) com ferramentas isoladas por perfil e voz Gemini TTS (`lunaService.js`, `vozService.js`) e idempotência do PWA (`idempotenciaService.js`), somando **214 testes automatizados** na Sprint 4 (evoluídos para **223** na Sprint 5, seção 3.3.7).
+- **Backend e ingestão:** API em **Node.js 22** com **Express 4**, `mqtt 5` e `@supabase/supabase-js` (`src/backend`), publicada em modo *serverless* na **Vercel** (`src/backend/api/index.js`); a ingestão MQTT contínua roda em processo persistente, empacotado em Docker *multi-stage* / **Docker Compose**, local durante a bancada e com deploy declarativo previsto no **Render** (`render.yaml`). O serviço assina o broker MQTT, valida origem, esquema e limites físicos ([**RF06**](#rf06)), sincroniza o microSD, reconstrói `hora_origem`, monitora *heartbeat*, consolida o fechamento diário **D-1** (`fechamentoService.js`), envia avisos operacionais (`POST /api/avisos`) e entrega eventos **SSE** (`/api/eventos`) e comandos locais (`led_alerta`, `buzzer` de 5 s e `bipe`). Também concentra autenticação (e-mail/senha, **Google OAuth 2.0** e **2FA/TOTP** em `mfaService.js`), defesa HTTP (`helmet`, `express-rate-limit` por IP, CSRF por `Origin`, tetos de payload `1–32 kb` e recarga de revogações em `audit_logs`), validação de faturas ESG (`faturaService.js`), orquestração do agente **Luna** (API **Google Gemini**) com ferramentas isoladas por perfil e voz Gemini TTS (`lunaService.js`, `vozService.js`) e idempotência do PWA (`idempotenciaService.js`), somando **214 testes automatizados** na Sprint 4 (evoluídos para **226** na Sprint 5, seção 3.3.7).
 - **Banco de dados e segurança:** **PostgreSQL** gerenciado no **Supabase** com **Row Level Security (`RLS`)** em 100% das tabelas e autenticação **JWT**, incluindo `public.user_mfa` exclusiva `service_role` com segredos TOTP em `AES-256-GCM` e RPCs atômicas `consumir_totp_mfa`/`consumir_backup_mfa` (`migracao-mfa-2fa.sql`). Mantém desduplicação `uq_telemetry_dedup`, RPCs de sincronização e reconstrução horária (35 testes SQL/PGlite), auditoria retida por 6 meses e estrutura para consolidação **D-1** ([**RF01**](#rf01), [**RF10**](#rf10), [**RN01**](#rn01), [**RNF06**](#rnf06)).
 - **Dashboard PWA, internacionalização e CI/DevSecOps:** interface responsiva (≥ 360 px), bilíngue (`pt-BR`/`en`, refletida também na Luna) e instalável como **PWA** em **Next.js 15**, **React 19**, **TypeScript** e **Tailwind CSS**, com Docker *multi-stage*, deploy declarativo na **Vercel** (`vercel.json`) sobre **HTTPS (`TCP 443`)**, cabeçalhos de hardening (`CSP`, `HSTS`, `X-Frame-Options: DENY`, `Permissions-Policy` com `microphone=(self)`) e rewrite *first-party* `/api/*` → backend na Vercel (`BACKEND_URL`) ([**RF07**](#rf07), [**RF11**](#rf11) a [**RF13**](#rf13), [**RNF05**](#rnf05), [**RNF08**](#rnf08)). O empacotamento PWA reúne `manifest.webmanifest`, ícones, *Service Worker* (`public/sw.js` com cache versionado isolado por conta), fila offline em **IndexedDB** (`ecofluxo-offline`) e sondagem `/api/saude` (`lib/pwa.ts`). Completa a camada a tela de 2FA (`/seguranca`), a validação de faturas (`Faturas.tsx`), o agente **Luna** (baseado na API **Google Gemini**, seção 3.4.4.9) e o pipeline CI (`.gitlab-ci.yml`: `secret_scan`, `dependency_audit`, `backend_tests` e `frontend_typecheck`).
 
@@ -2237,7 +2237,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 | **Protoboard 830 pontos (`PB1`) e Jumpers** | Montagem | 1 conj. | Interligar os módulos da bancada com `GND` comum. | Protoboard de 830 furos, 40 jumpers M-M (20 cm) e 40 jumpers M-F (20 cm). | **Implementado** |
 | **Rede Sem Fio / Ponto de Acesso Wi-Fi 2,4 GHz (`WIFI`)** | Comunicação | 1 enlace | Conectar o ESP32 ao servidor NTP (`UDP 123`) e ao broker MQTT (`TCP/TLS 8883`) conforme delimitação do [**RF03**](#rf03). | Padrão `IEEE 802.11 b/g/n` em 2,4 GHz com SSID e senha (`WPA2-PSK`; sem suporte a 5 GHz puro, `WPA2-Enterprise / 802.1X` ou portal cativo externo no MVP). | **Implementado** |
 | **Broker MQTT (`EMQX Cloud Serverless`)** | Comunicação | 1 instância | Receber payloads JSON (`telemetria`, `telemetria/lote`, `status`, `evento/botao`, `evento/sd`, `evento/buzzer`, `sync/*`), rotear dados e entregar `led_alerta` e `buzzer` ([**RF05**](#rf05)). | MQTT v3.1.1+ sobre **TLS (porta 8883)** e WSS (porta 8084), **QoS 1** (`PUBACK`), credencial individual e **ACL** por tópico (`jll/{propriedade}/{ativo}/#`). | **Implementado** |
-| **Backend e Ingestão (`Node.js / Express`: API na `Vercel` e ingestão em processo persistente)** | Aplicação (API) | 1 instância | Assinar tópicos MQTT, validar origem, esquema e limites físicos ([**RF06**](#rf06)), persistir sem duplicidade (`uq_telemetry_dedup`), sincronizar SD e `hora_origem`, monitorar *heartbeat*, consolidar **D-1**, gerar alertas/buzzer (`on`/`off` e `bipe`), autenticar (senha, Google OAuth 2.0 e **2FA/TOTP**), validar faturas ESG, orquestrar **Luna** (texto/voz, API Google Gemini), garantir idempotência offline do PWA e expor REST/SSE ([**RF01**](#rf01), [**RF05**](#rf05) a [**RF10**](#rf10)). | Node.js 22 / Express 4 (`mqtt 5`, `@supabase/supabase-js`), validação `LIMITES_FISICOS`, fila em RAM sob falha do banco, entrypoint *serverless* na **Vercel** (`api/index.js`), Docker *multi-stage* + blueprint **Render** previsto (`render.yaml`), `fechamentoService.js`, `mfaService.js`, `idempotenciaService.js`, `faturaService.js`, `lunaService.js`/`vozService.js`, **214 testes automatizados** na Sprint 4 (**223** na Sprint 5, `src/backend/tests/`) e **SSE** (`/api/eventos`). | **Parcial** |
+| **Backend e Ingestão (`Node.js / Express`: API na `Vercel` e ingestão em processo persistente)** | Aplicação (API) | 1 instância | Assinar tópicos MQTT, validar origem, esquema e limites físicos ([**RF06**](#rf06)), persistir sem duplicidade (`uq_telemetry_dedup`), sincronizar SD e `hora_origem`, monitorar *heartbeat*, consolidar **D-1**, gerar alertas/buzzer (`on`/`off` e `bipe`), autenticar (senha, Google OAuth 2.0 e **2FA/TOTP**), validar faturas ESG, orquestrar **Luna** (texto/voz, API Google Gemini), garantir idempotência offline do PWA e expor REST/SSE ([**RF01**](#rf01), [**RF05**](#rf05) a [**RF10**](#rf10)). | Node.js 22 / Express 4 (`mqtt 5`, `@supabase/supabase-js`), validação `LIMITES_FISICOS`, fila em RAM sob falha do banco, entrypoint *serverless* na **Vercel** (`api/index.js`), Docker *multi-stage* + blueprint **Render** previsto (`render.yaml`), `fechamentoService.js`, `mfaService.js`, `idempotenciaService.js`, `faturaService.js`, `lunaService.js`/`vozService.js`, **214 testes automatizados** na Sprint 4 (**226** na Sprint 5, `src/backend/tests/`) e **SSE** (`/api/eventos`). | **Parcial** |
 | **Banco de Dados (`Supabase / PostgreSQL`)** | Aplicação (Persistência) | 1 instância | Armazenar ativos, séries temporais, `device_boots`, `user_mfa` (2FA em `AES-256-GCM`), logs de falhas (`STATUS_SENSOR_FAULT`), consolidação **D-1**, **RLS/JWT** e auditoria de 6 meses ([**RF01**](#rf01), [**RF02**](#rf02), [**RF10**](#rf10), [**RNF06**](#rnf06)). | PostgreSQL gerenciado em nuvem com *Row Level Security* (`RLS`) em 100% das tabelas, RPCs `telemetria_sync`, `telemetria_reconstroi_horas`, `consumir_totp_mfa` e `consumir_backup_mfa`, 35 testes SQL/PGlite (`database/testes`) e `retencao-auditoria.sql`. | **Parcial** |
 | **Dashboard Web e Mobile PWA (`Next.js / React` na `Vercel`)** | Aplicação (Interface PWA) | 1 instância | Exibir estado dos ativos, fila móvel de alertas (online e offline), painéis gerenciais, indicadores ESG (LEED O+M), validação de faturas, gestão de 2FA (`/seguranca`), agente **Luna** (texto/voz) e exportação `.csv`/`.xlsx` ([**RF07**](#rf07), [**RF11**](#rf11) a [**RF13**](#rf13)). | Next.js 15 / React 19 / TypeScript / Tailwind CSS responsivo (`≥ 360 px`) e **PWA instalável** (`manifest.webmanifest`, `vercel.json`, `public/sw.js`, *Cache Storage* por conta, *IndexedDB* `ecofluxo-offline`, `lib/pwa.ts`), Docker *multi-stage*, OAuth 2.0 + 2FA, assistente **Luna** (API Google Gemini), **HTTPS (443)** e **SSE**. | **Parcial** |
 | **Dispositivos de Acesso (Smartphones e Desktops)** | Hardware do Usuário | Conforme operação | Permitir operação em campo por Técnicos (inclusive offline via PWA instalado) e análise gerencial/ESG por Coordenadores e Consultores ([**RF01**](#rf01), [**RNF05**](#rnf05), [**RNF08**](#rnf08)). | Navegadores modernos (Android, iOS ou desktop) com suporte a **PWA** (*Service Worker* / *IndexedDB*) e acesso HTTPS (porta 443) via Wi-Fi ou dados móveis. | **Implementado** *(local/dev)* |
@@ -2248,7 +2248,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 > **Nota:** Os componentes ativos de hardware, comunicação e aplicação correspondem diretamente aos blocos do diagrama de arquitetura; os passivos (`R1` a `R13`, `C1`, `C2`), o potenciômetro de simulação de carga (`E06`), conectores, cabos e a protoboard complementam o circuito físico de bancada.
 
-### 3.3.7. Arquitetura Refinada da Solução (sprint 5)
+### 3.3.7. Arquitetura Refinada da Solução
 
 #### 3.3.7.1. Visão Geral da Revisão e Evolução Arquitetural
 
@@ -2265,13 +2265,13 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 &nbsp;&nbsp;&nbsp;&nbsp;Para garantir leitura em escala normal no documento sem exigir ampliação ou download, o diagrama da arquitetura refinada é dividido em duas pranchas complementares: a **Figura 11d (Parte A)** detalha os componentes, pinagens e especificações nas quatro camadas, enquanto a **Figura 11d (Parte B)** apresenta a topologia ponta a ponta com **conectores diretos entre todos os blocos** (`Sensores → ESP32 → EMQX → Render ↔ Supabase` e `Render ↔ Vercel PWA ↔ Navegador`, além de setas vermelhas identificadas como `comando` no retorno ao ESP32) sob **legenda unificada**.
 
 <div align="center">
-<sub>Figura 11d (Parte A) – Arquitetura refinada da solução EcoFluxo (Sprint 5): detalhamento das quatro camadas (Percepção, Processamento na Borda, Comunicação e Aplicação e Dados)</sub><br>
+<sub>Figura 11d (Parte A) – Arquitetura refinada da solução EcoFluxo: detalhamento das quatro camadas (Percepção, Processamento na Borda, Comunicação e Aplicação e Dados)</sub><br>
 <a href="../assets/computacao/arquitetura-refinada-solucao-parte-a.png"><img src="../assets/computacao/arquitetura-refinada-solucao-parte-a.png" alt="Diagrama da arquitetura refinada da solução EcoFluxo na Sprint 5 (Parte A) detalhando as quatro camadas: Percepção com os 8 sensores, Processamento na Borda com ESP32, microSD FIFO, LCD, botão RC, LEDs e buzzer, Comunicação com Wi-Fi WPA2-PSK, NTP, EMQX Cloud e Docker Compose, e Aplicação e Dados com backend Docker persistente no Render, Supabase PostgreSQL com RLS e painel Next.js PWA na Vercel" width="100%"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 <div align="center">
-<sub>Figura 11d (Parte B) – Arquitetura refinada da solução EcoFluxo (Sprint 5): topologia consolidada com conectores diretos (Sensores → ESP32 → EMQX → Render ↔ Supabase e Render ↔ Vercel PWA), comandos locais passivos e legenda unificada</sub><br>
+<sub>Figura 11d (Parte B) – Arquitetura refinada da solução EcoFluxo: topologia consolidada com conectores diretos (Sensores → ESP32 → EMQX → Render ↔ Supabase e Render ↔ Vercel PWA), comandos locais passivos e legenda unificada</sub><br>
 <a href="../assets/computacao/arquitetura-refinada-solucao-parte-b.png"><img src="../assets/computacao/arquitetura-refinada-solucao-parte-b.png" alt="Diagrama da arquitetura refinada da solução EcoFluxo na Sprint 5 (Parte B) com conectores diretos entre Sensores, ESP32 DevKitC, EMQX Cloud, backend Docker persistente no Render, Supabase PostgreSQL, painel Next.js PWA na Vercel, Navegador/Smartphone e serviços externos OAuth e Gemini, além de setas vermelhas identificadas como comando para retorno passivo ao ESP32 e legenda unificada" width="100%"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -2279,14 +2279,14 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 &nbsp;&nbsp;&nbsp;&nbsp;O **Quadro 10a** sintetiza as decisões de refino arquitetural acumuladas entre o desenho da Sprint 3 (seção 3.3.5), o protótipo da Sprint 4 (seção 3.3.6) e a arquitetura refinada entregue na Sprint 5.
 
 <div align="center">
-<sub>Quadro 10a – Evolução das decisões arquiteturais da EcoFluxo entre as Sprints 3, 4 e 5</sub>
+<sub>Quadro 10a – Evolução das decisões arquiteturais da EcoFluxo entre a arquitetura inicial, o protótipo e a arquitetura refinada</sub>
 </div>
 
 | Dimensão arquitetural | Sprint 3 (Seção 3.3.5) | Sprint 4 (Seção 3.3.6) | Sprint 5 — Arquitetura Refinada (Seção 3.3.7) |
 | :--- | :--- | :--- | :--- |
 | **Camada de Percepção (`RF04`)** | 6 sensores integrados em bancada (`YF-S201`, `SCT-013-030`, `ZMPT101B`, `LM393`, `AHT10`, `VL53L0X`), com medição de água ainda restrita ao sensor em linha. | Inclusão do acelerômetro **`MPU-6050`** (`Wire1`, `0x68`) e do medidor ultrassônico não invasivo **`TUF-2000M`** + conversor **`XY-K485`** (RS485/Modbus RTU na UART2, [CT55](#ct55) aprovado). | **8 sensores consolidados** sob contrato modular único (`sensor.h`), com separação explícita entre bancada (`YF-S201` + `TUF-2000M`) e implantação 100% não invasiva em campo na JLL. |
 | **Borda, Contingência e Sinalização Local (`RF03`, `RF08`)** | Gravação CSV no microSD e restauração no *boot*; reenvio offline ainda em consolidação; sinalização apenas por LCD e 5 LEDs. | Entrada do **buzzer ativo `BZ1`** (`GPIO 13`, 5 s contínuo em Crítico e `bipe` curto em avisos + `evento/buzzer`), **portal cativo Wi-Fi** (`4.3.2.1`/NVS) e sincronização FIFO/lotes (`sync/*`, `telemetria/lote`, `CS05`/`CS06`). | Borda consolidada sobre **FreeRTOS** (tarefas dedicadas de sensores/botão, Watchdog 20 s, modo degradado) com contingência dupla (**microSD FIFO na borda + PWA offline no cliente**) e atuação estritamente passiva nos sinalizadores locais. |
-| **Ingestão MQTT e Backend (`RF05`, `RF06`, `RNF05`)** | Backend Express em ambiente local; camada de ingestão validada com MQTTX Web e testes iniciais. | API publicada em modo *serverless* na Vercel (`api/index.js`) e ingestão MQTT contínua mantida localmente durante a bancada; `render.yaml` previsto; **2FA/TOTP**, OAuth 2.0, `idempotenciaService.js`, faturas ESG, Luna e **214 testes automatizados**. | **Backend unificado em contêiner Docker persistente no Render** (`render.yaml`, processo sempre ligado): assinante MQTT único (`jll/#`), ingestão + `RF06` + motor de alertas + D-1 (`fechamentos_diarios`, `00:05 BRT`) + **SSE** (`/api/eventos`) + `/api/*` + healthcheck `/api/saude` + **223 testes automatizados** + CI DevSecOps (`.gitlab-ci.yml`). |
+| **Ingestão MQTT e Backend (`RF05`, `RF06`, `RNF05`)** | Backend Express em ambiente local; camada de ingestão validada com MQTTX Web e testes iniciais. | API publicada em modo *serverless* na Vercel (`api/index.js`) e ingestão MQTT contínua mantida localmente durante a bancada; `render.yaml` previsto; **2FA/TOTP**, OAuth 2.0, `idempotenciaService.js`, faturas ESG, Luna e **214 testes automatizados**. | **Backend unificado em contêiner Docker persistente no Render** (`render.yaml`, processo sempre ligado): assinante MQTT único (`jll/#`), ingestão + `RF06` + motor de alertas + D-1 (`fechamentos_diarios`, `00:05 BRT`) + **SSE** (`/api/eventos`) + `/api/*` + healthcheck `/api/saude` + **226 testes automatizados** + CI DevSecOps (`.gitlab-ci.yml`). |
 | **Apresentação e Proxy Web (`RF01`, `RF07`, `RNF04`, `RNF08`)** | Painel Next.js local com separação de perfis RBAC e atualizações via SSE. | Empacotamento como **PWA instalável** (`manifest.webmanifest`, `sw.js` com cache isolado por conta, *IndexedDB*, `/seguranca` 2FA, bilíngue `pt-BR`/`en`) publicado na Vercel com proxy para API *serverless*. | **Painel Next.js 15 PWA na Vercel** repassando `/api/*` e `/api/eventos` (SSE, `compress: false`) diretamente ao **backend persistente no Render** via rewrite *first-party* (`BACKEND_URL`), mantendo zero chaves do banco no cliente e cookies `HttpOnly` no mesmo domínio. |
 | **Persistência e Escala (`RF02`, `RF10`, `RNF06`)** | Esquema relacional inicial no Supabase com `RLS` e `audit_logs`. | Migrações de sincronização (`device_boots`, `hora_origem`, `uq_telemetry_dedup`), `user_mfa` (`AES-256-GCM` + RPCs anti-replay) e **35 testes SQL/PGlite**. | Modelo multi-tenant consolidado (`locations` → `assets` → `devices` → `asset_thresholds`) parametrizável por unidade sem alterar schema por edifício, com `RLS` em 100% das tabelas e retenção automática de 180 dias em `audit_logs`. |
 
@@ -2299,13 +2299,13 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 &nbsp;&nbsp;&nbsp;&nbsp;Em estrita correspondência com a metodologia **RM-ODP (ISO/IEC 10746-3)** detalhada na seção 2, a **Figura 11e (Partes A e B)** apresenta o mapeamento arquitetural refinado da Sprint 5, integrando a decomposição lógica (**Visão Computacional** — objetos `OC1` a `OC8` e interfaces tipadas) e a consolidação das **cinco visões** (**Parte A**), além da distribuição física, canais e tolerância a falhas (**Visão de Engenharia** — nós `Nó 1` a `Nó 5` com o backend persistente no Render e canais `C1` a `C4`) e da transição entre bancada e escala multi-edifício (**Parte B**).
 
 <div align="center">
-<sub>Figura 11e (Parte A) – Mapeamento arquitetural refinado no RM-ODP (Sprint 5): Visão Computacional (objetos lógicos OC1–OC8 e interfaces tipadas) e consolidação das cinco visões (ISO/IEC 10746-3)</sub><br>
+<sub>Figura 11e (Parte A) – Mapeamento arquitetural refinado no RM-ODP: Visão Computacional (objetos lógicos OC1–OC8 e interfaces tipadas) e consolidação das cinco visões (ISO/IEC 10746-3)</sub><br>
 <a href="../assets/computacao/arquitetura-refinada-rm-odp-parte-a.png"><img src="../assets/computacao/arquitetura-refinada-rm-odp-parte-a.png" alt="Mapeamento arquitetural refinado no RM-ODP da plataforma EcoFluxo na Sprint 5 (Parte A), mostrando a Visão Computacional com os objetos lógicos OC1 a OC8 e interfaces tipadas de Fluxo, Sinal e Operacionais, e a consolidação das cinco visões RM-ODP" width="100%"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
 <div align="center">
-<sub>Figura 11e (Parte B) – Mapeamento arquitetural refinado no RM-ODP (Sprint 5): Visão de Engenharia (nós distribuídos Nó 1–Nó 5, canais C1–C4, tolerância a falhas) e evolução para escala multi-edifício (JLL)</sub><br>
+<sub>Figura 11e (Parte B) – Mapeamento arquitetural refinado no RM-ODP: Visão de Engenharia (nós distribuídos Nó 1–Nó 5, canais C1–C4, tolerância a falhas) e evolução para escala multi-edifício (JLL)</sub><br>
 <a href="../assets/computacao/arquitetura-refinada-rm-odp-parte-b.png"><img src="../assets/computacao/arquitetura-refinada-rm-odp-parte-b.png" alt="Mapeamento arquitetural refinado no RM-ODP da plataforma EcoFluxo na Sprint 5 (Parte B), mostrando a Visão de Engenharia com Nó 1 ESP32, Nó 2 EMQX Cloud, Nó 3 Backend Docker persistente no Render, Nó 4 Supabase PostgreSQL e Nó 5 Vercel Next.js PWA, comportamento diante de falhas, canais C1 a C4 e evolução de bancada para escala multi-edifício JLL" width="100%"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -2322,7 +2322,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 | **2. Visão de Informação** (*Information Viewpoint*) | *O quê* o sistema representa, valida e preserva ao longo do tempo? | Organiza os objetos de informação em três esquemas independentes de armazenamento: **(a) Invariantes:** tipos `ENUM` (`user_role`, `asset_status`, `telemetry_status`, `alert_severity`, `alert_status`), `LIMITES_FISICOS`, restrição de unicidade `uq_telemetry_dedup`, `RLS` em 100% das tabelas e retenção de 180 dias em `audit_logs`; **(b) Estáticos:** entidades `locations`, `assets`, `devices`, `asset_thresholds`, `telemetry`, `device_boots`, `alerts`, `daily_consolidations`, `fechamentos_diarios`, `profiles`, `user_mfa` e `audit_logs`; **(c) Dinâmicos:** máquina de estados do ativo (`Normal`, `Atenção`, `Crítico`, `Desconectado`), ciclo do alerta (`PENDENTE → CONFIRMADO → RESOLVIDO` com escalonamento em 30 min e histerese de 60 min), reconstrução temporal (`recepcao → reconstruida/estimada`) e recálculo *upsert* do fechamento **D-1** (`fechamentos_diarios`, `00:05 BRT`). | Seção 3.3.1, `database/schema.sql`, `fechamento-diario.sql`, `migracao-envio-sd.sql`, `migracao-mfa-2fa.sql`, `retencao-auditoria.sql` e [Plataforma e Infraestrutura](outros/plataforma-infraestrutura.md). |
 | **3. Visão Computacional** (*Computational Viewpoint*) | *Como* as funcionalidades se decompõem logicamente e interagem? | Decompõe o sistema em **oito objetos computacionais** (`OC1` a `OC8`, Figura 11e — Parte A) acoplados exclusivamente por **interfaces tipadas** de três categorias: **Fluxo (*Stream*)** (`I_TelemetriaOut`, `I_ReenvioFIFO`, `I_PubSubTelemetria`, `I_IngestaoValida`), **Sinal (*Signal*)** (`I_EventoLocal`, `I_PresencaComando`, `I_NotificacaoRT`, `I_SinalizacaoBorda`, `I_StreamPainel`) e **Operacionais** (`I_PersistenciaLocal`, `I_CatalogoLimites`, `I_AnaliticoESG`, `I_AuthRBAC`, `I_AcoesUsuario`). Essa decomposição mantém a lógica de negócio desacoplada tanto do barramento físico na borda quanto do provedor de nuvem. | Seção 3.3.5 (Quadro 4), Figura 11e (Parte A), módulos em `src/firmware/prototipo-fisico/sketch/` e `src/backend/services/`. |
 | **4. Visão de Engenharia** (*Engineering Viewpoint*) | *Onde* cada componente executa e *como* lida com distribuição, concorrência e falhas? | Aloca `OC1`–`OC8` em **cinco nós distribuídos** (`Nó 1` ESP32, `Nó 2` EMQX Cloud, **`Nó 3` Backend Express Persistente em Docker no Render**, `Nó 4` Supabase/PostgreSQL e **`Nó 5` Painel Next.js PWA na Vercel**) interligados pelos canais **`C1`** (barramentos de borda), **`C2`** (Wi-Fi/TLS 8883 + NTP), **`C3`** (MQTT/TLS contínuo + HTTPS/PostgREST + Gemini) e **`C4`** (rewrite *first-party* `/api/*` e SSE `/api/eventos` entre Vercel e Render + PWA). Provê transparências de acesso, localização, persistência, instalabilidade e tolerância a falhas: WDT 20 s + microSD FIFO na borda, fila RAM (5.000 msgs) + `fail-closed` 2FA (`503`) no Render, `uq_telemetry_dedup` + RPCs atômicas no PostgreSQL e `sw.js` + *IndexedDB* + `Idempotency-Key`/`409 CONTA_DIFERENTE` no PWA. | Figura 11e (Parte B), `render.yaml`, `docker-compose.yml`, `src/backend/server.js`, `src/frontend/next.config.ts` e `public/sw.js`. |
-| **5. Visão Tecnológica** (*Technology Viewpoint*) | *Com quais* artefatos concretos o sistema é construído e auditado? | Materializa os nós com hardware e software validados no repositório: `ESP32 DevKitC` (Arduino Core 3.3.12 / FreeRTOS / C++), 8 sensores (`TUF-2000M`+`XY-K485`, `YF-S201`, `SCT-013-030`, `ZMPT101B`, `AHT10`, `VL53L0X`, `MPU-6050`, `LM393`), LCD I2C, 5 LEDs, buzzer `BZ1`, botão+RC, microSD 16 GB FAT32, EMQX Cloud Serverless, Node.js 22 / Express 4 (`mqtt 5`, `helmet`, `express-rate-limit`), PostgreSQL 15+ / Supabase Auth, Next.js 15 / React 19 / TypeScript / Tailwind CSS, Google OAuth 2.0, TOTP (`RFC 6238`), API Google Gemini e Docker *multi-stage*. Mantém os quatro **pontos de referência de conformidade** (programático, perceptual, intercâmbio e interoperabilidade) cobertos por **223 testes automatizados** no backend (evoluídos dos 214 da Sprint 4), **35 testes SQL/PGlite**, CI DevSecOps (`.gitlab-ci.yml`) e cenários integrados [CS01](#cs01) a [CS06](#cs06) + [CT55](#ct55). | Seção 3.3.6 (Figura 11c e Tabela 11), `document/TemplateManual.md`, `src/`, `database/testes/` e `.gitlab-ci.yml`. |
+| **5. Visão Tecnológica** (*Technology Viewpoint*) | *Com quais* artefatos concretos o sistema é construído e auditado? | Materializa os nós com hardware e software validados no repositório: `ESP32 DevKitC` (Arduino Core 3.3.12 / FreeRTOS / C++), 8 sensores (`TUF-2000M`+`XY-K485`, `YF-S201`, `SCT-013-030`, `ZMPT101B`, `AHT10`, `VL53L0X`, `MPU-6050`, `LM393`), LCD I2C, 5 LEDs, buzzer `BZ1`, botão+RC, microSD 16 GB FAT32, EMQX Cloud Serverless, Node.js 22 / Express 4 (`mqtt 5`, `helmet`, `express-rate-limit`), PostgreSQL 15+ / Supabase Auth, Next.js 15 / React 19 / TypeScript / Tailwind CSS, Google OAuth 2.0, TOTP (`RFC 6238`), API Google Gemini e Docker *multi-stage*. Mantém os quatro **pontos de referência de conformidade** (programático, perceptual, intercâmbio e interoperabilidade) cobertos por **226 testes automatizados** no backend (evoluídos dos 214 da Sprint 4), **35 testes SQL/PGlite**, CI DevSecOps (`.gitlab-ci.yml`) e cenários integrados [CS01](#cs01) a [CS06](#cs06) + [CT55](#ct55). | Seção 3.3.6 (Figura 11c e Tabela 11), `document/TemplateManual.md`, `src/`, `database/testes/` e `.gitlab-ci.yml`. |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
@@ -2380,7 +2380,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 | [**RF08**](#rf08) / [**RN02**](#rn02), [**RN03**](#rn03)<br>*(Alertas, vedação de OS e sinalização local)* | `OC5`, `OC8` • `Nó 1`–`Nó 5` | O motor de regras avalia leituras válidas (ignorando o backlog sincronizado), ordena por severidade e *Tier 1*, aplica histerese de 60 minutos e escalona para `Crítico` após 30 minutos sem confirmação, sem abrir workflow paralelo de Ordens de Serviço ([**RN02**](#rn02)); na borda, aciona apenas sinalizadores locais passivos (`led_alerta` e buzzer `BZ1`, 5 s ou `bipe`), sem atuar em equipamentos da JLL. |
 | [**RF09**](#rf09) / [**RN02**](#rn02), [**RN04**](#rn04)<br>*(Ficha técnica e histórico)* | `OC5`, `OC8` • `Nó 3`–`Nó 5` | Disponibiliza consulta filtrada ao histórico e geração da ficha técnica para impressão/PDF sem integração à OS legada ([**RN02**](#rn02)), compondo, com as horas operacionais do [**RF10**](#rf10), a base histórica para os ciclos preventivos pós-MVP da [**RN04**](#rn04). |
 | [**RF10**](#rf10) / [**RN01**](#rn01)<br>*(Consolidação D-1)* | `OC6` • `Nó 3`, `Nó 4` | O agendador residente no Render (`fechamentoService.js`) executa diariamente às **00:05 BRT** e grava o fechamento D-1 por edifício (energia em `kWh`, água em `m³`, emissões e custos de referência) em **`fechamentos_diarios`** (`database/fechamento-diario.sql`), complementando a estrutura por ativo `daily_consolidations` (`schema.sql`), com recuperação de dias faltantes, recálculo *upsert* pós-buffer e exclusão de leituras espúrias ([**RN08**](#rn08)). |
-| [**RF11**](#rf11) / [**RN01**](#rn01), [**RN06**](#rn06)<br>*(Dashboards e anomalia × consumo)* | `OC6`, `OC8` • `Nó 3`–`Nó 5` | Painéis D-1 (restritos a Coordenador e Consultor; sem gráficos na visão móvel do Técnico) sobrepõem anomalias às curvas físicas ($\Delta\text{kWh}$, $\Delta\text{m}^3$), sem arbitrar custos em reais na ausência de tarifas contratuais homologadas. |
+| [**RF11**](#rf11) / [**RN01**](#rn01), [**RN06**](#rn06)<br>*(Dashboards e anomalia × consumo)* | `OC6`, `OC8` • `Nó 3`–`Nó 5` | Painéis D-1 (restritos a Coordenador e Consultor; sem gráficos na visão móvel do Técnico) sobrepõem anomalias às curvas físicas (ΔkWh, Δm³), sem arbitrar custos em reais na ausência de tarifas contratuais homologadas. |
 | [**RF12**](#rf12) / [**RN05**](#rn05)<br>*(ESG, benchmarking, faturas e Luna)* | `OC6`–`OC8` • `Nó 3`–`Nó 5` | Normalização separada per capita e por área (LEED v4.1 O+M), bloqueio de comparação entre bases métricas heterogêneas, validação de faturas e agente **Luna** (Gemini texto/voz) com escopo restrito ao perfil autenticado. |
 | [**RF13**](#rf13)<br>*(Exportação `.csv` e `.xlsx`)* | `OC6`–`OC8` • `Nó 3`–`Nó 5` | Exportação exclusiva do Consultor em `.csv` (UTF-8 com BOM e `;`) e `.xlsx`, com ativo, carimbo ISO 8601, grandeza, unidade, valor e rótulo de validação compatíveis com Excel e Power BI. |
 
@@ -2391,7 +2391,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 &nbsp;&nbsp;&nbsp;&nbsp;Dois pontos recebem delimitação explícita de verificação:
 
 - **Cobertura por grandeza do [RF04](#rf04):** todos os oito sensores estão integrados e publicando. Corrente (`SCT-013-030`, [CT41](#ct41)/[CS03](#cs03)), clima (`AHT10`, [CT42](#ct42)/[CS02](#cs02)/[CS04](#cs04)), vazamento (`LM393`, [CT43](#ct43)), vazão em linha (`YF-S201`, [CT27](#ct27)–[CT31](#ct31)) e vazão **não invasiva** (`TUF-2000M`, [CT55](#ct55)) possuem casos de teste dedicados aprovados; tensão (`ZMPT101B`, conferida no [CS03](#cs03)), contagem de passagens (`VL53L0X`, [CS01](#cs01)) e vibração (`MPU-6050`, seção 3.4.4.1) ainda aguardam CTs isolados e validação metrológica em campo.
-- **Comprovação do [RF06](#rf06) e da [RN08](#rn08) em dois níveis (quatro pilares completos):** (1) **rotulagem na borda** comprovada em bancada ([CT31](#ct31), [CT32](#ct32), [CT51](#ct51)–[CT53](#ct53) e [CS04](#cs04)); (2) **validação sintática e de limites físicos no backend** (`LIMITES_FISICOS` e `asset_thresholds` em `modelos.test.js`, `central.test.js` e `ingestao.test.js`); (3) **retenção do registro bruto com `STATUS_SENSOR_FAULT` em `telemetry` para auditoria sem acionar o motor de alertas** (`ingestao.test.js`, `telemetriaRepo.test.js` via `diagnosticoMedicao` e [CS04](#cs04)); e (4) **exclusão compulsória dos dados inválidos das médias, totalizadores e fechamento D-1** (`telemetriaRepo.test.js` via `ultimoValorAte`/`primeiroValorDesde`, `fechamento.test.js`, `visaoGeral.test.js`, `comparacao.test.js` e aviso de hidrômetro parado em `hidrometroLuz.test.js`), todos aprovados na suíte automatizada (`src/backend/tests/`, 223 testes), restando a conferência contínua de 30 dias da rotina D-1 ([**RNF01**](#rnf01)) e a validação em campo do aviso de hidrômetro sem pulsos (limitação documentada no [CT36](#ct36)).
+- **Comprovação do [RF06](#rf06) e da [RN08](#rn08) em dois níveis (quatro pilares completos):** (1) **rotulagem na borda** comprovada em bancada ([CT31](#ct31), [CT32](#ct32), [CT51](#ct51)–[CT53](#ct53) e [CS04](#cs04)); (2) **validação sintática e de limites físicos no backend** (`LIMITES_FISICOS` e `asset_thresholds` em `modelos.test.js`, `central.test.js` e `ingestao.test.js`); (3) **retenção do registro bruto com `STATUS_SENSOR_FAULT` em `telemetry` para auditoria sem acionar o motor de alertas** (`ingestao.test.js`, `telemetriaRepo.test.js` via `diagnosticoMedicao` e [CS04](#cs04)); e (4) **exclusão compulsória dos dados inválidos das médias, totalizadores e fechamento D-1** (`telemetriaRepo.test.js` via `ultimoValorAte`/`primeiroValorDesde`, `fechamento.test.js`, `visaoGeral.test.js`, `comparacao.test.js` e aviso de hidrômetro parado em `hidrometroLuz.test.js`), todos aprovados na suíte automatizada (`src/backend/tests/`, 226 testes), restando a conferência contínua de 30 dias da rotina D-1 ([**RNF01**](#rnf01)) e a validação em campo do aviso de hidrômetro sem pulsos (limitação documentada no [CT36](#ct36)).
 
 &nbsp;&nbsp;&nbsp;&nbsp;Para os **8 Requisitos Não Funcionais** (Tabela 8, ISO/IEC 25010:2011), o **Quadro 10e** vincula cada eixo exclusivamente à camada arquitetural tecnicamente responsável por atendê-lo e à sua meta verificável.
 
@@ -2401,25 +2401,25 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 | RNF e Eixo ISO/IEC 25010 | Camada(s) e Nós Responsáveis | Mecanismo arquitetural e aderência à meta (Tabela 8) |
 | :--- | :--- | :--- |
-| [**RNF01**](#rnf01) — Adequação funcional *(correção)* | **Aplicação e Dados** (`Nó 3`, `Nó 4`) | Filtro `STATUS_NORMAL` e exclusão de `hora_origem = 'recepcao'`, desduplicação `uq_telemetry_dedup` e regras determinísticas de cálculo e alertas (**223 testes no backend** e **35 testes SQL/PGlite**), sustentando exatidão até a 2ª casa decimal em D-1 e ESG. |
+| [**RNF01**](#rnf01) — Adequação funcional *(correção)* | **Aplicação e Dados** (`Nó 3`, `Nó 4`) | Filtro `STATUS_NORMAL` e exclusão de `hora_origem = 'recepcao'`, desduplicação `uq_telemetry_dedup` e regras determinísticas de cálculo e alertas (**226 testes no backend** e **35 testes SQL/PGlite**), sustentando exatidão até a 2ª casa decimal em D-1 e ESG. |
 | [**RNF02**](#rnf02) — Desempenho *(tempo)* | **Fluxo Ponta a Ponta** (`Canais C1`–`C4`) | FreeRTOS não bloqueante, NTP, MQTT `QoS 1`, lote de 1 s, índice `idx_assets_status_tier` e SSE sem retenção em *buffer* (`compress: false`). Três critérios obrigatórios: (1) `p95 ≤ 5 s` em 30 disparos, (2) limite máximo `≤ 10 s` sem exceções e (3) 100% de priorização *Tier 1* em 10 disparos simultâneos. **Status parcial (unidade e bancada):** [CS02](#cs02) comprova entrega `≤ 10 s`, `central.test.js` comprova a ordenação *Tier 1* e a Tabela 8 registra o ensaio de bancada; pendente registro tabular confirmatório dos três critérios no ambiente integrado Render→Vercel. |
 | [**RNF03**](#rnf03) — Compatibilidade *(interoperabilidade e coexistência)* | **Comunicação e Aplicação** (`Nó 1`–`Nó 3`, `Nó 5`) | Padrões abertos (JSON sobre MQTT v3.1.1+, REST/HTTPS, SSE e `.csv` UTF-8 com BOM e `;`) e desacoplamento estrutural sem atuadores prediais nem requisições ao sistema legado de OS ([**RN02**](#rn02)). |
 | [**RNF04**](#rnf04) — Usabilidade *(operabilidade e apreensibilidade)* | **Interface PWA e Interface Local** *(e não modelagem do banco)* (`Nó 5`, `Nó 1`) | PWA responsivo (`≥ 360 px`) e bilíngue segregado por perfil (fila leve e acionável de luvas para o Técnico sem gráficos; visão gerencial objetiva; contextualização ESG e Luna), complementado pelo retorno imediato no LCD 16×2, nos 5 LEDs, no buzzer `BZ1` e no botão com filtro RC. |
 | [**RNF05**](#rnf05) — Confiabilidade *(tolerância a falhas e recuperação)* | **Borda, Mensageria, Aplicação, Dados e PWA** (`Nó 1`–`Nó 5`) | *Watchdog* de 20 s e modo degradado, `microSD` FIFO com `sync/*` e `PUBACK` ([CS05](#cs05)/[CS06](#cs06)), fila RAM de 5.000 mensagens com reinício automático no Docker e *healthcheck* `/api/saude`, `uq_telemetry_dedup` e fila offline em *IndexedDB* com `Idempotency-Key`. |
 | [**RNF06**](#rnf06) — Segurança *(confidencialidade, integridade, autenticidade)* | **Ponta a Ponta em todas as camadas** (`Nó 1`–`Nó 5`) | `MQTT/TLS 8883` com ACL, `HTTPS 443` com `CSP`/`HSTS`, *hash* bcrypt, cookie `HttpOnly` *first-party* (sem chaves no cliente), OAuth 2.0 *fail-closed*, 2FA/TOTP (`user_mfa` em `AES-256-GCM` e RPCs anti-replay), RBAC `401`/`403`, **RLS em 100%** das tabelas, `helmet`/`rate-limit`/CSRF, isolamento do PWA por conta (`409 CONTA_DIFERENTE`), retenção de 180 dias em `audit_logs` (Marco Civil/LGPD) e CI DevSecOps (`.gitlab-ci.yml`). |
-| [**RNF07**](#rnf07) — Manutenibilidade *(modificabilidade, testabilidade)* | **Borda, Aplicação e Dados** (`Nó 1`, `Nó 3`, `Nó 4`) | Firmware modular (`sensor.h`), backend em camadas (`routes` a `repositories`), limiares e prazos alteráveis em `asset_thresholds` sem regravar o firmware, telas resilientes à ausência de sensores e **223 testes no backend + 35 testes SQL/PGlite**. |
+| [**RNF07**](#rnf07) — Manutenibilidade *(modificabilidade, testabilidade)* | **Borda, Aplicação e Dados** (`Nó 1`, `Nó 3`, `Nó 4`) | Firmware modular (`sensor.h`), backend em camadas (`routes` a `repositories`), limiares e prazos alteráveis em `asset_thresholds` sem regravar o firmware, telas resilientes à ausência de sensores e **226 testes no backend + 35 testes SQL/PGlite**. |
 | [**RNF08**](#rnf08) — Portabilidade *(instalabilidade, adaptabilidade)* | **Borda, Docker/Nuvem, Banco *Multi-Tenant* e PWA** (`Nó 1`, `Nó 3`–`Nó 5`) | Firmware único com portal Wi-Fi (`4.3.2.1`/NVS) e sensores não invasivos; contêineres Docker *multi-stage* (`docker-compose.yml`, `render.yaml`, `vercel.json`); banco *multi-tenant* sem alterar o esquema por edifício; e PWA instalável (`≥ 360 px`). |
 
 <div align="center">
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-#### 3.3.7.5. Matriz Consolidada de Rastreabilidade (Sprint 5)
+#### 3.3.7.5. Matriz Consolidada de Rastreabilidade
 
-&nbsp;&nbsp;&nbsp;&nbsp;Em consonância com a RTM (seção 3.3.4, Tabela 9) e com as evidências reais do repositório (**223 testes automatizados no backend** — evoluídos dos 214 da Sprint 4 —, **35 testes SQL/PGlite**, CT26–CT55 e CS01–CS06), a **Tabela 11a** distingue de forma objetiva o que está previsto, implementado, comprovado e pendente (seção 3.4.5 e piloto em campo), sem superestimar ensaios ainda não executados.
+&nbsp;&nbsp;&nbsp;&nbsp;Em consonância com a RTM (seção 3.3.4, Tabela 9) e com as evidências reais do repositório (**226 testes automatizados no backend** — evoluídos dos 214 da Sprint 4 —, **9 arquivos de teste no frontend** em `src/frontend/**/*.test.ts*`, **35 testes SQL/PGlite**, [CT26](#ct26)–[CT58](#ct58) e [CS01](#cs01)–[CS06](#cs06)), a **Tabela 11a** distingue de forma objetiva o que está previsto, implementado, comprovado e pendente (seção 3.4.5 e piloto em campo), sem superestimar ensaios ainda não executados.
 
 <div align="center">
-<sub>Tabela 11a – Matriz consolidada de rastreabilidade da Sprint 5: previsto, implementado, comprovado e pendências</sub>
+<sub>Tabela 11a – Matriz consolidada de rastreabilidade: previsto, implementado, comprovado e pendências</sub>
 </div>
 
 | ID | Previsto na arquitetura | Implementado (módulos-chave) | Comprovado em testes | Pendências explícitas |
@@ -2427,23 +2427,23 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 | [**RF01**](#rf01) / [**RN01**](#rn01) | Login, OAuth 2.0, 2FA/TOTP, RBAC `401`/`403` e tempo real × D-1. | `authService.js`, `googleOAuthService.js`, `mfaService.js`, `acesso.js`, `user_mfa`, `/seguranca`. | `auth`, `googleOAuth`, `googleOAuthHttp`, `mfa`, `sessao`, `perfis`, `luna` e `central` (`.test.js`). | Capturas pós-deploy por perfil; 30 dias contínuos de D-1 ([**RF10**](#rf10)). |
 | [**RF02**](#rf02) | Cadastro único (`409`), *Tier 1* e resolução por `topico_mqtt`. | `schema.sql` (`locations`, `assets`, `devices`), `dispositivoRepository.js`, `ativosService.js`. | `database/testes/` (35 testes SQL/PGlite) e `ingestao.test.js`. | Evidência de HTTP `409` via API/interface e cronometragem ([**RNF08**](#rnf08)). |
 | [**RF03**](#rf03) / [**RN07**](#rn07) | Wi-Fi WPA2-PSK, microSD FIFO 24 h, `sync/*`, `uq_telemetry_dedup` e PWA offline. | `portal.cpp`, `rede.cpp`, `armazenamento.cpp`, `envio.cpp`, `syncService.js`, `horaService.js`, `sw.js`, `idempotenciaService.js`. | [CT26](#ct26), [CT30](#ct30), [CT34](#ct34), [CT35](#ct35), [CT47](#ct47), [CT49](#ct49), [CT54](#ct54), [CS05](#cs05), [CS06](#cs06), `sync`/`hora`/`cartaoSd`/`idempotencia.test.js` e 35 testes SQL. | Quedas de 10 minutos (5×) e de 24 horas ([**RNF05**](#rnf05)). |
-| [**RF04**](#rf04) / [**RN03**](#rn03) | Coleta não invasiva de 8 grandezas em ciclo configurável. | 8 sensores em `sensor.h` (`TUF-2000M`+`XY-K485`, `YF-S201`, `SCT-013`, `ZMPT101B`, `LM393`, `AHT10`, `VL53L0X`, `MPU-6050`). | [CT27](#ct27)–[CT31](#ct31), [CT39](#ct39)–[CT43](#ct43), [CT50](#ct50), [CT55](#ct55), [CS01](#cs01), [CS03](#cs03) e `sensoresAgua.test.js`. | CTs isolados (`ZMPT101B`, `VL53L0X`, `MPU-6050`), instrumento de referência e campo. |
+| [**RF04**](#rf04) / [**RN03**](#rn03) | Coleta não invasiva de 8 grandezas em ciclo configurável. | 8 sensores em `sensor.h` (`TUF-2000M`+`XY-K485`, `YF-S201`, `SCT-013`, `ZMPT101B`, `LM393`, `AHT10`, `VL53L0X`, `MPU-6050`). | [CT27](#ct27)–[CT31](#ct31), [CT39](#ct39)–[CT43](#ct43), [CT50](#ct50), [CT55](#ct55), [CT56](#ct56) (sinalização de falha do MPU-6050), [CS01](#cs01), [CS03](#cs03) e `sensoresAgua.test.js`. | CTs isolados (`ZMPT101B`, `VL53L0X`, `MPU-6050`), instrumento de referência e campo. |
 | [**RF05**](#rf05) | JSON (7 campos) em MQTT/TLS `QoS 1` ingerido pelo Render. | `telemetria.cpp`, `esp_mqtt`, EMQX ACL, `mqttService.js`, `ingestaoService.js`, `render.yaml`. | [CT46](#ct46)–[CT50](#ct50), [CS01](#cs01), [CS03](#cs03)–[CS06](#cs06) e `modelos`/`ingestao`/`telemetriaRepo.test.js`. | Ensaio de 1 hora de MQTT ([**RNF03**](#rnf03)) e validação contínua no Render (seção 3.4.5). |
 | [**RF06**](#rf06) / [**RN08**](#rn08) | Validação em 2 níveis, auditoria `STATUS_SENSOR_FAULT` e exclusão de médias. | `sensor_*.cpp`, `LIMITES_FISICOS`, `ingestaoService.js`, `motorAlertasService.js`, `telemetriaRepository.js`. | **4 pilares comprovados:** borda ([CT31](#ct31), [CT32](#ct32), [CT51](#ct51)–[CT53](#ct53), [CS04](#cs04)); esquema/limites (`modelos`, `central`, `ingestao.test.js`); retenção bruta para auditoria sem alerta (`ingestao.test.js`, `diagnosticoMedicao` em `telemetriaRepo.test.js`, [CS04](#cs04)); exclusão de médias/D-1 (`ultimoValorAte`/`primeiroValorDesde` em `telemetriaRepo.test.js`, `fechamento`, `visaoGeral`, `comparacao`, `hidrometroLuz.test.js`). | 30 dias contínuos de D-1 ([**RNF01**](#rnf01)) e validação em campo do aviso de hidrômetro sem pulsos (limitação do [CT36](#ct36)). |
-| [**RF07**](#rf07) | Estados em tempo real (`Normal` a `Desconectado`) via SSE. | `motorAlertasService.js`, `eventosService.js` (`/api/eventos`), proxy `compress: false`, LCD e LEDs. | [CT44](#ct44), [CT45](#ct45), [CS01](#cs01), [CS02](#cs02), [CS04](#cs04)–[CS06](#cs06), `central`/`telas.test.js` e latência ([**RNF02**](#rnf02)). | Validação contínua de SSE entre Vercel e Render (seção 3.4.5) e tarefas do [**RNF04**](#rnf04). |
-| [**RF08**](#rf08) / [**RN02**](#rn02) | Limiares, *Tier 1*, histerese de 60 min, escalonamento de 30 min, vedação de OS ([**RN02**](#rn02)), sinalização local passiva (LED/buzzer) e fila offline. | `regrasAlerta.js`, `motorAlertasService.js`, `limitesService.js`, `campoService.js`, `luzAlertaService.js`, `comandos.cpp`, `pwa.ts`. | [CT43](#ct43), [CS02](#cs02), [CS04](#cs04), `alertas`/`motor`/`limites`/`idempotencia`/`central.test.js` (priorização *Tier 1* e LED/buzzer). | Teste de luvas ([**RNF04**](#rnf04)), alerta crítico de vazamento com buzzer em nuvem e confirmação tabular de latência/prioridade ([**RNF02**](#rnf02)). |
+| [**RF07**](#rf07) | Estados em tempo real (`Normal` a `Desconectado`) via SSE. | `motorAlertasService.js`, `eventosService.js` (`/api/eventos`), proxy `compress: false`, LCD e LEDs. | [CT44](#ct44), [CT45](#ct45), [CT57](#ct57) (operação normal no celular do técnico), [CS01](#cs01), [CS02](#cs02), [CS04](#cs04)–[CS06](#cs06), `central`/`telas.test.js` e latência ([**RNF02**](#rnf02)). | Validação contínua de SSE entre Vercel e Render (seção 3.4.5) e tarefas do [**RNF04**](#rnf04). |
+| [**RF08**](#rf08) / [**RN02**](#rn02) | Limiares, *Tier 1*, histerese de 60 min, escalonamento de 30 min, vedação de OS ([**RN02**](#rn02)), sinalização local passiva (LED/buzzer) e fila offline. | `regrasAlerta.js`, `motorAlertasService.js`, `limitesService.js`, `campoService.js`, `luzAlertaService.js`, `comandos.cpp`, `pwa.ts`. | [CT43](#ct43), [CT58](#ct58) (acionamento sonoro do buzzer em bancada), [CS02](#cs02), [CS04](#cs04), `alertas`/`motor`/`limites`/`idempotencia`/`central.test.js` (priorização *Tier 1* e LED/buzzer). | Teste de luvas ([**RNF04**](#rnf04)), alerta crítico de vazamento com buzzer em nuvem e confirmação tabular de latência/prioridade ([**RNF02**](#rnf02)). |
 | [**RF09**](#rf09) / [**RN04**](#rn04) | Histórico filtrado e ficha PDF sem OS externa; base para preventiva pós-MVP. | `alertasService.js`, `alertaRepository.js`, tela de histórico e impressão/PDF. | `alertas`, `perfis` e `central.test.js` (nenhuma chamada a OS externa). | Evidência formal do PDF pós-deploy; contagem regressiva da [**RN04**](#rn04) pós-MVP. |
 | [**RF10**](#rf10) | Fechamento D-1 (`00:05 BRT`) com *upsert* pós-buffer e exclusão de espúrias. | `fechamentoService.js` (`00:05 BRT`), `fechamentos_diarios` (`fechamento-diario.sql`) e `daily_consolidations` (`schema.sql`). | `fechamento`, `consolidacao`, `calculos` e `telemetriaRepo.test.js`. | Conferência de 30 dias reais em planilha manual ([**RNF01**](#rnf01)). |
-| [**RF11**](#rf11) / [**RN06**](#rn06) | Dashboards D-1 com sobreposição de anomalias ao consumo ($\Delta\text{kWh}$, $\Delta\text{m}^3$). | `visaoGeralService.js`, `graficos.ts`, `medicoes.ts`. | `visaoGeral`, `telas`, `perfis.test.js` e Figura 25 (seção 3.4.4). | Telas finais (seção 3.4.5), teste em edifício apenas com HVAC ([**RNF07**](#rnf07)) e tarefas do [**RNF04**](#rnf04). |
+| [**RF11**](#rf11) / [**RN06**](#rn06) | Dashboards D-1 com sobreposição de anomalias ao consumo (ΔkWh, Δm³). | `visaoGeralService.js`, `graficos.ts`, `medicoes.ts`. | `visaoGeral`, `telas`, `perfis.test.js`, Figura 25 (seção 3.4.4) e Figuras 49–50 / Tabela 33f (seção 3.4.5.2). | Teste em edifício apenas com HVAC ([**RNF07**](#rnf07)) e tarefas do [**RNF04**](#rnf04). |
 | [**RF12**](#rf12) / [**RN05**](#rn05) | ESG per capita e por área (LEED O+M), bloqueio de bases, faturas e Luna. | `comparacaoService.js`, `calculos.js`, `faturaService.js`, `lunaService.js`, `vozService.js`, `esg.ts`. | `comparacao`, `sustentabilidade`, `fatura`, `calculos` e `luna.test.js`. | Conferência de 30 dias em planilha ([**RNF01**](#rnf01)) e tarefas do [**RNF04**](#rnf04). |
 | [**RF13**](#rf13) | Exportação `.csv` (UTF-8 com BOM e `;`) e `.xlsx` exclusiva do Consultor. | `csv.ts`, `xlsx.ts`, `acesso.js`. | `perfis`, `entrega.test.js` e estrutura CSV em [CT26](#ct26)/[CT30](#ct30). | 10 aberturas `.csv` no Excel/Power BI ([**RNF03**](#rnf03)) e tarefa T3 ([**RNF04**](#rnf04)). |
-| [**RNF01**](#rnf01) | Correção funcional (2ª casa decimal, 100% severidade e zero espúrias). | `fechamentoService.js` (`fechamentos_diarios`, `00:05 BRT`), `calculos.js`, `regrasAlerta.js`, `telemetriaRepository.js`. | 223 testes no backend, 35 testes SQL/PGlite, [CT27](#ct27) e [CS03](#cs03). | 30 dias contínuos em planilha e calibração com instrumento de referência. |
+| [**RNF01**](#rnf01) | Correção funcional (2ª casa decimal, 100% severidade e zero espúrias). | `fechamentoService.js` (`fechamentos_diarios`, `00:05 BRT`), `calculos.js`, `regrasAlerta.js`, `telemetriaRepository.js`. | 226 testes no backend, 35 testes SQL/PGlite, [CT27](#ct27) e [CS03](#cs03). | 30 dias contínuos em planilha e calibração com instrumento de referência. |
 | [**RNF02**](#rnf02) | Latência `p95 ≤ 5 s`, máximo de `10 s` e 100% *Tier 1* no topo em 10 disparos simultâneos. | FreeRTOS, NTP, MQTT `QoS 1`, lote de 1 s, `idx_assets_status_tier`, SSE `compress: false`. | **Parcial (unidade e bancada):** entrega `≤ 10 s` no [CS02](#cs02), priorização *Tier 1* em `central.test.js` e ensaio de bancada registrado na Tabela 8 (os 3 critérios avaliados separadamente). | Repetição confirmatória em produção Render→Vercel com registro tabular completo dos 30 tempos (`p95 ≤ 5 s`, máx. `10 s`) e dos 10 pares simultâneos *Tier 1* (seção 3.4.5). |
 | [**RNF03**](#rnf03) | Formatos abertos (JSON MQTT, `.csv` BOM/`;`) e ausência de OS externa. | `telemetria.cpp`, `csv.ts`, `xlsx.ts`, sem integração a OS. | [CT48](#ct48), [CS01](#cs01), `modelos.test.js` e `alertas.test.js`. | Ensaio de 1 hora de MQTT e 10 aberturas `.csv` no Excel/Power BI. |
-| [**RNF04**](#rnf04) | Usabilidade (`≥ 80%` sem ajuda; Técnico em `≤ 30 s` e `≤ 3 toques` de luvas). | PWA responsivo/bilíngue por perfil, Luna, LCD, 5 LEDs, buzzer `BZ1`, botão+RC. | **Parcial (validação preliminar):** `telas.test.js`, [CT44](#ct44), [CT45](#ct45), seção 3.4.4.7 e rodada de testes de usuário da Sprint 5 (seção 3.4.5.5: `15/18 = 83,3%` sem dificuldade; 6 melhorias aplicadas). | Teste moderado formal com 5 usuários reais por perfil da JLL (técnico no celular de luvas em `≤ 30 s` / `≤ 3 toques` e tarefas do consultor ESG, seção 3.3.3.1). |
+| [**RNF04**](#rnf04) | Usabilidade (`≥ 80%` sem ajuda; Técnico em `≤ 30 s` e `≤ 3 toques` de luvas). | PWA responsivo/bilíngue por perfil, Luna, LCD, 5 LEDs, buzzer `BZ1`, botão+RC. | **Parcial (validação preliminar):** `telas.test.js`, 9 arquivos de teste no frontend (incluindo acessibilidade e contraste em `src/frontend/tests/a11y/`), [CT44](#ct44), [CT45](#ct45), [CT57](#ct57), seção 3.4.4.7 e rodada de testes de usuário da Sprint 5 (seção 3.4.5.5: `15/18 = 83,3%` sem dificuldade; 6 melhorias aplicadas). | Teste moderado formal com 5 usuários reais por perfil da JLL (técnico no celular de luvas em `≤ 30 s` / `≤ 3 toques` e tarefas do consultor ESG, seção 3.3.3.1). |
 | [**RNF05**](#rnf05) | Recuperação sem perda nem duplicidade sob quedas até 24 h (`≥ 95%` entregas). | *Watchdog* de 20 s, microSD FIFO, fila RAM de 5.000 mensagens, Docker `restart`, `uq_telemetry_dedup`, `sw.js`. | [CT25](#ct25), [CT34](#ct34), [CT35](#ct35), [CT49](#ct49), [CT54](#ct54), [CS05](#cs05), [CS06](#cs06), `sync`/`ingestao`/`idempotencia.test.js` e 35 testes SQL. | 5 quedas de 10 minutos, 1 queda de 24 horas e taxa de entrega em 24 horas. |
 | [**RNF06**](#rnf06) | Segurança ponta a ponta (TLS/ACL, HTTPS, RBAC, OAuth, 2FA, RLS, 180 dias, CI). | EMQX TLS/ACL, `RLS`, `user_mfa`, `authService.js`, `mfaService.js`, `helmet`/CSRF, `retencao-auditoria.sql`, `.gitlab-ci.yml`. | [CT47](#ct47), `auth`/`googleOAuth`/`googleOAuthHttp`/`mfa`/`sessao`/`perfis`/`idempotencia`/`nuvemConfig.test.js` e CI. | Roteiro integrado (seção 3.3.3.2) no ambiente publicado Render+Vercel e validação de `TRUST_PROXY`. |
-| [**RNF07**](#rnf07) | Limiares em `≤ 5 min` sem regravar firmware, cobertura `≥ 70%` e modularidade. | `sensor.h`, backend em camadas, `asset_thresholds` (`limitesService.js`), 223 + 35 testes. | `limites.test.js`, 223 testes no backend e 35 testes SQL/PGlite. | Relatório de cobertura (`≥ 70%`), cronometragem de `≤ 5 min` e teste em edifício apenas com HVAC. |
+| [**RNF07**](#rnf07) | Limiares em `≤ 5 min` sem regravar firmware, cobertura `≥ 70%` e modularidade. | `sensor.h`, backend em camadas, `asset_thresholds` (`limitesService.js`), 226 + 35 testes e 9 arquivos de teste no frontend. | `limites.test.js`, 226 testes no backend, 9 arquivos de teste no frontend (`src/frontend/**/*.test.ts*`) e 35 testes SQL/PGlite. | Relatório de cobertura (`≥ 70%`), cronometragem de `≤ 5 min` e teste em edifício apenas com HVAC. |
 | [**RNF08**](#rnf08) | Instalação em `≤ 30 min` não invasiva, novo edifício sem código, PWA `≥ 360 px` e Docker. | `sensor.h`, portal Wi-Fi, Docker *multi-stage*, esquema *multi-tenant*, PWA (`manifest.webmanifest`, `sw.js`). | Inclusão modular (`MPU-6050`, `TUF-2000M`), PWA e `nuvemConfig.test.js`. | Cronometragem 3×`≤ 30 min`, galpão e ativo novo por cadastro e matriz multi-navegador real. |
 
 <div align="center">
@@ -2457,7 +2457,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 &nbsp;&nbsp;&nbsp;&nbsp;**Declaração explícita de abrangência:** todos os seis pontos levantados na avaliação da arquitetura da Sprint 3 (`FB01` a `FB06`), todos os cinco pontos levantados na avaliação da arquitetura da Sprint 4 (`FB07` a `FB11`) e as três diretrizes técnicas complementares (`FB12` a `FB14`) foram tratados de forma objetiva em diagramas, texto técnico, código e testes. Não houve solicitações adicionais de alteração arquitetural em outras avaliações anteriores além dos itens registrados no Quadro 10f.
 
 <div align="center">
-<sub>Quadro 10f – Matriz de rastreabilidade do atendimento aos feedbacks de instrutores e orientadora (Sprints 3 e 4 → Arquitetura Refinada)</sub>
+<sub>Quadro 10f – Matriz de rastreabilidade do atendimento aos feedbacks de instrutores e orientadora (Arquitetura da Solução e do Protótipo → Arquitetura Refinada)</sub>
 </div>
 
 | ID | Origem / Sprint | Ponto Levantado | Ajuste Realizado (Arquitetura, Documentação, Código e Testes) | Onde Consultar / Evidência Verificável |
@@ -2481,14 +2481,14 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;**Síntese da conferência cruzada (seções 2, 3.3.1–3.3.7 e 3.4):** todos os blocos das Figuras 11d e 11e correspondem diretamente aos componentes da Tabela 11 (seção 3.3.6), ao manual técnico ([TemplateManual.md](TemplateManual.md)), aos contratos do banco ([`schema.sql`](../database/schema.sql) e [`fechamento-diario.sql`](../database/fechamento-diario.sql)) e aos serviços implementados em `src/`, atualmente validados pela suíte automatizada de backend (`src/backend/tests/`, com **223 testes** — evoluída a partir dos 214 da Sprint 4 com a cobertura adicional de sugestões e período de referência da Luna, contador regressivo da janela de 30 min e validações de sincronização/comando), pelas **35 conferências SQL/PGlite** (`database/testes/`), pelos testes de bancada ([CT26](#ct26)–[CT55](#ct55)) e pelos seis cenários integrados ([CS01](#cs01)–[CS06](#cs06)). As pendências abertas para validação final em nuvem e piloto em campo (seções 3.4.5 e 4) permanecem explicitadas na Tabela 11a sem omissões.
+&nbsp;&nbsp;&nbsp;&nbsp;**Síntese da conferência cruzada (seções 2, 3.3.1–3.3.7 e 3.4):** todos os blocos das Figuras 11d e 11e correspondem diretamente aos componentes da Tabela 11 (seção 3.3.6), ao manual técnico ([TemplateManual.md](TemplateManual.md)), aos contratos do banco ([`schema.sql`](../database/schema.sql) e [`fechamento-diario.sql`](../database/fechamento-diario.sql)) e aos serviços implementados em `src/`, atualmente validados pela suíte automatizada de backend (`src/backend/tests/`, com **226 testes** — evoluída a partir dos 214 da Sprint 4 com a cobertura adicional de sugestões e período de referência da Luna, contador regressivo da janela de 30 min e validações de sincronização/comando), pelos **9 arquivos de teste do frontend** (`src/frontend/**/*.test.ts*`, incluindo acessibilidade e contraste), pelas **35 conferências SQL/PGlite** (`database/testes/`), pelos testes de bancada e complementares ([CT26](#ct26)–[CT58](#ct58)) e pelos seis cenários integrados ([CS01](#cs01)–[CS06](#cs06)). As pendências abertas para validação final em nuvem e piloto em campo (seções 3.4.5 e 4) permanecem explicitadas na Tabela 11a sem omissões.
 
 ---
 
 
 ## 3.4. Resultados
 
-### 3.4.1. Protótipo Inicial do Projeto usando o Simulador Wokwi (sprint 1)
+### 3.4.1. Protótipo Inicial do Projeto usando o Simulador Wokwi
 
 **Link do protótipo no Wokwi:** [https://wokwi.com/projects/478420812394755073](https://wokwi.com/projects/478420812394755073)
 
@@ -2653,7 +2653,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 <div align="center">
 <sub>Figura 12 – Circuito do protótipo HVAC-01 + AGUA-01 no Wokwi</sub><br>
-<img src="../assets/computacao/prototipo-wokwi/circuito-wokwi-hvac01-agua01.png" width="100%"><br>
+<img src="../assets/computacao/prototipo-wokwi/circuito-wokwi-hvac01-agua01.png" alt="Circuito do protótipo inicial HVAC-01 e AGUA-01 montado no simulador Wokwi" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
@@ -2665,7 +2665,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 <div align="center">
 <sub>Figura 13 – Execução da arquitetura inicial do código no Wokwi</sub><br>
-<img src="../assets/computacao/prototipo-wokwi/arquitetura-inicial.png" width="100%"><br>
+<img src="../assets/computacao/prototipo-wokwi/arquitetura-inicial.png" alt="Execução da arquitetura inicial do código do protótipo no simulador Wokwi" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
@@ -2677,7 +2677,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 <div align="center">
 <sub>Figura 14 – Comportamento do protótipo durante uma falha de sensor no Wokwi</sub><br>
-<img src="../assets/computacao/prototipo-wokwi/comportamento-funcional.png" width="100%"><br>
+<img src="../assets/computacao/prototipo-wokwi/comportamento-funcional.png" alt="Comportamento funcional do protótipo no Wokwi durante simulação de falha de sensor" width="100%"><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
@@ -3087,7 +3087,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;Todos os casos foram executados no Wokwi e aprovados. Os prazos foram medidos pelos horários do Serial Monitor, que seguem o relógio do ESP32 e não dependem da velocidade da simulação no navegador.
 
-### 3.4.2. Protótipo Físico do Projeto (offline) (sprint 2)
+### 3.4.2. Protótipo Físico do Projeto (offline)
 
 #### 3.4.2.1. Objetivo e evolução do protótipo
 
@@ -3115,7 +3115,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;A montagem utiliza condicionamento do sinal do sensor e resistores individuais nos LEDs. A lista de materiais, a pinagem, os valores dos resistores, a adequação do sinal e as instruções de alimentação estão no [guia de montagem](outros/montagem-prototipo-fisico.md#materiais-e-conexões), junto às ligações dos demais componentes.
+&nbsp;&nbsp;&nbsp;&nbsp;A montagem do protótipo físico em bancada (Figura 15) utiliza condicionamento do sinal do sensor e resistores individuais nos LEDs. A lista de materiais, a pinagem, os valores dos resistores, a adequação do sinal e as instruções de alimentação estão no [guia de montagem](outros/montagem-prototipo-fisico.md#materiais-e-conexões), junto às ligações dos demais componentes.
 
 <div align="center">
 <sub>Figura 15 – Protótipo físico de bancada com ESP32, LCD, módulo microSD e cinco LEDs</sub><br>
@@ -3594,7 +3594,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;Não foi incluído caso de teste para o detector de bomba ligada sem pulsos, porque ele não foi implementado.
 
-### 3.4.3. Protótipo do Projeto com MQTT e I2C (sprint 3)
+### 3.4.3. Protótipo do Projeto com MQTT e I2C
 
 &nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, o protótipo físico da seção 3.4.2 recebe cinco sensores (Figura 16):
 
@@ -3605,7 +3605,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 - **Sensor de tensão (`ZMPT101B`):** mede a tensão da rede e completa o sensor de energia no cálculo da potência (`GPIO 36`).
 
 <div align="center">
-<sub>Figura 16 – Protótipo de bancada com todos os sensores da sprint 3</sub><br>
+<sub>Figura 16 – Protótipo de bancada com todos os sensores integrados (MQTT e I2C)</sub><br>
 <a href="../assets/computacao/prototipo-mqtt/prototipo-completo.jpg"><img src="../assets/computacao/prototipo-mqtt/prototipo-completo.jpg" alt="Protótipo de bancada com ESP32, LEDs, botão, LCD I2C, módulo microSD e os sensores de vazão, vazamento, corrente, tensão, temperatura e umidade e presença" width="420"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -3913,7 +3913,9 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;Cada toque no botão publica em `{base}/evento/botao` o número do acionamento, a tela exibida no LCD e a hora. O dispositivo assina `{base}/comando` e `{base}/comando/buzzer` (e, a partir da sprint 4, `{base}/sync/resposta`, da sincronização do cartão), aceitando dois comandos JSON: `{"comando":"led_alerta","acao":"ligar"}` / `{"comando":"led_alerta","acao":"desligar"}`, que liga ou desliga o alerta nos LEDs já montados (o LED amarelo S02 passa a piscar a cada 0,5 s com o verde aceso; nas demais combinações o amarelo fica fixo, então o alerta não se confunde com as falhas, e com outras falhas ativas ele entra no rodízio das combinações), e `{"comando":"buzzer","acao":"on","alerta_id":"<id>"}` / `{"comando":"buzzer","acao":"off"}` (`alerta_id` opcional; aceitando também `"ON"`/`"OFF"` e `"ligar"`/`"desligar"`), que liga o buzzer ativo no `GPIO 13` por **5 segundos** com desligamento automático não bloqueante (ou desliga imediatamente ao receber `off`), verificando antes se o estado já era o pedido ou se aquele mesmo `alerta_id` já concluiu o ciclo de 5 s. A mensagem recebida passa da tarefa do MQTT para o `loop()` por uma fila e só ali é validada: texto que não é JSON, campo ausente, comando ou ação desconhecidos, mensagem vazia ou com mais de 128 bytes são ignorados, com uma linha na serial e sem alterar nenhum LED nem o buzzer ([**RF06**](#rf06)). A partir da sprint 5, cada mensagem leva o tópico de origem: `{base}/comando` só aceita `led_alerta` e `{base}/comando/buzzer` só aceita `buzzer`, para que uma ACL por tópico isole de fato as duas saídas. Só uma mensagem inteira chega à execução: uma que chegue em pedaços é descartada antes de qualquer GPIO. A fila tem 4 posições e, quando enche, descarta a ordem mais antiga, porque a última é a que vale. Cada descarte é publicado em `{base}/evento/comando` e gravado pelo backend na auditoria (`audit_logs`, ação `comando_descartado`).
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na reconexão, o broker reentrega as mensagens retidas, marcadas como retidas. O firmware segue uma regra por tipo de comando. O LED de alerta é um estado persistente e é restaurado. No buzzer, só o `off` retido é aplicado. Um `on` (toque de 5 s) ou um `bipe` retidos são eventos de quando foram publicados e não tocam de novo. Um toque em curso desliga sozinho em 5 s (e o aviso em bipes, também em 5 s), por um temporizador do `loop()` que não depende da rede: a perda do Wi-Fi ou do broker durante o toque não impede o desligamento. Na resposta da sincronização, o pedido leva um número aleatório (`pedido`), novo a cada envio, e o backend o devolve. O ESP32 só aceita a resposta com o número do pedido em curso, enquanto espera por ela, e descarta uma resposta antiga, repetida ou de outro cliente. O alerta visual nos LEDs também liga quando a temperatura do ambiente chega a 35 °C, limiar de bancada avaliado no próprio ESP32. Na operação, os limiares por ativo ficam na plataforma, que envia `led_alerta` retido em `{base}/comando` para alertas de Atenção e Crítico e envia `buzzer` (`on`/`off`) retido em `{base}/comando/buzzer` para alertas de severidade Crítico, garantindo sincronização mesmo após quedas de rede ou reinício do ESP32 ([**RF08**](#rf08)).
+&nbsp;&nbsp;&nbsp;&nbsp;Na reconexão, o broker reentrega as mensagens retidas, marcadas como retidas. O firmware segue uma regra por tipo de comando. O LED de alerta é um estado persistente e é restaurado. No buzzer, só o `off` retido é aplicado. Um `on` (toque de 5 s) ou um `bipe` retidos são eventos de quando foram publicados e não tocam de novo. Um toque em curso desliga sozinho em 5 s (e o aviso em bipes, também em 5 s), por um temporizador do `loop()` que não depende da rede: a perda do Wi-Fi ou do broker durante o toque não impede o desligamento. Na resposta da sincronização, o pedido leva um número aleatório (`pedido`), novo a cada envio, e o backend o devolve. O ESP32 só aceita a resposta com o número do pedido em curso, enquanto espera por ela, e descarta uma resposta antiga, repetida ou de outro cliente. O alerta visual nos LEDs também liga quando a temperatura do ambiente chega a 35 °C, limiar de bancada avaliado no próprio ESP32. Na operação, os limiares por ativo ficam na plataforma, que envia `led_alerta` retido em `{base}/comando` para alertas de Atenção e Crítico e envia `buzzer` `on` sem retenção (com `ts` e `alerta_id`) e `buzzer` `off` retido em `{base}/comando/buzzer` para alertas de severidade Crítico, evitando reentrega sonora e falsos-positivos na auditoria após quedas de rede ou reinício do ESP32 ([**RF08**](#rf08)).
+
+&nbsp;&nbsp;&nbsp;&nbsp;No hardening de segurança IoT da sprint 5 (card `#275`), os comandos transitórios de buzzer (`on` e `bipe`, publicados com `retain: false`) passaram a incluir *timestamp* Unix (`ts`) para validação de janela temporal (`TTL_COMANDO_TRANSITORIO_S = 60 s` quando o NTP está sincronizado) e deduplicação em buffers circulares de 8 entradas (`bipesRecentes` e `alertasBuzzerConcluidos`, validado antes de interromper bipes ativos e bloqueando *replay* mesmo em alertas intercalados), com rejeição de payloads grandes/fragmentados antes de ocupar a fila de 4 posições, publicação estruturada de `motivo` e `origem` em `{base}/evento/comando` → `audit_logs` e registro na Serial do tempo de desligamento automático offline (`saida=LOW, wifi=OFF, mqtt=OFF`). Adicionalmente, `{base}/sync/resposta` passou a recusar mensagens retidas (com `retain: false` explícito no backend e zeragem de `pedidoAtual` após consumo ou nova sessão), o canal de comandos ganhou prazo máximo não bloqueante (`PRAZO_SUBACK_MS = 10 s` via `esp_mqtt_client_enqueue` com `portMUX_TYPE` → `sem_comando`), e o portal Wi-Fi passou a validar `Host` obrigatório tanto em `GET` (redirecionamento `302` contra DNS rebinding) quanto em `POST`, validar `Origin` e `Referer`, exigir `POST` autenticado com token de sessão de 128 bits (`32` hex rotacionado após salvar) em todas as rotas mutáveis (`/salvar`, `/usar`, `/procurar`, `/novo`, retornando `HTTP 405` em `GET`) e aplicar cabeçalhos defensivos (`CSP`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Cache-Control: no-store`). A suíte de testes C++ versionada (`src/firmware/prototipo-fisico/tests/`), a matriz completa de riscos/controles e o roteiro de bancada estão documentados em [`validacao_seguranca_rnf06_card204.md`](outros/validacao_seguranca_rnf06_card204.md).
 
 &nbsp;&nbsp;&nbsp;&nbsp;Nesta etapa, os LEDs ganharam estas combinações, além das da Tabela 19:
 
@@ -3940,7 +3942,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 - **Identificadores provisórios:** `predio-01`, `bancada-01` e `esp32-bancada-01` valem até o cadastro dos ativos ([**RF02**](#rf02));
 - **Memória:** com todos os sensores e a rede, o firmware ocupa 87% da flash, e as próximas funções podem exigir outro esquema de partição;
 - **Alerta local:** o alerta por temperatura (35 °C) não tem caso de teste nesta etapa;
-- **Ingestão na plataforma:** a ingestão no Supabase, a validação `RF06`/`RN08`, a sincronização do microSD e a desduplicação estão implementadas no backend (`src/backend`), com **223 testes automatizados** (+ 35 testes SQL/PGlite) e todos os seis cenários integrados ([CS01](#cs01) a [CS06](#cs06)) aprovados, incluindo a conferência entre LCD e painel no [CS03](#cs03).
+- **Ingestão na plataforma:** a ingestão no Supabase, a validação `RF06`/`RN08`, a sincronização do microSD e a desduplicação estão implementadas no backend (`src/backend`), com **226 testes automatizados** (+ 9 arquivos de teste no frontend e 35 testes SQL/PGlite) e todos os seis cenários integrados ([CS01](#cs01) a [CS06](#cs06)) aprovados, incluindo a conferência entre LCD e painel no [CS03](#cs03).
 
 #### 3.4.3.25. Ambiente de teste
 
@@ -4354,7 +4356,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 </details>
 
-### 3.4.4. Protótipo Físico do Projeto (online) (sprint 4)
+### 3.4.4. Protótipo Físico do Projeto (online)
 
 &nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 4, o protótipo físico do EcoFluxo (Figura 24) integrou a bancada ao painel web (Figura 25). O ESP32 coleta as medições dos sensores, exibe as leituras no LCD, grava os dados no cartão microSD e publica a telemetria no broker EMQX Cloud por MQTT. O backend valida as mensagens e armazena as leituras no Supabase. O painel apresenta as medições, o estado dos ativos e os alertas.
 
@@ -4363,7 +4365,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 &nbsp;&nbsp;&nbsp;&nbsp;Os cenários CS01 a CS06 documentam a operação normal, a geração de alertas, a conferência das leituras de energia e a recuperação após falhas de sensor ou de comunicação. Cada cenário descreve a configuração da bancada, a ação executada e a resposta esperada. Os diagramas de sequência UML mostram como o dispositivo e a plataforma interagem em cada caso.
 
 <div align="center">
-<sub>Figura 24 – Protótipo físico completo do EcoFluxo na Sprint 4</sub><br>
+<sub>Figura 24 – Protótipo físico completo do EcoFluxo em operação online</sub><br>
 <img src="../assets/computacao/prototipo-online/prototipo-completo.jpeg" alt="Bancada do EcoFluxo com ESP32 na protoboard, display LCD, LEDs, sensores e medidor de vazão ultrassônico TUF-2000M" width="520"><br>
 <sup>Fonte: fotografia do grupo (2026).</sup>
 </div>
@@ -4877,15 +4879,19 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 - a validação do contexto e dos ajustes;
 - o fato de o consultor não receber a ficha de um alerta, mesmo que o id seja enviado.
 
-### 3.4.5. Protótipo Final do Projeto (sprint 5)
+### 3.4.5. Protótipo Final do Projeto
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o circuito da bancada foi distribuído entre uma placa-base e quatro módulos de circuito impresso. Ela concentra as ligações do ESP32 com o buzzer, o leitor microSD e os módulos de interface, energia, ambiente e água. O cartão é inserido no leitor, que se conecta ao `J3` da placa-base. Esta seção apresenta o projeto das placas e detalha a interface local, o módulo de energia, a placa-base, o módulo de ambiente e o módulo de água por pulso. Também reúne capturas dos dashboards, o vídeo de bancada, os retestes e os resultados dos testes de usabilidade.
+&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 5, o circuito da bancada foi distribuído entre uma placa-base e quatro módulos de circuito impresso. Ela concentra as ligações do ESP32 com o buzzer, o leitor microSD e os módulos de interface, energia, ambiente e água. O cartão é inserido no leitor, que se conecta ao `J3` da placa-base. Esta seção apresenta o projeto das placas e detalha a interface local, o módulo de energia, a placa-base, o módulo de ambiente e o módulo de água por pulso. Também reúne capturas dos dashboards, os vídeos demonstrativos (solução completa e bancada), os retestes, os casos de teste complementares e os resultados dos testes de usabilidade.
 
 #### 3.4.5.1. Placas de circuito impresso do protótipo físico
 
 ##### Projeto elétrico, layout e fabricação
 
-&nbsp;&nbsp;&nbsp;&nbsp;A tabela indica a função de cada placa, o conector usado na placa-base e os arquivos KiCad do esquemático e do layout.
+&nbsp;&nbsp;&nbsp;&nbsp;A Tabela 33a indica a função de cada placa, o conector usado na placa-base e os arquivos KiCad do esquemático e do layout.
+
+<div align="center">
+<sub>Tabela 33a – Placas de circuito impresso do protótipo físico e arquivos KiCad</sub>
+</div>
 
 | Placa | Função no protótipo | Esquemático elétrico | Layout |
 |---|---|---|---|
@@ -4895,6 +4901,10 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 | Ambiente | Conecta `AHT10`, `VL53L0X` e `MPU-6050` no barramento I2C secundário. Liga-se ao `J8`. | [Ambiente](../src/hardware/pcb/modulos/ambiente/modulo-ambiente.kicad_sch) | [Layout de ambiente](../src/hardware/pcb/modulos/ambiente/modulo-ambiente.kicad_pcb) |
 | Água por pulso | Conecta e condiciona o sinal do `YF-S201`. Liga-se ao `J10`. | [Água](../src/hardware/pcb/modulos/agua/modulo-agua.kicad_sch) | [Layout de água](../src/hardware/pcb/modulos/agua/modulo-agua.kicad_pcb) |
 
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
 &nbsp;&nbsp;&nbsp;&nbsp;A placa-base possui [arquivos próprios de usinagem](../src/hardware/cnc/placa-base/), e os quatro módulos foram reunidos em um [painel no KiCad](../src/hardware/pcb/painel-modulos/painel-modulos.kicad_pcb) com um [conjunto comum de arquivos CNC](../src/hardware/cnc/painel-modulos/). Nos dois conjuntos, cobre, contorno e furação foram exportados com o mesmo espelhamento para manter o alinhamento entre as camadas.
 
 ##### Placa de interface local
@@ -4903,7 +4913,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;A placa de interface recebe alimentação e sinais da placa-base pelo conector `J1`, ligado ao `J5` da placa-base, como previsto no projeto elétrico da Figura 33. Os LEDs `D1` a `D5`, usados para indicar a operação e as falhas locais ([**RF07**](#rf07)), têm resistores em série de 100 Ω no LED azul e 220 Ω nos demais. O botão `SW1` chega ao `GPIO 35` do ESP32 por um filtro RC formado por dois resistores de 10 kΩ e um capacitor de 100 nF, que reduz a trepidação do contato.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O `J2` conecta a placa de interface ao adaptador I2C do LCD 16×2. A ordem dos pinos no esquemático, a partir do pino 1, é `GND`, `+5 V`, `SDA` e `SCL`. Antes de conectar o visor ao ESP32, confira o nível de `SDA` e `SCL`. Se o adaptador tiver resistores de pull-up para 5 V, use um conversor de nível bidirecional entre o adaptador e o ESP32. [Guia de montagem do LCD](outros/montagem-prototipo-fisico.md#display-lcd-i2c)
+&nbsp;&nbsp;&nbsp;&nbsp;O `J2` conecta a placa de interface ao adaptador I2C do LCD 16×2. A ordem dos pinos no esquemático, a partir do pino 1, é `GND`, `+5 V`, `SDA` e `SCL`. Antes de conectar o visor ao ESP32, confira o nível de `SDA` e `SCL`. Se o adaptador tiver resistores de pull-up para 5 V, use um conversor de nível bidirecional entre o adaptador e o ESP32; consulte também o [guia de montagem do LCD](outros/montagem-prototipo-fisico.md#display-lcd-i2c).
 
 <div align="center">
 <sub>Figura 33 – Esquemático elétrico da placa de interface local</sub><br>
@@ -4945,7 +4955,11 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 ##### Placa-base
 
-&nbsp;&nbsp;&nbsp;&nbsp;A placa-base reúne o ESP32, o leitor microSD e o buzzer, além de distribuir alimentação e sinais aos módulos do protótipo. O ESP32 encaixa-se nas duas barras centrais, `J1` e `J2`. A Figura 39 apresenta as ligações do projeto, e as Figuras 40 e 41 mostram a montagem em bancada e a face do cobre.
+&nbsp;&nbsp;&nbsp;&nbsp;A placa-base reúne o ESP32, o leitor microSD e o buzzer, além de distribuir alimentação e sinais aos módulos do protótipo (Tabela 33b). O ESP32 encaixa-se nas duas barras centrais, `J1` e `J2`. A Figura 39 apresenta as ligações do projeto, e as Figuras 40 e 41 mostram a montagem em bancada e a face do cobre.
+
+<div align="center">
+<sub>Tabela 33b – Conectores da placa-base e módulos associados</sub>
+</div>
 
 | Conector | Componente ou módulo |
 |---|---|
@@ -4957,6 +4971,10 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 | `J8` | Módulo de ambiente |
 | `J9` | Sensor de vazamento |
 | `J10` | Módulo de água por pulso |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 <div align="center">
 <sub>Figura 39 – Esquemático elétrico da placa-base</sub><br>
@@ -4972,13 +4990,21 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 ##### PCB do módulo de ambiente
 
-&nbsp;&nbsp;&nbsp;&nbsp;O módulo de ambiente reúne três sensores no barramento I²C secundário do ESP32 (`Wire1`), compartilhando alimentação de 3,3 V, terra e as linhas `SCL` e `SDA`. O `J1` do módulo liga-se ao `J8` da placa-base, pino a pino. A ordem a partir do pino 1 é `GND`, `+3,3 V`, `SCL` e `SDA`.
+&nbsp;&nbsp;&nbsp;&nbsp;O módulo de ambiente reúne três sensores no barramento I²C secundário do ESP32 (`Wire1`), conforme a Tabela 33c, compartilhando alimentação de 3,3 V, terra e as linhas `SCL` e `SDA`. O `J1` do módulo liga-se ao `J8` da placa-base, pino a pino. A ordem a partir do pino 1 é `GND`, `+3,3 V`, `SCL` e `SDA`.
+
+<div align="center">
+<sub>Tabela 33c – Soquetes e sensores do módulo de ambiente</sub>
+</div>
 
 | Soquete | Sensor | Grandeza medida |
 |---|---|---|
 | `U1` (4 pinos) | AHT10 | Temperatura e umidade do ar |
 | `U2` (6 pinos) | VL53L0X | Distância |
 | `U3` (8 pinos) | MPU-6050 (GY-521) | Aceleração |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 &nbsp;&nbsp;&nbsp;&nbsp;A Figura 42 mostra as conexões do barramento. As Figuras 43 e 44 registram os três sensores encaixados e as trilhas fresadas na face do cobre.
 
@@ -4997,12 +5023,20 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 ##### PCB do módulo de água por pulso
 
-&nbsp;&nbsp;&nbsp;&nbsp;A PCB do módulo de água por pulso conecta o sensor de vazão `YF-S201` ao ESP32. O sensor recebe 5 V e gera pulsos conforme a água passa pela tubulação. Dois resistores de 10 kΩ formam um divisor que reduz a amplitude do sinal antes da leitura pelo `GPIO 27`, conforme a Figura 45.
+&nbsp;&nbsp;&nbsp;&nbsp;A PCB do módulo de água por pulso conecta o sensor de vazão `YF-S201` ao ESP32 (Tabela 33d). O sensor recebe 5 V e gera pulsos conforme a água passa pela tubulação. Dois resistores de 10 kΩ formam um divisor que reduz a amplitude do sinal antes da leitura pelo `GPIO 27`, conforme a Figura 45.
+
+<div align="center">
+<sub>Tabela 33d – Conectores e pinagem do módulo de água por pulso</sub>
+</div>
 
 | Conector | Ligação | Ordem a partir do pino 1 |
 |---|---|---|
 | `J1` | `J10` da placa-base, pino a pino | `GND`, `+5 V`, sinal de pulso após o divisor |
 | `J2` | Sensor `YF-S201` | `GND` (preto), `+5 V` (vermelho), saída de pulso (amarelo) |
+
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 <div align="center">
 <sub>Figura 45 – Esquemático elétrico da PCB do módulo de água por pulso</sub><br>
@@ -5021,12 +5055,16 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 ##### Visão geral da montagem em bancada
 
-&nbsp;&nbsp;&nbsp;&nbsp;A Figura 48 identifica os sensores, os módulos de comunicação e os componentes de interface na montagem em bancada do EcoFluxo. Os números sobre a foto correspondem à legenda abaixo.
+&nbsp;&nbsp;&nbsp;&nbsp;A Figura 48 identifica os sensores, os módulos de comunicação e os componentes de interface na montagem em bancada do EcoFluxo. Os números sobre a foto correspondem à legenda da Tabela 33e.
 
 <div align="center">
 <sub>Figura 48 – Montagem em bancada do protótipo físico com os componentes identificados</sub><br>
 <a href="../assets/computacao/prototipo-final/montagem-geral-anotada.svg"><img src="../assets/computacao/prototipo-final/montagem-geral-anotada.svg" alt="Montagem em bancada do EcoFluxo com onze marcações indicando sensores, placas e interface local" width="900"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
+<div align="center">
+<sub>Tabela 33e – Legenda dos componentes identificados na montagem em bancada</sub>
 </div>
 
 | Marcação | Componente | Função |
@@ -5043,6 +5081,9 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 | 10 | LCD I²C | Exibe medições e estados na bancada |
 | 11 | Adaptador XY-K485 | Faz a interface RS-485 entre o medidor ultrassônico e o ESP32 |
 
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 #### 3.4.5.2. Dashboards finais e acompanhamento operacional
 
@@ -5062,6 +5103,12 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
+&nbsp;&nbsp;&nbsp;&nbsp;A Tabela 33f reúne as capturas complementares das telas de fechamento D-1, indicadores ESG, exportação de dados e assistente Luna no celular.
+
+<div align="center">
+<sub>Tabela 33f – Telas complementares dos dashboards finais e do aplicativo móvel</sub>
+</div>
+
 | Tela complementar | O que a captura mostra |
 |---|---|
 | [Fechamento de ontem](../assets/computacao/prototipo-final/dashboard-fechamento.png) | Consolidação diária de energia, água, emissões e custo estimado, com indicação de medição parcial. |
@@ -5069,6 +5116,9 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 | [Exportar dados](../assets/computacao/prototipo-final/dashboard-exportacao.png) | Escolha entre Excel e CSV e pré-visualização dos registros selecionados. |
 | [Luna no celular](../assets/computacao/prototipo-final/dashboard-luna.jpeg) | Sugestões de perguntas e acesso ao alerta prioritário do técnico. |
 
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
 
 #### 3.4.5.3. Vídeo de funcionamento do protótipo final
 
@@ -5082,7 +5132,11 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 #### 3.4.5.4. Retestes e resposta às devolutivas
 
-&nbsp;&nbsp;&nbsp;&nbsp;Para responder às devolutivas sobre a operação em bancada, a tabela abaixo reúne os resultados de vazão e os retestes do microSD já registrados nos casos de teste. A Sprint 5 consolida essas evidências na documentação final.
+&nbsp;&nbsp;&nbsp;&nbsp;Para responder às devolutivas sobre a operação em bancada, a Tabela 33g reúne os resultados de vazão e os retestes do microSD já registrados nos casos de teste, consolidando essas evidências na documentação final.
+
+<div align="center">
+<sub>Tabela 33g – Retestes de vazão e microSD em resposta às devolutivas</sub>
+</div>
 
 | Caso | Resultado documentado |
 |---|---|
@@ -5090,9 +5144,13 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 | [CT34 — Cartão ausente, inserido e removido](#ct34) | **Aprovado no reteste.** A aquisição continuou sem cartão e a inserção retomou a gravação. Após a remoção e o ciclo previsto de desligamento, reinserção e religação, foram gravadas novas amostras sem apagar ou duplicar registros anteriores. |
 | [CT35 — Interrupção da linha MISO](#ct35) | **Aprovado no reteste.** O ESP32 continuou coletando com a linha MISO desconectada. Ao restabelecer a conexão, o Monitor Serial voltou a indicar `SD=OK` e a gravação foi retomada. |
 
+<div align="center">
+<sup>Fonte: elaborado pelos autores (2026).</sup>
+</div>
+
 &nbsp;&nbsp;&nbsp;&nbsp;Os [cenários CS01 a CS06 da seção 3.4.4](#cs01) registram a integração do ESP32 com o broker MQTT e o painel, incluindo a recuperação após interrupções pontuais. A Figura 50 registra a consulta da fila do técnico no celular sem conexão e a exibição de um alerta já escalonado.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A entrega final utiliza os ensaios já executados. Permanecem sem teste dedicado nesta entrega a validação integrada do MPU-6050 em repouso, vibração anômala e falha de leitura, a conferência da operação normal na tela móvel do técnico e a demonstração conjunta do alerta crítico, do buzzer, da confirmação pelo técnico e do escalonamento automático. Os ensaios de uma hora de comunicação MQTT e de retenção offline de até 24 horas no microSD também ficaram sem validação nesta entrega.
+&nbsp;&nbsp;&nbsp;&nbsp;Na seção 3.4.5.6, o [CT57](#ct57) registra a operação normal no celular do técnico e o [CT58](#ct58) registra o acionamento do buzzer em bancada. O [CT56](#ct56) documenta a falha de leitura do MPU-6050 na bancada. A validação da medição de vibração permanece pendente. O fluxo integrado do alerta crítico com confirmação pelo técnico e escalonamento automático permanece sem validação nesta entrega. Os ensaios de uma hora de comunicação MQTT e de retenção offline de até 24 horas no microSD também ficaram sem validação nesta entrega.
 
 
 #### 3.4.5.5. Testes de usuário e correções de usabilidade
@@ -5103,10 +5161,10 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 ##### Resultados por tarefa
 
-&nbsp;&nbsp;&nbsp;&nbsp;Foram registradas **18 execuções** distribuídas em seis tarefas: **15 (83,3%)** concluídas sem dificuldade (acima da meta de referência de `80%` do [**RNF04**](#rnf04), seção 3.3.3.1), **3 (16,7%)** concluídas com dificuldade e **nenhuma (0%)** falha ou abandono. A Tabela 33a resume os resultados obtidos.
+&nbsp;&nbsp;&nbsp;&nbsp;Foram registradas **18 execuções** distribuídas em seis tarefas: **15 (83,3%)** concluídas sem dificuldade (acima da meta de referência de `80%` do [**RNF04**](#rnf04), seção 3.3.3.1), **3 (16,7%)** concluídas com dificuldade e **nenhuma (0%)** falha ou abandono. A Tabela 33h resume os resultados obtidos.
 
 <div align="center">
-<sub>Tabela 33a: Síntese dos resultados dos testes de usuário por tarefa (Sprint 5)</sub>
+<sub>Tabela 33h – Síntese dos resultados dos testes de usuário por tarefa</sub>
 </div>
 
 | Tarefa avaliada | Perfil / Persona | Execuções | Sucesso sem dificuldade | Principal achado |
@@ -5125,10 +5183,10 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 ##### Melhorias aplicadas a partir dos feedbacks
 
-&nbsp;&nbsp;&nbsp;&nbsp;Com base nas ocorrências levantadas durante os testes, a equipe implementou seis melhorias diretas na plataforma, no firmware, na bancada e no manual. A Tabela 33b apresenta somente os feedbacks efetivamente tratados e explica como cada alteração foi feita.
+&nbsp;&nbsp;&nbsp;&nbsp;Com base nas ocorrências levantadas durante os testes, a equipe implementou seis melhorias diretas na plataforma, no firmware, na bancada e no manual. A Tabela 33i apresenta somente os feedbacks efetivamente tratados e explica como cada alteração foi feita.
 
 <div align="center">
-<sub>Tabela 33b: Feedbacks dos testes de usuário efetivamente alterados na Sprint 5</sub>
+<sub>Tabela 33i – Feedbacks dos testes de usuário efetivamente alterados</sub>
 </div>
 
 | Feedback dos testes | Como foi alterado | Onde conferir |
@@ -5146,13 +5204,15 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 ##### Registros fotográficos
 
+&nbsp;&nbsp;&nbsp;&nbsp;As Figuras 50a, 50b, 50c e 50d registram a execução presencial da rodada de testes com usuários nas estações da plataforma web, da bancada física IoT e do Manual de Instruções.
+
 <details>
 <summary><strong>Abrir registros fotográficos da rodada de testes com usuários (4 fotos)</strong></summary>
 
 <br>
 
 <div align="center">
-<sub>Figura 44a: Visão geral da rodada de testes em sala</sub> &nbsp; · &nbsp; <sub>Figura 44b: Teste da plataforma web (alertas e Luna)</sub><br>
+<sub>Figura 50a – Visão geral da rodada de testes em sala</sub> &nbsp; · &nbsp; <sub>Figura 50b – Teste da plataforma web (alertas e Luna)</sub><br>
 <a href="../assets/ux/testes-usuario/teste-usuario-06-visao-geral-rodada-sala.jpg"><img src="../assets/ux/testes-usuario/teste-usuario-06-visao-geral-rodada-sala.jpg" alt="Visão geral da rodada de testes de usuário em sala com agenda projetada e estações de teste" width="340"></a> &nbsp; <a href="../assets/ux/testes-usuario/teste-usuario-01-plataforma-alertas.jpg"><img src="../assets/ux/testes-usuario/teste-usuario-01-plataforma-alertas.jpg" alt="Participante testando a tela de alertas da plataforma EcoFluxo sob observação da equipe" width="340"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5160,7 +5220,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <br>
 
 <div align="center">
-<sub>Figura 44c: Acionamento da bancada física IoT</sub> &nbsp; · &nbsp; <sub>Figura 44d: Leitura e síntese do Manual de Instruções</sub><br>
+<sub>Figura 50c – Acionamento da bancada física IoT</sub> &nbsp; · &nbsp; <sub>Figura 50d – Leitura e síntese do Manual de Instruções</sub><br>
 <a href="../assets/ux/testes-usuario/teste-usuario-02-bancada-iot-botao.jpg"><img src="../assets/ux/testes-usuario/teste-usuario-02-bancada-iot-botao.jpg" alt="Participante acionando o botão físico na bancada IoT com medidor ultrassônico TUF-2000M" width="340"></a> &nbsp; <a href="../assets/ux/testes-usuario/teste-usuario-04-manual-leitura-desenho.jpg"><img src="../assets/ux/testes-usuario/teste-usuario-04-manual-leitura-desenho.jpg" alt="Participante lendo o Manual de Instruções no computador para a tarefa de compreensão" width="340"></a><br>
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
@@ -5171,17 +5231,73 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;Conforme previsto na seção 3.3.3.1, por ter sido conduzida em sala com estudantes do Inteli (letramento digital superior ao do técnico em campo), com a Tarefa 2 executada em computador (sem luvas nem cronometragem formal de `≤ 30 s` e `≤ 3 toques`) e sem as tarefas de exportação e comparação ESG do Consultor, esta rodada caracteriza-se como **validação preliminar** do [**RNF04**](#rnf04). A validação formal com cinco usuários reais por perfil da JLL permanece recomendada para o piloto (seção 4).
 
+#### 3.4.5.6. Casos de teste complementares do protótipo físico
+
+&nbsp;&nbsp;&nbsp;&nbsp;Os casos abaixo registram os procedimentos, resultados e evidências da sinalização de falha do MPU-6050, da operação normal no celular do técnico e do acionamento sonoro do buzzer.
+
+<a id="ct56"></a>
+
+<details>
+<summary><strong>CT56 - FÍSICO - Sinalização de falha de leitura do MPU-6050 | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **Objetivo** | Verificar se o protótipo sinaliza a falha de leitura do MPU-6050 na montagem em bancada. |
+| **Pré-condições** | ESP32 ligado, MPU-6050 instalado no módulo de ambiente e Monitor Serial disponível. |
+| **Procedimento** | 1. Mostrar em vídeo o MPU-6050 encaixado no módulo de ambiente.<br>2. Mostrar no Monitor Serial a inicialização do protótipo e a mensagem de falha de leitura, se exibida. Caso a indicação esteja no painel ou LCD, registrar essa tela junto à montagem. |
+| **Resultado esperado e critério de aprovação** | Em condição de falha, o protótipo exibe uma indicação identificável de ausência de leitura válida de vibração no Monitor Serial, no LCD ou no painel. |
+| **Resultado observado / Status** | **Aprovado conforme a validação da equipe.** A equipe registrou a ausência de leitura válida de vibração na montagem em bancada e considerou o vídeo como evidência do ensaio de falha. |
+| **Evidência** | [Vídeo do CT56 — montagem e Monitor Serial](../assets/computacao/prototipo-final/ct57-mpu6050.mp4). A gravação mostra o módulo de ambiente e a saída serial da bancada. A falha específica do MPU-6050 foi registrada conforme o relato da equipe. |
+
+
+</details>
+
+<a id="ct57"></a>
+
+<details>
+<summary><strong>CT57 - INTEGRADO - Operação normal no celular do técnico | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **Objetivo** | Complementar o [CS01](#cs01), verificando a consulta de um ativo em operação normal pelo perfil de técnico em um celular. |
+| **Pré-condições** | Celular conectado à internet, conta de técnico com acesso à bancada e ESP32 transmitindo leituras válidas para pelo menos um ativo em estado Normal. |
+| **Procedimento** | 1. Abrir o EcoFluxo no navegador do celular e entrar com a conta de técnico.<br>2. Na tela inicial, localizar o ativo na área de estado dos ativos e conferir seu estado e a leitura disponível, com a unidade quando exibida.<br>3. Aguardar dois ciclos de coleta e conferir se a tela continua online e se a leitura ou a indicação de atualização acompanha os dados recebidos. Comparar com a telemetria ou a referência do mesmo ativo e período. |
+| **Resultado esperado** | A interface abre no perfil de técnico e mostra o ativo da bancada em estado Normal. A leitura exibida corresponde à referência do mesmo período, respeitado o arredondamento da interface, e o painel atualiza os dados durante a operação. |
+| **Critério de aprovação** | Identificar o ativo, seu estado Normal e a leitura no celular, com evidência de atualização durante o teste. |
+| **Evidência** | [Vídeo do CT57 — operação no celular do técnico](https://youtube.com/shorts/eyWtqCZpbuE?feature=share) |
+| **Resultado obtido / Status** | **Aprovado.** Conforme o relato da equipe, a interface abriu com o perfil de técnico, exibiu o ativo da bancada em estado Normal e apresentou a leitura e sua atualização conforme o esperado. |
+
+</details>
+
+
+<a id="ct58"></a>
+
+<details>
+<summary><strong>CT58 - FÍSICO - Acionamento sonoro do buzzer em bancada | Aprovado</strong></summary>
+
+| Campo | Descrição |
+|---|---|
+| **Objetivo** | Verificar o acionamento sonoro do buzzer instalado na placa-base. |
+| **Pré-condições** | Protótipo ligado e buzzer conectado. |
+| **Procedimento** | Provocar o acionamento do buzzer na bancada e gravar o som com a placa-base visível. |
+| **Resultado esperado e critério de aprovação** | O buzzer emite um sinal sonoro audível, registrado em vídeo com a bancada visível. |
+| **Evidência** | [Vídeo do CT58 — acionamento do buzzer](../assets/computacao/prototipo-final/ct59-buzzer.mp4). |
+| **Resultado obtido / Status** | **Aprovado quanto ao acionamento sonoro.** O trecho registra o apito com a placa-base visível. |
+
+</details>
+
+
 # <a name="c4"></a>4. Conclusões e Recomendações
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na Sprint 4, o EcoFluxo demonstrou em bancada a integração entre a coleta do ESP32, o registro local no microSD, a publicação por MQTT no EMQX Cloud, o armazenamento no Supabase e a visualização no painel web. No [CS01](#cs01), os quatro ativos permaneceram no estado Normal durante 12 ciclos, e os valores do painel coincidiram com os do LCD. No [CS02](#cs02), a temperatura acima do limiar cadastrado gerou um único alerta de Atenção e acionou o LED da bancada. No [CS03](#cs03), a tensão, a corrente e a potência ativa exibidas no painel coincidiram com as do LCD em cinco ciclos.
+&nbsp;&nbsp;&nbsp;&nbsp;O EcoFluxo atende, em bancada, ao objetivo de transformar medições de água, energia e condições dos ativos em informações que a equipe de *Facilities* pode acompanhar e usar na triagem de alertas. O ESP32 coleta as leituras, mantém um registro local no microSD e envia a telemetria por MQTT para o painel. Nos cenários [CS01](#cs01) e [CS03](#cs03), os valores exibidos no LCD e no painel coincidiram nas condições ensaiadas. No [CS02](#cs02), uma leitura de temperatura acima do limiar gerou um alerta de Atenção e acionou o LED da bancada. Os [CS04](#cs04), [CS05](#cs05) e [CS06](#cs06) mostraram que a solução distingue uma falha de sensor de uma perda de comunicação e retoma o recebimento da telemetria após a reconexão.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os testes de falha mostraram como o sistema diferencia uma leitura inválida de uma interrupção da comunicação. No [CS04](#cs04), a desconexão do sensor de temperatura foi sinalizada no dispositivo e no painel, enquanto os demais sensores continuaram operando. Nos [CS05](#cs05) e [CS06](#cs06), o painel indicou a perda de comunicação e voltou a receber telemetria após a reconexão, sem reiniciar o ESP32. Esses resultados sustentam o uso do protótipo para acompanhar o estado dos ativos e apoiar a triagem de alertas nas condições ensaiadas.
+&nbsp;&nbsp;&nbsp;&nbsp;Os resultados das seções 3.4.4 e 3.4.5 delimitam o que já foi demonstrado. Nos retestes [CT34](#ct34) e [CT35](#ct35), a aquisição continuou durante as falhas de acesso ao microSD e a gravação foi retomada após o restabelecimento. No [CT27](#ct27), o YF-S201 indicou 0,866 L para 1,000 L de referência, com erro de 13,4%, dentro da tolerância de bancada de ±15% definida após o ensaio. O medidor ultrassônico TUF-2000M também foi aprovado em bancada no [CT55](#ct55), enquanto os casos complementares da seção 3.4.5.6 registraram a sinalização de falha do MPU-6050 ([CT56](#ct56)), a operação normal no celular do técnico ([CT57](#ct57)) e o acionamento sonoro do buzzer em bancada ([CT58](#ct58)). A precisão das medições em campo, a estabilidade prolongada do MQTT (1 h) e a retenção offline de até 24 horas permanecem por validar. Também ficam para uma etapa futura a validação da medição de vibração no MPU-6050 e a demonstração completa do fluxo integrado de alerta crítico com confirmação pelo técnico e escalonamento automático.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Recomenda-se à JLL iniciar um piloto supervisionado em uma casa de máquinas, com poucos ativos e limiares aprovados pela equipe de *Facilities*. Antes de ampliar o uso, recomenda-se conferir as medições com instrumentos de referência e verificar a recuperação dos registros após interrupções prolongadas de rede. O piloto permitirá avaliar a confiabilidade das leituras e dos alertas antes do uso em decisões operacionais e relatórios de consumo.
+&nbsp;&nbsp;&nbsp;&nbsp;Na plataforma, o gestor acompanha o consumo e os alertas da bancada, o técnico consulta e prioriza ocorrências pelo celular, e o consultor de sustentabilidade acessa consolidações de consumo, estimativas de emissões e opções de exportação. As capturas da versão final também registram medições parciais, cobertura insuficiente e a presença de um único edifício na tela de comparação. Para a JLL, essas condições indicam quais dados precisam ser coletados no piloto antes de usar os indicadores em relatórios ou comparações entre edifícios.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Para o business plan da seção 3.1.8, recomenda-se confirmar no piloto as premissas que o grupo não conseguiu validar. São elas: a tarifa de energia e de água e a faixa de consumo do edifício escolhido, que substituem as tarifas públicas da Tabela 3-D; o custo médio de uma intervenção corretiva nos ativos monitorados, que define a condição de retorno pela prevenção de falhas; o prazo de retorno que o cliente aceita; e o custo de instalação e configuração. Recomenda-se também medir o consumo do ponto monitorado antes da instalação, para que a economia passe a ser medida, e não só calculada, e cadastrar a área útil e a média de ocupantes do edifício no lugar da base de teste da Tabela 29.
+&nbsp;&nbsp;&nbsp;&nbsp;Recomenda-se à JLL iniciar um piloto supervisionado em uma casa de máquinas, com poucos ativos, limiares aprovados pela equipe de *Facilities* e medições de referência para água e energia. Antes de ampliar o uso, recomenda-se comparar os valores do EcoFluxo com instrumentos de referência, verificar o reenvio após interrupções prolongadas e acompanhar o fluxo de atendimento dos alertas. Antes da compra, é importante confirmar a compatibilidade do medidor MUF-020M1 com o conversor RS485 e o firmware Modbus RTU, além de dimensionar o sensor de corrente conforme a carga do ativo.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Na estrutura de custos da seção 3.1.8.1, recomenda-se confirmar, antes da compra, que o medidor `MUF-020M1` da lista da JLL tem saída RS485 com Modbus RTU e os mesmos registradores do `TUF-2000M`, que o firmware já lê. Recomenda-se também conferir se a carga do ativo monitorado cabe nos 100 A do `SCT-013-100`, validar com a JLL a reposição de 10% ao ano e levantar o custo dos itens que ainda estão sem valor: a manutenção, com visitas e calibração; a placa de circuito impresso; o sensor de temperatura de contato e o acelerômetro industrial; e o 4G ou LoRaWAN, se a casa de máquinas não tiver Wi-Fi de 2,4 GHz. Com esses valores, as Tabelas 3-A, 3-B e 3-E devem ser recalculadas.
+&nbsp;&nbsp;&nbsp;&nbsp;Para avaliar a viabilidade econômica descrita na seção 3.1.8, a JLL deve medir o consumo antes e depois da instalação, usar tarifas e dados de área e ocupação do edifício e validar o custo das intervenções corretivas e o prazo de retorno esperado. O orçamento deve incorporar os custos reais de instalação, configuração, manutenção, reposição e componentes de campo ainda sem cotação, incluindo conectividade alternativa onde o Wi-Fi for insuficiente. Com esses dados, será possível recalcular os custos e as condições de retorno das Tabelas 3-A, 3-B e 3-E e decidir se a solução deve ser ampliada.
 
 &nbsp;&nbsp;&nbsp;&nbsp;Quanto à usabilidade (seção 3.4.5.5), a rodada preliminar da Sprint 5 atingiu 83,3% de conclusão sem dificuldade (15/18 execuções) e resultou em seis melhorias aplicadas no portal Wi-Fi, na fila de alertas, na assistente Luna, no display LCD e na placa de interface. Para o piloto supervisionado com a JLL, recomenda-se aplicar o roteiro completo do [**RNF04**](#rnf04) (seção 3.3.3.1) com cinco usuários reais por perfil, incluindo técnicos no celular com luvas (`≤ 30 s` e `≤ 3 toques`) e as tarefas do consultor ESG.
 
@@ -5211,11 +5327,11 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 <a id="r12"></a>[12] PROJECT MANAGEMENT INSTITUTE (PMI). **Um guia do conhecimento em gerenciamento de projetos (Guia PMBOK) e o padrão de gerenciamento de projetos**. 7. ed. Newtown Square: PMI, 2021.
 
-<a id="r13"></a>[13] BRASIL. **Lei nº 13.709, de 14 de agosto de 2018**. Lei Geral de Proteção de Dados Pessoais (LGPD). Brasília, DF: Presidência da República, 2018. Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm.
+<a id="r13"></a>[13] BRASIL. **Lei nº 13.709, de 14 de agosto de 2018**. Lei Geral de Proteção de Dados Pessoais (LGPD). Brasília, DF: Presidência da República, 2018. Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm. Acesso em: 16 dez. 2026.
 
-<a id="r14"></a>[14] AUTORIDADE NACIONAL DE PROTEÇÃO DE DADOS (ANPD). **Guia Orientativo**: Cookies e Proteção de Dados Pessoais. Brasília: ANPD, 2022. Disponível em: https://www.gov.br/anpd/.
+<a id="r14"></a>[14] AUTORIDADE NACIONAL DE PROTEÇÃO DE DADOS (ANPD). **Guia Orientativo**: Cookies e Proteção de Dados Pessoais. Brasília: ANPD, 2022. Disponível em: https://www.gov.br/anpd/. Acesso em: 16 dez. 2026.
 
-<a id="r15"></a>[15] AUTORIDADE NACIONAL DE PROTEÇÃO DE DADOS (ANPD). **Guia Orientativo para Definições dos Agentes de Tratamento de Dados Pessoais e do Encarregado**. Brasília: ANPD, 2022. Disponível em: https://www.gov.br/anpd/.
+<a id="r15"></a>[15] AUTORIDADE NACIONAL DE PROTEÇÃO DE DADOS (ANPD). **Guia Orientativo para Definições dos Agentes de Tratamento de Dados Pessoais e do Encarregado**. Brasília: ANPD, 2022. Disponível em: https://www.gov.br/anpd/. Acesso em: 16 dez. 2026.
 
 <a id="r16"></a>[16] DYKES, Taylor. **Personas make users memorable**. Fremont: Nielsen Norman Group, 3 out. 2025. Disponível em: https://www.nngroup.com/articles/persona/. Acesso em: 19 out. 2026.
 
@@ -5223,17 +5339,17 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 <a id="r18"></a>[18] LAUBHEIMER, Page. **3 persona types**: lightweight, qualitative, and statistical. Fremont: Nielsen Norman Group, 21 jun. 2020. Disponível em: https://www.nngroup.com/articles/persona-types/. Acesso em: 19 out. 2026.
 
-<a id="r19"></a>[19] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **O*NET OnLine**. Washington, DC, 2026. Disponível em: https://www.onetonline.org/. Acesso em: 20 out. 2026.
+<a id="r19"></a>[19] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **O\*NET OnLine**. Washington, DC, 2026. Disponível em: https://www.onetonline.org/. Acesso em: 20 out. 2026.
 
-<a id="r20"></a>[20] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **11-3013.00 - Facilities Managers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/11-3013.00. Acesso em: 20 out. 2026.
+<a id="r20"></a>[20] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **11-3013.00 - Facilities Managers**. In: O\*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/11-3013.00. Acesso em: 20 out. 2026.
 
-<a id="r21"></a>[21] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-1011.00 - First-Line Supervisors of Mechanics, Installers, and Repairers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-1011.00. Acesso em: 20 out. 2026.
+<a id="r21"></a>[21] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-1011.00 - First-Line Supervisors of Mechanics, Installers, and Repairers**. In: O\*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-1011.00. Acesso em: 20 out. 2026.
 
-<a id="r22"></a>[22] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-9021.00 - Heating, Air Conditioning, and Refrigeration Mechanics and Installers**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-9021.00. Acesso em: 20 out. 2026.
+<a id="r22"></a>[22] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-9021.00 - Heating, Air Conditioning, and Refrigeration Mechanics and Installers**. In: O\*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-9021.00. Acesso em: 20 out. 2026.
 
-<a id="r23"></a>[23] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-9071.00 - Maintenance and Repair Workers, General**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-9071.00. Acesso em: 20 out. 2026.
+<a id="r23"></a>[23] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **49-9071.00 - Maintenance and Repair Workers, General**. In: O\*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/49-9071.00. Acesso em: 20 out. 2026.
 
-<a id="r24"></a>[24] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **13-1199.05 - Sustainability Specialists**. In: O*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/13-1199.05. Acesso em: 20 out. 2026.
+<a id="r24"></a>[24] ESTADOS UNIDOS. Department of Labor. Employment and Training Administration. **13-1199.05 - Sustainability Specialists**. In: O\*NET OnLine. Washington, DC, 2026. Disponível em: https://www.onetonline.org/link/summary/13-1199.05. Acesso em: 20 out. 2026.
 
 <a id="r25"></a>[25] EUROPEAN COMMISSION. Joint Research Centre. **DigComp 3.0**. Brussels: European Commission, [2025]. Disponível em: https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en. Acesso em: 20 out. 2026.
 
@@ -5307,11 +5423,11 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 # <a name="c6"></a>6. Anexos
 
-### 6.1. Análise experimental de Circuito RC
+## 6.1. Análise experimental de Circuito RC
 
 &nbsp;&nbsp;&nbsp;&nbsp;O presente anexo documenta o dimensionamento, a montagem e a análise experimental de um circuito resistor-capacitor (RC), desenvolvido para investigar o comportamento da tensão durante o carregamento de um capacitor eletrolítico.
 
-#### 6.1.1. Introdução e objetivos
+### 6.1.1. Introdução e objetivos
 
 &nbsp;&nbsp;&nbsp;&nbsp;Circuitos RC são utilizados no armazenamento temporário de energia, na filtragem de sinais e no controle de intervalos de tempo. Neste experimento, investiga-se o carregamento de um capacitor e sua aproximação ao modelo exponencial.
 
@@ -5331,7 +5447,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 - Investigar possíveis fatores responsáveis pelas diferenças entre teoria e experimento.
 
-#### 6.1.2. Fundamentação teórica
+### 6.1.2. Fundamentação teórica
 
 &nbsp;&nbsp;&nbsp;&nbsp;Um circuito resistor-capacitor (RC) é formado pela associação de elementos resistivos e capacitivos, sendo utilizado para analisar fenômenos relacionados ao armazenamento e à transferência de energia elétrica. Durante o processo de carregamento, o capacitor acumula cargas elétricas em suas placas, provocando o aumento gradual da diferença de potencial entre seus terminais. Esse comportamento depende da resistência equivalente do circuito, da capacitância e da tensão fornecida pela fonte.
 
@@ -5364,7 +5480,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;Portanto, após uma constante de tempo, a tensão do capacitor atinge aproximadamente **63,2% da tensão final**. Como Q = CV<sub>C</sub>, a carga acumulada também corresponde a 63,2% da carga final. Após cinco constantes de tempo (5&tau;), essa proporção chega a aproximadamente 99,3%, indicando que o capacitor está praticamente carregado.
 
-#### 6.1.3. Dimensionamento do circuito RC
+### 6.1.3. Dimensionamento do circuito RC
 
 &nbsp;&nbsp;&nbsp;&nbsp;O dimensionamento do circuito foi realizado considerando os requisitos estabelecidos para o Grupo 1, cujo objetivo era obter uma constante de tempo de aproximadamente 60 segundos, admitindo-se uma variação de ±10 segundos. Para isso, foram considerados um capacitor eletrolítico de 2200 µF e um resistor R1 de 68 kΩ, sendo necessário determinar o valor de R2 para a associação em paralelo.
 
@@ -5406,7 +5522,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;A Tabela 1 do enunciado atribui ao Grupo 1 um resistor R1 de 68 kΩ. A Tabela 2 do enunciado disponibiliza resistores R2 de 33 kΩ, 39 kΩ, 43 kΩ e 47 kΩ. Comparando esses valores com o resultado ideal de 45,54 kΩ, as diferenças absolutas são, respectivamente, 12,54 kΩ, 6,54 kΩ, 2,54 kΩ e 1,46 kΩ. Portanto, o resistor de **47 kΩ** é o mais próximo do valor calculado e corresponde à escolha indicada pelo critério do enunciado.
 
-&nbsp;&nbsp;&nbsp;&nbsp;Os componentes e os respectivos valores nominais utilizados no dimensionamento estão apresentados na tabela a seguir.
+&nbsp;&nbsp;&nbsp;&nbsp;Os componentes e os respectivos valores nominais utilizados no dimensionamento estão apresentados na Tabela 34.
 
 <div align="center">
 <sub>Tabela 34 – Componentes considerados no dimensionamento do circuito RC</sub>
@@ -5487,9 +5603,9 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 <p align="center"><strong>V<sub>C</sub>(5&tau;) &asymp; 4,97&nbsp;V</strong></p>
 
-#### 6.1.4. Materiais e montagem experimental
+### 6.1.4. Materiais e montagem experimental
 
-&nbsp;&nbsp;&nbsp;&nbsp;O circuito foi montado em protoboard com os componentes dimensionados na seção 6.1.3 e alimentado pelo terminal nominal de 5 V da ESP32 DevKit, com retorno ao GND. Nesse terminal, foi medida uma tensão de **4,64 V**.
+&nbsp;&nbsp;&nbsp;&nbsp;O circuito foi montado em protoboard com os componentes dimensionados na seção 6.1.3, conforme o esquema elétrico da Figura 51, e alimentado pelo terminal nominal de 5 V da ESP32 DevKit, com retorno ao GND. Nesse terminal, foi medida uma tensão de **4,64 V**.
 
 <div align="center">
 <sub>Figura 51 – Esquema elétrico do circuito RC</sub><br>
@@ -5497,9 +5613,9 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;No esquema, R1 e R2 compartilham os nós de 5 V e Vc(t). O polo positivo do capacitor conecta-se a Vc(t), e o negativo ao GND.
+&nbsp;&nbsp;&nbsp;&nbsp;No esquema da Figura 51, R1 e R2 compartilham os nós de 5 V e Vc(t). O polo positivo do capacitor conecta-se a Vc(t), e o negativo ao GND.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O esquema representa as conexões elétricas; as fotografias a seguir mostram a disposição dos componentes na protoboard.
+&nbsp;&nbsp;&nbsp;&nbsp;A Tabela 35 relaciona os materiais e instrumentos empregados, enquanto as Figuras 52 e 53 mostram a visão geral da montagem e o detalhamento das conexões dos componentes na protoboard.
 
 <div align="center">
 <sub>Tabela 35 – Materiais e instrumentos utilizados</sub>
@@ -5534,7 +5650,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-#### 6.1.5. Procedimento e coleta experimental
+### 6.1.5. Procedimento e coleta experimental
 
 &nbsp;&nbsp;&nbsp;&nbsp;A coleta acompanhou a tensão nos terminais do capacitor durante **300 s (cinco minutos)**, utilizando os instrumentos relacionados na Tabela 35.
 
@@ -5558,7 +5674,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;A aplicação da alimentação ao circuito RC e o início da contagem do cronômetro eram realizados em conjunto, tomando esse acionamento como referência de **t = 0 s**. A primeira leitura registrada ocorreu em **3 s**; não foi coletado um ponto em t = 0 s.
 
-&nbsp;&nbsp;&nbsp;&nbsp;O procedimento buscou aproximar a condição inicial de um capacitor descarregado e alinhar a contagem ao início da carga. Entretanto, não foram registrados o valor da tensão residual nem a diferença de tempo entre os acionamentos, de modo que possíveis efeitos dessas grandezas não puderam ser quantificados.
+&nbsp;&nbsp;&nbsp;&nbsp;O procedimento buscou aproximar a condição inicial de um capacitor descarregado e alinhar a contagem ao início da carga. Entretanto, não foram registrados o valor da tensão residual nem a diferença de tempo entre os acionamentos, de modo que possíveis efeitos dessas grandezas não puderam ser quantificados. A Figura 54 registra a instrumentação e a referência temporal utilizadas durante a coleta.
 
 <div align="center">
 <sub>Figura 54 – Instrumentação e referência temporal da coleta</sub><br>
@@ -5566,7 +5682,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-#### 6.1.6. Resultados experimentais
+### 6.1.6. Resultados experimentais
 
 <div align="center">
 <sub>Tabela 36 – Dados experimentais do carregamento do capacitor</sub>
@@ -5633,11 +5749,11 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 <sup>Fonte: elaborado pelos autores (2026).</sup>
 </div>
 
-&nbsp;&nbsp;&nbsp;&nbsp;A tensão cresceu de **0,15 V em 3 s** para **4,28 V em 300 s**. Entre 60 e 120 s, aumentou de 2,53 para 3,55 V, uma variação de **1,02 V**. Já entre 240 e 300 s, aumentou apenas **0,09 V**, de 4,19 para 4,28 V. A comparação de intervalos iguais de um minuto mostra a redução da velocidade de carregamento, característica da aproximação exponencial à tensão final.
+&nbsp;&nbsp;&nbsp;&nbsp;Conforme ilustrado na Figura 55, a tensão cresceu de **0,15 V em 3 s** para **4,28 V em 300 s**. Entre 60 e 120 s, aumentou de 2,53 para 3,55 V, uma variação de **1,02 V**. Já entre 240 e 300 s, aumentou apenas **0,09 V**, de 4,19 para 4,28 V. A comparação de intervalos iguais de um minuto mostra a redução da velocidade de carregamento, característica da aproximação exponencial à tensão final.
 
-#### 6.1.7. Análise e comparação teórica
+### 6.1.7. Análise e comparação teórica
 
-&nbsp;&nbsp;&nbsp;&nbsp;A comparação utiliza a função teórica obtida na seção 6.1.3, com **τ = 61,14 s** e alimentação nominal de **5 V**, e uma segunda previsão com a alimentação medida de **4,64 V**. Nesta segunda curva, mantém-se a mesma constante de tempo e substitui-se apenas a tensão da fonte: V<sub>C</sub>(t) = 4,64(1&minus;e<sup>&minus;t/61,14</sup>). Considera-se a alimentação constante em cada previsão.
+&nbsp;&nbsp;&nbsp;&nbsp;A comparação utiliza a função teórica obtida na seção 6.1.3, com **τ = 61,14 s** e alimentação nominal de **5 V**, e uma segunda previsão com a alimentação medida de **4,64 V**. Nesta segunda curva, mantém-se a mesma constante de tempo e substitui-se apenas a tensão da fonte: V<sub>C</sub>(t) = 4,64(1&minus;e<sup>&minus;t/61,14</sup>). Considera-se a alimentação constante em cada previsão, conforme sintetizado na Tabela 37 e ilustrado na Figura 56.
 
 <div align="center">
 <sub>Tabela 37 – Comparação entre tensões teóricas e experimentais</sub>
@@ -5675,7 +5791,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;A representa a tensão assintótica estimada pelo modelo e não deve ser confundida com a tensão de alimentação, cuja leitura medida foi de **4,64 V**. O controle da condição inicial e da referência temporal, assim como suas limitações de registro, está descrito na seção 6.1.5.
 
-&nbsp;&nbsp;&nbsp;&nbsp;A diferença percentual em relação à constante de tempo teórica foi calculada com os valores sem arredondamento. Os resultados são apresentados com duas casas decimais:
+&nbsp;&nbsp;&nbsp;&nbsp;A diferença percentual em relação à constante de tempo teórica foi calculada com os valores sem arredondamento, e o ajuste exponencial resultante é apresentado na Figura 57. Os resultados são exibidos com duas casas decimais:
 
 <p align="center">E<sub>%</sub> = |&tau;<sub>exp</sub>&minus;&tau;<sub>teo</sub>|/&tau;<sub>teo</sub> &middot; 100<br> = |67,93617&minus;61,14087|/61,14087 &middot; 100<br> &asymp; 11,11%</p>
 
@@ -5701,7 +5817,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;A raiz do erro quadrático médio entre as 50 tensões medidas e as previstas pelo ajuste foi de aproximadamente **0,0148 V**. Esse indicador descreve os resíduos do modelo ajustado, não a concordância com a curva teórica de 5 V nem a incerteza do multímetro. Não foram determinadas incertezas instrumentais ou realizadas repetições suficientes para quantificar a reprodutibilidade; portanto, a diferença de 11,11% é uma comparação descritiva, sem conclusão de compatibilidade estatística.
 
-#### 6.1.8. Discussão dos resultados
+### 6.1.8. Discussão dos resultados
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os dados reproduzem a forma crescente e progressivamente mais lenta esperada para a carga de um capacitor. Entretanto, a Figura 56 mostra um desvio sistemático: as medições permanecem abaixo da curva ideal. A análise deve distinguir a **velocidade de aproximação à tensão final**, representada por τ, da **tensão assintótica**, representada por A no ajuste.
 
@@ -5733,7 +5849,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;Esses fatores constituem hipóteses de investigação. Repetir a coleta, registrar a tensão inicial, acompanhar a alimentação ao longo do tempo e medir os componentes permitiria avaliar a reprodutibilidade e distinguir melhor suas contribuições.
 
-#### 6.1.9. Conclusão
+### 6.1.9. Conclusão
 
 &nbsp;&nbsp;&nbsp;&nbsp;Os dados apresentam o **comportamento exponencial previsto pelo modelo RC**, com crescimento rápido da tensão no início e aproximação gradual a um patamar. Entretanto, diferem quantitativamente das previsões teóricas, tanto com a alimentação nominal de 5 V quanto com a alimentação medida de 4,64 V.
 
@@ -5741,7 +5857,7 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 &nbsp;&nbsp;&nbsp;&nbsp;Aos 300 s, foram medidos **4,28 V**, contra **4,96 V** previstos com fonte de 5 V e **4,61 V** com a alimentação medida de 4,64 V. A diferença em relação à segunda previsão é de aproximadamente **0,33 V (7,1%)**. Portanto, a alimentação inferior ao nominal explica parte da discrepância, mas permanecem efeitos a investigar, como fuga do capacitor, carga do multímetro e condições das conexões. Sem quantificar as incertezas e a reprodutibilidade, não é possível afirmar compatibilidade estatística nem atribuir o desvio a uma causa específica.
 
-#### 6.1.10. Vídeo demonstrativo
+### 6.1.10. Vídeo demonstrativo
 
 &nbsp;&nbsp;&nbsp;&nbsp;O vídeo narrado apresenta a montagem do experimento.
 

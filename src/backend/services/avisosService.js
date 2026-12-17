@@ -11,6 +11,7 @@ import { emitir } from './eventosService.js';
 import { invalidarCache } from './visaoGeralService.js';
 import { esquemaAviso } from '../models/sessao.js';
 import { siteDoAtivo } from '../models/ativo.js';
+import { comandoBipe } from './motorAlertasService.js';
 
 const falha = (mensagem, status) => Object.assign(new Error(mensagem), { status });
 
@@ -34,8 +35,7 @@ export async function criarAviso(usuario, corpo, req) {
   emitir('alerta', { id: alerta.id, evento: 'novo', tipo: 'aviso', severidade: alerta.severity, titulo, ativo: ativo.name, predio: siteDoAtivo(ativo) });
   // Aviso sonoro de 5 s no ESP32 do ativo (grupos de 2 bipes em Atenção, 3 em Crítico): quem está no
   // local percebe o aviso.
-  import('./motorAlertasService.js')
-    .then(m => m.comandoBipe(dispositivo, nivel, alerta.id))
+  comandoBipe(dispositivo, nivel, alerta.id)
     .catch(err => console.warn('[avisos] bipe: ' + err.message));
   return { id: alerta.id };
 }

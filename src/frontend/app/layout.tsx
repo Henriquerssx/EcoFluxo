@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import './hydrovolt.css';
+import { IdiomaProvider } from '@/components/IdiomaProvider';
 
 export const metadata: Metadata = {
   title: 'EcoFluxo · Visão geral',
-  description: 'Visão geral do portfólio: leituras dos sensores da bancada, energia e água, com dados ao vivo do broker MQTT e do Supabase.',
+  description: 'Monitoramento de ativos, energia e água em tempo real.',
   // PWA (SP04): o manifest (instalar o app) fica só na página do técnico (app/campo/page.tsx): gestor e
   // consultor usam o painel no navegador, sem a opção de instalar. O modo offline (service worker) vale para todos.
   applicationName: 'EcoFluxo',
@@ -27,7 +28,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Instrument+Sans:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {/* Idioma da interface (pt/en) para todas as páginas: contexto com t() e a escolha salva. */}
+        <IdiomaProvider>{children}</IdiomaProvider>
+      </body>
     </html>
   );
 }

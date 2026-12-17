@@ -21,6 +21,7 @@ import { auditar } from './auditoriaService.js';
 import { aoLiberar, carregarEscolhas, verificarLeitura } from './sensorAguaService.js';
 import { faixaDoPerfil, paraReferencia } from '../models/sensoresAgua.js';
 import { validarEventoBotao, registrarToque } from './botaoService.js';
+import { aprenderTopico, registrarCadastro, topicoAprendido } from './prefixoMqttService.js';
 
 const LOTE_MAX = 200;           // linhas por gravação
 const FILA_MAX = 5000;          // teto da fila em memória se o banco ficar fora do ar
@@ -46,12 +47,9 @@ let listaAtivos = [];           // ativos cadastrados (para a consolidação)
 let ativosPorId = new Map();
 let cadastroEm = 0;
 const avisados = new Map();     // device_code -> último aviso (evita repetir o log)
-const topicos = new Map();      // device_code -> 'jll/predio/bancada' (para o comando de LED de alerta)
 const bootAtual = new Map();    // device_code -> boot_id informado no último sync/pedido
 const maisRecente = new Map();  // device_code -> { boot, up } da leitura mais recente vista
 
-/** Prefixo dos tópicos de um dispositivo, aprendido das mensagens recebidas (ex.: jll/predio-01/bancada-01). */
-export const prefixoDoDispositivo = codigo => porCodigo.get(codigo)?.topico_mqtt || topicos.get(codigo) || null;
 let gravando = false;
 let loteAtual = [];             // lote em gravação (já fora da fila)
 
@@ -59,6 +57,7 @@ async function atualizarCadastro(forcar = false) {
   if (!forcar && Date.now() - cadastroEm < RECARGA_CADASTRO_MS) return;
   const [ds, as] = await Promise.all([dispositivos.listarAtivos(), ativos.listarComLocal()]);
   porCodigo = new Map(ds.map(d => [d.device_code, d]));
+  registrarCadastro(ds);   // tópico de cada dispositivo para os comandos (services/prefixoMqttService.js)
   listaAtivos = as;
   ativosPorId = new Map(as.map(a => [a.id, a]));
   cadastroEm = Date.now();
@@ -101,8 +100,8 @@ function descartarExcesso() {
  * @param {{ topico_mqtt?: string|null } | null | undefined} dispositivo  cadastro, se já carregado
  */
 export function origemConfere(codigo, prefixo, dispositivo = porCodigo.get(codigo)) {
-  const esperado = dispositivo?.topico_mqtt || topicos.get(codigo);
-  if (!esperado) { topicos.set(codigo, prefixo); return true; }
+  const esperado = dispositivo?.topico_mqtt || topicoAprendido(codigo);
+  if (!esperado) { aprenderTopico(codigo, prefixo); return true; }
   if (esperado === prefixo) return true;
   estadoIngestao.topicoIncorreto++;
   const chave = codigo + '@' + prefixo, ultimo = avisados.get(chave) ?? 0;
@@ -170,14 +169,23 @@ export function receberMensagem(topico, payload) {
     return;
   }
   if (t.subtopico === 'evento/comando') {
-    // Comandos que o ESP32 descartou (fila de 4 cheia: sai o mais antigo; fragmentados ou grandes
-    // demais): ficam na trilha de auditoria, com o dispositivo e a quantidade.
+    // Comandos que o ESP32 descartou (fila de 4 cheia, fragmentados, grandes demais, tópico
+    // incompatível, retidos transitórios, expirados por TTL ou duplicados): ficam na trilha de
+    // auditoria, com o dispositivo, quantidade e (quando informado pelo firmware) motivo e origem.
     const n = obj?.descartados;
     if (typeof obj?.device_id !== 'string' || !Number.isInteger(n) || n < 1 || n > 1000000) { estadoIngestao.rejeitadas++; return; }
     if (!origemConfere(obj.device_id, prefixo)) return;
+    const detalhes = {
+      device_id: obj.device_id,
+      descartados: n,
+      total: Number.isInteger(obj.total) ? obj.total : null,
+      uptime_s: Number.isInteger(obj.uptime_s) ? obj.uptime_s : null,
+    };
+    if (typeof obj.motivo === 'string' && /^[a-z0-9_]{1,48}$/.test(obj.motivo)) detalhes.motivo = obj.motivo;
+    if (obj.origem === 'led' || obj.origem === 'buzzer') detalhes.origem = obj.origem;
     auditar(null, {
       acao: 'comando_descartado', resultado: 'falha', rota: 'mqtt ' + prefixo + '/evento/comando',
-      detalhes: { device_id: obj.device_id, descartados: n, total: Number.isInteger(obj.total) ? obj.total : null, uptime_s: Number.isInteger(obj.uptime_s) ? obj.uptime_s : null },
+      detalhes,
     });
     return;
   }

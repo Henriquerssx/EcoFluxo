@@ -306,3 +306,12 @@ test('evento/comando: descarte de comandos no ESP32 vai para a auditoria; invál
   assert.deepEqual(auditados[0].detalhes, { device_id: 'esp32-bancada-01', descartados: 2, total: 5, uptime_s: 300 });
   assert.equal(ing.estadoIngestao.rejeitadas - rejAntes, 1, 'quantidade inválida conta como rejeitada');
 });
+
+test('evento/comando: preserva motivo e origem válidos na auditoria e ignora valores inválidos', () => {
+  auditados.length = 0;
+  publicar({ device_id: 'esp32-bancada-01', descartados: 1, total: 6, motivo: 'comando_expirado', origem: 'buzzer', uptime_s: 310 }, TOPICO + '/evento/comando');
+  publicar({ device_id: 'esp32-bancada-01', descartados: 1, total: 7, motivo: 'INVÁLIDO!!', origem: 'inexistente', uptime_s: 320 }, TOPICO + '/evento/comando');
+  assert.equal(auditados.length, 2);
+  assert.deepEqual(auditados[0].detalhes, { device_id: 'esp32-bancada-01', descartados: 1, total: 6, uptime_s: 310, motivo: 'comando_expirado', origem: 'buzzer' });
+  assert.deepEqual(auditados[1].detalhes, { device_id: 'esp32-bancada-01', descartados: 1, total: 7, uptime_s: 320 });
+});

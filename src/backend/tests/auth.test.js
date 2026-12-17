@@ -8,10 +8,12 @@ const contas = {
   'consultor@ex.com': { id: 'u-consultor', perfil: { id: 'u-consultor', full_name: 'Rafael Moreira', email: 'consultor@ex.com', role: 'sustainability_consultant' } },
   'tecnico@ex.com': { id: 'u-tecnico', perfil: { id: 'u-tecnico', full_name: 'Carlos Lima', email: 'tecnico@ex.com', role: 'maintenance_technician' } },
   'serverless1@ex.com': { id: 'u-serverless-1', perfil: { id: 'u-serverless-1', full_name: 'Instancia Um', email: 'serverless1@ex.com', role: 'maintenance_technician' } },
+  'montagem@ex.com': { id: 'u-montagem', perfil: { id: 'u-montagem', full_name: 'Conta Isolada', email: 'montagem@ex.com', role: 'facilities_coordinator' } },
   'serverless2@ex.com': { id: 'u-serverless-2', perfil: { id: 'u-serverless-2', full_name: 'Instancia Dois', email: 'serverless2@ex.com', role: 'facilities_coordinator' } },
 };
 let auditoria = [];                  // linhas de audit_logs devolvidas na consulta compartilhada e na partida
 let erroAuditoria = null;            // simula indisponibilidade ao consultar audit_logs (política fail-closed)
+let quebrarConsultaAuditoria = false; // simula falha ao montar a consulta de audit_logs (também fail-closed)
 let ultimoExpurgo = null;            // última data-limite passada em delete().lt('created_at', ...)
 let totalExpurgado = 0;
 const tokensSupabase = new Map();    // token do link -> usuário do Supabase Auth
@@ -19,6 +21,7 @@ const revogadosNoSupabase = new Set();
 const senhasTrocadas = [];
 
 const consulta = tabela => {
+  if (tabela === 'audit_logs' && quebrarConsultaAuditoria) throw new TypeError('consulta de audit_logs indisponível');
   let id = null;
   let apagando = false;
   const q = {
@@ -147,6 +150,26 @@ test('Revogação compartilhada entre instâncias serverless: instância aquecid
     erroAuditoria = null;
   }
   assert.equal((await auth.sessaoDoPedido(pedido(sessaoUmNova.token)))?.id, 'u-serverless-1');
+});
+
+test('Fail-closed também quando a consulta de audit_logs nem chega a ser montada: sessão e link de redefinição recusados', async () => {
+  const sessao = await auth.entrar({ email: 'montagem@ex.com', senha: SENHA });
+  const token = jwtFalso({ sub: 'u-montagem', amr: [{ method: 'otp' }], iat: agoraS(), exp: agoraS() + 3600 });
+  tokensSupabase.set(token, { id: 'u-montagem', recovery_sent_at: new Date(Date.now() - 30000).toISOString() });
+  const trocasAntes = senhasTrocadas.length;
+  const auditoriaAntes = auditoria;
+  auditoria = [];
+  quebrarConsultaAuditoria = true;
+  try {
+    assert.equal(await auth.sessaoDoPedido(pedido(sessao.token)), null, 'falha ao montar a consulta precisa recusar a sessão');
+    await assert.rejects(auth.redefinirSenha({ token, senha: 'NovaSenha2026' }), e => e.status === 400 && e.codigo === 'INVALID_TOKEN');
+    assert.equal(senhasTrocadas.length, trocasAntes, 'senha não pode ser trocada sem conferir o uso único do link');
+  } finally {
+    quebrarConsultaAuditoria = false;
+    tokensSupabase.delete(token);
+  }
+  assert.equal((await auth.sessaoDoPedido(pedido(sessao.token)))?.id, 'u-montagem');
+  auditoria = auditoriaAntes;
 });
 
 test('Recuperação: token amarrado ao pedido recente; amr password, pedido antigo ou token antigo são recusados', () => {

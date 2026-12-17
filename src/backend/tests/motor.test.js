@@ -28,10 +28,10 @@ mock.module('../services/eventosService.js', { namedExports: { emitir: (t, d) =>
 mock.module('../services/auditoriaService.js', { namedExports: { auditar: async (req, e) => { estado.auditados.push(e); } } });
 mock.module('../services/visaoGeralService.js', { namedExports: { invalidarCache: () => {} } });
 mock.module('../services/mqttService.js', { namedExports: { publicar: (topico, msg, op) => { estado.publicados.push({ topico, msg, op }); return true; } } });
-let prefixoConhecido = 'jll/predio-01/bancada-01';
-mock.module('../services/ingestaoService.js', { namedExports: { prefixoDoDispositivo: () => prefixoConhecido } });
-
 const motor = await import('../services/motorAlertasService.js');
+// Tópico do dispositivo como a ingestão aprende da primeira mensagem (services/prefixoMqttService.js).
+const prefixos = await import('../services/prefixoMqttService.js');
+prefixos.aprenderTopico(disp.device_code, 'jll/predio-01/bancada-01');
 const cadastro = { ativosPorId: new Map([['ar', hvac], ['q', quadro]]), porId: new Map([['d1', disp]]) };
 const leitura = (tipo, valor, extra = {}) => ({ id: Math.floor(Math.random() * 1e6), device_id: 'd1', asset_id: 'ar', tipo_medicao: tipo, valor, unidade: 'C', status: 'STATUS_NORMAL', recorded_at: iso(AGORA - 5000), ...extra });
 
@@ -118,10 +118,10 @@ test('Comunicação: abaixo de 1 min o aviso fala em segundos, nunca "0 min"', a
 });
 
 test('LED: sem tópico aprendido (backend reiniciado), usa MQTT_PREFIXO_PADRAO', async () => {
-  prefixoConhecido = null;
+  prefixos._reiniciar();
   assert.equal(await motor.comandoLed(disp, 'desligar'), true);
   assert.match(estado.publicados.at(-1).topico, /\/comando$/);
-  prefixoConhecido = 'jll/predio-01/bancada-01';
+  prefixos.aprenderTopico(disp.device_code, 'jll/predio-01/bancada-01');
   assert.equal(await motor.comandoLed({ id: 'x' }, 'ligar'), false, 'dispositivo sem código');
 });
 
@@ -161,39 +161,51 @@ test('Aviso de comunicação: resolvido sozinho quando a bancada volta', async (
   disp.last_ping = iso(AGORA - 40000);
 });
 
-test('Buzzer: alerta Crítico envia ON retido em /comando/buzzer; agravamento e escalonamento também ligam; resolução desliga', async () => {
+test('Buzzer: alerta Crítico envia ON sem retain (com alerta_id + ts) em /comando/buzzer; agravamento e escalonamento também ligam; resolução envia OFF retido', async () => {
   await new Promise(r => setTimeout(r, 20));
   estado.publicados = [];
   motor.recarregarLimiares();
-  // Novo alerta Crítico (temperatura >= 30 C): acende LED (retain) e liga buzzer em tópico próprio (retain + alerta_id).
+  // Novo alerta Crítico (temperatura >= 30 C): acende LED (retain) e liga buzzer em tópico próprio (sem retain + alerta_id + ts).
   await motor.avaliarLeituras([leitura('temperatura_ambiente', 31)], cadastro, AGORA);
   await new Promise(r => setTimeout(r, 10));
-  assert.deepEqual(estado.publicados, [
-    { topico: 'jll/predio-01/bancada-01/comando', msg: { comando: 'led_alerta', acao: 'ligar' }, op: { retain: true } },
-    { topico: 'jll/predio-01/bancada-01/comando/buzzer', msg: { comando: 'buzzer', acao: 'on', alerta_id: 'novo-1' }, op: { retain: true } },
-  ]);
+  assert.equal(estado.publicados.length, 2);
+  assert.deepEqual(estado.publicados[0], {
+    topico: 'jll/predio-01/bancada-01/comando',
+    msg: { comando: 'led_alerta', acao: 'ligar' },
+    op: { retain: true },
+  });
+  const pubCritico = estado.publicados[1];
+  assert.equal(pubCritico.topico, 'jll/predio-01/bancada-01/comando/buzzer');
+  assert.deepEqual(pubCritico.op, { retain: false });
+  assert.equal(pubCritico.msg.comando, 'buzzer');
+  assert.equal(pubCritico.msg.acao, 'on');
+  assert.equal(pubCritico.msg.alerta_id, 'novo-1');
+  assert.ok(Number.isInteger(pubCritico.msg.ts) && pubCritico.msg.ts > 1700000000, 'ts Unix em segundos presente');
+  assert.ok(Buffer.byteLength(JSON.stringify(pubCritico.msg)) <= 128, 'payload cabe em MAX_PAYLOAD_COMANDO (128 B)');
 
-  // Agravamento de Atenção para Crítico também liga o buzzer com o alerta_id agravado.
+  // Agravamento de Atenção para Crítico também liga o buzzer sem retain com o alerta_id agravado e ts.
   estado.publicados = [];
   estado.ultimo = { id: 'al-2', status: 'PENDENTE', severity: 'Atenção', created_at: iso(AGORA - 60000) };
   await motor.avaliarLeituras([leitura('temperatura_ambiente', 32)], cadastro, AGORA);
   await new Promise(r => setTimeout(r, 10));
-  assert.deepEqual(estado.publicados.at(-1), {
-    topico: 'jll/predio-01/bancada-01/comando/buzzer',
-    msg: { comando: 'buzzer', acao: 'on', alerta_id: 'al-2' },
-    op: { retain: true },
-  });
+  const pubAgravado = estado.publicados.at(-1);
+  assert.equal(pubAgravado.topico, 'jll/predio-01/bancada-01/comando/buzzer');
+  assert.deepEqual(pubAgravado.op, { retain: false });
+  assert.deepEqual([pubAgravado.msg.comando, pubAgravado.msg.acao, pubAgravado.msg.alerta_id], ['buzzer', 'on', 'al-2']);
+  assert.ok(Number.isInteger(pubAgravado.msg.ts) && pubAgravado.msg.ts > 1700000000);
 
-  // Escalonamento para Crítico liga o buzzer com o alerta_id escalonado.
+  // Escalonamento para Crítico liga o buzzer sem retain com o alerta_id escalonado e ts.
   estado.publicados = [];
   estado.limiares = [{ asset_type: 'HVAC', location_id: 'l1', tipo_medicao: 'temperatura_ambiente', attention_threshold: 27, critical_threshold: 30, ack_timeout_minutes: 10, hysteresis_minutes: 2 }];
   motor.recarregarLimiares();
   estado.pendentes = [{ id: 'p-esc', asset_id: 'ar', device_id: 'd1', tipo_medicao: 'temperatura_ambiente', severity: 'Atenção', status: 'PENDENTE', escalated_to_critical: false, title: 'Temperatura alta', created_at: iso(AGORA - 15 * 60000) }];
   assert.equal(await motor.escalonar(AGORA), 1);
   await new Promise(r => setTimeout(r, 10));
-  assert.deepEqual(estado.publicados, [
-    { topico: 'jll/predio-01/bancada-01/comando/buzzer', msg: { comando: 'buzzer', acao: 'on', alerta_id: 'p-esc' }, op: { retain: true } },
-  ]);
+  assert.equal(estado.publicados.length, 1);
+  assert.equal(estado.publicados[0].topico, 'jll/predio-01/bancada-01/comando/buzzer');
+  assert.deepEqual(estado.publicados[0].op, { retain: false });
+  assert.deepEqual([estado.publicados[0].msg.comando, estado.publicados[0].msg.acao, estado.publicados[0].msg.alerta_id], ['buzzer', 'on', 'p-esc']);
+  assert.ok(Number.isInteger(estado.publicados[0].msg.ts) && estado.publicados[0].msg.ts > 1700000000);
 
   // Ainda há alerta Crítico aberto: não desliga o buzzer.
   estado.publicados = [];
@@ -201,7 +213,7 @@ test('Buzzer: alerta Crítico envia ON retido em /comando/buzzer; agravamento e 
   await motor.talvezDesligarBuzzer('d1');
   assert.equal(estado.publicados.length, 0, 'com Crítico aberto, buzzer continua ligado');
 
-  // Só alerta de Atenção (ou aviso) aberto: desliga o buzzer com retain.
+  // Só alerta de Atenção (ou aviso) aberto: desliga o buzzer com retain (sem ts: estado persistente).
   estado.abertos = [{ id: 'at-ab', device_id: 'd1', tipo_medicao: 'temperatura_ambiente', severity: 'Atenção', status: 'PENDENTE' }];
   await motor.talvezDesligarBuzzer('d1');
   assert.deepEqual(estado.publicados, [
@@ -211,21 +223,25 @@ test('Buzzer: alerta Crítico envia ON retido em /comando/buzzer; agravamento e 
   // Validações diretas de comandoBuzzer.
   estado.publicados = [];
   assert.equal(await motor.comandoBuzzer(disp, 'on'), true, 'chamada direta sem alertaId ainda funciona');
-  assert.deepEqual(estado.publicados, [
-    { topico: 'jll/predio-01/bancada-01/comando/buzzer', msg: { comando: 'buzzer', acao: 'on' }, op: { retain: true } },
-  ]);
+  assert.equal(estado.publicados.length, 1);
+  assert.equal(estado.publicados[0].topico, 'jll/predio-01/bancada-01/comando/buzzer');
+  assert.deepEqual(estado.publicados[0].op, { retain: false });
+  assert.deepEqual([estado.publicados[0].msg.comando, estado.publicados[0].msg.acao, estado.publicados[0].msg.alerta_id], ['buzzer', 'on', undefined]);
+  assert.ok(Number.isInteger(estado.publicados[0].msg.ts) && estado.publicados[0].msg.ts > 1700000000);
   assert.equal(await motor.comandoBuzzer(disp, 'piscar'), false, 'ação inválida recusada');
   assert.equal(await motor.comandoBuzzer({ id: 'x' }, 'on'), false, 'dispositivo sem código recusado');
 });
 
-test('Aviso sonoro de 5 s: grupos de 2 bipes em Atenção e 3 em Crítico, sem retain (não substitui o estado retido do buzzer)', async () => {
+test('Aviso sonoro de 5 s: grupos de 2 bipes em Atenção e 3 em Crítico, sem retain e com ts (TTL)', async () => {
   estado.publicados = [];
-  await motor.comandoBipe(disp, 'atencao', 'av-1');
+  await motor.comandoBipe(disp, 'atencao', '12345678-1234-1234-1234-1234567890ab');
   await motor.comandoBipe(disp, 'critico');
   // Só as mensagens de bipe: publicações atrasadas de outro teste não entram na conta.
   const bipes = estado.publicados.filter(p => p.msg.acao === 'bipe');
   assert.deepEqual(bipes.map(p => [p.topico.endsWith('/comando/buzzer'), p.msg.vezes, p.op.retain]), [[true, 2, false], [true, 3, false]]);
-  assert.equal(bipes[0].msg.alerta_id, 'av-1');
+  assert.equal(bipes[0].msg.alerta_id, '12345678-1234-1234-1234-1234567890ab');
+  assert.ok(bipes.every(p => Number.isInteger(p.msg.ts) && p.msg.ts > 1700000000), 'ts Unix presente nos bipes');
+  assert.ok(bipes.every(p => Buffer.byteLength(JSON.stringify(p.msg)) <= 128), 'payload com UUID + ts cabe em 128 B');
   assert.equal(await motor.comandoBipe({ id: 'x' }, 'atencao'), false, 'sem device_code não publica');
 });
 
