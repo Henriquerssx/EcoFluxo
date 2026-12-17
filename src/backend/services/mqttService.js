@@ -18,7 +18,7 @@ export function publicar(topico, mensagem, opcoes = {}) {
 
 /**
  * Publica (QoS 1) e espera a confirmação do broker (PUBACK): para comandos em que a tela precisa dizer
- * se o comando foi entregue ao broker (teste da luz de alerta, CT56). O aparelho não confirma a
+ * se o comando foi entregue ao broker (teste da luz de alerta). O aparelho não confirma a
  * execução: ele recebe do broker quando está conectado (ou ao reconectar, se a mensagem for retida).
  * @returns {Promise<{ ok: boolean, erro?: string }>}
  */
@@ -45,7 +45,7 @@ export function conectarMqtt(aoReceber) {
   }
   estadoMqtt.configurado = true;
   const base = config.mqtt.topicoBase;
-  const topicos = [base + '/+/+/telemetria', base + '/+/+/status', base + '/+/+/evento/botao', base + '/+/+/sync/pedido', base + '/+/+/telemetria/lote', base + '/+/+/evento/sd', base + '/+/+/evento/buzzer'];
+  const topicos = [base + '/+/+/telemetria', base + '/+/+/status', base + '/+/+/evento/botao', base + '/+/+/sync/pedido', base + '/+/+/telemetria/lote', base + '/+/+/evento/sd', base + '/+/+/evento/buzzer', base + '/+/+/evento/comando'];
 
   const cliente = mqtt.connect(config.mqtt.url, {
     username: config.mqtt.usuario,
@@ -70,7 +70,7 @@ export function conectarMqtt(aoReceber) {
         estadoMqtt.erro = 'assinatura recusada pelo broker: ' + quais.join(', ');
         console.error('[mqtt] o broker recusou a assinatura de: ' + quais.join(', '));
         console.error('[mqtt] confira no EMQX Cloud, em Access Control > Authorization, se o usuário "' + config.mqtt.usuario +
-          '" tem permissão Allow para assinar (Subscribe ou Publish & Subscribe) o tópico ' + base + '/#. Depois, reinicie o backend.');
+          '" tem permissão Allow para assinar (Subscribe) esses tópicos (regras da Tabela 27 da documentação). Depois, reinicie o backend.');
       } else {
         estadoMqtt.erro = null;
         console.log('[mqtt] conectado ao broker; assinando ' + topicos.join(', '));

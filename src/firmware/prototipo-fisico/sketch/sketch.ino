@@ -72,7 +72,7 @@
 //                       VCC -> 5V | GND -> GND
 // LEDs (cada um com resistor proprio, catodo no GND):
 //   verde GPIO 33 | amarelo GPIO 25 | vermelho GPIO 26 | azul GPIO 32 | branco GPIO 4
-// Buzzer ativo: GPIO 13 (ON/OFF por comando MQTT retido em {base}/comando/buzzer;
+// Buzzer ativo: GPIO 13 (em {base}/comando/buzzer: ON transitorio sem retain + ts, OFF retido;
 //   inicia desligado, toca continuamente por 5 s ao receber ON e desliga sozinho ou ao receber OFF)
 // Botao: GPIO 35, com pull-up de 10k no 3V3, botao do pull-up ao GND,
 //   10k do pull-up ao pino e capacitor de 100nF do pino ao GND; leitura por ADC com
@@ -195,7 +195,10 @@ void fechaPeriodo(uint32_t agora) {
   guardaNumeracao(c.amostra);   // memoria RTC: o proximo boot nao repete este numero
   montaTimestamp(c);
 
-  Leitura leituras[NUM_SENSORES] = {};
+  // Estatico (memoria global), nao na pilha do loop(): com 4 telas por sensor sao ~1,9 KB, e esta
+  // funcao ainda grava no cartao e publica no MQTT. So o loop() chama, entao nao ha reentrada.
+  static Leitura leituras[NUM_SENSORES];
+  memset(leituras, 0, sizeof(leituras));
   for (uint8_t i = 0; i < NUM_SENSORES; i++) SENSORES[i]->fecha(leituras[i]);
 
   gravaCiclo(c, leituras);
@@ -362,6 +365,7 @@ void loop() {
   }
   tratarMensagemRecebida();   // comandos do broker: alerta nos LEDs e ON/OFF do buzzer ativo
   atualizaLeds(agora);
+  atualizaAvisoLcd(agora);   // cartao sem gravar: linha 2 alterna com "Cartao SD: ERRO"
   atualizaBuzzer(agora);
   // O que o buzzer esta tocando, para a plataforma ({base}/evento/buzzer, retido): publicado na
   // mudanca e, se o broker estiver fora nesse momento, na proxima conexao.

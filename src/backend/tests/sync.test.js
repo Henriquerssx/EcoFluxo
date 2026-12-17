@@ -8,7 +8,7 @@ const estado = { boot_id: 7, sensores: { AHT10: { ultima: 1240, faltam: [[150, 1
 mock.module('../repositories/telemetriaRepository.js', { namedExports: {
   estadoSincronizacao: async (id, apos) => { consultas.push({ id, apos }); return estado; },
 } });
-mock.module('../services/mqttService.js', { namedExports: { publicar: (t, m) => { publicados.push({ t, m }); return true; } } });
+mock.module('../services/mqttService.js', { namedExports: { publicar: (t, m, op) => { publicados.push({ t, m, op }); return true; } } });
 const { responderSync, validarPedido } = await import('../services/syncService.js');
 
 const ingestao = (fila = () => false) => ({
@@ -43,4 +43,16 @@ test('espera a fila do dispositivo esvaziar, com prazo', async () => {
   assert.equal(n, 3);
   const sempre = await responderSync('jll/p/a', { device_id: 'esp32-bancada-01' }, ingestao(() => true), semEspera);
   assert.ok(sempre, 'responde mesmo com a fila cheia depois do prazo');
+});
+
+test('devolve o "pedido" do firmware na resposta sem retain (o ESP32 descarta resposta retida ou de outro pedido)', async () => {
+  publicados.length = 0;
+  const r = await responderSync('jll/p/a', { device_id: 'esp32-bancada-01', boot_id: 3, pedido: 123456789 }, ingestao(), semEspera);
+  assert.equal(r.pedido, 123456789);
+  assert.equal(publicados[0].m.pedido, 123456789);
+  assert.deepEqual(publicados[0].op, { retain: false });
+  assert.deepEqual(publicados[0].m.sensores, estado.sensores);
+  assert.equal(validarPedido({ device_id: 'x', pedido: -1 }).ok, false);
+  assert.equal(validarPedido({ device_id: 'x', pedido: 2 ** 32 }).ok, false);
+  assert.equal(validarPedido({ device_id: 'x', pedido: '1' }).ok, false);
 });

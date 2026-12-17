@@ -23,7 +23,7 @@ mock.module('../repositories/alertaRepository.js', {
   },
 });
 mock.module('../services/auditoriaService.js', { namedExports: { auditar: (req, e) => auditados.push(e) } });
-mock.module('../services/motorAlertasService.js', { namedExports: { recarregarLimiares: () => { recargas++; } } });
+mock.module('../services/motorAlertasService.js', { namedExports: { recarregarLimiares: () => { recargas++; }, comandoBipe: async () => true } });
 mock.module('../services/eventosService.js', { namedExports: { emitir: () => {} } });
 mock.module('../services/visaoGeralService.js', { namedExports: { invalidarCache: () => {} } });
 

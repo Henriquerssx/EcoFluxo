@@ -50,3 +50,49 @@ frontend_typecheck:
     - cd src/frontend
     - if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
     - npm run typecheck
+
+frontend_lint:
+  stage: test
+  script:
+    - cd src/frontend
+    - if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+    - npm run lint
+
+frontend_tests:
+  stage: test
+  script:
+    - cd src/frontend
+    - if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+    - npm test
+
+# Testes do firmware no PC (g++): os unitarios (Unity, testes/) e a suite de seguranca (tests/), com
+# stubs do Arduino e do ESP32 onde o codigo depende deles. Nada vai para o ESP32.
+firmware_tests:
+  stage: test
+  image: gcc:14
+  script:
+    - sh src/firmware/prototipo-fisico/testes/rodar_testes.sh
+
+# Compila o firmware do prototipo fisico com o core e as bibliotecas fixados no perfil "ci" do
+# sketch.yaml. O segredos.h e criado so dentro do job, a partir do modelo sem segredos reais.
+# O tamanho do binario sai no log ("Sketch uses ... bytes").
+firmware_build:
+  stage: test
+  image: python:3.12-slim-bookworm  # glibc para o compilador do ESP32 e python3 para o gen_esp32part.py
+  variables:
+    ARDUINO_CLI_VERSION: "1.6.0"
+    ARDUINO_DIRECTORIES_DATA: "$CI_PROJECT_DIR/.arduino15"
+    ARDUINO_DIRECTORIES_DOWNLOADS: "$CI_PROJECT_DIR/.arduino15/staging"
+    ARDUINO_DIRECTORIES_USER: "$CI_PROJECT_DIR/.arduino-user"
+  cache:
+    key: firmware-esp32-3.3.12
+    paths:
+      - .arduino15/staging/
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends curl ca-certificates
+    - curl -fsSL "https://downloads.arduino.cc/arduino-cli/arduino-cli_${ARDUINO_CLI_VERSION}_Linux_64bit.tar.gz" | tar -xz -C /usr/local/bin arduino-cli
+    - arduino-cli version
+  script:
+    - cd src/firmware/prototipo-fisico/sketch
+    - cp segredos.example.h segredos.h
+    - arduino-cli compile --profile ci --build-path "$CI_PROJECT_DIR/build-firmware" .

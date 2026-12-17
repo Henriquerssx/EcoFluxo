@@ -12,7 +12,8 @@
 //   - Sem a tabela no banco (migração ainda não aplicada), os fechamentos ficam na memória do servidor
 //     e o aviso aparece no log; a tela funciona do mesmo jeito.
 // Emissões e custo usam a referência do Inteli no código (models/sustentabilidade.js).
-import { supabase } from '../database/supabase.js';
+import * as fechamentosRepo from '../repositories/fechamentoRepository.js';
+import { bancoConfigurado } from '../repositories/banco.js';
 import * as ativosRepo from '../repositories/ativoRepository.js';
 import { REFERENCIA_INTELI } from '../models/sustentabilidade.js';
 import { consumoNoPeriodo } from './comparacaoService.js';
@@ -81,14 +82,14 @@ function avisarSemTabela(error) {
 
 async function gravar(linhas) {
   for (const l of linhas) memoria.set(l.dia + '|' + l.edificio, l);
-  if (!supabase || semTabela || !linhas.length) return;
-  const { error } = await supabase.from(TABELA).upsert(linhas, { onConflict: 'dia,edificio' });
+  if (!bancoConfigurado() || semTabela || !linhas.length) return;
+  const { error } = await fechamentosRepo.gravar(linhas);
   if (error) { if (tabelaFaltando(error)) avisarSemTabela(error); else throw new Error('gravar fechamento: ' + error.message); }
 }
 
 async function lerPeriodo(de, ate) {
-  if (supabase && !semTabela) {
-    const { data, error } = await supabase.from(TABELA).select('*').gte('dia', de).lte('dia', ate).order('dia', { ascending: false });
+  if (bancoConfigurado() && !semTabela) {
+    const { data, error } = await fechamentosRepo.lerPeriodo(de, ate);
     if (!error) {
       for (const l of data) memoria.set(l.dia + '|' + l.edificio, l);
       return data;
@@ -185,7 +186,7 @@ export async function listarFechamentos(dias = 7, agora = new Date()) {
   return {
     referencia: ate,
     proximoFechamento: new Date(agora.getTime() + msAteProximoFechamento(agora)).toISOString(),
-    persistido: !semTabela && !!supabase,
+    persistido: !semTabela && bancoConfigurado(),
     metodologia: {
       janela: '00:00 a 24:00 (BRT) do dia anterior',
       regra: 'Diferença do acumulado entre as fronteiras do dia, somente leituras válidas (RN08)',

@@ -1,11 +1,14 @@
 #include <Arduino.h>
 #include <esp_attr.h>
 #include <esp_system.h>
+#include <esp_random.h>
 #include "config.h"
 #include "armazenamento.h"
 #include "rede.h"
 #include "telemetria.h"
 #include "envio.h"
+#include "tempo.h"
+#include "prazos_envio.h"
 
 // Posicao de envio de um sensor no seu CSV.
 struct CursorSensor {
@@ -58,10 +61,11 @@ static bool precisaPedido = false;     // publicar o pedido de sincronizacao na 
 static bool aguardandoResposta = false;
 static bool conferindo = false;        // o pedido em curso e a conferencia do fim do backlog
 static uint32_t pedidoEm = 0;
+static uint32_t pedidoAtual = 0;   // identificador do pedido em curso (aleatorio, nunca 0)
 static uint32_t conferidoEm = 0;     // ultimo pedido de sincronizacao (conferencia periodica em EM_DIA)
 static uint32_t montagemVista = 0;
 static uint32_t sessaoVista = 0;
-static uint32_t esperaAte = 0;         // apos erro de leitura do cartao, nova tentativa so depois disso
+static Espera esperaCartao;            // apos erro de leitura do cartao: nova tentativa so depois de ESPERA_ERRO_SD_MS
 static uint32_t tamMedioLinha = 100;   // bytes por linha, para estimar as linhas pendentes
 
 // Ultima linha lida (um unico buffer): quase sempre e a proxima a sair, o que evita ler duas vezes.
@@ -268,7 +272,7 @@ static bool espia(uint8_t i, uint32_t agora) {
       return false;
     }
     if (r == LINHA_ERRO) {
-      esperaAte = agora + 1000;
+      esperaCartao.inicia(agora);
       return false;
     }
     pulaLinha(i, prox);
@@ -410,8 +414,9 @@ static bool envia(uint8_t i, uint32_t agora) {
 
 static void publicaPedido(uint32_t agora) {
   char p[256];
-  int n = snprintf(p, sizeof(p), "{\"device_id\":\"%s\",\"boot_id\":%lu", DEVICE_ID,
-                   (unsigned long)bootAtual());
+  pedidoAtual = (esp_random() & 0x7FFFFFFFu) | 1u;   // novo a cada pedido: so a resposta dele vale
+  int n = snprintf(p, sizeof(p), "{\"device_id\":\"%s\",\"boot_id\":%lu,\"pedido\":%lu", DEVICE_ID,
+                   (unsigned long)bootAtual(), (unsigned long)pedidoAtual);
   bool primeiro = true;
   for (uint8_t i = 0; i < NUM_SENSORES && n > 0 && (size_t)n < sizeof(p); i++) {
     if (seg[i].apos == 0) continue;
@@ -430,8 +435,16 @@ static void publicaPedido(uint32_t agora) {
 }
 
 void aoReceberSync(const RespostaSync& r) {
-  if (!aguardandoResposta) return;   // resposta repetida de um pedido ja atendido
+  if (!aguardandoResposta || pedidoAtual == 0) {
+    Serial.println("Resposta de sincronizacao ignorada: fora da janela de espera");
+    return;
+  }
+  if (r.pedido != pedidoAtual) {     // de outro pedido (antigo) ou publicada por outro cliente
+    Serial.println("Resposta de sincronizacao ignorada: nao corresponde ao pedido em curso");
+    return;
+  }
   aguardandoResposta = false;
+  pedidoAtual = 0;
 
   // Numeracao: cartao nao lido (NUM_PENDENTE) ou vazio (NUM_PROVISORIA).
   uint32_t base = 0;
@@ -501,6 +514,7 @@ static void novaSessao() {
   }
   conferindo = false;
   aguardandoResposta = false;
+  pedidoAtual = 0;
   precisaPedido = true;
   estado = AGUARDANDO_SYNC;
 }
@@ -525,7 +539,7 @@ void atualizaEnvio(uint32_t agora) {
     conferindo = false;
     estado = AGUARDANDO_SYNC;
   }
-  if (precisaPedido || (aguardandoResposta && agora - pedidoEm >= SYNC_REPETE_MS)) {
+  if (publicarPedidoSync(precisaPedido, aguardandoResposta, agora, pedidoEm)) {
     publicaPedido(agora);
   }
 
@@ -542,11 +556,11 @@ void atualizaEnvio(uint32_t agora) {
   if (!cursorValido) return;   // sem cursor: espera a resposta
 
   if (nJanela > 0 && !janela[iniJanela].confirmado &&
-      agora - janela[iniJanela].enviadoEm >= ENVIO_PRAZO_PUBACK_MS) {
+      pubackVencido(agora, janela[iniJanela].enviadoEm)) {
     Serial.println("!!! Envio: PUBACK fora do prazo, reenviando a partir do cursor confirmado");
     rebobina();
   }
-  if ((int32_t)(agora - esperaAte) < 0) return;
+  if (!esperaCartao.liberada(agora, ESPERA_ERRO_SD_MS)) return;
 
   bool nadaAEnviar = false;
   for (uint8_t k = 0; k < ENVIO_LINHAS_POR_LOOP && nJanela < ENVIO_JANELA; k++) {
@@ -563,7 +577,7 @@ void atualizaEnvio(uint32_t agora) {
 
   // Fim do backlog: conferencia com a plataforma (tudo confirmado e nada mais a ler).
   if (estado == ENVIANDO && nadaAEnviar && nJanela == 0 && !aguardandoResposta &&
-      (int32_t)(agora - esperaAte) >= 0) {
+      !esperaCartao.ativa) {
     for (uint8_t i = 0; i < NUM_SENSORES; i++) seg[i].fotoPedido = seg[i].maiorConfirmada;
     conferindo = true;
     publicaPedido(agora);
@@ -571,7 +585,8 @@ void atualizaEnvio(uint32_t agora) {
 
   // Em dia: confere de tempos em tempos. Se o backend perdeu linhas depois do PUBACK (fila cheia
   // ou reinicio), a resposta traz o intervalo que falta e o envio volta a buscar no cartao.
-  if (estado == EM_DIA && nJanela == 0 && !aguardandoResposta && agora - conferidoEm >= SYNC_PERIODICO_MS) {
+  if (estado == EM_DIA && nJanela == 0 && !aguardandoResposta &&
+      conferenciaPeriodicaVencida(agora, conferidoEm)) {
     for (uint8_t i = 0; i < NUM_SENSORES; i++) seg[i].fotoPedido = seg[i].maiorConfirmada;
     conferindo = true;
     publicaPedido(agora);

@@ -1,6 +1,6 @@
 -- ==============================================================================
 -- PROJETO: EcoFluxo - HydroVolt (Parceria JLL)
--- CAMADA DE ATUALIZAÇÃO PARA O SENSOR ULTRASSÔNICO TUF-2000M (#218)
+-- CAMADA DE ATUALIZAÇÃO PARA O SENSOR ULTRASSÔNICO TUF-2000M
 -- Escolhas da gestão quando a plataforma não reconhece o sensor de água
 -- ==============================================================================
 -- Como funciona:
@@ -35,7 +35,7 @@ REVOKE ALL ON TABLE public.sensores_agua_escolhas FROM anon, authenticated;
 GRANT SELECT, INSERT, UPDATE ON TABLE public.sensores_agua_escolhas TO service_role;
 
 COMMENT ON TABLE public.sensores_agua_escolhas IS
-    'Sensor de água informado pela gestão para um sensor_id não reconhecido (YF-S201 invasivo ou TUF-2000M ultrassônico, #218).';
+    'Sensor de água informado pela gestão para um sensor_id não reconhecido (YF-S201 invasivo ou TUF-2000M ultrassônico).';
 
 -- ------------------------------------------------------------------------------
 -- Consolidação das leituras de água por dispositivo, sensor e medição (exportação CSV/XLSX e telas):

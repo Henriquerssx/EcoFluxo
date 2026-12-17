@@ -72,7 +72,7 @@ export async function estadoSincronizacao(deviceId, apos = {}) {
 
 /**
  * Último valor válido de uma medição até um instante (usado nos acumulados de energia e água).
- * sensor_id: o consumo não é calculado entre leituras de sensores diferentes (troca de sensor, #218).
+ * sensor_id: o consumo não é calculado entre leituras de sensores diferentes (troca de sensor).
  * @returns {Promise<{ valor: number, unidade: string, recorded_at: string, sensor_id: string } | null>}
  */
 export async function ultimoValorAte(deviceId, tipo, ateIso) {
@@ -151,6 +151,19 @@ export async function ultimaLeituraDoAtivo(assetId) {
     .eq('asset_id', assetId)
     .order('recorded_at', { ascending: false }).limit(1);
   return verificar(r, 'ler última leitura')?.[0] ?? null;
+}
+
+/**
+ * Horário da leitura mais recente recebida (válida ou com falha de sensor): é o "tempo real" que a Luna
+ * indica como período de referência das respostas. Uma consulta por status usa o índice
+ * idx_telemetry_status_time (status, recorded_at DESC) e lê uma linha só, sem varrer a tabela.
+ */
+export async function ultimaLeitura() {
+  const ultima = status => exigirBanco().from('telemetry').select('recorded_at').eq('status', status)
+    .order('recorded_at', { ascending: false }).limit(1);
+  const rs = await Promise.all([ultima('STATUS_NORMAL'), ultima('STATUS_SENSOR_FAULT')]);
+  const horarios = rs.map(r => verificar(r, 'ler última leitura')?.[0]?.recorded_at).filter(Boolean);
+  return horarios.length ? horarios.reduce((m, x) => (Date.parse(x) > Date.parse(m) ? x : m)) : null;
 }
 
 /** Leituras mais recentes dos ativos, da mais nova para a mais antiga (tela de Ativos). */
@@ -255,4 +268,36 @@ export async function ultimasLeiturasDe(deviceIds, tipos, limite) {
     .in('device_id', deviceIds).in('tipo_medicao', tipos)
     .order('recorded_at', { ascending: false }).limit(limite);
   return verificar(r, 'ler últimas leituras de ' + tipos.join(', ')) ?? [];
+}
+
+/** Leituras mais recentes de algumas medições dos ativos, da mais nova para a mais antiga (cartão de vibração). */
+export async function ultimasDosAtivosDe(assetIds, tipos, limite) {
+  if (!assetIds.length || !tipos.length) return [];
+  const r = await exigirBanco().from('telemetry')
+    .select(CAMPOS)
+    .in('asset_id', assetIds).in('tipo_medicao', tipos)
+    .order('recorded_at', { ascending: false }).limit(limite);
+  return verificar(r, 'ler últimas leituras de ' + tipos.join(', ')) ?? [];
+}
+
+/**
+ * Leituras válidas (STATUS_NORMAL) de uma medição dos ativos desde um instante, paginadas de 1.000 em
+ * 1.000 e devolvidas em ordem cronológica. Para em `maximo` linhas (fica a parte mais recente).
+ * Série do cartão de vibração.
+ */
+export async function leiturasValidasDosAtivos(assetIds, tipo, desdeIso, maximo, pagina = 1000) {
+  if (!assetIds.length) return [];
+  const todas = [];
+  for (let de = 0; de < maximo; de += pagina) {
+    const r = await exigirBanco().from('telemetry')
+      .select('asset_id, valor, recorded_at')
+      .in('asset_id', assetIds).eq('tipo_medicao', tipo).eq('status', 'STATUS_NORMAL')
+      .gte('recorded_at', desdeIso)
+      .order('recorded_at', { ascending: false }).order('id', { ascending: false })
+      .range(de, Math.min(de + pagina, maximo) - 1);
+    const linhas = verificar(r, 'ler série de ' + tipo) ?? [];
+    todas.push(...linhas);
+    if (linhas.length < Math.min(pagina, maximo - de)) break;
+  }
+  return todas.reverse();
 }

@@ -1,5 +1,5 @@
 # EcoFluxo · backend da plataforma (ingestão MQTT, API e Luna).
-# Build multi-stage (#188): separa a instalação de dependências da imagem final de execução.
+# Build multi-stage: separa a instalação de dependências da imagem final de execução.
 # As variáveis vêm do docker-compose (env_file: src/backend/.env) ou do provedor em nuvem;
 # o arquivo .env nunca entra na imagem (.dockerignore).
 

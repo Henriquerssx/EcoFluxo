@@ -1,10 +1,9 @@
 #pragma once
 #include <Arduino.h>
 #include "ciclo.h"
+#include "formato.h"   // LinhaCsv, TAM_LINHA_CSV, STATUS_NORMAL e STATUS_FALHA
+#include "leitura_csv.h"   // ResultadoLinha e a busca por amostra
 #include "sensores.h"
-
-extern const char STATUS_NORMAL[];
-extern const char STATUS_FALHA[];
 
 extern bool sdOk;                   // cartao pronto para gravar
 extern bool gravacaoIncompleta;     // o cartao aceitou a escrita so em parte
@@ -21,30 +20,6 @@ void gravaCiclo(const Ciclo& c, const Leitura* leituras);
 uint32_t bootAtual();
 
 // ---------- Leitura das linhas para o envio (envio.cpp) ----------
-
-// Maior linha do CSV, com o '\n' (o buffer de leitura precisa de TAM_LINHA_CSV + 1).
-const size_t TAM_LINHA_CSV = 160;
-
-// Campos de uma linha do CSV. Os textos apontam para dentro do buffer lido.
-struct LinhaCsv {
-  uint32_t amostra;
-  uint32_t boot;
-  uint32_t uptimeS;
-  uint32_t pulsos;
-  bool horaValida;
-  const char* timestamp;   // vazio sem hora
-  const char* tipo;
-  const char* valor;       // texto como gravado (ex.: "24.30", "nan")
-  const char* unidade;
-  const char* status;
-};
-
-enum ResultadoLinha : uint8_t {
-  LINHA_OK,         // linha completa e valida
-  LINHA_INVALIDA,   // linha completa, mas corrompida ou de outro sensor: pular
-  LINHA_FIM,        // nao ha linha completa a partir do offset (fim do arquivo ou linha em escrita)
-  LINHA_ERRO        // cartao indisponivel ou erro de leitura: tentar depois
-};
 
 // Le a linha do arquivo do sensor que comeca em offset. buf deve ter TAM_LINHA_CSV + 1 bytes.
 // Em LINHA_OK e LINHA_INVALIDA, *prox recebe o offset da linha seguinte. O arquivo fica aberto
@@ -71,8 +46,9 @@ EstadoSd estadoCartao();
 // Conta as montagens do cartao (muda quando o cartao volta depois de uma falha).
 uint32_t montagensSD();
 
-// Offset da primeira linha do CSV do sensor com amostra >= alvo (busca binaria; linhas invalidas
-// sao puladas e o cabecalho e ignorado). Sem essa linha, devolve o fim do arquivo.
+// Offset da primeira linha do CSV do sensor com amostra >= alvo (buscaAmostraCsv, leitura_csv.h,
+// sobre o arquivo do cartao, alimentando o watchdog a cada volta). Sem essa linha, devolve o fim
+// do arquivo.
 uint32_t buscaAmostra(uint8_t sensor, uint32_t alvo);
 
 // ---------- Numeracao (amostra e boot_id) ----------

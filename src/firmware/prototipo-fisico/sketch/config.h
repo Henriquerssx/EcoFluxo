@@ -113,11 +113,11 @@ const uint8_t PINO_SDA_WIRE1 = 16;
 const uint8_t PINO_SCL_WIRE1 = 17;
 
 // O medidor ultrassonico TUF-2000M usa a UART2 (Serial2) nos GPIO 14 (RX) e 15 (TX), por um
-// modulo TTL-RS485 (pinos em sensor_ultrassom.cpp).
+// modulo TTL-RS485 (pinos em sensor_ultrassom.h).
 
 // Buzzer ativo: GPIO 13, livre e fora dos pinos de strapping (0, 2, 5, 12, 15).
-// Acionamento ON/OFF por comando MQTT retido em {base}/comando/buzzer (saidas.h, comandos.cpp):
-// toca continuamente por DURACAO_BUZZER_MS e desliga sozinho (ou antes, se receber OFF).
+// Acionamento em {base}/comando/buzzer (saidas.h, comandos.cpp): ON transitorio (retain: false + ts)
+// toca continuamente por DURACAO_BUZZER_MS e desliga sozinho; OFF retido (retain: true) encerra antes.
 const uint8_t PINO_BUZZER = 13;
 const uint32_t DURACAO_BUZZER_MS = 5000;
 // Avisos (cartao microSD, falha de sensor, aviso da gestao): sem retain, tocam por DURACAO_AVISO_MS
@@ -129,6 +129,11 @@ const uint32_t DURACAO_BUZZER_MS = 5000;
 const uint32_t DURACAO_AVISO_MS = 5000;
 const uint32_t BIPE_MS = 100;          // cada bipe e cada intervalo entre os bipes do grupo
 const uint32_t PAUSA_GRUPO_MS = 700;   // silencio depois do ultimo bipe do grupo
+// Validade maxima de comandos transitorios (bipe / buzzer on) quando o relogio NTP esta valido:
+// evita que um comando atrasado em fila QoS 1 ou reenviado apos queda volte a tocar.
+const uint32_t TTL_COMANDO_TRANSITORIO_S = 60;
+// Prazo maximo para o broker confirmar as assinaturas MQTT (SUBACK) antes de sinalizar sem_comando.
+const uint32_t PRAZO_SUBACK_MS = 10000;
 
 // Periodo de registro (RP10, RP13): 10 s, como no prototipo do Wokwi.
 const uint32_t INTERVALO_MS = 10000;
@@ -166,6 +171,7 @@ const uint8_t ENVIO_JANELA = 8;                 // mensagens aguardando PUBACK a
 const uint8_t ENVIO_LINHAS_POR_LOOP = 4;        // linhas lidas do cartao por chamada no loop()
 const uint32_t ENVIO_PRAZO_PUBACK_MS = 15000;   // sem PUBACK nesse prazo: reenvia a partir do cursor confirmado
 const uint32_t SYNC_REPETE_MS = 30000;          // sem resposta da sincronizacao: repete o pedido
+const uint32_t ESPERA_ERRO_SD_MS = 1000;        // apos erro de leitura do cartao: nova leitura so depois disso
 // Em dia com a plataforma: confere de novo a cada SYNC_PERIODICO_MS. Recupera o que o backend perdeu
 // depois do PUBACK (fila em memoria descartada ou backend reiniciado), sem esperar uma nova conexao.
 const uint32_t SYNC_PERIODICO_MS = 600000;      // 10 min
@@ -184,7 +190,13 @@ const int MQTT_BUFFER_SAIDA = ENVIO_LOTE_BYTES + 256;
 // segredos.h (SENHA_AP_PORTAL).
 const uint32_t TEMPO_SEGURAR_PORTAL_MS = 10000;   // botao pressionado por esse tempo abre ou fecha o portal
 const uint32_t TEMPO_MAXIMO_PORTAL_MS = 300000;   // 5 min sem salvar: o portal fecha e volta para a rede salva
-const uint32_t ESPERA_APOS_SALVAR_MS = 2000;      // tempo para a pagina de confirmacao chegar ao celular
+// Teste da rede antes de salvar (SP05, RF03): o portal so grava a rede depois de passar pelas tres
+// etapas (Wi-Fi associado -> IP obtido -> broker conectado). Cada etapa tem um prazo proprio, e a
+// pagina mostra em qual delas a falha aconteceu. Nada disso bloqueia o loop().
+const uint32_t TESTE_WIFI_MS = 20000;     // associar na rede (senha errada costuma falhar em ~5 s)
+const uint32_t TESTE_IP_MS = 15000;       // receber o IP do DHCP depois de associado
+const uint32_t TESTE_BROKER_MS = 30000;   // TLS + login no broker + assinaturas (ate 2 tentativas do esp_mqtt)
+const uint32_t ESPERA_APOS_SALVAR_MS = 8000;      // pagina de sucesso no celular antes de a rede do portal sair do ar
 #define NOME_AP_PORTAL "EcoFluxo"
 // IP da rede do portal. Fora das faixas privadas (e nao o 192.168.4.1 padrao) porque o
 // Android 12+ ignora o teste de internet quando o DNS responde um IP privado e nao mostra o

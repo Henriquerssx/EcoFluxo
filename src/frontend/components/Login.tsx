@@ -3,7 +3,7 @@
 // O e-mail e a senha vão para o backend, que confere no Supabase Auth e devolve a sessão em um cookie
 // HttpOnly (JWT assinado). Também oferece entrada federada com Google (OAuth 2.0 via redirect no
 // backend, política fail-closed). Cada perfil cai direto na própria visão.
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -12,16 +12,17 @@ import { inicioDo, podeAcessar, type Perfil } from '@/lib/acesso';
 import { esquemaLogin, type DadosLogin } from '@/lib/validacao';
 import { Palavras } from './ui';
 import { Aviso, CampoSenha, ErroCampo, LayoutAcesso } from './acesso/Layout';
+import { useIdioma } from './IdiomaProvider';
 
 const ERROS_OAUTH: Record<string, string> = {
   'nao-autorizado': 'Esta conta Google não está cadastrada na plataforma. Fale com o administrador.',
-  'email-nao-verificado': 'Sua conta Google precisa ter o e-mail verificado para entrar na plataforma.',
+  'email-nao-verificado': 'Verifique o e-mail da sua conta Google e tente de novo.',
   'conta-conflito': 'Esta conta já está vinculada a outra identidade Google. Fale com o administrador.',
   'oauth-cancelado': 'Login com Google cancelado.',
-  'oauth-invalido': 'Sessão de autenticação Google expirada ou inválida. Tente novamente.',
-  'google-indisponivel': 'Login com Google não está configurado neste ambiente. Entre com e-mail e senha.',
+  'oauth-invalido': 'O acesso com Google expirou. Tente de novo.',
+  'google-indisponivel': 'Entrar com Google não está disponível aqui. Use e-mail e senha.',
   'oauth-falhou': 'Não foi possível concluir o login com Google. Tente novamente.',
-  'mfa-indisponivel': 'Não foi possível verificar a autenticação em 2 etapas no momento. Tente novamente em instantes.',
+  'mfa-indisponivel': 'Não foi possível conferir o código agora. Tente de novo em instantes.',
 };
 
 /** Volta para a página pedida antes do login, se ela for do perfil; senão, a tela inicial do perfil. */
@@ -38,6 +39,7 @@ function voltaSegura() {
 }
 
 export default function Login() {
+  const { t } = useIdioma();
   const [erroServidor, setErroServidor] = useState('');
   const [aviso, setAviso] = useState('');
   // Etapa 2FA: quando a conta tem verificação em 2 etapas ativa, exibe o campo de código antes de conceder acesso.
@@ -54,6 +56,8 @@ export default function Login() {
   // o isSubmitSuccessful do react-hook-form também vira true quando o erro é tratado no catch.
   const [redirecionando, setRedirecionando] = useState(false);
   const [redirecionandoGoogle, setRedirecionandoGoogle] = useState(false);
+  // Depois de um erro, o foco volta ao campo (ele fica desabilitado durante o envio e perde o foco).
+  const codigoRef = useRef<HTMLInputElement>(null), senhaVinculoRef = useRef<HTMLInputElement>(null);
   const { register, handleSubmit, setFocus, resetField, formState: { errors, isSubmitting } } = useForm<DadosLogin>({
     resolver: zodResolver(esquemaLogin),
     defaultValues: { email: '', senha: '' },
@@ -76,12 +80,10 @@ export default function Login() {
     const q = new URLSearchParams(location.search);
     if (q.get('etapa') === 'vincular-google') {
       setEtapaVinculoGoogle(true);
-      setAviso('Confirme a senha atual da sua conta EcoFluxo para autorizar o primeiro vínculo com o Google.');
       return;
     }
     if (q.get('etapa') === '2fa') {
       setEtapa2FA(true);
-      setAviso('Digite o código do aplicativo autenticador ou um código de recuperação para concluir o acesso.');
       return;
     }
     const erroOAuth = q.get('erro');
@@ -105,7 +107,6 @@ export default function Login() {
         setEmail2FA(r.email);
         setCodigo2FA('');
         setUsandoBackup(false);
-        setAviso('Verificação em 2 etapas ativa. Informe o código de 6 dígitos do seu autenticador.');
         return;
       }
       setRedirecionando(true);
@@ -141,6 +142,7 @@ export default function Login() {
       setCodigo2FA('');
     } finally {
       setVerificando2FA(false);
+      setTimeout(() => codigoRef.current?.focus(), 0);
     }
   };
 
@@ -158,7 +160,7 @@ export default function Login() {
         setEmail2FA(r.email);
         setCodigo2FA('');
         setUsandoBackup(false);
-        setAviso('Vínculo confirmado. Informe o código de 6 dígitos do seu autenticador para concluir o acesso.');
+        setAviso('Conta Google vinculada.');
         return;
       }
       setRedirecionando(true);
@@ -168,6 +170,7 @@ export default function Login() {
       setSenhaVinculo('');
     } finally {
       setConfirmandoVinculo(false);
+      setTimeout(() => senhaVinculoRef.current?.focus(), 0);
     }
   };
 
@@ -191,33 +194,41 @@ export default function Login() {
 
   const ocupado = isSubmitting || verificando2FA || confirmandoVinculo || redirecionando;
 
+  // Etapas de um campo só (código 2FA, senha do vínculo): o foco vai para o campo ao abrir a etapa.
+  useEffect(() => {
+    if (etapa2FA) codigoRef.current?.focus();
+    else if (etapaVinculoGoogle) senhaVinculoRef.current?.focus();
+  }, [etapa2FA, etapaVinculoGoogle, usandoBackup]);
+
   if (etapaVinculoGoogle) {
     return (
       <LayoutAcesso>
         <form id="login-vincular-google" noValidate onSubmit={enviarConfirmacaoVinculo} aria-busy={ocupado}>
           <div className="anim"><h1><Palavras texto="Confirmar vínculo Google" /></h1></div>
           <p className="lead">
-            Para proteger sua conta no primeiro acesso com Google em domínio externo, informe a senha atual da sua conta EcoFluxo. Nos próximos acessos você entrará direto pelo Google.
+            {t('Primeiro acesso com esta conta Google: confirme a senha da sua conta EcoFluxo. Depois, você entra direto pelo Google.')}
           </p>
 
           <CampoSenha
             rotulo="Senha atual da EcoFluxo"
             id="senha-vinculo-google"
+            ref={senhaVinculoRef}
+            erro={erroServidor || undefined}
+            erroNoAviso
             placeholder="••••••••••••"
             autoComplete="current-password"
             value={senhaVinculo}
             onChange={(e) => setSenhaVinculo(e.target.value)}
             disabled={ocupado}
-            autoFocus
             required
           />
 
-          {erroServidor ? <Aviso tipo="erro">{erroServidor}</Aviso> : aviso ? <Aviso tipo="info">{aviso}</Aviso> : null}
+          {erroServidor ? <Aviso tipo="erro" id="senha-vinculo-google-erro">{t(erroServidor)}</Aviso> : aviso ? <Aviso tipo="info">{t(aviso)}</Aviso> : null}
 
           <div className="row" style={{ justifyContent: 'flex-end', gap: 8 }}>
-            <button type="button" className="btn" disabled={ocupado} onClick={voltarAoLogin}>Voltar</button>
+            <button type="button" className="btn" disabled={ocupado} onClick={voltarAoLogin}>{t('Voltar')}</button>
             <button className="btn btn--cta" type="submit" disabled={ocupado || !senhaVinculo}>
-              {ocupado ? <><span className="giro" aria-hidden="true" />Confirmando…</> : 'Confirmar vínculo'}
+              {ocupado ? <><span className="giro" aria-hidden="true" />{t('Confirmando…')}</> : t('Confirmar vínculo')}
             </button>
           </div>
         </form>
@@ -231,35 +242,37 @@ export default function Login() {
         <form id="login-2fa" noValidate onSubmit={enviarCodigo2FA} aria-busy={ocupado}>
           <div className="anim"><h1><Palavras texto="Verificação em 2 etapas" /></h1></div>
           <p className="lead">
-            {email2FA ? <>Confirmando acesso para <b>{email2FA}</b>. </> : null}
-            {usandoBackup
-              ? 'Informe um dos 8 códigos de recuperação de uso único (formato XXXX-XXXX-XXXX).'
-              : 'Abra o aplicativo autenticador (Google Authenticator, Authy ou similar) e digite o código de 6 dígitos.'}
+            {email2FA ? <>{t('Confirmando acesso para ')}<b>{email2FA}</b>{t('. ')}</> : null}
+            {t(usandoBackup
+              ? 'Digite um dos seus códigos de recuperação (XXXX-XXXX-XXXX). Cada um vale uma vez.'
+              : 'Digite o código de 6 dígitos do seu aplicativo autenticador.')}
           </p>
 
           <div className="fld">
             <label htmlFor="codigo-2fa">
-              <span>{usandoBackup ? 'Código de recuperação' : 'Código de 6 dígitos'}</span>
+              <span>{t(usandoBackup ? 'Código de recuperação' : 'Código de 6 dígitos')}</span>
             </label>
             <input
               id="codigo-2fa"
+              ref={codigoRef}
               className="inp"
+              aria-invalid={!!erroServidor}
+              aria-describedby={erroServidor ? 'codigo-2fa-erro' : undefined}
               type="text"
               inputMode={usandoBackup ? 'text' : 'numeric'}
               autoComplete="one-time-code"
               autoCapitalize="characters"
               spellCheck={false}
-              placeholder={usandoBackup ? 'XXXX-XXXX-XXXX' : '000000'}
+              placeholder={t(usandoBackup ? 'XXXX-XXXX-XXXX' : '000000')}
               maxLength={usandoBackup ? 24 : 10}
               value={codigo2FA}
               onChange={(e) => setCodigo2FA(e.target.value)}
               disabled={ocupado}
-              autoFocus
               required
             />
           </div>
 
-          {erroServidor ? <Aviso tipo="erro">{erroServidor}</Aviso> : aviso ? <Aviso tipo="info">{aviso}</Aviso> : null}
+          {erroServidor ? <Aviso tipo="erro" id="codigo-2fa-erro">{t(erroServidor)}</Aviso> : aviso ? <Aviso tipo="info">{t(aviso)}</Aviso> : null}
 
           <div className="row" style={{ flexWrap: 'wrap', gap: 10 }}>
             <button
@@ -269,12 +282,12 @@ export default function Login() {
               disabled={ocupado}
               onClick={() => { setUsandoBackup((v) => !v); setCodigo2FA(''); setErroServidor(''); }}
             >
-              {usandoBackup ? 'Usar código do autenticador' : 'Usar código de recuperação'}
+              {t(usandoBackup ? 'Usar código do autenticador' : 'Usar código de recuperação')}
             </button>
             <div style={{ display: 'flex', gap: 8 }}>
-              <button type="button" className="btn" disabled={ocupado} onClick={voltarAoLogin}>Voltar</button>
+              <button type="button" className="btn" disabled={ocupado} onClick={voltarAoLogin}>{t('Voltar')}</button>
               <button className="btn btn--cta" type="submit" disabled={ocupado || !codigo2FA.trim()}>
-                {ocupado ? <><span className="giro" aria-hidden="true" />Verificando…</> : 'Verificar'}
+                {ocupado ? <><span className="giro" aria-hidden="true" />{t('Verificando…')}</> : t('Verificar')}
               </button>
             </div>
           </div>
@@ -285,33 +298,33 @@ export default function Login() {
 
   return (
     <LayoutAcesso>
-      <form id="login" noValidate onSubmit={handleSubmit(enviar)} aria-busy={ocupado} aria-describedby="login-lead">
+      <form id="login" noValidate onSubmit={handleSubmit(enviar)} aria-busy={ocupado}>
         <div className="anim"><h1><Palavras texto="Ativos sob controle" /></h1></div>
-        <p className="lead" id="login-lead">Monitoramento de ativos, energia e água em tempo real. Entre com a sua conta: cada perfil vê a sua visão da plataforma.</p>
+        <p className="lead">{t('Entre com sua conta para acompanhar ativos, energia e água em tempo real.')}</p>
 
         <div className="fld">
-          <label htmlFor="email"><span>E-mail institucional</span></label>
+          <label htmlFor="email"><span>{t('E-mail institucional')}</span></label>
           <input
-            {...register('email')} id="email" className="inp" type="email" inputMode="email" placeholder="nome@empresa.com.br"
-            autoComplete="username" autoCapitalize="off" spellCheck={false} disabled={ocupado}
+            {...register('email')} id="email" className="inp" type="email" inputMode="email" placeholder={t('nome@empresa.com.br')}
+            autoComplete="username" autoCapitalize="off" spellCheck={false} disabled={ocupado} required
             aria-invalid={!!errors.email} aria-describedby={errors.email ? 'email-erro' : undefined}
           />
           <ErroCampo id="email-erro" msg={errors.email?.message} />
         </div>
-        <CampoSenha {...register('senha')} rotulo="Senha" id="senha" placeholder="••••••••••••" autoComplete="current-password" disabled={ocupado} erro={errors.senha?.message} />
+        <CampoSenha {...register('senha')} rotulo="Senha" id="senha" placeholder="••••••••••••" autoComplete="current-password" disabled={ocupado} required erro={errors.senha?.message} />
 
-        {erroServidor ? <Aviso tipo="erro">{erroServidor}</Aviso> : aviso ? <Aviso tipo="info">{aviso}</Aviso> : null}
+        {erroServidor ? <Aviso tipo="erro">{t(erroServidor)}</Aviso> : aviso ? <Aviso tipo="info">{t(aviso)}</Aviso> : null}
 
         <div className="row">
-          <Link href="/recuperar-senha" className="red-link">Esqueceu a senha?</Link>
+          <Link href="/recuperar-senha" className="red-link">{t('Esqueceu a senha?')}</Link>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button className="btn btn--cta" type="submit" disabled={ocupado}>{ocupado && !redirecionandoGoogle ? <><span className="giro" aria-hidden="true" />Entrando…</> : 'Entrar'}</button>
+            <button className="btn btn--cta" type="submit" disabled={ocupado}>{ocupado && !redirecionandoGoogle ? <><span className="giro" aria-hidden="true" />{t('Entrando…')}</> : t('Entrar')}</button>
           </div>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '18px 0 14px', opacity: 0.65, fontSize: 13 }} aria-hidden="true">
           <span style={{ flex: 1, height: 1, background: 'currentColor', opacity: 0.25 }} />
-          <span>ou</span>
+          <span>{t('ou')}</span>
           <span style={{ flex: 1, height: 1, background: 'currentColor', opacity: 0.25 }} />
         </div>
 
@@ -328,7 +341,7 @@ export default function Login() {
             <path fill="#FBBC05" d="M5.3 14.32A7.2 7.2 0 0 1 4.92 12c0-.8.14-1.58.38-2.32V6.58H1.3A12 12 0 0 0 0 12c0 1.94.46 3.77 1.3 5.42l4-3.1Z" />
             <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.6 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.3 6.58l4 3.1c.94-2.83 3.58-4.93 6.7-4.93Z" />
           </svg>
-          <span>{redirecionandoGoogle ? 'Redirecionando para o Google…' : 'Entrar com Google'}</span>
+          <span>{t(redirecionandoGoogle ? 'Redirecionando para o Google…' : 'Entrar com Google')}</span>
         </button>
       </form>
     </LayoutAcesso>

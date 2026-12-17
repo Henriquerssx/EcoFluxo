@@ -34,6 +34,7 @@ export function exigirPerfil(...perfis) {
 }
 
 const ALTERA = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+const COOKIES_CSRF = [COOKIE_SESSAO, 'ecofluxo_oauth_vinculo'];
 
 /**
  * Recusa pedidos que alteram algo vindos de fora do painel. O navegador informa a origem em
@@ -41,15 +42,15 @@ const ALTERA = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
  * - Origin presente precisa ser uma das origens do PAINEL_URL; "null" (iframe com sandbox, arquivo
  *   local) é recusado. A comparação não usa Host nem x-forwarded-host, que o cliente pode forjar.
  * - Sec-Fetch-Site presente precisa ser same-origin.
- * - Com o cookie da sessão, um dos dois tem de provar que o pedido saiu do painel. Clientes sem
- *   navegador e sem sessão (curl, testes do login) seguem sem esses cabeçalhos.
+ * - Com cookie de sessão ou vínculo OAuth, um dos dois tem de provar que o pedido saiu do painel.
+ *   Clientes sem navegador e sem esses cookies (curl, testes do login) seguem sem esses cabeçalhos.
  */
 export function protegerOrigem(req, res, next) {
   if (!ALTERA.has(req.method)) return next();
   const site = req.headers['sec-fetch-site'];
   const origem = req.headers.origin;
   const origemValida = typeof origem === 'string' && config.origensPainel.has(origem);
-  const comSessao = !!lerCookie(req.headers.cookie, COOKIE_SESSAO);
+  const comSessao = COOKIES_CSRF.some(nome => !!lerCookie(req.headers.cookie, nome));
   const recusado = (origem !== undefined && !origemValida)
     || (site !== undefined && site !== 'same-origin')
     || (comSessao && site !== 'same-origin' && !origemValida);

@@ -1,4 +1,4 @@
-// Rodar em database/testes: npm install (uma vez) e npm test. Migração do sensor ultrassônico (#218)
+// Rodar em database/testes: npm install (uma vez) e npm test. Migração do sensor ultrassônico
 // num banco novo (schema.sql): tabela das escolhas da gestão (chave única, perfil válido, idempotente)
 // e a função consolidar_agua (agregados por dispositivo, sensor e medição, só leituras válidas).
 import { PGlite } from '@electric-sql/pglite';

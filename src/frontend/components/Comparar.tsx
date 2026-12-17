@@ -12,7 +12,8 @@ import { buscarComparacao } from '@/lib/api';
 import { dataHoraBrt, fDec, haQuanto } from '@/lib/formato';
 import { fmt, fmtPct, ORIGEM_HORA } from '@/lib/esg';
 import { nomeMedicao, valorLeitura } from '@/lib/medicoes';
-import { Cabecalho, Icone, Segmentado, iconeDaMedicao, type NomeIcone } from './ui';
+import { AreaRolavel, Cabecalho, Icone, Segmentado, iconeDaMedicao, type NomeIcone } from './ui';
+import { useIdioma } from './IdiomaProvider';
 
 type Ind = 'energia' | 'agua';
 type Base = 'ocupante' | 'area' | 'absoluto';
@@ -53,14 +54,15 @@ const unidade = (ind: Ind, base: Base) =>
   base === 'absoluto' ? (ind === 'energia' ? 'kWh' : 'm³') : base === 'area' ? (ind === 'energia' ? 'kWh/m²·ano' : 'm³/m²·ano') : ind === 'energia' ? 'kWh/ocupante' : 'L/ocupante·dia';
 
 function Numero({ icone, rotulo, valor, un, linha, estado = 'ok', sic = 'info', escuro }: { icone: NomeIcone; rotulo: string; valor: string; un: string; linha: string; estado?: 'ok' | 'warn'; sic?: NomeIcone; escuro?: boolean }) {
+  const { t } = useIdioma();
   return (
     <section className={'card kpi esg-num' + (escuro ? ' card--dark' : '')}>
       <div className="top-row">
         <span className={'rb ' + (escuro ? 'rb--dark' : 'rb--line') + ' rb--sm'} aria-hidden="true"><Icone n={icone} cls="sm" /></span>
-        <span className="lb">{rotulo}</span>
+        <span className="lb">{t(rotulo)}</span>
       </div>
-      <div className="big num">{valor}{un ? <small>{un}</small> : null}</div>
-      <div className={'kst ' + estado}><Icone n={sic} />{linha}</div>
+      <div className="big num">{t(valor)}{un ? <small>{un}</small> : null}</div>
+      <div className={'kst ' + estado}><Icone n={sic} />{t(linha)}</div>
     </section>
   );
 }
@@ -76,8 +78,11 @@ const LEED: [string, number, Cobertura, string][] = [
   ['Resíduos', 8, 'fora', 'Pesagem e destinação'],
 ];
 const MEDIDOS = 48;
+/** Origem da hora da última leitura, quando não é o relógio do dispositivo (envio pelo cartão microSD). */
+const HORA: Record<string, string> = { recepcao: 'hora provisória', reconstruida: 'hora reconstruída', estimada: 'hora estimada' };
 
 export function TelaComparar({ versao = 0 }: { versao?: number }) {
+  const { t } = useIdioma();
   const [ind, setInd] = useState<Ind>('energia');
   // RN05: o indicador por colaborador vem primeiro (prioridade da JLL no kickoff).
   const [base, setBase] = useState<Base>('ocupante');
@@ -86,6 +91,7 @@ export function TelaComparar({ versao = 0 }: { versao?: number }) {
   const [carregando, setCarregando] = useState(true);
   const [falhou, setFalhou] = useState(false);
   const [fora, setFora] = useState<Set<string>>(new Set());
+  const [tabela, setTabela] = useState(false);
 
   useEffect(() => { setCarregando(true); setD(null); }, [periodo]);
   useEffect(() => {
@@ -162,6 +168,9 @@ export function TelaComparar({ versao = 0 }: { versao?: number }) {
   const pico = serie.find((b) => b.v === maxDia) ?? null;
   const mediaDia = diaria ? diaria.reduce((a, b) => a + b, 0) / diaria.length : null;
   const escMedia = escala(mediaDia, ind === 'energia' ? 'kWh' : 'm³');
+  const tituloDia = (ind === 'energia' ? 'Energia' : 'Água') + (semanal ? ' por semana' : ' por dia');
+  const resumoDia = mediaDia !== null && pico && maxDia > 0
+    ? 'Média de ' + fmt(mediaDia * escMedia.f) + ' ' + escMedia.un + '/dia · pico de ' + fmt(maxDia * escDia.f) + ' ' + escDia.un + (semanal ? ' na semana ' : ' em ') + rotulo(pico) : '';
 
   // Comparação entre edifícios (dois ou mais).
   const valoresCmp = eds.map((e) => intensidade(e, ind, base, dias));
@@ -186,21 +195,21 @@ export function TelaComparar({ versao = 0 }: { versao?: number }) {
         acoes={
           <>
             <Segmentado chave="cmp-ind" valor={ind} label="Indicador" opcoes={[['energia', 'Energia'], ['agua', 'Água']]} aoMudar={setInd} />
-            <label className="sr" htmlFor="cmp-per">Período</label>
+            <label className="sr" htmlFor="cmp-per">{t('Período')}</label>
             <select className="sel" id="cmp-per" value={periodo} onChange={(e) => setPeriodo(e.target.value as PeriodoEsg)}>
-              {PERIODOS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+              {PERIODOS.map(([v, rot]) => <option key={v} value={v}>{t(rot)}</option>)}
             </select>
           </>
         }
       />
 
       {!carregando && falhou && !d ? (
-        <div className="aviso-disp" role="alert"><Icone n="tri" />Não foi possível carregar a comparação agora. Tente &quot;Atualizar agora&quot;.</div>
+        <div className="aviso-disp" role="alert"><Icone n="tri" />{t('Não foi possível carregar a comparação agora. Tente “Atualizar agora”.')}</div>
       ) : null}
 
       {/* Edifícios: seleção (com mais de um) ou a base de área e ocupação (com um só). */}
       {todos.length > 1 ? (
-        <div className="esg-base" role="group" aria-label="Edifícios na comparação">
+        <div className="esg-base" role="group" aria-label={t('Edifícios na comparação')}>
           {todos.map((e) => (
             <label className="tog" key={e.nome}>
               <input type="checkbox" checked={!fora.has(e.nome)} onChange={() => alternar(e.nome)} />
@@ -211,9 +220,9 @@ export function TelaComparar({ versao = 0 }: { versao?: number }) {
       ) : eds[0] ? (
         <div className="esg-base">
           <span className="av" aria-hidden="true"><Icone n="building" /></span>
-          <span><b>{eds[0].nome}</b>{' · ' + txt(eds[0].areaM2, 'm²') + ' · ' + (eds[0].ocupantes === null ? 'ocupação não cadastrada' : fmt(eds[0].ocupantes) + ' ocupantes')}</span>
-          {g.referencia ? <span className="chip chip--plain" title={g.referencia}>referência Inteli</span> : null}
-          <span className="cap esg-base-nota">Com um segundo edifício, a tela compara os dois e calcula o índice.</span>
+          <span><b>{t(eds[0].nome)}</b>{' · '}{t(txt(eds[0].areaM2, 'm²'))}{' · '}{t(eds[0].ocupantes === null ? 'ocupação não cadastrada' : fmt(eds[0].ocupantes) + ' ocupantes')}</span>
+          {g.referencia ? <span className="chip chip--plain" title={t(g.referencia)}>{t('referência Inteli')}</span> : null}
+          <span className="cap esg-base-nota">{t('Comparação e índice ponderado: a partir de dois edifícios.')}</span>
         </div>
       ) : null}
 
@@ -222,7 +231,7 @@ export function TelaComparar({ versao = 0 }: { versao?: number }) {
           linha={txt(g.energiaKwh, 'kWh') + ' no total · ' + txt(eui, 'kWh/m²·ano')} sic="leaf" />
         <Numero icone="drop" rotulo="Água por ocupante, por dia" valor={aOc.valor} un={aOc.un}
           linha={txt(g.aguaM3, 'm³') + ' no total · ' + txt(wui, 'm³/m²·ano')} sic="leaf" />
-        <Numero icone="wave" rotulo="Energia em 12 meses" valor={eAno.valor} un={eAno.un}
+        <Numero icone="wave" rotulo="Projeção de energia em 12 meses" valor={eAno.valor} un={eAno.un}
           linha={'água ' + txt(anual(g.aguaM3), 'm³') + (g.emissoes !== null ? ' · ' + fmt(anual(g.emissoes)!) + ' kg CO₂e' : '') + ' · no ritmo atual'} sic="clock" />
         <Numero icone="check" rotulo="Leituras válidas" valor={g.validas === null ? '—' : fDec(g.validas * 100, 1)} un={g.validas === null ? '' : '%'}
           linha={!d || !eds.length ? (carregando ? 'Calculando…' : 'Sem dados') : g.diasComDados + ' de ' + dias + ' dias com dados · ' + g.falhas + ' falhas excluídas'}
@@ -230,64 +239,78 @@ export function TelaComparar({ versao = 0 }: { versao?: number }) {
       </div>
 
       {d && eds.length ? (
-        <section className="esg-dest" aria-label="Destaques para o relatório ESG">
+        <section className="esg-dest" aria-label={t('Destaques para o relatório ESG')}>
           <div className="esg-dest-it">
             <span className="esg-dest-ic" aria-hidden="true"><Icone n="leaf" cls="sm" /></span>
-            <div><small>Emissões de escopo 2 · {dias} dias</small>
-              <b className="num">{emis ? fmt(emis.v) + ' ' + emis.un : '—'}</b>
-              <span>{fator ? fDec(fator, 4) + ' kg CO₂e/kWh · ' + (d.metodologia.fonteFatorEmissao ?? 'fator do SIN') : 'fator do SIN não configurado'}</span></div>
+            <div><small>{t('Emissões de escopo 2 · ' + dias + ' dias')}</small>
+              <b className="num">{t(emis ? fmt(emis.v) + ' ' + emis.un : '—')}</b>
+              <span>{t(fator ? fDec(fator, 4) + ' kg CO₂e/kWh · ' + (d.metodologia.fonteFatorEmissao ?? 'fator do SIN') : 'fator do SIN não configurado')}</span></div>
           </div>
           <div className={'esg-dest-it' + (tendencia === null ? '' : tendencia > 5 ? ' esg-dest-it--warn' : tendencia < -5 ? ' esg-dest-it--ok' : '')}>
             <span className="esg-dest-ic" aria-hidden="true"><Icone n="wave" cls="sm" /></span>
-            <div><small>Tendência da energia no período</small>
-              <b className="num">{tendencia === null ? '—' : (tendencia > 0 ? '+' : '') + fDec(tendencia, 1) + '%'}</b>
-              <span>{tendencia === null ? 'Poucos dias com dados' : 'segunda metade × primeira metade · ' + (tendencia > 5 ? 'consumo subindo' : tendencia < -5 ? 'consumo caindo' : 'estável')}</span></div>
+            <div><small>{t('Tendência da energia no período')}</small>
+              <b className="num">{t(tendencia === null ? '—' : (tendencia > 0 ? '+' : '') + fDec(tendencia, 1) + '%')}</b>
+              <span>{tendencia === null ? t('Poucos dias com dados') : <>{t('segunda metade × primeira metade')} · {t(tendencia > 5 ? 'consumo subindo' : tendencia < -5 ? 'consumo caindo' : 'estável')}</>}</span></div>
           </div>
           <div className={'esg-dest-it ' + (qualidadeOk ? 'esg-dest-it--ok' : 'esg-dest-it--warn')}>
             <span className="esg-dest-ic" aria-hidden="true"><Icone n={qualidadeOk ? 'check' : 'tri'} cls="sm" /></span>
-            <div><small>Dados para o relatório</small>
-              <b>{qualidadeOk ? 'Prontos' : cobertura >= 0.75 ? 'Cobertura parcial' : 'Cobertura insuficiente'}</b>
-              <span>{fDec(cobertura * 100, 0) + '% dos dias com dados · ' + (g.validas === null ? '—' : fDec(g.validas * 100, 1) + '% válidas') + ' · meta ' + fDec(meta * 100, 0) + '%'}</span></div>
+            <div><small>{t('Dados para o relatório')}</small>
+              <b>{t(qualidadeOk ? 'Prontos' : cobertura >= 0.75 ? 'Cobertura parcial' : 'Cobertura insuficiente')}</b>
+              <span>{t(fDec(cobertura * 100, 0) + '% dos dias com dados · ' + (g.validas === null ? '—' : fDec(g.validas * 100, 1) + '% válidas') + ' · meta ' + fDec(meta * 100, 0) + '%')}</span></div>
           </div>
         </section>
       ) : null}
 
       <div className="grid g21">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
-          <section className="card" aria-label={'Consumo ' + (semanal ? 'semanal' : 'diário') + ' de ' + (ind === 'energia' ? 'energia' : 'água')}>
+          <section className="card" aria-labelledby="cmp-dia-tit">
             <div className="chead">
-              <div><h3>{(ind === 'energia' ? 'Energia' : 'Água') + (semanal ? ' por semana' : ' por dia')}</h3>
-                <div className="cap">{escDia.un + ' · ' + periodoTxt + (mediaDia !== null && pico && maxDia > 0 ? ' · média ' + fmt(mediaDia * escMedia.f) + ' ' + escMedia.un + '/dia · pico ' + fmt(maxDia * escDia.f) + ' ' + escDia.un + (semanal ? ' na semana ' : ' em ') + rotulo(pico) : '')}</div>
+              <div><h3 id="cmp-dia-tit">{t(tituloDia)}</h3>
+                <div className="cap">{t(periodoTxt)} · {t(escDia.un)}{resumoDia ? <> · {t(resumoDia)}</> : null}</div>
               </div>
+              <Segmentado chave="cmp-tbl" valor={tabela ? '1' : '0'} label="Exibição do consumo no período" opcoes={[['0', 'Gráfico'], ['1', 'Tabela']]} aoMudar={(v) => setTabela(v === '1')} />
             </div>
-            {carregando ? <div className="empty">Calculando o consumo do período…</div> : serie.length && maxDia > 0 ? (
+            {carregando ? <div className="empty" role="status">{t('Calculando o consumo do período…')}</div> : serie.length && maxDia > 0 ? (tabela ? (
+              <AreaRolavel rotuloId="cmp-dia-tit" estilo={{ maxHeight: 300 }}>
+                <table className="tbl">
+                  <caption className="sr">{t(tituloDia)}</caption>
+                  <thead><tr><th scope="col">{t(semanal ? 'Semana' : 'Dia')}</th><th scope="col" className="r">{t((ind === 'energia' ? 'Energia' : 'Água') + ' (' + escDia.un + ')')}</th></tr></thead>
+                  <tbody>
+                    {serie.map((b) => (
+                      <tr key={b.ini}><td>{rotulo(b)}{b === pico ? <> · {t('pico')}</> : null}</td><td className="r num">{t(fmt(b.v * escDia.f))}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </AreaRolavel>
+            ) : (
               <>
-                <div className={'dbars' + (semanal ? ' dbars--sem' : '')} role="img" aria-label={'Consumo ' + (semanal ? 'semanal' : 'diário') + '; pico de ' + fmt(maxDia * escDia.f) + ' ' + escDia.un + ' em ' + (pico ? rotulo(pico) : '')}>
+                <div className={'dbars' + (semanal ? ' dbars--sem' : '')} role="img" aria-label={t(tituloDia + ': pico de ' + fmt(maxDia * escDia.f) + ' ' + escDia.un + ' em ' + (pico ? rotulo(pico) : ''))}>
                   {serie.map((b) => (
-                    <div key={b.ini} className={'d' + (b === pico ? ' pico' : '') + (b.v === 0 ? ' vazio' : '')} data-tip={rotulo(b) + (b.fim - b.ini + 1 < (semanal ? 7 : 1) ? ' (' + (b.fim - b.ini + 1) + ' dias)' : '') + ' · ' + (b.v === 0 ? 'sem consumo medido' : fmt(b.v * escDia.f) + ' ' + escDia.un)}>
+                    <div key={b.ini} className={'d' + (b === pico ? ' pico' : '') + (b.v === 0 ? ' vazio' : '')}
+                      data-tip={rotulo(b) + (b.fim - b.ini + 1 < (semanal ? 7 : 1) ? ' (' + t(b.fim - b.ini + 1 + ' dias') + ')' : '') + ' · ' + (b.v === 0 ? t('sem consumo medido') : t(fmt(b.v * escDia.f)) + ' ' + escDia.un)}>
                       <i style={{ height: (b.v === 0 ? 2 : Math.max(3, (b.v / maxDia) * 100)).toFixed(1) + '%' }} />
                     </div>
                   ))}
                 </div>
                 <div className="dbars-x" aria-hidden="true"><span>{rotuloDia(0)}</span><span>{rotuloDia(Math.floor((diaria?.length ?? 0) / 2))}</span><span>{rotuloDia((diaria?.length ?? 1) - 1)}</span></div>
               </>
-            ) : <div className="empty">Nenhuma leitura válida de {ind === 'energia' ? 'energia' : 'água'} no período.</div>}
+            )) : <div className="empty">{t(ind === 'energia' ? 'Nenhuma leitura válida de energia no período.' : 'Nenhuma leitura válida de água no período.')}</div>}
           </section>
 
           {varios ? (
-            <section className="card" aria-label="Comparação entre edifícios">
+            <section className="card" aria-labelledby="cmp-ed-tit">
               <div className="chead">
-                <div><h3>Comparação entre edifícios</h3><div className="cap">{escCmp.un + ' · ' + periodoTxt}</div></div>
+                <div><h3 id="cmp-ed-tit">{t('Comparação entre edifícios')}</h3><div className="cap">{t(escCmp.un)} · {t(periodoTxt)}</div></div>
                 <Segmentado chave="cmp-base" valor={base} label="Normalização" opcoes={[['ocupante', 'Por ocupante'], ['area', 'Por m²'], ['absoluto', 'Total']]} aoMudar={setBase} />
               </div>
               <ul className="cmp-list">
                 {eds.map((e, i) => {
                   const v = valoresCmp[i];
                   return (
-                    <li key={e.nome} data-tip={e.nome + ' · ' + (v === null ? 'sem dado ou sem cadastro' : fmt(v * escCmp.f) + ' ' + escCmp.un)}>
+                    <li key={e.nome} data-tip={e.nome + ' · ' + (v === null ? t('sem dado ou sem cadastro') : t(fmt(v * escCmp.f)) + ' ' + t(escCmp.un))}>
                       <span className="n">{e.nome}</span>
-                      <span className="b"><i className={base !== 'absoluto' && v !== null && v === melhor ? 'melhor' : ''} style={{ width: (v === null || !maxCmp ? 0 : Math.max(2, (v / maxCmp) * 100)).toFixed(1) + '%' }} /></span>
-                      <span className="v num">{v === null ? <span className="cap">sem dado</span> : fmt(v * escCmp.f)}</span>
+                      <span className="b" aria-hidden="true"><i className={base !== 'absoluto' && v !== null && v === melhor ? 'melhor' : ''} style={{ width: (v === null || !maxCmp ? 0 : Math.max(2, (v / maxCmp) * 100)).toFixed(1) + '%' }} /></span>
+                      <span className="v num">{v === null ? <span className="cap">{t('sem dado')}</span> : <>{t(fmt(v * escCmp.f))}<span className="sr"> {t(escCmp.un)}{base !== 'absoluto' && v === melhor ? ' · ' + t('menor intensidade') : ''}</span></>}</span>
                     </li>
                   );
                 })}
@@ -296,81 +319,84 @@ export function TelaComparar({ versao = 0 }: { versao?: number }) {
           ) : null}
         </div>
 
-        <section className="card" aria-label="Desempenho LEED O+M" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div className="chead" style={{ margin: 0 }}><div><h3>LEED O+M</h3><div className="cap">O que a plataforma comprova (v4.1)</div></div></div>
+        <section className="card" aria-labelledby="cmp-leed-tit" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="chead" style={{ margin: 0 }}><div><h3 id="cmp-leed-tit">{t('LEED O+M')}</h3><div className="cap">{t('O que a plataforma comprova (v4.1)')}</div></div></div>
           <div className="leed-cob">
-            <div className="big num">{MEDIDOS}<small>de 90 pts</small></div>
-            <span className="cap">medidos de forma contínua</span>
+            <div className="big num">{MEDIDOS}<small>{t('de 90 pts')}</small></div>
+            <span className="cap">{t('medidos de forma contínua')}</span>
             <div className="hbar" aria-hidden="true"><span><i style={{ width: ((MEDIDOS / 90) * 100).toFixed(1) + '%' }} /></span></div>
           </div>
           <ul className="plist leed">
             {LEED.map(([nome, pts, cob, det]) => (
               <li key={nome}>
-                <span className="leed-pts num">{pts}</span>
-                <div className="t"><b>{nome}</b><small>{det}</small></div>
-                <span className={'chip ' + CHIP[cob][0]}>{CHIP[cob][1]}</span>
+                <span className="leed-pts num">{pts}<span className="sr"> {t('pts')}</span></span>
+                <div className="t"><b>{t(nome)}</b><small>{t(det)}</small></div>
+                <span className={'chip ' + CHIP[cob][0]}>{t(CHIP[cob][1])}</span>
               </li>
             ))}
           </ul>
-          <div className="leed-indice" title={motivos.join('; ')}>
-            <span className="cap">Índice ponderado</span>
+          <div className="leed-indice" title={motivos.map((m) => t(m)).join('; ') || undefined}>
+            <span className="cap">{t('Índice ponderado')}</span>
             {primeiro ? (
-              <b className="num">{fDec(primeiro.indice as number, 1)}<small>{' · ' + primeiro.nome}</small></b>
-            ) : <span className="cap">{varios ? 'nenhum edifício elegível' : 'precisa de dois edifícios'}</span>}
+              <b className="num">{t(fDec(primeiro.indice as number, 1))}<small>{' · ' + primeiro.nome}</small></b>
+            ) : <span className="cap">{t(varios ? 'nenhum edifício elegível' : 'precisa de dois edifícios')}</span>}
           </div>
+          {!primeiro && varios && motivos.length ? <small className="cap">{motivos.map((m) => t(m)).join('; ')}</small> : null}
         </section>
       </div>
 
       {varios ? (
-        <section className="card" aria-label="Indicadores por edifício">
-          <div className="chead"><div><h3>Por edifício</h3><div className="cap">{periodoTxt} · ordenado pelo índice ponderado</div></div></div>
-          <div className="tw">
+        <section className="card" aria-labelledby="cmp-tab-tit">
+          <div className="chead"><div><h3 id="cmp-tab-tit">{t('Indicadores por edifício')}</h3><div className="cap">{t(periodoTxt)}{t(' · ordenado pelo índice ponderado')}</div></div></div>
+          <AreaRolavel rotuloId="cmp-tab-tit">
             <table className="tbl">
-              <thead><tr><th>Edifício</th><th className="r">{'Energia (' + escE.un + ')'}</th><th className="r">{'Água (' + escA.un + ')'}</th><th className="r">{'EUI (' + escU.un + ')'}</th><th className="r">Válidas</th><th className="r">Índice</th></tr></thead>
+              <caption className="sr">{t('Indicadores por edifício')}</caption>
+              <thead><tr><th scope="col">{t('Edifício')}</th><th scope="col" className="r">{t('Energia (' + escE.un + ')')}</th><th scope="col" className="r">{t('Água (' + escA.un + ')')}</th><th scope="col" className="r">{t('EUI (' + escU.un + ')')}</th><th scope="col" className="r">{t('Leituras válidas')}</th><th scope="col" className="r">{t('Índice (0–100)')}</th></tr></thead>
               <tbody>
                 {ranking.map((e, i) => (
                   <tr key={e.nome} style={{ '--r': i } as CSSProperties}>
-                    <td><div className="who"><span className="av">{e.posicao ?? <Icone n="building" />}</span><div><b>{e.nome}</b><small>{txt(e.areaM2, 'm²') + ' · ' + (e.ocupantes === null ? 'sem ocupação' : fmt(e.ocupantes) + ' ocup.')}</small></div></div></td>
-                    <td className="r num">{e.intensidades.kwhPorOcupante === null ? '—' : fmt(e.intensidades.kwhPorOcupante * escE.f)}</td>
-                    <td className="r num">{e.intensidades.litrosPorOcupanteDia === null ? '—' : fmt(e.intensidades.litrosPorOcupanteDia * escA.f)}</td>
-                    <td className="r num">{e.intensidades.euiAnualKwhM2 === null ? '—' : fmt(e.intensidades.euiAnualKwhM2 * escU.f)}</td>
-                    <td className="r num">{fmtPct(e.qualidade.validas)}</td>
-                    <td className="r num" title={e.motivos.join('; ')}>{e.indice === null ? <span className="cap">fora</span> : fDec(e.indice, 1)}</td>
+                    <td><div className="who"><span className="av">{e.posicao ?? <Icone n="building" />}</span><div><b>{e.nome}</b><small>{t(txt(e.areaM2, 'm²'))}{' · '}{t(e.ocupantes === null ? 'ocupação não cadastrada' : fmt(e.ocupantes) + ' ocupantes')}</small></div></div></td>
+                    <td className="r num">{t(e.intensidades.kwhPorOcupante === null ? '—' : fmt(e.intensidades.kwhPorOcupante * escE.f))}</td>
+                    <td className="r num">{t(e.intensidades.litrosPorOcupanteDia === null ? '—' : fmt(e.intensidades.litrosPorOcupanteDia * escA.f))}</td>
+                    <td className="r num">{t(e.intensidades.euiAnualKwhM2 === null ? '—' : fmt(e.intensidades.euiAnualKwhM2 * escU.f))}</td>
+                    <td className="r num">{t(fmtPct(e.qualidade.validas))}</td>
+                    <td className="r num" title={e.motivos.map((m) => t(m)).join('; ') || undefined}>{e.indice === null ? <span className="cap">{t('não elegível')}</span> : t(fDec(e.indice, 1))}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
+          </AreaRolavel>
         </section>
       ) : null}
 
       <details className="card det-mais esg-rastro">
-        <summary>Rastreabilidade dos dados <span className="cap">· {fontes} fonte{fontes === 1 ? '' : 's'}: ativo, dispositivo e sensor de cada número</span></summary>
-        <div className="tw">
+        <summary>{t('Rastreabilidade dos dados')} <span className="cap">· {t(fontes + (fontes === 1 ? ' fonte' : ' fontes') + ': ativo, dispositivo e sensor')}</span></summary>
+        <AreaRolavel rotulo="Rastreabilidade dos dados">
           <table className="tbl">
-            <thead><tr><th>Medição</th><th>Ativo</th><th>Dispositivo</th><th className="r">Última leitura</th><th>Status</th><th className="r">No período</th></tr></thead>
+            <caption className="sr">{t('Rastreabilidade dos dados')}</caption>
+            <thead><tr><th scope="col">{t('Medição')}</th><th scope="col">{t('Ativo')}</th><th scope="col">{t('Dispositivo')}</th><th scope="col" className="r">{t('Última leitura')}</th><th scope="col">{t('Status')}</th><th scope="col" className="r">{t('No período')}</th></tr></thead>
             <tbody>
               {eds.map((e) => (
                 <Fragment key={e.nome}>
                   {varios ? <tr><td colSpan={6} className="esg-grupo"><Icone n="building" cls="xs" /> {e.nome}</td></tr> : null}
                   {e.fontes.length ? e.fontes.map((f) => (
                     <tr key={e.nome + f.dispositivo + f.medicao}>
-                      <td><div className="who"><span className="av"><Icone n={iconeDaMedicao(f.medicao)} /></span><div><b>{nomeMedicao(f.medicao)}</b><small>{f.sensor ?? 'sensor não informado'}</small></div></div></td>
-                      <td>{f.ativo ? <><b style={{ fontWeight: 500 }}>{f.ativo.nome}</b><div className="cap">{f.ativo.codigo}</div></> : <span className="cap">Sem ativo</span>}</td>
+                      <td><div className="who"><span className="av"><Icone n={iconeDaMedicao(f.medicao)} /></span><div><b>{t(nomeMedicao(f.medicao))}</b><small>{t(f.sensor ?? 'sensor não informado')}</small></div></div></td>
+                      <td>{f.ativo ? <><b style={{ fontWeight: 500 }}>{f.ativo.nome}</b><div className="cap">{f.ativo.codigo}</div></> : <span className="cap">{t('Sem ativo')}</span>}</td>
                       <td>{f.dispositivo}</td>
-                      <td className="r num">{f.ultima ? valorLeitura(f.ultima) : '—'}<div className="cap" title={f.ultima ? ORIGEM_HORA[f.ultima.horaOrigem ?? 'dispositivo'] : undefined}>{f.ultima ? haQuanto(f.ultima.em) + (f.ultima.horaOrigem && f.ultima.horaOrigem !== 'dispositivo' && f.ultima.horaOrigem !== 'legado' ? ' · hora ' + (f.ultima.horaOrigem === 'recepcao' ? 'provisória' : f.ultima.horaOrigem) : '') : ''}</div></td>
+                      <td className="r num">{t(f.ultima ? valorLeitura(f.ultima) : '—')}<div className="cap" title={f.ultima && ORIGEM_HORA[f.ultima.horaOrigem ?? 'dispositivo'] ? t(ORIGEM_HORA[f.ultima.horaOrigem ?? 'dispositivo']) : undefined}>{f.ultima ? <>{t(haQuanto(f.ultima.em))}{f.ultima.horaOrigem && HORA[f.ultima.horaOrigem] ? <> · {t(HORA[f.ultima.horaOrigem])}</> : null}</> : ''}</div></td>
                       <td>{f.ultima ? (f.ultima.status === 'STATUS_SENSOR_FAULT'
-                        ? <span className="chip chip--critico"><Icone n="tri" cls="sm" />Falha</span>
-                        : <span className="chip chip--normal"><Icone n="check" cls="sm" />Válida</span>) : <span className="cap">—</span>}</td>
-                      <td className="r num">{f.consumo === null ? <span className="cap">referência</span> : txt(f.consumo, f.unidadeConsumo ?? '')}{f.diasComDados !== null ? <div className="cap">{f.diasComDados + ' de ' + dias + ' dias'}</div> : null}</td>
+                        ? <span className="chip chip--critico"><Icone n="tri" cls="sm" />{t('Falha')}</span>
+                        : <span className="chip chip--normal"><Icone n="check" cls="sm" />{t('Válida')}</span>) : <span className="cap">—</span>}</td>
+                      <td className="r num">{f.consumo === null ? <span className="cap">{t('referência')}</span> : t(txt(f.consumo, f.unidadeConsumo ?? ''))}{f.diasComDados !== null ? <div className="cap">{t(f.diasComDados + ' de ' + dias + ' dias')}</div> : null}</td>
                     </tr>
-                  )) : <tr><td colSpan={6}><div className="empty">Nenhuma medição de consumo recebida.</div></td></tr>}
+                  )) : <tr><td colSpan={6}><div className="empty">{t('Nenhuma medição de consumo recebida.')}</div></td></tr>}
                 </Fragment>
               ))}
             </tbody>
           </table>
-        </div>
-        <div className="foot" style={{ marginTop: 8 }}>Só energia e volume acumulados entram nos totais; potência e vazão são referência. Leituras com falha aparecem aqui, mas ficam fora dos cálculos (RN08).</div>
+        </AreaRolavel>
+        <div className="foot" style={{ marginTop: 8 }}>{t('Só energia e volume acumulados entram nos totais; potência e vazão são referência. Leituras com falha aparecem aqui, mas ficam fora dos cálculos (RN08).')}</div>
       </details>
     </>
   );

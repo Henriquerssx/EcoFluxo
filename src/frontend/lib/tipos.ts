@@ -176,6 +176,8 @@ export interface AlertaTela {
   criadoEm: string;
   reconhecidoEm: string | null;
   haMin: number;
+  /** Instante (ISO) em que o alerta sobe para Crítico e vai ao coordenador se ninguém confirmar; null sem contador. */
+  escalonaEm?: string | null;
 }
 
 export interface Alertas {
@@ -290,6 +292,8 @@ export interface Comparacao {
 export interface NotaTecnica { os: string | null; descricao: string }
 
 export interface FichaAlerta {
+  /** Horário do servidor na resposta (referência do contador do escalonamento). */
+  atualizadoEm?: string;
   alerta: AlertaTela & { nota: NotaTecnica | null; responsavel?: string | null; enviadoPor?: string | null };
   ativo: {
     codigo: string; nome: string; tipo: string; especialidade: string | null; tier1: boolean;
@@ -349,7 +353,7 @@ export interface Fechamentos {
   fechamentos: Fechamento[];
 }
 
-/** Sensor de água (#218): YF-S201 invasivo ou TUF-2000M ultrassônico. GET /api/sensores-agua. */
+/** Sensor de água: YF-S201 invasivo ou TUF-2000M ultrassônico. GET /api/sensores-agua. */
 export type PerfilSensorAguaId = 'YF-S201' | 'TUF-2000M';
 export interface PerfilSensorAgua {
   id: PerfilSensorAguaId;
@@ -388,12 +392,15 @@ export interface PendenciaSensorAgua {
 }
 export interface SensoresAgua { perfis: PerfilSensorAgua[]; dispositivos: DispositivoAgua[]; pendentes: PendenciaSensorAgua[]; persistido: boolean }
 
-// Luz de alerta comandada pelo painel (CT56).
+// Luz de alerta comandada pelo painel.
 export type AcaoLuz = 'ligar' | 'desligar' | 'automatico';
 export interface ComandoLuz { acao: AcaoLuz; enviada: 'ligar' | 'desligar'; em: string; por: string; entregue: boolean; erro: string | null; topico: string }
+/** Último toque no botão da bancada ({base}/evento/botao), guardado pelo backend desde que ligou. */
+export interface ToqueBotao { acionamento: number; tela: number; totalTelas: number; horaColeta: string | null; uptimeS: number | null; em: string }
 export interface DispositivoLuz {
   dispositivo: string; ativo: string | null; topico: string | null; ultimaComunicacao: string | null; comunicando: boolean;
   automatico: 'ligar' | 'desligar'; alertasAbertos: number; ultimoComando: ComandoLuz | null;
+  ultimoToque?: ToqueBotao | null;
 }
 export interface LuzAlerta { dispositivos: DispositivoLuz[] }
 

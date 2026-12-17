@@ -8,7 +8,7 @@ import * as alertasRepo from '../repositories/alertaRepository.js';
 import * as dispositivosRepo from '../repositories/dispositivoRepository.js';
 import * as ativosRepo from '../repositories/ativoRepository.js';
 import * as telemetriaRepo from '../repositories/telemetriaRepository.js';
-import { REARME_MIN, avaliar, deveSuprimir, limiaresPara, precisaEscalonar, textoDoAlerta } from '../models/regrasAlerta.js';
+import { REARME_MIN, avaliar, deveSuprimir, limiaresPara, prazoConfirmacaoMin, precisaEscalonar, textoDoAlerta } from '../models/regrasAlerta.js';
 import { valorParaAlerta } from '../models/sensoresAgua.js';
 import { heartbeatDe, siteDoAtivo } from '../models/ativo.js';
 import { TIPOS_AVISO, nivelDoAlerta } from '../models/alerta.js';
@@ -16,12 +16,14 @@ import { emitir } from './eventosService.js';
 import { auditar } from './auditoriaService.js';
 import { invalidarCache } from './visaoGeralService.js';
 import { publicar } from './mqttService.js';
+import { prefixoMqtt } from './prefixoMqttService.js';
 
 const RECARGA_LIMIARES_MS = 60000;
 /** Leitura mais antiga que isso (reenvio do cartão microSD, RF03) é gravada, mas não dispara alerta nem LED. */
 export const IDADE_MAX_ALERTA_MS = 5 * 60000;
 /** Menor prazo de escalonamento aceito no cadastro (esquemaLimite): base da busca de pendentes. */
 const ACK_MIN_MINIMO = 5;
+export const ESCALONAMENTO_INTERVALO_MS = 15000;
 let limiares = [], limiaresEm = 0;
 // Ativo + grandeza com alerta em criação: evita dois lotes seguidos criarem o mesmo alerta.
 const emCriacao = new Set();
@@ -41,20 +43,6 @@ async function carregarLimiares() {
   return limiares;
 }
 
-// Módulo de ingestão (tópico MQTT de cada dispositivo), carregado uma vez e já no início: o import é
-// dinâmico para evitar o ciclo entre os serviços, e a mesma promessa já resolvida faz o LED e o buzzer
-// saírem na ordem em que foram pedidos (antes, cada chamada fazia o próprio import e, sob carga, a
-// ordem podia inverter). Carregar o módulo não inicia nada: a fila só começa em iniciarIngestao().
-let ingestaoCarregada = null;
-const modIngestao = () => (ingestaoCarregada ??= import('./ingestaoService.js'));
-modIngestao().catch(() => { ingestaoCarregada = null; });
-
-export async function prefixoMqtt(dispositivo) {
-  if (!dispositivo?.device_code) return null;
-  const { prefixoDoDispositivo } = await modIngestao();
-  return prefixoDoDispositivo(dispositivo.device_code) ?? config.mqtt.prefixoPadrao ?? null;
-}
-
 /**
  * Liga ou desliga o LED de alerta do dispositivo (comando aceito pelo firmware, seção 3.4.3.23).
  * O tópico vem da última mensagem do dispositivo; depois de um reinício do backend, antes da primeira
@@ -71,30 +59,36 @@ const led = (dispositivo, acao) => comandoLed(dispositivo, acao).catch(err => co
 
 /**
  * Liga ('on') ou desliga ('off') o buzzer ativo do dispositivo em alertas Críticos (RF08).
- * Publica com retain no tópico próprio {base}/comando/buzzer para não sobrescrever led_alerta
- * em {base}/comando e garantir sincronização após quedas de rede ou reinício do ESP32.
- * Quando acao === 'on', envia alerta_id (se informado) para o firmware distinguir um novo
- * alerta Crítico de uma reentrega retida de um alerta cujo toque de 5 s já foi concluído.
+ * Publica em tópico próprio {base}/comando/buzzer (separado de led_alerta em {base}/comando):
+ *   - acao === 'on' (evento transitório de 5 s): publicado com retain: false, alerta_id (se informado)
+ *     e timestamp Unix em segundos (ts) para validação da janela TTL (TTL_COMANDO_TRANSITORIO_S) e
+ *     deduplicação em anel — evitando reentrega retida e falsos-positivos em audit_logs na reconexão.
+ *   - acao === 'off' (estado seguro persistente): publicado com retain: true para encerrar qualquer
+ *     acionamento anterior e limpar eventual mensagem retida no broker.
  */
 export async function comandoBuzzer(dispositivo, acao, alertaId = null) {
   if (!dispositivo?.device_code) return false;
   if (acao !== 'on' && acao !== 'off') return false;
   const prefixo = await prefixoMqtt(dispositivo);
   if (!prefixo) { console.warn('[alertas] Buzzer: tópico do dispositivo ' + dispositivo.device_code + ' desconhecido'); return false; }
-  const payload = acao === 'on' && alertaId ? { comando: 'buzzer', acao, alerta_id: String(alertaId) } : { comando: 'buzzer', acao };
-  return publicar(prefixo + '/comando/buzzer', payload, { retain: true });
+  const payload = { comando: 'buzzer', acao };
+  if (acao === 'on') {
+    if (alertaId) payload.alerta_id = String(alertaId);
+    payload.ts = Math.floor(Date.now() / 1000);
+  }
+  return publicar(prefixo + '/comando/buzzer', payload, { retain: acao === 'off' });
 }
 /**
  * Aviso sonoro de 5 s no buzzer (cartão microSD em falha, falha de sensor, aviso da gestão): grupos de
  * bipes curtos com pausa, 2 bipes por grupo para Atenção e 3 para Crítico, diferente do toque contínuo
- * de 5 s do alerta Crítico de medição. Sem retain: é um toque único na hora do aviso, que não substitui o último estado retido de {base}/comando/buzzer nem
- * toca de novo quando o ESP32 reconecta.
+ * de 5 s do alerta Crítico de medição. Sem retain e com ts (epoch em segundos) + alerta_id opcional:
+ * o firmware descarta entregas fora da janela TTL e deduplica bipes repetidos.
  */
 export async function comandoBipe(dispositivo, nivel = 'atencao', alertaId = null) {
   if (!dispositivo?.device_code) return false;
   const prefixo = await prefixoMqtt(dispositivo);
   if (!prefixo) { console.warn('[alertas] Bipe: tópico do dispositivo ' + dispositivo.device_code + ' desconhecido'); return false; }
-  const payload = { comando: 'buzzer', acao: 'bipe', vezes: nivel === 'critico' ? 3 : 2 };
+  const payload = { comando: 'buzzer', acao: 'bipe', vezes: nivel === 'critico' ? 3 : 2, ts: Math.floor(Date.now() / 1000) };
   if (alertaId) payload.alerta_id = String(alertaId);
   return publicar(prefixo + '/comando/buzzer', payload, { retain: false });
 }
@@ -175,7 +169,7 @@ export async function avaliarLeituras(linhas, { ativosPorId, porId }, agoraMs = 
     if (!ativo) continue;
     const lims = limiaresPara(ativo, l.tipo_medicao, cadastrados);
     if (!lims.length) continue;
-    // Água (#218): a vazão do TUF-2000M chega em m³/h e os limiares são em L/min: compara na referência.
+    // Água: a vazão do TUF-2000M chega em m³/h e os limiares são em L/min: compara na referência.
     const v = valorParaAlerta(l.tipo_medicao, l.valor, l.unidade);
     const r = avaliar(v.valor, lims);
     if (!r) continue;
@@ -323,7 +317,7 @@ export async function escalonar(agoraMs = Date.now()) {
     // Avisos (comunicação e aviso da gestão) são informativos: não escalam para Crítico.
     if (TIPOS_AVISO.includes(a.tipo_medicao)) continue;
     const at = ativoPorId.get(a.asset_id);
-    const ackMin = (at && limiaresPara(at, a.tipo_medicao, cadastrados)[0]?.ackMin) || 30;
+    const ackMin = prazoConfirmacaoMin(at, a.tipo_medicao, cadastrados);
     if (!precisaEscalonar(a, agoraMs, ackMin)) continue;
     const atualizado = await alertasRepo.atualizarSe(a.id, 'PENDENTE', { escalated_to_critical: true, severity: 'Crítico' });
     if (!atualizado) continue;
@@ -359,7 +353,10 @@ export function iniciarMotor() {
   // Comunicação conferida a cada 10 s: com o ciclo de 10 s da bancada, o aviso sai até ~10 s depois
   // de vencerem os 3 ciclos sem leitura (RF07).
   setInterval(seguro('comunicação', () => verificarComunicacao()), 10000).unref();
-  setInterval(seguro('escalonamento', () => escalonar()), 60000).unref();
+  // Escalonamento conferido a cada 15 s: o contador da tela (SP05) chega a zero no prazo exato, e o
+  // alerta sobe para Crítico no máximo ~15 s depois (antes, até 60 s), sem a tela dizer "escalonado"
+  // por um minuto antes de o coordenador ser avisado. A consulta só lê pendentes com mais de 5 min.
+  setInterval(seguro('escalonamento', () => escalonar()), ESCALONAMENTO_INTERVALO_MS).unref();
   setTimeout(seguro('comunicação', () => verificarComunicacao()), 5000).unref();
   // Hidrômetro parado (CT36): conferido a cada 5 min (o limite é em horas).
   setInterval(seguro('hidrômetro parado', () => verificarHidrometros()), 5 * 60000).unref();

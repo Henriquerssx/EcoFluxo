@@ -1,1 +1,18 @@
 ﻿default_fqbn: esp32:esp32:esp32
+
+# Perfil usado pelo CI (job firmware_build): arduino-cli compile --profile ci sketch
+# Fixa o core e as bibliotecas nas versoes usadas na compilacao de referencia do firmware.
+# Sem --profile, a Arduino IDE e o arduino-cli continuam usando o default_fqbn acima e as
+# bibliotecas instaladas na maquina.
+profiles:
+  ci:
+    fqbn: esp32:esp32:esp32
+    platforms:
+      - platform: esp32:esp32 (3.3.12)
+        platform_index_url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+    libraries:
+      - Adafruit AHTX0 (2.0.6)
+      - Adafruit BusIO (1.17.4)
+      - Adafruit Unified Sensor (1.1.15)
+      - LiquidCrystal_I2C (2.0.0)
+      - VL53L0X (1.3.1)

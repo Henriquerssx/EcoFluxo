@@ -16,8 +16,3 @@ export function LunaAvatar({ tam, estado = 'idle' }: { tam: TamanhoLuna; estado?
     </span>
   );
 }
-
-/** Mesma marcação em texto, para a animação de entrada (montada fora do React). */
-export const lunaMarkup = (tam: TamanhoLuna, estado: EstadoLuna = 'idle') =>
-  '<span class="luna luna--' + tam + '" data-state="' + estado + '" aria-hidden="true"><span class="luna-ring"></span><span class="luna-ring r2"></span>' +
-  '<span class="luna-body"><span class="luna-shine"></span></span><span class="luna-face"><span class="luna-eye l"><i></i></span><span class="luna-eye r"><i></i></span><span class="luna-mouth"></span></span></span>';

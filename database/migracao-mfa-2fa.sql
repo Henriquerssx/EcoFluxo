@@ -1,7 +1,7 @@
 -- ==============================================================================
 -- PROJETO: EcoFluxo - HydroVolt (Parceria JLL)
 -- MIGRAÇÃO: VERIFICAÇÃO EM 2 ETAPAS (2FA / MFA VIA TOTP + CÓDIGOS DE RECUPERAÇÃO)
--- Conformidade: RF01, RNF04, RNF06 e RNF07 (Card #206)
+-- Conformidade: RF01, RNF04, RNF06 e RNF07
 -- ==============================================================================
 -- Como aplicar no Supabase (SQL Editor):
 --   Execute este script inteiro uma vez (100% idempotente).

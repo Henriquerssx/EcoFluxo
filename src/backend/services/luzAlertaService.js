@@ -1,4 +1,4 @@
-// Luz de alerta do aparelho comandada pelo painel (CT56). Normalmente quem acende e apaga a luz é o motor
+// Luz de alerta do aparelho comandada pelo painel. Normalmente quem acende e apaga a luz é o motor
 // de alertas (acende quando nasce um alerta, apaga quando não sobra nenhum aberto). Esta camada deixa a
 // gestão de facilities acender e apagar a luz à distância para testar o caminho completo
 // (painel -> backend -> broker MQTT -> ESP32) e depois devolver ao automático.
@@ -11,9 +11,10 @@ import * as ativosRepo from '../repositories/ativoRepository.js';
 import * as alertasRepo from '../repositories/alertaRepository.js';
 import { heartbeatDe } from '../models/ativo.js';
 import { TIPOS_AVISO } from '../models/alerta.js';
-import { prefixoMqtt } from './motorAlertasService.js';
+import { prefixoMqtt } from './prefixoMqttService.js';
 import { publicarConfirmado } from './mqttService.js';
 import { emitir } from './eventosService.js';
+import { ultimoToque } from './botaoService.js';
 
 export const ACOES_LUZ = ['ligar', 'desligar', 'automatico'];
 const ultimos = new Map();   // device_id -> último comando manual { acao, enviada, em, por, entregue, erro, topico }
@@ -22,7 +23,7 @@ const falha = (mensagem, status) => Object.assign(new Error(mensagem), { status 
 /** O que o motor de alertas mandaria agora: acesa com algum alerta aberto no aparelho (avisos não contam). */
 const estadoAutomatico = (abertos, deviceId) => (abertos.some(a => a.device_id === deviceId && !TIPOS_AVISO.includes(a.tipo_medicao)) ? 'ligar' : 'desligar');
 
-/** GET /api/luz-alerta: aparelhos, se estão comunicando, o estado pelos alertas e o último comando manual. */
+/** GET /api/luz-alerta: aparelhos, se estão comunicando, o estado pelos alertas, o último comando manual e o último toque no botão. */
 export async function situacaoLuz(agoraMs = Date.now()) {
   const [disp, ativos, abertos] = await Promise.all([dispositivosRepo.listarAtivos(), ativosRepo.listarComLocal(), alertasRepo.listarAbertos()]);
   const ativoPorId = new Map(ativos.map(a => [a.id, a]));
@@ -39,6 +40,8 @@ export async function situacaoLuz(agoraMs = Date.now()) {
       automatico: estadoAutomatico(abertos, d.id),
       alertasAbertos: abertos.filter(a => a.device_id === d.id && !TIPOS_AVISO.includes(a.tipo_medicao)).length,
       ultimoComando: ultimos.get(d.id) ?? null,
+      // Último toque no botão da bancada (evento/botao), para conferir pela tela que o toque chegou.
+      ultimoToque: ultimoToque(d.device_code),
     });
   }
   return { dispositivos: lista };

@@ -1,6 +1,6 @@
 -- ==============================================================================
 -- PROJETO: EcoFluxo - HydroVolt (Parceria JLL)
--- MIGRAÇÃO: envio da telemetria a partir do cartão microSD, com sincronização (#203)
+-- MIGRAÇÃO: envio da telemetria a partir do cartão microSD, com sincronização
 -- ==============================================================================
 -- Leva um banco criado com o schema.sql anterior (chave única com recorded_at) ao estado do
 -- schema.sql atual. Banco novo: rode só o schema.sql e o seeds.sql; esta migração não é necessária.

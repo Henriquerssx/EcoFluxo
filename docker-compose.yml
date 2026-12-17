@@ -1,11 +1,11 @@
 # ==============================================================================
 # PROJETO: EcoFluxo - HydroVolt | Parceria JLL
-# Orquestração Docker da plataforma (Cards #132, #180 e #188)
+# Orquestração Docker da plataforma
 # ==============================================================================
 # Fluxo: ESP32 -> EMQX Cloud (MQTT/TLS :8883) -> backend (ingestão, API, Luna) -> Supabase;
 #        painel web (Next.js) -> backend (via rede interna ecofluxo-net).
 # Um único serviço grava no banco: o backend (src/backend). Dois ingestores ao mesmo tempo
-# duplicariam leituras e alertas (#180). O MQTTX Web continua sendo o cliente de testes do broker.
+# duplicariam leituras e alertas. O MQTTX Web continua sendo o cliente de testes do broker.
 #
 # Uso (as variáveis ficam em src/backend/.env, copiado de src/backend/.env.example):
 #   docker compose config --quiet     # valida a sintaxe do arquivo

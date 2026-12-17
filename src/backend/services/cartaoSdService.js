@@ -14,6 +14,7 @@ import { auditar } from './auditoriaService.js';
 import { emitir } from './eventosService.js';
 import { invalidarCache } from './visaoGeralService.js';
 import { siteDoAtivo } from '../models/ativo.js';
+import { comandoBipe } from './motorAlertasService.js';
 
 export const TIPO_CARTAO = 'cartao_sd';
 export const MOTIVOS_SD = {
@@ -142,10 +143,8 @@ async function processarEventoSd(origem, obj, ingestao) {
   invalidarCache();
   emitir('alerta', { id: alerta.id, evento: 'novo', tipo: 'aviso', severidade: 'Atenção', titulo, ativo: ativo.name, predio: siteDoAtivo(ativo) });
   console.log('[cartão] aviso aberto: ' + titulo);
-  // Aviso sonoro de 5 s no ESP32 (grupos de 2 bipes): aviso, não alerta Crítico (import dinâmico evita
-  // ciclo entre serviços).
-  import('./motorAlertasService.js')
-    .then(m => m.comandoBipe({ ...d, device_code: d.device_code ?? v.codigo }, 'atencao', alerta.id))
+  // Aviso sonoro de 5 s no ESP32 (grupos de 2 bipes): aviso, não alerta Crítico.
+  comandoBipe({ ...d, device_code: d.device_code ?? v.codigo }, 'atencao', alerta.id)
     .catch(err => console.warn('[cartão] bipe: ' + err.message));
   return alerta;
 }

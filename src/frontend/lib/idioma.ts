@@ -1,8 +1,18 @@
 // Idioma da interface (pt ou en). A plataforma é escrita em português; em inglês, os textos fixos da
-// interface (menus, títulos, rótulos, botões, estados) são trocados no navegador por este dicionário,
-// nos nós de texto e nos atributos aria-label, placeholder, title e data-tip. Um MutationObserver
-// reaplica a tradução quando o React atualiza a tela, e voltar para pt restaura o texto original.
-// Dados (nomes de ativos e edifícios, mensagens gravadas, respostas da Luna) ficam como vieram.
+// interface (menus, títulos, rótulos, botões, estados) e os textos de sistema que vêm do backend (títulos
+// de alerta, níveis, situações, erros) vêm deste dicionário (DIC_BASE + DIC_EN de lib/traducoes.ts) e
+// das regras com variável (REGRAS_BASE + REGRAS_EN). Dados (nomes de ativos e edifícios, mensagens
+// gravadas, respostas da Luna) ficam como vieram.
+//
+// A tradução acontece no React: components/IdiomaProvider.tsx guarda o idioma num contexto e
+// `useIdioma().t(texto)` traduz na renderização (função `traduzirPara` abaixo). Regra única para não
+// traduzir duas vezes: quem RENDERIZA o texto (no JSX ou nos atributos aria-label, placeholder, title,
+// data-tip) chama t(); props de texto entre componentes viajam em português. Não há mais observador de
+// DOM: texto fora de t() aparece em português (lib/idioma.test.ts varre os .tsx atrás de textos fixos
+// sem t()).
+//
+// Este módulo guarda a escolha neste navegador (localStorage "ecofluxo.idioma") e ajusta o lang do
+// <html> e o título da aba (salvarIdioma / tituloNoIdioma).
 
 import { DIC_EN, REGRAS_EN, numerosEn } from './traducoes';
 
@@ -72,7 +82,7 @@ const DIC_BASE: Record<string, string> = {
   'Enviar aviso': 'Send notice', 'Aviso para os técnicos': 'Notice for technicians', 'O que o técnico precisa saber': 'What the technician needs to know',
   'Como os limites funcionam': 'How thresholds work', 'Prévia das faixas': 'Range preview', 'Sentido do alerta': 'Alert direction',
   'Quando avisar': 'When to alert', 'Escalonar para Crítico após (min)': 'Escalate to Critical after (min)', 'Após resolver, alertar de novo em (min)': 'After resolving, alert again in (min)',
-  'Carregando os limites…': 'Loading thresholds…', 'Não foi possível carregar os limites agora.': 'Could not load thresholds right now.',
+  'Carregando os limites…': 'Loading thresholds…', 
   'Sem limite: esta medição não gera alerta': 'No threshold: this measurement does not alert', 'Seco': 'Dry', 'Água no piso': 'Water on floor',
   'Seco: normal. Água no piso: crítico.': 'Dry: normal. Water on floor: critical.', 'Ajuste os valores para ver as faixas.': 'Adjust the values to see the ranges.',
   // Indicadores, comparação e exportação
@@ -117,9 +127,9 @@ const DIC_BASE: Record<string, string> = {
   'Fora': 'Out', 'kWh por ocupante e por m²': 'kWh per occupant and per m²', 'Litros por ocupante por dia': 'Liters per occupant per day',
   'Temperatura e umidade; faltam CO₂ e TVOC': 'Temperature and humidity; CO₂ and TVOC missing', 'Pesquisa de deslocamento': 'Commuting survey',
   'Pesagem e destinação': 'Weighing and disposal', 'precisa de dois edifícios': 'needs two buildings', 'nenhum edifício elegível': 'no eligible building',
-  'Água por ocupante, por dia': 'Water per occupant, per day', 'Energia em 12 meses': 'Energy over 12 months', 'Comparação entre edifícios': 'Building comparison',
+  'Água por ocupante, por dia': 'Water per occupant, per day', 'Comparação entre edifícios': 'Building comparison',
   'Por edifício': 'By building', 'Rastreabilidade dos dados ': 'Data traceability ', 'referência Inteli': 'Inteli reference',
-  'Com um segundo edifício, a tela compara os dois e calcula o índice.': 'With a second building, the screen compares both and computes the index.',
+  
   'Energia por dia': 'Energy per day', 'Água por dia': 'Water per day', 'Energia por semana': 'Energy per week', 'Água por semana': 'Water per week', 'Calculando o consumo do período…': 'Calculating the period\u2019s consumption…',
   'Personalização': 'Personalization', 'Tamanho das respostas': 'Answer length', 'Curtas': 'Short', 'Detalhadas': 'Detailed',
   'Curtas vão direto ao dado. Detalhadas explicam o que o dado significa para você.': 'Short answers go straight to the data. Detailed ones explain what it means for you.',
@@ -159,15 +169,15 @@ const DIC_BASE: Record<string, string> = {
   'Não foi possível carregar o fechamento agora.': 'Could not load the closing right now.', 'Nenhum edifício cadastrado para fechar o dia.': 'No buildings registered to close the day.',
   'Fechamentos diários (D-1)': 'Daily closings (D-1)', 'Totais fechados à meia-noite: consumo, emissões, custo e medição completa': 'Totals closed at midnight: consumption, emissions, cost and complete metering',
   'Carregando os fechamentos diários…': 'Loading daily closings…', 'Não foi possível carregar os fechamentos agora. Tente “Atualizar agora”.': 'Could not load the closings right now. Try “Refresh now”.',
-  // Medidor de água: YF-S201 invasivo ou TUF-2000M ultrassônico (#218)
+  // Medidor de água: YF-S201 invasivo ou TUF-2000M ultrassônico
   'Medidor de água': 'Water meter', 'O sensor é identificado a cada leitura: invasivo (YF-S201) ou ultrassônico (TUF-2000M)': 'The sensor is identified on every reading: invasive (YF-S201) or ultrasonic (TUF-2000M)',
-  'Verificando o sensor de água…': 'Checking the water sensor…', 'Não foi possível carregar o medidor de água agora.': 'Could not load the water meter right now.',
+  'Verificando o sensor de água…': 'Checking the water sensor…', 
   'identificado pelo sensor_id da leitura': 'identified by the reading’s sensor_id', 'identificado pelas medições e unidades da leitura': 'identified by the reading’s measurements and units',
   'informado pela gestão': 'set by facilities management', 'Invasivo': 'Invasive', 'Ultrassônico': 'Ultrasonic', 'sensor de água': 'water sensor',
   'Sensor de fluxo invasivo': 'Invasive flow sensor', 'Medidor ultrassônico não invasivo': 'Non-invasive ultrasonic meter',
   'Turbina instalada dentro do cano; o ESP32 conta os pulsos (vazão em L/min, volume em L).': 'Turbine installed inside the pipe; the ESP32 counts the pulses (flow in L/min, volume in L).',
   'Transdutores presos por fora do cano, lidos por Modbus RTU a cada segundo: vazão (m³/h), velocidade do fluxo e qualidade do sinal; o volume é a soma da vazão no tempo, feita pelo ESP32.': 'Transducers clamped outside the pipe, read over Modbus RTU every second: flow (m³/h), flow velocity and signal quality; the volume is the flow summed over time by the ESP32.',
-  'Troca de sensor detectada:': 'Sensor change detected:', '. O tratamento das leituras mudou sozinho, e o consumo não soma o salto entre o contador antigo e o novo.': '. Readings are now handled automatically for the new sensor, and consumption does not add the jump between the old and new counters.',
+  'Troca de sensor detectada:': 'Sensor change detected:', 
   'Velocidade do fluxo': 'Flow velocity', 'Qualidade do sinal': 'Signal quality', 'Totalizador do medidor': 'Meter totalizer',
   'medida pelo tempo de trânsito do ultrassom': 'measured by ultrasonic transit time', 'conta mesmo com o ESP32 desligado': 'keeps counting even with the ESP32 off',
   'contado pelo ESP32 a partir dos pulsos': 'counted by the ESP32 from the pulses', 'leitura com falha, fora dos totais': 'faulty reading, excluded from totals',
@@ -179,23 +189,25 @@ const DIC_BASE: Record<string, string> = {
   'Invasivo (YF-S201) ou ultrassônico (TUF-2000M): volume, vazão e qualidade do sinal': 'Invasive (YF-S201) or ultrasonic (TUF-2000M): volume, flow and signal quality',
   'Mínimo, média e máximo de cada medição, na unidade publicada e em L/min': 'Minimum, average and maximum of each measurement, in the published unit and in L/min',
   'Consolidando as leituras de água…': 'Consolidating water readings…', 'Não foi possível consolidar as leituras de água agora. Tente “Atualizar agora”.': 'Could not consolidate water readings right now. Try “Refresh now”.',
-  // Hidrômetro parado (CT36) e luz de alerta comandada pelo painel (CT56)
+  // Hidrômetro parado (CT36) e luz de alerta comandada pelo painel
   'Hidrômetro sem registrar consumo': 'Water meter not recording consumption',
-  'Luz de alerta': 'Alert light', 'Teste à distância (CT56): acenda e apague a luz do aparelho pelo painel': 'Remote test (CT56): turn the device light on and off from the dashboard',
+  'Luz de alerta': 'Alert light', 
   'A plataforma acende a luz sozinha quando nasce um alerta e apaga quando não sobra nenhum aberto. O aparelho não devolve confirmação:': 'The platform turns the light on when an alert opens and off when none is left. The device sends no confirmation:',
   'confira na bancada (verde fixo com amarelo piscando = alerta). Ele também acende sozinho com a temperatura a partir de 35 °C.': 'check it on the bench (steady green with blinking yellow = alert). It also lights up on its own at 35 °C or more.',
-  'Carregando os aparelhos…': 'Loading devices…', 'Não foi possível carregar a luz de alerta agora.': 'Could not load the alert light right now.',
+  'Carregando os aparelhos…': 'Loading devices…', 
   'Pelos alertas': 'From alerts', 'Último comando manual': 'Last manual command', 'Nenhum desde que o servidor ligou': 'None since the server started',
   'Broker confirmou o recebimento': 'Broker confirmed receipt',
   'Acender': 'Turn on', 'Apagar': 'Turn off', 'Voltar ao automático': 'Back to automatic',
-  'O aparelho está sem comunicação: o comando fica retido no broker e é aplicado quando ele reconectar.': 'The device is offline: the command is retained by the broker and applied when it reconnects.',
-  'A luz está em teste manual, diferente do estado dos alertas. Ao terminar o teste, use “Voltar ao automático”.': 'The light is in manual test mode, different from the alert state. When the test is over, use “Back to automatic”.',
   'tópico ainda desconhecido (aguardando a primeira leitura)': 'topic not known yet (waiting for the first reading)',
   'Erro 403 · acesso negado': 'Error 403 · access denied', 'Esta área não pertence ao seu perfil': 'This area is not part of your profile',
+  // Lacunas encontradas na migração para t()
+  'aberto': 'open', 'enviado': 'sent', 'Conferindo…': 'Checking…', 'Calculando…': 'Calculating…', 'Validando…': 'Validating…',
+  'Desativando…': 'Disabling…', 'Fontes:': 'Sources:', 'Botão da bancada': 'Bench button', 'sem resposta do broker': 'no response from the broker',
 };
 
 // Textos montados em tempo de execução ("há 7 s", "30/11 às 14:57", "Exibindo 8 de 20").
-const REGRAS_BASE: [RegExp, string][] = [
+const SEMANA_EN: Record<string, string> = { dom: 'Sun', seg: 'Mon', ter: 'Tue', qua: 'Wed', qui: 'Thu', sex: 'Fri', 'sáb': 'Sat' };
+const REGRAS_BASE: [RegExp, string | ((...m: string[]) => string)][] = [
   [/^há (\d+) (s|min|h|d)$/, '$1 $2 ago'],
   [/^Exibindo (\d+) de (\d+)$/, 'Showing $1 of $2'],
   [/^(\d+) de (\d+)$/, '$1 of $2'],
@@ -210,12 +222,13 @@ const REGRAS_BASE: [RegExp, string][] = [
   [/^(\d+) ações ainda precisam ser enviadas\.$/, '$1 actions still need to be sent.'],
   [/^(\d+) ações enviadas\. Dados atualizados\.$/, '$1 actions sent. Data updated.'],
   // Fechamento de ontem (D-1)
-  [/^Fechamento de ontem · (dom|seg|ter|qua|qui|sex|sáb), (\d\d\/\d\d)$/, 'Yesterday’s closing · $2'],
+  [/^Fechamento de ontem · (dom|seg|ter|qua|qui|sex|sáb), (\d\d\/\d\d)$/, (_, d, data) => 'Yesterday’s closing · ' + SEMANA_EN[d] + ', ' + data],
+  [/^(dom|seg|ter|qua|qui|sex|sáb), (\d\d\/\d\d)$/, (_, d, data) => SEMANA_EN[d] + ', ' + data],
   [/^([▲▼] )?([+-]?[\d.,]+)% vs\. dia anterior$/, '$1$2% vs. previous day'],
   [/^energia (.+) · água (.+)$/, 'energy $1 · water $2'],
   [/^(\d+) edifícios? · (\d+) medidor(es)?, todos com leitura no dia$/, '$1 building(s) · $2 meter(s), all read during the day'],
-  [/^Medição parcial: (.+) sem leitura de todos os medidores$/, 'Partial metering: $1 without readings from every meter'],
-  // Medidor de água (#218)
+  [/^Medição parcial: (.+) sem leitura de todos os medidores$/, (_, m) => 'Partial metering: ' + m.replace('energia', 'energy').replace(' e ', ' and ').replace('água', 'water') + ' without readings from every meter'],
+  // Medidor de água
   [/^Sinal bom \(mínimo confiável: (\d+)\)$/, 'Good signal (reliable minimum: $1)'],
   [/^= ([\d.,]+) L\/min$/, '= $1 L/min'],
   [/^(-[\d.,]+) L\/min: fluxo reverso ou ruído perto do zero$/, '$1 L/min: reverse flow or noise near zero'],
@@ -229,7 +242,8 @@ const REGRAS_BASE: [RegExp, string][] = [
   [/^Sensor informado: (.+)\. As leituras guardadas entram na plataforma\.$/, 'Sensor set: $1. The held readings are now entering the platform.'],
   [/^Identificar o sensor de água de (.+)$/, 'Identify the water sensor of $1'],
   [/^Não reconhecemos o sensor de água de (.+)\.$/, 'We did not recognize the water sensor of $1.'],
-  [/^Fechado em (.+) · próximo fechamento em (.+?) · emissões com (.+?) kg CO₂e\/kWh \((.+)\)( · ainda não gravado no banco)?$/, 'Closed at $1 · next closing at $2 · emissions at $3 kg CO₂e/kWh ($4)$5'],
+  [/^Fechado em (.+) · próximo fechamento em (.+?) · emissões com (.+?) kg CO₂e\/kWh \((.+?)\)( · ainda não gravado no banco)?$/,
+    (_, a, b, c, f, x) => 'Closed at ' + a + ' · next closing at ' + b + ' · emissions at ' + c + ' kg CO₂e/kWh (' + (DIC[f] ?? f) + ')' + (x ? ' · not yet saved to the database' : '')],
 ];
 
 // Dicionário e regras completos: os da base acima e os de lib/traducoes.ts (o resto da interface e os
@@ -242,7 +256,7 @@ const REGRAS: Regra[] = [...REGRAS_BASE, ...REGRAS_EN];
  * Tradução de um texto da tela: dicionário, regras com variável e, por último, só os números no formato
  * en (4,58 -> 4.58; 1.610,761 -> 1,610.761). Números dentro de textos traduzidos por regra também.
  */
-function traduzir(s: string): string | null {
+export function traduzir(s: string): string | null {
   const k = s.trim();
   if (!k) return null;
   let en = DIC[k];
@@ -257,104 +271,20 @@ function traduzir(s: string): string | null {
   return en === k ? null : s.replace(k, en);
 }
 
-const ATRIBUTOS = ['aria-label', 'placeholder', 'title', 'data-tip'];
-const PULAR = 'script,style,textarea,input,[translate="no"],.idioma,.msg';
-const escritoTxt = new WeakMap<Node, string>(), originalTxt = new WeakMap<Node, string>();
-const escritoAttr = new WeakMap<Element, Record<string, string>>(), originalAttr = new WeakMap<Element, Record<string, string>>();
-let atual: Idioma = 'pt';
-let observador: MutationObserver | null = null;
-
-const pular = (n: Node) => {
-  const el = n.nodeType === 1 ? (n as Element) : n.parentElement;
-  return !el || !!el.closest(PULAR);
-};
-
-function noTexto(n: Node) {
-  if (pular(n)) return;
-  const v = n.nodeValue ?? '';
-  if (atual === 'pt') {
-    if (escritoTxt.get(n) === v && originalTxt.has(n)) n.nodeValue = originalTxt.get(n)!;
-    return;
-  }
-  if (escritoTxt.get(n) === v) return; // já traduzido por nós
-  const en = traduzir(v);
-  if (en === null) return;
-  originalTxt.set(n, v);
-  escritoTxt.set(n, en);
-  n.nodeValue = en;
-}
-
-// Atributos: só pulam os blocos marcados (a Luna, a tag de idioma); em input e textarea só o valor
-// digitado fica de fora (o placeholder é traduzido).
-const PULAR_ATRIBUTOS = 'script,style,[translate="no"],.idioma,.msg';
-function noElemento(el: Element) {
-  if (el.closest(PULAR_ATRIBUTOS)) return;
-  for (const a of ATRIBUTOS) {
-    const v = el.getAttribute(a);
-    if (v === null) continue;
-    const esc = escritoAttr.get(el) ?? {}, orig = originalAttr.get(el) ?? {};
-    if (atual === 'pt') {
-      if (esc[a] === v && orig[a] !== undefined) el.setAttribute(a, orig[a]);
-      continue;
-    }
-    if (esc[a] === v) continue;
-    const en = traduzir(v);
-    if (en === null) continue;
-    orig[a] = v; esc[a] = en;
-    originalAttr.set(el, orig); escritoAttr.set(el, esc);
-    el.setAttribute(a, en);
-  }
-}
-
-function varrer(raiz: Node) {
-  if (raiz.nodeType === 3) { noTexto(raiz); return; }
-  if (raiz.nodeType !== 1) return;
-  noElemento(raiz as Element);
-  const w = document.createTreeWalker(raiz, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
-  for (let n = w.nextNode(); n; n = w.nextNode()) {
-    if (n.nodeType === 3) noTexto(n); else noElemento(n as Element);
-  }
-}
+/** Texto no idioma pedido (pt devolve o próprio texto). Base do `t()` de components/IdiomaProvider.tsx. */
+export const traduzirPara = (idioma: Idioma, s: string) => (idioma === 'en' ? traduzir(s) ?? s : s);
 
 /** Idioma salvo neste navegador (pt se não houver ou se o armazenamento estiver bloqueado). */
 export function idiomaSalvo(): Idioma {
   try { return localStorage.getItem(CHAVE) === 'en' ? 'en' : 'pt'; } catch { return 'pt'; }
 }
 
-// Título da aba do navegador: "EcoFluxo · Visão geral" -> "EcoFluxo · Overview".
-let tituloOriginal: string | null = null, tituloEscrito: string | null = null, observadorTitulo: MutationObserver | null = null;
-function noTitulo() {
-  const t = document.title;
-  if (atual === 'pt') { if (tituloEscrito !== null && t === tituloEscrito && tituloOriginal !== null) document.title = tituloOriginal; tituloEscrito = null; return; }
-  if (t === tituloEscrito) return;
-  const partes = t.split(' · ');
-  const en = partes.map((p) => DIC[p] ?? p).join(' · ');
-  if (en === t) return;
-  tituloOriginal = t; tituloEscrito = en; document.title = en;
-}
-
-/** Aplica o idioma na página inteira e mantém aplicado enquanto a tela muda. */
-export function aplicarIdioma(idioma: Idioma) {
-  atual = idioma;
-  noTitulo();
-  if (!observadorTitulo && document.head) {
-    observadorTitulo = new MutationObserver(() => noTitulo());
-    observadorTitulo.observe(document.head, { subtree: true, childList: true, characterData: true });
-  }
+/** Guarda a escolha neste navegador e ajusta o lang do <html>. */
+export function salvarIdioma(idioma: Idioma) {
   try { localStorage.setItem(CHAVE, idioma); } catch { /* sem armazenamento: vale só nesta visita */ }
   document.documentElement.lang = idioma === 'en' ? 'en' : 'pt-BR';
-  varrer(document.body);
-  if (idioma === 'en' && !observador) {
-    observador = new MutationObserver((lista) => {
-      for (const m of lista) {
-        if (m.type === 'characterData') noTexto(m.target);
-        else if (m.type === 'attributes') noElemento(m.target as Element);
-        else m.addedNodes.forEach(varrer);
-      }
-    });
-    observador.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATRIBUTOS });
-  } else if (idioma === 'pt' && observador) {
-    observador.disconnect();
-    observador = null;
-  }
 }
+
+/** Título da aba no idioma: "EcoFluxo · Visão geral" -> "EcoFluxo · Overview" (cada parte pelo dicionário). */
+export const tituloNoIdioma = (idioma: Idioma, titulo: string) =>
+  idioma === 'en' ? titulo.split(' · ').map((p) => DIC[p] ?? p).join(' · ') : titulo;
