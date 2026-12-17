@@ -3,7 +3,7 @@
  * A cena 3D monta o dispositivo conforme a rolagem: cada seção da página tem uma faixa da linha
  * do tempo (data-t0 a data-t1) e cada peça tem a janela em que desce até o lugar dela. As placas
  * de circuito impresso vêm dos arquivos KiCad (lidos pelo gerar_manual.py); o ESP32, os
- * sensores e o medidor são modelos simplificados. O texto vem do TemplateManual.md.
+ * sensores e o medidor são modelos simplificados. O texto vem do manual-de-instrucoes.md.
  * Este arquivo é a fonte: o gerar_manual.py junta tudo em manual-interativo.html.
  */
 (function () {

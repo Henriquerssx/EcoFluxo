@@ -264,7 +264,7 @@ No GitLab, o `.gitlab-ci.yml` roda dois jobs do firmware a cada push:
 
 * [Guia de montagem do protótipo físico](../../document/outros/montagem-prototipo-fisico.md) — esquema elétrico, resistores, divisores de tensão e testes de bancada.
 * [Guia do código-fonte](../../document/outros/guia-codigo-fonte.md) — visão consolidada da arquitetura de firmware e software.
-* [Manual de Instruções (Seção 1.2 — Requisitos de Conectividade)](../../document/TemplateManual.md) — requisitos de Wi-Fi 2,4 GHz, portas de firewall, EMQX Cloud e dashboard.
+* [Manual de Instruções (Seção 1.2 — Requisitos de Conectividade)](../../document/manual-de-instrucoes.md) — requisitos de Wi-Fi 2,4 GHz, portas de firewall, EMQX Cloud e dashboard.
 * [Documentação principal (Seção 3.4.3.22)](../../document/documentacao.md#34322-configuração-do-broker-e-do-cliente-de-testes) — configuração do broker EMQX Cloud, credenciais e ACLs.
 
 ---

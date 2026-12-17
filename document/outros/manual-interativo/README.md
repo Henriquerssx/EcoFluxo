@@ -1,6 +1,6 @@
 # Manual interativo do EcoFluxo
 
-Versão interativa do guia de montagem do [manual de instruções](../../TemplateManual.md). Conforme a página rola, a cena 3D monta o dispositivo passo a passo: a placa-base, os quatro módulos, o ESP32, os sensores e os cabos, pino 1 com pino 1. Depois da montagem, a página tem um simulador das telas do display (Tabela 6), um simulador dos LEDs (Tabela 7) e uma busca nos problemas da Seção 7.
+Versão interativa do guia de montagem do [manual de instruções](../../manual-de-instrucoes.md). Conforme a página rola, a cena 3D monta o dispositivo passo a passo: a placa-base, os quatro módulos, o ESP32, os sensores e os cabos, pino 1 com pino 1. Depois da montagem, a página tem um simulador das telas do display (Tabela 6), um simulador dos LEDs (Tabela 7) e uma busca nos problemas da Seção 7.
 
 ## Como abrir
 
@@ -30,7 +30,7 @@ O script precisa do Pillow (`pip install pillow`), usado para reduzir as fotos.
 O `gerar_manual.py` lê:
 
 * os arquivos `.kicad_pcb` da placa-base e dos módulos (`src/hardware/pcb`): contorno, componentes, ilhas e trilhas de cobre de cada placa;
-* o `document/TemplateManual.md`: cuidados e passos do guia de montagem, fotos das placas, Tabelas 3, 6 e 7 e Seção 7.
+* o `document/manual-de-instrucoes.md`: cuidados e passos do guia de montagem, fotos das placas, Tabelas 3, 6 e 7 e Seção 7.
 
 As placas de circuito impresso vêm dos arquivos de fabricação. O ESP32, os sensores, o display e o medidor `TUF-2000M` são modelos simplificados. O ritmo dos LEDs segue o firmware (`src/firmware/prototipo-fisico/sketch/saidas.cpp`).
 

@@ -78,7 +78,7 @@
 .
 ├── assets/               # Imagens usadas na documentação, no manual e no README
 ├── database/             # Scripts SQL do banco Supabase (schema, seeds, migrações, retenção e testes)
-├── document/             # Documentação do projeto (documentacao.md e TemplateManual.md)
+├── document/             # Documentação do projeto (documentacao.md e manual-de-instrucoes.md)
 │   └── outros/           # Guias de marca, infraestrutura, Google OAuth, Docker, nuvem, código-fonte e montagem
 ├── src/                  # Código-fonte completo da solução (web e firmware embarcado)
 ├── .gitlab-ci.yml        # Pipeline CI: varredura de segredos, auditoria, testes do backend, do frontend e do firmware, typecheck/lint do frontend e build do firmware
@@ -146,7 +146,7 @@ src/
 - **Backend, MQTT e Sistema de Notificações:** [src/backend/README.md](src/backend/README.md)
 - **Dashboard (Painel Web / PWA):** [src/frontend/README.md](src/frontend/README.md)
 - **Docker, Autenticação Google OAuth e Infraestrutura em Nuvem (Render + Vercel):** [infraestrutura_docker.md](document/outros/infraestrutura_docker.md), [infraestrutura_nuvem.md](document/outros/infraestrutura_nuvem.md) e [google-auth-setup.md](document/outros/google-auth-setup.md)
-- **Manual de Instruções:** [document/TemplateManual.md](document/TemplateManual.md)
+- **Manual de Instruções:** [document/manual-de-instrucoes.md](document/manual-de-instrucoes.md)
 
 ### Pré-requisitos e dependências
 
@@ -156,6 +156,8 @@ src/
 - **Arduino IDE 2.x** (ou `arduino-cli`) com pacote **`esp32` (`3.3.12`)** e bibliotecas listadas em [src/firmware/README.md](src/firmware/README.md), para verificar/compilar e gravar os arquivos `.ino` do firmware.
 - **Serviços gerenciados em nuvem (plano gratuito):** projeto no **Supabase** (PostgreSQL + Auth) e instância no **EMQX Cloud Serverless** (broker MQTT/TLS porta `8883` com usuário do backend autorizado para `Subscribe` e `Publish` em `jll/#`).
 - **Opcional:** chave da API do **Google Gemini** (Luna com IA), credenciais **Google OAuth 2.0** (botão *Entrar com Google*), conta gratuita no [Wokwi](https://wokwi.com/) (simulação da Sprint 1) e [MQTTX Web](https://mqttx.app/web-client) (testes manuais no broker).
+
+Para a execução local, use um terminal compatível com os comandos de shell abaixo, como Bash ou Git Bash. Após clonar o projeto, abra cada novo terminal na raiz do repositório. O comando `npm ci` instala as versões registradas no `package-lock.json` e substitui o diretório `node_modules` do componente.
 
 ### 1. Baixar o código
 
@@ -201,7 +203,7 @@ cp src/backend/.env.example src/backend/.env
 
 ```sh
 cd src/backend
-npm install
+npm ci
 npm run usuarios:teste   # cria os 3 perfis de teste (gestor, consultor e técnico)
 npm start                # API em http://127.0.0.1:3000/api (saúde em /api/saude)
 ```
@@ -210,18 +212,20 @@ npm start                # API em http://127.0.0.1:3000/api (saúde em /api/saud
 
 ```sh
 cd src/frontend
-npm install
+npm ci
 # Opcional: cp .env.example .env.local (padrão BACKEND_URL=http://127.0.0.1:3000)
 npm run build
 npm start                # painel em http://localhost:3001 (ou npm run dev para desenvolvimento)
 ```
 
-6. **Validar testes automatizados, banco SQL e tipagem:**
+6. **Conferir a integração.** Abra [a rota de saúde pelo painel](http://localhost:3001/api/saude) e confira se a resposta contém `"ok":true`. Se falhar, consulte [a API diretamente](http://127.0.0.1:3000/api/saude). Se apenas a API responder, confira `BACKEND_URL` e refaça o build do painel. Para verificar a ingestão, compare o horário da última leitura no painel com o de uma nova amostra enviada pela bancada.
+
+7. **Validar testes automatizados, banco SQL e tipagem.** Em outro terminal, após instalar as dependências dos dois componentes, execute os comandos a partir da raiz. A suíte do firmware requer um ambiente com `sh`, `gcc` e `g++`, como o Linux.
 
 ```sh
 cd src/backend && npm test                     # suíte de 227 testes unitários e de integração (sem banco/broker)
-cd ../frontend && npm run typecheck && npm test  # tipos TypeScript e 179 testes
-cd ../../database/testes && npm install && npm test  # conferências SQL/PGlite do schema e das migrações
+cd ../frontend && npm run typecheck && npm run lint && npm test  # tipos TypeScript e 179 testes
+cd ../../database/testes && npm ci && npm test  # conferências SQL/PGlite do schema e das migrações
 cd ../.. && sh src/firmware/prototipo-fisico/testes/rodar_testes.sh  # 92 testes unitários do firmware (gcc/g++)
 ```
 
@@ -278,7 +282,7 @@ docker compose down
 - 0.2.0 — 06/11/2026 — Jornada do usuário e storyboard, requisitos não funcionais, protótipo físico offline e casos de teste de bancada.
 - 0.3.0 — 20/11/2026 — Metodologia RM-ODP, arquitetura da solução, protótipo com MQTT e I2C, Manual de Instruções (versão inicial) e anexo do circuito RC.
 - 0.4.0 — 04/12/2026 — Solução web completa no GitLab: backend Express com ingestão MQTT/TLS, motor de alertas/notificações em tempo real (SSE + LED/buzzer), fechamento D-1, suporte ao sensor ultrassônico TUF-2000M, autenticação RBAC + Google OAuth + 2FA/MFA, agente IA Luna, dashboard Next.js/PWA offline, Docker Compose multi-stage e deploy em nuvem (Render + Vercel).
-- 0.5.0 — 18/12/2026 — Consolidação final para publicação: refinamento da arquitetura (seção 3.3.7), melhorias de usabilidade no protótipo físico e no painel web (seção 3.4.5), consolidação do Manual de Instruções (Troubleshooting), revisão final da documentação e adequação integral do repositório aos critérios de publicação do GitLab.
+- 0.5.0 — 18/12/2026 — Consolidação final para publicação: refinamento da arquitetura (seção 3.3.7), melhorias de usabilidade no protótipo físico e no painel web (seção 3.4.5), consolidação do Manual de Instruções (Troubleshooting), revisão final da documentação e revisão do repositório conforme os critérios de publicação do GitLab.
 
 ## Licença
 

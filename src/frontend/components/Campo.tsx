@@ -146,7 +146,7 @@ function ResumoNiveis({ alertas }: { alertas: AlertaTela[] }) {
 }
 
 /* ===== Início ===== */
-function Inicio({ d, usuario, ir, abrir, versao }: { d: Campo | null; usuario: Usuario; ir: (a: AbaCampo) => void; abrir: (id: string) => void; versao: number }) {
+function Inicio({ d, usuario, ir, abrir }: { d: Campo | null; usuario: Usuario; ir: (a: AbaCampo) => void; abrir: (id: string) => void }) {
   const alertas = d?.alertas ?? [];
   const pendentes = alertas.filter((a) => a.situacao === 'PENDENTE');
   const andamento = alertas.length - pendentes.length;
@@ -488,7 +488,7 @@ export function TelaCampo({ d, usuario, aba, alerta, versao, ir, voltar, abrir, 
       {alerta ? <Ficha id={alerta} versao={versao} voltar={voltar} aviso={aviso} aoMudar={recarregar} />
         : aba === 'alertas' ? <ListaAlertas d={d} abrir={abrir} />
         : aba === 'conta' ? <Conta d={d} usuario={usuario} />
-        : <Inicio d={d} usuario={usuario} ir={ir} abrir={abrir} versao={versao} />}
+        : <Inicio d={d} usuario={usuario} ir={ir} abrir={abrir} />}
     </div>
   );
 }
