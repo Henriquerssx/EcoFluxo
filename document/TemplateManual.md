@@ -42,6 +42,7 @@
 | 15/12/2026 | 1.4 | Grupo HydroVolt | Respostas às devolutivas dos professores sobre o manual: descarte mais específico na Seção 6, com o localizador da Green Eletron e a categoria a escolher, a lista do que ela aceita, os Ecopontos corrigidos (só recebem recicláveis comuns), a Cataki, o aviso de que Green Eletron e ABREE não emitem certificado para empresas e a nova Tabela 12 (onde entregar cada item e o que fazer antes); conversor de nível coerente em todo o manual, com o display ligado direto ao `ESP32` como na bancada e na placa, e aviso no Passo 4 para medir `SDA` e `SCL` e usar o conversor só se o adaptador puxar para 5 V; caminho do técnico pelo celular na Seção 4.5 (Início → quadro Estado dos ativos) |
 | 15/12/2026 | 1.5 | Grupo HydroVolt | Revisão final do manual: comportamentos conferidos com o firmware e o painel (buzzer ao reiniciar com alerta Crítico aberto, causa do modo degradado, portal que desconecta o Wi-Fi do prédio, LEDs amarelo e azul sem servidor, mensagens do painel e nomes dos perfis); Tabela 8 completa com as mensagens do portal; prints do painel atualizados (Figuras 22 a 26); coerência entre tabelas, seções e figuras (Passo 1 e esquemático com o `XY-K485`, Tabela 11 sem Ecoponto); termos padronizados (painel, quadro, sensor de vazão, microSD, placa de encaixe) e títulos e cabeçalhos em caixa de frase; nova Seção 5.6 (manutenção periódica) |
 | 16/12/2026 | 1.6 | Grupo HydroVolt | Detalhes conferidos com o firmware e o painel: medidor ultrassônico ligado por último (Seção 3.5), aviso do cartão em toda a segunda linha do display, `Passagens --` na falha do `VL53L0X` e LED amarelo aceso com o vermelho piscando no ciclo atrasado (Seção 3.6 e Tabela 10), quatro coisas acontecendo quando o alerta chega e título do aviso da gestão escrito pelo gestor (Seção 5.4); Figuras 20 e 21 refeitas com a página atual do portal Wi-Fi (**Testar e salvar**, campo **Ou digite o nome da rede** e tela **Conectado e salvo**) |
+| 16/12/2026 | 1.7 | Grupo HydroVolt | Montagem na placa de circuito impresso: Guia de montagem (Seção 2) refeito para a placa-base e os quatro módulos já soldados, com o esquemático da placa-base (Figura 2), a Tabela 3 com a ordem dos pinos de cada conector, os Passos 1 a 9 e as fotos das placas (Figuras 3 a 7); Figura 1 trocada pela foto da montagem completa, com os componentes numerados (atende à devolutiva sobre a foto com o `MPU-6050` e o `TUF-2000M`); Tabela 1 com as placas e os cabos no lugar dos resistores, capacitores, jack e protoboard; protoboard retirada da Tabela 4, da Seção 3.2, da Tabela 10 e das Seções 6 e 7; aviso de que a versão entregue não tem caixa de proteção (*case*), com a caixa IP65 prevista para a instalação definitiva; figuras seguintes renumeradas (Figuras 8 a 16) |
 
 ---
 
@@ -57,9 +58,9 @@ O kit tem um módulo central (o `ESP32`), que lê os sensores e manda os dados p
 
 <div align="center">
 
-*Figura 1: Protótipo de bancada da solução EcoFluxo em sua configuração base. Aparecem o ESP32, os LEDs, o botão, o display LCD, o leitor microSD, o sensor de vazão YF-S201, o sensor de vazamento, o sensor de tensão ZMPT101B, o sensor ambiental AHT10 e o sensor de distância VL53L0X. O acelerômetro MPU-6050 e o medidor ultrassônico TUF-2000M com conversor XY-K485, integrados na versão completa do kit, estão detalhados nos Passos 10 e 11 da Seção 2.*
+*Figura 1: Protótipo EcoFluxo montado na placa de circuito impresso, com os componentes numerados: 1. sensor de tensão ZMPT101B; 2. sensor de corrente SCT-013-030; 3. sensor de vazamento; 4. sensor de vazão YF-S201; 5. módulo de ambiente, com o AHT10, o VL53L0X e o MPU-6050; 6. medidor ultrassônico TUF-2000M; 7. transdutores TM-1 do TUF-2000M; 8. placa-base com o ESP32 e o buzzer; 9. placa de interface, com os LEDs e o botão; 10. display LCD; 11. conversor XY-K485.*
 
-![Figura 1 - Protótipo de bancada da solução EcoFluxo](../assets/computacao/prototipo-mqtt/prototipo-completo.jpg)
+![Figura 1 - Protótipo EcoFluxo montado na placa de circuito impresso](../assets/computacao/prototipo-final/montagem-geral-anotada.svg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -81,17 +82,17 @@ O kit tem um módulo central (o `ESP32`), que lê os sensores e manda os dados p
 | **10** | Luzes Indicadoras, LEDs 5 mm (`S01`, `S02`, `S03`, `S04`, `S06`) | <img src="../assets/manual/leds-sinalizacao.png" alt="LEDs de sinalização" width="80"> | 5 (1 por cor) | **Sinalizadores visuais de estado:** verde (normal), amarelo (alerta, sem Wi-Fi ou cartão), vermelho (falha de sensor), azul (sem servidor e erros) e branco (perfil de sensores gravado). As combinações estão no Guia de instalação (Seção 3.6). |
 | **11** | Botão Tátil 6×6 mm (`BTN1`) | <img src="../assets/manual/botao-tactil.png" alt="Botão tátil" width="80"> | 1 | **Troca de tela e configuração do Wi-Fi:** um toque curto muda a tela do visor; segurar por 10 segundos abre o portal de configuração do Wi-Fi pelo celular (Seção 4). |
 | **12** | Leitor de Cartão microSD (`SD1`) + Cartão 16 GB | <img src="../assets/manual/leitor-cartao-sd.png" alt="Leitor microSD" width="80"> <img src="../assets/manual/cartao-microsd.png" alt="Cartão microSD" width="80"> | 1 conj. | **Gravação local de contingência:** grava automaticamente as medições em arquivos CSV no cartão de 16 GB, preservando o histórico durante quedas de Wi-Fi ou internet. Quando a conexão volta, o dispositivo manda sozinho para a plataforma o que ficou guardado. |
-| **13** | Resistores de Apoio, Grupo 1 (`R1` a `R7`) | <img src="../assets/manual/resistor-10k.png" alt="Resistor 10 kΩ" width="80"> | 7 | **Proteção e adequação de sinais:** peças de apoio usadas para ajustar os sinais dos sensores de água, tensão, corrente e do botão para níveis seguros ao controlador. Os valores e ligações constam no Guia de montagem (Seção 2). |
-| **14** | Resistor de Apoio, Grupo 2 (`R8`) | <img src="../assets/manual/resistor-6k8.png" alt="Resistor 6,8 kΩ" width="80"> | 1 | **Ajuste do sensor de corrente:** atua junto ao circuito de apoio do sensor de corrente para garantir leituras estáveis (detalhes na Seção 2). |
-| **15** | Resistores de Proteção dos LEDs (`R9` a `R13`) | <img src="../assets/manual/leds-sinalizacao.png" alt="Resistores dos LEDs" width="80"> | 5 | **Proteção das luzes indicadoras:** limitam a energia que chega a cada um dos cinco LEDs para evitar que queimem durante o uso contínuo (detalhes na Seção 2). |
-| **16** | Capacitores de Estabilização (`C1` e `C2`) | <img src="../assets/manual/capacitor-100nf.png" alt="Capacitor 100 nF" width="80"> <img src="../assets/manual/capacitor-10uf.png" alt="Capacitor 10 µF" width="80"> | 2 (1 de cada) | **Filtragem e estabilidade:** evitam acionamentos falsos ao apertar o botão e estabilizam a leitura do sensor de corrente elétrica (detalhes na Seção 2). |
-| **17** | Conector Fêmea para Sensor de Corrente (`J1`) | <img src="../assets/manual/jack-p2.png" alt="Conector jack P2" width="80"> | 1 | **Conexão rápida do sensor de corrente:** recebe o plugue do sensor `SCT-013-030`, facilitando o encaixe e a substituição em campo. |
+| **13** | Placa-Base de Circuito Impresso | <img src="../assets/computacao/prototipo-final/pcb-placa-base-face-componentes.jpeg" alt="Placa-base" width="80"> | 1 | **Centro das ligações do dispositivo:** recebe o `ESP32 DevKitC`, o leitor de cartão e o buzzer e tem um conector para cada módulo ou sensor (`J3` a `J10`). Chega já soldada (Seção 2). |
+| **14** | Placa de Interface | <img src="../assets/computacao/prototipo-final/pcb-interface-face-componentes.jpeg" alt="Placa de interface" width="80"> | 1 | **Interface local:** reúne os cinco LEDs com os seus resistores, o botão com o filtro contra trepidação e o conector do display. Liga ao `J5` da placa-base (Passo 3 da Seção 2). |
+| **15** | Módulo de Energia | <img src="../assets/computacao/prototipo-final/pcb-energia-face-componentes.jpeg" alt="Módulo de energia" width="80"> | 1 | **Condicionamento dos sinais de energia:** recebe o `ZMPT101B` e o jack P2 do `SCT-013-030` e ajusta os dois sinais para níveis seguros ao controlador. Liga ao `J6` da placa-base (Passo 4 da Seção 2). |
+| **16** | Módulo de Ambiente | <img src="../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-componentes.jpeg" alt="Módulo de ambiente" width="80"> | 1 | **Base dos sensores do ambiente:** recebe o `AHT10`, o `VL53L0X` e o `MPU-6050`, que dividem os mesmos fios. Liga ao `J8` da placa-base (Passo 5 da Seção 2). |
+| **17** | Módulo de Água por Pulso | <img src="../assets/computacao/prototipo-final/pcb-modulo-agua-face-componentes.jpeg" alt="Módulo de água" width="80"> | 1 | **Ligação do sensor de vazão:** recebe os fios do `YF-S201` e reduz os pulsos de 5 V do sensor para um nível seguro ao controlador. Liga ao `J10` da placa-base (Passo 6 da Seção 2). |
 | **18** | Cabo de Força 2P (1,5 m) e Cabo USB de Dados | <img src="../assets/manual/cabo-plugue-2p.png" alt="Cabo com plugue 2P" width="80"> | 2 (1 de cada) | **Alimentação e atualização:** o cabo de força liga o sensor de tensão à tomada; o cabo USB alimenta o módulo central (ligado a um carregador de tomada 5 V) e permite atualizações pela equipe técnica. |
-| **19** | Placa de Encaixe, Protoboard (`PB1`) e Fios de Ligação | <img src="../assets/manual/protoboard-jumpers.png" alt="Protoboard e jumpers" width="80"> | 1 conj. | **Base de conexões do protótipo:** placa de encaixe e conjunto de fios (*jumpers*) que interligam todos os sensores ao módulo central sem necessidade de solda. |
+| **19** | Cabos de Ligação (*Jumpers*) | <img src="../assets/manual/cabos-jumpers.png" alt="Cabos de ligação" width="80"> | 1 conj. | **Ligação entre as placas:** cabos que ligam cada módulo e sensor ao seu conector na placa-base, pino 1 com pino 1, sem necessidade de solda (Seção 2). |
 | **20** | Ajustador Giratório, Potenciômetro (`E06`) | <img src="../assets/manual/potenciometro.svg" alt="Potenciômetro 10 kΩ" width="80"> | 1 | **Simulação de carga em testes:** usado na simulação do Wokwi para variar a carga de um equipamento. Não é lido no uso normal em campo, por isso não entra no Guia de montagem. |
 | **21** | Sinalizador Sonoro, Buzzer Ativo (`BZ1`) | <img src="../assets/manual/buzzer.svg" alt="Buzzer ativo" width="80"> | 1 | **Aviso sonoro no local:** toca por 5 segundos e para sozinho quando a plataforma abre um alerta Crítico, e, quando chega um aviso, repete grupos de bipes curtos por 5 segundos (2 bipes por grupo, ou 3 se o aviso for Crítico). Não mexe nos equipamentos do prédio (Seções 2.4 e 5.4). |
-| **22** | Medidor de Vazão Ultrassônico `TUF-2000M` com Transdutores `TM-1` (`UF1`) | <img src="../assets/manual/tuf-2000m.svg" alt="Medidor TUF-2000M com transdutores TM-1" width="80"> | 1 conj. | **Medição de água sem cortar o cano:** os dois transdutores `TM-1` são presos por fora do tubo (canos de DN50 a DN700), com gel acoplante, e o medidor calcula a vazão pelo ultrassom que atravessa a água; o dispositivo calcula o volume a partir dela. Conversa com o ESP32 pelo conversor `XY-K485` (Passo 11 da Seção 2 e Seção 3.4.8). |
-| **23** | Conversor TTL–RS485 `XY-K485` (`CV1`) | <img src="../assets/manual/xy-k485.svg" alt="Conversor XY-K485" width="80"> | 1 | **Ligação do medidor ultrassônico ao ESP32:** traduz os fios A e B do `TUF-2000M` para os pinos do ESP32. É alimentado no 3,3 V, nunca no 5 V (Passo 11 da Seção 2). |
+| **22** | Medidor de Vazão Ultrassônico `TUF-2000M` com Transdutores `TM-1` (`UF1`) | <img src="../assets/manual/tuf-2000m.svg" alt="Medidor TUF-2000M com transdutores TM-1" width="80"> | 1 conj. | **Medição de água sem cortar o cano:** os dois transdutores `TM-1` são presos por fora do tubo (canos de DN50 a DN700), com gel acoplante, e o medidor calcula a vazão pelo ultrassom que atravessa a água; o dispositivo calcula o volume a partir dela. Conversa com o ESP32 pelo conversor `XY-K485` (Passo 8 da Seção 2 e Seção 3.4.8). |
+| **23** | Conversor TTL–RS485 `XY-K485` (`CV1`) | <img src="../assets/manual/xy-k485.svg" alt="Conversor XY-K485" width="80"> | 1 | **Ligação do medidor ultrassônico ao ESP32:** traduz os fios A e B do `TUF-2000M` para os pinos do ESP32. É alimentado no 3,3 V, nunca no 5 V (Passo 8 da Seção 2). |
 
 <br>
 
@@ -127,10 +128,11 @@ A primeira entrega do manual é a versão 0.4, publicada em 19/11/2026. Desde en
 
 * **MPU-6050:** deixou de ser planejado e foi montado na bancada. Agora mede a vibração como aceleração RMS (item 8).
 * **Nomes e códigos:** todos os componentes passaram a usar os códigos da tabela de componentes da arquitetura, os mesmos do Guia de montagem, com nomes em linguagem simples.
-* **Itens agrupados como na tabela de componentes:** leitor e cartão microSD (item 12), capacitores (item 16) e cabos de força e USB (item 18). Os LEDs (item 10) e os resistores dos LEDs (item 15) passaram a ser itens separados.
+* **Itens agrupados como na tabela de componentes:** leitor e cartão microSD (item 12) e cabos de força e USB (item 18).
+* **Placa de circuito impresso:** a protoboard saiu do kit. Os resistores, os capacitores e o jack do sensor de corrente, que eram itens soltos, agora chegam soldados na placa-base e nos quatro módulos (itens 13 a 17), ligados por cabos (item 19). A Figura 1 passou a mostrar a montagem na placa, com os componentes numerados.
 * **Potenciômetro (`E06`):** que antes só aparecia nas notas, entrou na tabela (item 20).
 * **Buzzer ativo (`BZ1`):** entrou na tabela de componentes (item 21) para o aviso sonoro no local.
-* **Medidor ultrassônico `TUF-2000M` (`UF1`) e conversor `XY-K485` (`CV1`):** entraram na tabela (itens 22 e 23). Eles medem a água por fora do cano, sem cortar a tubulação (Passo 11 da Seção 2).
+* **Medidor ultrassônico `TUF-2000M` (`UF1`) e conversor `XY-K485` (`CV1`):** entraram na tabela (itens 22 e 23). Eles medem a água por fora do cano, sem cortar a tubulação (Passo 8 da Seção 2).
 * **Serviços (Seção 1.1.2):** entraram a rede Wi-Fi do edifício e o banco de dados com o nome da tabela de componentes; o serviço de ingestão em Python saiu, porque o backend passou a receber as medições diretamente.
 * **Figura 1:** a legenda passou a indicar quais componentes a foto mostra.
 * **Linguagem:** a abertura da seção e a Seção 1.1.1 foram reescritas em linguagem simples, sem os códigos de requisito.
@@ -204,19 +206,19 @@ Use uma das duas versões mais recentes do navegador, com os cookies permitidos,
 
 #### 1.2.7. Ligações dentro do dispositivo
 
-As ligações entre o ESP32 e cada sensor (pinos, endereços e resistores) estão na Tabela 3 e no esquemático geral (Figura 2), no Guia de montagem (Seção 2).
+As ligações entre o ESP32 e cada sensor (conectores, pinos e endereços) estão na Tabela 3 e no esquemático da placa-base (Figura 2), no Guia de montagem (Seção 2).
 
 ---
 
 ## 2. Guia de montagem
 
-Este guia mostra como montar o dispositivo EcoFluxo na protoboard a partir dos componentes do kit (Seção 1.1), sem precisar abrir o código. A montagem segue uma ordem: primeiro a alimentação e a interface local (LEDs, botão, display e cartão de memória), depois os sensores. Cada passo tem uma figura com as ligações daquele trecho do circuito. Os nomes e os códigos entre parênteses, como `U1` e `R7`, são os mesmos da tabela de componentes da arquitetura ([seção 3.3.6 da documentação](documentacao.md#tabela-de-componentes-da-arquitetura-do-protótipo)).
+Este guia mostra como montar o dispositivo EcoFluxo a partir dos componentes do kit (Seção 1.1), sem precisar abrir o código. O circuito fica numa placa-base e em quatro módulos de circuito impresso (interface, energia, ambiente e água), que chegam já soldados. Montar é encaixar o ESP32, o leitor de cartão e o buzzer na placa-base, ligar cada módulo à placa-base por cabos e encaixar os sensores. A versão entregue não tem caixa de proteção (*case*): as placas ficam abertas, e a caixa IP65 está prevista para a instalação definitiva (Seção 3.2). Os códigos dos componentes entre parênteses, como `U1`, são os mesmos da tabela de componentes da arquitetura ([seção 3.3.6 da documentação](documentacao.md#tabela-de-componentes-da-arquitetura-do-protótipo)), e os dos conectores, como `J5`, são os dos arquivos das placas ([seção 3.4.5.1 da documentação](documentacao.md#3451-placas-de-circuito-impresso-do-protótipo-físico)).
 
 > **Cuidados que valem para toda a montagem:**
-> * **Nunca monte com energia ligada.** Antes de encaixar ou tirar qualquer fio, desconecte o cabo USB do `ESP32 DevKitC` e tire da tomada o cabo de força do `ZMPT101B`.
-> * **Confira a alimentação de cada módulo.** Alguns componentes usam **3,3 V** e outros usam **5 V** (Tabela 3). Ligar no 5 V um componente de 3,3 V pode queimar o componente ou o `ESP32`.
-> * **Confira a polaridade.** LEDs, o buzzer e o capacitor eletrolítico `C2` têm lado certo para encaixar (Passos 2 e 8).
-> * **Use um GND comum.** Todos os componentes ligam ao mesmo trilho de GND.
+> * **Nunca monte com energia ligada.** Antes de encaixar ou tirar qualquer cabo, desconecte o cabo USB do `ESP32 DevKitC` e tire da tomada o cabo de força do `ZMPT101B`.
+> * **Pino 1 com pino 1.** Cada cabo liga um pino do conector da placa-base ao pino de mesmo número no conector do módulo, sem cruzar: o 1 com o 1, o 2 com o 2, e assim por diante (Tabela 3). Na face do cobre, o pino 1 de cada conector é o da ilha quadrada.
+> * **Confira a alimentação de cada módulo.** Alguns componentes usam **3,3 V** e outros usam **5 V** (Tabela 3). Um cabo fora de ordem pode levar 5 V a um componente de 3,3 V e queimar o componente ou o `ESP32`.
+> * **Identifique os cabos.** Em cada ligação, mantenha a mesma ordem de cores nas duas pontas e etiquete o grupo de cabos com o nome do conector (`J5`, `J6` etc.).
 
 ### 2.1. Ferramentas e materiais
 
@@ -226,23 +228,22 @@ Além dos componentes do kit, a montagem usa as ferramentas e os materiais da Ta
 
 | Item | Ferramenta / material | Quantidade | Uso na montagem |
 | :---: | :--- | :---: | :--- |
-| **1** | Componentes do kit (Tabela 1) | 1 conj. | Itens montados nos Passos 1 a 11 (Figuras 3 a 18). |
+| **1** | Componentes do kit (Tabela 1) | 1 conj. | Placas e sensores montados nos Passos 1 a 9 (Figuras 3 a 7). |
 | **2** | Computador com porta USB | 1x | Alimentar o `ESP32 DevKitC` na primeira energização e acompanhar as mensagens do dispositivo. |
-| **3** | Multímetro | 1x | Conferir se não há curto-circuito entre os trilhos antes de ligar (Passo 12). |
+| **3** | Multímetro | 1x | Conferir se não há curto-circuito entre o 3,3 V, o 5 V e o GND antes de ligar (Passo 9). |
 | **4** | Chave de fenda pequena | 1x | Apertar o borne do primário do `ZMPT101B` e ajustar o contraste do display no trimpot do adaptador I2C. |
-| **5** | Alicate de corte | 1x | Cortar as pernas dos resistores e capacitores no comprimento certo para a protoboard. |
-| **6** | Fita isolante ou tubo termorretrátil | Conforme necessidade | Isolar o borne do primário do `ZMPT101B` (Passo 9). |
-| **7** | Etiquetas ou fita crepe com caneta | Conforme necessidade | Identificar os trilhos de 3,3 V e de 5 V e os fios de cada sensor. |
+| **5** | Fita isolante ou tubo termorretrátil | Conforme necessidade | Isolar o borne do primário do `ZMPT101B` (Passo 4). |
+| **6** | Etiquetas ou fita crepe com caneta | Conforme necessidade | Identificar os cabos de cada conector da placa-base. |
 
-### 2.2. Esquemático geral
+### 2.2. Esquemático da placa-base
 
-A Figura 2 mostra todas as ligações do dispositivo de uma vez: os componentes à esquerda, de cima para baixo, e o `ESP32 DevKitC (U1)` à direita, com o pino de cada ligação escrito sobre a linha. Os Passos 1 a 11 detalham cada trecho.
+A Figura 2 mostra a placa-base: o `ESP32 DevKitC (U1)` encaixado nos soquetes `J1` e `J2` e, em volta, os conectores `J3` a `J10`, um para cada módulo ou sensor. O esquemático de cada módulo está na [seção 3.4.5.1 da documentação](documentacao.md#3451-placas-de-circuito-impresso-do-protótipo-físico). Os Passos 1 a 9 detalham cada ligação.
 
 <div align="center">
 
-*Figura 2: Esquemático geral de ligação do dispositivo EcoFluxo.*
+*Figura 2: Esquemático da placa-base, com o ESP32 (J1 e J2) e os conectores J3 a J10.*
 
-![Figura 2 - Esquemático geral de ligação](../assets/manual/montagem/esquematico-geral.svg)
+![Figura 2 - Esquemático da placa-base](../assets/computacao/prototipo-final/pcb-placa-base.svg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -250,335 +251,176 @@ A Figura 2 mostra todas as ligações do dispositivo de uma vez: os componentes 
 
 O potenciômetro `E06` foi usado só na simulação do Wokwi e não entra nesta montagem.
 
-### 2.3. Tabela de pinos
+### 2.3. Tabela de conectores e pinos
 
-A Tabela 3 mostra onde ligar cada pino de cada componente. Os pinos do ESP32 são chamados pelo número impresso na placa: `GPIO 33`, por exemplo, é o pino marcado com **33**. Os trilhos são as fileiras compridas das bordas da protoboard, marcadas com **+** e **−**. Os pinos são os mesmos usados pelo software do protótipo físico ([`src/firmware/prototipo-fisico/sketch`](../src/firmware/prototipo-fisico/sketch/)).
+A Tabela 3 mostra o que liga em cada conector e a ordem dos pinos, a partir do pino 1. Os pinos do ESP32 são chamados pelo número impresso na placa: `GPIO 33`, por exemplo, é o pino marcado com **33**. Os pinos são os mesmos usados pelo software do protótipo físico ([`src/firmware/prototipo-fisico/sketch`](../src/firmware/prototipo-fisico/sketch/)).
 
-**Tabela 3: Ligações de cada componente ao ESP32 DevKitC (U1)**
+**Tabela 3: Conectores da placa-base e dos módulos**
 
-| Componente | Pino do componente | Ligação | Alimentação e observações |
+| Conector | O que liga | Pinos, a partir do pino 1 | Alimentação e observações |
 | :--- | :--- | :--- | :--- |
-| **ESP32 DevKitC / ESP-WROOM-32 (`U1`)** | 3V3 / VIN / GND | Trilho de 3,3 V / trilho de 5 V / trilho de GND | Alimentado pelo cabo USB. `GPIO 16` e `GPIO 17` precisam estar livres: num módulo ESP32-WROVER eles são ocupados pela memória interna. |
-| **LED Difuso 5 mm verde (`S01`)** | Ânodo (+) / cátodo (−) | `GPIO 33` pelo resistor `R9` (220 Ω) / GND | Perna longa é o ânodo. |
-| **LED Difuso 5 mm amarelo (`S02`)** | Ânodo (+) / cátodo (−) | `GPIO 25` pelo resistor `R10` (220 Ω) / GND | — |
-| **LED Difuso 5 mm vermelho (`S03`)** | Ânodo (+) / cátodo (−) | `GPIO 26` pelo resistor `R11` (220 Ω) / GND | — |
-| **LED Difuso 5 mm azul (`S04`)** | Ânodo (+) / cátodo (−) | `GPIO 32` pelo resistor `R13` (100 Ω) / GND | Único LED com resistor de 100 Ω. |
-| **LED Difuso 5 mm branco (`S06`)** | Ânodo (+) / cátodo (−) | `GPIO 4` pelo resistor `R12` (220 Ω) / GND | — |
-| **Buzzer Ativo (`BZ1`)** | Positivo (+) / negativo (−) | `GPIO 13` / GND | Ligado direto, sem resistor. O lado **+** vem marcado no corpo do buzzer e fica na perna mais longa. |
-| **Botão Tátil 6×6 mm (`BTN1`)** | Terminal 1 / terminal 2 | Fileira onde `R3` e `R4` se encontram / GND | `R3` (10 kΩ) vai do 3,3 V até essa fileira; `R4` (10 kΩ) vai dessa fileira ao `GPIO 35`; `C1` (100 nF) vai do `GPIO 35` ao GND. |
-| **Display LCD 16×2 (`HD44780`) + Adaptador I2C `PCF8574` (`S07`)** | VCC / GND / SDA / SCL | 5 V / GND / `GPIO 21` / `GPIO 22` | I2C principal (`Wire`), endereço `0x27`. |
-| **Módulo Leitor microSD SPI (`SD1`) + Cartão 16 GB** | VCC / GND / CS / SCK / MOSI / MISO | 5 V / GND / `GPIO 5` / `GPIO 18` / `GPIO 23` / `GPIO 19` | SPI (`VSPI`), cartão em FAT32. |
-| **Sensor de Vazão de Água `YF-S201` (`FS1`)** | Fio vermelho / preto / amarelo | 5 V / GND / `GPIO 27` | `R1` e `R2` (10 kΩ cada, um em seguida do outro) vão do `GPIO 27` ao GND e reduzem o sinal para cerca de 3,3 V. O valor depende do resistor interno de 10 kΩ do sensor testado: numa peça de reposição, confira a saída antes de ligar (Passo 6). |
-| **Sensor de Vazamento / Nível de Água (`LK1`)** | + / − / S | 3,3 V / GND / `GPIO 34` | Sempre no 3,3 V. A placa sensora liga ao módulo pelos dois fios dela. |
-| **Transformador de Corrente `SCT-013-030` (`SCT1`) e Conector Jack P2 (`J1`)** | Ponta (*tip*) / manga (*sleeve*) do jack | `GPIO 39` / fileira onde `R7`, `R8` e `C2` se encontram | Nessa fileira, `R7` (10 kΩ) chega do 3,3 V, e `R8` (6,8 kΩ) e `C2` (10 µF, negativo no GND) saem para o GND. Ela fica em cerca de 1,34 V (polarização, ou *bias*). |
-| **Sensor de Tensão AC `ZMPT101B` (`V1`)** | VCC / GND / OUT | 5 V / GND / `GPIO 36` pelo resistor `R5` (10 kΩ) | `R6` (10 kΩ) do `GPIO 36` ao GND. O borne do primário liga ao cabo de força 2P (tomada de 127 V). |
-| **Sensor Ambiental `AHT10` (`ENV1`)** | VCC / GND / SDA / SCL | 3,3 V / GND / `GPIO 16` / `GPIO 17` | I2C secundário (`Wire1`), endereço `0x38`. Nunca no 5 V. |
-| **Sensor de Distância Laser ToF `VL53L0X` (`TOF1`)** | VIN / GND / SDA / SCL | 3,3 V / GND / `GPIO 16` / `GPIO 17` | I2C secundário (`Wire1`), endereço `0x29`. XSHUT e GPIO1 ficam sem ligação. |
-| **Acelerômetro e Giroscópio `MPU-6050 / GY-521` (`VIB1`)** | VCC / GND / SDA / SCL / AD0 | 3,3 V / GND / `GPIO 16` / `GPIO 17` / GND | I2C secundário (`Wire1`), endereço `0x68` (definido pelo AD0 no GND). INT, XDA e XCL ficam sem ligação. |
-| **Conversor TTL–RS485 `XY-K485` (`CV1`)** | VCC / GND / TXD / RXD | 3,3 V / GND / `GPIO 14` / `GPIO 15` | Sempre no **3,3 V**, nunca no 5 V. Pelo TXD o ESP32 recebe (`GPIO 14`) e pelo RXD ele envia (`GPIO 15`). O conversor troca sozinho entre enviar e receber: não tem pino DE/RE. |
-| **Medidor de Vazão Ultrassônico `TUF-2000M` (`UF1`)** | A(+) / B(−) / GND | A do `XY-K485` / B do `XY-K485` / GND | O GND do medidor vai ao mesmo GND do ESP32; sem ele, a comunicação falha. No medidor: endereço 1, 9600 bps, 8N1 e protocolo Modbus RTU (Seção 3.4.8). Alimentado à parte, conforme o manual do fabricante. |
+| **`J1` e `J2` da placa-base** | ESP32 DevKitC / ESP-WROOM-32 (`U1`) | O ESP32 encaixa direto nos dois soquetes: o pino **3V3** no pino 1 do `J1` e o pino **5V** (VIN) no último pino do `J1`. | Alimentado pelo cabo USB. `GPIO 16` e `GPIO 17` precisam estar livres: num módulo ESP32-WROVER eles são ocupados pela memória interna. |
+| **`J3` da placa-base** | Leitor microSD SPI (`SD1`) + cartão 16 GB | CS (`GPIO 5`), SCK (`GPIO 18`), MOSI (`GPIO 23`), MISO (`GPIO 19`), 5 V, GND | SPI (`VSPI`), cartão em FAT32. O MOSI passa pelo fio soldado `JP2` da placa-base. |
+| **`J4` da placa-base** | Buzzer ativo (`BZ1`) | + (`GPIO 13`), − (GND) | Sem resistor. O lado **+** vem marcado no corpo do buzzer e fica na perna mais longa. |
+| **`J5` da placa-base** → `J1` da placa de interface | LEDs, botão e display | 3,3 V, botão (`GPIO 35`), LED azul (`GPIO 32`), LED verde (`GPIO 33`), LED amarelo (`GPIO 25`), LED vermelho (`GPIO 26`), 5 V, LED branco (`GPIO 4`), SDA (`GPIO 21`), SCL (`GPIO 22`), GND | 11 cabos. Na placa de interface, cada LED tem o seu resistor (100 Ω no azul e 220 Ω nos demais), e o botão tem um filtro contra trepidação (`R6`, `R7` e `C1`). |
+| **`J2` da placa de interface** | Display LCD 16×2 (`HD44780`) + adaptador I2C `PCF8574` (`S07`) | GND, VCC (5 V), SDA, SCL | 4 cabos, na mesma ordem dos pinos do adaptador. I2C principal (`Wire`), endereço `0x27`. |
+| **`J6` da placa-base** → `J1` do módulo de energia | Sensores de tensão e de corrente | 5 V, 3,3 V, tensão (`GPIO 36`), GND, corrente (`GPIO 39`) | 5 cabos. |
+| **`U1` do módulo de energia** | Sensor de tensão AC `ZMPT101B` (`V1`) | VCC (5 V), OUT, GND | O OUT passa por dois resistores de 10 kΩ antes de chegar ao `GPIO 36`. O borne do primário liga ao cabo de força 2P (tomada de 127 V). |
+| **`J2` do módulo de energia** | Jack P2 do transformador de corrente `SCT-013-030` (`SCT1`) | Ponta (*tip*, `GPIO 39`), manga (*sleeve*) | O jack fica fora da placa, preso por dois fios soldados no `J2`. A manga fica em cerca de 1,34 V (polarização, ou *bias*), pelos resistores de 10 kΩ e 6,8 kΩ e pelo capacitor de 10 µF do módulo. O anel do jack não é usado. |
+| **`J7` da placa-base** | Conversor TTL–RS485 `XY-K485` (`CV1`) | GND, VCC (3,3 V), RXD do conversor (`GPIO 15`), TXD do conversor (`GPIO 14`) | 4 cabos, sem módulo. **A ordem não é a dos pinos do conversor** (VCC, TXD, RXD, GND): siga esta coluna. Sempre no **3,3 V**, nunca no 5 V. Pelo TXD o ESP32 recebe e pelo RXD ele envia. O conversor troca sozinho entre enviar e receber: não tem pino DE/RE. |
+| — | Medidor de vazão ultrassônico `TUF-2000M` (`UF1`) | A(+) e B(−) nos bornes A e B do `XY-K485`; GND junto com o GND do `XY-K485` (pino 1 do `J7`) | O GND do medidor vai ao mesmo GND do ESP32; sem ele, a comunicação falha. No medidor: endereço 1, 9600 bps, 8N1 e protocolo Modbus RTU (Seção 3.4.8). Alimentado à parte, conforme o manual do fabricante. |
+| **`J8` da placa-base** → `J1` do módulo de ambiente | Sensores do I2C secundário (`Wire1`) | GND, 3,3 V, SCL (`GPIO 17`), SDA (`GPIO 16`) | 4 cabos. Nunca no 5 V. |
+| **`U1`, `U2` e `U3` do módulo de ambiente** | Sensor ambiental `AHT10` (`ENV1`), sensor de distância `VL53L0X` (`TOF1`) e acelerômetro `MPU-6050 / GY-521` (`VIB1`) | Cada sensor encaixa no seu soquete na ordem dos pinos dele: `AHT10` SDA, SCL, GND, VIN; `VL53L0X` XSHUT, GPIO1, SDA, SCL, GND, VIN; `GY-521` INT, AD0, XCL, XDA, SDA, SCL, GND, VCC | Endereços `0x38`, `0x29` e `0x68`. No `GY-521`, o AD0 já vai ao GND pela placa. XSHUT, GPIO1, INT, XCL e XDA ficam sem ligação. |
+| **`J9` da placa-base** | Sensor de vazamento / nível de água (`LK1`) | − (GND), + (3,3 V), S (`GPIO 34`) | 3 cabos, sem módulo, na mesma ordem dos pinos do sensor. Sempre no 3,3 V. A placa sensora liga ao módulo comparador pelos dois fios dela. |
+| **`J10` da placa-base** → `J1` do módulo de água | Sensor de vazão de água `YF-S201` (`FS1`) | GND, 5 V, pulso (`GPIO 27`) | 3 cabos. Não troque com o cabo do `J9`, que também tem 3 pinos: o pino 2 do `J10` tem 5 V. |
+| **`J2` do módulo de água** | Fios do `YF-S201` | Preto (GND), vermelho (5 V), amarelo (pulso) | O pulso passa por dois resistores de 10 kΩ, que reduzem os pulsos de 5 V do sensor para um nível seguro para o `ESP32`. Isso depende do resistor interno de 10 kΩ do sensor testado: numa peça de reposição, confira a saída antes de ligar (Passo 6). |
 
 > **Buzzer ativo:** fica em silêncio ao ligar o dispositivo. Ele toca por **5 segundos** e para sozinho quando a plataforma abre um alerta **Crítico**. Quando chega um aviso, ele repete grupos de bipes curtos por **5 segundos**: **2 bipes** por grupo, ou **3** se o aviso for Crítico (Seção 5.4).
-
-> Distribuição dos sete resistores de 10 kΩ: `R1` e `R2` no `YF-S201`, `R3` e `R4` no botão, `R5` e `R6` no `ZMPT101B` e `R7` no *bias* do `SCT-013-030`.
 
 > **Software de bancada:** o perfil padrão (`PERFIL_DEV`) lê os sensores da bancada com o `TUF-2000M` como medidor de vazão. Se faltar um sensor habilitado, a tela dele pode mostrar `SEM LEITURA` e os LEDs podem indicar falha (Tabela 7). O `YF-S201` é lido nos perfis `PERFIL_AGUA` ou `PERFIL_AGUA_VAZAMENTO`. Para montar só parte dos sensores, a equipe técnica grava o perfil de software que corresponde a eles (Seção 3.7).
 
 ### 2.4. Passo a passo
 
-Cada passo diz onde ligar, mostra a figura das ligações e termina com uma conferência visual, feita antes de seguir para o próximo passo e **sem energia**. Nos passos em que existe foto da bancada, ela aparece logo depois da figura.
+Cada passo diz o que encaixar ou ligar, mostra a foto da placa daquele passo e termina com uma conferência visual, feita antes de seguir para o próximo passo e **sem energia**.
 
-#### Passo 1: Encaixar o ESP32 e preparar os trilhos de alimentação
+#### Passo 1: Conferir as placas e encaixar o ESP32
 
-1. Encaixe o `ESP32 DevKitC (U1)` na protoboard, com uma fileira de pinos de cada lado do vão do meio e o conector USB virado para a borda.
-2. Ligue o pino **3V3** a um dos trilhos laterais e o pino **VIN** ao trilho do outro lado, como na Figura 3. Ligue o pino **GND** aos dois trilhos de GND.
-3. Etiquete os trilhos ("3,3 V" e "5 V"). Daqui em diante, cada componente vai ao trilho indicado na Tabela 3 e na Figura 3.
+1. Separe a placa-base e os quatro módulos (interface, energia, ambiente e água). Confira se nenhuma solda está solta ou encostando na solda vizinha.
+2. Confira os quatro fios soldados por cima da placa-base (`JP1`, `JP2`, `JP3` e `JP5`). Eles completam ligações que não cabem nas trilhas: o 3,3 V dos conectores `J7`, `J8` e `J9`, o MOSI do leitor de cartão e o pulso da água.
+3. Encaixe o `ESP32 DevKitC (U1)` nos soquetes `J1` e `J2`, com o conector USB virado para a borda da placa, como na Figura 3. O pino **3V3** do ESP32 fica no pino 1 do `J1`.
 
 <div align="center">
 
-*Figura 3: Passo 1 - Ligação dos trilhos de alimentação.*
+*Figura 3: Placa-base com o ESP32, o leitor microSD e o buzzer encaixados, ligada à placa de interface e ao display.*
 
-![Figura 3 - Trilhos de alimentação](../assets/manual/montagem/passo-01-alimentacao.svg)
+![Figura 3 - Placa-base](../assets/computacao/prototipo-final/pcb-placa-base-face-componentes.jpeg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
 </div>
 
-**Confira antes de seguir:** com o multímetro em continuidade, o pino 3V3 apita com o trilho de 3,3 V e **não apita** com o trilho de 5 V nem com o GND. Algumas protoboards têm os trilhos cortados no meio: confira se cada trilho conduz de ponta a ponta.
+**Confira antes de seguir:** nenhum pino do ESP32 ficou fora do soquete; com o multímetro em continuidade, o pino 3V3 do ESP32 **não apita** com o pino 5V nem com o GND.
 
-> **Alimentação:** nunca ligue o trilho de 3,3 V ao de 5 V.
+#### Passo 2: Encaixar o leitor microSD e o buzzer
 
-#### Passo 2: Montar os LEDs de estado e o buzzer
+1. Encaixe o leitor de cartão (`SD1`) no `J3`, com o pino CS do leitor no pino 1 (ordem na Tabela 3).
+2. Encaixe o buzzer (`BZ1`) no `J4`, com o lado **+** no pino 1.
+3. Encaixe o cartão de 16 GB formatado em FAT32 no leitor.
 
-1. Para cada LED, ligue o resistor do GPIO indicado na Figura 4 até a perna longa (ânodo, +) do LED.
-2. Ligue a perna curta (cátodo, −) de cada LED ao trilho de GND.
-3. O LED azul (`S04`) usa o resistor de **100 Ω** (`R13`); os outros quatro usam **220 Ω** (`R9` a `R12`).
-4. Ligue o lado **+** do buzzer (`BZ1`) ao `GPIO 13` e o lado **−** ao trilho de GND, direto, sem resistor. O **+** vem marcado no corpo do buzzer e fica na perna mais longa.
-
-<div align="center">
-
-*Figura 4: Passo 2 - Ligação dos cinco LEDs de estado e do buzzer.*
-
-![Figura 4 - LEDs de estado e buzzer](../assets/manual/montagem/passo-02-leds.svg)
-
-*Fonte: Elaborado pelos autores (2026).*
-
-</div>
-
-**Confira antes de seguir:** cada LED tem o seu resistor; a perna longa está do lado do resistor; o LED azul está no resistor de 100 Ω (faixas marrom, preto e marrom); o **+** do buzzer está no `GPIO 13`, e não no GND.
-
-> **Polaridade:** o LED só acende com a perna longa no lado do resistor.
-
-#### Passo 3: Montar o botão com o filtro contra trepidação
-
-1. Escolha uma fileira livre da protoboard para o botão. Ligue o resistor `R3` (10 kΩ) do trilho de **3,3 V** até essa fileira.
-2. Encaixe o botão (`BTN1`) com um terminal nessa mesma fileira e ligue o outro terminal ao GND.
-3. Ligue o resistor `R4` (10 kΩ) dessa fileira (onde `R3` e `R4` se encontram) até o `GPIO 35`.
-4. Ligue o capacitor `C1` (100 nF) do `GPIO 35` ao GND, como na Figura 5.
-
-<div align="center">
-
-*Figura 5: Passo 3 - Botão com filtro RC no GPIO 35.*
-
-![Figura 5 - Botão com filtro RC](../assets/manual/montagem/passo-03-botao.svg)
-
-*Fonte: Elaborado pelos autores (2026).*
-
-</div>
-
-**Confira antes de seguir:** o `R3` sai do trilho de 3,3 V, e não do de 5 V; o botão fica entre a fileira de `R3` e `R4` e o GND; o `C1` fica entre o `GPIO 35` e o GND. O botão de 4 pernas tem pares ligados por dentro: com o multímetro, confirme que os dois terminais usados só se conectam quando o botão é apertado.
-
-> **Alimentação:** o `GPIO 35` não aceita mais de 3,3 V.
-
-#### Passo 4: Ligar o display LCD
-
-O display (`S07`) usa o barramento I2C principal (`Wire`) e é alimentado em 5 V.
-
-> **Antes de ligar o SDA e o SCL:** com o display alimentado e esses dois fios ainda soltos, meça com o multímetro a tensão entre SDA e GND e entre SCL e GND. Se der perto de 5 V, o adaptador tem resistores que puxam as linhas para 5 V. Nesse caso, ligue o SDA e o SCL por um conversor de nível bidirecional 3,3 V ↔ 5 V, com o lado de 3,3 V no ESP32 e o de 5 V no display. Na montagem validada da bancada e da placa, o display foi ligado direto.
-
-1. Ligue o SDA do display no `GPIO 21` e o SCL no `GPIO 22`.
-2. Ligue o VCC do display no **5 V** e o GND no GND, como na Figura 6.
-3. Se no Passo 12 o fundo do display acender sem texto, gire devagar o trimpot azul do adaptador com a chave de fenda até as letras aparecerem.
-
-<div align="center">
-
-*Figura 6: Passo 4 - Ligação do display LCD 16×2 no barramento I2C principal.*
-
-![Figura 6 - Display LCD](../assets/manual/montagem/passo-04-lcd.svg)
-
-*Fonte: Elaborado pelos autores (2026).*
-
-</div>
-
-**Confira antes de seguir:** o SDA está no `GPIO 21` e o SCL no `GPIO 22`, sem inverter, e o VCC do display está no 5 V. Nenhum sensor vai nos `GPIO 21` e `GPIO 22`.
-
-#### Passo 5: Ligar o leitor de cartão microSD
-
-1. Ligue os seis pinos do leitor (`SD1`) como na Figura 7: VCC no **5 V**, GND no GND, CS no `GPIO 5`, SCK no `GPIO 18`, MOSI no `GPIO 23` e MISO no `GPIO 19`.
-2. Encaixe o cartão de 16 GB formatado em FAT32 no leitor. A Figura 8 mostra a bancada com o leitor, o display e os LEDs já ligados.
-
-<div align="center">
-
-*Figura 7: Passo 5 - Ligação do leitor microSD no barramento SPI.*
-
-![Figura 7 - Leitor microSD](../assets/manual/montagem/passo-05-microsd.svg)
-
-*Fonte: Elaborado pelos autores (2026).*
-
-</div>
-
-<div align="center">
-
-*Figura 8: Bancada após os Passos 1 a 5, com o ESP32, os LEDs, o display e o leitor microSD.*
-
-![Figura 8 - Bancada com display e microSD](../assets/computacao/prototipo-fisico/caso_teste_29/prototipo-micro-sd.jpg)
-
-*Fonte: Elaborado pelos autores (2026).*
-
-</div>
-
-**Confira antes de seguir:** os nomes impressos no leitor (CS, SCK, MOSI e MISO) batem com os GPIOs da Figura 7; MOSI e MISO não estão trocados.
+**Confira antes de seguir:** os nomes impressos no leitor (CS, SCK, MOSI, MISO, VCC e GND) seguem a ordem do `J3`; o **+** do buzzer está no pino 1 do `J4`.
 
 > **Atenção:** coloque e retire o cartão somente com o dispositivo desligado.
 
-#### Passo 6: Ligar o sensor de vazão YF-S201
+#### Passo 3: Ligar a placa de interface e o display
 
-1. Ligue o fio **vermelho** do sensor (`FS1`) ao **5 V** e o fio **preto** ao GND.
-2. Ligue o fio **amarelo** ao `GPIO 27`.
-3. Na mesma fileira do fio amarelo, ligue o `R1` (10 kΩ) até uma fileira livre e, dessa fileira, o `R2` (10 kΩ) até o GND, como na Figura 9. Os dois resistores, um em seguida do outro, reduzem os pulsos de 5 V do sensor para cerca de 3,3 V, o limite do `ESP32`.
+1. Ligue o `J5` da placa-base ao `J1` da placa de interface com 11 cabos, pino 1 com pino 1 (Tabela 3).
+2. Ligue o `J2` da placa de interface ao adaptador I2C do display (`S07`) com 4 cabos: GND, VCC, SDA e SCL, na mesma ordem dos pinos do adaptador.
+3. Se no Passo 9 o fundo do display acender sem texto, gire devagar o trimpot azul do adaptador com a chave de fenda até as letras aparecerem.
 
-Essa redução só dá certo porque o sensor usado nos testes tem, por dentro, um resistor de 10 kΩ entre o fio amarelo e os 5 V. Outros lotes do `YF-S201` podem ter um resistor interno diferente ou nenhum. **Se for usar uma peça de reposição**, confira a saída antes de ligá-la ao ESP32: com o sensor alimentado, o `R1` e o `R2` ligados e o fio amarelo ainda fora do `GPIO 27`, meça com o multímetro a tensão entre o fio amarelo e o GND enquanto a água passa pelo sensor (ou girando a hélice com um sopro). O valor mais alto deve ficar perto de 3,3 V e nunca acima disso. Se passar de 3,3 V ou ficar sempre em 0 V, não ligue o sensor e chame a equipe técnica para ajustar os resistores.
+> **Antes de ligar o SDA e o SCL:** com o display alimentado e esses dois cabos ainda soltos, meça com o multímetro a tensão entre SDA e GND e entre SCL e GND. Se der perto de 5 V, o adaptador tem resistores que puxam as linhas para 5 V. Nesse caso, ligue o SDA e o SCL por um conversor de nível bidirecional 3,3 V ↔ 5 V, com o lado de 3,3 V no ESP32 e o de 5 V no display. Na montagem validada da bancada e da placa, o display foi ligado direto.
 
 <div align="center">
 
-*Figura 9: Passo 6 - Ligação do sensor de vazão com o divisor de tensão.*
+*Figura 4: Placa de interface, com os LEDs branco, vermelho, amarelo, verde e azul, o botão e os conectores J1 (11 pinos, em cima) e J2 (display, à esquerda).*
 
-![Figura 9 - Sensor de vazão YF-S201](../assets/manual/montagem/passo-06-yf-s201.svg)
+![Figura 4 - Placa de interface](../assets/computacao/prototipo-final/pcb-interface-face-componentes.jpeg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
 </div>
 
-**Confira antes de seguir:** o fio amarelo e o `R1` estão na mesma fileira; o `R1` e o `R2` se encontram em outra fileira; o `R2` termina no GND.
+**Confira antes de seguir:** a ordem das cores dos 11 cabos é a mesma nas duas pontas; o VCC do display está no pino 2 do `J2` da placa de interface (5 V).
 
-> **Alimentação:** sem o `R1` e o `R2`, o sinal de 5 V chega direto ao `GPIO 27` e pode danificar o `ESP32`. Mantenha a protoboard longe da tubulação e da água.
+#### Passo 4: Ligar o módulo de energia e os sensores de tensão e de corrente
 
-#### Passo 7: Ligar o sensor de vazamento
-
-1. Ligue o módulo comparador do sensor (`LK1`) como na Figura 10: **+** no **3,3 V**, **−** no GND e **S** no `GPIO 34`.
-2. Ligue a placa sensora ao módulo pelos dois fios que acompanham o sensor. A Figura 11 mostra o sensor na bancada.
+1. Ligue o `J6` da placa-base ao `J1` do módulo de energia com 5 cabos, pino 1 com pino 1.
+2. Com o cabo de força **fora da tomada**, prenda os dois fios do cabo de força 2P no borne do primário do `ZMPT101B (V1)` com a chave de fenda e isole o borne com fita isolante ou termorretrátil.
+3. Ligue o VCC, o OUT e o GND do `ZMPT101B` ao `U1` do módulo de energia, nessa ordem.
+4. Confira se o jack P2 está preso pelos dois fios ao `J2` do módulo e encaixe nele o plugue P2 do `SCT-013-030 (SCT1)`.
 
 <div align="center">
 
-*Figura 10: Passo 7 - Ligação do sensor de vazamento.*
+*Figura 5: Módulo de energia, com os cabos do ZMPT101B, os fios do jack do SCT-013-030 e os cinco cabos que vão à placa-base.*
 
-![Figura 10 - Sensor de vazamento](../assets/manual/montagem/passo-07-vazamento.svg)
+![Figura 5 - Módulo de energia](../assets/computacao/prototipo-final/pcb-energia-face-componentes.jpeg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
 </div>
 
+**Confira antes de seguir:** o OUT do `ZMPT101B` está no pino 2 do `U1`; o borne do primário está apertado e isolado; nenhum fio do cabo de força encosta nas placas.
+
+> **Rede elétrica:** o borne do primário fica na tensão da tomada (127 V). Não toque na placa com o cabo ligado, não ligue o GND do `ESP32` à rede e só coloque o cabo na tomada no fim do Passo 9.
+
+#### Passo 5: Ligar o módulo de ambiente
+
+1. Encaixe o `AHT10 (ENV1)`, o `VL53L0X (TOF1)` e o `MPU-6050 (VIB1)` nos soquetes `U1`, `U2` e `U3` do módulo de ambiente. Confira se os nomes dos pinos de cada sensor seguem a ordem da Tabela 3.
+2. Ligue o `J8` da placa-base ao `J1` do módulo com 4 cabos, pino 1 com pino 1.
+
 <div align="center">
 
-*Figura 11: Sensor de vazamento (placa vermelha com trilhas) ligado à bancada.*
+*Figura 6: Módulo de ambiente com o MPU-6050 (em cima), o VL53L0X (placa roxa) e o AHT10 encaixados.*
 
-![Figura 11 - Sensor de vazamento na bancada](../assets/computacao/prototipo-fisico/sensor-vazamento.png)
+![Figura 6 - Módulo de ambiente](../assets/computacao/prototipo-final/pcb-modulo-ambiente-face-componentes.jpeg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
 </div>
 
-**Confira antes de seguir:** o **+** do sensor está no trilho de 3,3 V.
-
-> **Alimentação:** use o 3,3 V, e não o 5 V. Assim o sinal do sensor nunca passa do limite do `GPIO 34`.
-
-#### Passo 8: Montar o circuito do sensor de corrente SCT-013-030
-
-1. Encaixe o jack P2 (`J1`) na protoboard.
-2. Escolha uma fileira livre para a polarização (*bias*) do sensor. Ligue o resistor `R7` (10 kΩ) do trilho de **3,3 V** até essa fileira e, dela, o resistor `R8` (6,8 kΩ) até o GND.
-3. Ligue o capacitor `C2` (10 µF) dessa mesma fileira ao GND, com a **perna negativa no GND**.
-4. Ligue a manga (*sleeve*) do jack à fileira onde `R7`, `R8` e `C2` se encontram, e a ponta (*tip*) ao `GPIO 39`, como na Figura 12.
-5. Encaixe o plugue P2 do `SCT-013-030 (SCT1)` no jack (Figura 13).
-
-<div align="center">
-
-*Figura 12: Passo 8 - Circuito de bias do sensor de corrente no GPIO 39.*
-
-![Figura 12 - Sensor de corrente SCT-013-030](../assets/manual/montagem/passo-08-sct-013.svg)
-
-*Fonte: Elaborado pelos autores (2026).*
-
-</div>
-
-<div align="center">
-
-*Figura 13: Sensor de corrente SCT-013-030 com o plugue P2 encaixado no jack.*
-
-![Figura 13 - Sensor de corrente na bancada](../assets/computacao/prototipo-fisico/sensor-energia.png)
-
-*Fonte: Elaborado pelos autores (2026).*
-
-</div>
-
-**Confira antes de seguir:** o `R7` sai do trilho de 3,3 V; a faixa clara do `C2` (negativo) está no GND; a ponta do jack vai ao `GPIO 39` e a manga à fileira de `R7`, `R8` e `C2`, e não ao contrário.
-
-> **Polaridade:** o `C2` é eletrolítico e, invertido, pode estufar. **Alimentação:** o `R7` vai ao 3,3 V, nunca ao 5 V.
-
-#### Passo 9: Ligar o sensor de tensão ZMPT101B
-
-1. Com o cabo de força **fora da tomada**, prenda os dois fios do cabo de força 2P no borne do primário do `ZMPT101B (V1)` com a chave de fenda e isole o borne com fita isolante ou termorretrátil.
-2. Ligue VCC no **5 V** e GND no GND.
-3. Ligue o pino OUT ao resistor `R5` (10 kΩ) e o outro lado do `R5` ao `GPIO 36`.
-4. Ligue o resistor `R6` (10 kΩ) do `GPIO 36` ao GND, como na Figura 14. A Figura 15 mostra o módulo na bancada.
-
-<div align="center">
-
-*Figura 14: Passo 9 - Ligação do sensor de tensão com o divisor no GPIO 36.*
-
-![Figura 14 - Sensor de tensão ZMPT101B](../assets/manual/montagem/passo-09-zmpt101b.svg)
-
-*Fonte: Elaborado pelos autores (2026).*
-
-</div>
-
-<div align="center">
-
-*Figura 15: Módulo ZMPT101B (transformador azul) com o borne do primário ligado ao cabo de força.*
-
-![Figura 15 - Sensor de tensão na bancada](../assets/computacao/prototipo-fisico/sensor-tensao.png)
-
-*Fonte: Elaborado pelos autores (2026).*
-
-</div>
-
-**Confira antes de seguir:** o OUT não vai direto ao `GPIO 36`, e sim pelo `R5`; o borne do primário está apertado e isolado; nenhum fio do cabo de força encosta na protoboard.
-
-> **Rede elétrica:** o borne do primário fica na tensão da tomada (127 V). Não toque na placa com o cabo ligado, não ligue o GND do `ESP32` à rede e só coloque o cabo na tomada no fim do Passo 12.
-
-#### Passo 10: Ligar os três sensores que dividem os mesmos fios
-
-Os três sensores deste passo usam os mesmos quatro fios (Figura 16). Separe quatro fileiras livres da protoboard, uma para cada fio (3,3 V, GND, SDA e SCL), e ligue os pinos de mesmo nome dos três sensores na mesma fileira.
-
-1. Ligue o `GPIO 16` à fileira de SDA e o `GPIO 17` à fileira de SCL.
-2. **Sensor ambiental `AHT10 (ENV1)`:** VCC no **3,3 V**, GND, SDA e SCL nas fileiras.
-3. **Sensor de distância `VL53L0X (TOF1)`:** VIN no **3,3 V**, GND, SDA e SCL nas fileiras. Os pinos XSHUT e GPIO1 ficam sem ligação.
-4. **Acelerômetro `MPU-6050 (VIB1)`:** VCC no **3,3 V**, GND, SDA e SCL nas fileiras, e o pino **AD0 no GND**. Os pinos INT, XDA e XCL ficam sem ligação. A Figura 17 mostra o MPU-6050 e o VL53L0X na bancada.
-
-<div align="center">
-
-*Figura 16: Passo 10 - Sensores em paralelo no barramento I2C secundário (Wire1).*
-
-![Figura 16 - Barramento I2C secundário](../assets/manual/montagem/passo-10-barramento-wire1.svg)
-
-*Fonte: Elaborado pelos autores (2026).*
-
-</div>
-
-<div align="center">
-
-*Figura 17: MPU-6050 (placa azul, ao centro) e VL53L0X (placa roxa, à direita) no barramento Wire1; à esquerda, a borda do AHT10.*
-
-![Figura 17 - Sensores I2C na bancada](../assets/computacao/prototipo-fisico/sensor-vibracao-mpu6050.jpeg)
-
-*Fonte: Elaborado pelos autores (2026).*
-
-</div>
-
-**Confira antes de seguir:** os três sensores estão no trilho de 3,3 V; o SDA de todos está na fileira do `GPIO 16` e o SCL na do `GPIO 17`; o AD0 do MPU-6050 está no GND.
+**Confira antes de seguir:** nenhum sensor ficou deslocado um pino no soquete; o cabo do `J8` não foi trocado com o do `J7`, que também tem 4 pinos.
 
 > **Alimentação:** estes três sensores usam somente 3,3 V. Não ligue nenhum deles ao 5 V nem ao barramento do display (`GPIO 21` e `GPIO 22`).
 
-#### Passo 11: Ligar o medidor ultrassônico TUF-2000M
+#### Passo 6: Ligar o módulo de água e o sensor de vazão YF-S201
 
-O medidor `TUF-2000M (UF1)` chega ao ESP32 por dois fios (A e B), passando pelo conversor `XY-K485 (CV1)` (Figura 18). Os transdutores `TM-1` só são presos no cano na hora da instalação (Seção 3.4.8).
+1. Confira se os fios do `YF-S201 (FS1)` estão no `J2` do módulo de água na ordem preto (GND), vermelho (5 V) e amarelo (pulso).
+2. Ligue o `J10` da placa-base ao `J1` do módulo com 3 cabos, pino 1 com pino 1.
 
-1. Ligue o VCC do conversor `XY-K485` ao trilho de **3,3 V** e o GND dele ao trilho de GND.
-2. Ligue o TXD do conversor ao `GPIO 14` e o RXD ao `GPIO 15`.
-3. Ligue o **A** do conversor ao **A(+)** do medidor e o **B** ao **B(−)**.
-4. Ligue um fio do GND do medidor ao trilho de GND da protoboard. Sem esse fio, a comunicação falha mesmo com A e B certos.
-5. O medidor é alimentado à parte, conforme o manual do fabricante. A montagem completa dele (gel, distância dos transdutores e menus) está no [guia de montagem do protótipo físico](outros/montagem-prototipo-fisico.md#medidor-de-vazão-ultrassônico-tuf-2000m).
+Os dois resistores do módulo só reduzem o sinal para um nível seguro porque o sensor usado nos testes tem, por dentro, um resistor de 10 kΩ entre o fio amarelo e os 5 V. Outros lotes do `YF-S201` podem ter um resistor interno diferente ou nenhum. **Se for usar uma peça de reposição**, confira a saída antes de ligá-la ao ESP32: ligue o `J10` sem o cabo do pino 3 (pulso) e meça com o multímetro a tensão entre o pino 3 do `J1` do módulo e o GND enquanto a água passa pelo sensor (ou girando a hélice com um sopro). O valor mais alto deve ficar perto de 3,3 V e nunca acima disso. Se passar de 3,3 V ou ficar sempre em 0 V, não ligue o cabo do pino 3 e chame a equipe técnica para ajustar os resistores.
 
 <div align="center">
 
-*Figura 18: Passo 11 - Ligação do medidor ultrassônico TUF-2000M pelo conversor XY-K485.*
+*Figura 7: Módulo de água por pulso, com os dois resistores de 10 kΩ e o sensor YF-S201 ao fundo.*
 
-![Figura 18 - Medidor ultrassônico TUF-2000M e conversor XY-K485](../assets/manual/montagem/passo-11-tuf-2000m.svg)
+![Figura 7 - Módulo de água](../assets/computacao/prototipo-final/pcb-modulo-agua-face-componentes.jpeg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
 </div>
 
-**Confira antes de seguir:** o VCC do conversor está no 3,3 V; o TXD está no `GPIO 14` e o RXD no `GPIO 15`; o A está no A(+) e o B no B(−); o GND do medidor está no trilho de GND.
+**Confira antes de seguir:** o fio amarelo do sensor está no pino 3 do `J2` do módulo; o cabo do `J10` não foi trocado com o do `J9`.
+
+> **Alimentação:** mantenha as placas longe da tubulação e da água.
+
+#### Passo 7: Ligar o sensor de vazamento
+
+1. Ligue o módulo comparador do sensor (`LK1`) ao `J9` da placa-base com 3 cabos: **−** no pino 1, **+** no pino 2 (3,3 V) e **S** no pino 3.
+2. Ligue a placa sensora ao módulo comparador pelos dois fios que acompanham o sensor. Na Figura 1, o sensor é a marcação 3.
+
+**Confira antes de seguir:** o **+** do sensor está no pino 2 do `J9`, e o cabo está no `J9`, e não no `J10`.
+
+> **Alimentação:** o `J9` tem 3,3 V, e não 5 V. Assim o sinal do sensor nunca passa do limite do `GPIO 34`.
+
+#### Passo 8: Ligar o medidor ultrassônico TUF-2000M
+
+O medidor `TUF-2000M (UF1)` chega ao ESP32 por dois fios (A e B), passando pelo conversor `XY-K485 (CV1)` (marcações 6, 7 e 11 da Figura 1). Os transdutores `TM-1` só são presos no cano na hora da instalação (Seção 3.4.8).
+
+1. Ligue o `XY-K485` ao `J7` da placa-base com 4 cabos: GND no pino 1, VCC no pino 2 (3,3 V), **RXD no pino 3** e **TXD no pino 4**.
+2. Ligue o **A** do conversor ao **A(+)** do medidor e o **B** ao **B(−)**.
+3. Ligue um fio do GND do medidor ao GND do ESP32, junto com o GND do `XY-K485` (pino 1 do `J7`). Sem esse fio, a comunicação falha mesmo com A e B certos.
+4. O medidor é alimentado à parte, conforme o manual do fabricante. A montagem completa dele (gel, distância dos transdutores e menus) está no [guia de montagem do protótipo físico](outros/montagem-prototipo-fisico.md#medidor-de-vazão-ultrassônico-tuf-2000m).
+
+**Confira antes de seguir:** o VCC do conversor está no pino 2 do `J7` (3,3 V); o RXD está no pino 3 e o TXD no pino 4, e não na ordem impressa no conversor; o A está no A(+) e o B no B(−); o GND do medidor está ligado.
 
 > **Alimentação:** ligue o VCC do `XY-K485` só no **3,3 V**. No 5 V, o conversor manda 5 V para o `GPIO 14` e pode queimar o ESP32.
 
-#### Passo 12: Conferir a montagem e ligar pela primeira vez
+#### Passo 9: Conferir a montagem e ligar pela primeira vez
 
-1. Compare cada ligação com a Tabela 3 e com o esquemático geral (Figura 2).
-2. Com tudo desligado, coloque o multímetro em continuidade e confira que **não há** continuidade entre o trilho de 3,3 V e o GND, entre o de 5 V e o GND, nem entre o de 3,3 V e o de 5 V.
+1. Compare cada cabo com a Tabela 3: pino 1 com pino 1 em todos os conectores, o cabo do vazamento no `J9` e o da água no `J10`.
+2. Com tudo desligado, coloque o multímetro em continuidade no `J6` da placa-base e confira que **não há** continuidade entre o pino 1 (5 V) e o pino 4 (GND), entre o pino 2 (3,3 V) e o pino 4, nem entre o pino 1 e o pino 2.
 3. Ligue o cabo USB do `ESP32 DevKitC` ao computador. Todos os LEDs devem acender juntos por cerca de 1 segundo, e o display deve mostrar `Todos sensores` e `Cartao SD: OK`. Se algo não acontecer, desligue o cabo e volte ao passo daquele componente.
 4. Por último, coloque o cabo de força do `ZMPT101B` na tomada e ligue a alimentação do `TUF-2000M`.
-5. Siga a conferência da Seção 3.6 para confirmar que cada sensor está lendo. A Figura 1 mostra a configuração base de bancada do protótipo, antes da adição do `MPU-6050` (Passo 10) e do `TUF-2000M` (Passo 11).
+5. Siga a conferência da Seção 3.6 para confirmar que cada sensor está lendo. A Figura 1 mostra a montagem completa.
 
 > O dispositivo já sai da bancada com o software gravado. Gravar ou atualizar o software é tarefa da equipe técnica (Seção 3.7).
 
@@ -601,7 +443,7 @@ Este guia descreve a instalação do **protótipo de bancada**, que é a versão
 
 | Aspecto | Protótipo de bancada (versão entregue) | Instalação definitiva em campo (prevista) |
 | :--- | :--- | :--- |
-| **Montagem** | Protoboard com cabos *jumper* curtos; o módulo central fica ao lado do equipamento. | Placa de circuito impresso com conectores presos. |
+| **Montagem** | Placa-base e quatro módulos de circuito impresso, ligados por cabos *jumper* curtos; o módulo central fica ao lado do equipamento. | Placa de circuito impresso industrial, com conectores presos. |
 | **Proteção** | Sem caixa e sem grau IP: só ambiente interno, seco e abrigado. | Caixa com proteção contra poeira e umidade (IP65). |
 | **Alimentação** | Cabo USB ligado a um carregador ou a um computador. | Fonte industrial. |
 | **Corrente** | `SCT-013-030`, confiável até cerca de 24 A. | Sensor dimensionado para a corrente do equipamento. |
@@ -620,7 +462,7 @@ Confira estes itens antes de levar o dispositivo ao ponto de instalação:
 
 ### 3.2. Onde instalar o módulo central
 
-O módulo central é a protoboard (`PB1`) com o `ESP32 DevKitC (U1)`, o display LCD (`S07`), os LEDs, o botão e o leitor de cartão. Escolha o local seguindo a Tabela 5.
+O módulo central é a placa-base com o `ESP32 DevKitC (U1)`, o leitor de cartão e o buzzer, junto com a placa de interface (LEDs e botão) e o display LCD (`S07`). Escolha o local seguindo a Tabela 5.
 
 **Tabela 5: Critérios para escolher o local do módulo central**
 
@@ -634,7 +476,7 @@ O módulo central é a protoboard (`PB1`) com o `ESP32 DevKitC (U1)`, o display 
 
 **Grau de proteção:** o protótipo atual **não tem caixa de proteção** e, por isso, não tem grau IP. Ele só pode ser instalado em **ambiente interno, seco e abrigado**. Para a instalação definitiva em campo estão previstas uma caixa com proteção contra poeira e umidade (**IP65**) e uma fonte industrial.
 
-**Fixação:** prenda a protoboard em uma superfície plana com fita dupla face ou coloque-a dentro de uma caixa plástica parafusada na parede. Prenda os cabos com abraçadeiras para que nenhum fio fique esticado ou solto.
+**Fixação:** prenda a placa-base e os módulos em uma superfície plana com fita dupla face, perto o bastante uns dos outros para que os cabos entre eles não fiquem esticados. Prenda os cabos com abraçadeiras para que nenhum fio fique esticado ou solto.
 
 ### 3.3. Alimentação
 
@@ -722,7 +564,7 @@ Faça as cinco conferências abaixo, na ordem. Cada uma diz onde olhar, o que es
 
 **Tabela 6: Telas do display e teste rápido de cada sensor**
 
-Em todas as telas, a **linha 1** diz o que é medido e a **linha 2** mostra o valor com a unidade (por exemplo, `156.2 W`) ou um estado por extenso (por exemplo, `SEM LEITURA`). O número `1/3` no canto direito de uma das linhas mostra em qual tela daquele sensor você está: `1/3` é a primeira de três. O display não tem acentos, por isso aparece `Agua`, `Tensao` e `Vazao`. As abreviações e unidades estão explicadas na **etiqueta da frente da bancada** (Figura 18a). As telas "Alternativa" só aparecem nas montagens com `YF-S201` (perfis `PERFIL_AGUA` e `PERFIL_AGUA_VAZAMENTO`).
+Em todas as telas, a **linha 1** diz o que é medido e a **linha 2** mostra o valor com a unidade (por exemplo, `156.2 W`) ou um estado por extenso (por exemplo, `SEM LEITURA`). O número `1/3` no canto direito de uma das linhas mostra em qual tela daquele sensor você está: `1/3` é a primeira de três. O display não tem acentos, por isso aparece `Agua`, `Tensao` e `Vazao`. As abreviações e unidades estão explicadas na **etiqueta da frente da bancada** (Figura 8). As telas "Alternativa" só aparecem nas montagens com `YF-S201` (perfis `PERFIL_AGUA` e `PERFIL_AGUA_VAZAMENTO`).
 
 | Tela no perfil padrão | Sensor | O que aparece | Teste rápido |
 | :---: | :--- | :--- | :--- |
@@ -746,9 +588,9 @@ Em todas as telas, a **linha 1** diz o que é medido e a **linha 2** mostra o va
 
 <div align="center">
 
-*Figura 18a: Etiqueta da frente da bancada, com a legenda do display (imprimir em 120 × 80 mm).*
+*Figura 8: Etiqueta da frente da bancada, com a legenda do display (imprimir em 120 × 80 mm).*
 
-![Figura 18a - Etiqueta com a legenda do display](../assets/manual/operacao/etiqueta-legenda-display.svg)
+![Figura 8 - Etiqueta com a legenda do display](../assets/manual/operacao/etiqueta-legenda-display.svg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -780,7 +622,7 @@ Se as cinco conferências derem certo, a instalação está concluída. Deixe o 
 | Amarelo + azul | Com Wi-Fi, mas sem conexão com o servidor | Pedir à TI a liberação da porta 8883 e conferir se a rede tem internet. |
 | Verde + amarelo (e `Cartao SD: ERRO` no display) | Cartão de memória ausente ou com erro | Desligar, reencaixar o cartão e ligar de novo. |
 | Verde + amarelo + azul | O cartão de memória gravou só parte das medições (por exemplo, cartão cheio) | Desligar, reencaixar o cartão e ligar de novo. Se continuar, trocar o cartão ou chamar a equipe técnica. |
-| Verde + azul | Display sem resposta | Conferir os cabos do display na protoboard. |
+| Verde + azul | Display sem resposta | Conferir os cabos entre a placa de interface e o display (Passo 3 da Seção 2). |
 | Amarelo + azul + vermelho piscando | Sensor ambiental, de distância ou de vibração sem resposta, ou medidor ultrassônico sem comunicação (`Sem Modbus` na tela `Sinal` do display) | Ver qual tela mostra `SEM LEITURA` (no `VL53L0X`, `Passagens --`) e conferir os cabos desse sensor. No `TUF-2000M`, conferir também se ele está ligado, os fios A e B (sem inverter), o GND comum e os menus M46, M62 e M63 (Seção 3.4.8). |
 | Vermelho piscando | Sinal fora do esperado num sensor: energia (inclusive corrente acima de cerca de 24 A), vazamento (sinal instável ou sensor solto), vibração, ou erro grave do medidor ultrassônico (sem sinal ou cano vazio) | Ver a tela desse sensor (Tabela 6) e conferir os cabos. No `TUF-2000M`, conferir se o cano está cheio, o gel e a distância entre os transdutores (Seção 3.4.8). |
 | Azul + vermelho piscando | Leitura acima do limite do sensor (vazão, corrente, tensão ou vibração) | Conferir se o sensor é adequado ao equipamento (Seção 3.4). |
@@ -830,15 +672,15 @@ Nesta parte você coloca o dispositivo na internet e confere se os dados estão 
 ### 4.2. Ligar o dispositivo ao Wi-Fi do prédio
 
 1. Ligue o dispositivo (Seção 3.5) e espere uns 10 segundos, até aparecerem números no display.
-2. Aperte o botão e **segure por 10 segundos**, sem soltar. O display passa a mostrar `Wi-Fi EcoFluxo` e `4.3.2.1`, o LED verde fica aceso e o azul começa a piscar (Figura 19). O dispositivo continua medindo normalmente enquanto isso e guarda as medições no cartão. Até a configuração terminar, o painel pode mostrar o equipamento como `Desconectado`.
+2. Aperte o botão e **segure por 10 segundos**, sem soltar. O display passa a mostrar `Wi-Fi EcoFluxo` e `4.3.2.1`, o LED verde fica aceso e o azul começa a piscar (Figura 9). O dispositivo continua medindo normalmente enquanto isso e guarda as medições no cartão. Até a configuração terminar, o painel pode mostrar o equipamento como `Desconectado`.
 3. No celular, abra o Wi-Fi e entre na rede **EcoFluxo**, com a senha que a equipe técnica passou.
-4. A página de configuração abre sozinha (Figura 20). Se não abrir, abra o navegador do celular e digite `http://4.3.2.1`. Se aparecer "Procurando redes...", espere alguns segundos.
+4. A página de configuração abre sozinha (Figura 10). Se não abrir, abra o navegador do celular e digite `http://4.3.2.1`. Se aparecer "Procurando redes...", espere alguns segundos.
 5. Em **Rede**, escolha o Wi-Fi do prédio. A lista só mostra redes de **2,4 GHz**, as únicas que o dispositivo aceita. O número ao lado do nome mostra a força do sinal: quanto mais perto de zero, mais forte (por exemplo, -58 é mais forte que -74).
    * Redes **corporativas** (que pedem usuário e certificado, como WPA2-Enterprise) e redes com segurança antiga (WEP ou WPA) aparecem em cinza, com o aviso "não suportada", e não podem ser escolhidas. Peça à TI uma rede de 2,4 GHz com senha simples (WPA2 Pessoal).
    * Se a rede não aparecer, toque em **Procurar redes de novo**. Redes de **5 GHz** e redes ocultas não aparecem na lista. Nesse caso, digite o nome da rede em **Ou digite o nome da rede**. Se ela for só de 5 GHz, o teste vai avisar.
 6. Digite a senha do Wi-Fi em **Senha** e toque em **Testar e salvar**.
 7. A página mostra o teste em três etapas, que vão sendo marcadas: **1. Rede Wi-Fi (senha aceita)**, **2. Endereço IP obtido** e **3. Plataforma EcoFluxo conectada**. Leva cerca de 1 minuto. Se o celular sair da rede EcoFluxo durante o teste, conecte de novo e abra `http://4.3.2.1`: a página volta no ponto em que estava.
-8. Quando as três etapas ficam marcadas, a página mostra **Conectado e salvo** (Figura 21). Em uns 8 segundos, a rede EcoFluxo some e o dispositivo continua no Wi-Fi do prédio, sem reiniciar. O celular volta sozinho para a rede dele, e o LED azul para de piscar.
+8. Quando as três etapas ficam marcadas, a página mostra **Conectado e salvo** (Figura 11). Em uns 8 segundos, a rede EcoFluxo some e o dispositivo continua no Wi-Fi do prédio, sem reiniciar. O celular volta sozinho para a rede dele, e o LED azul para de piscar.
 9. Se uma etapa falhar, a página marca **em qual** e explica o que fazer (Tabela 8). A rede que estava salva não muda. Toque em **Tentar de novo**, corrija e envie outra vez, sem reiniciar o dispositivo.
 
 **Tabela 8: O que a página mostra quando o teste falha**
@@ -857,19 +699,9 @@ Nesta parte você coloca o dispositivo na internet e confere se os dados estão 
 
 <div align="center">
 
-*Figura 19: Display e LEDs com a configuração do Wi-Fi aberta.*
+*Figura 9: Display e LEDs com a configuração do Wi-Fi aberta.*
 
-![Figura 19 - Display com a configuração do Wi-Fi aberta](../assets/manual/configuracao/lcd-portal-aberto.svg)
-
-*Fonte: Elaborado pelos autores (2026).*
-
-</div>
-
-<div align="center">
-
-*Figura 20: Página de configuração do Wi-Fi no celular (reprodução com nomes de rede de exemplo).*
-
-![Figura 20 - Página de configuração do Wi-Fi](../assets/manual/configuracao/portal-pagina.png)
+![Figura 9 - Display com a configuração do Wi-Fi aberta](../assets/manual/configuracao/lcd-portal-aberto.svg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -877,9 +709,19 @@ Nesta parte você coloca o dispositivo na internet e confere se os dados estão 
 
 <div align="center">
 
-*Figura 21: Confirmação de que a rede foi testada e salva (reprodução com nome de rede de exemplo).*
+*Figura 10: Página de configuração do Wi-Fi no celular (reprodução com nomes de rede de exemplo).*
 
-![Figura 21 - Conectado e salvo](../assets/manual/configuracao/portal-rede-salva.png)
+![Figura 10 - Página de configuração do Wi-Fi](../assets/manual/configuracao/portal-pagina.png)
+
+*Fonte: Elaborado pelos autores (2026).*
+
+</div>
+
+<div align="center">
+
+*Figura 11: Confirmação de que a rede foi testada e salva (reprodução com nome de rede de exemplo).*
+
+![Figura 11 - Conectado e salvo](../assets/manual/configuracao/portal-rede-salva.png)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -912,19 +754,19 @@ Para saber se deu certo, olhe os LEDs e compare com a Tabela 9. O LED branco pis
 ### 4.4. Entrar no painel
 
 1. No celular ou no computador, abra o link do painel EcoFluxo. Use o Chrome ou o Edge no computador, o Chrome no Android ou o Safari no iPhone (Seção 1.2.5).
-2. Na tela de entrada (Figura 22), digite o seu **e-mail institucional** e a sua **senha** e toque em **Entrar**. O painel não tem cadastro: as contas são criadas pela equipe técnica, já com o perfil de cada pessoa.
+2. Na tela de entrada (Figura 12), digite o seu **e-mail institucional** e a sua **senha** e toque em **Entrar**. O painel não tem cadastro: as contas são criadas pela equipe técnica, já com o perfil de cada pessoa.
 3. Se a sua conta tiver a verificação em 2 etapas ligada (veja abaixo), o painel pede um código logo depois da senha. Abra o aplicativo autenticador no celular, digite o código de 6 dígitos que aparece nele e toque em **Verificar**. Sem o celular, toque em **Usar código de recuperação** e digite um dos seus códigos de recuperação.
 4. Se esqueceu a senha, toque em **Esqueceu a senha?** e siga o e-mail que você vai receber. Se a sua conta Google estiver cadastrada na plataforma, você também pode entrar pelo botão **Entrar com Google**. No primeiro acesso, ele pode pedir a senha da EcoFluxo.
 5. Cada perfil entra direto na sua própria tela:
-   * **Gestor(a) de facilities:** a **Visão geral** (Figura 23), com o consumo, os alertas e o estado dos equipamentos do prédio.
+   * **Gestor(a) de facilities:** a **Visão geral** (Figura 13), com o consumo, os alertas e o estado dos equipamentos do prédio.
    * **Consultor(a) de sustentabilidade ESG:** os **Indicadores de consumo**, com o consumo de energia e de água e o botão **Exportar dados**.
    * **Técnico(a) de manutenção:** a tela de campo, com os alertas que esperam atendimento.
 
 <div align="center">
 
-*Figura 22: Tela de entrada do painel EcoFluxo.*
+*Figura 12: Tela de entrada do painel EcoFluxo.*
 
-![Figura 22 - Tela de entrada do painel](../assets/manual/configuracao/painel-login.jpeg)
+![Figura 12 - Tela de entrada do painel](../assets/manual/configuracao/painel-login.jpeg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -932,9 +774,9 @@ Para saber se deu certo, olhe os LEDs e compare com a Tabela 9. O LED branco pis
 
 <div align="center">
 
-*Figura 23: Visão geral do painel, no perfil de gestor(a) de facilities.*
+*Figura 13: Visão geral do painel, no perfil de gestor(a) de facilities.*
 
-![Figura 23 - Visão geral do painel](../assets/manual/configuracao/painel-visao-geral.jpeg)
+![Figura 13 - Visão geral do painel](../assets/manual/configuracao/painel-visao-geral.jpeg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -970,22 +812,22 @@ O painel pode ficar na tela inicial do celular, como um aplicativo. Ele abre dir
 3. Na coluna **Atualizado**, o horário deve ser de poucos segundos atrás, e o estado não pode ser `Desconectado`.
 4. Toque no equipamento para ver os detalhes. Confira se os valores batem com os do display do dispositivo.
 
-Se aparecer o aviso **"Bancada sem conexão"** no topo da Visão geral ou dos Indicadores (como na Figura 26) ou se o equipamento continuar como `Desconectado`, olhe os LEDs do dispositivo (Tabela 9) e confira o Wi-Fi do prédio. Se o equipamento nem aparecer na lista, peça à equipe técnica para cadastrar o dispositivo.
+Se aparecer o aviso **"Bancada sem conexão"** no topo da Visão geral ou dos Indicadores (como na Figura 16) ou se o equipamento continuar como `Desconectado`, olhe os LEDs do dispositivo (Tabela 9) e confira o Wi-Fi do prédio. Se o equipamento nem aparecer na lista, peça à equipe técnica para cadastrar o dispositivo.
 
 ### 4.6. Ajustar os limites de alerta (gestor)
 
 Os limites dizem a partir de que valor uma medição vira alerta. Só o perfil de gestor(a) pode mudar.
 
-1. No menu da esquerda, toque em **Limites de alerta** (Figura 24).
+1. No menu da esquerda, toque em **Limites de alerta** (Figura 14).
 2. Cada medição mostra uma barra com três faixas: verde (**Normal**, sem alerta), amarela (**Atenção**, alerta para o técnico) e vermelha (**Crítico**, alerta com prioridade).
 3. Toque em **Editar** na medição que quer mudar, ajuste os valores e toque em **Salvar limite**.
 4. O valor novo já vale a partir da próxima leitura, sem mexer no dispositivo. Enquanto ninguém mudar, valem os valores-padrão das normas, que aparecem na barra de cada medição. O alerta local de temperatura da bancada (35 °C, Tabela 7) é fixo no dispositivo e não muda por esta tela.
 
 <div align="center">
 
-*Figura 24: Tela de limites de alerta, com as faixas de cada medição.*
+*Figura 14: Tela de limites de alerta, com as faixas de cada medição.*
 
-![Figura 24 - Limites de alerta](../assets/manual/configuracao/painel-limites.jpeg)
+![Figura 14 - Limites de alerta](../assets/manual/configuracao/painel-limites.jpeg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -1019,15 +861,15 @@ O display e os LEDs funcionam **mesmo sem internet**. Por isso, em casas de máq
 
 Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê uma tela diferente:
 
-* **Gestor(a) de facilities:** na **Visão geral** (Figura 23), o consumo de energia e de água das últimas 24 horas, os alertas abertos e quantos equipamentos estão fora do normal. Os **Alertas recentes** ficam à direita (Figura 25). Em **Ativos**, a lista de equipamentos com o estado de cada um; em **Alertas**, todos os alertas e avisos, com filtros. Um aviso como **"Bancada sem conexão"** no topo quer dizer que o painel parou de receber medições do dispositivo. Em **Fechamento de ontem** (menu da esquerda), o consumo do dia anterior de cada prédio.
-* **Consultor(a) de sustentabilidade ESG:** nos **Indicadores de consumo**, a energia e a água por hora e quantas leituras foram válidas (Figura 26). As leituras com falha de sensor ficam de fora dos totais. Em **Comparar edifícios** e **Exportar dados**, a comparação entre prédios e o arquivo com os dados, em planilha do Excel (`.xlsx`) ou `.csv`. Em **Validar fatura**, a fatura de energia ou de água comparada com o consumo medido e a tarifa contratada.
+* **Gestor(a) de facilities:** na **Visão geral** (Figura 13), o consumo de energia e de água das últimas 24 horas, os alertas abertos e quantos equipamentos estão fora do normal. Os **Alertas recentes** ficam à direita (Figura 15). Em **Ativos**, a lista de equipamentos com o estado de cada um; em **Alertas**, todos os alertas e avisos, com filtros. Um aviso como **"Bancada sem conexão"** no topo quer dizer que o painel parou de receber medições do dispositivo. Em **Fechamento de ontem** (menu da esquerda), o consumo do dia anterior de cada prédio.
+* **Consultor(a) de sustentabilidade ESG:** nos **Indicadores de consumo**, a energia e a água por hora e quantas leituras foram válidas (Figura 16). As leituras com falha de sensor ficam de fora dos totais. Em **Comparar edifícios** e **Exportar dados**, a comparação entre prédios e o arquivo com os dados, em planilha do Excel (`.xlsx`) ou `.csv`. Em **Validar fatura**, a fatura de energia ou de água comparada com o consumo medido e a tarifa contratada.
 * **Técnico(a) de manutenção:** o app de campo, explicado na Seção 5.4.
 
 <div align="center">
 
-*Figura 25: Visão geral do gestor, com o consumo de energia e os alertas recentes.*
+*Figura 15: Visão geral do gestor, com o consumo de energia e os alertas recentes.*
 
-![Figura 25 - Visão geral com alertas recentes](../assets/manual/operacao/painel-alertas-recentes.jpeg)
+![Figura 15 - Visão geral com alertas recentes](../assets/manual/operacao/painel-alertas-recentes.jpeg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -1035,9 +877,9 @@ Entre no painel com o seu e-mail e a sua senha (Seção 4.4). Cada perfil vê um
 
 <div align="center">
 
-*Figura 26: Indicadores de consumo do consultor, com a energia e a água das últimas 24 horas.*
+*Figura 16: Indicadores de consumo do consultor, com a energia e a água das últimas 24 horas.*
 
-![Figura 26 - Indicadores de consumo](../assets/manual/operacao/painel-indicadores.jpeg)
+![Figura 16 - Indicadores de consumo](../assets/manual/operacao/painel-indicadores.jpeg)
 
 *Fonte: Elaborado pelos autores (2026).*
 
@@ -1164,7 +1006,7 @@ A Tabela 11 reúne o destino adequado dos itens do equipamento (correspondentes 
 | **Cartão de Memória microSD**<br>*(Chip de memória, contatos metálicos e corpo plástico)* | **3 a 5 anos**.<br>*Momento do descarte:* aviso contínuo `Cartao SD: ERRO` no visor (com LEDs verde e amarelo acesos) mesmo após reencaixar e formatar o cartão. | **Resíduo eletrônico e risco de dados:** material não biodegradável com traços metálicos e risco de exposição de dados operacionais do edifício (LGPD) se descartado sem limpeza. | **Reutilização (Alta):** após formatação completa, pode ser utilizado em outros equipamentos enquanto saudável.<br>**Reciclagem:** recuperação de metais em coletores de pequenos eletrônicos. | **Descarte Especial (Lixo Eletrônico + Proteção de Dados).**<br>Formatar antes de descartar; caso esteja inoperante, inutilizar fisicamente o cartão e depositar em coletor de lixo eletrônico. |
 | **Carregador / Fonte USB de Tomada (5 V)** *(não incluído no kit, usado na alimentação do dispositivo)*<br>*(Carcaça plástica, transformador e componentes elétricos internos)* | **3 a 5 anos**.<br>*Momento do descarte:* aquecimento anormal, ruído estranho, deformação na carcaça ou falha na alimentação do dispositivo. | **Risco químico e elétrico imediato:** componentes internos (capacitores) podem vazar líquido químico corrosivo (eletrólito) e reter carga elétrica se a carcaça for aberta ou rompida. | **Reutilização (Alta):** enquanto íntegro e estável, pode alimentar outros dispositivos USB.<br>**Reciclagem:** cobre e plásticos recuperados na reciclagem de eletrônicos. | **Descarte Especial (Lixo Eletrônico, Atenção).**<br>**Nunca abrir a carcaça.** Entregar inteiro em ponto de coleta de eletrônicos ou loja parceira. |
 | **Pequenos Componentes do Circuito**<br>*Luzes indicadoras (LEDs), sinalizador sonoro (buzzer ativo, `BZ1`), botão de troca de tela, ajustador giratório (potenciômetro), conector do sensor de corrente e pequenas peças eletrônicas de apoio (resistores e capacitores).* | **5 a 10 anos**.<br>*Momento do descarte:* luz queimada, falha no buzzer ou no botão, ou oxidação/quebra dos terminais. | **Risco químico e ambiental:** pequenos capacitores podem vazar líquido químico corrosivo (eletrólito) se esmagados, e terminais metálicos e chips contaminam o solo em aterros. | **Reutilização (Alta):** peças intactas podem ser mantidas no estoque de reposição.<br>**Reciclagem:** processadas junto a pequenas sucatas eletrônicas. | **Descarte Especial (Lixo Eletrônico).**<br>Reunir as peças em embalagem ou recipiente fechado (sem esmagar os capacitores) e entregar junto ao lixo eletrônico. |
-| **Placa de Encaixe (Protoboard), Fios de Ligação e Cabos**<br>*Base plástica de encaixe com trilhas metálicas, fios de conexão, cabo USB e cabo de força do sensor de tensão (cobre e plástico PVC).* | **5 a 10 anos**.<br>*Momento do descarte:* encaixes frouxos causando mau contato ou danos no revestimento dos cabos. | **Risco atmosférico e ambiental:** a queima irregular de cabos de PVC libera gases tóxicos (como dioxinas); o cobre e os plásticos levam décadas a séculos para se degradar em aterros comuns. | **Reutilização (Muito Alta):** placa de encaixe, fios e cabo USB são facilmente reutilizados em novas montagens.<br>**Reciclagem:** alto aproveitamento do cobre em cooperativas ou pontos de lixo eletrônico. | **Descarte Especial (Lixo Eletrônico / Reciclagem de Cabos).**<br>Nunca queimar fios ou cabos. Entregar em pontos de lixo eletrônico ou cooperativas licenciadas de reciclagem de fiação. |
+| **Placas de Circuito Impresso, Cabos de Ligação e Cabos**<br>*Placa-base e módulos (placas com trilhas de cobre e componentes soldados), cabos de ligação, cabo USB e cabo de força do sensor de tensão (cobre e plástico PVC).* | **5 a 10 anos**.<br>*Momento do descarte:* trilha ou solda danificada, conectores frouxos causando mau contato ou danos no revestimento dos cabos. | **Risco atmosférico e ambiental:** a queima irregular de cabos de PVC libera gases tóxicos (como dioxinas); o cobre e os plásticos levam décadas a séculos para se degradar em aterros comuns. | **Reutilização (Muito Alta):** cabos de ligação e cabo USB são facilmente reutilizados em novas montagens, e uma placa sem defeito pode ser guardada como peça de reposição.<br>**Reciclagem:** alto aproveitamento do cobre em cooperativas ou pontos de lixo eletrônico. | **Descarte Especial (Lixo Eletrônico / Reciclagem de Cabos).**<br>Nunca queimar fios ou cabos. Entregar em pontos de lixo eletrônico ou cooperativas licenciadas de reciclagem de fiação. |
 
 O medidor de vazão ultrassônico `TUF-2000M`, com os transdutores `TM-1`, foi cedido pela JLL e não deve ser descartado junto com o kit: ao fim da vida útil ou do projeto, ele deve ser devolvido à JLL, que segue a própria política de descarte de equipamentos eletrônicos.
 
@@ -1174,7 +1016,7 @@ A Tabela 12 indica onde entregar cada item e o que fazer antes da entrega (ender
 
 | Item | Reciclável? | Onde entregar | Antes de entregar |
 | :--- | :--- | :--- | :--- |
-| `ESP32`, sensores e módulos (`AHT10`, `VL53L0X`, `MPU-6050`, `ZMPT101B`, vazamento, leitor microSD, `XY-K485`), display LCD, `YF-S201`, `SCT-013-030`, protoboard e pequenos componentes | Sim, como lixo eletrônico (metais das placas, cobre e plástico) | Recicladora certificada (ABNT NBR 16156), com CDF. Em pequena quantidade, perguntar no ponto da Green Eletron ou da ABREE, porque módulos soltos não estão na [lista oficial](https://greeneletron.org.br/lista-completa). | Apagar a memória do ESP32 (Seção 6.2); escoar e secar o `YF-S201`; proteger o display sem quebrar o vidro; juntar as peças pequenas numa caixa fechada. |
+| `ESP32`, sensores e módulos (`AHT10`, `VL53L0X`, `MPU-6050`, `ZMPT101B`, vazamento, leitor microSD, `XY-K485`), display LCD, `YF-S201`, `SCT-013-030`, placa-base, módulos de circuito impresso e pequenos componentes | Sim, como lixo eletrônico (metais das placas, cobre e plástico) | Recicladora certificada (ABNT NBR 16156), com CDF. Em pequena quantidade, perguntar no ponto da Green Eletron ou da ABREE, porque módulos soltos não estão na [lista oficial](https://greeneletron.org.br/lista-completa). | Apagar a memória do ESP32 (Seção 6.2); escoar e secar o `YF-S201`; proteger o display sem quebrar o vidro; juntar as peças pequenas numa caixa fechada. |
 | Cartão microSD | Sim. Está na lista oficial ("cartão de memória") | Ponto da Green Eletron ou da ABREE | Formatar. Se não funcionar, inutilizar o cartão (Seção 6.2). |
 | Cabo USB, fios de ligação e cabo de força do `ZMPT101B` | Sim. "Cabos e conectores" estão na lista oficial | Ponto da Green Eletron ou da ABREE | Enrolar. Nunca queimar. |
 | Carregador USB (não vem no kit) | Sim. "Carregadores" estão na lista oficial | Ponto da Green Eletron ou da ABREE | Entregar inteiro, sem abrir. |
@@ -1230,10 +1072,10 @@ Esta seção consolida o diagnóstico rápido e as ações corretivas para as fa
 | Sintoma | Causa provável | O que fazer |
 | :--- | :--- | :--- |
 | **Display e todos os LEDs apagados** | Ausência de alimentação elétrica, cabo USB somente de carga (ou com mau contato) ou carregador abaixo de 5 V / 1 A | Conferir a tomada, trocar o cabo USB por um cabo de dados íntegro e usar carregador USB de **5 V e pelo menos 1 A** (Seção 3.3). |
-| **LED verde aceso e vermelho piscando** | Três reinícios seguidos do `ESP32` por travamento do programa (watchdog ou falha do programa); queda de energia ou da fonte não conta | Desligar da tomada, inspecionar se não há fios soltos ou curto entre `3,3 V`, `5 V` e `GND` (Seção 2, Passo 12) e acionar a equipe técnica. |
-| **Display aceso, mas sem texto ou com quadrados escuros** | Trimpot de contraste atrás do módulo I2C do LCD desajustado ou falha nos fios `SDA`/`SCL` (`GPIO 21`/`22`) | Girar suavemente o trimpot azul atrás do LCD até o texto aparecer. Se continuar em branco, desligar o kit e conferir alimentação `5 V` no LCD e os fios `SDA`/`SCL` (Passo 4 da Seção 2). |
-| **Botão de troca de tela não responde** | Mau contato no botão (`GPIO 35`) ou no filtro RC (`R3`/`R4`/`C1`), ou botão pressionado por tempo longo (abrindo o portal Wi-Fi) | Dar um **toque curto** para alternar telas; para abrir/fechar o portal Wi-Fi, segurar por **10 segundos**. Se não responder, desligar a energia e conferir o Passo 3 da Seção 2. |
-| **Um sensor ou o display sem energia, com os fios no lugar certo** | Protoboard com os trilhos de alimentação cortados no meio | Com o multímetro em continuidade, conferir se cada trilho conduz de ponta a ponta. Se não conduzir, ligar as duas metades com um fio (Passo 1 da Seção 2). |
+| **LED verde aceso e vermelho piscando** | Três reinícios seguidos do `ESP32` por travamento do programa (watchdog ou falha do programa); queda de energia ou da fonte não conta | Desligar da tomada, inspecionar se não há fios soltos ou curto entre `3,3 V`, `5 V` e `GND` (Seção 2, Passo 9) e acionar a equipe técnica. |
+| **Display aceso, mas sem texto ou com quadrados escuros** | Trimpot de contraste atrás do módulo I2C do LCD desajustado ou falha nos fios `SDA`/`SCL` (`GPIO 21`/`22`) | Girar suavemente o trimpot azul atrás do LCD até o texto aparecer. Se continuar em branco, desligar o kit e conferir alimentação `5 V` no LCD e os fios `SDA`/`SCL` (Passo 3 da Seção 2). |
+| **Botão de troca de tela não responde** | Mau contato no botão (`GPIO 35`), no filtro RC da placa de interface (`R6`/`R7`/`C1`) ou nos cabos do `J5`, ou botão pressionado por tempo longo (abrindo o portal Wi-Fi) | Dar um **toque curto** para alternar telas; para abrir/fechar o portal Wi-Fi, segurar por **10 segundos**. Se não responder, desligar a energia e conferir o Passo 3 da Seção 2. |
+| **Um sensor ou o display sem energia, com os cabos no conector certo** | Cabo entre a placa-base e o módulo fora de ordem (pino 1 fora do pino 1) ou fio soldado da placa-base solto: o `JP1` leva o 3,3 V ao `J7` e ao `J8`, e o `JP3` ao `J9` | Desligar e conferir a ordem dos cabos com a Tabela 3. Com o multímetro em continuidade, conferir se o pino 2 do `J7`, do `J8` e do `J9` apita com o pino 3V3 do ESP32. Se não apitar, chamar a equipe técnica para refazer a solda do fio (Passos 1 e 9 da Seção 2). |
 | **Sensores do `Wire1` (`GPIO 16`/`17`) sem resposta, com os fios certos** | Placa com módulo `ESP32-WROVER`, em que os `GPIO 16` e `17` são usados pela memória interna | Usar o `ESP32 DevKitC` com módulo `ESP-WROOM-32`, como na Tabela 3. |
 
 ### 7.2. Conectividade Wi-Fi, portal de configuração e comunicação MQTT
@@ -1255,15 +1097,15 @@ Esta seção consolida o diagnóstico rápido e as ações corretivas para as fa
 | :--- | :--- | :--- |
 | **`SEM LEITURA` ou `FALHA` no display + LED vermelho piscando** | Sensor desconectado, cabo solto no barramento `Wire1` (`GPIO 16`/`17`) ou valor físico fora da faixa permitida (`STATUS_SENSOR_FAULT`) | Identificar no display qual sensor acusa erro, desligar a energia e conferir as ligações na **Tabela 3 (Seção 2.3)**. O sistema isola automaticamente a leitura inválida para não distorcer as médias de consumo. |
 | **`Sem Modbus` na tela `Sinal` do medidor `TUF-2000M`** | Medidor desligado, fios `A(+)`/`B(−)` invertidos no conversor `XY-K485`, falta de `GND` comum ou parâmetros Modbus alterados no medidor | Confirmar que o `TUF-2000M` está energizado, conferir `A→A(+)`, `B→B(−)`, `GND` comum e `VCC` do `XY-K485` em **3,3 V** (nunca 5 V). No painel do medidor, conferir os menus **`M46 = 1`**, **`M62 = 9600 8N1`** e **`M63 = MODBUS-RTU`** (Seção 3.4.8). |
-| **Vazão zerada com água passando (`YF-S201` ou `TUF-2000M`)** | No `YF-S201`: sentido da seta invertido ou fio de sinal (`GPIO 27`) solto (o LED verde continua aceso, porque o dispositivo não percebe o fio solto; [CT36](documentacao.md#ct36)). No `TUF-2000M`: falta de gel acoplante, espaçamento incorreto entre transdutores (`M25`) ou tubulação com ar | No `YF-S201`, conferir a seta no sentido do fluxo e o divisor de tensão (`R1`/`R2`, Passo 6). No `TUF-2000M`, reaplicar gel acoplante, ajustar a distância conforme o menu **M25** e verificar a qualidade de sinal no display do medidor. |
-| **Vazão do `YF-S201` zerada ou errada logo depois de montar ou trocar o sensor** | Divisor de tensão (`R1`/`R2`, 10 kΩ cada) montado errado: um resistor fora da fileira do fio amarelo, o `R2` sem chegar ao GND ou resistor de outro valor. Numa peça de reposição, o resistor interno do sensor pode ser diferente do testado. O sinal no `GPIO 27` fica sempre em 0 V ou passa de 3,3 V, o que pode danificar o `ESP32`. | Desligar e conferir a ligação com o Passo 6 e a Figura 9 (Seção 2). Antes de religar o fio amarelo ao `GPIO 27`, medir com o multímetro entre o fio amarelo e o GND com a água passando: o valor mais alto deve ficar perto de 3,3 V e nunca acima. Se passar de 3,3 V ou ficar sempre em 0 V, não ligar o sensor e chamar a equipe técnica. |
+| **Vazão zerada com água passando (`YF-S201` ou `TUF-2000M`)** | No `YF-S201`: sentido da seta invertido ou fio de sinal (`GPIO 27`) solto (o LED verde continua aceso, porque o dispositivo não percebe o fio solto; [CT36](documentacao.md#ct36)). No `TUF-2000M`: falta de gel acoplante, espaçamento incorreto entre transdutores (`M25`) ou tubulação com ar | No `YF-S201`, conferir a seta no sentido do fluxo e os fios e cabos do módulo de água (Passo 6). No `TUF-2000M`, reaplicar gel acoplante, ajustar a distância conforme o menu **M25** e verificar a qualidade de sinal no display do medidor. |
+| **Vazão do `YF-S201` zerada ou errada logo depois de montar ou trocar o sensor** | Fios do sensor fora de ordem no `J2` do módulo de água, cabo do `J10` fora de ordem ou trocado com o do `J9`. Numa peça de reposição, o resistor interno do sensor pode ser diferente do testado. O sinal no `GPIO 27` fica sempre em 0 V ou passa de 3,3 V, o que pode danificar o `ESP32`. | Desligar e conferir a ligação com o Passo 6 e a Figura 7 (Seção 2). Antes de religar o cabo do pino 3 (pulso) do `J10`, medir com o multímetro entre o pino 3 do `J1` do módulo de água e o GND com a água passando: o valor mais alto deve ficar perto de 3,3 V e nunca acima. Se passar de 3,3 V ou ficar sempre em 0 V, não ligar o sensor e chamar a equipe técnica. |
 | **Volume de água do `YF-S201` menor que o real** | O `YF-S201` tem erro de até ±15% no volume: nos testes, 1 L foi registrado como 0,866 L ([CT27](documentacao.md#ct27)). Abaixo de 1 L/min, a precisão não é garantida ([CT28](documentacao.md#ct28)). | Diferenças de até ±15% são normais. Acima disso, chamar a equipe técnica. |
 | **Potência elétrica exibida com sinal negativo (`SCT-013-030`)** | Garra do transformador de corrente instalada no sentido invertido | Seguir a **NR-10**, abrir a garra do `SCT-013-030` e garantir que ela abrace **apenas o cabo de fase** no sentido correto (Seção 3.4.2). |
 | **Corrente ou potência perto de zero com o equipamento ligado (`SCT-013-030`)** | A garra abraça o cabo inteiro, com fase e neutro juntos | Seguir a **NR-10**, abrir a garra e prender só no fio de fase (Seção 3.4.2). |
-| **`FALHA TENSAO` ou `FALHA TENS+CORR` por um ciclo, voltando ao normal em seguida** | Contato instável no sensor de tensão `ZMPT101B`. Nos testes, uma perda breve de contato marcou com falha as medições de energia daquele ciclo ([CT50](documentacao.md#ct50)). | Desligar, reencaixar os fios do `ZMPT101B` (Passo 9 da Seção 2) e conferir se o plugue está firme na tomada. Se repetir, chamar a equipe técnica. |
+| **`FALHA TENSAO` ou `FALHA TENS+CORR` por um ciclo, voltando ao normal em seguida** | Contato instável no sensor de tensão `ZMPT101B`. Nos testes, uma perda breve de contato marcou com falha as medições de energia daquele ciclo ([CT50](documentacao.md#ct50)). | Desligar, reencaixar os cabos do `ZMPT101B` no `U1` do módulo de energia (Passo 4 da Seção 2) e conferir se o plugue está firme na tomada. Se repetir, chamar a equipe técnica. |
 | **Tensão ou corrente diferente da medida com multímetro ou alicate** | Os fatores de calibração da tensão e da corrente ainda são provisórios, e qualquer ajuste no trimpot do `ZMPT101B` exige nova calibração. Nos testes, a corrente foi comparada com o alicate só em ordem de grandeza ([CT41](documentacao.md#ct41)). | Anotar os dois valores e chamar a equipe técnica para recalibrar. Não girar o trimpot do `ZMPT101B`. |
 | **Aviso `Cartao SD: ERRO` alternando na segunda linha do display (LEDs verde e amarelo acesos)** | Cartão microSD ausente, mal encaixado ou formatado fora do padrão **FAT32** | Desligar o dispositivo, retirar e reencaixar o cartão microSD com firmeza. Se o aviso retornar, testar o cartão em um computador e formatá-lo em **FAT32** (lembrando que, enquanto o aviso `Cartao SD: ERRO` estiver aparecendo, medições feitas sem internet não ficam guardadas localmente). |
-| **`Cartao SD: ERRO` ao ligar, ou que não some com o cartão encaixado** | Mau contato nos fios do leitor microSD. Nos testes, um fio solto impediu o cartão de ser reconhecido ([CT34](documentacao.md#ct34)), e o fio MISO (`GPIO 19`) solto deu o mesmo aviso ([CT35](documentacao.md#ct35)). | Desligar, reencaixar com firmeza os fios do leitor (Passo 5 da Seção 2) e ligar de novo. Enquanto isso, o dispositivo continua medindo, mas não guarda nada no cartão. |
+| **`Cartao SD: ERRO` ao ligar, ou que não some com o cartão encaixado** | Mau contato do leitor microSD no `J3` ou fio soldado `JP2` (MOSI) solto na placa-base. Nos testes na protoboard, um fio solto impediu o cartão de ser reconhecido ([CT34](documentacao.md#ct34)), e o fio MISO (`GPIO 19`) solto deu o mesmo aviso ([CT35](documentacao.md#ct35)). | Desligar, reencaixar com firmeza o leitor no `J3` (Passo 2 da Seção 2) e ligar de novo. Enquanto isso, o dispositivo continua medindo, mas não guarda nada no cartão. |
 | **Medições offline ainda não apareceram no painel após a internet voltar** | O dispositivo está sincronizando e reenviando a fila FIFO do cartão microSD em lotes com confirmação (`PUBACK`) | Aguardar alguns ciclos com o LED verde aceso (sem o aviso `Cartao SD: ERRO`). O reenvio é automático e protegido contra duplicação no banco; caso não sincronize após alguns minutos, conferir os LEDs amarelo e azul (comunicação com o broker) e acionar a equipe técnica. |
 
 ### 7.4. Painel web, acesso, alertas e aplicativo offline (PWA)
