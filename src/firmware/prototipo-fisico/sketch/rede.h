@@ -125,6 +125,16 @@ void liberaRespostaSync();
 // falta de broker.
 bool canalComandoPronto();
 
-// Mensagens de comando descartadas: fila cheia (a mais antiga sai para a nova entrar, porque a
-// ultima ordem e a que vale), fragmentadas ou grandes demais. Diagnostico e auditoria.
+// Contadores de descarte na recepcao/fila (rede.cpp), lidos pelo loop() para auditoria.
+// Mensagens maiores que MAX_PAYLOAD_COMANDO ou fragmentadas sao descartadas antes de entrar na
+// fila de 4 posicoes, evitando expulsar comandos validos ou duplicar contagem.
+struct DescarteRede {
+  uint32_t filaCheia;
+  uint32_t payloadGrande;
+  uint32_t fragmentada;
+  int8_t ultimaOrigem;   // -1 indefinido, ORIGEM_LED ou ORIGEM_BUZZER
+};
+DescarteRede descartesRede();
+
+// Total de comandos descartados na recepcao/fila (filaCheia + payloadGrande + fragmentada).
 uint32_t comandosPerdidos();

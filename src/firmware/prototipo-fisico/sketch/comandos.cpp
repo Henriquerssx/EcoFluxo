@@ -23,9 +23,13 @@ static const uint8_t MAX_BIPES_RECENTES = 8;
 static char bipesRecentes[MAX_BIPES_RECENTES][48] = {};
 static uint8_t proxBipeRecente = 0;
 
-static uint32_t perdidosAvisados = 0;      // ja escritos na serial (fila/RX em rede.cpp)
+static uint32_t ultFilaCheia = 0;          // descartes por fila cheia ja avisados na serial
+static uint32_t ultPayloadGrande = 0;      // descartes por tamanho > MAX_PAYLOAD_COMANDO ja avisados
+static uint32_t ultFragmentada = 0;        // descartes por fragmentacao ja avisados
 static uint32_t descartadosValidacao = 0;  // descartados em executa() por validacao/seguranca
 static uint32_t totalPublicados = 0;       // ja enviados a auditoria da plataforma
+// Em lotes com multiplos descartes antes da publicacao de evento/comando, motivo/origem refletem
+// o descarte mais recente do lote enquanto total/descartados refletem a contagem exata acumulada.
 static char ultimoMotivoDescarte[40] = "";
 static int8_t ultimaOrigemDescarte = -1;
 
@@ -252,19 +256,31 @@ void tratarMensagemRecebida() {
     trataRespostaSync(texto, tamanho);
     liberaRespostaSync();
   }
-  uint32_t perdidos = comandosPerdidos();
-  if (perdidos != perdidosAvisados) {
-    Serial.print("!!! Comandos descartados na recepcao/fila: ");
-    Serial.println(perdidos - perdidosAvisados);
-    if (ultimoMotivoDescarte[0] == '\0') {
-      snprintf(ultimoMotivoDescarte, sizeof(ultimoMotivoDescarte), "fila_cheia");
-      ultimaOrigemDescarte = -1;
-    }
-    perdidosAvisados = perdidos;
+  DescarteRede desc = descartesRede();
+  if (desc.payloadGrande != ultPayloadGrande) {
+    Serial.print("!!! Comandos descartados na recepcao (payload > limite): ");
+    Serial.println(desc.payloadGrande - ultPayloadGrande);
+    snprintf(ultimoMotivoDescarte, sizeof(ultimoMotivoDescarte), "payload_grande");
+    ultimaOrigemDescarte = desc.ultimaOrigem;
+    ultPayloadGrande = desc.payloadGrande;
   }
-  // A plataforma grava o descarte (fila cheia ou rejeicao de seguranca) na auditoria
+  if (desc.fragmentada != ultFragmentada) {
+    Serial.print("!!! Comandos descartados na recepcao (mensagem fragmentada): ");
+    Serial.println(desc.fragmentada - ultFragmentada);
+    snprintf(ultimoMotivoDescarte, sizeof(ultimoMotivoDescarte), "mensagem_fragmentada");
+    ultimaOrigemDescarte = desc.ultimaOrigem;
+    ultFragmentada = desc.fragmentada;
+  }
+  if (desc.filaCheia != ultFilaCheia) {
+    Serial.print("!!! Comandos descartados (fila de 4 posicoes cheia, sai o mais antigo): ");
+    Serial.println(desc.filaCheia - ultFilaCheia);
+    snprintf(ultimoMotivoDescarte, sizeof(ultimoMotivoDescarte), "fila_cheia");
+    ultimaOrigemDescarte = desc.ultimaOrigem;
+    ultFilaCheia = desc.filaCheia;
+  }
+  // A plataforma grava o descarte (recepcao/fila ou rejeicao de seguranca) na auditoria
   // ({base}/evento/comando). Sem broker, tenta de novo depois, com o acumulado.
-  uint32_t total = perdidos + descartadosValidacao;
+  uint32_t total = desc.filaCheia + desc.payloadGrande + desc.fragmentada + descartadosValidacao;
   if (total != totalPublicados && mqttConectado()) {
     char p[192];
     int n = snprintf(p, sizeof(p), "{\"device_id\":\"%s\",\"descartados\":%lu,\"total\":%lu",

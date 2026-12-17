@@ -59,11 +59,12 @@ const led = (dispositivo, acao) => comandoLed(dispositivo, acao).catch(err => co
 
 /**
  * Liga ('on') ou desliga ('off') o buzzer ativo do dispositivo em alertas Críticos (RF08).
- * Publica com retain no tópico próprio {base}/comando/buzzer para não sobrescrever led_alerta
- * em {base}/comando. Quando acao === 'on', inclui timestamp Unix em segundos (ts) para o firmware
- * aplicar a janela TTL (TTL_COMANDO_TRANSITORIO_S) contra entregas atrasadas em fila QoS 1 e envia
- * alerta_id (se informado) para deduplicação em buffer circular; na reconexão, o firmware descarta
- * comandos retidos de acionamento e aplica apenas 'off'.
+ * Publica em tópico próprio {base}/comando/buzzer (separado de led_alerta em {base}/comando):
+ *   - acao === 'on' (evento transitório de 5 s): publicado com retain: false, alerta_id (se informado)
+ *     e timestamp Unix em segundos (ts) para validação da janela TTL (TTL_COMANDO_TRANSITORIO_S) e
+ *     deduplicação em anel — evitando reentrega retida e falsos-positivos em audit_logs na reconexão.
+ *   - acao === 'off' (estado seguro persistente): publicado com retain: true para encerrar qualquer
+ *     acionamento anterior e limpar eventual mensagem retida no broker.
  */
 export async function comandoBuzzer(dispositivo, acao, alertaId = null) {
   if (!dispositivo?.device_code) return false;
@@ -75,7 +76,7 @@ export async function comandoBuzzer(dispositivo, acao, alertaId = null) {
     if (alertaId) payload.alerta_id = String(alertaId);
     payload.ts = Math.floor(Date.now() / 1000);
   }
-  return publicar(prefixo + '/comando/buzzer', payload, { retain: true });
+  return publicar(prefixo + '/comando/buzzer', payload, { retain: acao === 'off' });
 }
 /**
  * Aviso sonoro de 5 s no buzzer (cartão microSD em falha, falha de sensor, aviso da gestão): grupos de

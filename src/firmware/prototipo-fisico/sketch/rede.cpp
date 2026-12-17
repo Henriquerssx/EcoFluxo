@@ -90,13 +90,16 @@ static volatile uint8_t quedasNoTeste = 0;
 static uint32_t sessoesNoInicioTeste = 0;
 
 // Canal de comando: as tres assinaturas da sessao e as confirmacoes (SUBACK) do broker.
+// Protegido por muxMqtt contra condicoes de corrida entre a tarefa do esp_mqtt e o loop().
 static const uint8_t NUM_ASSINATURAS = 3;
-static volatile int idsAssinatura[NUM_ASSINATURAS];
-static volatile uint8_t assinaturasPendentes = 0;
-static volatile bool assinaturaRecusada = false;
-static volatile bool canalPronto = false;
-static volatile uint32_t inicioAssinaturasMs = 0;
-static volatile bool statusSubPublicado = false;
+static portMUX_TYPE muxMqtt = portMUX_INITIALIZER_UNLOCKED;
+static int idsAssinatura[NUM_ASSINATURAS];
+static uint8_t assinaturasPendentes = 0;
+static bool assinaturaRecusada = false;
+static bool assinaturaExpirada = false;
+static bool canalPronto = false;
+static uint32_t inicioAssinaturasMs = 0;
+static bool statusSubPublicado = false;
 
 // SSID de 1 a 32 caracteres; senha vazia (rede aberta) ou de 8 a 63 (WPA/WPA2).
 static bool redeValida(const char* ssid, const char* senha) {
@@ -173,11 +176,15 @@ static bool gravaRede(const char* ssid, const char* senha) {
   return true;
 }
 
-// Mensagens recebidas no topico de comando: a tarefa do esp_mqtt so copia para esta fila, e o
-// loop() trata (comandos.cpp). Assim, o LED e a serial nunca sao usados de duas tarefas.
+// Mensagens recebidas no topico de comando: a tarefa do esp_mqtt so copia mensagens inteiras e
+// dentro do limite para esta fila, e o loop() trata (comandos.cpp). Assim, o LED e a serial nunca
+// sao usados de duas tarefas, e rajadas de payloads malformados nao expulsam comandos validos.
 static const UBaseType_t TAM_FILA_COMANDOS = 4;
 static QueueHandle_t filaComandos = nullptr;
-static volatile uint32_t comandosDescartados = 0;
+static uint32_t descFilaCheia = 0;
+static uint32_t descPayloadGrande = 0;
+static uint32_t descFragmentada = 0;
+static int8_t ultimaOrigemDescarteRede = -1;
 
 // Confirmacoes (PUBACK) das publicacoes: so o msg_id (4 bytes por item). Cabe a janela do envio
 // (ENVIO_JANELA) com folga para os eventos e o pedido de sincronizacao. Fila cheia: a
@@ -297,26 +304,41 @@ static void recebeDados(esp_mqtt_event_handle_t ev) {
   else if (topicoIgual(ev, topicoComandoBuzzer)) origem = ORIGEM_BUZZER;
   else return;
 
+  bool grande = ev->total_data_len > MAX_PAYLOAD_COMANDO;
+  bool incompleta = !grande && (ev->total_data_len < 0 || ev->data_len < 0 || ev->data_len != ev->total_data_len ||
+                                (ev->data_len > 0 && !ev->data));
+  if (grande || incompleta) {
+    // Descarta na entrada sem ocupar a fila de 4 posicoes (evita expulsar comandos validos ou
+    // duplicar contagem); o loop() le os contadores e publica a auditoria em evento/comando.
+    portENTER_CRITICAL(&muxMqtt);
+    if (grande) descPayloadGrande++;
+    else descFragmentada++;
+    ultimaOrigemDescarteRede = (int8_t)origem;
+    portEXIT_CRITICAL(&muxMqtt);
+    return;
+  }
+
   MensagemComando m = {};
   m.tamanho = ev->total_data_len > 0 ? (uint32_t)ev->total_data_len : 0;
   m.origem = origem;
   m.retida = ev->retain;
-  m.grande = ev->total_data_len > MAX_PAYLOAD_COMANDO;
-  m.incompleta = !m.grande && (ev->total_data_len < 0 || ev->data_len < 0 || ev->data_len != ev->total_data_len ||
-                               (ev->data_len > 0 && !ev->data));
-  if (!m.grande && !m.incompleta && ev->data_len > 0) {
+  m.grande = false;
+  m.incompleta = false;
+  if (ev->data_len > 0) {
     memcpy(m.texto, ev->data, (size_t)ev->data_len);
     m.texto[ev->data_len] = 0;
-  } else if (!m.grande && !m.incompleta && ev->data_len == 0) {
-    m.texto[0] = 0;
   } else {
-    comandosDescartados = comandosDescartados + 1;   // vai para a fila so para o motivo aparecer na serial e auditoria
+    m.texto[0] = 0;
   }
   if (xQueueSend(filaComandos, &m, 0) != pdTRUE) {
     MensagemComando velha;
     xQueueReceive(filaComandos, &velha, 0);   // descarta a mais antiga
-    comandosDescartados = comandosDescartados + 1;
-    if (xQueueSend(filaComandos, &m, 0) != pdTRUE) comandosDescartados = comandosDescartados + 1;
+    uint32_t perdas = 1;
+    if (xQueueSend(filaComandos, &m, 0) != pdTRUE) perdas++;
+    portENTER_CRITICAL(&muxMqtt);
+    descFilaCheia += perdas;
+    ultimaOrigemDescarteRede = (int8_t)origem;
+    portEXIT_CRITICAL(&muxMqtt);
   }
 }
 
@@ -324,25 +346,35 @@ static void recebeDados(esp_mqtt_event_handle_t ev) {
 // "online" se todas foram aceitas, "sem_comando" se o broker recusou alguma (a ACL nao libera o
 // topico): o painel nao mostra o dispositivo pronto para comandos que nao chegariam.
 static void aoAssinar(esp_mqtt_event_handle_t ev) {
-  if (statusSubPublicado) return;
-  int8_t i = -1;
-  for (uint8_t k = 0; k < NUM_ASSINATURAS; k++) {
-    if (idsAssinatura[k] > 0 && idsAssinatura[k] == ev->msg_id) i = k;
+  bool publicarStatus = false;
+  bool recusadaFinal = false;
+  portENTER_CRITICAL(&muxMqtt);
+  if (!statusSubPublicado) {
+    int8_t i = -1;
+    for (uint8_t k = 0; k < NUM_ASSINATURAS; k++) {
+      if (idsAssinatura[k] > 0 && idsAssinatura[k] == ev->msg_id) i = k;
+    }
+    if (i >= 0) {
+      idsAssinatura[i] = 0;
+      bool recusada = (ev->error_handle && ev->error_handle->error_type == MQTT_ERROR_TYPE_SUBSCRIBE_FAILED) ||
+                      (ev->data && ev->data_len > 0 && (uint8_t)ev->data[0] == 0x80);
+      if (recusada) assinaturaRecusada = true;
+      if (assinaturasPendentes > 0) assinaturasPendentes = assinaturasPendentes - 1;
+      if (assinaturasPendentes == 0) {
+        statusSubPublicado = true;
+        recusadaFinal = assinaturaRecusada;
+        canalPronto = !recusadaFinal;
+        publicarStatus = true;
+      }
+    }
   }
-  if (i < 0) return;
-  idsAssinatura[i] = 0;
-  bool recusada = (ev->error_handle && ev->error_handle->error_type == MQTT_ERROR_TYPE_SUBSCRIBE_FAILED) ||
-                  (ev->data && ev->data_len > 0 && (uint8_t)ev->data[0] == 0x80);
-  if (recusada) assinaturaRecusada = true;
-  if (assinaturasPendentes > 0) assinaturasPendentes = assinaturasPendentes - 1;
-  if (assinaturasPendentes > 0) return;
-  statusSubPublicado = true;
-  if (assinaturaRecusada) {
-    esp_mqtt_client_publish(cliente, topicoStatus, "sem_comando", 0, 1, 1);
+  portEXIT_CRITICAL(&muxMqtt);
+  if (!publicarStatus) return;
+  if (recusadaFinal) {
+    esp_mqtt_client_enqueue(cliente, topicoStatus, "sem_comando", 0, 1, 1, true);
     Serial.println("!!! MQTT: o broker recusou a assinatura dos comandos (confira a ACL): status sem_comando");
   } else {
-    canalPronto = true;
-    esp_mqtt_client_publish(cliente, topicoStatus, "online", 0, 1, 1);
+    esp_mqtt_client_enqueue(cliente, topicoStatus, "online", 0, 1, 1, true);
     Serial.print("MQTT: assinaturas confirmadas, online em ");
     Serial.println(topicoStatus);
   }
@@ -354,21 +386,28 @@ static void aoEventoMqtt(void*, esp_event_base_t, int32_t id, void* dados) {
   esp_mqtt_event_handle_t ev = (esp_mqtt_event_handle_t)dados;
   switch ((esp_mqtt_event_id_t)id) {
     case MQTT_EVENT_CONNECTED: {
+      const char* topicos[NUM_ASSINATURAS] = {topicoComando, topicoComandoBuzzer, topicoSync};
+      int novosIds[NUM_ASSINATURAS] = {0, 0, 0};
+      uint8_t pendentes = 0;
+      bool recusada = false;
+      for (uint8_t k = 0; k < NUM_ASSINATURAS; k++) {
+        int mid = esp_mqtt_client_subscribe(cliente, topicos[k], 1);
+        novosIds[k] = mid > 0 ? mid : 0;
+        if (mid > 0) pendentes++;
+        else recusada = true;
+      }
+      uint32_t agoraMs = millis();
+      portENTER_CRITICAL(&muxMqtt);
       sessoes = sessoes + 1;
       sessaoAtiva = true;
       canalPronto = false;
-      assinaturaRecusada = false;
-      statusSubPublicado = false;
-      inicioAssinaturasMs = millis();
-      const char* topicos[NUM_ASSINATURAS] = {topicoComando, topicoComandoBuzzer, topicoSync};
-      uint8_t pendentes = 0;
-      for (uint8_t k = 0; k < NUM_ASSINATURAS; k++) {
-        int mid = esp_mqtt_client_subscribe(cliente, topicos[k], 1);
-        idsAssinatura[k] = mid > 0 ? mid : 0;
-        if (mid > 0) pendentes++;
-        else assinaturaRecusada = true;
-      }
+      assinaturaRecusada = recusada;
+      assinaturaExpirada = false;
+      inicioAssinaturasMs = agoraMs;
+      for (uint8_t k = 0; k < NUM_ASSINATURAS; k++) idsAssinatura[k] = novosIds[k];
       assinaturasPendentes = pendentes;
+      statusSubPublicado = (pendentes == 0);
+      portEXIT_CRITICAL(&muxMqtt);
       Serial.print("MQTT conectado ao broker: assinando ");
       Serial.print(topicoComando);
       Serial.print(", ");
@@ -376,8 +415,7 @@ static void aoEventoMqtt(void*, esp_event_base_t, int32_t id, void* dados) {
       Serial.print(" e ");
       Serial.println(topicoSync);
       if (pendentes == 0) {
-        statusSubPublicado = true;
-        esp_mqtt_client_publish(cliente, topicoStatus, "sem_comando", 0, 1, 1);
+        esp_mqtt_client_enqueue(cliente, topicoStatus, "sem_comando", 0, 1, 1, true);
         Serial.println("!!! MQTT: nao foi possivel pedir as assinaturas: status sem_comando");
       }
       break;
@@ -385,13 +423,20 @@ static void aoEventoMqtt(void*, esp_event_base_t, int32_t id, void* dados) {
     case MQTT_EVENT_SUBSCRIBED:
       if (ev) aoAssinar(ev);
       break;
-    case MQTT_EVENT_DISCONNECTED:
-      if (sessaoAtiva) Serial.println(" MQTT desconectado do broker, tentando reconectar");
+    case MQTT_EVENT_DISCONNECTED: {
+      bool estavaAtiva = false;
+      portENTER_CRITICAL(&muxMqtt);
+      estavaAtiva = sessaoAtiva;
       sessaoAtiva = false;
       canalPronto = false;
       assinaturasPendentes = 0;
+      assinaturaRecusada = false;
+      assinaturaExpirada = false;
       statusSubPublicado = false;
+      portEXIT_CRITICAL(&muxMqtt);
+      if (estavaAtiva) Serial.println(" MQTT desconectado do broker, tentando reconectar");
       break;
+    }
     case MQTT_EVENT_DATA:
       recebeDados(ev);
       break;
@@ -686,20 +731,32 @@ static void atualizaTeste(uint32_t agora) {
       if (!associado && quedasNoTeste > 0 && passou > 1000) falhaTeste(motivoSenha(motivo) ? FALHA_SENHA : FALHA_WIFI_CAIU);
       else if (passou >= TESTE_IP_MS) falhaTeste(FALHA_SEM_IP);
       break;
-    case ETAPA_BROKER:
+    case ETAPA_BROKER: {
+      bool ativa, pronto, recusada, expirada;
+      uint8_t pend;
+      portENTER_CRITICAL(&muxMqtt);
+      ativa = sessaoAtiva;
+      pronto = canalPronto;
+      recusada = assinaturaRecusada;
+      expirada = assinaturaExpirada;
+      pend = assinaturasPendentes;
+      portEXIT_CRITICAL(&muxMqtt);
       if (!comIp) {
         falhaTeste(FALHA_WIFI_CAIU);
       } else if (sessoes == sessoesNoInicioTeste) {
         // ainda a sessao de antes do teste (ou nenhuma): espera a nova, pela rede testada
         if (passou >= TESTE_BROKER_MS) falhaTeste(FALHA_BROKER);
-      } else if (sessaoAtiva && canalPronto) {
+      } else if (ativa && pronto) {
         concluiTeste(agora);
-      } else if (sessaoAtiva && assinaturaRecusada && assinaturasPendentes == 0) {
+      } else if (ativa && recusada && pend == 0) {
         falhaTeste(FALHA_ASSINATURA);
+      } else if (ativa && expirada && pend == 0) {
+        falhaTeste(FALHA_BROKER);
       } else if (passou >= TESTE_BROKER_MS) {
         falhaTeste(FALHA_BROKER);
       }
       break;
+    }
     default:
       break;
   }
@@ -707,16 +764,22 @@ static void atualizaTeste(uint32_t agora) {
 
 // ---------- Atualizacao no loop ----------
 
-// Se o broker nao responder todos os SUBACK dentro de PRAZO_SUBACK_MS, sinaliza "sem_comando"
-// em vez de permanecer indefinidamente sem status confiavel.
+// Se o broker nao responder todos os SUBACK dentro de PRAZO_SUBACK_MS, enfileira "sem_comando"
+// sem bloquear o loop() (evita atrasar o desligamento do buzzer ou acionar o WDT).
 static void verificaPrazoAssinaturas(uint32_t agora) {
-  if (!sessaoAtiva || statusSubPublicado || assinaturasPendentes == 0) return;
-  if (desde(agora, inicioAssinaturasMs) < PRAZO_SUBACK_MS) return;
-  assinaturaRecusada = true;
-  assinaturasPendentes = 0;
-  statusSubPublicado = true;
-  canalPronto = false;
-  if (cliente) esp_mqtt_client_publish(cliente, topicoStatus, "sem_comando", 0, 1, 1);
+  bool expirou = false;
+  portENTER_CRITICAL(&muxMqtt);
+  if (sessaoAtiva && !statusSubPublicado && assinaturasPendentes > 0 &&
+      desde(agora, inicioAssinaturasMs) >= PRAZO_SUBACK_MS) {
+    assinaturaExpirada = true;
+    assinaturasPendentes = 0;
+    statusSubPublicado = true;
+    canalPronto = false;
+    expirou = true;
+  }
+  portEXIT_CRITICAL(&muxMqtt);
+  if (!expirou) return;
+  if (cliente) esp_mqtt_client_enqueue(cliente, topicoStatus, "sem_comando", 0, 1, 1, true);
   Serial.println("!!! MQTT: prazo de confirmacao (SUBACK) esgotado: status sem_comando");
 }
 
@@ -759,9 +822,19 @@ void atualizaRede(uint32_t agora) {
 
 bool wifiConectado() { return comIp; }
 
-bool mqttConectado() { return comIp && sessaoAtiva; }
+bool mqttConectado() {
+  portENTER_CRITICAL(&muxMqtt);
+  bool ok = comIp && sessaoAtiva;
+  portEXIT_CRITICAL(&muxMqtt);
+  return ok;
+}
 
-bool canalComandoPronto() { return comIp && sessaoAtiva && canalPronto; }
+bool canalComandoPronto() {
+  portENTER_CRITICAL(&muxMqtt);
+  bool ok = comIp && sessaoAtiva && canalPronto;
+  portEXIT_CRITICAL(&muxMqtt);
+  return ok;
+}
 
 int publicaMqtt(const char* subtopico, const char* payload, bool retido) {
   if (!cliente || !mqttConectado()) return -1;
@@ -797,4 +870,18 @@ bool recebeComando(MensagemComando& m) {
   return filaComandos && xQueueReceive(filaComandos, &m, 0) == pdTRUE;
 }
 
-uint32_t comandosPerdidos() { return comandosDescartados; }
+DescarteRede descartesRede() {
+  DescarteRede d;
+  portENTER_CRITICAL(&muxMqtt);
+  d.filaCheia = descFilaCheia;
+  d.payloadGrande = descPayloadGrande;
+  d.fragmentada = descFragmentada;
+  d.ultimaOrigem = ultimaOrigemDescarteRede;
+  portEXIT_CRITICAL(&muxMqtt);
+  return d;
+}
+
+uint32_t comandosPerdidos() {
+  DescarteRede d = descartesRede();
+  return d.filaCheia + d.payloadGrande + d.fragmentada;
+}

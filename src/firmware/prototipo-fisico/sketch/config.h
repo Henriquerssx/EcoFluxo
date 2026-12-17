@@ -116,8 +116,8 @@ const uint8_t PINO_SCL_WIRE1 = 17;
 // modulo TTL-RS485 (pinos em sensor_ultrassom.cpp).
 
 // Buzzer ativo: GPIO 13, livre e fora dos pinos de strapping (0, 2, 5, 12, 15).
-// Acionamento ON/OFF por comando MQTT retido em {base}/comando/buzzer (saidas.h, comandos.cpp):
-// toca continuamente por DURACAO_BUZZER_MS e desliga sozinho (ou antes, se receber OFF).
+// Acionamento em {base}/comando/buzzer (saidas.h, comandos.cpp): ON transitorio (retain: false + ts)
+// toca continuamente por DURACAO_BUZZER_MS e desliga sozinho; OFF retido (retain: true) encerra antes.
 const uint8_t PINO_BUZZER = 13;
 const uint32_t DURACAO_BUZZER_MS = 5000;
 // Avisos (cartao microSD, falha de sensor, aviso da gestao): sem retain, tocam por DURACAO_AVISO_MS

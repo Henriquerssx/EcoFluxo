@@ -371,6 +371,11 @@ void iniciaBuzzer() {
 // o pulso de 5 s ja foi concluido para esse mesmo alertaId (buffer circular evita re-tocar
 // alertas intercalados ou reentregues apos reconexao MQTT).
 bool acionaBuzzer(bool ligar, const char* alertaId) {
+  const char* id = alertaId ? alertaId : "";
+  if (ligar && alertaJaConcluido(id)) {
+    ultimoRecusadoConcluido = true;
+    return false;
+  }
   // O comando de alerta Critico (ligar ou desligar) encerra um bipe em curso e solta o pino; se for
   // para ligar, o toque continuo religa logo abaixo.
   if (bipando && !estadoBuzzer) digitalWrite(PINO_BUZZER, LOW);
@@ -385,12 +390,6 @@ bool acionaBuzzer(bool ligar, const char* alertaId) {
     estadoBuzzer = false;
     digitalWrite(PINO_BUZZER, LOW);
     return true;
-  }
-
-  const char* id = alertaId ? alertaId : "";
-  if (alertaJaConcluido(id)) {
-    ultimoRecusadoConcluido = true;
-    return false;
   }
 
   buzzerConcluido = false;

@@ -108,8 +108,6 @@ static void abreHtml(Pagina& p, bool atualizaSozinha) {
         "button{margin-top:22px;width:100%;padding:14px;font:600 16px system-ui,sans-serif;color:#fff;"
         "background:#0B4A5A;border:0;border-radius:999px}"
         "button:active{background:#083B48}"
-        ".b2{display:block;margin-top:12px;padding:12.5px;text-align:center;border:1.5px solid #0B4A5A;"
-        "border-radius:999px;color:#0B4A5A}.b2:active{background:#E9EEEF}"
         "a{color:#0E8F85;font-weight:600;text-decoration:none}"
         ".n{margin:20px 0 24px;color:#44575E;font-size:13px}.n p{margin:0 0 10px;color:#44575E}"
         ".av{margin:0 0 18px;padding:12px 14px;border-radius:12px;background:#FFF6E0;color:#5C4300;font-size:14px}"
@@ -162,26 +160,34 @@ static bool pelaRedeDoPortal() {
   return false;
 }
 
-// Valida Host (contra DNS rebinding) e Origin/Referer (contra CSRF / requisicao forjada de outra
-// origem) em todas as rotas POST que alteram estado do dispositivo.
-static bool origemDoPortal() {
+// Confere se o cabecalho Host corresponde exatamente ao IP do SoftAP (com ou sem :80).
+// Impede DNS rebinding em GET (evita exposicao do token de 128 bits) e exige Host presente em POST.
+static bool hostDoPortal() {
   IPAddress ip = WiFi.softAPIP();
   char hostSemPorta[20];
   char hostComPorta[24];
-  char origemSemPorta[28];
-  char origemComPorta[32];
   snprintf(hostSemPorta, sizeof(hostSemPorta), "%u.%u.%u.%u", ip[0], ip[1], ip[2], ip[3]);
   snprintf(hostComPorta, sizeof(hostComPorta), "%s:80", hostSemPorta);
-  snprintf(origemSemPorta, sizeof(origemSemPorta), "http://%s", hostSemPorta);
-  snprintf(origemComPorta, sizeof(origemComPorta), "http://%s:80", hostSemPorta);
-
   String host = servidor.header("Host");
-  if (host.length() > 0 && strcmp(host.c_str(), hostSemPorta) != 0 && strcmp(host.c_str(), hostComPorta) != 0) {
-    Serial.println("!!! Portal: requisicao recusada (cabecalho Host invalido)");
+  return host.length() > 0 &&
+         (strcmp(host.c_str(), hostSemPorta) == 0 || strcmp(host.c_str(), hostComPorta) == 0);
+}
+
+// Valida Host (obrigatorio, contra DNS rebinding) e Origin/Referer (contra CSRF / requisicao
+// forjada de outra origem) em todas as rotas POST que alteram estado do dispositivo.
+static bool origemDoPortal() {
+  if (!hostDoPortal()) {
+    Serial.println("!!! Portal: requisicao recusada (cabecalho Host ausente ou invalido)");
     enviaMensagem(403, "Origem n&atilde;o autorizada",
                   "Acesse o portal diretamente pelo endere&ccedil;o exibido no display.", nullptr, true);
     return false;
   }
+
+  IPAddress ip = WiFi.softAPIP();
+  char origemSemPorta[28];
+  char origemComPorta[32];
+  snprintf(origemSemPorta, sizeof(origemSemPorta), "http://%u.%u.%u.%u", ip[0], ip[1], ip[2], ip[3]);
+  snprintf(origemComPorta, sizeof(origemComPorta), "%s:80", origemSemPorta);
 
   String origin = servidor.header("Origin");
   if (origin.length() > 0) {
@@ -373,6 +379,7 @@ static void linhaEtapa(Pagina& p, uint8_t n, const char* nome, const SituacaoTes
 // Progresso do teste: Wi-Fi -> IP obtido -> plataforma conectada. Atualiza sozinha enquanto testa.
 static void trataStatus() {
   if (!pelaRedeDoPortal()) return;
+  if (!hostDoPortal()) return redireciona("/");
   SituacaoTeste s = situacaoTeste();
   if (s.resultado == TESTE_PARADO) return redireciona("/");
   Pagina p(200);
@@ -417,6 +424,7 @@ static void trataStatus() {
 // de uma rede que nao aparece e a senha.
 static void trataInicio() {
   if (!pelaRedeDoPortal()) return;
+  if (!hostDoPortal()) return redireciona("/");
   SituacaoTeste s = situacaoTeste();
   if (s.resultado == TESTE_ANDAMENTO || s.resultado == TESTE_OK || s.resultado == TESTE_FALHOU) {
     return redireciona("/status");

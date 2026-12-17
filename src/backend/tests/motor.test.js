@@ -161,11 +161,11 @@ test('Aviso de comunicação: resolvido sozinho quando a bancada volta', async (
   disp.last_ping = iso(AGORA - 40000);
 });
 
-test('Buzzer: alerta Crítico envia ON retido em /comando/buzzer; agravamento e escalonamento também ligam; resolução desliga', async () => {
+test('Buzzer: alerta Crítico envia ON sem retain (com alerta_id + ts) em /comando/buzzer; agravamento e escalonamento também ligam; resolução envia OFF retido', async () => {
   await new Promise(r => setTimeout(r, 20));
   estado.publicados = [];
   motor.recarregarLimiares();
-  // Novo alerta Crítico (temperatura >= 30 C): acende LED (retain) e liga buzzer em tópico próprio (retain + alerta_id + ts).
+  // Novo alerta Crítico (temperatura >= 30 C): acende LED (retain) e liga buzzer em tópico próprio (sem retain + alerta_id + ts).
   await motor.avaliarLeituras([leitura('temperatura_ambiente', 31)], cadastro, AGORA);
   await new Promise(r => setTimeout(r, 10));
   assert.equal(estado.publicados.length, 2);
@@ -176,25 +176,25 @@ test('Buzzer: alerta Crítico envia ON retido em /comando/buzzer; agravamento e 
   });
   const pubCritico = estado.publicados[1];
   assert.equal(pubCritico.topico, 'jll/predio-01/bancada-01/comando/buzzer');
-  assert.deepEqual(pubCritico.op, { retain: true });
+  assert.deepEqual(pubCritico.op, { retain: false });
   assert.equal(pubCritico.msg.comando, 'buzzer');
   assert.equal(pubCritico.msg.acao, 'on');
   assert.equal(pubCritico.msg.alerta_id, 'novo-1');
   assert.ok(Number.isInteger(pubCritico.msg.ts) && pubCritico.msg.ts > 1700000000, 'ts Unix em segundos presente');
   assert.ok(Buffer.byteLength(JSON.stringify(pubCritico.msg)) <= 128, 'payload cabe em MAX_PAYLOAD_COMANDO (128 B)');
 
-  // Agravamento de Atenção para Crítico também liga o buzzer com o alerta_id agravado e ts.
+  // Agravamento de Atenção para Crítico também liga o buzzer sem retain com o alerta_id agravado e ts.
   estado.publicados = [];
   estado.ultimo = { id: 'al-2', status: 'PENDENTE', severity: 'Atenção', created_at: iso(AGORA - 60000) };
   await motor.avaliarLeituras([leitura('temperatura_ambiente', 32)], cadastro, AGORA);
   await new Promise(r => setTimeout(r, 10));
   const pubAgravado = estado.publicados.at(-1);
   assert.equal(pubAgravado.topico, 'jll/predio-01/bancada-01/comando/buzzer');
-  assert.deepEqual(pubAgravado.op, { retain: true });
+  assert.deepEqual(pubAgravado.op, { retain: false });
   assert.deepEqual([pubAgravado.msg.comando, pubAgravado.msg.acao, pubAgravado.msg.alerta_id], ['buzzer', 'on', 'al-2']);
   assert.ok(Number.isInteger(pubAgravado.msg.ts) && pubAgravado.msg.ts > 1700000000);
 
-  // Escalonamento para Crítico liga o buzzer com o alerta_id escalonado e ts.
+  // Escalonamento para Crítico liga o buzzer sem retain com o alerta_id escalonado e ts.
   estado.publicados = [];
   estado.limiares = [{ asset_type: 'HVAC', location_id: 'l1', tipo_medicao: 'temperatura_ambiente', attention_threshold: 27, critical_threshold: 30, ack_timeout_minutes: 10, hysteresis_minutes: 2 }];
   motor.recarregarLimiares();
@@ -203,7 +203,7 @@ test('Buzzer: alerta Crítico envia ON retido em /comando/buzzer; agravamento e 
   await new Promise(r => setTimeout(r, 10));
   assert.equal(estado.publicados.length, 1);
   assert.equal(estado.publicados[0].topico, 'jll/predio-01/bancada-01/comando/buzzer');
-  assert.deepEqual(estado.publicados[0].op, { retain: true });
+  assert.deepEqual(estado.publicados[0].op, { retain: false });
   assert.deepEqual([estado.publicados[0].msg.comando, estado.publicados[0].msg.acao, estado.publicados[0].msg.alerta_id], ['buzzer', 'on', 'p-esc']);
   assert.ok(Number.isInteger(estado.publicados[0].msg.ts) && estado.publicados[0].msg.ts > 1700000000);
 
@@ -225,7 +225,7 @@ test('Buzzer: alerta Crítico envia ON retido em /comando/buzzer; agravamento e 
   assert.equal(await motor.comandoBuzzer(disp, 'on'), true, 'chamada direta sem alertaId ainda funciona');
   assert.equal(estado.publicados.length, 1);
   assert.equal(estado.publicados[0].topico, 'jll/predio-01/bancada-01/comando/buzzer');
-  assert.deepEqual(estado.publicados[0].op, { retain: true });
+  assert.deepEqual(estado.publicados[0].op, { retain: false });
   assert.deepEqual([estado.publicados[0].msg.comando, estado.publicados[0].msg.acao, estado.publicados[0].msg.alerta_id], ['buzzer', 'on', undefined]);
   assert.ok(Number.isInteger(estado.publicados[0].msg.ts) && estado.publicados[0].msg.ts > 1700000000);
   assert.equal(await motor.comandoBuzzer(disp, 'piscar'), false, 'ação inválida recusada');
