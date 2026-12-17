@@ -17,6 +17,8 @@ c++ -std=c++17 -Wall -Wextra -Werror -Wno-cpp \
   -o /tmp/test_seguranca_firmware && /tmp/test_seguranca_firmware
 ```
 
+A suíte também roda pelo `../testes/rodar_testes.sh`, junto com os testes unitários, e no job `firmware_tests` do CI (`.gitlab-ci.yml`).
+
 > O parâmetro `-Wno-cpp` silencia apenas o `#warning` proposital de `rede.cpp` quando compilado sem `segredos.h` local (usando `segredos.example.h`).
 
 ## Cobertura

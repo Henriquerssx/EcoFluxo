@@ -45,16 +45,21 @@ src/firmware/
 │   └── libraries.txt                 # Lista de bibliotecas do Wokwi (LiquidCrystal I2C)
 └── prototipo-fisico/                 # Protótipo físico modular (Sprints 2 a 4)
     ├── testes/                       # Testes unitários (Unity + g++); não vão para o ESP32
-    │   ├── rodar_testes.sh           # Compila e roda todos os testes_*.cpp
+    │   ├── rodar_testes.sh           # Compila e roda todos os testes_*.cpp e a suíte de segurança (tests/)
     │   ├── testes_tempo.cpp          # Estrutura Espera (tempo.h) e virada do millis()
     │   ├── testes_formato.cpp        # Linha do CSV e JSON de telemetria (formato.cpp) contra a referência
     │   ├── testes_restauracao.cpp    # Restauração da contagem pelo fim do CSV (ultimaLinhaDoTipo)
     │   ├── testes_sensores.cpp       # Falhas de cada sensor (calculo_*.cpp e modbus.cpp): limites, flag, total e volta ao normal
     │   ├── testes_busca.cpp          # Fechamento dos laços da busca no CSV (leitura_csv.cpp), com erros de leitura
     │   ├── testes_prazos.cpp         # Prazos de PUBACK e sincronização (prazos_envio.h) na virada do millis()
+    │   ├── testes_envio.cpp          # Envio pelo cartão e sincronização (envio.cpp), com cartão e broker simulados
     │   ├── referencia/               # referencia_json.h: JSON gerado pelo firmware anterior à unificação do formato
     │   ├── captura/                  # capturar_json.sh: gera a referência (fora do CI)
     │   └── unity/                    # Unity v2.7.0 (unity.c, unity.h, unity_internals.h e licença MIT)
+    ├── tests/                        # Suíte de segurança (#275); não vai para o ESP32
+    │   ├── test_seguranca_firmware.cpp # Rede, portal, comandos, saídas e envio contra os stubs
+    │   ├── stubs/                    # APIs mínimas do Arduino e do ESP32 (também usadas pelo testes_envio.cpp)
+    │   └── README.md                 # Cobertura e execução da suíte
     └── sketch/
         ├── sketch.ino                # Esqueleto principal: setup, loop, ciclo e watchdog
         ├── sketch.yaml               # Placa padrão (esp32:esp32:esp32) e perfil ci com versões fixas
@@ -231,11 +236,13 @@ O simulador da Sprint 1 está disponível online em [wokwi.com/projects/47842081
 
 ### 7. Testes unitários e compilação no CI
 
-Os testes de [`prototipo-fisico/testes/`](prototipo-fisico/testes/) usam a biblioteca **Unity** (v2.7.0, copiada em `testes/unity/`) e são compilados com `g++`. Só entra nos testes o código do `sketch/` que compila sem `Arduino.h`: `tempo.h`, `formato`, `calculo_<sensor>`, `modbus`, `leitura_csv` e `prazos_envio.h`. Cada sensor tem duas partes: o `sensor_<sensor>.cpp`, com o acesso ao hardware (interrupção, tarefa, I2C, ADC, Modbus e logs), e o `calculo_<sensor>.cpp`, com a lógica testada no PC. A Unity não é gravada no ESP32 e não altera flash nem RAM do dispositivo.
+Os testes de [`prototipo-fisico/testes/`](prototipo-fisico/testes/) usam a biblioteca **Unity** (v2.7.0, copiada em `testes/unity/`) e são compilados com `g++`. Entra nos testes o código do `sketch/` que compila sem `Arduino.h` (`tempo.h`, `formato`, `calculo_<sensor>`, `modbus`, `leitura_csv` e `prazos_envio.h`) e, no `testes_envio.cpp`, o `envio.cpp` inteiro, com os stubs de `tests/stubs/` no lugar das APIs do Arduino e do ESP32 e com o cartão e o broker simulados na memória. Cada sensor tem duas partes: o `sensor_<sensor>.cpp`, com o acesso ao hardware (interrupção, tarefa, I2C, ADC, Modbus e logs), e o `calculo_<sensor>.cpp`, com a lógica testada no PC. A Unity não é gravada no ESP32 e não altera flash nem RAM do dispositivo.
 
 ```sh
 sh src/firmware/prototipo-fisico/testes/rodar_testes.sh
 ```
+
+O script também compila e roda a suíte de segurança de `tests/` (`test_seguranca_firmware.cpp`, #275): `rede.cpp`, `portal.cpp`, `comandos.cpp`, `saidas.cpp` e `envio.cpp` contra os stubs de `tests/stubs/`, com o `segredos.h` local, se existir, ou o `segredos.example.h` (caso do CI). A suíte para na primeira asserção que falhar.
 
 O script exige `gcc` e `g++` no PATH (no Windows, por exemplo, MSYS2 com o pacote `mingw-w64-ucrt-x86_64-gcc`, ou um contêiner `gcc:14`) e termina com código diferente de zero se algum teste falhar. Para um teste novo, basta criar `testes/testes_<assunto>.cpp` com um `main` que chame `UNITY_BEGIN()`, `RUN_TEST(...)` e `UNITY_END()`.
 
@@ -248,7 +255,7 @@ diff src/firmware/prototipo-fisico/testes/referencia/referencia_json.h /tmp/ref.
 
 No GitLab, o `.gitlab-ci.yml` roda dois jobs do firmware a cada push:
 
-* **`firmware_tests`:** imagem `gcc:14`, executa o `rodar_testes.sh`.
+* **`firmware_tests`:** imagem `gcc:14`, executa o `rodar_testes.sh` (testes unitários e suíte de segurança).
 * **`firmware_build`:** instala o `arduino-cli` 1.6.0, copia `segredos.example.h` para `segredos.h` só dentro do job e compila com o perfil `ci` do `sketch.yaml`, que fixa o core `esp32:esp32` 3.3.12 e as bibliotecas. O tamanho do binário aparece no log (`Sketch uses ... bytes`). Para reproduzir localmente: `arduino-cli compile --profile ci sketch`, a partir de `src/firmware/prototipo-fisico/`.
 
 ---
