@@ -72,6 +72,9 @@ struct Sensor {
   void (*captura)(uint32_t decorridoMs, bool janelaAtrasada);
   // Monta as medicoes e as telas do LCD a partir do que foi capturado.
   void (*fecha)(Leitura& r);
-  void (*restaura)(uint32_t pulsos);  // recebe a coluna "pulsos" da ultima linha tipoRestauro
+  // Recebe a coluna "pulsos" da ultima linha tipoRestauro. nullptr: o sensor nao tem total
+  // acumulado (a medicao e refeita a cada periodo); a linha tipoRestauro continua restaurando
+  // a amostra e o boot_id.
+  void (*restaura)(uint32_t pulsos);
   bool (*falhaAtiva)(uint8_t i);      // a falha i (0 a nFalhas-1) esta ativa?
 };

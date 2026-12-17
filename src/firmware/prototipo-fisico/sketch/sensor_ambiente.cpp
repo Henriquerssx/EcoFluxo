@@ -121,9 +121,6 @@ static void fecha(Leitura& r) {
   else snprintf(r.tela[0][1], TAM_TEXTO_LCD, "%.1f" GRAU_LCD "C  %.0f%%", temperatura, umidade);
 }
 
-// Nao ha total acumulado: temperatura e umidade sao lidas de novo a cada periodo.
-static void restaura(uint32_t) {}
-
 // Informa se a falha i esta ativa (0: sem resposta ou fora da faixa).
 static bool falhaAtiva(uint8_t i) {
   return i == 0 && falhaSensor;
@@ -143,7 +140,7 @@ const Sensor sensorAmbiente = {
   inicia,
   captura,
   fecha,
-  restaura,
+  nullptr,   // restaura: sem total acumulado (temperatura e umidade sao lidas de novo a cada periodo)
   falhaAtiva,
 };
 

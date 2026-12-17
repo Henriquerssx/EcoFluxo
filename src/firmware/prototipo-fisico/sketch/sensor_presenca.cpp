@@ -197,9 +197,6 @@ static void fecha(Leitura& r) {
   else snprintf(r.tela[0][1], TAM_TEXTO_LCD, "Distancia %umm", distanciaMm);
 }
 
-// Nao ha total acumulado: as passagens sao contadas de novo a cada periodo.
-static void restaura(uint32_t) {}
-
 // Informa se a falha i esta ativa (0: sem resposta ou erro de leitura).
 static bool falhaAtiva(uint8_t i) {
   return i == 0 && falhaSensor;
@@ -221,7 +218,7 @@ const Sensor sensorPresenca = {
   inicia,
   captura,
   fecha,
-  restaura,
+  nullptr,   // restaura: sem total acumulado (as passagens sao contadas de novo a cada periodo)
   falhaAtiva,
 };
 

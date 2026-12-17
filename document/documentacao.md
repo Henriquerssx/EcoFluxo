@@ -5182,12 +5182,12 @@ _Vídeo de explicação sobre a arquitetura do protótipo físico:_ [▶ Assisti
 
 | Campo | Descrição |
 |---|---|
-| **Objetivo** | Verificar se o protótipo sinaliza a falha de leitura do MPU-6050 na montagem em bancada. |
-| **Pré-condições** | ESP32 ligado, MPU-6050 instalado no módulo de ambiente e Monitor Serial disponível. |
-| **Procedimento** | 1. Mostrar em vídeo o MPU-6050 encaixado no módulo de ambiente.<br>2. Mostrar no Monitor Serial a inicialização do protótipo e a mensagem de falha de leitura, se exibida. Caso a indicação esteja no painel ou LCD, registrar essa tela junto à montagem. |
-| **Resultado esperado e critério de aprovação** | Em condição de falha, o protótipo exibe uma indicação identificável de ausência de leitura válida de vibração no Monitor Serial, no LCD ou no painel. |
-| **Resultado observado / Status** | **Aprovado conforme a validação da equipe.** A equipe registrou a ausência de leitura válida de vibração na montagem em bancada e considerou o vídeo como evidência do ensaio de falha. |
-| **Evidência** | [Vídeo do CT57 — montagem e Monitor Serial](../assets/computacao/prototipo-final/ct57-mpu6050.mp4). A gravação mostra o módulo de ambiente e a saída serial da bancada. A falha específica do MPU-6050 foi registrada conforme o relato da equipe. |
+| **Objetivo** | Verificar se o protótipo sinaliza a ausência de leitura válida do MPU-6050 na montagem em bancada. |
+| **Pré-condições** | ESP32 ligado, MPU-6050 fixado na placa modular de ambiente e Monitor Serial disponível. |
+| **Procedimento** | 1. Com o protótipo em operação, agitar manualmente a placa modular de ambiente.<br>2. Observar, durante a agitação, os LEDs de falha e o status do sensor de vibração no Monitor Serial. |
+| **Resultado esperado e critério de aprovação** | Durante a agitação, o protótipo sinaliza a ausência de leitura válida de vibração pelos LEDs de falha e registra o status `STATUS_SENSOR_FAULT` no Monitor Serial. |
+| **Resultado observado / Status** | **Aprovado.** Durante a agitação manual da placa, os LEDs de falha acenderam e o Monitor Serial exibiu o status `STATUS_SENSOR_FAULT` para o sensor de vibração. Causa: o giro da placa durante a agitação reduziu a aceleração média medida para menos de 0,8 g, e o firmware classificou a leitura como implausível. |
+| **Evidência** | [Vídeo do CT57: agitação da placa e Monitor Serial](../assets/computacao/prototipo-final/ct57-mpu6050.mp4). A gravação mostra a agitação manual da placa modular de ambiente, os LEDs de falha e o Monitor Serial. |
 
 
 </details>

@@ -486,9 +486,6 @@ static void fecha(Leitura& r) {
   textoComContador(r.tela[2][1], estado, LARGURA_CONTADOR_L2, 3, 3);
 }
 
-// Nao ha total acumulado: a vibracao e medida de novo a cada periodo.
-static void restaura(uint32_t) {}
-
 // Informa se a falha i esta ativa (0: comunicacao; 1: saturacao; 2: sinal implausivel).
 static bool falhaAtiva(uint8_t i) {
   if (i == 0) return causas & GRUPO_COMUNICACAO;
@@ -516,7 +513,7 @@ const Sensor sensorVibracao = {
   inicia,
   captura,
   fecha,
-  restaura,
+  nullptr,   // restaura: sem total acumulado (a vibracao e medida de novo a cada periodo)
   falhaAtiva,
 };
 

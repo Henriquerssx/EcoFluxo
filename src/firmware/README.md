@@ -44,9 +44,13 @@ src/firmware/
 │   ├── diagram.json                  # Circuito no Wokwi
 │   └── libraries.txt                 # Lista de bibliotecas do Wokwi (LiquidCrystal I2C)
 └── prototipo-fisico/                 # Protótipo físico modular (Sprints 2 a 4)
-    ├── testes/                       # Testes unitários no PC (Unity + g++); não vão para o ESP32
+    ├── testes/                       # Testes unitários (Unity + g++); não vão para o ESP32
     │   ├── rodar_testes.sh           # Compila e roda todos os testes_*.cpp
     │   ├── testes_tempo.cpp          # Estrutura Espera (tempo.h) e virada do millis()
+    │   ├── testes_formato.cpp        # Linha do CSV e JSON de telemetria (formato.cpp) contra a referência
+    │   ├── testes_restauracao.cpp    # Restauração da contagem pelo fim do CSV (ultimaLinhaDoTipo)
+    │   ├── referencia/               # referencia_json.h: JSON gerado pelo firmware anterior à unificação do formato
+    │   ├── captura/                  # capturar_json.sh: gera a referência (fora do CI)
     │   └── unity/                    # Unity v2.7.0 (unity.c, unity.h, unity_internals.h e licença MIT)
     └── sketch/
         ├── sketch.ino                # Esqueleto principal: setup, loop, ciclo e watchdog
@@ -68,12 +72,13 @@ src/firmware/
         ├── sensor_ultrassom.h / .cpp # Vazão e volume: TUF-2000M (Modbus RTU via TTL-RS485, RX GPIO 14 / TX GPIO 15)
         ├── barramento.h / .cpp       # Barramento I2C secundário (Wire1), mutex e recuperação de trava
         ├── adc_compartilhado.h / .cpp# Trava de acesso compartilhado ao ADC
+        ├── formato.h / formato.cpp   # Linha do CSV e JSON de telemetria, sem Arduino.h (coberto pelos testes unitários)
         ├── armazenamento.h / .cpp    # Cartão microSD (SPI/FAT32): CSV e restauração de contadores
         ├── saidas.h / saidas.cpp     # Display LCD 16×2 (I2C Wire, 0x27), 5 LEDs de estado e buzzer ativo (GPIO 13)
         ├── botao.h / botao.cpp       # Botão com filtro RC: troca de tela e abertura do portal Wi-Fi
         ├── rede.h / rede.cpp         # Wi-Fi 2,4 GHz, esp_mqtt (TLS/QoS 1), NTP, NVS e controle do portal
         ├── portal.h / portal.cpp     # Portal cativo Wi-Fi (AP EcoFluxo, DNS cativo e servidor web)
-        ├── telemetria.h / .cpp       # Serialização JSON e publicação MQTT de medições e eventos
+        ├── telemetria.h / .cpp       # Publicação MQTT de medições e eventos (o JSON da telemetria vem de formato.cpp)
         ├── envio.h / envio.cpp       # Envio da telemetria a partir do cartão (PUBACK, sync/pedido, sync/resposta e telemetria/lote)
         ├── comandos.h / comandos.cpp # Validação e execução de comandos recebidos via MQTT (led_alerta e buzzer ON/OFF)
         └── alerta.h / alerta.cpp     # Controle de LEDs de alerta por comando MQTT e limiar local
@@ -95,7 +100,7 @@ src/firmware/
 
 | Biblioteca | Autor | Versão de referência | Uso no firmware |
 | :--- | :--- | :---: | :--- |
-| **LiquidCrystal I2C** | Frank de Brabander | **`1.1.2`** | Display LCD 16×2 I2C (`saidas.cpp` e `prototipo-wokwi/prototipo-wokwi.ino`) |
+| **LiquidCrystal_I2C** | Martin Kubovčík e Frank de Brabander | **`2.0.0`** | Display LCD 16×2 I2C (`saidas.cpp` e `prototipo-wokwi/prototipo-wokwi.ino`) |
 | **Adafruit AHTX0** | Adafruit | **`2.0.6`** | Sensor de temperatura e umidade AHT10 (`sensor_ambiente.cpp`) |
 | **Adafruit Unified Sensor** | Adafruit | **`1.1.15`** | Dependência da `Adafruit AHTX0` |
 | **Adafruit BusIO** | Adafruit | **`1.17.4`** | Dependência da `Adafruit AHTX0` |
@@ -166,7 +171,7 @@ Abra [`prototipo-fisico/sketch/config.h`](prototipo-fisico/sketch/config.h) e aj
      *(Se já houver outras URLs no campo, separe-as por vírgula ou insira uma por linha pelo ícone ao lado do campo.)*
    * Clique em **OK**, abra **Ferramentas > Placa > Gerenciador de Placas...**, busque por **esp32** (*by Espressif Systems*) e instale a versão **`3.3.12`**.
 2. Em **Gerenciador de Bibliotecas**, instale:
-   * **LiquidCrystal I2C** (`1.1.2`, Frank de Brabander);
+   * **LiquidCrystal_I2C** (`2.0.0`, Martin Kubovčík e Frank de Brabander);
    * **Adafruit AHTX0** (`2.0.6`, aceitando as dependências `Adafruit Unified Sensor`, `Adafruit BusIO` e `Adafruit SH110X`);
    * **VL53L0X** (`1.3.1`, Pololu).
 3. Abra o arquivo [`src/firmware/prototipo-fisico/sketch/sketch.ino`](prototipo-fisico/sketch/sketch.ino).
@@ -183,7 +188,7 @@ arduino-cli config add board_manager.additional_urls \
   https://espressif.github.io/arduino-esp32/package_esp32_index.json
 arduino-cli core update-index
 arduino-cli core install esp32:esp32@3.3.12
-arduino-cli lib install "LiquidCrystal I2C@1.1.2"
+arduino-cli lib install "LiquidCrystal_I2C@2.0.0"
 arduino-cli lib install "Adafruit AHTX0@2.0.6"
 arduino-cli lib install "Adafruit Unified Sensor@1.1.15"
 arduino-cli lib install "Adafruit BusIO@1.17.4"
@@ -219,13 +224,20 @@ O simulador da Sprint 1 está disponível online em [wokwi.com/projects/47842081
 
 ### 7. Testes unitários e compilação no CI
 
-Os testes de [`prototipo-fisico/testes/`](prototipo-fisico/testes/) usam a biblioteca **Unity** (v2.7.0, copiada em `testes/unity/`) e são compilados com `g++` no PC. Só entra nos testes o código do `sketch/` que compila sem `Arduino.h` (hoje, o `tempo.h`). A Unity não é gravada no ESP32 e não altera flash nem RAM do dispositivo.
+Os testes de [`prototipo-fisico/testes/`](prototipo-fisico/testes/) usam a biblioteca **Unity** (v2.7.0, copiada em `testes/unity/`) e são compilados com `g++`. Só entra nos testes o código do `sketch/` que compila sem `Arduino.h` (hoje, o `tempo.h` e o `formato.h`/`formato.cpp`). A Unity não é gravada no ESP32 e não altera flash nem RAM do dispositivo.
 
 ```sh
 sh src/firmware/prototipo-fisico/testes/rodar_testes.sh
 ```
 
 O script exige `gcc` e `g++` no PATH (no Windows, por exemplo, MSYS2 com o pacote `mingw-w64-ucrt-x86_64-gcc`, ou um contêiner `gcc:14`) e termina com código diferente de zero se algum teste falhar. Para um teste novo, basta criar `testes/testes_<assunto>.cpp` com um `main` que chame `UNITY_BEGIN()`, `RUN_TEST(...)` e `UNITY_END()`.
+
+O `testes_formato.cpp` compara o JSON de telemetria, byte a byte, com `testes/referencia/referencia_json.h`, gerado a partir do `telemetria.cpp` antes da unificação do formato. Cada caso traz a entrada e o payload esperado, pela RAM e pelo cartão. A referência é gerada por `testes/captura/capturar_json.sh`, que não roda no CI. O script compila o `telemetria.cpp` sem alterações, com um `Arduino.h` mínimo. Para conferir uma mudança no formato sem sobrescrever a referência:
+
+```sh
+sh src/firmware/prototipo-fisico/testes/captura/capturar_json.sh /tmp/ref.h
+diff src/firmware/prototipo-fisico/testes/referencia/referencia_json.h /tmp/ref.h
+```
 
 No GitLab, o `.gitlab-ci.yml` roda dois jobs do firmware a cada push:
 

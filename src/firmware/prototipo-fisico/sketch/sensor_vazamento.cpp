@@ -90,9 +90,6 @@ static void fecha(Leitura& r) {
   else snprintf(r.tela[0][1], TAM_TEXTO_LCD, "%s %u mV", molhado ? "MOLHADO" : "Seco", sinalMv);
 }
 
-// Nao ha total acumulado: o estado (seco/molhado) e lido de novo a cada periodo.
-static void restaura(uint32_t) {}
-
 // Informa se a falha i esta ativa (0: sinal instavel ou fora da faixa). A janela atrasada e
 // tratada em saidas.cpp.
 static bool falhaAtiva(uint8_t i) {
@@ -115,7 +112,7 @@ const Sensor sensorVazamento = {
   inicia,
   captura,
   fecha,
-  restaura,
+  nullptr,   // restaura: sem total acumulado (o estado seco ou molhado e lido de novo a cada periodo)
   falhaAtiva,
 };
 

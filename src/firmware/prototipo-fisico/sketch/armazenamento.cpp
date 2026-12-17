@@ -20,12 +20,6 @@ const char CSV_CABECALHO[] =
   "amostra,boot_id,uptime_s,timestamp_coleta,hora_valida,device_id,sensor_id,"
   "tipo_medicao,valor,unidade,status,pulsos";
 
-const char STATUS_NORMAL[] = "STATUS_NORMAL";
-const char STATUS_FALHA[]  = "STATUS_SENSOR_FAULT";
-
-// Bytes lidos do fim do CSV de um sensor para restaurar a contagem: o ciclo dele deve caber.
-const size_t TAM_CAUDA = 200 + 400;
-const uint8_t NUM_CAMPOS = 12;
 
 bool sdOk = false;
 bool gravacaoIncompleta = false;
@@ -35,8 +29,6 @@ uint32_t amostraBase = 0;
 static bool restaurado = false;
 static uint32_t bootId = 0;
 static Numeracao modoNumeracao = NUM_PENDENTE;
-
-extern uint32_t amostraBoot;   // periodos fechados desde este boot (sketch.ino)
 
 Numeracao numeracao() { return modoNumeracao; }
 
@@ -98,63 +90,6 @@ static void caminhoProvisorio(uint8_t sensor, char* destino, size_t tam) {
 
 uint32_t bootAtual() { return bootId; }
 
-// true se o campo e um numero inteiro sem sinal (so digitos, ao menos um, cabe em 32 bits).
-static bool soDigitos(const char* s) {
-  uint8_t n = 0;
-  for (; *s; s++, n++) {
-    if (*s < '0' || *s > '9' || n >= 10) return false;
-  }
-  return n > 0;
-}
-
-// true se o texto pode ir entre aspas no JSON sem escape (sem aspas, barra invertida nem
-// caractere de controle) e tem no maximo max caracteres.
-static bool textoSeguro(const char* s, size_t max) {
-  size_t n = 0;
-  for (; *s; s++, n++) {
-    if (n >= max || *s == '"' || *s == '\\' || (uint8_t)*s < 0x20) return false;
-  }
-  return true;
-}
-
-// Separa a linha em campos (sem strtok, para preservar campos vazios) e confere se ela e uma
-// linha valida deste dispositivo e deste sensor, para que uma linha corrompida no cartao nao
-// vire um total absurdo na restauracao nem uma mensagem invalida no envio.
-// Os textos de l apontam para dentro de linha.
-static bool interpretaLinha(char* linha, const char* sensorId, LinhaCsv& l) {
-  char* campo[NUM_CAMPOS];
-  uint8_t n = 0;
-  campo[n++] = linha;
-  for (char* c = linha; *c; c++) {
-    if (*c == ',') {
-      *c = 0;
-      if (n >= NUM_CAMPOS) return false;
-      campo[n++] = c + 1;
-    }
-  }
-  if (n != NUM_CAMPOS) return false;
-  // amostra, boot_id, uptime_s e pulsos: inteiros; hora_valida: 0 ou 1.
-  if (!soDigitos(campo[0]) || !soDigitos(campo[1]) || !soDigitos(campo[2]) ||
-      !soDigitos(campo[11])) return false;
-  if (strcmp(campo[4], "0") != 0 && strcmp(campo[4], "1") != 0) return false;
-  if (strcmp(campo[5], DEVICE_ID) != 0 || strcmp(campo[6], sensorId) != 0) return false;
-  if (strcmp(campo[10], STATUS_NORMAL) != 0 && strcmp(campo[10], STATUS_FALHA) != 0) return false;
-  // Textos que vao para o JSON: timestamp (cabe em Ciclo::timestamp), tipo, valor e unidade.
-  if (!textoSeguro(campo[3], 25) || !textoSeguro(campo[7], 50) || !textoSeguro(campo[8], 23) ||
-      !textoSeguro(campo[9], 20) || !campo[7][0] || !campo[8][0] || !campo[9][0]) return false;
-  l.amostra = strtoul(campo[0], nullptr, 10);
-  l.boot = strtoul(campo[1], nullptr, 10);
-  l.uptimeS = strtoul(campo[2], nullptr, 10);
-  l.horaValida = campo[4][0] == '1';
-  l.timestamp = campo[3];
-  l.tipo = campo[7];
-  l.valor = campo[8];
-  l.unidade = campo[9];
-  l.status = campo[10];
-  l.pulsos = strtoul(campo[11], nullptr, 10);
-  return true;
-}
-
 // Le o fim do CSV do sensor e procura, de tras para frente, a ultima linha completa do seu
 // tipoRestauro. Assim a contagem sobrevive a reinicios sem gravar nada na flash do ESP32.
 // Devolve a amostra e o boot_id dessa linha; o sensor recebe o seu estado (Sensor::restaura).
@@ -163,39 +98,22 @@ static bool restauraSensor(const Sensor* sensor, const char* caminho, uint32_t* 
   File f = SD.open(caminho, FILE_READ);
   if (!f) return false;
   size_t tam = f.size();
-  size_t lerN = tam > TAM_CAUDA ? TAM_CAUDA : tam;
-  char buf[TAM_CAUDA + 1];
+  size_t lerN = tam > TAM_CAUDA_CSV ? TAM_CAUDA_CSV : tam;
+  char buf[TAM_CAUDA_CSV + 1];
   f.seek(tam - lerN);
   size_t n = f.read((uint8_t*)buf, lerN);
   f.close();
 
-  // Descarta o trecho final sem '\n': e uma linha cortada (ex.: queda de energia durante a escrita).
-  size_t fim = n;
-  while (fim > 0 && buf[fim - 1] != '\n') fim--;
-
-  while (fim > 0) {
-    while (fim > 0 && (buf[fim - 1] == '\n' || buf[fim - 1] == '\r')) fim--;
-    if (fim == 0) break;
-    size_t ini = fim;
-    while (ini > 0 && buf[ini - 1] != '\n') ini--;
-
-    char linha[TAM_LINHA_CSV];
-    size_t len = fim - ini;
-    if (len < sizeof(linha)) {
-      memcpy(linha, buf + ini, len);
-      linha[len] = 0;
-      LinhaCsv l;
-      // Linha invalida e ignorada: a busca continua na linha anterior.
-      if (interpretaLinha(linha, sensor->id, l) && strcmp(l.tipo, sensor->tipoRestauro) == 0) {
-        *amostra = l.amostra;
-        *boot = l.boot;
-        sensor->restaura(l.pulsos);
-        return true;
-      }
-    }
-    fim = ini;
+  // A busca de tras para frente fica em formato.cpp (ultimaLinhaDoTipo).
+  char linha[TAM_LINHA_CSV];
+  LinhaCsv l;
+  if (!ultimaLinhaDoTipo(buf, n, lerN == tam, sensor->id, sensor->tipoRestauro, linha, l)) {
+    return false;
   }
-  return false;
+  *amostra = l.amostra;
+  *boot = l.boot;
+  if (sensor->restaura) sensor->restaura(l.pulsos);
+  return true;
 }
 
 // Restaura cada sensor a partir do seu arquivo (definitivo ou provisorio). A amostra e o boot_id
@@ -465,14 +383,9 @@ bool iniciaSD() {
 // Retorna quantos bytes o cartao aceitou; menos que n significa linha incompleta (ex.: cartao cheio).
 static size_t escreveLinha(File& f, const Ciclo& c, const char* sensorId, bool falha,
                            const Medicao& m, bool* ok) {
-  char valor[16];
-  snprintf(valor, sizeof(valor), "%.*f", m.casas, m.valor);
   char linha[TAM_LINHA_CSV];
-  int n = snprintf(linha, sizeof(linha), "%lu,%lu,%lu,%s,%d,%s,%s,%s,%s,%s,%s,%lu\n",
-                   (unsigned long)c.amostra, (unsigned long)bootId, (unsigned long)c.uptimeS,
-                   c.timestamp, c.horaValida ? 1 : 0, DEVICE_ID, sensorId, m.tipo, valor, m.unidade,
-                   falha ? STATUS_FALHA : STATUS_NORMAL, (unsigned long)m.pulsos);
-  if (n <= 0 || (size_t)n >= sizeof(linha)) {
+  int n = linhaCsvDaMedicao(linha, sizeof(linha), c, bootId, sensorId, falha, m);
+  if (n <= 0) {
     *ok = false;
     return 0;
   }
@@ -639,12 +552,10 @@ static int copiaLinhas(uint8_t i, uint8_t maxLinhas) {
     lidas++;
     LinhaCsv l;
     if (r == LINHA_OK && interpretaLinha(buf, SENSORES[i]->id, l)) {
-      int n = snprintf(saida, sizeof(saida), "%lu,%lu,%lu,%s,%d,%s,%s,%s,%s,%s,%s,%lu\n",
-                       (unsigned long)(l.amostra + copiaBase), (unsigned long)(l.boot + copiaBoot),
-                       (unsigned long)l.uptimeS, l.timestamp, l.horaValida ? 1 : 0, DEVICE_ID,
-                       SENSORES[i]->id, l.tipo, l.valor, l.unidade, l.status,
-                       (unsigned long)l.pulsos);
-      if (n > 0 && (size_t)n < sizeof(saida)) {
+      l.amostra += copiaBase;   // renumerada com a resposta da sincronizacao
+      l.boot += copiaBoot;
+      int n = escreveLinhaCsv(saida, sizeof(saida), SENSORES[i]->id, l);
+      if (n > 0) {
         size_t escritos = destino.write((const uint8_t*)saida, n);
         tamanho[i] += escritos;
         if (escritos != (size_t)n) {

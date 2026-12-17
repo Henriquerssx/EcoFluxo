@@ -1,7 +1,4 @@
 #include <Arduino.h>
-#include <math.h>
-#include <ctype.h>
-#include <string.h>
 #include "config.h"
 #include "armazenamento.h"
 #include "hora.h"
@@ -12,118 +9,33 @@
 
 static const size_t TAM_PAYLOAD = TAM_PAYLOAD_TELEMETRIA;
 
-// Escreve o valor com as casas da medicao. NaN ou infinito nao existem em JSON: viram 0, e a
-// medicao vai com STATUS_SENSOR_FAULT (o CSV continua com "nan"). Retorna false nesse caso.
-static bool formataValor(char* destino, size_t tamanho, const Medicao& m) {
-  if (isfinite(m.valor)) {
-    snprintf(destino, tamanho, "%.*f", m.casas, m.valor);
-    return true;
-  }
-  snprintf(destino, tamanho, "0");
-  return false;
-}
+// O formato do JSON fica em formato.cpp (o mesmo para a RAM e para o cartao). Aqui ficam so as
+// dependencias do dispositivo: o boot_id atual e o relogio.
 
-// true se o texto gravado no CSV ja e um numero JSON valido (ex.: "-12.30", "0").
-static bool numeroJson(const char* s) {
-  if (*s == '-') s++;
-  if (!isdigit((unsigned char)*s)) return false;
-  while (isdigit((unsigned char)*s)) s++;
-  if (*s == '.') {
-    s++;
-    if (!isdigit((unsigned char)*s)) return false;
-    while (isdigit((unsigned char)*s)) s++;
-  }
-  return *s == 0;
-}
-
-// true se o texto e NaN ou infinito como o printf grava ("nan", "-nan", "inf", "-inf").
-static bool naoFinito(const char* s) {
-  if (*s == '-' || *s == '+') s++;
-  return strcasecmp(s, "nan") == 0 || strcasecmp(s, "inf") == 0;
-}
-
-// Monta o JSON de uma medicao. Os textos (ids, tipos, unidades e timestamp) sao constantes do
-// firmware, sem aspas nem barras, entao nao precisam de escape.
 static bool montaTelemetria(char* destino, size_t tamanho, const Ciclo& c, const Sensor* s,
                             bool falha, const Medicao& m) {
-  char valor[24];
-  if (!formataValor(valor, sizeof(valor), m)) falha = true;
-  int n = snprintf(destino, tamanho,
-                   "{\"device_id\":\"%s\",\"sensor_id\":\"%s\",\"timestamp_coleta\":\"%s\","
-                   "\"tipo_medicao\":\"%s\",\"valor\":%s,\"unidade\":\"%s\",\"status\":\"%s\","
-                   "\"pulsos\":%lu,\"amostra\":%lu,\"boot_id\":%lu,\"uptime_s\":%lu,"
-                   "\"hora_valida\":%s}",
-                   DEVICE_ID, s->id, c.timestamp, m.tipo, valor, m.unidade,
-                   falha ? STATUS_FALHA : STATUS_NORMAL, (unsigned long)m.pulsos,
-                   (unsigned long)c.amostra, (unsigned long)bootAtual(),
-                   (unsigned long)c.uptimeS, c.horaValida ? "true" : "false");
-  return n > 0 && (size_t)n < tamanho;   // truncado seria JSON invalido: nao publica
+  return jsonDaMedicao(destino, tamanho, c, bootAtual(), s->id, falha, m);
 }
 
-// Campos de uma linha do CSV ja prontos para o JSON (decisoes 10 e 12 do plano de envio).
-struct CamposJson {
-  const char* valor;
-  const char* timestamp;
-  bool falha;
-  bool horaValida;
-  char ts[26];   // hora recalculada, quando houver
-};
-
-// NaN/infinito vira 0 com falha; linha deste boot sem hora recebe a hora recalculada pelo uptime.
-// false se o valor gravado nao for numero nem NaN/infinito (linha corrompida).
-static bool preparaCampos(const LinhaCsv& l, CamposJson& c) {
-  c.valor = l.valor;
-  c.falha = strcmp(l.status, STATUS_FALHA) == 0;
-  if (!numeroJson(c.valor)) {
-    if (!naoFinito(c.valor)) return false;
-    c.valor = "0";
-    c.falha = true;
-  }
-  c.timestamp = l.timestamp;
-  c.horaValida = l.horaValida;
-  if (!c.horaValida && l.boot == bootAtual() && horaDoUptime(l.uptimeS, c.ts, sizeof(c.ts))) {
-    c.timestamp = c.ts;
-    c.horaValida = true;
-  }
-  return true;
+// Linha deste boot gravada sem hora (decisao 10 do plano de envio): hora recalculada pelo uptime,
+// ou nullptr se a linha ja tem hora, e de outro boot ou o relogio ainda nao e valido.
+static const char* horaRecalculada(const LinhaCsv& l, char* ts, size_t tamanho) {
+  if (l.horaValida || l.boot != bootAtual()) return nullptr;
+  return horaDoUptime(l.uptimeS, ts, tamanho) ? ts : nullptr;
 }
 
 int montaLinhaLote(char* destino, size_t tamanho, const LinhaCsv& l) {
-  CamposJson c;
-  if (!preparaCampos(l, c)) return -1;
-  int n = snprintf(destino, tamanho, "[%lu,%lu,%lu,\"%s\",%d,\"%s\",%s,\"%s\",\"%s\",%lu]",
-                   (unsigned long)l.amostra, (unsigned long)l.boot, (unsigned long)l.uptimeS,
-                   c.timestamp, c.horaValida ? 1 : 0, l.tipo, c.valor, l.unidade,
-                   c.falha ? STATUS_FALHA : STATUS_NORMAL, (unsigned long)l.pulsos);
-  return n > 0 && (size_t)n < tamanho ? n : 0;
+  char ts[sizeof(Ciclo::timestamp)];
+  return itemLoteDaLinha(destino, tamanho, l, horaRecalculada(l, ts, sizeof(ts)));
 }
 
 int montaCabecalhoLote(char* destino, size_t tamanho, const char* sensorId) {
-  int n = snprintf(destino, tamanho,
-                   "{\"device_id\":\"%s\",\"sensor_id\":\"%s\",\"colunas\":[\"amostra\",\"boot_id\","
-                   "\"uptime_s\",\"timestamp_coleta\",\"hora_valida\",\"tipo_medicao\",\"valor\","
-                   "\"unidade\",\"status\",\"pulsos\"],\"linhas\":[",
-                   DEVICE_ID, sensorId);
-  return n > 0 && (size_t)n < tamanho ? n : 0;
+  return cabecalhoLote(destino, tamanho, sensorId);
 }
 
 bool montaTelemetriaCsv(char* destino, size_t tamanho, const char* sensorId, const LinhaCsv& l) {
-  CamposJson c;
-  if (!preparaCampos(l, c)) return false;
-  const char* valor = c.valor;
-  const char* timestamp = c.timestamp;
-  bool falha = c.falha;
-  bool horaValida = c.horaValida;
-  int n = snprintf(destino, tamanho,
-                   "{\"device_id\":\"%s\",\"sensor_id\":\"%s\",\"timestamp_coleta\":\"%s\","
-                   "\"tipo_medicao\":\"%s\",\"valor\":%s,\"unidade\":\"%s\",\"status\":\"%s\","
-                   "\"pulsos\":%lu,\"amostra\":%lu,\"boot_id\":%lu,\"uptime_s\":%lu,"
-                   "\"hora_valida\":%s}",
-                   DEVICE_ID, sensorId, timestamp, l.tipo, valor, l.unidade,
-                   falha ? STATUS_FALHA : STATUS_NORMAL, (unsigned long)l.pulsos,
-                   (unsigned long)l.amostra, (unsigned long)l.boot, (unsigned long)l.uptimeS,
-                   horaValida ? "true" : "false");
-  return n > 0 && (size_t)n < tamanho;
+  char ts[sizeof(Ciclo::timestamp)];
+  return jsonDaLinha(destino, tamanho, sensorId, l, horaRecalculada(l, ts, sizeof(ts)));
 }
 
 uint8_t totalMedicoes(const Leitura* leituras) {

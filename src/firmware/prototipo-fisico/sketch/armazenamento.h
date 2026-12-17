@@ -1,10 +1,8 @@
 #pragma once
 #include <Arduino.h>
 #include "ciclo.h"
+#include "formato.h"   // LinhaCsv, TAM_LINHA_CSV, STATUS_NORMAL e STATUS_FALHA
 #include "sensores.h"
-
-extern const char STATUS_NORMAL[];
-extern const char STATUS_FALHA[];
 
 extern bool sdOk;                   // cartao pronto para gravar
 extern bool gravacaoIncompleta;     // o cartao aceitou a escrita so em parte
@@ -21,23 +19,6 @@ void gravaCiclo(const Ciclo& c, const Leitura* leituras);
 uint32_t bootAtual();
 
 // ---------- Leitura das linhas para o envio (envio.cpp) ----------
-
-// Maior linha do CSV, com o '\n' (o buffer de leitura precisa de TAM_LINHA_CSV + 1).
-const size_t TAM_LINHA_CSV = 160;
-
-// Campos de uma linha do CSV. Os textos apontam para dentro do buffer lido.
-struct LinhaCsv {
-  uint32_t amostra;
-  uint32_t boot;
-  uint32_t uptimeS;
-  uint32_t pulsos;
-  bool horaValida;
-  const char* timestamp;   // vazio sem hora
-  const char* tipo;
-  const char* valor;       // texto como gravado (ex.: "24.30", "nan")
-  const char* unidade;
-  const char* status;
-};
 
 enum ResultadoLinha : uint8_t {
   LINHA_OK,         // linha completa e valida
